@@ -238,7 +238,11 @@ Public Class Wallets
         html.Append("                <div Class='dtc text-left align-vm'>")
         html.Append("                    <div class='w_icon'>" & walletIcon & "</div>")
         html.Append("                    <div Class='fl cn p-r dash_wal_hdr'>")
-        html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><a href='" & activityURL & "' class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></span>")
+        If W.Type = eAccountType.StorageWallet OrElse W.Type = eAccountType.IncomeWallet Then
+            html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></span>")
+        Else
+            html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><a href='" & activityURL & "' class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></span>")
+        End If
         html.Append("                    </div>")
         html.Append("                </div>")
         html.Append("                <div Class='dtc align-vm w_top_right " & If(W.PrivateKeyID = "" AndAlso W.Type <> eAccountType.DebitCard, "shows_ro", "") & "'>")

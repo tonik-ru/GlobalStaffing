@@ -43,7 +43,7 @@ Public Class TempWalletHandler
                             Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, T.Coin.CoinCode, "").ConfigureAwait(False)
                             Dim Tr = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, IncomingAddress, T.Coin, CoinAmount * CDec(Math.Pow(10, T.Coin.Decimals)), Nothing).ConfigureAwait(False)
                             If Tr Is Nothing OrElse Tr.LastError IsNot Nothing OrElse String.IsNullOrEmpty(Tr.TxID) Then
-                                Logger.Log("TempWalletHandler.RunAsync", "Failed to transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " " & Tr?.LastError?.ToString())
+                                Logger.Log("TempWalletHandler.RunAsync", "Failed to transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " tBlock:" & TempWalletLastBlock & " lblock:" & lastBlockRead & " " & Tr?.LastError?.ToString())
                             Else
                                 balance -= CoinAmount * CDec(Math.Pow(10, T.Coin.Decimals))
                             End If
@@ -87,12 +87,12 @@ Public Class TempWalletHandler
                                     Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, T.Coin.CoinCode, "").ConfigureAwait(False)
                                     Dim tr = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, IncomingAddress, T.Coin, T.Amount, Nothing).ConfigureAwait(False)
                                     If tr Is Nothing OrElse tr.LastError IsNot Nothing OrElse String.IsNullOrEmpty(tr.TxID) Then
-                                        Logger.Log("TempWalletHandler.RunAsync", "Failed to transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " / txID:" & T.TxID & " " & tr?.LastError?.ToString)
+                                        Logger.Log("TempWalletHandler.RunAsync", "Failed to transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " tBlock:" & TempWalletLastBlock & " lblock:" & lastBlockRead & " " & " / txID:" & T.TxID & " " & tr?.LastError?.ToString)
                                         lastError = "Failed to transfer from entry wallet"
                                     Else
                                         txID = tr.TxID
                                         balance -= T.Amount
-                                        Logger.Log("TempWalletHandler.RunAsync", "TEST -  success transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " / txID:" & T.TxID)
+                                        Logger.Log("TempWalletHandler.RunAsync", "TEST -  success transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " tBlock:" & TempWalletLastBlock & " lblock:" & lastBlockRead & " " & " / txID:" & T.TxID)
                                     End If
                                 End If
 

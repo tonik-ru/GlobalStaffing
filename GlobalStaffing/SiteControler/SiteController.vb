@@ -379,6 +379,12 @@ Public Class SiteController
     Public Function transactionsTransferStatus() As HttpResponseMessage
         Return SafeFunction(Function() siteTransactions.TransferStatus(Request))
     End Function
+
+    <HttpPost> <ActionName("transactionsTransactionState")>
+    Public Function TransactionsTransactionState() As HttpResponseMessage
+        Return SafeFunction(Function() siteTransactions.TransactionState(Request))
+    End Function
+
 #End Region
 
 #Region "Transfer"

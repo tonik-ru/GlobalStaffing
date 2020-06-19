@@ -23,6 +23,15 @@ Partial Public Class SiteMaster
     Protected WithEvents lnkFavIcon As Global.System.Web.UI.HtmlControls.HtmlLink
     
     '''<summary>
+    '''phCSSTop control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents phCSSTop As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
     '''Body control.
     '''</summary>
     '''<remarks>
@@ -93,4 +102,13 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hamAddMenus As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
+    '''phCSSBottom control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents phCSSBottom As Global.System.Web.UI.WebControls.PlaceHolder
 End Class

@@ -341,9 +341,18 @@ Public Class siteAccounts
         End If
 
         If list IsNot Nothing Then
+            Dim found As Boolean = False
             For Each a As DataItem In list
-                output &= "<option value='" & a.ID & "~" & a.Value & "' " & If(SelectedValue = a.ID, "selected", "") & " data-description='" & a.Value2.Replace("'", """") & "'>" & a.Value & "</option>"
+                If SelectedValue = a.ID Then
+                    output &= "<option value='" & a.ID & "~" & a.Value & "' selected data-description='" & a.Value2.Replace("'", """") & "'>" & a.Value & "</option>"
+                    found = True
+                Else
+                    output &= "<option value='" & a.ID & "~" & a.Value & "' data-description='" & a.Value2.Replace("'", """") & "'>" & a.Value & "</option>"
+                End If
             Next
+            If list.Count > 0 AndAlso (SelectedValue = "" OrElse found = False) Then
+                output = "<option value='' selected>Choose one</option>" & output
+            End If
         End If
         Return output
     End Function

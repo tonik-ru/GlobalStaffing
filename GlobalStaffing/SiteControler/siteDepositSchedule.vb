@@ -194,7 +194,7 @@ Public Class siteDepositSchedule
                 Case ExchangeService.Exchange.Coinbase
                     exchange = ExchangeService.Exchange.Coinbase
             End Select
-            html.Append("<option value='" & X("gr") & "'" & If(X("id").ToString = R("fromAppID").ToString, " selected ", "") & " data-id='" & exchange & "'>" & X("name") & "</Option>")
+            html.Append("<option value='" & X("id") & "'" & If(X("id").ToString = R("fromAppID").ToString, " selected ", "") & " data-id='" & exchange & "'>" & X("name") & "</Option>")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank:</label><div class='col-sm-9'>")

@@ -9,8 +9,12 @@ Public Class DailyProxyHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             Dim dt = Await DB.ExecuteDTAsync(CN, "spGetProxyList", New SqlParameter() {New SqlParameter("@checkSubject", 1)}).ConfigureAwait(False)
-            Dim tasks = dt.Select.Select(Function(x) CheckProxy(x))
-            Await Task.WhenAll(tasks).ConfigureAwait(False)
+            'Dim tasks = dt.Select.Select(Function(x) CheckProxy(x))
+            'Await Task.WhenAll(Tasks).ConfigureAwait(False)
+
+            Parallel.ForEach(dt.Select(""), New ParallelOptions() With {.MaxDegreeOfParallelism = 10}, Sub(x)
+                                                                                                           CheckProxy(x).GetAwaiter.GetResult()
+                                                                                                       End Sub)
         Catch ex As Exception
             Logger.Log("DailyProxyHandler.RunAsync", ex)
         End Try

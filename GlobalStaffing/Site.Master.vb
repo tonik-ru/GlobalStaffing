@@ -204,6 +204,10 @@ Public Class SiteMaster
                     Body.Attributes("class") &= " accver"
             End Select
 
+            Dim Theme As Theme = SessionBasket.CurrentTheme("")
+            phCSSBottom.Controls.Add(New LiteralControl(Optimization.Styles.Render("~/ContentTheme/" & Theme.ID & "/webapp_low-theme.css").ToString))
+            phCSSTop.Controls.Add(New LiteralControl(Optimization.Styles.Render("~/ContentTheme/" & Theme.ID & "/webapp-theme.css").ToString))
+
         Catch ex As Exception
             ShowSystemError(ex)
         End Try

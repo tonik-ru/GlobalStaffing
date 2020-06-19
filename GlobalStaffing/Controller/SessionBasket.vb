@@ -2722,40 +2722,49 @@ Public Class SessionBasket
         End If
     End Function
 
-    Public Shared Function ProcessingState(State As GlobalStaffingCrypto.ExchangeTaskState) As String
+    Public Shared Function ProcessingState(ID As Integer, State As GlobalStaffingCrypto.ExchangeTaskState, OutputText As Boolean) As Object
+        Dim output As DataItem
         Select Case State
             Case GlobalStaffingCrypto.ExchangeTaskState.New
-                Return "<div Class='progress thin'><div Class='progress-bar' style='width:5%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Transfer Started</span>"
-                Case GlobalStaffingCrypto.ExchangeTaskState.PreparingIntermediate
-                Return "<div class='progress thin'><div Class='progress-bar' style='width:10%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Preparing Wallet</span>"
+                output = New DataItem With {.ID = ID, .Value = "5", .Value2 = "Transfer Started"}
+            Case GlobalStaffingCrypto.ExchangeTaskState.PreparingIntermediate
+                output = New DataItem With {.ID = ID, .Value = "10", .Value2 = "Preparing Wallet"}
             Case GlobalStaffingCrypto.ExchangeTaskState.PreparingDone
-                Return "<div class='progress thin'><div Class='progress-bar' style='width:15%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Preparing Transfer</span>"
+                output = New DataItem With {.ID = ID, .Value = "15", .Value2 = "Preparing Transfer"}
             Case GlobalStaffingCrypto.ExchangeTaskState.ReadyForWalletTransfer
-                Return "<div class='progress thin'><div Class='progress-bar' style='width:20%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Transferring to Wallet</span>"
+                output = New DataItem With {.ID = ID, .Value = "20", .Value2 = "Transferring to Wallet"}
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWallet
-                Return "<div class='progress thin'><div Class='progress-bar' style='width:30%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Confirming Transfer</span>"
+                output = New DataItem With {.ID = ID, .Value = "30", .Value2 = "Confirming Transfer"}
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWalletNetConfirmed
-                Return "<div class='progress thin'><div Class='progress-bar' style='width:40%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Transferring to Exchange</span>"
+                output = New DataItem With {.ID = ID, .Value = "40", .Value2 = "Transferring to Exchange"}
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToExchange
-                Return "<div class='progress thin'><div Class='progress-bar' style='width:50%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Exchanging</span>"
+                output = New DataItem With {.ID = ID, .Value = "50", .Value2 = "Exchanging"}
             Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDone
-                Return "<div class='progress thin'><div Class='progress-bar' style='width:60%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Withdrawing from Exchange</span>"
+                output = New DataItem With {.ID = ID, .Value = "60", .Value2 = "Withdrawing from Exchange"}
             Case GlobalStaffingCrypto.ExchangeTaskState.WitdrawnFromExchange, GlobalStaffingCrypto.ExchangeTaskState.AwaitingConsolidation, GlobalStaffingCrypto.ExchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange
-                Return "<div class='progress thin'><div Class='progress-bar' style='width:70%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Withdrawing from Exchange</span>"
+                output = New DataItem With {.ID = ID, .Value = "70", .Value2 = "Withdrawing from Exchange"}
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
-                Return "<div class='progress thin'><div Class='progress-bar' style='width:80%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Waiting to Withdraw to Bank</span>"
+                output = New DataItem With {.ID = ID, .Value = "80", .Value2 = "Waiting to Withdraw to Bank"}
             Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange, GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
-                Return "<div class='progress thin'><div Class='progress-bar' style='width:90%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Withdrawing to Bank</span>"
+                output = New DataItem With {.ID = ID, .Value = "90", .Value2 = "Withdrawing to Bank"}
             Case GlobalStaffingCrypto.ExchangeTaskState.Complete
-                Return "<div class='progress thin'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Completing Transfer</span>"
+                output = New DataItem With {.ID = ID, .Value = "95", .Value2 = "Completing Transfer"}
             Case GlobalStaffingCrypto.ExchangeTaskState.FinalSendingFromImmediate
-                Return "<div class='progress thin'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Completing Transfer</span>"
+                output = New DataItem With {.ID = ID, .Value = "95", .Value2 = "Completing Transfer"}
             Case GlobalStaffingCrypto.ExchangeTaskState.Cancelled
-                Return "Cancelled"
+                output = New DataItem With {.ID = ID, .Value = "0", .Value2 = "Cancelled"}
             Case Else
-                Return "unknown"
+                output = New DataItem With {.ID = ID, .Value = "0", .Value2 = "unknown"}
         End Select
+
+        If OutputText Then
+            Return "<div Class='progress thin'><div Class='progress-bar' data-id='" & ID & "' style='width:" * output.Value & "%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>" & output.Value2 & "</span>"
+        Else
+            Return output
+        End If
     End Function
+
+
 
 
     Public Shared Property SystemState() As Customer.eActiveStatus

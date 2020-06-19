@@ -49,8 +49,12 @@ Public Class StorageWalletBalanceHandler
             End If
 
 
-            Dim aLastBlock As ULong = Await HandlerBase.LastNodeBlock.ConfigureAwait(False)
-            Dim activeWallets As List(Of String) = (Await GlobalStaffingCrypto.Crypto.GetActiveWalletsAsync(addresses, storageLastBlock, aLastBlock).ConfigureAwait(False)).Select(Function(x) x.ToLower).ToList
+            Dim aLastBlock As ULong = (Await HandlerBase.LastNodeBlock.ConfigureAwait(False)) - 1
+            Dim activeWallets As List(Of String) = (Await GlobalStaffingCrypto.Crypto.GetActiveWalletsAsync(addresses, storageLastBlock, aLastBlock).ConfigureAwait(False))?.Select(Function(x) x.ToLower)?.ToList
+            If activeWallets Is Nothing Then
+                Return
+            End If
+
             Dim pList As New List(Of SqlParameter)
 
             For Each w In wallets.Where(Function(x) activeWallets.Contains(x.Address.ToLower))
@@ -88,7 +92,7 @@ Public Class StorageWalletBalanceHandler
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBalanceResult", params.ToArray()).ConfigureAwait(False)
             Next
 
-            plist.Clear()
+            pList.Clear()
             pList.Add(New SqlParameter("@id", 0))
             pList.Add(New SqlParameter("@storageLastBlock", CLng(aLastBlock)))
             Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)

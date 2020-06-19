@@ -31,6 +31,9 @@
     </asp:PlaceHolder>
 
     <webopt:bundlereference runat="server" path="~/Content/css" />
+    <asp:PlaceHolder runat="server" ID="phCSSTop">
+    </asp:PlaceHolder>
+
     <script src="/Scripts/head.min.js"></script>
     <script>
         function tabletClass(x) {
@@ -500,6 +503,8 @@
     </noscript>
 
     <webopt:bundlereference runat="server" path="~/Content/csslow" />
+    <asp:PlaceHolder runat="server" ID="phCSSBottom">
+    </asp:PlaceHolder>
 </body>
 
 </html>

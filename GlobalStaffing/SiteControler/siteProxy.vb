@@ -251,6 +251,7 @@ Public Class siteProxy
 
 
         Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", -1))
         params.Add(New SqlParameter("@zoneID", ZoneID))
         params.Add(New SqlParameter("@name", Name))
         params.Add(New SqlParameter("@proxy", Url))

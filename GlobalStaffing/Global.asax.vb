@@ -293,10 +293,6 @@ Public Class Global_asax
                 End Select
 
                 Dim Theme As Theme = SessionBasket.CurrentTheme(Request.Url.Host)
-                Dim B As Bundle = System.Web.Optimization.BundleTable.Bundles.GetBundleFor("~/Content/css")
-                B.Include("~/ContentTheme/" & Theme.ID & "/webapp-theme.css")
-                B = System.Web.Optimization.BundleTable.Bundles.GetBundleFor("~/Content/csslow")
-                B.Include("~/ContentTheme/" & Theme.ID & "/webapp_low-theme.css")
 
                 Web.HttpContext.Current.Items("_themeID") = Theme.ID
             End If

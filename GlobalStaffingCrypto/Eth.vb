@@ -518,12 +518,12 @@ Public Class Eth
 
         Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionX))()
         Dim output = trList.Select(Function(x)
-                                       If x.AbiType IsNot Nothing AndAlso x.AbiType.Params IsNot Nothing Then
+                                       If x.AbiType IsNot Nothing AndAlso x.AbiType.Params IsNot Nothing AndAlso x.AbiType.Params.FirstOrDefault(Function(y) y.Name = "_to") IsNot Nothing Then
                                            Return x.AbiType.Params.First(Function(z) z.Name = "_to").Value  'erc20
                                        Else
                                            Return x.ToAddress 'eth
                                        End If
-                                   End Function).ToList
+                                   End Function)?.ToList
 
         Return output
     End Function

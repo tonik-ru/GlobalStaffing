@@ -126,8 +126,11 @@
         End Try
     End Sub
 
+    Private Shared fileLock As New Object
     Private Shared Sub WriteLog(rec As String)
-        IO.File.AppendAllText(LogPath, rec)
+        SyncLock fileLock
+            IO.File.AppendAllText(LogPath, rec)
+        End SyncLock
     End Sub
 
     Private Const AllowChars As String = "0123456789abcdefghijklmnopqrstuvwxyz"

@@ -224,7 +224,7 @@ Public Class siteTransactions
                                      OrElse confirmStatus = eTransactionStatus.Step6 _
                                       OrElse confirmStatus = eTransactionStatus.Step7 _
                                       OrElse confirmStatus = eTransactionStatus.SentToDestination) AndAlso R("exchangeState").ToString <> "" Then 'processing
-                            status = SessionBasket.ProcessingState(Val(R("exchangeState").ToString))
+                            status = SessionBasket.ProcessingState(R("id"), Val(R("exchangeState").ToString), True)
                         Else
                             status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value
                         End If
@@ -815,6 +815,29 @@ Public Class siteTransactions
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent("https://dash.sendwyre.com/track/" & ID)
+        Return res
+    End Function
+
+    Public Shared Function TransactionState(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@type", -1))
+        params.Add(New SqlParameter("@ids", ReqParams("ids")))
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
+        Dim output As New List(Of DataItem)
+        For Each R As DataRow In DT.Rows
+            output.Add(SessionBasket.ProcessingState(R("id"), Val(R("exchangeState").ToString), False))
+        Next
+
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 End Class
