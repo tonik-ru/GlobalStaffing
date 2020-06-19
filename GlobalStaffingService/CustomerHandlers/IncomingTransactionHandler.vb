@@ -39,7 +39,7 @@ Public Class IncomingTransactionHandler
 
                     If T.Coin.CoinCode.ToLower = "eth" Then
                         pList.Clear()
-                        pList.Add(New SqlParameter("@id", CustomerID))
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
                         pList.Add(New SqlParameter("@from", IncomingAddress))
                         pList.Add(New SqlParameter("@fromDt", T.BlockDate.AddDays(-2)))
                         Dim dtRes = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spFindOutgoingTransaction", pList.ToArray()).ConfigureAwait(False)
@@ -109,7 +109,7 @@ Public Class IncomingTransactionHandler
                 For Each T In trans.Where(Function(x) x.From.ToLower = IncomingAddress.ToLower AndAlso x.From.ToLower <> x.To.ToLower)
                     pList.Clear()
                     Dim amount = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
-                    pList.Add(New SqlParameter("@id", CustomerID))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
                     pList.Add(New SqlParameter("@txID", T.TxID))
                     pList.Add(New SqlParameter("@from", T.From))
                     pList.Add(New SqlParameter("@to", T.To))
