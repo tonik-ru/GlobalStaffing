@@ -2758,7 +2758,7 @@ Public Class SessionBasket
         End Select
 
         If OutputText Then
-            Return "<div Class='progress thin'><div Class='progress-bar' data-id='" & ID & "' style='width:" * output.Value & "%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>" & output.Value2 & "</span>"
+            Return "<div Class='progress thin'><div Class='progress-bar' data-id='" & ID & "' style='width:" & output.Value & "%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>" & output.Value2 & "</span>"
         Else
             Return output
         End If

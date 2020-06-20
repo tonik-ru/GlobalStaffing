@@ -10,7 +10,7 @@
 
     <script>
         function referHelp() {
-            popIt("message", "", 550, "Refer a friend", "Once someone accepts your invitation and starts using the system to pay other vendors you will earn %.<br><br>Earnings will be applied to your FEE ACCOUNT automatically once transaction was confirmed.<br><br>Spread the word :)<br><br><span class='muted' style='font-size:12px'>Note: This offer subject to change or cancellation without notice</span>");
+            popIt("message", "", 550, "Refer a friend", "Once someone accepts your invitation and starts using the system to pay other vendors you will earn %.<br><br>Earnings calculated based on the precent of profit from transaction, and will be applied to your Primary Account automatically once transaction was confirmed.<br><br>Spread the word :)<br><br><span class='muted' style='font-size:12px'>Note: This offer subject to change or cancellation without notice</span>");
         }
 
         function prepareFundCard(x, id) {

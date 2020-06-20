@@ -505,7 +505,7 @@ Public Class Eth
         Dim wc As New WebClient
         Dim url As String = "http://144.168.49.233:3000/api/ETH/mainnet/address/transactions?fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString
 
-        Dim json As String = Newtonsoft.Json.JsonConvert.SerializeObject(incomingAddresses.ToArray)
+        Dim json As String = Newtonsoft.Json.JsonConvert.SerializeObject(incomingAddresses.Select(Function(x) Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(x)).ToArray)
 
         Dim data As String = Nothing
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
