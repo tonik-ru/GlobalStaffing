@@ -164,6 +164,8 @@
 
         var t1;
         function calcTransferAmount(x, t) {
+            if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
+
             let input = x || "";
             if (input == "" || input == "switch") {
                 input = x0("#txtAmount");

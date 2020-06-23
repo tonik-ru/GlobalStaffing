@@ -916,6 +916,7 @@
 
         var ettmr;
         function estimateTotal(f, t) {
+            if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
             let isSwitch = false;
             let clicked = t || "";
             if (f && f == "switch") {

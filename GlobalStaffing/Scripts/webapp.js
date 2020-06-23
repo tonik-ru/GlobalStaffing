@@ -157,7 +157,6 @@ function executePost(options) {
     } else {
         sendData = window.location.href + "&" + sendData;
     }
-
     loading ? loading.classList.add("visible") : void 0;
     head.ready(["jquery"], function () {
         $.ajax({
@@ -2536,115 +2535,188 @@ function feeValidate(a) {
 }
 
 /* AUTHENTIFICATION */
+var s2fatmr;
 function show2fa(x, feeCheck) {
-    head.ready(["jquery"], function () {
-        var hash = Date.now() + Math.random();
-        var el = "";
-        let type = "none";
-        let script = "";
-        let validate = "";
-        let validateBefore = "";
+    clearTimeout(s2fatmr);
+    s2fatmr = setTimeout(function () {
+        head.ready(["jquery"], function () {
 
-        feeChk = false;
-        if (feeCheck != undefined && feeCheck != null) {
-            feeChk = feeCheck;
-        }
+            var hash = Date.now() + Math.random();
+            var el = "";
+            let type = "none";
+            let script = "";
+            let validate = "";
+            let validateBefore = "";
 
-        if (x == "popItPassObject") {
-            type = popItPassObject["2fa"] || "none";
-            script = popItPassObject["2farun"] || "";
-            validate = ""; // hardcoded to "" blank because it's a second run, validation should already be done
-            validateBefore = "";
-        } else {
-            if (typeof x == "object") {
-                el = x;
+            feeChk = false;
+            if (feeCheck != undefined && feeCheck != null) {
+                feeChk = feeCheck;
+            }
+
+            if (x == "popItPassObject") {
+                type = popItPassObject["2fa"] || "none";
+                script = popItPassObject["2farun"] || "";
+                validate = ""; // hardcoded to "" blank because it's a second run, validation should already be done
+                validateBefore = "";
             } else {
-                el = $("*[onclick^='show2fa']:visible")[0];
-            }
-            type = el.getAttribute("data-2fa") || "none";
-            script = el.getAttribute("data-2farun") || "";
-            if (feeCheck != "success") {
-                validate = el.getAttribute("data-validate") || "";
-                validateBefore = el.getAttribute("data-validateBefore") || "";
-            }
-        }
+                
+                if (typeof x == "object") {
+                    el = x;
+                } else {
+                    el = $("*[onclick^='show2fa']:visible")[0];
+                }
+                if (typeof el != "undefined") {
+                    type = el.getAttribute("data-2fa");
+                    script = el.getAttribute("data-2farun");
+                }
 
-        if (validateBefore != "") {
-            let frm = $("#" + validateBefore);
-            if (frm.length <= 0) {
-                frm = $("." + validateBefore);
+                if (feeCheck != "success") {
+                    validate = el.getAttribute("data-validate") || "";
+                    validateBefore = el.getAttribute("data-validateBefore") || "";
+                }
             }
-            if (frm.length > 0) {
-                let frmFields = frm.find(".req");
-                let pass = true;
-                frmFields.each(function () {
-                    let f = $(this);
-                    if (f.val() == "") {
-                        f.addClass("error");
-                        pass = false;
+            
+            if (validateBefore != "") {
+                let frm = $("#" + validateBefore);
+                if (frm.length <= 0) {
+                    frm = $("." + validateBefore);
+                }
+                if (frm.length > 0) {
+                    let frmFields = frm.find(".req");
+                    let pass = true;
+                    frmFields.each(function () {
+                        let f = $(this);
+                        if (f.val() == "") {
+                            f.addClass("error");
+                            pass = false;
+                        }
+                    });
+
+                    let estm1 = document.querySelector(".transferFunds_estimate");
+                    let estm2 = document.querySelector(".feeTermEst");
+                    if (estm1 && estm1.innerHTML == "$0.00") { pass = false; }
+                    if (estm2 && estm2.innerHTML == "") { pass = false; }
+                    if (!pass) {
+                        return false;
+                    }
+                }
+            }
+            
+            if (validate != "" && feeChk != "success") {
+                loading ? loading.classList.add("visible") : void 0;
+                var validateO = "";
+                var valData = "";
+                if (validate.indexOf(",") > -1) {
+                    console.log("missing multi lo");
+                } else {
+                    validateO = $("#" + validate);
+                    if (validateO.length <= 0) {
+                        validateO = $("." + validate);
+                    }
+                    if (validateO) {
+                        if (validateO[0].tagName == "FORM") {
+                            valData = validateO.serialize();
+                        }
+                    }
+                }
+                let estm1 = document.querySelector(".transferFunds_estimate");
+                if (estm1 && estm1.innerHTML == "$0.00") { loading ? loading.classList.remove("visible") : void 0; return false; }
+
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/walletStartTransferValidate",
+                    data: valData,
+                    success: function () {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        
+                        /* RUN FEE CHECK BEFORE RUNNING 2FA FUNCTION AGAIN */
+                        if (feeChk && feeChk != "success") { // LEAVE IT LIKE THIS
+                            const fee = document.getElementById("hFee").value || "";
+                            const amount = document.getElementById("hTransactionAmount").value || "";
+                            const fromID = document.getElementById("fromID").value || "";
+                            const toID = document.getElementById("fromID").value || "";
+                            const CoinFrom = document.getElementById("fromID").value || "";
+                            const CoinTo = document.getElementById("fromID").value || "";
+                            const CoinCurrency = document.getElementById("fromID").value || "";
+
+                            if (fee != "0") {
+                                executePost({
+                                    send: [{ action: "availableFee" }],
+                                    data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency,
+                                    success: [{ "feeValidate": "data" }]
+                                });
+                            } else {
+                                if (type == "none") {
+                                    show2faPopup.setup({
+                                        type: type
+                                    });
+                                } else {
+                                    show2faPopup.setup({
+                                        type: type,
+                                        script: script,
+                                        hash: hash.toString()
+                                    });
+                                }
+                            }
+                        } else {
+                            if (type == "none") {
+                                show2faPopup.setup({
+                                    type: type
+                                });
+                            } else {
+                                show2faPopup.setup({
+                                    type: type,
+                                    script: script,
+                                    hash: hash.toString()
+                                });
+                            }
+                        }
+
+
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                        return false;
                     }
                 });
-
-                let estm1 = document.querySelector(".transferFunds_estimate");
-                let estm2 = document.querySelector(".feeTermEst");
-                if (estm1 && estm1.innerHTML == "$0.00") { pass = false; }
-                if (estm2 && estm2.innerHTML == "") { pass = false; }
-                if (!pass) {
-                    return false;
-                }
-            }
-        }        
-
-        if (validate != "" && feeChk != "success") {
-            loading ? loading.classList.add("visible") : void 0;
-            var validateO = "";
-            var valData = "";
-            if (validate.indexOf(",") > -1) {
-                console.log("missing multi lo");
             } else {
-                validateO = $("#" + validate);
-                if (validateO.length <= 0) {
-                    validateO = $("." + validate);
-                }
-                if (validateO) {
-                    if (validateO[0].tagName == "FORM") {
-                        valData = validateO.serialize();
-                    }
-                }
-            }
-            let estm1 = document.querySelector(".transferFunds_estimate");
-            if (estm1 && estm1.innerHTML == "$0.00") { loading ? loading.classList.remove("visible") : void 0; return false; }
-
-            $.ajax({
-                type: "POST",
-                url: "/api/Site/walletStartTransferValidate",
-                data: valData,
-                success: function () {
-                    loading ? loading.classList.remove("visible") : void 0;
-
-                    /* RUN FEE CHECK BEFORE RUNNING 2FA FUNCTION AGAIN */
-                    if (feeChk && feeChk != "success") {
-                        const fee = document.getElementById("hFee").value || "";
-                        const amount = document.getElementById("hTransactionAmount").value || "";
-                        const fromID = document.getElementById("fromID").value || "";
-                        const toID = document.getElementById("fromID").value || "";
-                        const CoinFrom = document.getElementById("fromID").value || "";
-                        const CoinTo = document.getElementById("fromID").value || "";
-                        const CoinCurrency = document.getElementById("fromID").value || "";
-
-                        if (fee != "0") {
-                            executePost({
-                                send: [{ action: "availableFee" }],
-                                data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency,
-                                success: [{ "feeValidate": "data" }]
+                /* RUN FEE CHECK BEFORE RUNNING 2FA FUNCTION AGAIN */
+                if (feeChk && feeChk != "success") { // LEAVE IT LIKE THIS
+                    const fee = document.getElementById("hFee").value || "";
+                    const amount = document.getElementById("hTransactionAmount").value || "";
+                    const fromID = document.getElementById("fromID").value || "";
+                    const toID = document.getElementById("fromID").value || "";
+                    const CoinFrom = document.getElementById("fromID").value || "";
+                    const CoinTo = document.getElementById("fromID").value || "";
+                    const CoinCurrency = document.getElementById("fromID").value || "";
+                    if (fee != "0") {
+                        executePost({
+                            send: [{ action: "availableFee" }],
+                            data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency,
+                            success: [{ "feeValidate": "data" }]
+                        });
+                    } else {
+                        if (type == "none") {
+                            show2faPopup.setup({
+                                type: type,
+                                script: script,
+                                hash: hash.toString()
+                            });
+                        } else {
+                            show2faPopup.setup({
+                                type: type,
+                                script: script,
+                                hash: hash.toString()
                             });
                         }
-                        //return;
                     }
-
+                } else {
                     if (type == "none") {
                         show2faPopup.setup({
-                            type: type
+                            type: type,
+                            script: script,
+                            hash: hash.toString()
                         });
                     } else {
                         show2faPopup.setup({
@@ -2653,49 +2725,10 @@ function show2fa(x, feeCheck) {
                             hash: hash.toString()
                         });
                     }
-
-                },
-                error: function (data) {
-                    loading ? loading.classList.remove("visible") : void 0;
-                    ajaxErrorMulti(data, true);
-                    return false;
                 }
-            });
-        } else {
-            /* RUN FEE CHECK BEFORE RUNNING 2FA FUNCTION AGAIN */
-            if (feeChk && feeChk != "success") {
-                const fee = document.getElementById("hFee").value || "";
-                const amount = document.getElementById("hTransactionAmount").value || "";
-                const fromID = document.getElementById("fromID").value || "";
-                const toID = document.getElementById("fromID").value || "";
-                const CoinFrom = document.getElementById("fromID").value || "";
-                const CoinTo = document.getElementById("fromID").value || "";
-                const CoinCurrency = document.getElementById("fromID").value || "";
-                if (fee != "0") {
-                    executePost({
-                        send: [{ action: "availableFee" }],
-                        data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency,
-                        success: [{ "feeValidate": "data" }]
-                    });
-                }
-                return;
             }
-
-            if (type == "none") {
-                show2faPopup.setup({
-                    type: type,
-                    script: script,
-                    hash: hash.toString()
-                });
-            } else {
-                show2faPopup.setup({
-                    type: type,
-                    script: script,
-                    hash: hash.toString()
-                });
-            }
-        }
-    });
+        });
+    }, 100);
 }
 
 var show2faPopup = {

@@ -492,7 +492,6 @@ Public Class siteWallets
         Dim max As String = "<a href='javascript:void(0)' class='btn btn-xxs btn-default transBlncAll' data-tooltip='Transfer all available account funds.' onclick='transBlncAll()'>Max</a>"
 
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
-        'html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeydown='calcTransferAmount(this)'/> " & max & " </div>")
         Dim dd As String = ""
         For Each C As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
             dd &= "<a href='#' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & SessionBasket.RoundingDigits(C.Key) & "' onclick='setAmountLimits(""" & C.Key & """); calcTransferAmount(""switch"", this)'>" & C.Key & "</a>"
@@ -507,7 +506,7 @@ Public Class siteWallets
 
         html.Append("<div class='mod_input_w_dd AlignCenter fancy match_context_dd'>
                     " & dd & "
-                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control text-center req' placeholder='Amount' onkeyup='calcTransferAmount(this)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'>
+                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control text-center req' placeholder='Amount' onkeyup='calcTransferAmount(this)' onchange='calcTransferAmount(this)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'>
                 </div>")
         html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "' data-decimals='" & SessionBasket.RoundingDigits(fromCurrency) & "'/>")
         html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>

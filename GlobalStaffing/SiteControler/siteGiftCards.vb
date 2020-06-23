@@ -114,7 +114,7 @@ Public Class siteGiftCards
                     </div>
                 </div>
 
-                <button type='button' id='initiateTransferBtn' class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='cardCreateInfo' data-2Fa='" & securityType & "' data-2Farun='createCard(~token~)' onclick='show2fa(this, true);'>Create a Card</button>
+                <a href='javascript:void(0)' id='initiateTransferBtn' class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='cardCreateInfo' data-2Fa='" & securityType & "' data-2Farun='createCard(~token~)' onclick='show2fa(this, true);'>Create a Card</a>
             </div>
             </form>
         ")

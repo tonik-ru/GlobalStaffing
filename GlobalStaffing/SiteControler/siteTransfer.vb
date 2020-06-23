@@ -976,7 +976,7 @@ Public Class siteTransfer
 
             <div class='gc-popenter'>
                 <div class='mod_input_w_dd fancy nodd wide'>
-                    <input type ='text' name='txtInvoiceID' id='txtInvoiceID' class='form-control req' placeholder='Enter Bitpay URL' onkeyup='estimateTotal(this)'>
+                    <input type ='text' name='txtInvoiceID' id='txtInvoiceID' class='form-control req' placeholder='Enter Bitpay URL' onkeyup='estimateTotal(this)' onchange='estimateTotal(this)'>
                 </div>
             </div>
 
@@ -1031,7 +1031,7 @@ Public Class siteTransfer
                  If(Profile.toAddress.Replace("123", "") = "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:270px; width:100%; margin-bottom:15px; font-weight:400;'/>", "")) & "
                 <div class='mod_input_w_dd fancy'>
                     " & dd & "
-                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onkeyup='estimateTotal(this)'>
+                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onkeyup='estimateTotal(this)' onchange='estimateTotal(this)'>
                 </div>
             </div>
 

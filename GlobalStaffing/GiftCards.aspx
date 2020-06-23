@@ -150,6 +150,7 @@
 
     var calcTmr;
     function calculateTotal(inputBox) {
+        if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
         body.classList.add("pc");
         clearTimeout(calcTmr);
         calcTmr = setTimeout(function () {
