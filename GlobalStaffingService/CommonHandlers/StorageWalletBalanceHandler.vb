@@ -49,7 +49,7 @@ Public Class StorageWalletBalanceHandler
             End If
 
 
-            Dim aLastBlock As ULong = (Await HandlerBase.LastNodeBlock.ConfigureAwait(False)) - 1
+            Dim aLastBlock As ULong = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").First).ConfigureAwait(False)) - 2
             Dim activeWallets As List(Of String) = (Await GlobalStaffingCrypto.Crypto.GetActiveWalletsAsync(addresses, storageLastBlock, aLastBlock).ConfigureAwait(False))?.Select(Function(x) x.ToLower)?.ToList
             If activeWallets Is Nothing Then
                 Return

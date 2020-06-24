@@ -356,24 +356,6 @@ Public MustInherit Class HandlerBase
     End Function
 
 
-    Private Shared nLastBlock As ULong = 0
-    Private Shared nLastBlockDate As DateTime = DateTime.MinValue
-
-    Private Shared StrictNodeAccessLimit As New SemaphoreSlim(1, 1)
-    Public Shared Async Function LastNodeBlock() As Task(Of ULong)
-        Await StrictNodeAccessLimit.WaitAsync().ConfigureAwait(False)
-        Try
-            If nLastBlockDate.AddSeconds(15) < Now Then
-                nLastBlockDate = Now
-                nLastBlock = Await Eth.GetLastBlock.ConfigureAwait(False)
-            End If
-        Finally
-            StrictNodeAccessLimit.Release(1)
-        End Try
-
-        Return nLastBlock
-    End Function
-
 #Region "IDisposable Support"
     Private disposedValue As Boolean ' To detect redundant calls
 

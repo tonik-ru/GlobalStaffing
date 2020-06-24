@@ -27,7 +27,7 @@ Public Class ArchiveAppHandler
                                                                                                                                                 End Function).ToList
             a.ForEach(Sub(x) addresses.AddRange(x))
 
-            Dim aLastBlock As ULong = Await LastNodeBlock.ConfigureAwait(False)
+            Dim aLastBlock As ULong = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(CoinList.Where(Function(x) x.CoinCode.ToLower = "usdc" Or x.CoinCode.ToLower = "eth").First).ConfigureAwait(False)
             Dim activeWallets As List(Of String) = Await GlobalStaffingCrypto.Crypto.GetActiveWalletsAsync(addresses, ArchiveLastBlock, aLastBlock).ConfigureAwait(False)
             Dim params As New List(Of SqlParameter)
 

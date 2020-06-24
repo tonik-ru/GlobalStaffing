@@ -16,7 +16,7 @@ Public Class IncomingTransactionHandler
             End If
 
             Dim trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(IncomingAddress, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList, StartDate.ToUniversalTime, LastBlock + 1).ConfigureAwait(False)
-            Dim lastBlockRead = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)
+            Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)) - 2
 
             For Each T In trans.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower)
                 If T.Coin.CoinCode.ToLower = "eth" Then
@@ -35,24 +35,24 @@ Public Class IncomingTransactionHandler
 
             Next
             For Each T In trans.Where(Function(x) x.From.ToLower = IncomingAddress.ToLower AndAlso x.From.ToLower <> x.To.ToLower)
-                    Dim pList As New List(Of SqlParameter)
-                    Dim amount = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@txID", T.TxID))
-                    pList.Add(New SqlParameter("@from", T.From))
-                    pList.Add(New SqlParameter("@to", T.To))
-                    pList.Add(New SqlParameter("@coinCode", T.Coin.CoinCode))
-                    pList.Add(New SqlParameter("@amount", amount))
-                    pList.Add(New SqlParameter("@fromDt", T.BlockDate.AddDays(-2)))
-                    Dim dtRes = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spFindOutgoingTransaction", pList.ToArray()).ConfigureAwait(False)
-                    If dtRes.Rows.Count > 0 AndAlso CInt(dtRes.Rows(0)("alert")) = 1 Then
+                Dim pList As New List(Of SqlParameter)
+                Dim amount = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
+                pList.Add(New SqlParameter("@customerID", CustomerID))
+                pList.Add(New SqlParameter("@txID", T.TxID))
+                pList.Add(New SqlParameter("@from", T.From))
+                pList.Add(New SqlParameter("@to", T.To))
+                pList.Add(New SqlParameter("@coinCode", T.Coin.CoinCode))
+                pList.Add(New SqlParameter("@amount", amount))
+                pList.Add(New SqlParameter("@fromDt", T.BlockDate.AddDays(-2)))
+                Dim dtRes = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spFindOutgoingTransaction", pList.ToArray()).ConfigureAwait(False)
+                If dtRes.Rows.Count > 0 AndAlso CInt(dtRes.Rows(0)("alert")) = 1 Then
                     'GlobalStaffing.SessionBasket.SystemState = GlobalStaffing.Customer.eActiveStatus.Locked
                     Await Logger.SendEmailNotificationAsync(Nothing, "ALERT! Unlogged transaction discovered. CustomerID: " & CustomerID.ToString() & " WalletAddress: " & IncomingAddress & " txID: " & T.TxID).ConfigureAwait(False)
                     EmergencyBackup()
-                    End If
-                Next
+                End If
+            Next
 
-                Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) < lastBlockRead - 5).ToList
+            Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).ToList
             If trList IsNot Nothing AndAlso trList.Count > 0 Then
                 Dim pList As New List(Of SqlParameter)
                 Dim ethReplAddr As String = Nothing
@@ -143,7 +143,7 @@ Public Class IncomingTransactionHandler
             Else
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@id", CustomerID))
-                pList.Add(New SqlParameter("@lastBlock", CLng(lastBlockRead - 1)))
+                pList.Add(New SqlParameter("@lastBlock", CLng(lastBlockRead)))
                 Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
             End If
 

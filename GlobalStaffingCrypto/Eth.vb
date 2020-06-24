@@ -227,7 +227,7 @@ Public Class Eth
             startBlk = Await FindStartBlock(startDate).ConfigureAwait(False)
         End If
 
-        Dim endBlk = Await GetLastBlockAsync().ConfigureAwait(False)
+        Dim endBlk = Await GetLastBlock().ConfigureAwait(False)
 
         Dim TransferEvents As New List(Of TransferEvent)
         Dim tasks = coins.Select(Function(x) GetTransactionsForCoinAsync(incomingAddress, x, startBlk, endBlk))
@@ -240,19 +240,18 @@ Public Class Eth
         Return FindStartBlock(startDate, BigInteger.Zero)
     End Function
     Private Shared Async Function FindStartBlock(startDate As Date, StartBlock As BigInteger) As Task(Of BigInteger)
-        Dim latest As HexBigInteger
+        Dim latest As BigInteger
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Await Log("FindStartBlock").ConfigureAwait(False)
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
-
-            latest = Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)
+            latest = New BigInteger(Await GetLastBlock.ConfigureAwait(False))
         Finally
             NodeAccessLimit.Release(1)
         End Try
         Dim lo As BigInteger = StartBlock
-        Dim hi As BigInteger = latest.Value - 1
+        Dim hi As BigInteger = latest - 1
         If blockDates.Count > 0 Then
             Await blockDatesLock.WaitAsync().ConfigureAwait(False)
             Try
@@ -413,11 +412,18 @@ Public Class Eth
 
     Private Shared GetLastBlockDt As DateTime
     Private Shared GetLastBlockValue As ULong
-    Public Shared Async Function GetLastBlock() As Task(Of ULong)
-        If GetLastBlockDt.AddMinutes(2) < Now Then
-            GetLastBlockValue = Await GetLastBlockAsync.ConfigureAwait(False) ' (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
-            GetLastBlockDt = Now
-        End If
+    Private Shared StrictNodeAccessLimit As New SemaphoreSlim(1, 1)
+    Friend Shared Async Function GetLastBlock() As Task(Of ULong)
+        Await StrictNodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            If GetLastBlockDt.AddSeconds(30) < Now Then
+                GetLastBlockDt = Now
+                GetLastBlockValue = Await Eth.GetLastBlockAsync.ConfigureAwait(False)
+            End If
+        Finally
+            StrictNodeAccessLimit.Release(1)
+        End Try
+
         Return GetLastBlockValue
     End Function
 
@@ -1032,7 +1038,7 @@ Public Class Eth
     End Function
 
     Public Shared Async Function Log(text As String) As Task
-        Return
+        'Return
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try

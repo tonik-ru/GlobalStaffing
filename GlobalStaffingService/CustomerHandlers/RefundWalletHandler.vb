@@ -42,16 +42,22 @@ Public Class RefundWalletHandler
 
             txList = DT.Select().Select(Function(x) New Transaction(CN, x)).ToList
             Dim trans = Await GlobalStaffingCrypto.Crypto.GetNewTransactionsAsync(RefundWallet, Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").ToList, StartDate.ToUniversalTime, RefundWalletLastBlock + 1).ConfigureAwait(False)
-            Dim lastBlockRead = Await LastNodeBlock.ConfigureAwait(False) ' Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)
-            Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) < lastBlockRead - 5).ToList
+            Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").First).ConfigureAwait(False)) - 2
+            Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).ToList
             If trList IsNot Nothing AndAlso trList.Count > 0 Then
                 Dim ethReplAddr = Eth.GetWalletAddress(PendingTransactionHandler.RefundReplenishment.PrivateKey).ToLower
                 Dim pList As New List(Of SqlParameter)
-                Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(RefundWallet, CoinList.First).ConfigureAwait(False))
+                Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(RefundWallet, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).First).ConfigureAwait(False))
                 For Each T In trList
                     If Service1.isPaused(CustomerID) Then Return
                     If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
-                    If balance < T.Amount Then Continue For
+                    If balance < T.Amount Then
+                        Logger.Log("RefundWalletHandler.RunAsync", New Exception("Not enough funds to issue refund. refund wallet:" & RefundWallet & " txID: " & T.TxID & " amount: " & T.Amount))
+                        If balance = 0 Then
+                            Continue For
+                        End If
+                        T.Amount = balance
+                    End If
 
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim tx = txList.FirstOrDefault(Function(x) (Not String.IsNullOrEmpty(x.txID) AndAlso x.txID = T.TxID) _
@@ -122,7 +128,7 @@ Public Class RefundWalletHandler
             Else
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@id", CustomerID))
-                pList.Add(New SqlParameter("@refundWalletlastBlock", CLng(lastBlockRead - 1)))
+                pList.Add(New SqlParameter("@refundWalletlastBlock", CLng(lastBlockRead)))
                 Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
             End If
 

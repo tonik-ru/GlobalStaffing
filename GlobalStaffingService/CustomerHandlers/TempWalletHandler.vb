@@ -19,9 +19,9 @@ Public Class TempWalletHandler
                 If StartDate > Now Then Return
                 If String.IsNullOrEmpty(TempWallet) Then Return
                 Dim coinList = Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList
-                Dim lastBlockRead = Await LastNodeBlock.ConfigureAwait(False) ' GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)
+                Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coinList.Where(Function(x) x.CoinCode.ToLower <> "btc").First).ConfigureAwait(False)) - 2
                 Dim trans = Await GlobalStaffingCrypto.Crypto.GetNewTransactionsAsync(TempWallet, coinList, StartDate.ToUniversalTime, Math.Min(TempWalletLastBlock + 1, lastBlockRead - 10)).ConfigureAwait(False)
-                Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) < lastBlockRead - 5).ToList
+                Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).ToList
                 If trList IsNot Nothing AndAlso trList.Count > 0 Then
                     Dim dtUS As String = Today.ToString("MM.dd.yyyy")
                     Dim dtUA As String = Today.ToString("dd.MM.yyyy")
@@ -123,7 +123,7 @@ Public Class TempWalletHandler
                 Else
                     Dim pList As New List(Of SqlParameter)
                     pList.Add(New SqlParameter("@id", CustomerID))
-                    pList.Add(New SqlParameter("@tempWalletLastBlock", CLng(lastBlockRead - 1)))
+                    pList.Add(New SqlParameter("@tempWalletLastBlock", CLng(lastBlockRead)))
                     Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
                 End If
 
