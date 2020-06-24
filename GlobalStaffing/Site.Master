@@ -251,7 +251,7 @@
                             </div>
                             <%If AllowInvoices Then %>
                             <div class="nav_item">
-                                <a href="/Wallets">Accounts</a>
+                                <a href="/Wallets">Dashboard</a>
                             </div>
                             <%End if%>
                             <%If AllowTransfer Then %>
@@ -389,7 +389,7 @@
                     <div class="hamMid">
                         <%If AllowInvoices Then %>
                         <div class="hm_mP">
-                            <a href="/Wallets">Accounts</a>
+                            <a href="/Wallets">Dashboard</a>
                         </div>
                         <% End if%>
                         <%If AllowTransfer Then %>

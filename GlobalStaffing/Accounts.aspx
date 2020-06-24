@@ -16,7 +16,7 @@
                     <h2><%: Title %></h2>
                 </div>  
                 <div class="switch_tabs">
-                    <a class="switch_tab <%=If(hTabActive.Value = "Accounts", "active", "")%>" data-id="sw_Account" data-switchrun="search(1)">Accounts</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Accounts", "active", "")%>" data-id="sw_Account" data-switchrun="search(1)">Dashboard</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "Wallets", "active", "")%>" data-id="sw_Wallet" data-switchrun="search(4)">Wallet</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "App", "active", "")%>" data-id="sw_App" data-switchrun="search(2)">Apps</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_Debit" data-switchrun="search(5)">Debit Cards</a>
@@ -547,7 +547,8 @@
                             }
                         } else {
                             if (pos) {
-                                pos.innerHTML += data;
+                                let ch = pos.innerHTML;
+                                pos.innerHTML = data + ch;
                             }
                         }
 

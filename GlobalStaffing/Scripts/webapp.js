@@ -448,7 +448,8 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
                             }
                         } else {
                             if (pos) {
-                                pos.innerHTML += data;
+                                let ch = pos.innerHTML;
+                                pos.innerHTML = data + ch;
                             } else {
                                 window.location.reload();
                             }
@@ -2343,12 +2344,14 @@ function switchTabsClick(a,parent) {
     var tab = "";
     let switchRun = "";
     let p = parent || "";
+    var pTab = "";
+    debugger
     localStorage.removeItem("switchTabsClick");
     if (typeof a != "string") {
         if (a) {
             var tabBox = a.getAttribute("data-id");
             var sub = "";
-            if (tabBox.indexOf(":") > -1) {
+            if (tabBox != null && tabBox.indexOf(":") > -1) {
                 sub = tabBox.split(":")[1];
                 tabBox = tabBox.split(":")[0];
             }
@@ -2395,7 +2398,8 @@ function switchTabsClick(a,parent) {
         if (p == "") {
             tab = document.querySelector("[data-id='" + a + "']");
         } else {
-            tab = document.querySelector("[data-id='"+ p + ":" + a + "']");
+            tab = document.querySelector("[data-id='" + p + ":" + a + "']");
+            pTab = document.querySelector("[data-id='" + p + "']");
         }
         if (tab) {
             if (tab.dataset.switchrun != undefined) {
@@ -2422,6 +2426,9 @@ function switchTabsClick(a,parent) {
     if (tabs) {
         tabs.querySelectorAll(".switch_tab").forEach((el) => { el.classList.remove("active") });
     }
+    if (typeof pTab == "object") {
+        pTab.classList.add("active");
+    }
     if (tab) {
         tab.classList.add("active");
     }
@@ -2441,9 +2448,7 @@ function switchTabsClick(a,parent) {
                     });
                 }
             }
-        }
 
-        if (component) {
             component.querySelector("#" + tabBox).classList.add("active");
             if (p != "") {
                 component.closest(".switch_tabs_component").querySelector("#" + p).classList.add("active");
@@ -2488,10 +2493,10 @@ function showAddressQR(address, displayname) {
         '               <b id="pAddLbl" data-text="Wallet Address">Wallet Address</b>' +
         '               <a href="https://etherscan.io/address/' + address + '" class="link-icon" target="_blank"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>View Blockchain</a>' +
         '            </span>' +
-        '            <div class="qrinput_clip_wrp"><input id="divAddress" class="qrDepoAddress" value="' + address + '" onclick="selectAll()" readonly /><a href="javascript:void(0)" onclick="copyTextToClipboard(this,\'' + address +'\')"><svg class="icon-files"><use xlink:href="/content/icons/icons.svg#icon-files"></use></svg></a></div>' +
+        '            <div class="qrinput_clip_wrp"><input id="divAddress" class="qrDepoAddress mfs70" value="' + address + '" onclick="selectAll()" readonly /><a href="javascript:void(0)" onclick="copyTextToClipboard(this,\'' + address +'\')"><svg class="icon-files"><use xlink:href="/content/icons/icons.svg#icon-files"></use></svg></a></div>' +
         '    </div>' +
         '</div>' +
-        '<div class="editModuleFooter widget"> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-primary">Done</a> </div>';
+        '<div class="editModuleFooter widget"> <a href="/Transactions?w=' + address +'" class="btn btn-primary minw40">Account Activity</a> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-danger minw40">Close</a> </div>';
 
     overlayBox.setup({
         content: content,
