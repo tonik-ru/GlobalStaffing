@@ -2345,7 +2345,6 @@ function switchTabsClick(a,parent) {
     let switchRun = "";
     let p = parent || "";
     var pTab = "";
-    debugger
     localStorage.removeItem("switchTabsClick");
     if (typeof a != "string") {
         if (a) {
