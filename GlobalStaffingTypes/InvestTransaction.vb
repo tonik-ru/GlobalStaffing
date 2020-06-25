@@ -3,7 +3,7 @@
         id = GlobalStaffing.Common.ConvertInteger(R("id"))
         customerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
         accountID = GlobalStaffing.Common.ConvertInteger(R("accountID"))
-        appID = GlobalStaffing.Common.ConvertInteger(R("appID"))
+        'appID = GlobalStaffing.Common.ConvertInteger(R("appID"))
         fromWallet = GlobalStaffing.Common.ConvertString(R("fromWallet"))
         toWallet = GlobalStaffing.Common.ConvertString(R("toWallet"))
         coinCode = GlobalStaffing.Common.ConvertString(R("coinCode"))
@@ -25,7 +25,7 @@
     Public Property id As Integer
     Public Property customerID As Integer
     Public Property accountID As Integer
-    Public Property appID As Integer
+    'Public Property appID As Integer
     Public Property fromWallet As String
     Public Property toWallet As String
     Public Property coinCode As String

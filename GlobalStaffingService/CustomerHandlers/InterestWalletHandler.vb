@@ -20,36 +20,39 @@ Public Class InterestWalletHandler
             For Each T In tList
                 If Service1.isPaused(CustomerID) Then Return
                 currentTransaction = T
-                Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
-                If A Is Nothing Then
+                Dim W = Wallets.FirstOrDefault(Function(x) x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
+                'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
+                If W Is Nothing Then
                     Await CancelTransactionWithError(T, Nothing, Nothing, "Invest app not found").ConfigureAwait(False)
                     Return
                 End If
-                Await ProcessTransaction5(currentTransaction, A).ConfigureAwait(False)
+                Await ProcessTransaction5(currentTransaction, W.App).ConfigureAwait(False)
             Next
 
             tList = Await LoadTransactions(4).ConfigureAwait(False) ' Load interest transactions in progress
             For Each T In tList
                 If Service1.isPaused(CustomerID) Then Return
                 currentTransaction = T
-                Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
-                If A Is Nothing Then
+                Dim W = Wallets.FirstOrDefault(Function(x) x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
+                'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
+                If W Is Nothing Then
                     Await CancelTransactionWithError(T, Nothing, Nothing, "Invest account not found").ConfigureAwait(False)
                     Return
                 End If
-                Await ProcessTransaction4(currentTransaction, A).ConfigureAwait(False)
+                Await ProcessTransaction4(currentTransaction, W.App).ConfigureAwait(False)
             Next
 
             tList = Await LoadTransactions(1).ConfigureAwait(False) ' Load pending interest transactions
             For Each T In tList
                 If Service1.isPaused(CustomerID) Then Return
                 currentTransaction = T
-                Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
-                If A Is Nothing Then
+                Dim W = Wallets.FirstOrDefault(Function(x) x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
+                'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
+                If W Is Nothing Then
                     Await CancelTransactionWithError(T, Nothing, Nothing, "Interest account not found").ConfigureAwait(False)
                     Return
                 End If
-                Await ProcessTransaction(currentTransaction, A).ConfigureAwait(False)
+                Await ProcessTransaction(currentTransaction, W.App).ConfigureAwait(False)
             Next
 
         Catch ex As Exception

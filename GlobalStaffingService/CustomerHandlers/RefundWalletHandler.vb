@@ -41,8 +41,8 @@ Public Class RefundWalletHandler
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 8), New SqlParameter("@fromDt", Today.AddDays(-2))}).ConfigureAwait(False)
 
             txList = DT.Select().Select(Function(x) New Transaction(CN, x)).ToList
+            Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").First).ConfigureAwait(False))
             Dim trans = Await GlobalStaffingCrypto.Crypto.GetNewTransactionsAsync(RefundWallet, Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").ToList, StartDate.ToUniversalTime, RefundWalletLastBlock + 1).ConfigureAwait(False)
-            Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").First).ConfigureAwait(False)) - 2
             Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).ToList
             If trList IsNot Nothing AndAlso trList.Count > 0 Then
                 Dim ethReplAddr = Eth.GetWalletAddress(PendingTransactionHandler.RefundReplenishment.PrivateKey).ToLower

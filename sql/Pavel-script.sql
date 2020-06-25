@@ -25,3 +25,98 @@ AS
 	else
 		select 0 as alert
 GO
+ALTER PROC [dbo].[spSaveInvestTransaction]
+	@id INT,
+	@customerID INT,
+	@accountID int = null,
+	@parentTransactionID INT=NULL,
+	@fromWallet NVARCHAR(50)=null,
+	@toWallet NVARCHAR(50)=null,
+	@coinCode NVARCHAR(20)=null,
+	@amount DECIMAL(38,18)= null,
+	@amountFiat MONEY= null,
+	@txID NVARCHAR(300)= null,
+	@marketTxID NVARCHAR(300) = null,
+	@confirmStatus TINYINT= null,
+	@confirmDate DATETIME= null,
+	@typeID INT=null,
+	@userID INT= null,
+	@lastError NVARCHAR(MAX)= null
+AS
+	IF @id<=0
+	BEGIN
+		--check for existing
+		select @id = id from investTransaction where parentTransactionID = @parentTransactionID and typeID = @typeID
+		if @id > 0
+		begin
+			SELECT @id id
+			return
+		end
+		
+
+		INSERT dbo.investTransaction
+		(
+		    customerID,
+		    accountID,
+			parentTransactionID,
+		    fromWallet,
+		    toWallet,
+		    coinCode,
+		    amount,
+		    amountFiat,
+		    txID,
+			marketTxID,
+		    confirmStatus,
+		    confirmDate,
+		    typeID,
+		    createDate,
+		    createBy,
+		    updateDate,
+		    updateBy,
+		    lastError
+		)
+		VALUES
+		(   @customerID,
+		    @accountID,
+			@parentTransactionID,
+		    @fromWallet,
+		    @toWallet,  
+		    @coinCode,  
+		    @amount,    
+		    @amountFiat,
+		    @txID,      
+			@marketTxID,
+		    @confirmStatus,
+		    @confirmDate, 
+		    @typeID,      
+		    GETDATE(), -- createDate - datetime
+		    @userID, 
+		    GETDATE(), -- updateDate - datetime
+		    @userID, 
+		    @lastError 
+		    )
+		SELECT SCOPE_IDENTITY() id
+    END
+	ELSE
+    BEGIN
+		UPDATE dbo.investTransaction
+		SET fromWallet=ISNULL(@fromWallet,fromWallet),
+			toWallet=ISNULL(@toWallet,toWallet),
+			coinCode=ISNULL(@coinCode,coinCode),
+			amount=ISNULL(@amount,amount),
+			amountFiat=ISNULL(@amountFiat,amountFiat),
+			txID=ISNULL(@txID,txID),
+			marketTxID=ISNULL(@marketTxID,marketTxID),
+			confirmStatus=ISNULL(@confirmStatus,confirmStatus),
+			confirmDate=ISNULL(@confirmDate,confirmDate),
+			typeID=ISNULL(@typeID,typeID),
+			updateBy=ISNULL(@userID,updateBy),
+			lastError=ISNULL(@lastError,lastError),
+			updateDate=GETDATE()
+		WHERE id=@id
+		IF @@ROWCOUNT>0
+			SELECT @id id
+		ELSE
+			SELECT 0 id
+    END
+GO
