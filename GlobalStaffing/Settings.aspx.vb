@@ -56,6 +56,7 @@ Public Class Settings
             If U.SuperUser OrElse SessionBasket.CurrentVisitor?.ActiveCustomer.MasterUserID = U.ID Then
                 divCustomer.Visible = True
                 divSettingsFees.Visible = U.SuperUser
+                cusFee.Visible = U.SuperUser
                 divSettingsProfile.Visible = U.SuperUser
             Else
                 divCustomer.Visible = False
@@ -476,7 +477,7 @@ Public Class Settings
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUserDevice", New SqlParameter() {New SqlParameter("userid", SessionBasket.CurrentVisitor.User.ID)})
         Dim html As New StringBuilder
-        html.Append("<table class='cell-valignMiddle noAction'>
+        html.Append("<table class='w100 cell-valignMiddle noAction'>
                     <tr>
                         <th>Device</td>
                         <th>Recent Signin</td>

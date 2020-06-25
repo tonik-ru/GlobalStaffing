@@ -19,18 +19,18 @@ Public Class Users
 
             If Page.IsPostBack = False Then
                 html.Append(
-                    "    <Table Class=""cell-valignMiddle"">" &
+                    "    <Table Class=""cell-valignMiddle tiny"">" &
                     "        <thead>" &
                     "            <th>Username</th>" &
                     "            <th>First Name</th>" &
                     "            <th>Last Name</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Transfers</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Profiles</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Recipients</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Transactions</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Users</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Deposits</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Internal Invoices</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell fs80"">Transfers</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell fs80"">Profiles</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell fs80"">Recipients</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell fs80"">Transactions</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell fs80"">Users</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell fs80"">Deposits</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell fs80"">Invoices</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")

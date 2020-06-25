@@ -23,13 +23,15 @@
                 lnkCustomer.HRef = "javascript:void(redirectStorage('/settings', 'switchTabsClick', 'cus'))"
                 lnkSecurity.HRef = "javascript:void(redirectStorage('/settings', 'switchTabsClick', 'security'))"
                 lnkNotify.HRef = "javascript:void(redirectStorage('/settings', 'switchTabsClick', 'notify'))"
-                lnkAccounting.HRef = "javascript:void(redirectStorage('/settings', 'switchTabsClick', 'qb'))"
+                lnkAccounting.HRef = "javascript:void(redirectStorage('/settings', 'switchTabsClick', 'accounting'))"
         End Select
 
         If pageName = "Users" Then
             lnkUsers.HRef = "javascript:void(0)"
+            lnkUsers.Attributes("class") &= " active"
         ElseIf pageName = "Billing" Then
             lnkBilling.HRef = "javascript:void(0)"
+            lnkBilling.Attributes("class") &= " active"
         End If
     End Sub
 

@@ -4,87 +4,91 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div>
-        <div class="container">
-            <div class="content_title wMod">
-                <h2><%: Title %></h2>
-            </div>
-            <div class="switch_tabs w100">
-                <%If AllowCustomerProfile Then %><a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Customer Information</a><%End if%>
-                <%If AllowUsers Then %><a class="switch_tab" id="A1" href="/Users">Users</a><%End if%>
-                <a class="switch_tab" data-id="security" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'security')">Security</a>
-                <%If AllowNotifications Then %><a class="switch_tab" data-id="notify" id="lnkNotify" runat="server" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'notify')">Notifications</a><%End if%>
-                <a class="switch_tab active" id="A2" href="/Billing">Billing</a>
-                <a class="switch_tab" data-id="qb" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">Accounting</a>
-            </div>
-        </div>
-    </div>
-
-    <uc1:SettingsSideMenu runat="server" ID="SettingsSideMenu" />
-
      <div class="container page_main clearfix">
-        <div class="switch_tabs_component">
-            <div class="switch_tabs_content">
-                <div id="sw_ab" class="switch_tab_box active">
-                    <div class="row billing_wrp">
-                        <div class="col col-12 col-sm-12 col-md-12 col-lg-4">
-                            <div Class="form_regular mb-0 w100 maxw100 borderRadius shadow-normal p-r bbl0 bbr0 pt-4 pb-4" style="z-index:2; padding-left:0; padding-right:0;">
-                                <span class="h2 t-6 db mb-0 text-center"><asp:Label ID="lblCurrentBalance" runat="server">$500.00</asp:Label></span>
-                                <span class="db text-center">Fee Account Balance</span>
-                                <asp:PlaceHolder runat="server" ID="phBalance">
-                                <hr>
-                                <table class="dt AlignCenter text-left">
-                                    <tr>
-                                        <td>Available:&nbsp;&nbsp;</td>
-                                        <td class="text-right"><b><asp:Label ID="lblAvailBalance" runat="server"></asp:Label></b></td>
-                                    </tr>
-                                    <tr>
-                                        <td>Pending:&nbsp;&nbsp;</td>
-                                        <td class="text-right"><b><asp:Label ID="lblPendingBalance" runat="server"></asp:Label></b><span data-tooltip='Estimated fee reserved until all your pending transactions are complete'><svg class='icon-help-circled svg-16 muted  p-r ml-1 db'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></span></td>
-                                    </tr>
-                                </table>
-                                </asp:PlaceHolder> 
+        <div class="Settings_wrp borderRadius">
+            <uc1:SettingsSideMenu runat="server" ID="SettingsSideMenu" />
+    
+            <div class="Settings_content borderRadius">
+                <div class="switch_tabs_component">
+                    <div class="switch_tabs_content dt w100 m0 bg-white">
+                        <div id="billing" class="switch_tab_box active">
+                            <h4 class="t-6 p30 m0">Billing Information</h4>
+
+                            <div class="switch_tabs w100 sub">
+                                <!-- data-id variation of a sub menu > parent:sub -->
+                                <a class="switch_tab active" data-id="billing:account" id="billingAccount">Fee Account</a>
+                                <a class="switch_tab" data-id="billing:fee" id="billingFee">Fee Details</a>
                             </div>
-                            <div Class="form_regular mt-0 w100 maxw100 borderRadius shadow-normal btl0 btr0 pt-3 pb-3 mb-4" style="background:#F9FAFC;">
-                                <div class="form-row align-items-center justify-content-center">
-                                    <div class="col-auto">
-                                        <label class="form-check-label t-6" for="inlineFormInput">Auto Replenish</label>
-                                    </div>
-                                    <div class="col-auto">
-                                        <asp:DropDownList ID="cboAutoReplenish" ClientIDMode="Static" runat="server" CssClass="form-control" onchange="autoRepl()">
-                                            <asp:ListItem Value="0">Off</asp:ListItem>
-                                        </asp:DropDownList>
-                                    </div>
-                                 </div>
+
+                            <div class="switch_tabs_component">
+                                <div id="account" class="switch_tab_box active">
+                                    <div class="billing_acc_info p30">
+                                        <div Class="form_regular mb-0 borderRadius shadow-normal p-r bbl0 bbr0 pt-4 pb-4" style=" max-width:400px; z-index:2; padding-left:0; padding-right:0;">
+                                            <span class="h2 t-6 db mb-0 text-center"><asp:Label ID="lblCurrentBalance" runat="server">$500.00</asp:Label></span>
+                                            <span class="db text-center">Fee Account Balance</span>
+                                            <asp:PlaceHolder runat="server" ID="phBalance">
+                                            <hr>
+                                            <table class="dt AlignCenter text-left">
+                                                <tr>
+                                                    <td>Available:&nbsp;&nbsp;</td>
+                                                    <td class="text-right"><b><asp:Label ID="lblAvailBalance" runat="server"></asp:Label></b></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Pending:&nbsp;&nbsp;</td>
+                                                    <td class="text-right"><b><asp:Label ID="lblPendingBalance" runat="server"></asp:Label></b><span data-tooltip='Estimated fee reserved until all your pending transactions are complete'><svg class='icon-help-circled svg-16 muted  p-r ml-1 db'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></span></td>
+                                                </tr>
+                                            </table>
+                                            </asp:PlaceHolder> 
+                                        </div>
+                                        <div Class="form_regular mt-0 borderRadius shadow-normal btl0 btr0 pt-3 pb-3 mb-4" style="max-width:400px; background:#F9FAFC;">
+                                            <div class="form-row align-items-center justify-content-center">
+                                                <div class="col-auto">
+                                                    <label class="form-check-label t-6" for="inlineFormInput">Auto Replenish</label>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <asp:DropDownList ID="cboAutoReplenish" ClientIDMode="Static" runat="server" CssClass="form-control" onchange="autoRepl()">
+                                                        <asp:ListItem Value="0">Off</asp:ListItem>
+                                                    </asp:DropDownList>
+                                                </div>
+                                             </div>
                                 
-                            </div>
+                                        </div>
 
-                            <p class="smaller">In order not to delay settlement of transactions, system needs to have available funds in Fee Account. Otherwise your transaction will take longer to complete.</p>
+                                        <div class="w100 dt AlignCenter text-center" style="max-width:340px;">
+                                            <p class="smaller">In order not to delay settlement of transactions, system needs to have available funds in Fee Account. Otherwise your transaction will take longer to complete.</p>
+                                            <a href='#' onclick='prepareReplenishSettings(this)' class='btn btn-primary btn-sm round'>Fund Manually</a>
+                                        </div>
+                                    </div>
+                                    
+                                    <div Class="form_regular w100 maxw100 borderRadius shadow-normal mb-0">
+                                        <div style="float:right">
+                                            <button type="button" value="Download" onclick="historySelect()" class="btn btn-default btn-xxs round mt-2">Download</button>
+                                        </div>
+                                        <h3 class="mb-0">Transaction History</h3>
+                                    </div>
+                                    <div class="grid_regular">
+                                        <asp:PlaceHolder ID="phTransactions" runat="server"></asp:PlaceHolder>   
+                                    </div>
 
-                            <a href='#' onclick='prepareReplenishSettings(this)' class='btn btn-primary btn-sm round'>Fund Manually</a>
-                        </div>
-                        <div class="col col-12 col-sm-12 col-md-12 col-lg-8">
-                            <div Class="form_regular w100 maxw100 borderRadius shadow-normal mb-0">
-                                <div style="float:right">
-                                    <button type="button" value="Download" onclick="historySelect()" class="btn btn-default btn-xxs round mt-2">Download</button>
                                 </div>
-                                <h3 class="mb-0">Transaction History</h3>
-                            </div>
-                            <div class="grid_regular">
-                                <asp:PlaceHolder ID="phTransactions" runat="server"></asp:PlaceHolder>   
-                            </div>
 
-                            <h5 class="mb-3">Fees</h5>
-                            <div class="grid_regular borderRadius shadow-normal maxw70 mmaxw100">
-                                <asp:PlaceHolder ID="phFees" runat="server"></asp:PlaceHolder>   
+                                <div id="fee" class="switch_tab_box">
+                                    <div class="p30">
+                                        <div class="grid_regular">
+                                            <asp:PlaceHolder ID="phFees" runat="server"></asp:PlaceHolder>   
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-
                         </div>
                     </div>
                 </div>
             </div>
+    
         </div>
     </div>
+
+
 
         <script>
             function historySelect() {

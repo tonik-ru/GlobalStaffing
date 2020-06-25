@@ -14,24 +14,6 @@ Option Explicit On
 Partial Public Class Billing
     
     '''<summary>
-    '''lnkCustomer control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lnkCustomer As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
-    '''<summary>
-    '''lnkNotify control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lnkNotify As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
-    '''<summary>
     '''SettingsSideMenu control.
     '''</summary>
     '''<remarks>

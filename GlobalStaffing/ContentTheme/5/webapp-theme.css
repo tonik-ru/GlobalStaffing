@@ -45,9 +45,11 @@ a:hover { color: #191727; }
 .btn-primary:hover { color: #fff; background-color: #191727; border-color: #191727; }
 .btn-primary:focus, .btn-primary.focus, .btn-primary:not(:disabled):not(.disabled):active:focus, .btn-primary:not(:disabled):not(.disabled).active:focus, .show > .btn-primary.dropdown-toggle:focus { box-shadow: 0 0 0 0.2rem rgba(210, 205, 169, 0.45); }
 
-
 .muted { color: #767c8c; }
 .muted > a { color: #767c8c; }
+
+/* states */
+.h-primary:hover, .h-primary.active  { background: #FFD527 !important; color: #191727 !important; }
 
 svg.text-danger { fill: #dc3545 !important; }
 svg.text-success { fill: #28a745 !important; }

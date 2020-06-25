@@ -49,7 +49,7 @@ a:hover { color: #0056b3; }
 .muted > a { color: #767c8c; }
 
 /* states */
-.h-primary:hover { background: #214ee2 !important; color: white !important; }
+.h-primary:hover, .h-primary.active  { background: #214ee2 !important; color: white !important; }
 
 svg.text-danger { fill: #dc3545 !important; }
 svg.text-success { fill: #28a745 !important; }

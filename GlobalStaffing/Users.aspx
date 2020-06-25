@@ -94,47 +94,44 @@
 
     </script>
 
-     <div class="">
-        <div class="container">
-            <div class="content_title wBtn">
-                <h2><%: Title %></h2>
-                <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Invite User</span></a>
-            </div>
 
-            <div class="switch_tabs">
-                <%If AllowCustomerProfile Then %><a class="switch_tab" data-id="sw_ab" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Customer Information</a><%End if%>
-                <a class="switch_tab active" href="/Users">Users</a>
-                <a class="switch_tab" data-id="sw_customers" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'security')">Security</a>
-                <a class="switch_tab" data-id="sw_bw" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'notify')">Notifications</a>
-                <a class="switch_tab" id="lnkBilling" href="/Billing">Billing</a>
-                <a class="switch_tab" data-id="sw_wt" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">Accounting</a>
-            </div>
-        </div>
-    </div>
 
-     <uc1:SettingsSideMenu runat="server" ID="SettingsSideMenu" />
      <div class="container page_main clearfix">
-        <div class="switch_tabs_component">
-            <div class="switch_tabs_content">
-                <div id="sw_ab" class="switch_tab_box active">
-                    <div Class="grid_regular borderRadius shadow-normal">
-                        <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
-                        <asp:UpdatePanel ID="updUsers" runat="server">
-                        <ContentTemplate>
-        
-                            <asp:HiddenField ID="hAction" runat="server" />
-                            <asp:HiddenField ID="hActionValue" runat="server" />
-                            <asp:HiddenField ID="hActionValue2" runat="server" />
+        <div class="Settings_wrp borderRadius">
+            <uc1:SettingsSideMenu runat="server" ID="SettingsSideMenu" />
 
-                            <div id="divUsers" runat="server">
+            <div class="Settings_content borderRadius">
+                 <div class="switch_tabs_component">
+                    <div class="switch_tabs_content dt w100 m0 bg-white">
+                        <div id="sw_ab" class="switch_tab_box active">
+                            <div class="content_title wBtn">
+                                <h4 class="t-6">Users</h4>
+                                <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Invite User</span></a>
                             </div>
+                            
+                            <div Class="grid_regular borderRadius shadow-normal">
+                                <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
+                                <asp:UpdatePanel ID="updUsers" runat="server">
+                                <ContentTemplate>
+        
+                                    <asp:HiddenField ID="hAction" runat="server" />
+                                    <asp:HiddenField ID="hActionValue" runat="server" />
+                                    <asp:HiddenField ID="hActionValue2" runat="server" />
 
-                        </ContentTemplate>
-                        </asp:UpdatePanel>
+                                    <div id="divUsers" runat="server">
+                                    </div>
+
+                                </ContentTemplate>
+                                </asp:UpdatePanel>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+        
+         
+         
     </div>
 
 </asp:Content>

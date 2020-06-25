@@ -302,6 +302,15 @@ Partial Public Class Settings
     Protected WithEvents divCustomer As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''cusFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cusFee As Global.System.Web.UI.HtmlControls.HtmlAnchor
+    
+    '''<summary>
     '''cboStatus control.
     '''</summary>
     '''<remarks>

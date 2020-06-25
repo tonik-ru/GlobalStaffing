@@ -127,6 +127,22 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .pb40 { padding-bottom: 40px !important; }
 .pb50 { padding-bottom: 50px !important; }
 
+.pl5 { padding-left: 5px !important; }
+.pl10 { padding-left: 10px !important; }
+.pl15 { padding-left: 15px !important; }
+.pl20 { padding-left: 20px !important; }
+.pl30 { padding-left: 30px !important; }
+.pl40 { padding-left: 40px !important; }
+.pl50 { padding-left: 50px !important; }
+
+.pr5 { padding-right: 5px !important; }
+.pr10 { padding-right: 10px !important; }
+.pr15 { padding-right: 15px !important; }
+.pr20 { padding-right: 20px !important; }
+.pr30 { padding-right: 30px !important; }
+.pr40 { padding-right: 40px !important; }
+.pr50 { padding-right: 50px !important; }
+
 .pt0 { padding-top: 0 !important; }
 .pb0 { padding-bottom: 0 !important; }
 .pl0 { padding-left: 0 !important; }
@@ -783,7 +799,8 @@ a.hamTgl { width: 49px; height: 49px; padding: 0; position: relative; z-index: 2
 
 /* content */
 .content_title { display: table; width: 100%; padding: 0; margin-bottom: 15px; }
-.content_title.m2 { margin-bottom:40px; }
+.Settings_content .content_title { margin:0; padding:30px;}
+.content_title.m2 { margin-bottom: 40px; }
 .content_title h2 { font-weight: 600; font-size: 29px; margin: 0; }
 .content_title.wMod { position: relative; min-height:38px;}
 .content_title.wMod span.wModWrp { position: absolute; top: 20px; right: 0; font-size: 13px; line-height: 20px; color: #767c8c; transform: translate(0,-50%); }
@@ -792,7 +809,7 @@ a.hamTgl { width: 49px; height: 49px; padding: 0; position: relative; z-index: 2
 .content_title.wMod span.wModWrp .badge { color: black; border: 1px solid black; margin-left: 5px; position: relative; top: -2px; padding: 7px; font-size: 12px; }
 .content_title.wMod span.wModWrp .badge.small {padding:5px; font-size:12px;}
 .content_title.wMod span.wModWrp .badge:hover { background: black; color: white; }
-.content_title.wBtn > h2 { display: block; float: left; clear: left; padding: 0; margin: 0; }
+.content_title.wBtn > h2, .content_title.wBtn > h4 { display: block; float: left; clear: left; padding: 0; margin: 0; }
 .content_title.wBtn > a.btn { float: right; clear: none; margin: 0 0 0 5px; }
 .content_title.wBtn > a.btn svg { position:relative; margin-right:5px; top:-1px;}
 
@@ -1690,7 +1707,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 /* settings */
 .Settings_wrp { display: table; width: 100%; background: #FCFCFC; box-shadow: 0px 0px 31px -6px rgba(9, 24, 56, 0.05); }
 .Settings_sideMenu {float:left;clear:left; width:250px; padding-top:30px;}
-.Settings_content {float:left; clear:right; width:calc(100% - 250px);}
+.Settings_content { float: left; clear: right; width: calc(100% - 250px); box-shadow: -20px 20px 40px rgba(29, 38, 99, 0.08);}
 
 /* footer */
 footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40px; color: #828992; }

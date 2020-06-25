@@ -2329,13 +2329,22 @@ document.addEventListener("DOMContentLoaded", function (event) {
             swVal = swVal.split(":")[0];
             localStorage.switchTabsClick = swVal + ":" + sub;
         }
+
         let tab = document.querySelector("[data-id='" + swVal + "']");
 
-        if (tab && (!tab.classList.contains("active") || anchor != "")) {
-            switchTabsClick(swVal + "#" + anchor);
+        if (tab && (!tab.classList.contains("active"))) {
+            if (anchor != "") {
+                switchTabsClick(swVal + "#" + anchor);
+            } else if (sub != "") {
+                switchTabsClick(swVal + ":" + sub);
+            } else {
+                switchTabsClick(swVal);
+            }
         }
-        if (tab && (!tab.classList.contains("active") || sub != "")) {
-            switchTabsClick(swVal + ":" + sub);
+        if (tab && tab.classList.contains("active")) {
+            if (sub != "") {
+                switchTabsClick(swVal + ":" + sub);
+            }
         }
     }
 });
@@ -2437,10 +2446,19 @@ function switchTabsClick(a,parent) {
                 if ($(el).parents(".switch_tab_box").length <= 0) {
                     el.classList.remove("active");
                 }
+                if (sub != "") {
+                    el.classList.remove("active");
+                }
             });
+
+            component.querySelector("#" + tabBox).classList.add("active");
+            if (p != "") {
+                component.closest(".switch_tabs_component").querySelector("#" + p).classList.add("active");
+            }
+
             /* sub components */
             if (sub != "") {
-                let inComp = component.querySelector(".switch_tabs_component");
+                let inComp = component.querySelector(".switch_tab_box.active").querySelector(".switch_tabs_component");
                 if (inComp) {
                     inComp.querySelectorAll(".switch_tab_box").forEach((el) => {
                         el.classList.remove("active");
@@ -2448,10 +2466,18 @@ function switchTabsClick(a,parent) {
                 }
             }
 
-            component.querySelector("#" + tabBox).classList.add("active");
-            if (p != "") {
-                component.closest(".switch_tabs_component").querySelector("#" + p).classList.add("active");
+            /* activate first sub tab component if blank */
+            if (sub == "") {
+                let tboxes = $(component).find(".switch_tab_box.active .switch_tabs_component");
+                if (tboxes.length > 0) {
+                    let tb = tboxes.find(".switch_tab_box");
+                    let tba = tboxes.find(".switch_tab_box.active");
+                    if (tb.length > 0 && tba.length <= 0) {
+                        tb.first().addClass("active");
+                    }
+                }
             }
+
         }
 
         if (switchRun != "") {
