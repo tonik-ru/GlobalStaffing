@@ -503,9 +503,10 @@ Public Class Settings
                     location = ipLocation.CountryName
                 End If
 
+                Dim ids As String = Join(Split(R("ids").ToString, ",").Distinct.ToArray, ",")
 
                 html.Append("<tr>
-                        <td>" & R("fpOs") & " " & R("fpOsVersion") & "</td>
+                        <td>" & If(R("name").ToString <> "", R("name"), R("fpOs") & " " & R("fpOsVersion")) & "</td>
                         <td>" & Common.DateText(CDate(R("lastLogin")), 2) & "</td>
                         <td>" & R("fpBrowser") & "</td>
                         <td>" & R("ipAddress") & "</td>
@@ -514,7 +515,8 @@ Public Class Settings
                         <td Class=""action"">
                             <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                 <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                    <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""removeDevice(this, '" & R("ids") & "')"">Invalidate</a>
+                                   <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""renameDevice(this, '" & ids & "')"">Rename</a>
+                                   <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""removeDevice(this, '" & ids & "')"">Invalidate</a>
                                 </div>
                             </div>
                        </td>

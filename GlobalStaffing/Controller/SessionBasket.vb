@@ -1697,51 +1697,60 @@ Public Class SessionBasket
         Return DT
     End Function
 
-    Public Shared Function ProxyZones(CustomerID As Integer) As DataTable
-        Dim key As String = "ProxyZones-" & CustomerID
+    Public Shared Property ProxyZones(CustomerID As Integer) As DataTable
+        Get
+            Dim key As String = "ProxyZones-" & CustomerID
 
-        Dim DT As DataTable = Nothing
+            Dim DT As DataTable = Nothing
 
-        If Web.HttpContext.Current IsNot Nothing Then
-            DT = CType(Web.HttpContext.Current.Items(key), DataTable)
-            If DT IsNot Nothing Then
-                Return DT
+            If Web.HttpContext.Current IsNot Nothing Then
+                DT = CType(Web.HttpContext.Current.Items(key), DataTable)
+                If DT IsNot Nothing Then
+                    Return DT
+                End If
             End If
-        End If
 
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 
-        DT = CType(cache.Retrieve(key, False), DataTable)
+            DT = CType(cache.Retrieve(key, False), DataTable)
 
-        If DT Is Nothing Then
-            Try
-                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
-
+            If DT Is Nothing Then
                 Try
-                    Dim CN As SqlConnection = SessionBasket.CN
-                    Using CN
-                        DT = DB.ExecuteDT(CN, "spGetProxyZone", New SqlParameter() {New SqlParameter("@customerID", CustomerID)})
-                    End Using
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
-                    cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+                    Try
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            DT = DB.ExecuteDT(CN, "spGetProxyZone", New SqlParameter() {New SqlParameter("@customerID", CustomerID)})
+                        End Using
 
+                        cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    DT = CType(PollForCachedObj(key), DataTable)
                 Catch ex As Exception
-                    Throw New Exception("Populate Cache Error", ex)
-                Finally
-                    cache.Remove("lock-" & key)
+                    Throw New Exception("Error getting ProxyZones", ex)
                 End Try
-            Catch ex As Soss.Client.ObjectExistsException
-                DT = CType(PollForCachedObj(key), DataTable)
-            Catch ex As Exception
-                Throw New Exception("Error getting ProxyZones", ex)
-            End Try
-        End If
+            End If
 
-        If Web.HttpContext.Current IsNot Nothing Then
-            Web.HttpContext.Current.Items(key) = DT
-        End If
-        Return DT
-    End Function
+            If Web.HttpContext.Current IsNot Nothing Then
+                Web.HttpContext.Current.Items(key) = DT
+            End If
+            Return DT
+        End Get
+        Set(value As DataTable)
+            If value Is Nothing Then
+                Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+                Dim key As String = "ProxyZones-" & CustomerID
+                cache.Remove(key)
+            End If
+        End Set
+    End Property
 
     Public Shared Function GetProxy(CustomerID As Integer, proxyID As Integer, LoadDefault As Boolean) As String
         If proxyID <= 0 AndAlso LoadDefault = False Then

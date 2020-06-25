@@ -142,6 +142,14 @@ Public Class KYC
     End Function
 
     Public Function GetVerificationCode(AllowLetters As Boolean) As String
+        Dim code As String = RandomCode(AllowLetters)
+
+        Me.VerificationCode = code
+        Me.VerificationDate = Now
+        Return code
+    End Function
+
+    Public Shared Function RandomCode(AllowLetters As Boolean) As String
         Dim R As Random = New Random(Now.Millisecond)
 
         Dim i As Integer
@@ -166,9 +174,6 @@ Public Class KYC
                 code = Chr(LetterCode)
             End If
         Next
-
-        Me.VerificationCode = code
-        Me.VerificationDate = Now
         Return code
     End Function
 End Class

@@ -492,8 +492,21 @@ Public Class siteUsers
         Return res
     End Function
 
+    Public Shared Function SaveDevice(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim IDs As String = ReqParams("ids"),
+            Name As String = ReqParams("name")
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        DB.ExecuteDT(CN, "spSaveUserDevice", New SqlParameter() {New SqlParameter("@ids", IDs), New SqlParameter("@name", Name)})
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
     Public Shared Function SaveUserProfiles(Request As HttpRequestMessage) As HttpResponseMessage
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
+
+
 End Class

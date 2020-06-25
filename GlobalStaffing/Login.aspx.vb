@@ -718,6 +718,19 @@ Public Class Login
                 LoginShowError("Username must be at least 4 characters long")
                 Exit Sub
             End If
+            Dim userCheck As String = CheckUser(txtNewUser.Text)
+            If userCheck <> "" Then
+                If userCheck.Contains("Username") Then
+                    txtNewUser.Text = Left(txtNewFirst.Text, 3).Trim & Left(txtNewLast.Text, 3).Trim & KYC.RandomCode(False)
+                End If
+                LoginShowError(userCheck)
+                Exit Sub
+            End If
+            Dim emailCheck As String = CheckEmail(txtNewEmail.Text.Trim)
+            If emailCheck <> "" Then
+                LoginShowError(emailCheck)
+                Exit Sub
+            End If
 
             Dim R As DataRow = CType(ViewState("inviteData"), DataTable).Rows(0)
 
@@ -769,6 +782,53 @@ Public Class Login
         End Try
     End Sub
 
+    Private Function CheckEmail(EmailAddress As String) As String
+        Using client = New Net.Http.HttpClient
+            Dim req As New List(Of KeyValuePair(Of String, String))
+            req.Add(New KeyValuePair(Of String, String)("user-id", "dss021"))
+            req.Add(New KeyValuePair(Of String, String)("api-key", "r7yxuw1DGbVc827PZLdiUBiYhYebdSlCpoGs6vftGw4OuzrN"))
+            req.Add(New KeyValuePair(Of String, String)("email", EmailAddress))
+
+            Dim content = New Net.Http.FormUrlEncodedContent(req)
+            Dim res = client.PostAsync("https://neutrinoapi.net/email-verify", content).GetAwaiter.GetResult 'email-validate
+            Dim response = res.Content.ReadAsStringAsync.GetAwaiter.GetResult
+
+            Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
+            Dim obj = ser.DeserializeObject(response)
+            If TypeOf obj Is Dictionary(Of String, Object) Then
+                Dim d = CType(obj, Dictionary(Of String, Object))
+
+                If Common.ConvertBoolean(d("valid")) = False OrElse Common.ConvertBoolean(d("is-disposable")) = False OrElse Common.ConvertBoolean(d("is-catch-all")) Then
+                    Return "Not valid Email Address"
+                ElseIf Common.ConvertBoolean(d("verified")) = False Then
+                    Return "Email Address could not be verified"
+                End If
+                'Debug.Print(d("valid"))
+                'Debug.Print(d("syntax-error"))
+                'Debug.Print(d("domain-error"))
+                'Debug.Print(d("is-freemail"))
+                'Debug.Print(d("is-disposable"))
+                'Debug.Print(d("is-personal"))
+
+                'Debug.Print(d("is-deferred"))
+                'Debug.Print(d("verified"))
+                'Debug.Print(d("is-catch-all"))
+            End If
+        End Using
+
+        Return Nothing
+    End Function
+
+    Private Function CheckUser(Username As String) As String
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@username", Username))
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spCheckUser", params.ToArray)
+        If DT.Rows(0)(0) <> "" Then
+            Return DT.Rows(0)(0)
+        Else
+            Return ""
+        End If
+    End Function
 
     Private Sub butSignupLogin_Click(sender As Object, e As EventArgs) Handles butSignupLogin.Click
         Try

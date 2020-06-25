@@ -118,24 +118,24 @@
             highlightArea(true, $("#cashflowEarnings tbody > tr.gridRow:last")[0]);
         }
 
-        function addProxy(zoneID, el) {
+        function addProxy(zoneID, el, customerID) {
             x0(".n_prox_tmp") ? x0(".n_prox_tmp").classList.remove("n_prox_tmp") : void 0;
             el ? el.closest("tr").classList.add("n_prox_tmp") : void 0;
             popIt('form', 'single', 450, 'New Proxy', {
                 icon: "<svg class='icon-exchange' style='fill:#214ee2;'><use xlink:href='/Content/icons/icons.svg#icon-exchange'></use></svg>",
                 text: "Please enter a proxy name and URL.",
                 input: [{ id: "txtProxyName", class: "form-control AlignCenter w100 required ", placeholder: "Name...", fancy: true }, { id: "txtProxyURL", class: "form-control AlignCenter w100 required ", placeholder: "URL...", fancy: true }],
-                footlink: [{ name: "Create", onclick: "createProxy(" + zoneID + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                footlink: [{ name: "Create", onclick: "createProxy(" + zoneID + ", " + customerID + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
 
         }
 
-        function createProxy(zoneID) {
+        function createProxy(zoneID,customerID) {
             const e1 = document.getElementById("txtProxyName");
             const e2 = document.getElementById("txtProxyURL");
             if (e1.value != "" && e2.value != "") {
                 executePost({
-                    send: [{ action: "proxyCreateProxy", zoneID: zoneID, name: e1.value, url: e2.value}],
+                    send: [{ action: "proxyCreateProxy", zoneID: zoneID, name: e1.value, url: e2.value, customerID: customerID}],
                     success: [{ "populateProxy": "data" }]
                 });
             } else {

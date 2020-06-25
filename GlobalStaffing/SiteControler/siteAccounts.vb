@@ -1444,6 +1444,17 @@ Public Class siteAccounts
         Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
         Dim output As String = "<p>Wallet: " & R("bankID").ToString & "</p><p>Private Key: " & vault.GetString(0, New VaultClient.StorageKey(R("secretKeyID"))) & "</p>"
 
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        Dim DT As DataTable
+        params.Add(New SqlParameter("@createdBy", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@typeID", 7))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@appID", R("id")))
+        params.Add(New SqlParameter("@details", ""))
+        DT = DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
+
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(output)
         Return res

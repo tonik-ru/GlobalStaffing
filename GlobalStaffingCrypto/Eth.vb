@@ -1038,7 +1038,7 @@ Public Class Eth
     End Function
 
     Public Shared Async Function Log(text As String) As Task
-        'Return
+        Return
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try

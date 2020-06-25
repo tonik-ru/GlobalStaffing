@@ -496,6 +496,12 @@ Public Class SiteController
     Public Function usersSaveUserProfiles() As HttpResponseMessage
         Return SafeFunction(Function() siteUsers.SaveUserProfiles(Request))
     End Function
+
+    <HttpPost> <ActionName("userSaveDevice")>
+    Public Function userSaveDevice() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.SaveDevice(Request))
+    End Function
+
 #End Region
 
 

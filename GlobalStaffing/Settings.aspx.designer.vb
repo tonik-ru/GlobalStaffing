@@ -221,6 +221,15 @@ Partial Public Class Settings
     Protected WithEvents phDevices As Global.System.Web.UI.WebControls.PlaceHolder
     
     '''<summary>
+    '''phEventLog control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents phEventLog As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
     '''txtBillToHTML control.
     '''</summary>
     '''<remarks>

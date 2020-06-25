@@ -92,8 +92,8 @@ Public Class siteProxy
             Case 2 'assignment
                 Dim params As New List(Of SqlParameter)
                 Dim DS As DataSet = Nothing
-
-                If Val(ReqParams(FindKey("hCustomerID"))) > 0 Then
+                Dim customerID As Integer = Val(ReqParams(FindKey("hCustomerID")))
+                If customerID > 0 Then
                     params.Add(New SqlParameter("@customerID", ReqParams(FindKey("hCustomerID"))))
                     params.Add(New SqlParameter("@details", 1))
 
@@ -102,7 +102,7 @@ Public Class siteProxy
                 End If
 
                 If DS IsNot Nothing Then
-                    html1.Append("<a href='#' onclick='addZone(" & ReqParams(FindKey("hCustomerID")) & ","""")' class='btn btn-primary wire round fr cb mb-3'><svg class='icon-add-plus svg-14'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'></use></svg> Create New Zone</a>")
+                    html1.Append("<a href='#' onclick='addZone(" & customerID & ","""")' class='btn btn-primary wire round fr cb mb-3'><svg class='icon-add-plus svg-14'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'></use></svg> Create New Zone</a>")
                 End If
 
                 If DS Is Nothing OrElse DS.Tables(0).Rows.Count = 0 Then
@@ -122,7 +122,7 @@ Public Class siteProxy
                                 </thead>
                                 <tbody>")
                     For Each row As DataRow In DS.Tables(0).Rows
-                        html.Append(ZoneRow(row("id"), row("zoneName"), row.GetChildRows("Items").Count))
+                        html.Append(ZoneRow(customerID, row("id"), row("zoneName"), row.GetChildRows("Items").Count))
 
                         html.Append("<tr class='animated slideDown animated-fast'>
                                     <td colspan='3'>
@@ -135,7 +135,7 @@ Public Class siteProxy
                                            <tbody>")
 
                         For Each row2 As DataRow In row.GetChildRows("Items")
-                            html.Append(ItemRow(row2("id"), row2("name"), row2("proxy")))
+                            html.Append(ItemRow(customerID, row2("id"), row2("name"), row2("proxy")))
                         Next
 
                         html.Append("      </tbody>
@@ -157,18 +157,18 @@ Public Class siteProxy
         End Select
     End Function
 
-    Private Shared Function ZoneRow(ID As Integer, Name As String, Count As Integer) As String
+    Private Shared Function ZoneRow(CustomerID As Integer, ID As Integer, Name As String, Count As Integer) As String
         Return "<tr Class=""gridRow"" onclick=""tableCollapseRow(this,'next')"">
                                         <td>" & Name & "</td>
                                         <td class='text-center'>" & Count & "</td>
-                                        <td><a href='javascript:void(0)' class='btn btn-xxs btn-primary round fr cb' onclick='addProxy(" & ID & ", this)'>Add proxy</a></td>
+                                        <td><a href='javascript:void(0)' class='btn btn-xxs btn-primary round fr cb' onclick='addProxy(" & ID & ", this, " & CustomerID & ")'>Add proxy</a></td>
                                    </tr>"
     End Function
-    Private Shared Function ItemRow(ID As Integer, Name As String, Proxy As String) As String
+    Private Shared Function ItemRow(CustomerID As Integer, ID As Integer, Name As String, Proxy As String) As String
         Return "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
                                         <td>" & Name & "</td>
                                         <td Class=""text-center d-none d-lg-table-cell"">" & Proxy & "</td>
-                                        <td class='text-right'><a href='javascript:void(0)' class='text-danger' onclick='removeProxy(" & ID & ")'>Remove</a></td>
+                                        <td class='text-right'><a href='javascript:void(0)' class='text-danger' onclick='removeProxy(" & ID & "," & CustomerID & ")'>Remove</a></td>
                                    </tr>"
     End Function
 
@@ -227,8 +227,10 @@ Public Class siteProxy
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveProxyZone", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", -1), New SqlClient.SqlParameter("@customerID", CustomerID), New SqlClient.SqlParameter("@name", Name)})
 
+        SessionBasket.ProxyZones(CustomerID) = Nothing
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(ZoneRow(DT.Rows(0)("id"), Name, 0) &
+        res.Content = New StringContent(ZoneRow(CustomerID, DT.Rows(0)("id"), Name, 0) &
                                "<tr class='animated slideDown animated-fast'>
                                     <td colspan='3'>
                                        <Table Class=""cell-valignMiddle tlf"">
@@ -247,7 +249,8 @@ Public Class siteProxy
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim ZoneID As Integer = ReqParams("zoneID"),
             Name As String = ReqParams("name"),
-            Url As String = ReqParams("url")
+            Url As String = ReqParams("url"),
+            CustomerID As Integer = ReqParams("customerID")
 
 
         Dim params As New List(Of SqlParameter)
@@ -259,8 +262,10 @@ Public Class siteProxy
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveProxy", params.ToArray)
 
+        SessionBasket.ProxyZones(CustomerID) = Nothing
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(ItemRow(DT.Rows(0)("id"), Name, Url))
+        res.Content = New StringContent(ItemRow(CustomerID, DT.Rows(0)("id"), Name, Url))
         Return res
     End Function
 

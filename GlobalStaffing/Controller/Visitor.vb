@@ -19,8 +19,8 @@ Public Class Visitor
     Public Property LocationCity As String
     Public Property FingerPrintData As Dictionary(Of String, String)
 
-    Public Property User As User
-    Public Property ActiveCustomer As Customer
+    Private _User As User
+    Private _ActiveCustomer As Customer
 
     Public authorizedDevice As Boolean
     Public authorizedDeviceDate As DateTime
@@ -32,6 +32,100 @@ Public Class Visitor
     Public BlockLevel As Integer
     Public NewBlockLevel As Integer
 
+    Public Property User As User
+        Get
+            Return _User
+        End Get
+        Set(value As User)
+            Dim params As New List(Of SqlParameter)
+            If value IsNot Nothing AndAlso (_User Is Nothing OrElse _User.ID <> value.ID) Then
+                params.Add(New SqlParameter("@createdBy", value.ID))
+                params.Add(New SqlParameter("@typeID", 8))
+                params.Add(New SqlParameter("@userID", value.ID))
+
+                Dim C As New Web.HttpCookie("lauc")
+                C.Value = Common.Encrypt(value.ID & "~" & 0)
+                C.Expires = Now.AddDays(1)
+                HttpContext.Current.Response.Cookies.Add(C)
+
+            ElseIf value Is Nothing AndAlso _User IsNot Nothing Then
+                params.Add(New SqlParameter("@createdBy", _User.ID))
+                params.Add(New SqlParameter("@typeID", 9))
+                params.Add(New SqlParameter("@userID", _User.ID))
+            End If
+
+            If params.Count > 0 Then
+                If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                    params.Add(New SqlParameter("@details", "session expired")) 'will never trigger because visitor is out of cache and we don't know who was it
+                ElseIf Web.HttpContext.Current.Request.QueryString("logoff") = "1" Then
+                    params.Add(New SqlParameter("@details", "user requested"))
+                Else
+                    params.Add(New SqlParameter("@details", ""))
+                End If
+
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                Dim DT As DataTable
+                DT = DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
+            End If
+
+            _User = value
+        End Set
+    End Property
+    Public Property ActiveCustomer As Customer
+        Get
+            Return _ActiveCustomer
+        End Get
+        Set(value As Customer)
+            Dim params As New List(Of SqlParameter)
+            If value IsNot Nothing AndAlso (_ActiveCustomer Is Nothing OrElse _ActiveCustomer.ID <> value.ID) Then
+                params.Add(New SqlParameter("@createdBy", User.ID))
+                params.Add(New SqlParameter("@typeID", 8))
+                params.Add(New SqlParameter("@customerID", value.ID))
+                params.Add(New SqlParameter("@userID", User.ID))
+
+                Dim C As New Web.HttpCookie("lauc")
+                C.Value = Common.Encrypt(User.ID & "~" & value.ID)
+                C.Expires = Now.AddDays(1)
+                HttpContext.Current.Response.Cookies.Add(C)
+
+            ElseIf value Is Nothing AndAlso _ActiveCustomer IsNot Nothing Then
+                params.Add(New SqlParameter("@createdBy", User.ID))
+                params.Add(New SqlParameter("@typeID", 9))
+                params.Add(New SqlParameter("@customerID", _ActiveCustomer.ID))
+                params.Add(New SqlParameter("@userID", User.ID))
+            End If
+
+            If params.Count > 0 Then
+                params.Add(New SqlParameter("@details", ""))
+
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                Dim DT As DataTable
+                DT = DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
+            End If
+
+            _ActiveCustomer = value
+        End Set
+    End Property
+    Public Sub RecordLogoff()
+        Dim C As Web.HttpCookie = HttpContext.Current.Request.Cookies("lauc")
+        If C IsNot Nothing Then
+            Dim text As String = Common.Decrypt(C.Value)
+            Dim userID As Integer = Val(Split(text, "~")(0))
+            Dim customerID As Integer = Val(Split(text, "~")(1))
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@createdBy", userID))
+            params.Add(New SqlParameter("@typeID", 9))
+            params.Add(New SqlParameter("@userID", userID))
+            params.Add(New SqlParameter("@customerID", customerID))
+            params.Add(New SqlParameter("@details", "session expired"))
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
+
+            C = New Web.HttpCookie("lauc")
+            C.Expires = Now.AddDays(-1)
+            HttpContext.Current.Response.Cookies.Add(C)
+        End If
+    End Sub
 
     Public ReadOnly Property DeviceAuthorized As Boolean
         Get
@@ -322,14 +416,14 @@ Public Class Visitor
                     Dim Theme As Theme = SessionBasket.CurrentTheme("")
                     Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(IPAddress)
                     If User.Mobile <> "" Then
-                        Dim text As String = "New sign-in to your " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
+                        Dim text As String = "New sign-in (" & User.Username & ") to your " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
 
                         Theme.SendSMS(User.Mobile, text)
                     End If
 
                     If User.Email <> "" Then
                         Dim subject As String = "New sign-in to your " & Theme.Name & " account"
-                        Dim body As String = "<h4>A new device was used to sign in to your " & Theme.Name & " account:</h4>
+                        Dim body As String = "<h4>A new device was used to sign in  (" & User.Username & ") to your " & Theme.Name & " account:</h4>
                             <ul>
                                 <li><b>Account:</b> " & User.Email & "</li>
                                 <li><b>Device:</b> " & data("os") & " " & data("osVersion") & " " & data("browser") & " " & data("browserVersion") & "</li>

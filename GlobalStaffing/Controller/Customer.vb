@@ -214,7 +214,7 @@ Public Class Customer
 
     Public ReadOnly Property IsAgreementNeeded As Boolean
         Get
-            Return (SignerName <> "" OrElse SignerEmail <> "")
+            Return Not String.IsNullOrEmpty(TempWallet) ' (SignerName <> "" OrElse SignerEmail <> "")
         End Get
     End Property
 

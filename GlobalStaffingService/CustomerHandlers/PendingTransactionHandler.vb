@@ -202,26 +202,28 @@ Public Class PendingTransactionHandler
                 T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
             End If
             If amount <= 0 Then Return
-
-            Dim availableBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
-            If amount > availableBalance AndAlso T.ScheduleID > 0 Then
-                newConfirmStatus = eTransactionStatus.Cancelled
-                pList.Add(New SqlParameter("@lastError", "Not enough balance to complete the transaction"))
+            If T.ScheduleID > 0 Then
+                Dim availableBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
+                If amount > availableBalance Then
+                    newConfirmStatus = eTransactionStatus.Cancelled
+                    pList.Add(New SqlParameter("@lastError", "Not enough balance to complete the transaction"))
+                End If
             End If
+
             If newConfirmStatus <> eTransactionStatus.Cancelled Then
 
                 Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
                 Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat, 0)
-            Dim feeFailed As Boolean = False
-            Select Case cf("result")
-                Case "fail"
-                    pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount."))
-                    feeFailed = True
-                Case "confirm", "success"
-                    If CDec(cf("needed")) > 0 Then
-                        Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
-                    End If
-            End Select
+                Dim feeFailed As Boolean = False
+                Select Case cf("result")
+                    Case "fail"
+                        pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount."))
+                        feeFailed = True
+                    Case "confirm", "success"
+                        If CDec(cf("needed")) > 0 Then
+                            Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
+                        End If
+                End Select
                 If Not feeFailed Then
 
                     'Replenish source wallet with eth for gas if needed before sending coins

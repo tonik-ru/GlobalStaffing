@@ -160,17 +160,17 @@ Public Class Form1
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
         GlobalStaffing.WalletPoolMgr.Load()
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.ReserveHandler))
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 1)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 1)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 60)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 54)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 61)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 60)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 4)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 30)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyProxyHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler))
 
@@ -228,23 +228,23 @@ Public Class Form1
 
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
 
-        'Dim keyID = "yQA1K+ju0jkK2KoaVxQqIZP9WuRqvMJDUzj9VB4aA+LIHSAJ96uVq6hZDpJBCDDrJrG3vDn1gtpd77ysjBLGhM8Ci2AV/VQnlqxlLWumPGmOdEeMtp9NGC3htbprtmXQwNWg6euJnuFN3Xyq8SrxQQ=="
-        'Dim toAddress = "0xB21950C90DFade443479BF589c338a4e1580b0b2"
-        'Dim amount = 13D
-        'Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
-        'Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
-        ''Dim pK = "0x5aa064115f7a57f84aafa642b4e13df0cda7cc1971c46fae55f453e19227e883"
-        'Dim from = Eth.GetWalletAddress(pK)
-        ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-        ''                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-        ''                                      coinAmount, "average").ConfigureAwait(False)
+        Dim keyID = "8qOaOgp9652hsvJaEo423sw7u0EDqXrILaPBVlf9U7yNOLiLLcMXpo5iRS62/Hoa0YdofHLWGd+FSwfyZbxf8ygKEsYtRc5SV2bxZU3PwRWZNWB+S/5Rbu7DtV1J2A+DWke534FbEX7yWeskKfPBgZmMhpnkbYWOost62nxgySNjummf6tJRP4AZV0Zy/9a1"
+        Dim toAddress = "0xa916c3f85B1Ed9d9971DFAcC433383CF84F0339E"
+        Dim amount = 10000D
+        Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
+        Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
+        'Dim pK = "0x5aa064115f7a57f84aafa642b4e13df0cda7cc1971c46fae55f453e19227e883"
+        Dim from = Eth.GetWalletAddress(pK)
         'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-        '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+        '                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+        '                                      coinAmount, "average").ConfigureAwait(False)
+        Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
+                                              New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+                                              coinAmount, "fast").ConfigureAwait(False)
+        'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
+        '                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
         '                                      coinAmount, "fast").ConfigureAwait(False)
-        ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-        ''                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-        ''                                      coinAmount, "fast").ConfigureAwait(False)
-        'Result.ToString()
+        result.ToString()
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
@@ -323,5 +323,39 @@ Public Class Form1
         End If
 
         Debug.Print(json)
+    End Sub
+
+    Private Sub Button6_Click(sender As Object, e As EventArgs) Handles Button6.Click
+        Using client = New Http.HttpClient
+            Dim req As New List(Of KeyValuePair(Of String, String))
+            req.Add(New KeyValuePair(Of String, String)("user-id", "dss021"))
+            req.Add(New KeyValuePair(Of String, String)("api-key", "r7yxuw1DGbVc827PZLdiUBiYhYebdSlCpoGs6vftGw4OuzrN"))
+            req.Add(New KeyValuePair(Of String, String)("email", "xishnik19@yahoo.com"))
+
+            Dim content = New Http.FormUrlEncodedContent(req)
+            Dim res = client.PostAsync("https://neutrinoapi.net/email-verify", content).GetAwaiter.GetResult 'email-validate
+            Dim response = res.Content.ReadAsStringAsync.GetAwaiter.GetResult
+
+            Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
+            Dim obj = ser.DeserializeObject(response)
+            If TypeOf obj Is Dictionary(Of String, Object) Then
+                Dim d = CType(obj, Dictionary(Of String, Object))
+
+                Debug.Print(d("valid"))
+                Debug.Print(d("syntax-error"))
+                Debug.Print(d("domain-error"))
+                Debug.Print(d("is-freemail"))
+                Debug.Print(d("is-disposable"))
+                Debug.Print(d("is-personal"))
+
+                Debug.Print(d("is-deferred"))
+                Debug.Print(d("verified"))
+                Debug.Print(d("is-catch-all"))
+            End If
+
+        End Using
+
+
+
     End Sub
 End Class

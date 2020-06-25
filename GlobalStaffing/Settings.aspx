@@ -77,8 +77,30 @@
                 loading ? loading.classList.remove("visible") : void 0;
                 ajaxErrorMulti(data, true);
             });
-        }        
-
+        }      
+        
+        function renameDevice(el, ids) {
+            popIt('form', 'single', 450, 'Device Name', {
+                icon: "<svg class='icon-exchange' style='fill:#214ee2;'><use xlink:href='/Content/icons/icons.svg#icon-exchange'></use></svg>",
+                text: "Please enter a name for this device.",
+                input: [{ id: "txtDeviceName", class: "form-control AlignCenter w100 required ", placeholder: "Name...", fancy: true }],
+                footlink: [{ name: "Create", onclick: "saveDevice(\"" + ids + "\")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+            });
+        }
+        function saveDevice(ids) {
+            const e1 = document.getElementById("txtDeviceName");
+            executePost({
+                send: [{ action: "userSaveDevice", ids: ids, name: e1.value}],
+                success: [{ "populateDevice": "data" }]
+            });
+        }
+        function populateDevice(data) {
+            let tmpT = x0(".n_prox_tmp");
+            if (tmpT) {
+                $(tmpT).next("tr").find("table tbody").append(data);
+                tmpT ? tmpT.classList.remove("n_prox_tmp") : void 0;
+            }
+        }
     </script>
 
 
@@ -117,6 +139,7 @@
                                     <a class="switch_tab" data-id="security:verify" id="securityVerify">Security Verification</a>
                                     <a class="switch_tab" data-id="security:history" id="securityHistory">History Settings</a>
                                     <a class="switch_tab" data-id="security:devices" id="securityDevices">Devices</a>
+                                    <a class="switch_tab" data-id="security:eventlog" id="securityEventLog">EventLog</a>
                                 </div>
 
                                 <div class="switch_tabs_component">
@@ -227,6 +250,14 @@
                                             <asp:PlaceHolder ID="phDevices" runat="server" ></asp:PlaceHolder>
                                         </div>
                                     </div>
+                                    <div id="eventlog" class="switch_tab_box">
+                                        <div class="p30 dt w100">
+                                            <h5 class="mb-4">Event Log</h5>
+                                            <p>Receint Activity</p>
+                                            <asp:PlaceHolder ID="phEventLog" runat="server" ></asp:PlaceHolder>
+                                        </div>
+                                    </div>
+                                    eventlog
                                 </div>
                             </div>
 

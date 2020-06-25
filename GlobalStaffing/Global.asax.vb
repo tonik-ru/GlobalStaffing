@@ -1,4 +1,5 @@
-﻿Imports System.Net.Security
+﻿Imports System.Data.SqlClient
+Imports System.Net.Security
 Imports System.Web.Optimization
 
 Public Class Global_asax
@@ -88,6 +89,7 @@ Public Class Global_asax
                     SessionBasket.Visitor = SessionBasket.Visitor
 
                     Web.HttpContext.Current.Items("sessionExpire") = 1
+                    SessionBasket.Visitor.RecordLogoff()
                 ElseIf Request.Url.AbsolutePath.Contains("/api/Site/") = False AndAlso Request.Params("action") = "" Then
                     Context.Session.Item("hit") = Now
                 End If
@@ -101,6 +103,7 @@ Public Class Global_asax
                         End If
                     ElseIf SessionBasket.CurrentVisitor.IsLoggedIn = False Then
                         Web.HttpContext.Current.Items("sessionExpire") = 1
+                        SessionBasket.Visitor.RecordLogoff()
                     End If
                     Exit Sub
                 ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
