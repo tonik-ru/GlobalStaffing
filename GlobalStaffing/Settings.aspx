@@ -790,11 +790,13 @@
         postAjax('/api/Site/kycValidate', { id: <%=kycid%>, flag: flag, code: document.getElementById("txtCode").value }, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
             if (validate == "phone") {
-                x0(".valbox_phone .verify_check").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
+                x0(".valbox_phone").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
                 highlightArea(true, x0(".phoneVerify"));
+                //x0(".valbox_phone").querySelector("a").style.display = "none";
             } else if (validate == "email") {
                 x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
                 highlightArea(true, x0(".emailVerify"));
+                //x0(".valbox_email").querySelector("a").style.display = "none";
             }
             close2fa(false);
         }, function (data) {
@@ -820,7 +822,6 @@
                 verify(hVerifyV);
             }
         }
-
         loadSelect2();
     });
 
@@ -833,6 +834,7 @@
 
     function loadSelect2() {
         head.load({ select2: "/Scripts/select2/select2.min.js" }, { select2css: "/Scripts/select2/select2.min.css" }, function () {
+            //$(".select2-phonecode").select2('destroy'); 
             $(".select2-phonecode").select2({
                 theme: 'bootstrap4',
                 closeOnSelect:false,
@@ -844,6 +846,10 @@
                 }
             });
         });  
+
+        if (x0("#cboPhoneCountry")) {
+            phoneCodeInsert(x0("#cboPhoneCountry"));
+        }
     }
 
     function format(item, state, selection) {
