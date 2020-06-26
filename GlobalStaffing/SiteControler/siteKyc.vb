@@ -2,6 +2,7 @@
 Imports System.Net.Http
 Imports Twilio
 Imports Twilio.Rest.Api.V2010.Account
+Imports Twilio.Rest.Lookups.V1
 
 Public Class siteKyc
     Public Shared Function Edit(Request As HttpRequestMessage) As HttpResponseMessage
@@ -188,7 +189,8 @@ Public Class siteKyc
             Return res
         ElseIf flag = "phone" Then
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
-            Theme.SendSMS(KYC.MobileCountryCode & KYC.Mobile, "Your verification Code is " & verifyCode & "." & vbCrLf & "Code is valid for 15 minutes")
+            Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & KYC.MobileCountryCode & "'")(0)
+            Theme.SendSMS("+" & countryR("countryPhoneCode") & KYC.Mobile, "Your verification Code is " & verifyCode & "." & vbCrLf & "Code is valid for 15 minutes")
 
             res = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return res
@@ -231,6 +233,7 @@ Public Class siteKyc
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res.Content = New StringContent(KYC.Mobile)
             Return res
         Else
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
@@ -254,8 +257,57 @@ Public Class siteKyc
     End Function
 
 
-    Public Shared Function GetPhoneNumberDetails()
+    Public Shared Function GetPhoneNumberDetails(CountryCode As String, MobileNumber As String) As PhoneDetail
+        Try
+            Dim Theme As Theme = SessionBasket.CurrentTheme("")
+            Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & CountryCode & "'")(0)
 
+            Dim accountSid = Theme.smsAccount ' "AC82416426413e621bc89a9e09803767c5"
+            Dim authToken = Theme.smsToken ' "b4131cb1d6039780a674e7ad01de679f"
+            Dim sourcePhone = Theme.smsPhone '"+16466920040"
+            Dim destinationPhone = "+" & countryR("countryPhoneCode") & MobileNumber
+
+            TwilioClient.Init(accountSid, authToken)
+
+            Dim type As New List(Of String)
+            type.Add("carrier")
+
+            Dim phoneNumber = PhoneNumberResource.Fetch(pathPhoneNumber:=New Twilio.Types.PhoneNumber(MobileNumber),
+                                                        type:=type)
+
+            Dim output As New PhoneDetail With {
+                .CarrierName = phoneNumber.Carrier("name").ToLower,
+                .Type = phoneNumber.Carrier("type").ToLower,
+                .ErrorCode = phoneNumber.Carrier("error_code")
+                }
+
+            If output.ErrorCode <> "" Then
+                output.ErrorText = "Phone number could not be validated. Try again later or contact us for further assistance"
+            End If
+            If output.Type <> "mobile" Then
+                output.ErrorText = "Phone number is not a mobile"
+            End If
+            If output.CarrierName = "" Then
+                output.ErrorText = "Burner numbers are not allowed"
+            End If
+
+            Return output
+
+        Catch ex As Exception
+            If ex.ToString.Contains("was not found") Then
+                Return New PhoneDetail With {.ErrorText = "Not valid phone number"}
+            Else
+                IO.File.AppendAllText("c:\log\notificationError.txt", Now & " Error getting phone number details: Phone: " & MobileNumber & vbCrLf & ex.ToString & vbCrLf)
+                Return New PhoneDetail With {.ErrorText = ex.Message}
+            End If
+        End Try
 
     End Function
+
+    Public Class PhoneDetail
+        Public Property Type As String
+        Public Property CarrierName As String
+        Public Property ErrorCode As String
+        Public Property ErrorText As String
+    End Class
 End Class

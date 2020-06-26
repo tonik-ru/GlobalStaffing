@@ -196,21 +196,28 @@ Public Class Settings
             End If
 
             If U.MobileVerified = False Then
-                cboPhoneCountry.Items.Clear()
 
+                Dim prevSelection As String = cboPhoneCountry.SelectedValue
+                If prevSelection = "" AndAlso U.MobileCountryCode <> "" Then
+                    prevSelection = U.MobileCountryCode
+                ElseIf prevSelection = "" Then
+                    prevSelection = SessionBasket.CurrentVisitor.LocationCountry
+                    If prevSelection = "" Then
+                        prevSelection = "US"
+                    End If
+                End If
+
+                cboPhoneCountry.Items.Clear()
                 Dim DS As DataSet = SessionBasket.Countries
                 cboPhoneCountry.Items.Add(New ListItem("Country", ""))
-                Dim ipCountry As String = SessionBasket.CurrentVisitor.LocationCountry
 
                 For Each R As DataRow In DS.Tables(0).Rows
                     If R("countryPhoneCode").ToString <> "" Then
-                        Dim countrybank As ListItem = New ListItem(R("CountryName"), "+" & R("countryPhoneCode"))
-                        countrybank.Attributes.Add("data-code", R("countryCode"))
+                        Dim countrybank As ListItem = New ListItem(R("CountryName"), R("countryCode"))
+                        countrybank.Attributes.Add("data-code", "+" & R("countryPhoneCode"))
                         cboPhoneCountry.Items.Add(countrybank)
 
-                        If U.MobileCountryCode <> "" AndAlso ((R("countryCode") = "US" AndAlso U.MobileCountryCode = "+1") OrElse (R("countryCode") <> "US" AndAlso U.MobileCountryCode <> "+1")) AndAlso U.MobileCountryCode = "+" & R("countryPhoneCode") Then
-                            cboPhoneCountry.SelectedIndex = cboPhoneCountry.Items.Count - 1
-                        ElseIf U.MobileCountryCode = "" AndAlso ((R("countryCode") = "US" AndAlso U.MobileCountryCode = "+1") OrElse (R("countryCode") <> "US" AndAlso U.MobileCountryCode <> "+1")) AndAlso String.Compare(R("countryCode"), ipCountry, True) = 0 Then
+                        If prevSelection = R("countryCode") Then
                             cboPhoneCountry.SelectedIndex = cboPhoneCountry.Items.Count - 1
                         End If
                     End If
@@ -236,7 +243,7 @@ Public Class Settings
             End If
 
         Catch ex As Exception
-            If ex.InnerException IsNot Nothing AndAlso (ex.InnerException.Message.Contains("] is not available") OrElse ex.InnerException.Message.Contains("is outdated")) Then
+            If ex.InnerException IsNot Nothing AndAlso (ex.InnerException.Message.Contains("] Is Not available") OrElse ex.InnerException.Message.Contains("Is outdated")) Then
                 Master.PopError(False, "Error", ex.InnerException.Message)
             Else
                 Master.PopError(False, "Error", ex.ToString)
@@ -246,16 +253,21 @@ Public Class Settings
 
     Private Function SaveUser()
         If txtFirst.Text.Trim = "" Then
-            Master.PopError(False, "First Name is required", "")
+            Master.PopError(False, "First Name Is required", "")
             Return False
         End If
         If txtUserEmail.Text.Trim = "" Then
-            Master.PopError(False, "Email Address is required", "")
+            Master.PopError(False, "Email Address Is required", "")
             Return False
         End If
         If txtUserMobile.Text.Trim = "" OrElse cboPhoneCountry.SelectedValue = "" Then
-            Master.PopError(False, "Mobile phone is required", "")
+            Master.PopError(False, "Mobile phone Is required", "")
             Return False
+        End If
+
+        Dim phoneInfo = siteKyc.GetPhoneNumberDetails(cboPhoneCountry.SelectedValue, txtUserMobile.Text.Trim)
+        If phoneInfo.ErrorText <> "" Then
+            Master.PopError(False, phoneInfo.ErrorText, "")
         End If
 
         Dim params As New List(Of SqlParameter)
@@ -303,14 +315,14 @@ Public Class Settings
 
     Private Function SavePassword() As Boolean
         If Encryptor.EncryptString128Bit(txtPassOld.Text, Common.Key) <> txtPassOld.Text Then
-            Master.PopError(False, "Old password is incorrect", "")
+            Master.PopError(False, "Old password Is incorrect", "")
             Return False
         End If
         If txtPassNew.Text <> txtPassConfirm.Text Then
             Master.PopError(False, "Password didn't match", "")
             Return False
-        End If
-        If Common.ValidatePassword(txtPassNew.Text) = False Then
+                        End If
+                        If Common.ValidatePassword(txtPassNew.Text) = False Then
             Master.PopError(False, "Bad password", "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit.")
             Return False
         End If
