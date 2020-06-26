@@ -130,7 +130,7 @@
                 <div class="Settings_content borderRadius">
                     <div class="switch_tabs_component">
                         <div class="switch_tabs_content dt w100 m0 bg-white">
-                            <div id="security" class="switch_tab_box active">
+                            <div id="security" class="switch_tab_box">
                                 <h4 class="t-6 p30 m0">Security</h4>
 
                                 <div class="switch_tabs w100 sub">

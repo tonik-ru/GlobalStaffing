@@ -114,7 +114,7 @@
 
         function populateZone(data) {
             overlayBoxClose();
-            $("#cashflowEarnings tbody").append(data);
+            $("#cashflowEarnings tbody").prepend(data);
             highlightArea(true, $("#cashflowEarnings tbody > tr.gridRow:last")[0]);
         }
 
@@ -147,9 +147,10 @@
         function populateProxy(data) {
             let tmpT = x0(".n_prox_tmp");
             if (tmpT) {
-                $(tmpT).next("tr").find("table tbody").append(data);
+                $(tmpT).next("tr").find("table tbody").prepend(data);
                 tmpT ? tmpT.classList.remove("n_prox_tmp") : void 0;
             }
+            overlayBoxClose();
         }
 
         var searchTmr;

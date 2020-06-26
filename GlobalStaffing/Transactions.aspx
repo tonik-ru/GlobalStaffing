@@ -434,11 +434,15 @@
 
 
         function editNote(note, id, x) {
-            var prevNote = x.closest("tr").querySelector(".tdTransNote").innerHTML;
+            var prevNote = "";
+            prevNote = x.closest("tr").querySelector(".tdTransNote").innerHTML;
             document.getElementById("<%=hTransactionID.ClientID %>").value = id;
-            document.getElementById("txtNote").value = prevNote;
+            //document.getElementById("txtNote").value = prevNote;
 
-            openModal("note");
+             popIt('form', 'single', 450, 'Add a note', {
+                input: [{ id: "txtNote", class: "form-control AlignCenter w100 required ", placeholder: "Note...", fancy: true, value: prevNote }],
+                footlink: [{ name: "Add", onclick: "saveNote()" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+            });
 
             if (x != null && x) {
                 x.closest(".gridRow").classList.add("editing");
@@ -466,7 +470,7 @@
                     url: "/api/Site/transactionsSavenote",
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
-                        $('#divNote').modal('hide');
+                        overlayBoxClose();
                         if (cEl) {
                             cEl.scrollIntoView({ behavior: 'smooth' });
                             setTimeout(function () { flashRow(cEl); }, 500);
@@ -518,7 +522,7 @@
 
 
 
-    <div id="divNote" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="noteModalCenterTitle" aria-hidden="true">
+<%--    <div id="divNote" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="noteModalCenterTitle" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
           <div class="modal-header">
@@ -536,7 +540,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </div>--%>
 
 
     <script>
