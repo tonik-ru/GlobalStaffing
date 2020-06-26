@@ -854,15 +854,15 @@
 
     function format(item, state, selection) {
         let badcode = ["ac", "an", "cs", "yu", "zr", "fx", "tp", "nt", "su"];
-        if (!item.id || (item.element && item.element.getAttribute("data-code") == null )) {
+        if (!item.id) {
             return item.text;
         }
 
         var countryUrl = "https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.4.6/flags/4x3/";
         var stateUrl = "https://oxguy3.github.io/flags/svg/us/";
-        var itemc = item.element.getAttribute("data-code").toLowerCase();
+        var itemc = item.element.value.toLowerCase();
 
-        if (badcode.includes( itemc )) {
+        if (badcode.includes(item.id.toLowerCase())) {
             countryUrl = "/Content/icons/";
             stateUrl = "/Content/icons/";
             itemc = "badflag";
@@ -894,8 +894,6 @@
         if (code != "" && code != null) {
             document.querySelector(".phoneVerify").classList.add("csel");
             txtPhone.value = "";
-            //txtPhone.value = "+" + code;
-            //$(':focus').blur();
             $("#phoneCode").remove();
             $(txtPhone).before("<span id='phoneCode'>"+ code +"</span>")
             $(".select2-phonecode").select2("close");
