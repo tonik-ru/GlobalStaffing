@@ -2364,7 +2364,9 @@ document.addEventListener("DOMContentLoaded", function (event) {
             if (!aTB) {
                 let dID = tabBox[0].getAttribute("id");
                 tabBox[0].classList.add("active");
-                x0(".switch_tab[data-id=" + dID + "]").classList.add("active");
+                if (x0(".switch_tab[data-id=" + dID + "]")) {
+                    x0(".switch_tab[data-id=" + dID + "]").classList.add("active");
+                }
             }
         }
     }
@@ -3788,6 +3790,14 @@ function client() {
     };
 
     return cl;
+}
+
+function trackEvents() {
+    if (!localStorage.rdy) {
+        localStorage.setItem("rdy", "1")
+        var event = new CustomEvent("Ready");
+        document.dispatchEvent(event);
+    }
 }
 
 let centrTmr;

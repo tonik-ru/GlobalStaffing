@@ -213,7 +213,7 @@
                                                 <label for="txtUserMobile">Mobile Phone:</label>
                                                 <div class="input-group mb-3 accver_verify phoneVerify <%=phoneVerifiedCls %>">
                                                     <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
-                                                    <asp:TextBox ID="txtUserMobile" runat="server" CssClass="form-control" TextMode="SingleLine" ClientIDMode="static"></asp:TextBox>
+                                                    <asp:TextBox ID="txtUserMobile" runat="server" CssClass="form-control" TextMode="SingleLine" onkeydown="phInput(this)" ClientIDMode="static"></asp:TextBox>
                                                     <div class="input-group-append valbox_phone">
                                                         <%=phoneVerified %>
                                                         <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="preVerify('phone')"><span>Verify</span></a>
@@ -848,15 +848,15 @@
 
     function format(item, state, selection) {
         let badcode = ["ac", "an", "cs", "yu", "zr", "fx", "tp", "nt", "su"];
-        if (!item.id) {
+        if (!item.id || (item.element && item.element.getAttribute("data-code") == null )) {
             return item.text;
         }
 
         var countryUrl = "https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.4.6/flags/4x3/";
         var stateUrl = "https://oxguy3.github.io/flags/svg/us/";
-        var itemc = item.element.value.toLowerCase();
+        var itemc = item.element.getAttribute("data-code").toLowerCase();
 
-        if (badcode.includes(item.id.toLowerCase())) {
+        if (badcode.includes( itemc )) {
             countryUrl = "/Content/icons/";
             stateUrl = "/Content/icons/";
             itemc = "badflag";
@@ -882,8 +882,8 @@
     }
 
     function phoneCodeInsert(x) {
-        let code = x.options[x.selectedIndex].getAttribute("data-code");
-        let country = x.options[x.selectedIndex].value;
+        let country = x.options[x.selectedIndex].getAttribute("data-code");
+        let code = x.options[x.selectedIndex].value;
         let txtPhone = document.getElementById("txtUserMobile");
         if (code != "" && code != null) {
             document.querySelector(".phoneVerify").classList.add("csel");
@@ -891,7 +891,7 @@
             //txtPhone.value = "+" + code;
             //$(':focus').blur();
             $("#phoneCode").remove();
-            $(txtPhone).before("<span id='phoneCode'>+ "+ code +"</span>")
+            $(txtPhone).before("<span id='phoneCode'>"+ code +"</span>")
             $(".select2-phonecode").select2("close");
             txtPhone.focus();
 
@@ -899,6 +899,13 @@
         } else {
             document.querySelector(".phoneVerify").classList.remove("csel");
             txtPhone.value = "";
+        }
+    }
+
+    function phInput(x) {
+        let cboCountry = x0("#cboPhoneCountry");
+        if (cboCountry.value == "" || cboCountry.value == "0") {
+            event.preventDefault();
         }
     }
 

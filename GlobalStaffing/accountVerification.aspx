@@ -409,8 +409,8 @@
         }
 
         function phoneCodeInsert(x) {
-            let code = x.options[x.selectedIndex].getAttribute("data-code");
-            let country = x.options[x.selectedIndex].value;
+            let country = x.options[x.selectedIndex].getAttribute("data-code");
+            let code = x.options[x.selectedIndex].value;
             let txtPhone = document.getElementById("txtPhone");
 
             if (code != "" && code != null) {
@@ -418,7 +418,7 @@
                 txtPhone.value = "";
                 //$(':focus').blur();
                 $("#phoneCode").remove();
-                $(txtPhone).before("<span id='phoneCode'>+ "+ code +"</span>")
+                $(txtPhone).before("<span id='phoneCode'>"+ code +"</span>")
                 $(".select2-phonecode").select2("close");
                 txtPhone.focus();
 
