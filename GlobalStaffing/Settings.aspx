@@ -896,7 +896,9 @@
             txtPhone.value = "";
             $("#phoneCode").remove();
             $(txtPhone).before("<span id='phoneCode'>"+ code +"</span>")
-            $(".select2-phonecode").select2("close");
+            if (typeof $(".select2-phonecode").data("select2") != "undefined") {
+                $(".select2-phonecode").select2("close");
+            }           
             txtPhone.focus();
 
             maskPhone("txtUserMobile", country);
