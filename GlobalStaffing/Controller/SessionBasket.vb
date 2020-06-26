@@ -3072,6 +3072,42 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Function SecretQuestions(Number As Integer) As SortedDictionary(Of Integer, String)
+        Dim output As New SortedDictionary(Of Integer, String)
+        Select Case Number
+            Case 1
+                output(1) = "What was the first name Of your best Friend In high school?"
+                output(2) = "What was the name of your first pet?"
+                output(3) = "What was the first thing you learned to cook?"
+                output(4) = "What was the first movie you saw in a theater?"
+                output(5) = "What was your favorite place to visit as a child?"
+                output(6) = "What Is the last name of your favorite elementary school teacher?"
+                output(7) = "What was the name of the company where you had your first job?"
+                output(8) = "What Is your dream job?"
+                output(9) = "What was your favorite sport in high school?"
+            Case 2
+                output(1) = "What Is your favorite children's book?"
+                output(2) = "What was the model of your first car?"
+                output(3) = "Where were you when you had your first kiss?"
+                output(4) = "What was your childhood nickname?"
+                output(5) = "Who Is your childhood sports hero?"
+                output(6) = "Who was your favorite film star Or character in school?"
+                output(7) = "What was your favorite singer Or band in high school?"
+                output(8) = "What city Or town does your nearest sibling live in?"
+                output(9) = "What city did your parents meet in?"
+            Case 3
+                output(1) = "What city was your first full-time job in?"
+                output(2) = "What was the first name of your first boss?"
+                output(3) = "What was your favorite food as a child?"
+                output(4) = "What Is the name of the street where you grew up?"
+                output(5) = "What Is the name of the first beach you visited?"
+                output(6) = "What was the first album that you purchased?"
+                output(7) = "What was the make And model of your first car?"
+                output(8) = "What Is your oldest child's nickname?"
+                output(9) = "What Is the name of your favorite sports team?"
+        End Select
+        Return output
+    End Function
     Public Shared Property TransactionCancelPending(TransactionID As Integer) As Boolean
         Get
             Dim key As String = "transactionCancel" & TransactionID

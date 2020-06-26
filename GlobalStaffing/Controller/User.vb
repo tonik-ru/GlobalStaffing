@@ -10,6 +10,7 @@ Public Class User
     Public Property Fname As String
     Public Property Lname As String
     Public Property Email As String
+    Public Property MobileCountryCode As String
     Public Property Mobile As String
     Public Property EmailVerified As Boolean
     Public Property MobileVerified As Boolean
@@ -19,6 +20,12 @@ Public Class User
     Public Property KYCid As Integer
     Public Property emailSecurityCode As String
     Public Property ProfileRestrictions As List(Of Integer)
+    Public Property Question1ID As Integer
+    Public Property Question1Answer As String
+    Public Property Question2ID As Integer
+    Public Property Question2Answer As String
+    Public Property Question3ID As Integer
+    Public Property Question3Answer As String
 
 
     Public Property SuperUser As Boolean

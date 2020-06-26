@@ -664,6 +664,23 @@ Public Class Login
                 txtNewFirst.Text = R("fname").ToString
                 txtNewLast.Text = R("lname").ToString
                 txtNewUser.Focus()
+
+                cboQuestion1.Items.Insert(0, New ListItem("Choose one", 0))
+                cboQuestion1.SelectedIndex = 0
+                For Each item In SessionBasket.SecretQuestions(1)
+                    cboQuestion1.Items.Add(New ListItem(item.Value, item.Key))
+                Next
+                cboQuestion2.Items.Insert(0, New ListItem("Choose one", 0))
+                cboQuestion2.SelectedIndex = 0
+                For Each item In SessionBasket.SecretQuestions(2)
+                    cboQuestion2.Items.Add(New ListItem(item.Value, item.Key))
+                Next
+                cboQuestion3.Items.Insert(0, New ListItem("Choose one", 0))
+                cboQuestion3.SelectedIndex = 0
+                For Each item In SessionBasket.SecretQuestions(3)
+                    cboQuestion3.Items.Add(New ListItem(item.Value, item.Key))
+                Next
+
                 mvLogin.ActiveViewIndex = eTab.Register
             Else
                 mvLogin.ActiveViewIndex = eTab.Login
@@ -718,6 +735,19 @@ Public Class Login
                 LoginShowError("Username must be at least 4 characters long")
                 Exit Sub
             End If
+            If String.IsNullOrEmpty(cboQuestion1.SelectedValue) OrElse txtQuestion1.Text.Trim = "" Then
+                LoginShowError("Secret Question 1 is required")
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(cboQuestion2.SelectedValue) OrElse txtQuestion2.Text.Trim = "" Then
+                LoginShowError("Secret Question 2 is required")
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(cboQuestion3.SelectedValue) OrElse txtQuestion3.Text.Trim = "" Then
+                LoginShowError("Secret Question 3 is required")
+                Exit Sub
+            End If
+
             Dim userCheck As String = CheckUser(txtNewUser.Text)
             If userCheck <> "" Then
                 If userCheck.Contains("Username") Then
@@ -743,6 +773,12 @@ Public Class Login
             params.Add(New SqlParameter("@fname", txtNewFirst.Text.Trim))
             params.Add(New SqlParameter("@lname", txtNewLast.Text.Trim))
             params.Add(New SqlParameter("@emailAddress", txtNewEmail.Text.Trim))
+            params.Add(New SqlParameter("@question1id", cboQuestion1.SelectedValue))
+            params.Add(New SqlParameter("@question1answer", txtQuestion1.Text))
+            params.Add(New SqlParameter("@question2id", cboQuestion2.SelectedValue))
+            params.Add(New SqlParameter("@question2answer", txtQuestion2.Text))
+            params.Add(New SqlParameter("@question3id", cboQuestion3.SelectedValue))
+            params.Add(New SqlParameter("@question3answer", txtQuestion3.Text))
 
             params.Add(New SqlParameter("@customerID", R("customerID")))
             params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(R("AllowTransfer"))))

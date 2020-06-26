@@ -356,6 +356,60 @@ Partial Public Class Login
     Protected WithEvents txtNewCofirm As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''cboQuestion1 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboQuestion1 As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtQuestion1 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtQuestion1 As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboQuestion2 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboQuestion2 As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtQuestion2 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtQuestion2 As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboQuestion3 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboQuestion3 As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtQuestion3 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtQuestion3 As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''butRegister control.
     '''</summary>
     '''<remarks>

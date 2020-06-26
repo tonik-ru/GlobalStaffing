@@ -64,6 +64,30 @@
             });
         }
 
+        function emailInvite(el, id) {
+            head.ready(["jquery"], function () {
+                loading ? loading.classList.add("visible") : void 0;
+
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/usersSendInvite?id=" + id,
+                    data: null,
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+
+                        popIt('message', 'success', 350, 'User Invite', 'User Invite was sent', {
+                            onclose: "window.location.reload()"
+                        });
+
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    }
+                });
+            });
+        }
+
         function restrictPayees(el, id) {
             head.ready(["jquery"], function () {
                 loading ? loading.classList.add("visible") : void 0;

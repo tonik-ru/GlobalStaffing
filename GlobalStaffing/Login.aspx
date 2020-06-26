@@ -147,6 +147,44 @@
                             </div>
                         </div>
 
+                        <div class='form-group row'>
+                            <Label Class='col-sm-4 col-form-label'>Secret Question 1:</label>
+                            <div class='col-sm-8'>
+                                <asp:DropDownList ID="cboQuestion1" runat="server"></asp:DropDownList>
+                            </div>
+                        </div>
+                        <div class='form-group row'>
+                            <Label Class='col-sm-4 col-form-label'>Secret Answer 1:</label>
+                            <div class='col-sm-8'>
+                                <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+                            </div>
+                        </div>
+                        <div class='form-group row'>
+                            <Label Class='col-sm-4 col-form-label'>Secret Question 2:</label>
+                            <div class='col-sm-8'>
+                                <asp:DropDownList ID="cboQuestion2" runat="server"></asp:DropDownList>
+                            </div>
+                        </div>
+                        <div class='form-group row'>
+                            <Label Class='col-sm-4 col-form-label'>Secret Answer 2:</label>
+                            <div class='col-sm-8'>
+                                <asp:TextBox ID="txtQuestion2" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+                            </div>
+                        </div>
+                        <div class='form-group row'>
+                            <Label Class='col-sm-4 col-form-label'>Secret Question 3:</label>
+                            <div class='col-sm-8'>
+                                <asp:DropDownList ID="cboQuestion3" runat="server"></asp:DropDownList>
+                            </div>
+                        </div>
+                        <div class='form-group row'>
+                            <Label Class='col-sm-4 col-form-label'>Secret Answer 3:</label>
+                            <div class='col-sm-8'>
+                                <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+                            </div>
+                        </div>
+
+
                         <div class="loginBoxWrp nb mt-4">
                             <asp:Button ID="butRegister" runat="server" Text="Register" CssClass="btn btn-primary btn-lg btn-block register_proc" />
                         </div>

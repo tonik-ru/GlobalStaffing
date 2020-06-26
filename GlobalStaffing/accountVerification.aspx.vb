@@ -56,8 +56,8 @@ Public Class accountVerification
                     cboCountryBank.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
 
                     If R("countryPhoneCode").ToString <> "" Then
-                        Dim countrybank As ListItem = New ListItem(R("CountryName"), R("countryCode"))
-                        countrybank.Attributes.Add("data-code", R("countryPhoneCode"))
+                        Dim countrybank As ListItem = New ListItem(R("CountryName"), "+" & R("countryPhoneCode"))
+                        countrybank.Attributes.Add("data-code", R("countryCode"))
                         cboPhoneCountry.Items.Add(countrybank)
                         'cboPhoneCountry.Items.Add(New ListItem(R("CountryName"), "+" & R("countryPhoneCode")))
                     End If
@@ -112,6 +112,7 @@ Public Class accountVerification
                     txtLast.ReadOnly = True
                     txtDOB.ReadOnly = True
                     txtSSN.ReadOnly = True
+                    cboPhoneCountry.Enabled = False
                     txtPhone.ReadOnly = True
                     txtEmail.ReadOnly = True
 
@@ -137,6 +138,7 @@ Public Class accountVerification
                 txtFirst.Text = U.Fname
                 txtLast.Text = U.Lname
                 txtPhone.Text = U.Mobile
+                cboPhoneCountry.SelectedValue = U.MobileCountryCode
                 txtEmail.Text = U.Email
 
                 If kyc.Dob > DateTime.MinValue Then txtDOB.Text = kyc.Dob.ToShortDateString
@@ -214,11 +216,7 @@ Public Class accountVerification
                     End If
 
                     If txtPhone.Text.Trim <> "" Then
-                        If txtPhone.Text.StartsWith("+") = False Then
-                            Master.ShowError("Phone number must include country code")
-                            Exit Sub
-                        End If
-                        txtPhone.Text = txtPhone.Text.Replace(" ", "")
+                        txtPhone.Text = txtPhone.Text.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "")
                     End If
 
                     Dim params As New List(Of SqlParameter)
@@ -233,6 +231,7 @@ Public Class accountVerification
                         params.Add(New SqlParameter("@emailAddressVerified", 0))
                         kyc.EmailVerified = 0
                     End If
+                    params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
                     params.Add(New SqlParameter("@phoneMobile", txtPhone.Text.Trim))
                     If txtPhone.Text <> SessionBasket.CurrentVisitor.User.Mobile Then
                         params.Add(New SqlParameter("@phoneMobileVerified", 0))

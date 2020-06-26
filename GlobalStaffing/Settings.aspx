@@ -220,6 +220,17 @@
                                                     </div>
                                                 </div>
 
+                                                <label for="txtFirst">Secret Question 1:</label>
+                                                <asp:DropDownList ID="cboQuestion1" runat="server"></asp:DropDownList>
+                                                <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+
+                                                <label for="txtFirst">Secret Question 2:</label>
+                                                <asp:DropDownList ID="cboQuestion2" runat="server"></asp:DropDownList>
+                                                <asp:TextBox ID="txtQuestion2" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+
+                                                <label for="txtFirst">Secret Question 3:</label>
+                                                <asp:DropDownList ID="cboQuestion3" runat="server"></asp:DropDownList>
+                                                <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
                                             </div>                            
                                             <div class="form-group">
                                                 <label for="txtEmailSecretCode">Email Secret Code:</label>
@@ -257,7 +268,6 @@
                                             <asp:PlaceHolder ID="phEventLog" runat="server" ></asp:PlaceHolder>
                                         </div>
                                     </div>
-                                    eventlog
                                 </div>
                             </div>
 
@@ -385,11 +395,11 @@
                                                     <div class="form-group">
                                                         <label for="cboTier">Tier:</label>
                                                         <asp:DropDownList ID="cboTier" runat="server" CssClass="form-control" AutoPostBack="True">
-                                                            <asp:ListItem Value="1" Text="Tier 1"></asp:ListItem>
-                                                            <asp:ListItem Value="2" Text="Tier 2"></asp:ListItem>
-                                                            <asp:ListItem Value="3" Text="Tier 3"></asp:ListItem>
-                                                            <asp:ListItem Value="4" Text="Tier 4"></asp:ListItem>
-                                                            <asp:ListItem Value="5" Text="Tier 5"></asp:ListItem>
+                                                            <asp:ListItem Value="1" Text="Tier 1 - Single:100 / Daily:100 / Annual:500"></asp:ListItem>
+                                                            <asp:ListItem Value="2" Text="Tier 2 - Single:1000 / Daily:1000 / Annual:10000"></asp:ListItem>
+                                                            <asp:ListItem Value="3" Text="Tier 3 - Single:1000 / Daily:10000 / Annual:500000"></asp:ListItem>
+                                                            <asp:ListItem Value="4" Text="Tier 4 - Daily:100000 / Annual:5000000"></asp:ListItem>
+                                                            <asp:ListItem Value="5" Text="Tier 5 - Annual:10000000"></asp:ListItem>
                                                         </asp:DropDownList>
                                                     </div>
                                                     <div class="form-group">

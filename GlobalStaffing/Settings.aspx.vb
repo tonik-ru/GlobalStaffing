@@ -231,13 +231,10 @@ Public Class Settings
             Master.PopError(False, "Email Address is required", "")
             Return False
         End If
-        If txtUserMobile.Text.Trim <> "" Then
-            If txtUserMobile.Text.StartsWith("+") = False Then
-                Master.PopError(False, "Phone number must include country code", "")
-                Return False
-            End If
+        If txtUserMobile.Text.Trim = "" OrElse cboPhoneCountry.SelectedValue = "" Then
+            Master.PopError(False, "Mobile phone is required", "")
+            Return False
         End If
-
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
@@ -251,10 +248,24 @@ Public Class Settings
         If txtUserEmail.Text <> SessionBasket.CurrentVisitor.User.Email Then
             params.Add(New SqlParameter("@emailAddressVerified", 0))
         End If
-        params.Add(New SqlParameter("@phoneMobile", txtUserMobile.Text))
+        params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
+        params.Add(New SqlParameter("@phoneMobile", txtUserMobile.Text.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
         If txtUserMobile.Text <> SessionBasket.CurrentVisitor.User.Mobile Then
             params.Add(New SqlParameter("@phoneMobileVerified", 0))
         End If
+        If Val(cboQuestion1.SelectedValue) > 0 AndAlso txtQuestion1.Text.Trim <> "" Then
+            params.Add(New SqlParameter("@question1id", cboQuestion1.SelectedValue))
+            params.Add(New SqlParameter("@question1answer", txtQuestion1.Text))
+        End If
+        If Val(cboQuestion2.SelectedValue) > 0 AndAlso txtQuestion2.Text.Trim <> "" Then
+            params.Add(New SqlParameter("@question2id", cboQuestion2.SelectedValue))
+            params.Add(New SqlParameter("@question2answer", txtQuestion2.Text))
+        End If
+        If Val(cboQuestion3.SelectedValue) > 0 AndAlso txtQuestion3.Text.Trim <> "" Then
+            params.Add(New SqlParameter("@question3id", cboQuestion3.SelectedValue))
+            params.Add(New SqlParameter("@question3answer", txtQuestion3.Text))
+        End If
+
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
         SessionBasket.CurrentVisitor.User.Fname = txtFirst.Text
@@ -425,11 +436,19 @@ Public Class Settings
         If U.MobileVerified = False Then
             Dim DS As DataSet = SessionBasket.Countries
             cboPhoneCountry.Items.Add(New ListItem("Country", ""))
+            Dim ipCountry As String = SessionBasket.CurrentVisitor.LocationCountry
+
             For Each R As DataRow In DS.Tables(0).Rows
                 If R("countryPhoneCode").ToString <> "" Then
-                    Dim countrybank As ListItem = New ListItem(R("CountryName"), R("countryCode"))
-                    countrybank.Attributes.Add("data-code", R("countryPhoneCode"))
+                    Dim countrybank As ListItem = New ListItem(R("CountryName"), "+" & R("countryPhoneCode"))
+                    countrybank.Attributes.Add("data-code", R("countryCode"))
                     cboPhoneCountry.Items.Add(countrybank)
+
+                    If U.MobileCountryCode <> "" AndAlso U.MobileCountryCode = "+" & R("countryPhoneCode") Then
+                        cboPhoneCountry.SelectedIndex = cboPhoneCountry.Items.Count - 1
+                    ElseIf U.MobileCountryCode = "" AndAlso String.Compare(R("countryCode"), ipCountry, True) = 0 Then
+                        cboPhoneCountry.SelectedIndex = cboPhoneCountry.Items.Count - 1
+                    End If
                 End If
             Next
         End If
@@ -466,12 +485,78 @@ Public Class Settings
                 Exit For
             End If
         Next
+
+        For Each item In SessionBasket.SecretQuestions(1)
+            cboQuestion1.Items.Add(New ListItem(item.Value, item.Key))
+        Next
+        If U.Question1ID = 0 Then
+            cboQuestion1.Items.Insert(0, New ListItem("Choose one", 0))
+            cboQuestion1.SelectedIndex = 0
+        Else
+            cboQuestion1.SelectedValue = U.Question1ID
+            txtQuestion1.Text = U.Question1Answer
+        End If
+
+        For Each item In SessionBasket.SecretQuestions(2)
+            cboQuestion2.Items.Add(New ListItem(item.Value, item.Key))
+        Next
+        If U.Question2ID = 0 Then
+            cboQuestion2.Items.Insert(0, New ListItem("Choose one", 0))
+            cboQuestion2.SelectedIndex = 0
+        Else
+            cboQuestion2.SelectedValue = U.Question2ID
+            txtQuestion2.Text = U.Question2Answer
+        End If
+
+        For Each item In SessionBasket.SecretQuestions(3)
+            cboQuestion3.Items.Add(New ListItem(item.Value, item.Key))
+        Next
+        If U.Question3ID = 0 Then
+            cboQuestion3.Items.Insert(0, New ListItem("Choose one", 0))
+            cboQuestion3.SelectedIndex = 0
+        Else
+            cboQuestion3.SelectedValue = U.Question3ID
+            txtQuestion3.Text = U.Question3Answer
+        End If
+
         cboStatusColor()
 
         chkNotifyPaymentEmail.Checked = SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.Email)
         chkNotifyPaymentSMS.Checked = SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.SMS)
 
         PopulateDevices()
+        PopulateEventLog()
+    End Sub
+    Private Sub PopulateEventLog()
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetEventLog", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID)})
+        Dim html As New StringBuilder
+        html.Append("<table class='w100 cell-valignMiddle noAction'>
+                    <tr>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Type</th>
+                        <th>Detail</th>
+                    </tr>
+                   ")
+        Dim count As Integer = 0
+        If DT.Rows.Count = 0 Then
+            html.Append("<tr><td colspan=5>No Records found</td></tr>")
+        Else
+            For Each R As DataRow In DT.Rows
+                count += 1
+
+                html.Append("<tr>
+                        <td>" & R("dt") & "</td>
+                        <td>" & R("name") & "</td>
+                        <td>" & R("type") & "</td>
+                        <td>" & R("detail") & "</td>
+                    </tr>")
+            Next
+        End If
+        html.Append("</table>")
+
+        phEventLog.Controls.Add(New LiteralControl(html.ToString))
+
     End Sub
     Private Sub PopulateDevices()
 

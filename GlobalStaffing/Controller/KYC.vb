@@ -36,6 +36,7 @@ Public Class KYC
     Public Property LastName As String
     Public Property EmailAddress As String
     Public Property Mobile As String
+    Public Property MobileCountryCode As String
     Public Property EmailVerified As Integer
     Public Property MobileVerified As Integer
 
@@ -85,6 +86,7 @@ Public Class KYC
         Me.LastName = R("lname").ToString
         Me.EmailAddress = R("emailAddress").ToString
         Me.Mobile = R("phoneMobile").ToString
+        Me.MobileCountryCode = R("phoneMobileCountryCode").ToString
         Me.EmailVerified = Common.ConvertInteger(R("emailAddressVerified"))
         Me.MobileVerified = Common.ConvertInteger(R("phoneMobileVerified"))
     End Sub
