@@ -888,8 +888,8 @@
     }
 
     function phoneCodeInsert(x) {
-        let country = x.options[x.selectedIndex].getAttribute("data-code");
-        let code = x.options[x.selectedIndex].value;
+        let code = x.options[x.selectedIndex].getAttribute("data-code");
+        let country = x.options[x.selectedIndex].value;
         let txtPhone = document.getElementById("txtUserMobile");
         if (code != "" && code != null) {
             document.querySelector(".phoneVerify").classList.add("csel");
