@@ -3391,6 +3391,24 @@ function highlightArea(success, element) {
     }
 }
 
+function maskPhone(id, country) {
+    head.load("/Scripts/textMask/vanillaTextMask.js", "/Scripts/textMask/createNumberMask.js", function () {
+        let c = country || "";
+        let phoneMask = [/\d/, /\d/, /\d/, /\d/, /\d/, /\d/, /\d/, /\d/, /\d/, /\d/];
+        let guide = false;
+        if (c.toLowerCase() == "us") {
+            phoneMask = ['(', /[1-9]/, /\d/, /\d/, ')', ' ', /\d/, /\d/, /\d/, '-', /\d/, /\d/, /\d/, /\d/];
+            guide = true;
+        }
+        var maskedInputController = vanillaTextMask.maskInput({
+            inputElement: x0("#" + id),
+            mask: phoneMask,
+            guide: guide
+        })
+    });
+}
+
+
 function pinCustomer(id, pin, element, popupView) {
     event.stopPropagation();
     loading ? loading.classList.add("visible") : void 0;

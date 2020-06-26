@@ -19,9 +19,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -482,6 +485,8 @@
     <Content Include="Scripts\smooth-scrollbar.js" />
     <Content Include="Scripts\Sortable.min.js" />
     <Content Include="Scripts\sticky.min.js" />
+    <Content Include="Scripts\textMask\createNumberMask.js" />
+    <Content Include="Scripts\textMask\vanillaTextMask.js" />
     <Content Include="Settings.aspx" />
     <Content Include="Terms.aspx" />
     <Content Include="test.aspx" />

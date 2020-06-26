@@ -454,9 +454,10 @@ body.accver .verify_check { padding: 13px; }
 .phoneVerify > input[readonly] { position:relative; padding-left:15px; z-index:50 !important;}
 .phoneVerify .select2 { position: absolute; top: 0; left: 0; z-index: 10; width: auto !important;  }
 .select2-dropdown { min-width: 250px !important; }
-.phoneVerify input { padding-left: 100px; }
-.phoneVerify.csel input { padding-left: 70px; }
-.phoneVerify.is_verified .select2, .emailVerify.is_verified .select2 { display:none !important;}
+.phoneVerify input { padding-left: 100px; font-size: 1rem; }
+.phoneVerify.csel input { padding-left: 108px; }
+.phoneVerify.csel #phoneCode { position: absolute; top: calc(50% - 12px); left: 64px; z-index: 10; opacity: 0.6; user-select: none; font-size: 1rem; width: 43px; text-align:center;}
+.phoneVerify.is_verified .select2, .emailVerify.is_verified .select2 { display: none !important; }
 .is_verified input.form-control { padding-left:0.75rem; }
 .is_verified a.verify_trig { display:none !important;}
 .is_verified .valbox_phone { border-top-right-radius:5px; border-bottom-right-radius:5px;}

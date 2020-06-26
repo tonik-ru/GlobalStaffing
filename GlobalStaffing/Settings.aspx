@@ -873,19 +873,25 @@
 
     function phoneCodeInsert(x) {
         let code = x.options[x.selectedIndex].getAttribute("data-code");
+        let country = x.options[x.selectedIndex].value;
         let txtPhone = document.getElementById("txtUserMobile");
         if (code != "" && code != null) {
             document.querySelector(".phoneVerify").classList.add("csel");
-            txtPhone.value = "+" + code;
+            txtPhone.value = "";
+            //txtPhone.value = "+" + code;
             //$(':focus').blur();
+            $("#phoneCode").remove();
+            $(txtPhone).before("<span id='phoneCode'>+ "+ code +"</span>")
             $(".select2-phonecode").select2("close");
             txtPhone.focus();
-                
+
+            maskPhone("txtUserMobile", country);
         } else {
             document.querySelector(".phoneVerify").classList.remove("csel");
             txtPhone.value = "";
         }
     }
+
 
 </script>
 

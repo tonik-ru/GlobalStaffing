@@ -64,7 +64,7 @@
                                 <label for="txtPhone">Phone Number:</label>
                                 <div class="input-group mb-3 accver_verify phoneVerify <%=phoneVerifiedCls %>">
                                     <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
-                                    <asp:TextBox ID="txtPhone" type="tel" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    <asp:TextBox ID="txtPhone" type="tel" runat="server" CssClass="form-control e-kp" ClientIDMode="Static" ></asp:TextBox>
                                     <div class="input-group-append valbox_phone">
                                         <%=phoneVerified %>
                                         <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="preVerify('phone')"><span>Verify</span></a>
@@ -410,15 +410,19 @@
 
         function phoneCodeInsert(x) {
             let code = x.options[x.selectedIndex].getAttribute("data-code");
+            let country = x.options[x.selectedIndex].value;
             let txtPhone = document.getElementById("txtPhone");
 
             if (code != "" && code != null) {
                 document.querySelector(".phoneVerify").classList.add("csel");
-                txtPhone.value = "+" + code;
+                txtPhone.value = "";
                 //$(':focus').blur();
+                $("#phoneCode").remove();
+                $(txtPhone).before("<span id='phoneCode'>+ "+ code +"</span>")
                 $(".select2-phonecode").select2("close");
                 txtPhone.focus();
-                
+
+                maskPhone("txtPhone", country);
             } else {
                 document.querySelector(".phoneVerify").classList.remove("csel");
                 txtPhone.value = "";
