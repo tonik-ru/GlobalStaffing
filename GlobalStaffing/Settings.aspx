@@ -791,6 +791,7 @@
             loading ? loading.classList.remove("visible") : void 0;
             if (validate == "phone") {
                 x0(".valbox_phone").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
+                x0("#txtUserMobile").value = data;
                 highlightArea(true, x0(".phoneVerify"));
                 //x0(".valbox_phone").querySelector("a").style.display = "none";
             } else if (validate == "email") {
@@ -819,7 +820,9 @@
             hVerifyV = hVerify.value;
             hVerify.value = "";
             if (hVerifyV == "phone" || hVerifyV == "email") {
-                verify(hVerifyV);
+                if (!x0(".OverlayBox")) {
+                    verify(hVerifyV);
+                }
             }
         }
         loadSelect2();
