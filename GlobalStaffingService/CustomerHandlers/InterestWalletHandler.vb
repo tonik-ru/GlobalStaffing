@@ -20,7 +20,7 @@ Public Class InterestWalletHandler
             For Each T In tList
                 If Service1.isPaused(CustomerID) Then Return
                 currentTransaction = T
-                Dim W = Wallets.FirstOrDefault(Function(x) x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
+                Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
                 'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
                 If W Is Nothing Then
                     Await CancelTransactionWithError(T, Nothing, Nothing, "Invest app not found").ConfigureAwait(False)
@@ -33,7 +33,7 @@ Public Class InterestWalletHandler
             For Each T In tList
                 If Service1.isPaused(CustomerID) Then Return
                 currentTransaction = T
-                Dim W = Wallets.FirstOrDefault(Function(x) x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
+                Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
                 'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
                 If W Is Nothing Then
                     Await CancelTransactionWithError(T, Nothing, Nothing, "Invest account not found").ConfigureAwait(False)
@@ -46,7 +46,7 @@ Public Class InterestWalletHandler
             For Each T In tList
                 If Service1.isPaused(CustomerID) Then Return
                 currentTransaction = T
-                Dim W = Wallets.FirstOrDefault(Function(x) x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
+                Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
                 'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
                 If W Is Nothing Then
                     Await CancelTransactionWithError(T, Nothing, Nothing, "Interest account not found").ConfigureAwait(False)
@@ -63,7 +63,7 @@ Public Class InterestWalletHandler
             If Not lastUpdated.TryGetValue(CustomerID, udt) OrElse (udt < Today AndAlso Now.Hour >= 5) Then
                 Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestBalances", New SqlParameter() {New SqlParameter("@customerID", CustomerID)})
                 Dim Accounts = DT.Select.Select(Function(x) New InvestBalance(x)).ToList
-                For Each W In Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.InterestWalet)
+                For Each W In Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.InterestWalet AndAlso x.App IsNot Nothing)
                     If Not String.IsNullOrEmpty(W.App.InvestAccessKey) AndAlso Not String.IsNullOrEmpty(W.App.InvestAccountID) Then
                         Dim acc = Accounts.FirstOrDefault(Function(x) x.id = W.ID)
                         If acc Is Nothing Then
@@ -130,11 +130,11 @@ Public Class InterestWalletHandler
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@id", T.id))
         pList.Add(New SqlParameter("@customerID", CustomerID))
-        If A IsNot Nothing Then
-            pList.Add(New SqlParameter("@appID", A.ID))
-        Else
-            pList.Add(New SqlParameter("@appID", DBNull.Value))
-        End If
+        'If A IsNot Nothing Then
+        '    pList.Add(New SqlParameter("@appID", A.ID))
+        'Else
+        '    pList.Add(New SqlParameter("@appID", DBNull.Value))
+        'End If
         If Acc IsNot Nothing Then
             pList.Add(New SqlParameter("@accountID", Acc.ID))
         Else
@@ -177,7 +177,7 @@ Public Class InterestWalletHandler
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))
-                pList.Add(New SqlParameter("@appID", A.ID))
+                'pList.Add(New SqlParameter("@appID", A.ID))
                 pList.Add(New SqlParameter("@accountID", W.ID))
                 pList.Add(New SqlParameter("@toWallet", address))
                 pList.Add(New SqlParameter("@txID", te.TxID))
@@ -194,7 +194,7 @@ Public Class InterestWalletHandler
                     Dim pList As New List(Of SqlParameter)
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@appID", A.ID))
+                    'pList.Add(New SqlParameter("@appID", A.ID))
                     pList.Add(New SqlParameter("@accountID", DBNull.Value))
                     pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
                     pList.Add(New SqlParameter("@confirmStatus", 4))
@@ -218,7 +218,7 @@ Public Class InterestWalletHandler
             If newConfirmStatus <> 4 Then
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))
-                pList.Add(New SqlParameter("@appID", A.ID))
+                'pList.Add(New SqlParameter("@appID", A.ID))
                 pList.Add(New SqlParameter("@accountID", DBNull.Value))
                 If newConfirmStatus = 2 Then
                     Dim payList = Await api.PaymentList().ConfigureAwait(False)
@@ -245,7 +245,7 @@ Public Class InterestWalletHandler
                 T.marketTxID = Await api.PaymentWithdrawal(T.toWallet, mtx.amount, T.coinCode).ConfigureAwait(False)
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))
-                pList.Add(New SqlParameter("@appID", A.ID))
+                'pList.Add(New SqlParameter("@appID", A.ID))
                 pList.Add(New SqlParameter("@accountID", DBNull.Value))
                 pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
                 pList.Add(New SqlParameter("@confirmStatus", 5))
@@ -269,7 +269,7 @@ Public Class InterestWalletHandler
                 If ph.status = "completed" AndAlso ph.details.confirmations >= ph.details.confirmations_target AndAlso Not String.IsNullOrEmpty(ph.details.hash) Then
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@appID", A.ID))
+                    'pList.Add(New SqlParameter("@appID", A.ID))
                     pList.Add(New SqlParameter("@accountID", DBNull.Value))
                     pList.Add(New SqlParameter("@txID", ph.details.hash))
                     pList.Add(New SqlParameter("@confirmStatus", 2))
