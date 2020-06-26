@@ -188,7 +188,7 @@ Public Class siteKyc
             Return res
         ElseIf flag = "phone" Then
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
-            Theme.SendSMS(KYC.Mobile, "Your verification Code is " & verifyCode & "." & vbCrLf & "Code is valid for 15 minutes")
+            Theme.SendSMS(KYC.MobileCountryCode & KYC.Mobile, "Your verification Code is " & verifyCode & "." & vbCrLf & "Code is valid for 15 minutes")
 
             res = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return res
@@ -254,4 +254,8 @@ Public Class siteKyc
     End Function
 
 
+    Public Shared Function GetPhoneNumberDetails()
+
+
+    End Function
 End Class

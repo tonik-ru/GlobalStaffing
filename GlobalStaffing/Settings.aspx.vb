@@ -444,9 +444,9 @@ Public Class Settings
                     countrybank.Attributes.Add("data-code", R("countryCode"))
                     cboPhoneCountry.Items.Add(countrybank)
 
-                    If U.MobileCountryCode <> "" AndAlso U.MobileCountryCode = "+" & R("countryPhoneCode") Then
+                    If U.MobileCountryCode <> "" AndAlso ((R("countryCode") = "US" AndAlso U.MobileCountryCode = "+1") OrElse (R("countryCode") <> "US" AndAlso U.MobileCountryCode <> "+1")) AndAlso U.MobileCountryCode = "+" & R("countryPhoneCode") Then
                         cboPhoneCountry.SelectedIndex = cboPhoneCountry.Items.Count - 1
-                    ElseIf U.MobileCountryCode = "" AndAlso String.Compare(R("countryCode"), ipCountry, True) = 0 Then
+                    ElseIf U.MobileCountryCode = "" AndAlso ((R("countryCode") = "US" AndAlso U.MobileCountryCode = "+1") OrElse (R("countryCode") <> "US" AndAlso U.MobileCountryCode <> "+1")) AndAlso String.Compare(R("countryCode"), ipCountry, True) = 0 Then
                         cboPhoneCountry.SelectedIndex = cboPhoneCountry.Items.Count - 1
                     End If
                 End If
