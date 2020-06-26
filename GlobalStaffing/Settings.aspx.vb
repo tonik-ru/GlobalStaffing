@@ -196,6 +196,28 @@ Public Class Settings
             End If
 
             If U.MobileVerified = False Then
+                cboPhoneCountry.Items.Clear()
+
+                Dim DS As DataSet = SessionBasket.Countries
+                cboPhoneCountry.Items.Add(New ListItem("Country", ""))
+                Dim ipCountry As String = SessionBasket.CurrentVisitor.LocationCountry
+
+                For Each R As DataRow In DS.Tables(0).Rows
+                    If R("countryPhoneCode").ToString <> "" Then
+                        Dim countrybank As ListItem = New ListItem(R("CountryName"), "+" & R("countryPhoneCode"))
+                        countrybank.Attributes.Add("data-code", R("countryCode"))
+                        cboPhoneCountry.Items.Add(countrybank)
+
+                        If U.MobileCountryCode <> "" AndAlso ((R("countryCode") = "US" AndAlso U.MobileCountryCode = "+1") OrElse (R("countryCode") <> "US" AndAlso U.MobileCountryCode <> "+1")) AndAlso U.MobileCountryCode = "+" & R("countryPhoneCode") Then
+                            cboPhoneCountry.SelectedIndex = cboPhoneCountry.Items.Count - 1
+                        ElseIf U.MobileCountryCode = "" AndAlso ((R("countryCode") = "US" AndAlso U.MobileCountryCode = "+1") OrElse (R("countryCode") <> "US" AndAlso U.MobileCountryCode <> "+1")) AndAlso String.Compare(R("countryCode"), ipCountry, True) = 0 Then
+                            cboPhoneCountry.SelectedIndex = cboPhoneCountry.Items.Count - 1
+                        End If
+                    End If
+                Next
+            End If
+
+            If U.MobileVerified = False Then
                 phoneVerifiedCls = "not_verified"
                 phoneVerified = VerifyFail
             Else
@@ -432,26 +454,6 @@ Public Class Settings
         txtUserEmail.Text = U.Email
         txtUserMobile.Text = U.Mobile
         txtUserEmailSecretCode.Text = U.emailSecurityCode
-
-        If U.MobileVerified = False Then
-            Dim DS As DataSet = SessionBasket.Countries
-            cboPhoneCountry.Items.Add(New ListItem("Country", ""))
-            Dim ipCountry As String = SessionBasket.CurrentVisitor.LocationCountry
-
-            For Each R As DataRow In DS.Tables(0).Rows
-                If R("countryPhoneCode").ToString <> "" Then
-                    Dim countrybank As ListItem = New ListItem(R("CountryName"), "+" & R("countryPhoneCode"))
-                    countrybank.Attributes.Add("data-code", R("countryCode"))
-                    cboPhoneCountry.Items.Add(countrybank)
-
-                    If U.MobileCountryCode <> "" AndAlso ((R("countryCode") = "US" AndAlso U.MobileCountryCode = "+1") OrElse (R("countryCode") <> "US" AndAlso U.MobileCountryCode <> "+1")) AndAlso U.MobileCountryCode = "+" & R("countryPhoneCode") Then
-                        cboPhoneCountry.SelectedIndex = cboPhoneCountry.Items.Count - 1
-                    ElseIf U.MobileCountryCode = "" AndAlso ((R("countryCode") = "US" AndAlso U.MobileCountryCode = "+1") OrElse (R("countryCode") <> "US" AndAlso U.MobileCountryCode <> "+1")) AndAlso String.Compare(R("countryCode"), ipCountry, True) = 0 Then
-                        cboPhoneCountry.SelectedIndex = cboPhoneCountry.Items.Count - 1
-                    End If
-                End If
-            Next
-        End If
 
         If U.EmailVerified Then
             txtUserEmail.Enabled = False
