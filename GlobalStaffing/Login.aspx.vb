@@ -18,6 +18,7 @@ Public Class Login
         Register = 4
         ForgotPass = 5
         Confirmation = 6
+        Verify = 7
     End Enum
 
     Private Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As Boolean
@@ -221,6 +222,9 @@ Public Class Login
                     altStylePage_wrp.Attributes("class") &= " login"
                     gsLogo.Attributes("class") &= " lg"
                 End If
+                Dim rnd = New Random(DateTime.Now.Millisecond)
+                hTempID.Value = rnd.Next(100, 99999999) * -1
+
             ElseIf Request.Form("g-Recaptcha-Response") <> "" AndAlso mvLogin.ActiveViewIndex <> eTab.ForgotPass Then
                 butLogin_Click(sender, e)
             Else
@@ -736,56 +740,21 @@ Public Class Login
 
     Private Sub butRegister_Click(sender As Object, e As EventArgs) Handles butRegister.Click
         Try
-            If String.IsNullOrEmpty(txtNewFirst.Text.Trim) Then
-                LoginShowError("First Name cannot be blank")
-                Exit Sub
-            End If
-            If String.IsNullOrEmpty(txtNewEmail.Text.Trim) Then
-                LoginShowError("Email Address cannot be blank")
-                Exit Sub
-            End If
-            If String.IsNullOrEmpty(txtNewPassword.Text) Then
-                LoginShowError("Password cannot be blank")
-                Exit Sub
-            End If
-            If txtNewPassword.Text <> txtNewCofirm.Text Then
-                LoginShowError("Password don't match")
-                Exit Sub
-            End If
-            If Common.ValidatePassword(txtNewPassword.Text) = False Then
-                LoginShowError("Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit")
-                Exit Sub
-            End If
-            If Len(txtNewUser.Text) < 4 Then
-                LoginShowError("Username must be at least 4 characters long")
-                Exit Sub
-            End If
-            If String.IsNullOrEmpty(cboQuestion1.SelectedValue) OrElse txtQuestion1.Text.Trim = "" Then
-                LoginShowError("Secret Question 1 is required")
-                Exit Sub
-            End If
-            If String.IsNullOrEmpty(cboQuestion2.SelectedValue) OrElse txtQuestion2.Text.Trim = "" Then
-                LoginShowError("Secret Question 2 is required")
-                Exit Sub
-            End If
-            If String.IsNullOrEmpty(cboQuestion3.SelectedValue) OrElse txtQuestion3.Text.Trim = "" Then
-                LoginShowError("Secret Question 3 is required")
-                Exit Sub
-            End If
+            Dim KYC As KYC = SessionBasket.KYC(hTempID.Value)
 
-            Dim userCheck As String = CheckUser(txtNewUser.Text)
-            If userCheck <> "" Then
-                If userCheck.Contains("Username") Then
-                    txtNewUser.Text = Left(txtNewFirst.Text, 3).Trim & Left(txtNewLast.Text, 3).Trim & KYC.RandomCode(False)
-                End If
-                LoginShowError(userCheck)
+            If KYC.EmailVerificationCode = txtEmailCode.Text AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
+                'passed
+            Else
+                LoginShowError("Email Verification code is incorrect")
                 Exit Sub
             End If
-            Dim emailCheck As String = CheckEmail(txtNewEmail.Text.Trim)
-            If emailCheck <> "" Then
-                LoginShowError(emailCheck)
+            If KYC.MobileVerificationCode = txtMobileCode.Text AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
+                'passed
+            Else
+                LoginShowError("Mobile Verification code is incorrect")
                 Exit Sub
             End If
+            Dim phoneInfo As siteKyc.PhoneDetail = ViewState("phoneInfo")
 
             Dim R As DataRow = CType(ViewState("inviteData"), DataTable).Rows(0)
 
@@ -804,6 +773,11 @@ Public Class Login
             params.Add(New SqlParameter("@question2answer", txtQuestion2.Text))
             params.Add(New SqlParameter("@question3id", cboQuestion3.SelectedValue))
             params.Add(New SqlParameter("@question3answer", txtQuestion3.Text))
+            params.Add(New SqlParameter("@emailAddressVerified", 1))
+            params.Add(New SqlParameter("@phoneMobileVerified", 1))
+            params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
+            params.Add(New SqlParameter("@phoneMobileCarrier", phoneInfo.CarrierName))
+            params.Add(New SqlParameter("@phoneMobile", txtNewMobile.Text.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
 
             params.Add(New SqlParameter("@customerID", R("customerID")))
             params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(R("AllowTransfer"))))
@@ -880,9 +854,10 @@ Public Class Login
         Return Nothing
     End Function
 
-    Private Function CheckUser(Username As String) As String
+    Private Function CheckUser(Username As String, Mobile As String) As String
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@username", Username))
+        params.Add(New SqlParameter("@phoneMobile", Mobile))
         Dim DT As DataTable = DB.ExecuteDT(CN, "spCheckUser", params.ToArray)
         If DT.Rows(0)(0) <> "" Then
             Return DT.Rows(0)(0)
@@ -999,6 +974,82 @@ Public Class Login
         End Try
     End Sub
 
+    Private Sub butPreRegister_Click(sender As Object, e As EventArgs) Handles butPreRegister.Click
+        Try
+            If String.IsNullOrEmpty(txtNewFirst.Text.Trim) Then
+                LoginShowError("First Name cannot be blank")
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(txtNewEmail.Text.Trim) Then
+                LoginShowError("Email Address cannot be blank")
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(txtNewMobile.Text.Trim) OrElse cboPhoneCountry.SelectedValue = "" Then
+                LoginShowError("Valid mobile phone number is required")
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(txtNewPassword.Text) Then
+                LoginShowError("Password cannot be blank")
+                Exit Sub
+            End If
+            If txtNewPassword.Text <> txtNewCofirm.Text Then
+                LoginShowError("Password don't match")
+                Exit Sub
+            End If
+            If Common.ValidatePassword(txtNewPassword.Text) = False Then
+                LoginShowError("Password must be at least 8 characters long and include at least one Upper Case, one Lower Case, and one Digit")
+                Exit Sub
+            End If
+            If Len(txtNewUser.Text) < 4 Then
+                LoginShowError("Username must be at least 4 characters long")
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(cboQuestion1.SelectedValue) OrElse txtQuestion1.Text.Trim = "" Then
+                LoginShowError("Secret Question 1 is required")
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(cboQuestion2.SelectedValue) OrElse txtQuestion2.Text.Trim = "" Then
+                LoginShowError("Secret Question 2 is required")
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(cboQuestion3.SelectedValue) OrElse txtQuestion3.Text.Trim = "" Then
+                LoginShowError("Secret Question 3 is required")
+                Exit Sub
+            End If
+
+            Dim userCheck As String = CheckUser(txtNewUser.Text, txtNewMobile.Text.Trim)
+            If userCheck <> "" Then
+                If userCheck.Contains("Username") Then
+                    txtNewUser.Text = Left(txtNewFirst.Text, 3).Trim & Left(txtNewLast.Text, 3).Trim & KYC.RandomCode(False)
+                End If
+                LoginShowError(userCheck)
+                Exit Sub
+            End If
+            Dim emailCheck As String = CheckEmail(txtNewEmail.Text.Trim)
+            If emailCheck <> "" Then
+                LoginShowError(emailCheck)
+                Exit Sub
+            End If
+
+
+            Dim phoneInfo = siteKyc.GetPhoneNumberDetails(cboPhoneCountry.SelectedValue, txtNewMobile.Text.Trim)
+            If phoneInfo.ErrorText <> "" Then
+                LoginShowError(phoneInfo.ErrorText)
+                Exit Sub
+            Else
+                ViewState("phoneInfo") = phoneInfo
+            End If
+
+            siteKyc.VerifyStart(hTempID.Value, "emailphone")
+            mvLogin.ActiveViewIndex = eTab.Verify
+        Catch ex As Exception
+            If ex.ToString.Contains("Username already exists") Then
+                LoginShowError("Username already exists.  Please choose another username")
+            Else
+                LoginShowError(ex.ToString)
+            End If
+        End Try
+    End Sub
 
     Public Class ReCaptchaClassGS
         Public Shared Function Validate(ByVal EncodedResponse As String) As String

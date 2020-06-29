@@ -59,6 +59,15 @@ Partial Public Class Login
     Protected WithEvents hCaptchaFlag As Global.System.Web.UI.HtmlControls.HtmlInputHidden
     
     '''<summary>
+    '''hTempID control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hTempID As Global.System.Web.UI.HtmlControls.HtmlInputHidden
+    
+    '''<summary>
     '''mvLogin control.
     '''</summary>
     '''<remarks>
@@ -428,13 +437,13 @@ Partial Public Class Login
     Protected WithEvents txtQuestion3 As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''butRegister control.
+    '''butPreRegister control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents butRegister As Global.System.Web.UI.WebControls.Button
+    Protected WithEvents butPreRegister As Global.System.Web.UI.WebControls.Button
     
     '''<summary>
     '''butSignupLogin control.
@@ -489,4 +498,40 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents viewConfirmation As Global.System.Web.UI.WebControls.View
+    
+    '''<summary>
+    '''viewVerify control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents viewVerify As Global.System.Web.UI.WebControls.View
+    
+    '''<summary>
+    '''txtEmailCode control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtEmailCode As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtMobileCode control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtMobileCode As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''butRegister control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents butRegister As Global.System.Web.UI.WebControls.Button
 End Class

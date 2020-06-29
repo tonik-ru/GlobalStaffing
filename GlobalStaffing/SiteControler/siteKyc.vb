@@ -172,33 +172,44 @@ Public Class siteKyc
         Return res
     End Function
 
+    Public Shared Function VerifyStart(KYCid As Long, Flag As String) As Boolean
+        Dim KYC As KYC = SessionBasket.KYC(KYCid)
+        Dim sent As Boolean = False
+        KYC.GenerateVerificationCode(False)
+        SessionBasket.KYC(KYCid) = KYC
+
+        If Flag = "emailphone" OrElse Flag = "email" Then
+            Dim Theme As Theme = SessionBasket.CurrentTheme("")
+            Theme.SendEmail(KYC.EmailAddress, "Verification Code", "<p>Your verification Code Is " & KYC.EmailVerificationCode & "</p><p>Above code Is valid For 15 minutes</p><p>If you didn't request this code please contact us</p>", SessionBasket.CurrentVisitor.User.emailSecurityCode)
+
+            sent = True
+        End If
+        If Flag = "emailphone" OrElse Flag = "phone" Then
+            Dim Theme As Theme = SessionBasket.CurrentTheme("")
+            Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & KYC.MobileCountryCode & "'")(0)
+            Theme.SendSMS("+" & countryR("countryPhoneCode") & KYC.Mobile, "Your verification Code is " & KYC.MobileVerificationCode & "." & vbCrLf & "Code is valid for 15 minutes")
+
+            sent = True
+        End If
+
+        Return sent
+    End Function
+
     Public Shared Function VerifyStart(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim KYC As KYC = SessionBasket.KYC(ReqParams("id"))
         Dim flag As String = ReqParams("flag")
 
-        Dim verifyCode As String = KYC.GetVerificationCode(False)
-        SessionBasket.KYC(ReqParams("id")) = KYC
-        Dim res As HttpResponseMessage
-
-        If flag = "email" Then
-            Dim Theme As Theme = SessionBasket.CurrentTheme("")
-            Theme.SendEmail(KYC.EmailAddress, "Verification Code", "<p>Your verification Code is " & verifyCode & "</p><p>Above code is valid for 15 minutes</p><p>If you didn't request this code please contact us</p>", SessionBasket.CurrentVisitor.User.emailSecurityCode)
-
-            res = Request.CreateResponse(Net.HttpStatusCode.OK)
+        If VerifyStart(ReqParams("id"), ReqParams("flag")) Then
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            If flag = "emailphone" OrElse flag = "phone" Then
+                res.Content = New StringContent(KYC.Mobile)
+            End If
             Return res
-        ElseIf flag = "phone" Then
-            Dim Theme As Theme = SessionBasket.CurrentTheme("")
-            Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & KYC.MobileCountryCode & "'")(0)
-            Theme.SendSMS("+" & countryR("countryPhoneCode") & KYC.Mobile, "Your verification Code is " & verifyCode & "." & vbCrLf & "Code is valid for 15 minutes")
-
-            res = Request.CreateResponse(Net.HttpStatusCode.OK)
-            res.Content = New StringContent(KYC.Mobile)
+        Else
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
             Return res
         End If
-
-        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-        Return res
     End Function
 
     Public Shared Function VerifyValidate(Request As HttpRequestMessage) As HttpResponseMessage
@@ -208,38 +219,47 @@ Public Class siteKyc
         Dim code As String = ReqParams("code")
         Dim flag As String = ReqParams("flag")
 
-        If KYC.VerificationCode = code AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
-            Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@operatorUserID", KYC.UserID))
-            params.Add(New SqlParameter("@customerID", 0))
-            params.Add(New SqlParameter("@id", KYC.UserID))
+        Dim res As HttpResponseMessage
+        Dim params As New List(Of SqlParameter)
 
-            If flag = "email" Then
+        If flag = "emailphone" OrElse flag = "email" Then
+            If KYC.EmailVerificationCode = code AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
                 params.Add(New SqlParameter("@emailAddressVerified", 1))
                 KYC.EmailVerified = 1
                 If U IsNot Nothing Then U.EmailVerified = True
             Else
+                res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+                Return res
+            End If
+        End If
+        If flag = "emailphone" OrElse flag = "phone" Then
+            If KYC.MobileVerificationCode = code AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
                 params.Add(New SqlParameter("@phoneMobileVerified", 1))
                 KYC.MobileVerified = 1
                 If U IsNot Nothing Then U.MobileVerified = True
+            Else
+                res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+                Return res
             End If
-
-            SessionBasket.KYC(ReqParams("id")) = KYC
-            If U IsNot Nothing Then
-                SessionBasket.CurrentVisitor.IsDirty = True
-                SessionBasket.Visitor = SessionBasket.CurrentVisitor
-            End If
-
-            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
-
-            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-            res.Content = New StringContent(KYC.Mobile)
-            Return res
-        Else
-            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-            Return res
         End If
+
+        params.Add(New SqlParameter("@operatorUserID", KYC.UserID))
+        params.Add(New SqlParameter("@customerID", 0))
+        params.Add(New SqlParameter("@id", KYC.UserID))
+
+        SessionBasket.KYC(ReqParams("id")) = KYC
+        If U IsNot Nothing Then
+            SessionBasket.CurrentVisitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.CurrentVisitor
+        End If
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+        res = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(KYC.Mobile)
+        Return res
+
     End Function
 
     Public Shared Function CountryStates(Request As HttpRequestMessage) As HttpResponseMessage
@@ -305,6 +325,7 @@ Public Class siteKyc
 
     End Function
 
+    <Serializable>
     Public Class PhoneDetail
         Public Property Type As String
         Public Property CarrierName As String

@@ -43,7 +43,8 @@ Public Class KYC
     Public Property UserID As Integer
     Public Property CustomerID As Integer
 
-    Public Property VerificationCode As String
+    Public Property EmailVerificationCode As String
+    Public Property MobileVerificationCode As String
     Public Property VerificationDate As DateTime
 
     Public Sub New()
@@ -143,13 +144,13 @@ Public Class KYC
         End If
     End Function
 
-    Public Function GetVerificationCode(AllowLetters As Boolean) As String
+    Public Sub GenerateVerificationCode(AllowLetters As Boolean)
         Dim code As String = RandomCode(AllowLetters)
 
-        Me.VerificationCode = code
+        Me.EmailVerificationCode = RandomCode(AllowLetters)
+        Me.MobileVerificationCode = RandomCode(AllowLetters)
         Me.VerificationDate = Now
-        Return code
-    End Function
+    End Sub
 
     Public Shared Function RandomCode(AllowLetters As Boolean) As String
         Dim R As Random = New Random(Now.Millisecond)

@@ -10,6 +10,7 @@
 
         <input type="hidden" id="hCompany" runat="server"  />
         <input type="hidden" id="hCaptchaFlag" runat="server"  />
+        <input type="hidden" id="hTempID" runat="server"  />
 
         <asp:MultiView ID="mvLogin" runat="server">
             <asp:View ID="viewLogin" runat="server">
@@ -193,9 +194,8 @@
                             </div>
                         </div>
 
-
                         <div class="loginBoxWrp nb mt-4">
-                            <asp:Button ID="butRegister" runat="server" Text="Register" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                            <asp:Button ID="butPreRegister" runat="server" Text="Continue" CssClass="btn btn-primary btn-lg btn-block register_proc" />
                         </div>
                     </div>
                     <hr>
@@ -224,6 +224,20 @@
                     <p class="mb-4">Email sent. If an account with that email address exists, you'll receive an email with a link to reset your password.</p>
 
                     <a href ="/Login" Class="btn btn-default">Close</a>
+                </div>
+            </asp:View>
+
+            <asp:View ID="viewVerify" runat="server">
+                <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
+                    <h4 class="mb-3">Enter verfication codes</h4>
+                    <p class="mb-4">Email sent and SMS sent</p>
+
+                    <asp:TextBox ID="txtEmailCode" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+                    <asp:TextBox ID="txtMobileCode" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+
+                    <div class="loginBoxWrp nb mt-4">
+                        <asp:Button ID="butRegister" runat="server" Text="Register" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                    </div>
                 </div>
             </asp:View>
         </asp:MultiView>
