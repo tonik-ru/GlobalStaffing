@@ -146,7 +146,7 @@ Public Class SiteMaster
                     ShowError("Account is in " & SessionBasket.CurrentVisitor?.ActiveCustomer.ActiveStatus.ToString & " state")
                 End If
 
-                If SessionBasket.CurrentVisitor.User.MobileVerified = False Then
+                If SessionBasket.CurrentVisitor.User.MobileVerified = False AndAlso Request.Url.AbsolutePath.ToLower <> "/login" Then
                     topAnnoncement = "<a href='javascript:void(0)' onclick=""redirectStorage('/settings', 'switchTabsClick', 'security:verify')"" class='tn_msg'>
                                     <div class='dt align-vt'>
                                         <div class='dtc align-vt'><p>Please verify your phone number in case we detect suspicious activity.</p></div>

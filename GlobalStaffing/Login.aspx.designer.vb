@@ -68,6 +68,24 @@ Partial Public Class Login
     Protected WithEvents hTempID As Global.System.Web.UI.HtmlControls.HtmlInputHidden
     
     '''<summary>
+    '''hTerms control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hTerms As Global.System.Web.UI.HtmlControls.HtmlInputHidden
+    
+    '''<summary>
+    '''hPrivacy control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hPrivacy As Global.System.Web.UI.HtmlControls.HtmlInputHidden
+    
+    '''<summary>
     '''mvLogin control.
     '''</summary>
     '''<remarks>

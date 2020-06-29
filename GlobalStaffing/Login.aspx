@@ -11,6 +11,9 @@
         <input type="hidden" id="hCompany" runat="server"  />
         <input type="hidden" id="hCaptchaFlag" runat="server"  />
         <input type="hidden" id="hTempID" runat="server"  />
+        <input type="hidden" id="hTerms" runat="server" value="testing text 1" />
+        <input type="hidden" id="hPrivacy" runat="server" value="testing text 2" />
+
 
         <asp:MultiView ID="mvLogin" runat="server">
             <asp:View ID="viewLogin" runat="server">
@@ -160,40 +163,24 @@
                         <div class='form-group row'>
                             <Label Class='col-sm-4 col-form-label'>Secret Question 1:</label>
                             <div class='col-sm-8'>
-                                <asp:DropDownList ID="cboQuestion1" runat="server"></asp:DropDownList>
-                            </div>
-                        </div>
-                        <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Secret Answer 1:</label>
-                            <div class='col-sm-8'>
-                                <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+                                <asp:DropDownList ID="cboQuestion1" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
+                                <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
                             </div>
                         </div>
                         <div class='form-group row'>
                             <Label Class='col-sm-4 col-form-label'>Secret Question 2:</label>
                             <div class='col-sm-8'>
-                                <asp:DropDownList ID="cboQuestion2" runat="server"></asp:DropDownList>
-                            </div>
-                        </div>
-                        <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Secret Answer 2:</label>
-                            <div class='col-sm-8'>
-                                <asp:TextBox ID="txtQuestion2" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+                                <asp:DropDownList ID="cboQuestion2" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
+                                <asp:TextBox ID="txtQuestion2" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
                             </div>
                         </div>
                         <div class='form-group row'>
                             <Label Class='col-sm-4 col-form-label'>Secret Question 3:</label>
                             <div class='col-sm-8'>
-                                <asp:DropDownList ID="cboQuestion3" runat="server"></asp:DropDownList>
+                                <asp:DropDownList ID="cboQuestion3" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
+                                <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
                             </div>
                         </div>
-                        <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Secret Answer 3:</label>
-                            <div class='col-sm-8'>
-                                <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
-                            </div>
-                        </div>
-
                         <div class="loginBoxWrp nb mt-4">
                             <asp:Button ID="butPreRegister" runat="server" Text="Continue" CssClass="btn btn-primary btn-lg btn-block register_proc" />
                         </div>
@@ -243,8 +230,17 @@
 
             <asp:View ID="viewTerms" runat="server">
                 <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
-                    <h4 class="mb-3">Terms of Use</h4>
-                    <p class="mb-4">Anything goes :)</p>
+                    <h4 class="mb-4">Terms of Use</h4>
+                    <div class="mb-4 text-left w100 AlignCenter" style="max-width:300px;">
+                        <div class="reg_s1_policy db mb-3">
+                            <a href="javascript:void(0)" class="db h6 t-6 p0 mb-1" onclick="showPolicy('hTerms')">Terms of Use</a>
+                            <span class="db">Terms of Service are rules by which one must agree to abide in order to use a service.</span>
+                        </div>
+                        <div class="reg_s1_policy db">
+                            <a href="javascript:void(0)" class="db h6 t-6 p0 mb-1" onclick="showPolicy('hPrivacy')">Privacy Policy</a>
+                            <span class="db">Discloses all of the ways we gather, use, disclose and manage a customer or client's data.</span>
+                        </div>
+                    </div>
 
                     <asp:PlaceHolder ID="phCaptcha3" runat="server"></asp:PlaceHolder>
 
@@ -259,6 +255,13 @@
 
 
 <script>
+    function showPolicy(a) {
+        popIt("message", "info", 700, "Terms of Use", {
+                text: document.querySelector("input[id$='"+ a +"']").value,
+                footlink: [{ name: "Close", onclick: "overlayBoxClose()", class: "btn btn-primary" }],
+            });
+    }
+
   function redirect(){
     //document.forms[0].submit();
   }
@@ -438,6 +441,187 @@ function searchUsers() {
             ajaxErrorMulti(data, true);
         });
     }
+
+
+
+
+
+
+    head.ready(["jquery"], function () {
+        $(document).ready(function () {
+            loadSelect2(false);
+        });
+    });
+
+    function verify(flag) {
+        loading ? loading.classList.add("visible") : void 0;
+        var content = "";
+        let ttl = "Phone";
+        let icon = "phone-ver.svg";
+        let text = "We have sent a verifiction code to your phone.";
+        if (flag == "email") {
+            ttl = "Email Addess";
+            icon = "email-ver.svg";
+            text = "We have emailed you a verifiction code.";
+        }
+        if (flag == "phone") {
+            x0(".phoneVerify").classList.add("csel");
+        }
+        postAjax('/api/Site/kycVerify', {id: 1, flag: flag}, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/"+ icon +"' class='payBill-confirm-icon'><h2>"+ ttl +" Verification</h2><p>"+ text +" Please enter the code in the field below to complete the verification.</p><input type='number' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Code...'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>Verify</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
+            show2faPopup.setup({
+                content: content,
+                customclass: "editModule popIt text-center ",
+                width: 400,
+                onOpen: function () {
+                    setTimeout(function () {
+                        document.getElementById("txtCode").click();
+                        document.getElementById("txtCode").focus();
+                    }, 300);
+                }
+            });
+        }, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            ajaxErrorMulti(data, true);
+        });
+    }
+
+    function validate(flag) {
+        var validate = flag;
+        loading ? loading.classList.add("visible") : void 0;
+        postAjax('/api/Site/kycValidate', { id: 1, flag: flag, code: document.getElementById("txtCode").value }, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            if (validate == "phone") {
+                x0(".valbox_phone").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
+                x0("#txtUserMobile").value = data;
+                let pwrp = x0(".phoneVerify");
+                pwrp.classList.add("ni");
+                highlightArea(true, pwrp);
+            } else if (validate == "email") {
+                x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
+                let pwrp = x0(".emailVerify");
+                pwrp.classList.add("ni");
+                highlightArea(true, pwrp);
+            }
+            close2fa(false);
+        }, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            ajaxErrorMulti(data, true);
+        });
+    }
+
+    function preVerify(x) {
+        let hVerify = document.getElementById("hVerify");
+        let butSave = document.getElementById("butSaveUser");
+        hVerify.value = x;
+        butSave.click();
+    }
+
+    function loadSelect2(clear) {
+        head.load({ select2: "/Scripts/select2/select2.min.js" }, { select2css: "/Scripts/select2/select2.min.css" }, function () {
+            //$(".select2-phonecode").select2('destroy'); 
+            $(".select2-phonecode").select2({
+                theme: 'bootstrap4',
+                closeOnSelect:false,
+                templateSelection: function (item) {
+                    return format(item, false, true);
+                },
+                templateResult: function (item) {
+                    return format(item, false, false);
+                }
+            });
+        });
+
+        if (x0("#cboPhoneCountry")) {
+            phoneCodeInsert(x0("#cboPhoneCountry"), clear);
+        }
+    }
+
+    function format(item, state, selection) {
+        let badcode = ["ac", "an", "cs", "yu", "zr", "fx", "tp", "nt", "su"];
+        if (!item.id) {
+            return item.text;
+        }
+
+        var countryUrl = "https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.4.6/flags/4x3/";
+        var stateUrl = "https://oxguy3.github.io/flags/svg/us/";
+        var itemc = item.element.value.toLowerCase();
+
+        if (badcode.includes(item.id.toLowerCase())) {
+            countryUrl = "/Content/icons/";
+            stateUrl = "/Content/icons/";
+            itemc = "badflag";
+        }
+
+        var url = state ? stateUrl : countryUrl;
+            
+        var img = $("<img>", {
+            class: "img-flag",
+            width: 20,
+            src: url + itemc + ".svg"
+        });
+
+        var span = $("<span>", {
+            text: " " + item.text
+        });
+        span.prepend(img);
+        if (selection) {
+            return img;
+        } else {
+            return span;
+        }
+    }
+
+    function phoneCodeInsert(x, clear) {
+        let code = x.options[x.selectedIndex].getAttribute("data-code");
+        let country = x.options[x.selectedIndex].value;
+        let txtPhone = document.getElementById("txtNewMobile");
+        let c = clear;
+        if (clear == null) { c = true;}
+        if (code != "" && code != null) {
+            document.querySelector(".phoneVerify").classList.add("csel");
+            if (c) {
+                txtPhone.value = "";
+            }
+            $("#phoneCode").remove();
+            $(txtPhone).before("<span id='phoneCode'>"+ code +"</span>")
+            if (typeof $(".select2-phonecode").data("select2") != "undefined") {
+                $(".select2-phonecode").select2("close");
+            }           
+            txtPhone.focus();
+
+            maskPhone("txtUserMobile", country);
+        } else {
+            document.querySelector(".phoneVerify").classList.remove("csel");
+            txtPhone.value = "";
+        }
+    }
+
+    function phInput(x) {
+        let cboCountry = x0("#cboPhoneCountry");
+        if (cboCountry.value == "" || cboCountry.value == "0") {
+            event.preventDefault();
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     window.onload = function () {
         var box = document.getElementById('<%=hFinger.ClientID%>');

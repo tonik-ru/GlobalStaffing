@@ -791,12 +791,14 @@
             if (validate == "phone") {
                 x0(".valbox_phone").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
                 x0("#txtUserMobile").value = data;
-                highlightArea(true, x0(".phoneVerify"));
-                //x0(".valbox_phone").querySelector("a").style.display = "none";
+                let pwrp = x0(".phoneVerify");
+                pwrp.classList.add("ni");
+                highlightArea(true, pwrp);
             } else if (validate == "email") {
                 x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
-                highlightArea(true, x0(".emailVerify"));
-                //x0(".valbox_email").querySelector("a").style.display = "none";
+                let pwrp = x0(".emailVerify");
+                pwrp.classList.add("ni");
+                highlightArea(true, pwrp);
             }
             close2fa(false);
         }, function (data) {

@@ -2351,7 +2351,8 @@ document.addEventListener("DOMContentLoaded", function (event) {
     /* try opening a first tab box if non open (issue happens on browser back or if there is nothing in storage)*/
     if (!localStorage.switchTabsClick) {
         let comp = x0(".switch_tabs_component");
-        let tabBox = comp.querySelectorAll(".switch_tab_box");
+        if (!comp) { return false; }
+        let comptabBox = comp.querySelectorAll(".switch_tab_box");
         if (comp && tabBox) {
             let aTB = false;
             for (var i = 0; i < tabBox.length; ++i) {

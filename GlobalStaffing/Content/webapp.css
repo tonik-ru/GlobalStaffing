@@ -1179,6 +1179,8 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .altStylePage_wrp .divError > .alert { margin-bottom:20px; font-size:12px;  word-break: break-all !important;}
 .altStylePage_wrp .divError > .alert:first-of-type { margin-top: 0; }
 
+.altStylePage_wrp.terms .divError, .altStylePage_wrp.terms .loginBoxWrp { max-width: 365px; }
+
 .loginBox2FAWrp { width: 100%; margin: 0 auto; background: white; display: block; float: left; clear: both; padding: 0px; border-radius: 5px; }
 .loginBox2FAWrp h5 { text-align: center; margin-bottom: 0px; display: block; font-size: 20px; line-height: 20px; font-weight: 600; border-bottom: 1px solid #e4e4e4; padding: 30px 0px; }
 

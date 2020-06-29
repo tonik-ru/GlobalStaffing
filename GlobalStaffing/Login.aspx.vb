@@ -238,8 +238,14 @@ Public Class Login
                 End If
             End If
 
+            If mvLogin.ActiveViewIndex = eTab.Terms Then
+                altStylePage_wrp.Attributes("class") &= " terms"
+            End If
+
             If qrNeeded = False Then
-                divError.Attributes("class") &= " qrNotNeededError"
+                If divError.Attributes("class").EndsWith("qrNotNeededError") = False Then
+                    divError.Attributes("class") &= " qrNotNeededError"
+                End If
             End If
 
             If mvLogin.ActiveViewIndex = eTab.Register Then
@@ -845,7 +851,7 @@ Public Class Login
             If TypeOf obj Is Dictionary(Of String, Object) Then
                 Dim d = CType(obj, Dictionary(Of String, Object))
 
-                If Common.ConvertBoolean(d("valid")) = False OrElse Common.ConvertBoolean(d("is-disposable")) = False OrElse Common.ConvertBoolean(d("is-catch-all")) Then
+                If Common.ConvertBoolean(d("valid")) = False OrElse Common.ConvertBoolean(d("is-disposable")) OrElse Common.ConvertBoolean(d("is-catch-all")) Then
                     Return "Not valid Email Address"
                 ElseIf Common.ConvertBoolean(d("verified")) = False Then
                     Return "Email Address could not be verified"
@@ -1102,6 +1108,8 @@ Public Class Login
                 End If
             Else
                 LoadCountryDropdown()
+
+                altStylePage_wrp.Attributes("class") = altStylePage_wrp.Attributes("class").Replace(" terms", "")
 
                 mvLogin.ActiveViewIndex = eTab.Register
             End If
