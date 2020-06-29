@@ -463,12 +463,16 @@ Public Class Crypto
                 Addresses.Add(New AddressInfo With {.Address = rw.address, .Tag = rw.Tag})
             Next
         End If
-
-        Dim source As New ExchangeService.WalletAccount With {
+        Dim source As ExchangeService.WalletAccount
+        If fromWallet IsNot Nothing Then
+            source = New ExchangeService.WalletAccount With {
             .Address = fromWallet.address,
             .PrivateKey = fromWallet.privateKey
             }
-        Addresses.Add(New AddressInfo With {.Address = fromWallet.address, .Tag = fromWallet.Tag})
+            Addresses.Add(New AddressInfo With {.Address = fromWallet.address, .Tag = fromWallet.Tag})
+        Else
+            source = Nothing
+        End If
 
         If ExchangeInfo?.Exchange = ExchangeService.Exchange.SendWyreExternal Then ExchangeInfo.Exchange = ExchangeService.Exchange.SendWyre
         If secondExchange?.Exchange = ExchangeService.Exchange.SendWyreExternal Then secondExchange.Exchange = ExchangeService.Exchange.SendWyre

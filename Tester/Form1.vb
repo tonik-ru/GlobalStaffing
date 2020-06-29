@@ -226,25 +226,25 @@ Public Class Form1
 
         ' Please always comment out this code to prevent unwanted refund on accidental button pressing
 
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
 
-        Dim keyID = "8qOaOgp9652hsvJaEo423sw7u0EDqXrILaPBVlf9U7yNOLiLLcMXpo5iRS62/Hoa0YdofHLWGd+FSwfyZbxf8ygKEsYtRc5SV2bxZU3PwRWZNWB+S/5Rbu7DtV1J2A+DWke534FbEX7yWeskKfPBgZmMhpnkbYWOost62nxgySNjummf6tJRP4AZV0Zy/9a1"
-        Dim toAddress = "0xa916c3f85B1Ed9d9971DFAcC433383CF84F0339E"
-        Dim amount = 10000D
-        Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
-        Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
-        'Dim pK = "0x5aa064115f7a57f84aafa642b4e13df0cda7cc1971c46fae55f453e19227e883"
-        Dim from = Eth.GetWalletAddress(pK)
+        'Dim keyID = "8qOaOgp9652hsvJaEo423sw7u0EDqXrILaPBVlf9U7yNOLiLLcMXpo5iRS62/Hoa0YdofHLWGd+FSwfyZbxf8ygKEsYtRc5SV2bxZU3PwRWZNWB+S/5Rbu7DtV1J2A+DWke534FbEX7yWeskKfPBgZmMhpnkbYWOost62nxgySNjummf6tJRP4AZV0Zy/9a1"
+        'Dim toAddress = "0xa916c3f85B1Ed9d9971DFAcC433383CF84F0339E"
+        'Dim amount = 10000D
+        'Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
+        'Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
+        ''Dim pK = "0x5aa064115f7a57f84aafa642b4e13df0cda7cc1971c46fae55f453e19227e883"
+        'Dim from = Eth.GetWalletAddress(pK)
+        ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
+        ''                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+        ''                                      coinAmount, "average").ConfigureAwait(False)
         'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-        '                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-        '                                      coinAmount, "average").ConfigureAwait(False)
-        Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-                                              New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-                                              coinAmount, "fast").ConfigureAwait(False)
-        'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-        '                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+        '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
         '                                      coinAmount, "fast").ConfigureAwait(False)
-        result.ToString()
+        ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
+        ''                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+        ''                                      coinAmount, "fast").ConfigureAwait(False)
+        'result.ToString()
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
