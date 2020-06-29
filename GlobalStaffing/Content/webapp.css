@@ -283,7 +283,7 @@ svg.svg-40 { width: 40px !important; height: 40px !important; }
 .btn-xxs svg { width: 10px; height: 10px; top: -1px; }
 .btn-xxxs svg { width:10px; height:10px; top:-1px;}
 
-.btn-secondary:focus, .btn-secondary.focus { box-shadow:none !important;}
+.btn-secondary:focus, .btn-secondary.focus { box-shadow: none !important; }
 
 .form-control { border-color: #e7e9ea; }
 

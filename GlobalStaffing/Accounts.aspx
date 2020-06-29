@@ -45,7 +45,7 @@
                                 <img src="/Content/images/modules/missingBank@2x.png" width="96" alt="Missing Payees" />
                                 <span class="messageTitle">Add Your Bank Account.</span>
                                 <span class="messageText">Please add a bank by clicking on the "Add Bank" button.</span>
-                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount('','')" data-title="Add Bank" class="btn btn-primary btn-glow AlignCenter round btn-lg gridAddRowBtn">Add Bank</a>
+                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount('','')" data-title="Add Bank" class="btn btn-primary btn-glow AlignCenter round btn-lg gridAddRowBtn"><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg>Add Bank</a>
                             </div>
                         </div>
                     </div>
@@ -66,7 +66,7 @@
                                 <img src="/Content/images/modules/missingWallet@2x.png" width="102" alt="Missing Payees" />
                                 <span class="messageTitle">Add Your First Wallet.</span>
                                 <span class="messageText">Please add a wallet by clicking on the "Add Wallet" button.</span>
-                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="Add Wallet" data-load="accountsEditProp()" class="btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn">Add Wallet</a>
+                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="Add Wallet" data-load="accountsEditProp()" class="btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn"><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg>Add Wallet</a>
                             </div>
                         </div>
                     </div>
@@ -87,7 +87,7 @@
                                 <img src="/Content/images/modules/missingApp@2x.png" width="72" alt="Missing Payees" />
                                 <span class="messageTitle">Add Your First App.</span>
                                 <span class="messageText">Please add an app by clicking on the "Add App" button.</span>
-                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 660, '', 'Add App');" data-title="Add App" class="btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn">Add App</a>
+                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 660, '', 'Add App');" data-title="Add App" class="btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn"><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg>Add App</a>
                             </div>
                         </div>
                     </div>
@@ -108,7 +108,7 @@
                                 <img src="/Content/images/modules/missingCard@2x.png" width="112" alt="Missing Payees" />
                                 <span class="messageTitle">Link Your Debit Card.</span>
                                 <span class="messageText">Please link your debit cards by clicking on the "Link New Debit Card" button.</span>
-                                <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="Link New Debit Card" class="btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn">Link New Debit Card</a>
+                                <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="Link New Debit Card" class="btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn"><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg>Link New Debit Card</a>
                             </div>
                         </div>
                     </div>
@@ -129,7 +129,7 @@
                                 <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
                                 <span class="messageTitle">Add Your First Account.</span>
                                 <span class="messageText">Please add an account by clicking on the "Add an Account" button.</span>
-                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="Add Account" class="btn btn-primary btn-glow AlignCenter round btn-lg gridAddRowBtn">Add Account</a>
+                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="Add Account" class="btn btn-primary btn-glow AlignCenter round btn-lg gridAddRowBtn"><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg>Add Account</a>
                             </div>
 
                         </div>

@@ -209,7 +209,6 @@
                                                     </div>
                                                 </div>
 
-
                                                 <label for="txtUserMobile">Mobile Phone:</label>
                                                 <div class="input-group mb-3 accver_verify phoneVerify <%=phoneVerifiedCls %>">
                                                     <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
@@ -221,15 +220,15 @@
                                                 </div>
 
                                                 <label for="txtFirst">Secret Question 1:</label>
-                                                <asp:DropDownList ID="cboQuestion1" runat="server"></asp:DropDownList>
+                                                <asp:DropDownList ID="cboQuestion1" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
                                                 <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
 
                                                 <label for="txtFirst">Secret Question 2:</label>
-                                                <asp:DropDownList ID="cboQuestion2" runat="server"></asp:DropDownList>
+                                                <asp:DropDownList ID="cboQuestion2" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
                                                 <asp:TextBox ID="txtQuestion2" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
 
                                                 <label for="txtFirst">Secret Question 3:</label>
-                                                <asp:DropDownList ID="cboQuestion3" runat="server"></asp:DropDownList>
+                                                <asp:DropDownList ID="cboQuestion3" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
                                                 <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
                                             </div>                            
                                             <div class="form-group">
@@ -746,7 +745,7 @@
 
     head.ready(["jquery"], function () {
         $(document).ready(function () {
-            loadSelect2();
+            loadSelect2(false);
         });
     });
 
@@ -825,7 +824,7 @@
                 }
             }
         }
-        loadSelect2();
+        loadSelect2(false);
     });
 
     function preVerify(x) {
@@ -835,7 +834,7 @@
         butSave.click();
     }
 
-    function loadSelect2() {
+    function loadSelect2(clear) {
         head.load({ select2: "/Scripts/select2/select2.min.js" }, { select2css: "/Scripts/select2/select2.min.css" }, function () {
             //$(".select2-phonecode").select2('destroy'); 
             $(".select2-phonecode").select2({
@@ -848,10 +847,10 @@
                     return format(item, false, false);
                 }
             });
-        });  
+        });
 
         if (x0("#cboPhoneCountry")) {
-            phoneCodeInsert(x0("#cboPhoneCountry"));
+            phoneCodeInsert(x0("#cboPhoneCountry"), clear);
         }
     }
 
@@ -890,13 +889,17 @@
         }
     }
 
-    function phoneCodeInsert(x) {
+    function phoneCodeInsert(x, clear) {
         let code = x.options[x.selectedIndex].getAttribute("data-code");
         let country = x.options[x.selectedIndex].value;
         let txtPhone = document.getElementById("txtUserMobile");
+        let c = clear;
+        if (clear == null) { c = true;}
         if (code != "" && code != null) {
             document.querySelector(".phoneVerify").classList.add("csel");
-            txtPhone.value = "";
+            if (c) {
+                txtPhone.value = "";
+            }
             $("#phoneCode").remove();
             $(txtPhone).before("<span id='phoneCode'>"+ code +"</span>")
             if (typeof $(".select2-phonecode").data("select2") != "undefined") {

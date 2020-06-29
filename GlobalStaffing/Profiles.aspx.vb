@@ -33,19 +33,19 @@ Public Class Profiles
             Select Case screenMode
                 Case "vendor"
                     screenTitle = "Payees"
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'vendor-1', 0, 600);"" data-title='Add a Payee' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Payee</span></a>"
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'vendor-1', 0, 600);"" data-title='Add a Payee' class='btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Payee</span></a>"
                     searchPlaceholder = "Search Payees..."
                 Case "income"
                     screenTitle = "Customers"
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'income-1', 0, 600);"" data-title='Add a Customer' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Customer</span></a>"
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'income-1', 0, 600);"" data-title='Add a Customer' class='btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Customer</span></a>"
                     searchPlaceholder = "Search Customers..."
                 Case "bank"
                     screenTitle = "Bank Withdrawal"
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'bank-1', 0, 900);"" data-title='Add a Withdrawal' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Withdrawal</span></a>"
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'bank-1', 0, 900);"" data-title='Add a Withdrawal' class='btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Withdrawal</span></a>"
                     searchPlaceholder = "Search Addresses..."
                 Case "wire"
                     screenTitle = "Wire Transfer"
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'wire-1', 0, 900);"" data-title='Add a Wire' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Wire</span></a>"
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'wire-1', 0, 900);"" data-title='Add a Wire' class='btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Wire</span></a>"
                     searchPlaceholder = "Search Addresses..."
             End Select
 

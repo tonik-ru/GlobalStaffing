@@ -232,7 +232,7 @@ Public Class SiteMaster
             st = "success"
         End If
         'ScriptManager.RegisterStartupScript(Me, Page.GetType, "Script", "popIt('message', " & style & ", 450, " & title & ", " & text & ");", True)
-        ScriptManager.RegisterClientScriptBlock(Page, Page.GetType, "Script", "popIt('message', '" & st & "', 450, '" & title & "', '" & text & "');", True)
+        ScriptManager.RegisterClientScriptBlock(Page, Page.GetType, "Script", "popIt('message', '" & st & "', 450, '" & title.Replace("'", "\'").Replace(vbCr, "").Replace(vbLf, "") & "', '" & text.Replace("'", "\'").Replace(vbCr, "").Replace(vbLf, "") & "')", True)
     End Sub
 
     Private Sub SiteMaster_PreRender(sender As Object, e As EventArgs) Handles Me.PreRender
