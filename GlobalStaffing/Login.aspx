@@ -219,8 +219,8 @@
                     <h4 class="mb-3">Enter verfication codes</h4>
                     <p class="mb-4">Email sent and SMS sent</p>
 
-                    <asp:TextBox ID="txtEmailCode" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
-                    <asp:TextBox ID="txtMobileCode" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+                    <asp:TextBox ID="txtEmailCode" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Email code"></asp:TextBox>
+                    <asp:TextBox ID="txtMobileCode" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="SMS code"></asp:TextBox>
 
                     <div class="loginBoxWrp nb mt-4">
                         <asp:Button ID="butRegister" runat="server" Text="Register" CssClass="btn btn-primary btn-lg btn-block register_proc" />
