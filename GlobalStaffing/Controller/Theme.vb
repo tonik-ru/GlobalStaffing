@@ -17,6 +17,9 @@ Public Class Theme
     Public Property ProfitShareCustomerID As Integer
     Public Property ProfitShareFriendAmount As Decimal
 
+    Public Property Terms As String
+    Public Property Privacy As String
+
     Public Sub New()
     End Sub
     Public Sub New(R As DataRow)
@@ -33,6 +36,21 @@ Public Class Theme
 
         ProfitShareCustomerID = Val(R("ProfitShareCustomerID").ToString)
         ProfitShareFriendAmount = Val(R("ProfitShareFriendAmount").ToString)
+
+        Dim temp As New StringBuilder
+        If WriteCompressedFile("text/css", "terms.htm", temp) Then
+            Terms = temp.ToString
+        Else
+            Terms = "not available"
+        End If
+
+        temp = New StringBuilder
+        If WriteCompressedFile("text/css", "privacy.htm", temp) Then
+            Privacy = temp.ToString
+        Else
+            Privacy = "not available"
+        End If
+
     End Sub
 
 
@@ -87,4 +105,65 @@ Public Class Theme
             Return False
         End Try
     End Function
+
+
+
+    Public Function WriteCompressedFile(type As String, ByVal fileName As String, output As StringBuilder) As Boolean
+
+        Try
+            Dim parts As String() = Split(fileName, "~")
+            Using reader As IO.StreamReader = New IO.StreamReader(HttpContext.Current.Server.MapPath("/ContentTheme/" & Me.ID & "/" & fileName.Replace("~", "/")))
+                If type = ContentTypes.Css Then ' AndAlso fileName.Contains("_min") = False Then
+                    output.Append(StripWhitespace(reader.ReadToEnd, parts(0), If(fileName.Contains("~"), parts(1), "")) & vbCrLf)
+                ElseIf type = ContentTypes.Js Then
+                    Dim minifier = New Microsoft.Ajax.Utilities.Minifier
+                    Dim s As New Microsoft.Ajax.Utilities.CodeSettings
+                    s.MinifyCode = True
+                    s.TermSemicolons = True
+                    Dim js As String = reader.ReadToEnd
+                    output.Append(minifier.MinifyJavaScript(js, s))
+                Else
+                    output.Append(reader.ReadToEnd)
+                End If
+            End Using
+
+            Return True
+        Catch ex As Exception
+            Return False
+        End Try
+
+    End Function
+
+
+    Private Function StripWhitespace(body As String, folder As String, file As String) As String
+        body = Regex.Replace(body, "[a-zA-Z]+#", "#")
+        body = Regex.Replace(body, "[\n\r]+\s*", String.Empty)
+        body = Regex.Replace(body, "\s+", " ")
+        body = Regex.Replace(body, "\s?([:,;{}])\s?", "$1")
+        body = body.Replace(";}", "}")
+        body = Regex.Replace(body, "([\s:]0)(px|pt|%|em)", "$1")
+
+        ' Remove comments from CSS
+        body = Regex.Replace(body, "/\*[\d\D]*?\*/", String.Empty)
+
+        body = body.Replace("  ", String.Empty)
+        body = body.Replace(Environment.NewLine, String.Empty)
+        body = body.Replace(vbTab, String.Empty)
+
+        If file.EndsWith("user2.css") Then
+            'skip url with http, ", '
+            body = Regex.Replace(body, "url\(((?!http)(?!\/)(?!\"")(?!\'))", "url(/portals/" & folder & "/$1")
+        End If
+        body = Regex.Replace(body, "url\(([hbfsg]\-)", "url(/portals/" & folder & "/$1")
+
+
+        Return body
+
+    End Function
+
+    Public Class ContentTypes
+        Public Const Css As String = "text/css"
+        Public Const Js As String = "application/x-javascript"
+        Public Const Err As String = "text/plain"
+    End Class
 End Class

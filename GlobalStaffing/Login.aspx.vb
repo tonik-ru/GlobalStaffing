@@ -723,6 +723,8 @@ Public Class Login
 
 
                 mvLogin.ActiveViewIndex = eTab.Terms
+                hTerms.Value = SessionBasket.CurrentTheme("").Terms
+                hPrivacy.Value = SessionBasket.CurrentTheme("").Privacy
 
                 Master.Page.Header.Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
                 If phCaptcha3.Controls.Count = 0 Then

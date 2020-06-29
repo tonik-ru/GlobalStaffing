@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -271,6 +268,8 @@
     <Content Include="ContentTheme\1\favicon\ms-icon-70x70.png" />
     <Content Include="ContentTheme\1\logo-alt.png" />
     <Content Include="ContentTheme\1\logo.png" />
+    <Content Include="ContentTheme\1\privacy.htm" />
+    <Content Include="ContentTheme\1\terms.htm" />
     <Content Include="ContentTheme\1\webapp-theme.css" />
     <Content Include="ContentTheme\1\webapp_low-theme.css" />
     <Content Include="ContentTheme\2\altStyle-1.jpg" />
@@ -302,6 +301,8 @@
     <Content Include="ContentTheme\2\favicon\ms-icon-70x70.png" />
     <Content Include="ContentTheme\2\logo-alt.png" />
     <Content Include="ContentTheme\2\logo.png" />
+    <Content Include="ContentTheme\2\privacy.htm" />
+    <Content Include="ContentTheme\2\terms.htm" />
     <Content Include="ContentTheme\2\webapp-theme.css" />
     <Content Include="ContentTheme\2\webapp_low-theme.css" />
     <Content Include="ContentTheme\3\altStyle-1.jpg" />
@@ -333,6 +334,8 @@
     <Content Include="ContentTheme\3\favicon\ms-icon-70x70.png" />
     <Content Include="ContentTheme\3\logo-alt.png" />
     <Content Include="ContentTheme\3\logo.png" />
+    <Content Include="ContentTheme\3\privacy.htm" />
+    <Content Include="ContentTheme\3\terms.htm" />
     <Content Include="ContentTheme\3\webapp-theme.css" />
     <Content Include="ContentTheme\3\webapp_low-theme.css" />
     <Content Include="ContentTheme\4\altStyle-1.jpg" />
@@ -364,6 +367,8 @@
     <Content Include="ContentTheme\4\favicon\ms-icon-70x70.png" />
     <Content Include="ContentTheme\4\logo-alt.png" />
     <Content Include="ContentTheme\4\logo.png" />
+    <Content Include="ContentTheme\4\privacy.htm" />
+    <Content Include="ContentTheme\4\terms.htm" />
     <Content Include="ContentTheme\4\webapp-theme.css" />
     <Content Include="ContentTheme\4\webapp_low-theme.css" />
     <Content Include="ContentTheme\5\altStyle-1.jpg" />
@@ -395,6 +400,8 @@
     <Content Include="ContentTheme\5\favicon\ms-icon-70x70.png" />
     <Content Include="ContentTheme\5\logo-alt.png" />
     <Content Include="ContentTheme\5\logo.png" />
+    <Content Include="ContentTheme\5\privacy.htm" />
+    <Content Include="ContentTheme\5\terms.htm" />
     <Content Include="ContentTheme\5\webapp-theme.css" />
     <Content Include="ContentTheme\5\webapp_low-theme.css" />
     <Content Include="Content\animate.css" />
