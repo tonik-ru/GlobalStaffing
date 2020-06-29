@@ -306,7 +306,16 @@ Public Class Settings
             params.Add(New SqlParameter("@question3answer", txtQuestion3.Text))
         End If
 
-        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+        Try
+            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+        Catch ex As Exception
+            If ex.ToString.Contains("Username already") Then
+                Throw New Exception("Username already exists")
+            ElseIf ex.ToString.Contains("Phone number already exists") Then
+                Throw New Exception("Phone number already exists")
+            End If
+        End Try
+
 
         SessionBasket.CurrentVisitor.User.Fname = txtFirst.Text
         SessionBasket.CurrentVisitor.User.Lname = txtLast.Text
