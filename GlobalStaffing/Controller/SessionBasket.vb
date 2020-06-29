@@ -3026,6 +3026,7 @@ Public Class SessionBasket
                     Try
                         If ID < 0 Then
                             output = New KYC()
+                            output.ID = ID
                             cache.Insert(key, output, New CreatePolicy(60, True), True, False)
                         Else
                             Dim params As New List(Of SqlParameter)

@@ -180,7 +180,11 @@ Public Class siteKyc
 
         If Flag = "emailphone" OrElse Flag = "email" Then
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
-            Theme.SendEmail(KYC.EmailAddress, "Verification Code", "<p>Your verification Code Is " & KYC.EmailVerificationCode & "</p><p>Above code Is valid For 15 minutes</p><p>If you didn't request this code please contact us</p>", SessionBasket.CurrentVisitor.User.emailSecurityCode)
+            Dim securityCode As String = ""
+            If SessionBasket.CurrentVisitor.User IsNot Nothing Then
+                securityCode = SessionBasket.CurrentVisitor.User.emailSecurityCode
+            End If
+            Theme.SendEmail(KYC.EmailAddress, "Verification Code", "<p>Your verification Code Is " & KYC.EmailVerificationCode & "</p><p>Above code Is valid For 15 minutes</p><p>If you didn't request this code please contact us</p>", securityCode)
 
             sent = True
         End If

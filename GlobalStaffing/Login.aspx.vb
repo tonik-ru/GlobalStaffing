@@ -1035,6 +1035,8 @@ Public Class Login
                 Exit Sub
             End If
 
+            Dim KYC As KYC = SessionBasket.KYC(hTempID.Value) 'make sure KYC object is ready for use
+
             Dim userCheck As String = CheckUser(txtNewUser.Text, txtNewMobile.Text.Trim)
             If userCheck <> "" Then
                 If userCheck.Contains("Username") Then
@@ -1056,7 +1058,12 @@ Public Class Login
                 Exit Sub
             Else
                 ViewState("phoneInfo") = phoneInfo
+                KYC.EmailAddress = txtNewEmail.Text
+                KYC.MobileCountryCode = cboPhoneCountry.SelectedValue
+                KYC.Mobile = txtNewMobile.Text
+                SessionBasket.KYC(hTempID.Value) = KYC
             End If
+
 
             siteKyc.VerifyStart(hTempID.Value, "emailphone")
             mvLogin.ActiveViewIndex = eTab.Verify
