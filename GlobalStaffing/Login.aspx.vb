@@ -242,9 +242,38 @@ Public Class Login
                 divError.Attributes("class") &= " qrNotNeededError"
             End If
 
+            If mvLogin.ActiveViewIndex = eTab.Register Then
+                LoadCountryDropdown()
+            End If
         Catch ex As Exception
             LoginShowError(ex.ToString)
         End Try
+    End Sub
+
+    Private Sub LoadCountryDropdown()
+        Dim prevSelection As String = cboPhoneCountry.SelectedValue
+        If prevSelection = "" Then
+            prevSelection = SessionBasket.CurrentVisitor.LocationCountry
+            If prevSelection = "" Then
+                prevSelection = "US"
+            End If
+        End If
+
+        cboPhoneCountry.Items.Clear()
+        Dim DS As DataSet = SessionBasket.Countries
+        cboPhoneCountry.Items.Add(New ListItem("Country", ""))
+
+        For Each R In DS.Tables(0).Rows
+            If R("countryPhoneCode").ToString <> "" Then
+                Dim countrybank As ListItem = New ListItem(R("CountryName"), R("countryCode"))
+                countrybank.Attributes.Add("data-code", "+" & R("countryPhoneCode"))
+                cboPhoneCountry.Items.Add(countrybank)
+
+                If prevSelection = R("countryCode") Then
+                    cboPhoneCountry.SelectedIndex = cboPhoneCountry.Items.Count - 1
+                End If
+            End If
+        Next
     End Sub
 
     Dim isLoginProcessed As Boolean = False
@@ -687,30 +716,6 @@ Public Class Login
                 Next
 
 
-                Dim prevSelection As String = cboPhoneCountry.SelectedValue
-                If prevSelection = "" Then
-                    prevSelection = SessionBasket.CurrentVisitor.LocationCountry
-                    If prevSelection = "" Then
-                        prevSelection = "US"
-                    End If
-                End If
-
-                cboPhoneCountry.Items.Clear()
-                Dim DS As DataSet = SessionBasket.Countries
-                cboPhoneCountry.Items.Add(New ListItem("Country", ""))
-
-                For Each R In DS.Tables(0).Rows
-                    If R("countryPhoneCode").ToString <> "" Then
-                        Dim countrybank As ListItem = New ListItem(R("CountryName"), R("countryCode"))
-                        countrybank.Attributes.Add("data-code", "+" & R("countryPhoneCode"))
-                        cboPhoneCountry.Items.Add(countrybank)
-
-                        If prevSelection = R("countryCode") Then
-                            cboPhoneCountry.SelectedIndex = cboPhoneCountry.Items.Count - 1
-                        End If
-                    End If
-                Next
-
                 mvLogin.ActiveViewIndex = eTab.Terms
 
                 Master.Page.Header.Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
@@ -1096,6 +1101,8 @@ Public Class Login
                     hCaptchaFlag.Value = "1"
                 End If
             Else
+                LoadCountryDropdown()
+
                 mvLogin.ActiveViewIndex = eTab.Register
             End If
         Catch ex As Exception
