@@ -161,15 +161,19 @@ Public Class Settings
                         SessionBasket.CurrentVisitor.IsDirty = True
                         SessionBasket.Visitor = SessionBasket.Visitor
                     Case "user"
-                        If SaveUser() Then
-                            If hVerify.Value <> "" Then
-                                'do nothing
+                        Try
+                            If SaveUser() Then
+                                If hVerify.Value <> "" Then
+                                    'do nothing
+                                Else
+                                    Master.PopError(True, "User Information saved successfully", "")
+                                End If
                             Else
-                                Master.PopError(True, "User Information saved successfully", "")
+                                hVerify.Value = ""
                             End If
-                        Else
-                            hVerify.Value = ""
-                        End If
+                        Catch ex As Exception
+                            Master.PopError(True, ex.Message, "")
+                        End Try
                     Case "notification"
                         If SessionBasket.CurrentVisitor.User.Mobile = "" AndAlso chkNotifyPaymentSMS.Checked Then
                             Master.PopError(True, "Mobile Phone number is required in order to activate SMS Notifications", "")
