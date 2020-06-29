@@ -112,7 +112,7 @@ Public Class siteUsers
 
                 Dim theme As Theme = SessionBasket.CurrentTheme("")
                 Dim link As String = "https://" & theme.URL & "/login?invite=" & HttpContext.Current.Server.UrlEncode(Common.Encrypt(expireDate & "," & ID))
-                theme.SendEmail(Email, theme.Name & " invitation", "<p>Below is invitation link for your " & theme.Name & "</p><a href='" & link & ">Invitaion</a>", "")
+                theme.SendEmail(Email, theme.Name & " invitation", "<p>Below is invitation link to your " & theme.Name & " account</p><a href='" & link & ">Invitaion</a>", "")
 
                 Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
                 Return res

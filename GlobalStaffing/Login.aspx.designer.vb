@@ -329,6 +329,24 @@ Partial Public Class Login
     Protected WithEvents txtNewLast As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''cboPhoneCountry control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboPhoneCountry As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtNewMobile control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtNewMobile As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''txtNewUser control.
     '''</summary>
     '''<remarks>

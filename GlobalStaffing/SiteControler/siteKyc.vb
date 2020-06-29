@@ -193,6 +193,7 @@ Public Class siteKyc
             Theme.SendSMS("+" & countryR("countryPhoneCode") & KYC.Mobile, "Your verification Code is " & verifyCode & "." & vbCrLf & "Code is valid for 15 minutes")
 
             res = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res.Content = New StringContent(KYC.Mobile)
             Return res
         End If
 
@@ -272,7 +273,7 @@ Public Class siteKyc
             Dim type As New List(Of String)
             type.Add("carrier")
 
-            Dim phoneNumber = PhoneNumberResource.Fetch(pathPhoneNumber:=New Twilio.Types.PhoneNumber(MobileNumber),
+            Dim phoneNumber = PhoneNumberResource.Fetch(pathPhoneNumber:=New Twilio.Types.PhoneNumber(destinationPhone),
                                                         type:=type)
 
             Dim output As New PhoneDetail With {

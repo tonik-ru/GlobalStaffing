@@ -268,6 +268,7 @@ Public Class Settings
         Dim phoneInfo = siteKyc.GetPhoneNumberDetails(cboPhoneCountry.SelectedValue, txtUserMobile.Text.Trim)
         If phoneInfo.ErrorText <> "" Then
             Master.PopError(False, phoneInfo.ErrorText, "")
+            Return False
         End If
 
         Dim params As New List(Of SqlParameter)
@@ -283,6 +284,7 @@ Public Class Settings
             params.Add(New SqlParameter("@emailAddressVerified", 0))
         End If
         params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
+        params.Add(New SqlParameter("@phoneMobileCarrier", phoneInfo.CarrierName))
         params.Add(New SqlParameter("@phoneMobile", txtUserMobile.Text.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
         If txtUserMobile.Text <> SessionBasket.CurrentVisitor.User.Mobile Then
             params.Add(New SqlParameter("@phoneMobileVerified", 0))

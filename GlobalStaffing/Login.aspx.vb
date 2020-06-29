@@ -681,6 +681,31 @@ Public Class Login
                     cboQuestion3.Items.Add(New ListItem(item.Value, item.Key))
                 Next
 
+
+                Dim prevSelection As String = cboPhoneCountry.SelectedValue
+                If prevSelection = "" Then
+                    prevSelection = SessionBasket.CurrentVisitor.LocationCountry
+                    If prevSelection = "" Then
+                        prevSelection = "US"
+                    End If
+                End If
+
+                cboPhoneCountry.Items.Clear()
+                Dim DS As DataSet = SessionBasket.Countries
+                cboPhoneCountry.Items.Add(New ListItem("Country", ""))
+
+                For Each R In DS.Tables(0).Rows
+                    If R("countryPhoneCode").ToString <> "" Then
+                        Dim countrybank As ListItem = New ListItem(R("CountryName"), R("countryCode"))
+                        countrybank.Attributes.Add("data-code", "+" & R("countryPhoneCode"))
+                        cboPhoneCountry.Items.Add(countrybank)
+
+                        If prevSelection = R("countryCode") Then
+                            cboPhoneCountry.SelectedIndex = cboPhoneCountry.Items.Count - 1
+                        End If
+                    End If
+                Next
+
                 mvLogin.ActiveViewIndex = eTab.Register
             Else
                 mvLogin.ActiveViewIndex = eTab.Login

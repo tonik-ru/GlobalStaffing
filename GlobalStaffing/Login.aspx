@@ -129,6 +129,15 @@
                             </div>
                         </div>
                         <div class='form-group row'>
+                            <label Class='col-sm-4 col-form-label' for="txtUserMobile">Mobile Phone:</label>
+                            <div class='col-sm-8'>
+                                <div class="input-group mb-3 accver_verify phoneVerify">
+                                    <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
+                                    <asp:TextBox ID="txtNewMobile" runat="server" CssClass="form-control" TextMode="SingleLine" onkeydown="phInput(this)" ClientIDMode="static"></asp:TextBox>
+                                </div>
+                            </div>
+                        </div>
+                        <div class='form-group row'>
                             <Label Class='col-sm-4 col-form-label'>Username:</label>
                             <div class='col-sm-8'>
                                 <asp:TextBox runat="server" ID="txtNewUser" CssClass="form-control"  placeholder="Username"></asp:TextBox>
