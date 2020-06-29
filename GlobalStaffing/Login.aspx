@@ -240,6 +240,20 @@
                     </div>
                 </div>
             </asp:View>
+
+            <asp:View ID="viewTerms" runat="server">
+                <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
+                    <h4 class="mb-3">Terms of Use</h4>
+                    <p class="mb-4">Anything goes :)</p>
+
+                    <asp:PlaceHolder ID="phCaptcha3" runat="server"></asp:PlaceHolder>
+
+                    <div class="loginBoxWrp nb mt-4">
+                        <asp:Button ID="butStartRegister" runat="server" Text="Agree and Continue" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                    </div>
+                </div>
+            </asp:View>
+
         </asp:MultiView>
     </div>
 

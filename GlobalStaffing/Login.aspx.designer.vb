@@ -534,4 +534,31 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents butRegister As Global.System.Web.UI.WebControls.Button
+    
+    '''<summary>
+    '''viewTerms control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents viewTerms As Global.System.Web.UI.WebControls.View
+    
+    '''<summary>
+    '''phCaptcha3 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents phCaptcha3 As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
+    '''butStartRegister control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents butStartRegister As Global.System.Web.UI.WebControls.Button
 End Class

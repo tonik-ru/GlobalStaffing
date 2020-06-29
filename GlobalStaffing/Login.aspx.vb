@@ -19,6 +19,7 @@ Public Class Login
         ForgotPass = 5
         Confirmation = 6
         Verify = 7
+        Terms = 8
     End Enum
 
     Private Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As Boolean
@@ -225,7 +226,7 @@ Public Class Login
                 Dim rnd = New Random(DateTime.Now.Millisecond)
                 hTempID.Value = rnd.Next(100, 99999999) * -1
 
-            ElseIf Request.Form("g-Recaptcha-Response") <> "" AndAlso mvLogin.ActiveViewIndex <> eTab.ForgotPass Then
+            ElseIf Request.Form("g-Recaptcha-Response") <> "" AndAlso mvLogin.ActiveViewIndex <> eTab.ForgotPass AndAlso mvLogin.ActiveViewIndex <> eTab.Terms Then
                 butLogin_Click(sender, e)
             Else
                 If Request.QueryString("Authenticate") = "1" Then
@@ -710,7 +711,13 @@ Public Class Login
                     End If
                 Next
 
-                mvLogin.ActiveViewIndex = eTab.Register
+                mvLogin.ActiveViewIndex = eTab.Terms
+
+                Master.Page.Header.Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
+                If phCaptcha3.Controls.Count = 0 Then
+                    phCaptcha3.Controls.Add(New LiteralControl("<div Class='g-recaptcha' data-sitekey='6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy' data-callback='redirect'></div>"))
+                    hCaptchaFlag.Value = "1"
+                End If
             Else
                 mvLogin.ActiveViewIndex = eTab.Login
                 LoginShowError("Invitation expired")
@@ -1048,6 +1055,51 @@ Public Class Login
             Else
                 LoginShowError(ex.ToString)
             End If
+        End Try
+    End Sub
+
+    Private Sub butStartRegister_Click(sender As Object, e As EventArgs) Handles butStartRegister.Click
+        Try
+            Dim softError As DataItem = Nothing
+            Dim blocked As Boolean = False
+
+            Dim V As Visitor = SessionBasket.CurrentVisitor
+            Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+            If hCaptchaFlag.Value = "1" Then
+                If Request.Form("g-Recaptcha-Response") = "" Then
+                    If BlockCheck(True, False, False, "", "", "") = True Then
+                        softError = New DataItem() With {.ID = 10, .Value = "Captcha didn't match"}
+                    Else
+                        blocked = True
+                    End If
+                ElseIf ReCaptchaClassGS.Validate(Request.Form("g-Recaptcha-Response")) = False Then
+                    If BlockCheck(True, False, False, "", "", "") = True Then
+                        softError = New DataItem() With {.ID = 10, .Value = "Captcha didn't match"}
+                    Else
+                        blocked = True
+                    End If
+                End If
+            End If
+
+            If blocked Then
+                LoginShowError("You were temporary blocked")
+            ElseIf softError IsNot Nothing Then
+                Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+                list.Add(Now)
+                SessionBasket.IpAddressLoginAttempts(V.IPAddress) = list
+
+                LoginShowError(softError.Value)
+
+                Master.Page.Header.Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
+                If phCaptcha3.Controls.Count = 0 Then
+                    phCaptcha3.Controls.Add(New LiteralControl("<div Class='g-recaptcha' data-sitekey='6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy' data-callback='redirect'></div>"))
+                    hCaptchaFlag.Value = "1"
+                End If
+            Else
+                mvLogin.ActiveViewIndex = eTab.Register
+            End If
+        Catch ex As Exception
+            LoginShowError(ex.ToString)
         End Try
     End Sub
 
