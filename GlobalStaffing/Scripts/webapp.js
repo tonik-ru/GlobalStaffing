@@ -1259,7 +1259,9 @@ function enterTotalAmount(x) {
     enTtl = setTimeout(function () {
         loading ? loading.classList.add("visible") : void 0;
         var c = x0(".lblTransferComplete");
-        if (x.value == "") {
+        var element = x;
+        element.blur();
+        if (element.value == "") {
             c.innerHTML = "n/a";
             loading ? loading.classList.remove("visible") : void 0;
             body.classList.remove("pc");
@@ -1278,6 +1280,9 @@ function enterTotalAmount(x) {
                             c.innerHTML = comp;
                             /* save amount in local storage for confirmation/2fa */
                             localStorage.setItem("sendAmount", data.amount);
+
+                            element.click();
+                            element.focus();
 
                             if (total != "") {
                                 x0("#trTotalAmount").innerHTML = "Total Amount: <b>" + formatter.format(total) + "</b>";
@@ -2352,7 +2357,7 @@ document.addEventListener("DOMContentLoaded", function (event) {
     if (!localStorage.switchTabsClick) {
         let comp = x0(".switch_tabs_component");
         if (!comp) { return false; }
-        let comptabBox = comp.querySelectorAll(".switch_tab_box");
+        let tabBox = comp.querySelectorAll(".switch_tab_box");
         if (comp && tabBox) {
             let aTB = false;
             for (var i = 0; i < tabBox.length; ++i) {

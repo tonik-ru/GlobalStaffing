@@ -186,6 +186,8 @@
                 let cboCurrency = document.getElementById("cboCurrency");
                 let decimals = 2;
 
+                input.blur();
+
                 if (isSwitch && cboCurrency && clicked != "") {
                     if (clicked.getAttribute("data-decimals")) {
                         cboCurrency.setAttribute("data-decimals", clicked.getAttribute("data-decimals"))
@@ -232,6 +234,9 @@
                             let CoinFrom = data['CoinFrom'] || "";
                             let CoinTo = data['CoinTo'] || "";
                             let CoinCurrency = data['CoinCurrency'] || "";
+
+                            input.click();
+                            input.focus();
 
                             /* save amount in local storage for confirmation/2fa */
                             localStorage.setItem("sendAmount", amount);

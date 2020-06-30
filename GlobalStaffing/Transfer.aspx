@@ -940,6 +940,7 @@
 
                 if (txtAmount) {
                     el = txtAmount;
+                    el.blur();
                     if (cboCurrency && cboCurrency.getAttribute("data-decimals")) {
                         decimals = parseInt(cboCurrency.getAttribute("data-decimals"));
                     }
@@ -955,9 +956,10 @@
 
                 } else if (document.getElementById("txtInvoiceID")) {
                     el = document.getElementById("txtInvoiceID");
+                    el.blur();
                 }
 
-                if ((el.value != "" && el.value > 0) || isSwitch && el.value != "") {
+                if ((el.value != "" && el.value > 0) || isSwitch && el.value != "") {                    
                     executePost({
                         send: [{ action: "transferTransferETA" }],
                         data: $(document.forms['frmEditQP']).serialize(),
@@ -1003,8 +1005,12 @@
 
                 document.querySelector(".popupError").style.display = "none";
                 if (txtInvID) {
+                    txtInvID.click();
+                    txtInvID.focus();
                     txtInvID.classList.remove("error");
                 } else if (txtAmount) {
+                    txtAmount.click();
+                    txtAmount.focus();
                     txtAmount.classList.remove("error");
                 }
 

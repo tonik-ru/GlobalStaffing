@@ -151,6 +151,7 @@
     var calcTmr;
     function calculateTotal(inputBox) {
         if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
+        console.log(event.type)
         body.classList.add("pc");
         clearTimeout(calcTmr);
         calcTmr = setTimeout(function () {
@@ -176,15 +177,15 @@
                 }
             }
 
+
             input.setAttribute("checkedValue", input.value);
 
+            input.blur();
 
             if (input.value != "" || input.value != 0) {
                 head.ready(["jquery"], function () {
                     loading ? loading.classList.add("visible") : void 0;
-
                     let hCard = x0("#hCard").value;
-                    //let actionButton = document.getElementById("initiateTransferBtn");
 
                     $.ajax({
                         type: "POST",
@@ -202,6 +203,9 @@
                             document.getElementById("CoinFrom").value = data.CoinFrom;
                             document.getElementById("CoinTo").value = data.CoinTo;
                             document.getElementById("CoinCurrency").value = data.CoinCurrency;
+
+                            input.click();
+                            input.focus();
 
                             //if (actionButton) {
                             //    actionButton.classList.remove("p_c");
