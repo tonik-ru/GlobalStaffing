@@ -11,6 +11,7 @@
         <input type="hidden" id="hCompany" runat="server"  />
         <input type="hidden" id="hCaptchaFlag" runat="server"  />
         <input type="hidden" id="hTempID" runat="server"  />
+        <input type="hidden" id="hPass" runat="server"  />
 
         <div id="hTerms" runat="server" style="display:none"></div>
         <div id="hPrivacy" runat="server" style="display:none"></div>
@@ -166,27 +167,6 @@
                             </div>
                         </div>
 
-                        <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Secret Question 1:</label>
-                            <div class='col-sm-8'>
-                                <asp:DropDownList ID="cboQuestion1" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
-                                <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
-                            </div>
-                        </div>
-                        <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Secret Question 2:</label>
-                            <div class='col-sm-8'>
-                                <asp:DropDownList ID="cboQuestion2" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
-                                <asp:TextBox ID="txtQuestion2" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
-                            </div>
-                        </div>
-                        <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Secret Question 3:</label>
-                            <div class='col-sm-8'>
-                                <asp:DropDownList ID="cboQuestion3" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
-                                <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
-                            </div>
-                        </div>
                         <div class="loginBoxWrp nb mt-4">
                             <asp:Button ID="butPreRegister" runat="server" Text="Continue" CssClass="btn btn-primary btn-lg btn-block register_proc" />
                         </div>
@@ -252,6 +232,38 @@
 
                     <div class="loginBoxWrp nb mt-4">
                         <asp:Button ID="butStartRegister" runat="server" Text="Agree and Continue" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                    </div>
+                </div>
+            </asp:View>
+
+            <asp:View ID="viewSecurity" runat="server">
+                <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
+                    <div class="db w100 p30 pb10 text-left">
+                        <div class='form-group row'>
+                            <Label Class='col-sm-4 col-form-label'>Secret Question 1:</label>
+                            <div class='col-sm-8'>
+                                <asp:DropDownList ID="cboQuestion1" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
+                                <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
+                            </div>
+                        </div>
+                        <div class='form-group row'>
+                            <Label Class='col-sm-4 col-form-label'>Secret Question 2:</label>
+                            <div class='col-sm-8'>
+                                <asp:DropDownList ID="cboQuestion2" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
+                                <asp:TextBox ID="txtQuestion2" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
+                            </div>
+                        </div>
+                        <div class='form-group row'>
+                            <Label Class='col-sm-4 col-form-label'>Secret Question 3:</label>
+                            <div class='col-sm-8'>
+                                <asp:DropDownList ID="cboQuestion3" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
+                                <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="loginBoxWrp nb mt-4">
+                        <asp:Button ID="butPreRegister2" runat="server" Text="Register" CssClass="btn btn-primary btn-lg btn-block register_proc" />
                     </div>
                 </div>
             </asp:View>
@@ -610,19 +622,6 @@ function searchUsers() {
             event.preventDefault();
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

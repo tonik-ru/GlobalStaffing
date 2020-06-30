@@ -21,6 +21,7 @@ Public Class Login
         Confirmation = 6
         Verify = 7
         Terms = 8
+        Security = 9
     End Enum
 
     Private Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As Boolean
@@ -784,7 +785,7 @@ Public Class Login
                 Exit Sub
             End If
             Dim phoneInfo As siteKyc.PhoneDetail = ViewState("phoneInfo")
-
+            Dim userPass As String = hPass.Value
 
             Dim inviteID As Integer = 0
             If ViewState("inviteData") IsNot Nothing Then
@@ -803,7 +804,7 @@ Public Class Login
                 params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(R("AllowDepositSchedule"))))
 
                 params.Add(New SqlParameter("@username", txtNewUser.Text))
-                params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtNewPassword.Text, Common.Key)))
+                params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(userPass, Common.Key)))
                 params.Add(New SqlParameter("@fname", txtNewFirst.Text.Trim))
                 params.Add(New SqlParameter("@lname", txtNewLast.Text.Trim))
                 params.Add(New SqlParameter("@emailAddress", txtNewEmail.Text.Trim))
@@ -827,9 +828,10 @@ Public Class Login
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@operatorUserID", DBNull.Value))
+                params.Add(New SqlParameter("@customerID", DBNull.Value))
 
                 params.Add(New SqlParameter("@username", txtNewUser.Text))
-                params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtNewPassword.Text, Common.Key)))
+                params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(userPass, Common.Key)))
                 params.Add(New SqlParameter("@fname", txtNewFirst.Text.Trim))
                 params.Add(New SqlParameter("@lname", txtNewLast.Text.Trim))
                 params.Add(New SqlParameter("@emailAddress", txtNewEmail.Text.Trim))
@@ -870,7 +872,7 @@ Public Class Login
             'login
             SessionBasket.WaitingURL = ""
             txtUsername.Text = txtNewUser.Text
-            txtPassword.Text = txtNewPassword.Text
+            txtPassword.Text = userPass
             mvLogin.ActiveViewIndex = eTab.Login
             butLogin_Click(sender, e)
         Catch ex As Exception
@@ -1069,18 +1071,7 @@ Public Class Login
                 LoginShowError("Username must be at least 4 characters long")
                 Exit Sub
             End If
-            If String.IsNullOrEmpty(cboQuestion1.SelectedValue) OrElse txtQuestion1.Text.Trim = "" Then
-                LoginShowError("Secret Question 1 is required")
-                Exit Sub
-            End If
-            If String.IsNullOrEmpty(cboQuestion2.SelectedValue) OrElse txtQuestion2.Text.Trim = "" Then
-                LoginShowError("Secret Question 2 is required")
-                Exit Sub
-            End If
-            If String.IsNullOrEmpty(cboQuestion3.SelectedValue) OrElse txtQuestion3.Text.Trim = "" Then
-                LoginShowError("Secret Question 3 is required")
-                Exit Sub
-            End If
+
 
             Dim KYC As KYC = SessionBasket.KYC(hTempID.Value) 'make sure KYC object is ready for use
 
@@ -1105,21 +1096,42 @@ Public Class Login
                 Exit Sub
             Else
                 ViewState("phoneInfo") = phoneInfo
+                hPass.Value = txtNewPassword.Text
                 KYC.EmailAddress = txtNewEmail.Text
                 KYC.MobileCountryCode = cboPhoneCountry.SelectedValue
                 KYC.Mobile = txtNewMobile.Text
                 SessionBasket.KYC(hTempID.Value) = KYC
             End If
 
-
-            siteKyc.VerifyStart(hTempID.Value, "emailphone")
-            mvLogin.ActiveViewIndex = eTab.Verify
+            mvLogin.ActiveViewIndex = eTab.Security
         Catch ex As Exception
             If ex.ToString.Contains("Username already exists") Then
                 LoginShowError("Username already exists.  Please choose another username")
             Else
                 LoginShowError(ex.ToString)
             End If
+        End Try
+    End Sub
+
+    Private Sub butPreRegister2_Click(sender As Object, e As EventArgs) Handles butPreRegister2.Click
+        Try
+            If String.IsNullOrEmpty(cboQuestion1.SelectedValue) OrElse txtQuestion1.Text.Trim = "" Then
+                LoginShowError("Secret Question 1 is required")
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(cboQuestion2.SelectedValue) OrElse txtQuestion2.Text.Trim = "" Then
+                LoginShowError("Secret Question 2 is required")
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(cboQuestion3.SelectedValue) OrElse txtQuestion3.Text.Trim = "" Then
+                LoginShowError("Secret Question 3 is required")
+                Exit Sub
+            End If
+
+            siteKyc.VerifyStart(hTempID.Value, "emailphone")
+            mvLogin.ActiveViewIndex = eTab.Verify
+        Catch ex As Exception
+            LoginShowError(ex.ToString)
         End Try
     End Sub
 
@@ -1171,6 +1183,7 @@ Public Class Login
             LoginShowError(ex.ToString)
         End Try
     End Sub
+
 
     Public Class ReCaptchaClassGS
         Public Shared Function Validate(ByVal EncodedResponse As String) As String
