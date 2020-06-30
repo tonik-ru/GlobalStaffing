@@ -1001,7 +1001,7 @@ Public Class PendingTransactionHandler
 
 
                     Dim fromWallet As WalletAccount
-                    If wfrom.typeID = eAccountType.Exchange Then
+                    If wfrom IsNot Nothing AndAlso wfrom.typeID = eAccountType.Exchange Then
                         fromWallet = Nothing
                     Else
                         fromWallet = New WalletAccount With {
@@ -1013,7 +1013,7 @@ Public Class PendingTransactionHandler
                         }
                     End If
                     Dim outputAmount As Decimal
-                    If Wto.typeID = eAccountType.Exchange Then
+                    If Wto IsNot Nothing AndAlso Wto.typeID = eAccountType.Exchange Then
                         outputAmount = 0
                         toAddress = Nothing
                     ElseIf T.toAmountFixed Then
@@ -1092,9 +1092,9 @@ Public Class PendingTransactionHandler
                         reserveWallets.Add(wa)
                     End If
                     Dim taskDestination As ExchangeService.TaskDestination = ExchangeService.TaskDestination.Auto
-                    If wfrom.typeID = eAccountType.Exchange Then
+                    If wfrom IsNot Nothing AndAlso wfrom.typeID = eAccountType.Exchange Then
                         taskDestination = ExchangeService.TaskDestination.Wallet
-                    ElseIf Wto.typeID = eAccountType.Exchange Then
+                    ElseIf Wto IsNot Nothing AndAlso Wto.typeID = eAccountType.Exchange Then
                         taskDestination = ExchangeService.TaskDestination.Exchange1
                     ElseIf T.toAddress.StartsWith("DebitCard:") Then
                         taskDestination = ExchangeService.TaskDestination.DebitCard
@@ -1171,7 +1171,7 @@ Public Class PendingTransactionHandler
                     }
                     End If
 
-                    If wfrom.typeID = eAccountType.Exchange Then
+                    If wfrom IsNot Nothing AndAlso wfrom.typeID = eAccountType.Exchange Then
                         ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                         .Credentials = New ExchangeService.ExchangeApi With {
                             .ApiKey = wfrom.App.apiKey,
@@ -1181,7 +1181,7 @@ Public Class PendingTransactionHandler
                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
                         .Proxy = If(Not String.IsNullOrEmpty(wfrom.App.proxy), New ExchangeService.ProxyAccount With {.RawData = wfrom.App.proxy}, Nothing)
                         }
-                    ElseIf Wto.typeID = eAccountType.Exchange Then
+                    ElseIf Wto IsNot Nothing AndAlso Wto.typeID = eAccountType.Exchange Then
                         ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                         .Credentials = New ExchangeService.ExchangeApi With {
                             .ApiKey = Wto.App.apiKey,
