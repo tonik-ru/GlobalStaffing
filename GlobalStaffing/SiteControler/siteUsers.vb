@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
 Imports System.Web.Script.Serialization
+Imports VaultClient
 
 Public Class siteUsers
     Public Shared Function Edit(Request As HttpRequestMessage) As HttpResponseMessage
@@ -511,5 +512,155 @@ Public Class siteUsers
         Return res
     End Function
 
+    Public Shared Function CreateNewCustomer(ServiceWallet As String, exchangeApiKey As String, exchangeSecretKey As String, UserID As Integer, Name As String, ServiceFee As Decimal, TaxFee As Decimal, ExchangeFee As Decimal) As NewCustomerInfo
+        Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
+
+        Dim privateAddressID As Integer
+        Dim publicAddressID As Integer
+        Dim appID As Integer
+
+        Dim output As New NewCustomerInfo
+        output.entryWallet = WalletPoolMgr.GetWalletsAsync("usdc").GetAwaiter.GetResult
+        output.refundWallet = WalletPoolMgr.GetWalletsAsync("usdc").GetAwaiter.GetResult
+        output.investWallet = WalletPoolMgr.GetWalletsAsync("usdc").GetAwaiter.GetResult
+
+        Dim feeServiceWallet As String = "0xe0a4c097a3c82bab66e90aad29559245f84fd36e"
+
+        Dim exchangeSecretKeyID As String = ""
+        If exchangeSecretKey <> "" Then
+            Dim temp As IStorageKey = vault.AddString(exchangeSecretKey)
+            exchangeSecretKeyID = temp.EncodedKey
+        End If
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", -1))
+        params.Add(New SqlParameter("@versionStamp", 0))
+        params.Add(New SqlParameter("@name", Name))
+        params.Add(New SqlParameter("@activeStatus", 1))
+        params.Add(New SqlParameter("@tierID", 1))
+        params.Add(New SqlParameter("@themeID", SessionBasket.CurrentTheme("").ID))
+        params.Add(New SqlParameter("@entryWallet", output.entryWallet.Address))
+        params.Add(New SqlParameter("@privateKeyID", output.entryWallet.EncodedKey))
+        params.Add(New SqlParameter("@serviceWallet", ServiceWallet))
+        params.Add(New SqlParameter("@feeserviceWallet", feeServiceWallet))
+        params.Add(New SqlParameter("@serviceFee", ServiceFee))
+        params.Add(New SqlParameter("@taxFee", TaxFee))
+        params.Add(New SqlParameter("@exchangeFee", ExchangeFee))
+        params.Add(New SqlParameter("@fiatCode", "USD"))
+        params.Add(New SqlParameter("@startDate", Today))
+        params.Add(New SqlParameter("@refundWallet", output.refundWallet.Address))
+        params.Add(New SqlParameter("@refundWalletPrivateKeyID", output.refundWallet.EncodedKey))
+        params.Add(New SqlParameter("@exchangeApiKey", exchangeApiKey))
+        'params.Add(New SqlParameter("@exchangeProxy", txtExchangeProxy.Text))
+        params.Add(New SqlParameter("@exchangeSecretKeyID", exchangeSecretKeyID))
+        params.Add(New SqlParameter("@updateBy", userID))
+
+        params.Add(New SqlParameter("@feeReplenishMin", 0))
+        params.Add(New SqlParameter("@feeReplenishAmount", 5))
+        params.Add(New SqlParameter("@feeExchange", 100))
+        params.Add(New SqlParameter("@feeExchangeMin", 3))
+        params.Add(New SqlParameter("@feeExchangeMax", 0))
+        params.Add(New SqlParameter("@feeExchangeType", 2))
+        params.Add(New SqlParameter("@feeWallet", 0.5))
+        params.Add(New SqlParameter("@feeWalletMax", 0))
+        params.Add(New SqlParameter("@feeWalletMin", 0))
+        params.Add(New SqlParameter("@feeWalletType", 4))
+        params.Add(New SqlParameter("@feeAnonymous", 100))
+        params.Add(New SqlParameter("@feeAnonymousMin", 3))
+        params.Add(New SqlParameter("@feeAnonymousMax", 0))
+        params.Add(New SqlParameter("@feeAnonymousType", 2))
+        params.Add(New SqlParameter("@feeCard", 2))
+        params.Add(New SqlParameter("@feeCardType", 0.5))
+        params.Add(New SqlParameter("@feeWithdrawCB", 1))
+        params.Add(New SqlParameter("@feeWithdrawCBType", 4))
+        params.Add(New SqlParameter("@feeWithdrawCBMax", 0))
+        params.Add(New SqlParameter("@feeWithdrawCBMin", 0))
+        params.Add(New SqlParameter("@feeWithdrawSWusdc", 0.3))
+        params.Add(New SqlParameter("@feeWithdrawSWusdcType", 3))
+        params.Add(New SqlParameter("@feeWithdrawSWusdcMax", 30))
+        params.Add(New SqlParameter("@feeWithdrawSWusdcMin", 2))
+        params.Add(New SqlParameter("@feeWithdrawSWoth", 1))
+        params.Add(New SqlParameter("@feeWithdrawSWothType", 3))
+        params.Add(New SqlParameter("@feeWithdrawSWothMax", 0))
+        params.Add(New SqlParameter("@feeWithdrawSWothMin", 2))
+
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+        output.CustomerID = DT.Rows(0).Item("id")
+
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", -1))
+        params.Add(New SqlParameter("@customerID", output.CustomerID))
+        params.Add(New SqlParameter("@company", "Income"))
+        params.Add(New SqlParameter("@name", "Income"))
+        params.Add(New SqlParameter("@createBy", userID))
+        params.Add(New SqlParameter("@type", 1))
+        DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+        privateAddressID = DT.Rows(0).Item("id")
+
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", -1))
+        params.Add(New SqlParameter("@customerID", output.CustomerID))
+        params.Add(New SqlParameter("@company", "Income"))
+        params.Add(New SqlParameter("@name", "Income"))
+        params.Add(New SqlParameter("@createBy", userID))
+        params.Add(New SqlParameter("@type", 2))
+        DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+        publicAddressID = DT.Rows(0).Item("id")
+
+
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", -1))
+        params.Add(New SqlParameter("@versionStamp", 0))
+        params.Add(New SqlParameter("@customerID", output.CustomerID))
+        params.Add(New SqlParameter("@addressID", privateAddressID))
+        params.Add(New SqlParameter("@publicAddressID", publicAddressID))
+        params.Add(New SqlParameter("@type", 1))
+        params.Add(New SqlParameter("@name", "Income"))
+        params.Add(New SqlParameter("@destinationWallet", output.entryWallet.Address))
+        params.Add(New SqlParameter("@createBy", userID))
+        params.Add(New SqlParameter("@toCoinCode", "USDC"))
+        params.Add(New SqlParameter("@fiatLimit7day", 0))
+        params.Add(New SqlParameter("@fiatLimit30day", 0))
+        params.Add(New SqlParameter("@locked", 1))
+        params.Add(New SqlParameter("@incomingTransfer", 1))
+        params.Add(New SqlParameter("@anonymousType", 0))
+        DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
+
+
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", -1))
+        params.Add(New SqlParameter("@customerID", output.CustomerID))
+        params.Add(New SqlParameter("@groupID", DBNull.Value))
+        params.Add(New SqlParameter("@name", "Savings Wallet " & Right(output.investWallet.Address, 5)))
+        params.Add(New SqlParameter("@updateBy", userID))
+        params.Add(New SqlParameter("@SecretKeyID", output.investWallet.EncodedKey))
+        params.Add(New SqlParameter("@BankID", output.investWallet.Address))
+        params.Add(New SqlParameter("@locked", 1))
+        DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+        appID = DT.Rows(0).Item("id")
+
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", -1))
+        params.Add(New SqlParameter("@customerID", output.CustomerID))
+        params.Add(New SqlParameter("@typeID", 3))
+        params.Add(New SqlParameter("@updateBy", userID))
+        params.Add(New SqlParameter("@name", "Savings"))
+        params.Add(New SqlParameter("@investAPR", 4.5))
+        params.Add(New SqlParameter("@appID", appID))
+        DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+
+        Return output
+    End Function
+    Public Class NewCustomerInfo
+        Public CustomerID As Integer
+        Public entryWallet As WalletBasket
+        Public refundWallet As WalletBasket
+        Public investWallet As WalletBasket
+    End Class
 End Class

@@ -11,9 +11,9 @@
         <input type="hidden" id="hCompany" runat="server"  />
         <input type="hidden" id="hCaptchaFlag" runat="server"  />
         <input type="hidden" id="hTempID" runat="server"  />
-        <input type="hidden" id="hTerms" runat="server" value="testing text 1" />
-        <input type="hidden" id="hPrivacy" runat="server" value="testing text 2" />
 
+        <div id="hTerms" runat="server" style="display:none"></div>
+        <div id="hPrivacy" runat="server" style="display:none"></div>
 
         <asp:MultiView ID="mvLogin" runat="server">
             <asp:View ID="viewLogin" runat="server">
@@ -233,11 +233,11 @@
                     <h4 class="mb-4">Terms of Use</h4>
                     <div class="mb-4 text-left w100 AlignCenter" style="max-width:300px;">
                         <div class="reg_s1_policy db mb-3">
-                            <a href="javascript:void(0)" class="db h6 t-6 p0 mb-1" onclick="showPolicy('hTerms')">Terms of Use</a>
+                            <a href="javascript:void(0)" class="db h6 t-6 p0 mb-1" onclick="showPolicy('Terms of Use','hTerms')">Terms of Use</a>
                             <span class="db">Terms of Service are rules by which one must agree to abide in order to use a service.</span>
                         </div>
                         <div class="reg_s1_policy db">
-                            <a href="javascript:void(0)" class="db h6 t-6 p0 mb-1" onclick="showPolicy('hPrivacy')">Privacy Policy</a>
+                            <a href="javascript:void(0)" class="db h6 t-6 p0 mb-1" onclick="showPolicy('Privacy Policy','hPrivacy')">Privacy Policy</a>
                             <span class="db">Discloses all of the ways we gather, use, disclose and manage a customer or client's data.</span>
                         </div>
                     </div>
@@ -255,9 +255,9 @@
 
 
 <script>
-    function showPolicy(a) {
-        popIt("message", "info", 700, "Terms of Use", {
-                text: document.querySelector("input[id$='"+ a +"']").value,
+    function showPolicy(title,a) {
+        popIt("message", "info", 700, title, {
+                text: document.querySelector("div[id$='" + a + "']").innerHTML,
                 footlink: [{ name: "Close", onclick: "overlayBoxClose()", class: "btn btn-primary" }],
             });
     }

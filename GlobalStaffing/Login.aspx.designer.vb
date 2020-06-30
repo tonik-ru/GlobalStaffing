@@ -74,7 +74,7 @@ Partial Public Class Login
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents hTerms As Global.System.Web.UI.HtmlControls.HtmlInputHidden
+    Protected WithEvents hTerms As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''hPrivacy control.
@@ -83,7 +83,7 @@ Partial Public Class Login
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents hPrivacy As Global.System.Web.UI.HtmlControls.HtmlInputHidden
+    Protected WithEvents hPrivacy As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''mvLogin control.

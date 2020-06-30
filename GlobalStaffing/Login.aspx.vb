@@ -9,6 +9,7 @@ Public Class Login
     Public ThemePath As String
     Protected qrNeeded As Boolean = False
     Const captchaAttempts As Integer = 1
+    Const forceRegistation As String = "EtkjEzD3nTOL8q"
 
     Enum eTab
         Login = 0
@@ -200,6 +201,8 @@ Public Class Login
             ElseIf IsPostBack = False Then
                 If Request.QueryString("invite") <> "" Then
                     PrepareInvitation()
+                ElseIf Request.QueryString("register") = forceRegistation Then
+                    PrepareRegistration()
                 ElseIf Request.QueryString("reset") <> "" Then
                     preparePassReset
                 ElseIf Request.QueryString("Authenticate") = "1" Then
@@ -223,6 +226,7 @@ Public Class Login
                     altStylePage_wrp.Attributes("class") &= " login"
                     gsLogo.Attributes("class") &= " lg"
                 End If
+                'needs locking for high load .. might conflich with two hits at the same milliseconds
                 Dim rnd = New Random(DateTime.Now.Millisecond)
                 hTempID.Value = rnd.Next(100, 99999999) * -1
 
@@ -677,6 +681,37 @@ Public Class Login
         divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
     End Sub
 
+    Private Sub PrepareRegistration()
+        cboQuestion1.Items.Insert(0, New ListItem("Choose one", 0))
+        cboQuestion1.SelectedIndex = 0
+        For Each item In SessionBasket.SecretQuestions(1)
+            cboQuestion1.Items.Add(New ListItem(item.Value, item.Key))
+        Next
+        cboQuestion2.Items.Insert(0, New ListItem("Choose one", 0))
+        cboQuestion2.SelectedIndex = 0
+        For Each item In SessionBasket.SecretQuestions(2)
+            cboQuestion2.Items.Add(New ListItem(item.Value, item.Key))
+        Next
+        cboQuestion3.Items.Insert(0, New ListItem("Choose one", 0))
+        cboQuestion3.SelectedIndex = 0
+        For Each item In SessionBasket.SecretQuestions(3)
+            cboQuestion3.Items.Add(New ListItem(item.Value, item.Key))
+        Next
+
+
+        mvLogin.ActiveViewIndex = eTab.Terms
+        hTerms.InnerHtml = SessionBasket.CurrentTheme("").Terms
+        hPrivacy.InnerHtml = SessionBasket.CurrentTheme("").Privacy
+
+        Master.Page.Header.Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
+        If phCaptcha3.Controls.Count = 0 Then
+            phCaptcha3.Controls.Add(New LiteralControl("<div Class='g-recaptcha' data-sitekey='6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy' data-callback='redirect'></div>"))
+            hCaptchaFlag.Value = "1"
+        End If
+        txtNewUser.Focus()
+
+    End Sub
+
     Private Sub PrepareInvitation()
         Try
             Dim inviteData As String() = Nothing
@@ -703,34 +738,8 @@ Public Class Login
                 txtNewEmail.Text = R("emailAddress").ToString
                 txtNewFirst.Text = R("fname").ToString
                 txtNewLast.Text = R("lname").ToString
-                txtNewUser.Focus()
 
-                cboQuestion1.Items.Insert(0, New ListItem("Choose one", 0))
-                cboQuestion1.SelectedIndex = 0
-                For Each item In SessionBasket.SecretQuestions(1)
-                    cboQuestion1.Items.Add(New ListItem(item.Value, item.Key))
-                Next
-                cboQuestion2.Items.Insert(0, New ListItem("Choose one", 0))
-                cboQuestion2.SelectedIndex = 0
-                For Each item In SessionBasket.SecretQuestions(2)
-                    cboQuestion2.Items.Add(New ListItem(item.Value, item.Key))
-                Next
-                cboQuestion3.Items.Insert(0, New ListItem("Choose one", 0))
-                cboQuestion3.SelectedIndex = 0
-                For Each item In SessionBasket.SecretQuestions(3)
-                    cboQuestion3.Items.Add(New ListItem(item.Value, item.Key))
-                Next
-
-
-                mvLogin.ActiveViewIndex = eTab.Terms
-                hTerms.Value = SessionBasket.CurrentTheme("").Terms
-                hPrivacy.Value = SessionBasket.CurrentTheme("").Privacy
-
-                Master.Page.Header.Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
-                If phCaptcha3.Controls.Count = 0 Then
-                    phCaptcha3.Controls.Add(New LiteralControl("<div Class='g-recaptcha' data-sitekey='6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy' data-callback='redirect'></div>"))
-                    hCaptchaFlag.Value = "1"
-                End If
+                PrepareRegistration()
             Else
                 mvLogin.ActiveViewIndex = eTab.Login
                 LoginShowError("Invitation expired")
@@ -776,42 +785,78 @@ Public Class Login
             End If
             Dim phoneInfo As siteKyc.PhoneDetail = ViewState("phoneInfo")
 
-            Dim R As DataRow = CType(ViewState("inviteData"), DataTable).Rows(0)
 
-            Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@id", -1))
-            params.Add(New SqlParameter("@operatorUserID", R("createBy")))
-            params.Add(New SqlParameter("@username", txtNewUser.Text))
-            params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtNewPassword.Text, Common.Key)))
+            Dim inviteID As Integer = 0
+            If ViewState("inviteData") IsNot Nothing Then
+                Dim R As DataRow = CType(ViewState("inviteData"), DataTable).Rows(0)
+                inviteID = R("id")
 
-            params.Add(New SqlParameter("@fname", txtNewFirst.Text.Trim))
-            params.Add(New SqlParameter("@lname", txtNewLast.Text.Trim))
-            params.Add(New SqlParameter("@emailAddress", txtNewEmail.Text.Trim))
-            params.Add(New SqlParameter("@question1id", cboQuestion1.SelectedValue))
-            params.Add(New SqlParameter("@question1answer", txtQuestion1.Text))
-            params.Add(New SqlParameter("@question2id", cboQuestion2.SelectedValue))
-            params.Add(New SqlParameter("@question2answer", txtQuestion2.Text))
-            params.Add(New SqlParameter("@question3id", cboQuestion3.SelectedValue))
-            params.Add(New SqlParameter("@question3answer", txtQuestion3.Text))
-            params.Add(New SqlParameter("@emailAddressVerified", 1))
-            params.Add(New SqlParameter("@phoneMobileVerified", 1))
-            params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
-            params.Add(New SqlParameter("@phoneMobileCarrier", phoneInfo.CarrierName))
-            params.Add(New SqlParameter("@phoneMobile", txtNewMobile.Text.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@operatorUserID", R("createBy")))
+                params.Add(New SqlParameter("@customerID", R("customerID")))
+                params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(R("AllowTransfer"))))
+                params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(R("AllowProfiles"))))
+                params.Add(New SqlParameter("@AllowRecipient", Convert.ToInt16(R("AllowRecipient"))))
+                params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(R("AllowInvoices"))))
+                params.Add(New SqlParameter("@allowUsers", Convert.ToInt16(R("AllowUsers"))))
+                params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(R("AllowDepositSchedule"))))
 
-            params.Add(New SqlParameter("@customerID", R("customerID")))
-            params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(R("AllowTransfer"))))
-            params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(R("AllowProfiles"))))
-            params.Add(New SqlParameter("@AllowRecipient", Convert.ToInt16(R("AllowRecipient"))))
-            params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(R("AllowInvoices"))))
-            params.Add(New SqlParameter("@allowUsers", Convert.ToInt16(R("AllowUsers"))))
-            params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(R("AllowDepositSchedule"))))
+                params.Add(New SqlParameter("@username", txtNewUser.Text))
+                params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtNewPassword.Text, Common.Key)))
+                params.Add(New SqlParameter("@fname", txtNewFirst.Text.Trim))
+                params.Add(New SqlParameter("@lname", txtNewLast.Text.Trim))
+                params.Add(New SqlParameter("@emailAddress", txtNewEmail.Text.Trim))
+                params.Add(New SqlParameter("@question1id", cboQuestion1.SelectedValue))
+                params.Add(New SqlParameter("@question1answer", txtQuestion1.Text))
+                params.Add(New SqlParameter("@question2id", cboQuestion2.SelectedValue))
+                params.Add(New SqlParameter("@question2answer", txtQuestion2.Text))
+                params.Add(New SqlParameter("@question3id", cboQuestion3.SelectedValue))
+                params.Add(New SqlParameter("@question3answer", txtQuestion3.Text))
+                params.Add(New SqlParameter("@emailAddressVerified", 1))
+                params.Add(New SqlParameter("@phoneMobileVerified", 1))
+                params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
+                params.Add(New SqlParameter("@phoneMobileCarrier", phoneInfo.CarrierName))
+                params.Add(New SqlParameter("@phoneMobile", txtNewMobile.Text.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
 
-            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
-            ID = DT.Rows(0).Item("id") 'refresh if new record
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+                ID = DT.Rows(0).Item("id") 'refresh if new record
+
+            ElseIf Request.QueryString("register") = forceRegistation Then
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@operatorUserID", DBNull.Value))
+
+                params.Add(New SqlParameter("@username", txtNewUser.Text))
+                params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtNewPassword.Text, Common.Key)))
+                params.Add(New SqlParameter("@fname", txtNewFirst.Text.Trim))
+                params.Add(New SqlParameter("@lname", txtNewLast.Text.Trim))
+                params.Add(New SqlParameter("@emailAddress", txtNewEmail.Text.Trim))
+                params.Add(New SqlParameter("@question1id", cboQuestion1.SelectedValue))
+                params.Add(New SqlParameter("@question1answer", txtQuestion1.Text))
+                params.Add(New SqlParameter("@question2id", cboQuestion2.SelectedValue))
+                params.Add(New SqlParameter("@question2answer", txtQuestion2.Text))
+                params.Add(New SqlParameter("@question3id", cboQuestion3.SelectedValue))
+                params.Add(New SqlParameter("@question3answer", txtQuestion3.Text))
+                params.Add(New SqlParameter("@emailAddressVerified", 1))
+                params.Add(New SqlParameter("@phoneMobileVerified", 1))
+                params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
+                params.Add(New SqlParameter("@phoneMobileCarrier", phoneInfo.CarrierName))
+                params.Add(New SqlParameter("@phoneMobile", txtNewMobile.Text.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
+
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+                Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
+
+                Dim output = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, txtNewFirst.Text.Trim & " " & txtNewLast.Text.Trim, 0, 0, 0)
+            End If
+
 
             'clean up
-            DB.ExecuteDT(CN, "spSaveUserInvite", New SqlParameter() {New SqlParameter("@id", R("id"))})  'delete invite
+            If inviteID > 0 Then
+                DB.ExecuteDT(CN, "spSaveUserInvite", New SqlParameter() {New SqlParameter("@id", inviteID)})  'delete invite
+            End If
             If Request.Cookies("invite") IsNot Nothing Then
                 Try
                     Response.Cookies.Remove("invite")

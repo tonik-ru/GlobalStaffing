@@ -153,6 +153,7 @@ Public Class KYC
     End Sub
 
     Public Shared Function RandomCode(AllowLetters As Boolean) As String
+        Randomize()
         Dim R As Random = New Random(Now.Millisecond)
 
         Dim i As Integer
@@ -177,6 +178,8 @@ Public Class KYC
                 code = Chr(LetterCode)
             End If
         Next
+        Threading.Thread.Sleep(2)  'make sure random seed is different if called multiple times
         Return code
+
     End Function
 End Class
