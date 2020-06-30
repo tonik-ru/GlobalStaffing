@@ -111,10 +111,10 @@
             </asp:View>
 
             <asp:View ID="viewRegister" runat="server">
-                <div class="registerSteps ni ns">
-                    <a href="javascript:void(0)" class="active h-primary"><svg class="icon-payees"><use xlink:href="/Content/icons/icons.svg#icon-payees"></use></svg>Personal</a>
-                    <a href="javascript:void(0)">Security</a>
-                    <a href="javascript:void(0)">Verification</a>
+                <div class="registerSteps ni ns bbl0 bbr0">
+                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-payees svg-21"><use xlink:href="/Content/icons/icons.svg#icon-payees"></use></svg>Personal</a>
+                    <a href="javascript:void(0)"><svg class="icon-shield svg-24"><use xlink:href="/Content/icons/icons.svg#icon-shield"></use></svg>Security</a>
+                    <a href="javascript:void(0)"><svg class="icon-unlock-alt svg-24"><use xlink:href="/Content/icons/icons.svg#icon-unlock-alt"></use></svg>Verification</a>
                 </div>
 
                 <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox">
@@ -201,15 +201,23 @@
             </asp:View>
 
             <asp:View ID="viewVerify" runat="server">
-                <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
-                    <h4 class="mb-3">Enter verfication codes</h4>
-                    <p class="mb-4">Email sent and SMS sent</p>
+                <div class="registerSteps ni ns">
+                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg>Personal</a>
+                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg>Security</a>
+                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-unlock-alt svg-24"><use xlink:href="/Content/icons/icons.svg#icon-unlock-alt"></use></svg>Verification</a>
+                </div>
 
-                    <asp:TextBox ID="txtEmailCode" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Email code"></asp:TextBox>
-                    <asp:TextBox ID="txtMobileCode" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="SMS code"></asp:TextBox>
+                <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox">
+                    <div class="db w100 p30 pb10 text-left">
+                        <h5 class="mb-4 t-6 text-left">Enter Your Verification Codes</h5>
+                        <p class="mb-4">We have sent you two security codes, one into your inbox and the other by SMS. Please enter both of them below to finish your registartion.</p>
 
-                    <div class="loginBoxWrp nb mt-4">
-                        <asp:Button ID="butRegister" runat="server" Text="Register" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                        <asp:TextBox ID="txtEmailCode" runat="server" CssClass="form-control mb-3 fancy text-center AlignCenter" TextMode="SingleLine" placeholder="Email code"></asp:TextBox>
+                        <asp:TextBox ID="txtMobileCode" runat="server" CssClass="form-control mb-5 fancy text-center AlignCenter" TextMode="SingleLine" placeholder="SMS code"></asp:TextBox>
+
+                        <div class="loginBoxWrp nb mt-4">
+                            <asp:Button ID="butRegister" runat="server" Text="Register" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                        </div>
                     </div>
                 </div>
             </asp:View>
@@ -237,8 +245,16 @@
             </asp:View>
 
             <asp:View ID="viewSecurity" runat="server">
-                <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
+                <div class="registerSteps ni ns">
+                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg>Personal</a>
+                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-shield svg-24"><use xlink:href="/Content/icons/icons.svg#icon-shield"></use></svg>Security</a>
+                    <a href="javascript:void(0)"><svg class="icon-unlock-alt svg-24"><use xlink:href="/Content/icons/icons.svg#icon-unlock-alt"></use></svg>Verification</a>
+                </div>
+
+
+                <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox">
                     <div class="db w100 p30 pb10 text-left">
+                        <h5 class="mb-4 t-6 text-left">Your Account Recovery Secure Questions</h5>
                         <div class='form-group row'>
                             <Label Class='col-sm-4 col-form-label'>Secret Question 1:</label>
                             <div class='col-sm-8'>
@@ -260,11 +276,11 @@
                                 <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
                             </div>
                         </div>
+                        <div class="loginBoxWrp nb mt-4">
+                            <asp:Button ID="butPreRegister2" runat="server" Text="Continue" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                        </div>
                     </div>
 
-                    <div class="loginBoxWrp nb mt-4">
-                        <asp:Button ID="butPreRegister2" runat="server" Text="Register" CssClass="btn btn-primary btn-lg btn-block register_proc" />
-                    </div>
                 </div>
             </asp:View>
 

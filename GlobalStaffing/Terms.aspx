@@ -7,7 +7,9 @@
             <h2><%: Title %></h2>
         </div>
 
-        <asp:PlaceHolder ID="phText" runat="server"></asp:PlaceHolder>
+        <div Class="textcontainer_regular borderRadius shadow-normal">
+            <asp:PlaceHolder ID="phText" runat="server"></asp:PlaceHolder>
+         </div>
     </div>
 
 </asp:Content>

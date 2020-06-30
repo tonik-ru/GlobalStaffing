@@ -1194,10 +1194,15 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .login2FA_left .h4:before { content: "Step 1"; color: black; font-size: 13px; font-weight: 600; text-align: center; display: block; width: 100%; padding: 4px 0; }
 .login2FAQRImg img { text-align: center; width:210px; }
 
-.registerSteps { display:table; width:100%; max-width:500px; margin:0 auto;}
-.registerSteps a { display: block; float: left; clear: none; width: 33.333%; padding: 9px 10px 9px 45px; text-align: left; background: whitesmoke; color: #848484; font-weight: 600; font-size: 13px; line-height: 15px; text-decoration: none !important; }
-.registerSteps a:first-of-type { border-top-left-radius: 5px; }
-.registerSteps a:last-of-type {border-top-right-radius:5px;}
+.registerSteps { display: table; width: 100%; max-width: 500px; margin: 0 auto; border: 1px solid #e4e4e4; border-radius:5px; }
+.registerSteps a { display: block; float: left; clear: none; width: 33.333%; height: 52px; padding: 16px 10px 12px 10px; text-align: center; background: whitesmoke; color: #8a8a8a; font-weight: 600; font-size: 13px; line-height: 15px; text-decoration: none !important; }
+.registerSteps a:first-of-type { border-top-left-radius: 5px; border-right: 1px solid #e4e4e4; }
+.registerSteps a:last-of-type { border-top-right-radius: 5px; }
+.registerSteps a:nth-child(2n) { border-right: 1px solid #e4e4e4; }
+.registerSteps a svg { position: relative; margin-right: 5px; top: -1px; }
+.registerSteps a:not(.active) svg { opacity:0.7;}
+.registerSteps a.done { background: #2bbf2b; color: white !important; }
+.registerSteps a.done:first-of-type { border-color: #18a022;}
 
 .registerBox label { color: #6d7484; }
 .regbox_loginbtn { background:url("/Content/icons/login.svg") center left no-repeat; background-size:20px; padding-left:24px;}
