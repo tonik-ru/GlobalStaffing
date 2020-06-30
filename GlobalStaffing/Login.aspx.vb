@@ -1177,6 +1177,8 @@ Public Class Login
 
                 altStylePage_wrp.Attributes("class") = altStylePage_wrp.Attributes("class").Replace(" terms", "")
 
+                hCaptchaFlag.Value = ""
+                phCaptcha.Controls.Clear()
                 mvLogin.ActiveViewIndex = eTab.Register
             End If
         Catch ex As Exception
