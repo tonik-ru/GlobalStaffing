@@ -110,6 +110,12 @@
             </asp:View>
 
             <asp:View ID="viewRegister" runat="server">
+                <div class="registerSteps ni ns">
+                    <a href="javascript:void(0)" class="active h-primary"><svg class="icon-payees"><use xlink:href="/Content/icons/icons.svg#icon-payees"></use></svg>Personal</a>
+                    <a href="javascript:void(0)">Security</a>
+                    <a href="javascript:void(0)">Verification</a>
+                </div>
+
                 <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox">
 
                     <div class="db w100 p30 pb10 text-left">
@@ -164,21 +170,21 @@
                             <Label Class='col-sm-4 col-form-label'>Secret Question 1:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion1" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
-                                <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+                                <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
                             </div>
                         </div>
                         <div class='form-group row'>
                             <Label Class='col-sm-4 col-form-label'>Secret Question 2:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion2" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
-                                <asp:TextBox ID="txtQuestion2" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+                                <asp:TextBox ID="txtQuestion2" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
                             </div>
                         </div>
                         <div class='form-group row'>
                             <Label Class='col-sm-4 col-form-label'>Secret Question 3:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion3" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
-                                <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+                                <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
                             </div>
                         </div>
                         <div class="loginBoxWrp nb mt-4">
