@@ -159,7 +159,7 @@ Public Class siteWallets
             params.Add(New SqlParameter("@Type", 4))
             params.Add(New SqlParameter("@destinationWallet", "DebitCard:" & App("cardExternalID") & ":" & App("apiKey")))
             params.Add(New SqlParameter("@toCoinCode", "USDC"))
-            params.Add(New SqlParameter("@anonymousType", eAnonymousType.Exchange))
+            params.Add(New SqlParameter("@anonymousType", eAnonymousType.None))
             params.Add(New SqlParameter("@versionStamp", DBNull.Value))
 
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)

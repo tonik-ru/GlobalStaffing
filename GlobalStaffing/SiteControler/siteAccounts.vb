@@ -587,13 +587,20 @@ Public Class siteAccounts
 
         If newRow Then
             html.Append("<input type='hidden' id='txtAPIkey' name='txtAPIkey' autocomplete='off' value='" & ReqParams("cloneFromId") & "'/>")
-            Dim client As New ExchangeService.TokensExchangeServiceClient
-            Dim res As ExchangeService.ListBitPayCardsResponse = client.ListBitpayCards(ReqParams("cloneFromId"))
 
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Card:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control'><option value=''>Select One</option>")
-            For Each card As ExchangeService.DebitCardInfo In res.Cards
-                html.Append("<option value='" & card.Id & "~" & card.LastFourDigits & "~" & "USD' >Visa ****-****-****- " & card.LastFourDigits & "</Option>")
-            Next
+
+            If ReqParams("cloneFromId") = "test" Then
+                html.Append("<option value='1~1111~USD' >Visa ****-****-****-1111</Option>")
+                html.Append("<option value='2~2222~USD' >Visa ****-****-****-2222</Option>")
+            Else
+                Dim client As New ExchangeService.TokensExchangeServiceClient
+                Dim res As ExchangeService.ListBitPayCardsResponse = client.ListBitpayCards(ReqParams("cloneFromId"))
+                For Each card As ExchangeService.DebitCardInfo In res.Cards
+                    html.Append("<option value='" & card.Id & "~" & card.LastFourDigits & "~" & "USD' >Visa ****-****-****- " & card.LastFourDigits & "</Option>")
+                Next
+            End If
+
             html.Append("</select></div></div>")
         Else
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Card:</label><div class='col-sm-9'> <input id='txtCard' name='txtCard' class='form-control' readonly='readonly' disabled value='" & R("bankID") & "' /> </div></div>")
@@ -1463,12 +1470,19 @@ Public Class siteAccounts
     Public Shared Function GetBitPayCode(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
-        Dim client As New ExchangeService.TokensExchangeServiceClient
-        Dim response As ExchangeService.LinkBitPayCardResponse = client.LinkBitpayCard(ReqParams("key"))
+        If ReqParams("key") = "test" Then
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res.Content = New StringContent("test")
+            Return res
+        Else
+            Dim client As New ExchangeService.TokensExchangeServiceClient
+            Dim response As ExchangeService.LinkBitPayCardResponse = client.LinkBitpayCard(ReqParams("key"))
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(response.RawData)
-        Return res
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res.Content = New StringContent(response.RawData)
+            Return res
+        End If
+
     End Function
 
     Public Shared Function GetArchiveWallets(Request As HttpRequestMessage) As HttpResponseMessage
