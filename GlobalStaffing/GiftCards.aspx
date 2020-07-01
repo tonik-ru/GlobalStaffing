@@ -150,8 +150,10 @@
 
     var calcTmr;
     function calculateTotal(inputBox) {
-        if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
-        console.log(event.type)
+        /* if input box is visible OTHERWISE it's a amount dropdown and should skip checking event type */
+        if (inputBox && inputBox.offsetWidth > 0 && inputBox.offsetHeight > 0) {
+            if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
+        }
         body.classList.add("pc");
         clearTimeout(calcTmr);
         calcTmr = setTimeout(function () {
