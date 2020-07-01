@@ -292,6 +292,8 @@ Public Class PendingTransactionHandler
                                     pList.Add(New SqlParameter("@confirmDate", Now))
 
                                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                    Await FakeRefund(T).ConfigureAwait(False)
+                                    GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
 
                                 End If
                                 Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
@@ -337,6 +339,8 @@ Public Class PendingTransactionHandler
                                     pList.Add(New SqlParameter("@confirmDate", Now))
 
                                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                    Await FakeRefund(T).ConfigureAwait(False)
+                                    GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
 
                                 End If
                                 Throw New Exception("Error on process transaction wallet/binance in SendAsync", te?.LastError)
