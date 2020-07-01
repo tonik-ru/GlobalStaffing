@@ -974,6 +974,7 @@ Public Class siteTransfer
                 </div>
             </div>
 
+            <div>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</div>
             <div class='gc-popenter'>
                 <div class='mod_input_w_dd fancy nodd wide'>
                     <input type ='text' name='txtInvoiceID' id='txtInvoiceID' class='form-control req' placeholder='Enter Bitpay URL' onkeyup='estimateTotal(this)' onchange='estimateTotal(this)'>

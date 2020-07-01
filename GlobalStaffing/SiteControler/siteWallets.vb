@@ -194,14 +194,13 @@ Public Class siteWallets
         Dim toOpt As String = ""
         Dim toOpt2 As String = ""
         Dim selected As String = "Select account"
-        For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
-            If X.Type = eAccountType.DebitCard Then
-                toOpt &= "<option value='" & X.ID & "' " & If(ID = X.ID, " selected ", "") & " data-view=''>" & X.DisplayName & "</Option>"
-                toOpt2 &= "<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>"
-                If ID = X.ID Then
-                    fromCurrency = X.CoinCode
-                    selected = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span>"
-                End If
+        Dim list = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.DebitCard).ToList
+        For Each X As Account In list
+            toOpt &= "<option value='" & X.ID & "' " & If(ID = X.ID OrElse list.Count = 1, " selected ", "") & " data-view=''>" & X.DisplayName & "</Option>"
+            toOpt2 &= "<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>"
+            If ID = X.ID OrElse list.Count = 1 Then
+                fromCurrency = X.CoinCode
+                selected = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span>"
             End If
         Next
         html.Append("<span>" & selected & "</span>")
