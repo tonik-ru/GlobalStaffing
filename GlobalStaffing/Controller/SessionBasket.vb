@@ -782,10 +782,16 @@ Public Class SessionBasket
                     Using CN
                         Dim DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
 
+                        Dim value As Decimal = DT.Rows(0)("availableFiat")
+                        Dim coin = New CryptoCoin With {.CoinCode = CoinCode}
+                        If CoinCode = "" OrElse coin.isStableCoin AndAlso value > 0 Then
+                            value -= 0.01 'to make sure there is no overdraft if real wallet contains fraction of the cent and its higher than half cent  - $XX.7752222222
+                        End If
+
                         Item = New WalletBalance() With {.CoinCode = CoinCode,
                                                         .availableCoin = DT.Rows(0)("availableCoin"), 'value3
                                                         .WalletAddress = WalletAddress,
-                                                        .availableFiat = DT.Rows(0)("availableFiat"), 'value
+                                                        .availableFiat = value, 'value
                                                         .waitingTransaction = DT.Rows(0)("waitingTransaction") 'value2
                                                         }
                     End Using

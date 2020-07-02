@@ -425,7 +425,7 @@ Public Class Visitor
                     If User.Mobile <> "" Then
                         Dim text As String = "New sign-in (" & User.Username & ") to your " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
 
-                        Theme.SendSMS(User.Mobile, text)
+                        Theme.SendSMS(User.MobileCountryCode & User.Mobile, text)
                     End If
 
                     If User.Email <> "" Then

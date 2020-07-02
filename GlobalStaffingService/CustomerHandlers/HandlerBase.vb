@@ -64,7 +64,9 @@ Public MustInherit Class HandlerBase
 
                 Await runLock.WaitAsync().ConfigureAwait(False)
                 Try
-                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - stop - " & type & vbCrLf)
+                    Dim elapsed = New TimeSpan(Stopwatch.GetTimestamp() - timestamp)
+
+                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - stop  - " & type & " " & elapsed.TotalSeconds & vbCrLf)
                     'LastRun(type) = Stopwatch.GetTimestamp() 'work started
                     'If startTime.HasValue Then LastDateRun(type) = Now
                 Finally

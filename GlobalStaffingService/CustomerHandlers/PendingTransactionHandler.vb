@@ -687,6 +687,11 @@ Public Class PendingTransactionHandler
                                     If rt.coinCode.ToLower = "btc" Then
                                         toAddress = ip.entryWalletBTC
                                     End If
+                                    Try
+                                        Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, W.address, FiatCode, 0, toCoin.CoinCode, toAddress).ConfigureAwait(False)
+                                    Catch ex As Exception
+                                        Throw New Exception("Error replinishing intermediate wallet : " & toAddress, ex)
+                                    End Try
                                     Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, toAddress, toCoin, rt.amount * CDec(Math.Pow(10, toCoin.Decimals)), Nothing).ConfigureAwait(False)
                                     If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync", te?.LastError)
                                     rt.txID = te.TxID

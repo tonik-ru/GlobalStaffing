@@ -597,7 +597,7 @@ Public Class Settings
                         <th>Recent Signin</td>
                         <th>Browser</td>
                         <th>IP Address</td>
-                        <th>Location</td>
+                        <th>Location (apprx)</td>
                         <th>First Signin</td>
                    ")
         Dim count As Integer = 0
@@ -624,7 +624,7 @@ Public Class Settings
                         <td>" & Common.DateText(CDate(R("lastLogin")), 2) & "</td>
                         <td>" & R("fpBrowser") & "</td>
                         <td>" & R("ipAddress") & "</td>
-                        <td>" & location & " (approximate)</td>
+                        <td>" & location & "</td>
                         <td>" & CDate(R("createDate")).ToShortDateString & "</td>
                         <td Class=""action"">
                             <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
