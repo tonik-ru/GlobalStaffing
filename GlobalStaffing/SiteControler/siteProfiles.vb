@@ -626,7 +626,7 @@ Public Class siteProfiles
             "                <td Class=""action wBtn"">" &
             "                   <div class='d-flex'>" &
             anonymous &
-            "                   <a href = """ & payButtonURL & R("id") & """ class='btn btn-xs btn-primary wire profile_PayBill' data-tooltip='" & payButtonTip & "'>" & payButtonText & "</a>" &
+            "                   <a href = """ & payButtonURL & R("id") & """ class='btn btn-xs btn-primary profile_PayBill' data-tooltip='" & payButtonTip & "'>" & payButtonText & "</a>" &
             "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                     <span class='gs_cm_title'>ID: " & R("id") & "</span>

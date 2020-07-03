@@ -504,6 +504,7 @@ Public Class siteUsers
         DB.ExecuteDT(CN, "spSaveUserDevice", New SqlParameter() {New SqlParameter("@ids", IDs), New SqlParameter("@name", Name)})
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Name.ToString)
         Return res
     End Function
 

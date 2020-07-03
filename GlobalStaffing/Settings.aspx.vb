@@ -591,18 +591,21 @@ Public Class Settings
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUserDevice", New SqlParameter() {New SqlParameter("userid", SessionBasket.CurrentVisitor.User.ID)})
         Dim html As New StringBuilder
-        html.Append("<table class='w100 cell-valignMiddle noAction'>
-                    <tr>
-                        <th>Device</td>
-                        <th>Recent Signin</td>
-                        <th>Browser</td>
-                        <th>IP Address</td>
-                        <th>Location (apprx)</td>
-                        <th>First Signin</td>
-                   ")
+        'html.Append("<table class='w100 cell-valignMiddle noAction'>
+        '            <tr>
+        '                <th>Device</td>
+        '                <th>Recent Signin</td>
+        '                <th>Browser</td>
+        '                <th>IP Address</td>
+        '                <th>Location (apprx)</td>
+        '                <th>First Signin</td>
+        '           ")
+
+        html.Append("<div class='dataCards dc-2 mdc-1 dc-context'>")
+
         Dim count As Integer = 0
         If DT.Rows.Count = 0 Then
-            html.Append("<tr><td colspan=5>No Records found</td></tr>")
+            html.Append("<div class='p15 db text-center t-6'>No Records found</td></div>")
         Else
             For Each R As DataRow In DT.Rows
                 count += 1
@@ -619,25 +622,77 @@ Public Class Settings
 
                 Dim ids As String = Join(Split(R("ids").ToString, ",").Distinct.ToArray, ",")
 
-                html.Append("<tr>
-                        <td>" & If(R("name").ToString <> "", R("name"), R("fpOs") & " " & R("fpOsVersion")) & "</td>
-                        <td>" & Common.DateText(CDate(R("lastLogin")), 2) & "</td>
-                        <td>" & R("fpBrowser") & "</td>
-                        <td>" & R("ipAddress") & "</td>
-                        <td>" & location & "</td>
-                        <td>" & CDate(R("createDate")).ToShortDateString & "</td>
-                        <td Class=""action"">
-                            <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                Dim deviceIcon As String = "unknown.svg"
+                Dim OS As String = R("fpOs").ToString.ToLower
+                If (OS.Contains("windows")) Then
+                    deviceIcon = "windows.svg"
+                ElseIf OS.Contains("apple") OrElse OS.Contains("ios") OrElse OS.Contains("mac") Then
+                    deviceIcon = "apple.svg"
+                ElseIf OS.Contains("android") OrElse OS.Contains("chrome") Then
+                    deviceIcon = "android.svg"
+                End If
+
+                Dim invalidated As String = ""
+
+                html.Append("<div class='dataCard " & invalidated & "' data-id=''>")
+                html.Append("   <div class='dc-content'>")
+                html.Append("       <div class='devices_img'><img src='/Content/icons/app/devices/" & deviceIcon & "'/> <span class='devices_n'>" & If(R("name").ToString <> "", R("name"), R("fpOs") & " " & R("fpOsVersion")) & "</span> </div>")
+                html.Append("       <div class='devices_info'>")
+                html.Append("           <div class='row'>")
+                html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
+                html.Append("               <label class='small'>Recent Sign in</label>")
+                html.Append("               <span class='db'>" & Common.DateText(CDate(R("lastLogin")), 2) & "</span>")
+                html.Append("           </div>")
+                html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
+                html.Append("               <label class='small'>First Sign in</label>")
+                html.Append("               <span class='db'>" & CDate(R("createDate")).ToShortDateString & "</span>")
+                html.Append("           </div>")
+                html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
+                html.Append("               <label class='small'>Browser</label>")
+                html.Append("               <span class='db'>" & R("fpBrowser") & "</span>")
+                html.Append("           </div>")
+                html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
+                html.Append("               <label class='small'>IP Address</label>")
+                html.Append("               <span class='db'>" & R("ipAddress") & "</span>")
+                html.Append("           </div>")
+                html.Append("           <div class='col-12'>")
+                html.Append("               <label class='small'>Location</label>")
+                html.Append("               <span class='db'>" & location & "</span>")
+                html.Append("           </div>")
+                html.Append("           </div>") 'end row
+                html.Append("       </div>") 'end devices_info
+                html.Append("")
+                html.Append("   </div>") 'end dc-content
+                html.Append("   <div class='dc-cntx'>")
+                html.Append("<div class='gsContextMenu' onclick='gsContextMenu(this,event)'>
                                 <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                   <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""renameDevice(this, '" & ids & "')"">Rename</a>
-                                   <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""removeDevice(this, '" & ids & "')"">Invalidate</a>
+                                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""renameDevice(this, '" & ids & "')"">Rename</a>
+                                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""removeDevice(this, '" & ids & "')"">Invalidate</a>
                                 </div>
-                            </div>
-                       </td>
-                    </tr>")
+                            </div>")
+                html.Append("   </div>") 'end dc-context
+                html.Append("</div>") 'end dataCard
+
+                'html.Append("<tr>
+                '        <td>" & If(R("name").ToString <> "", R("name"), R("fpOs") & " " & R("fpOsVersion")) & "</td>
+                '        <td>" & Common.DateText(CDate(R("lastLogin")), 2) & "</td>
+                '        <td>" & R("fpBrowser") & "</td>
+                '        <td>" & R("ipAddress") & "</td>
+                '        <td>" & location & "</td>
+                '        <td>" & CDate(R("createDate")).ToShortDateString & "</td>
+                '        <td Class=""action"">
+                '            <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                '                <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
+                '                   <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""renameDevice(this, '" & ids & "')"">Rename</a>
+                '                   <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""removeDevice(this, '" & ids & "')"">Invalidate</a>
+                '                </div>
+                '            </div>
+                '       </td>
+                '    </tr>")
             Next
         End If
-        html.Append("</table>")
+
+        html.Append("</div>") 'end dataCards
 
         phDevices.Controls.Add(New LiteralControl(html.ToString))
     End Sub

@@ -72,7 +72,7 @@
 
             postAjax('/api/Site/usersInvalidateDevice', {ids: ids}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                alert("done")
+                popIt("message", "success", 400, "Device Invalidated")
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 ajaxErrorMulti(data, true);
@@ -80,11 +80,11 @@
         }      
         
         function renameDevice(el, ids) {
+            el.closest(".dataCard").classList.add("n_prox_tmp");
             popIt('form', 'single', 450, 'Device Name', {
-                icon: "<svg class='icon-exchange' style='fill:#214ee2;'><use xlink:href='/Content/icons/icons.svg#icon-exchange'></use></svg>",
                 text: "Please enter a name for this device.",
                 input: [{ id: "txtDeviceName", class: "form-control AlignCenter w100 required ", placeholder: "Name...", fancy: true }],
-                footlink: [{ name: "Create", onclick: "saveDevice(\"" + ids + "\")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                footlink: [{ name: "Confirm", onclick: "saveDevice(\"" + ids + "\")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
         }
         function saveDevice(ids) {
@@ -96,8 +96,10 @@
         }
         function populateDevice(data) {
             let tmpT = x0(".n_prox_tmp");
+            highlightArea(true, tmpT);
+            overlayBoxClose();
             if (tmpT) {
-                $(tmpT).next("tr").find("table tbody").append(data);
+                tmpT.querySelector(".devices_img span").innerText = data;
                 tmpT ? tmpT.classList.remove("n_prox_tmp") : void 0;
             }
         }
@@ -256,7 +258,7 @@
                                     <div id="devices" class="switch_tab_box">
                                         <div class="p30 dt w100">
                                             <h5 class="mb-4">Devices</h5>
-                                            <p>Where you signed in</p>
+                                            <p>Review devices where you have signed in.</p>
                                             <asp:PlaceHolder ID="phDevices" runat="server" ></asp:PlaceHolder>
                                         </div>
                                     </div>

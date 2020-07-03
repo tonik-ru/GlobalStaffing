@@ -93,6 +93,7 @@ Public Class siteGiftCards
                     <a href='javascript:void(0)' onclick='gcPopupMoreInfo()' class='btn btn-xs black wire'>More Information</a><a href='https://www." + card.website + "' target='_blank' class='btn btn-xs black wire'>Website</a>
                 </div>
 
+                <div id='accAvailable'><span><span class='muted'>Your Available Funds</span> <span class='t-6'>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</span></span></div>
                 <div class='gc-popenter'>
                     " & amountBox & "
                 " & profileSettings & "

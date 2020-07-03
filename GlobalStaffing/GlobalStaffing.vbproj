@@ -19,9 +19,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -407,6 +410,10 @@
     <Content Include="Content\animate.css" />
     <Content Include="Content\icons\app\2fa-icon.svg" />
     <Content Include="Content\icons\app\confirmation.svg" />
+    <Content Include="Content\icons\app\devices\android.svg" />
+    <Content Include="Content\icons\app\devices\apple.svg" />
+    <Content Include="Content\icons\app\devices\unknown.svg" />
+    <Content Include="Content\icons\app\devices\windows.svg" />
     <Content Include="Content\icons\app\email-ver.svg" />
     <Content Include="Content\icons\app\gift.svg" />
     <Content Include="Content\icons\app\phone-ver.svg" />
@@ -486,6 +493,8 @@
     <Content Include="ContentTheme\5\favicon\manifest.json" />
     <None Include="Scripts\growl\index.html" />
     <Content Include="Scripts\growl\light-theme.min.css" />
+    <Content Include="Scripts\nouiSlider\nouislider.min.css" />
+    <Content Include="Scripts\nouiSlider\nouislider.min.js" />
     <Content Include="Scripts\overlaybox.js" />
     <Content Include="Scripts\select2\select2.min.css" />
     <Content Include="Scripts\select2\select2.min.js" />

@@ -771,7 +771,7 @@ function overlayBoxInnerPopup(text, title, hideClose, minHeight, hideOriginal) {
     box.append("<div id='innerPopupErrorBox' class='innerPopupErrorBox'></div>");
 
     if (hideClose == undefined || hideClose == false) {
-        box.prepend("<a href='javascript:void(0)' class='gc-info-close " + noTitle +"' onclick='overlayBoxInnerPopupClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> Close</a>")
+        box.prepend("<a href='javascript:void(0)' class='gc-info-close b-primary h-primary " + noTitle +"' onclick='overlayBoxInnerPopupClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> Close</a>")
     }
     box.append("<div class='inr_pop_content'>" + text + "</div>");
     setTimeout(function () {
@@ -1163,6 +1163,7 @@ function invoiceResetItems(x) {
         overlayBox.setsize();
     }
 }
+
 
 //function invoiceClonePrivate(x) {
 

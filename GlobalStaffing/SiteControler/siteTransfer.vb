@@ -974,7 +974,7 @@ Public Class siteTransfer
                 </div>
             </div>
 
-            <div>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</div>
+            <div id='accAvailable'><span><span class='muted'>Your Available Funds</span> <span class='t-6'>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</span></span></div>
             <div class='gc-popenter'>
                 <div class='mod_input_w_dd fancy nodd wide'>
                     <input type ='text' name='txtInvoiceID' id='txtInvoiceID' class='form-control req' placeholder='Enter Bitpay URL' onkeyup='estimateTotal(this)' onchange='estimateTotal(this)'>
@@ -1027,6 +1027,7 @@ Public Class siteTransfer
                 </div>
             </div>
 
+            <div id='accAvailable'><span><span class='muted'>Your Available Funds</span> <span class='t-6'>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</span></span></div>
             <div class='gc-popenter'>
                 " & If(Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw, "",
                  If(Profile.toAddress.Replace("123", "") = "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:270px; width:100%; margin-bottom:15px; font-weight:400;'/>", "")) & "
