@@ -533,33 +533,36 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 /*grid*/
 .grid_regular { background: white; margin-bottom: 40px; display: table; width: 100%; }
 .grid_regular h2 { padding: 20px; }
-.grid_regular table { width: 100%; font-size: 14px; margin-bottom: 0; }
-.grid_regular table th { padding: 15px 8px;}
-.grid_regular table th:first-of-type { padding-left: 20px; }
-.grid_regular table th:last-of-type { padding-right: 20px; width:60px; }
-.grid_regular table.noAction th:last-of-type { width:auto;}
-.grid_regular table.noAction th:last-of-type { width: auto; }
-.grid_regular table th a { display: block; position: relative; text-decoration: none !important; }
-.grid_regular table th a:after { width: 16px; height: 16px; background: url(/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }
-.grid_regular table th a:hover:after { opacity: 1; }
-.grid_regular table tbody tr:hover { box-shadow: 0px 0px 10px rgba(5, 38, 95, 0.05); }
-.grid_regular table tr td { vertical-align: top; padding: 17px 10px; border-bottom: 1px solid #eaecef; font-size: 13px; line-height: 15px; }
-.grid_regular table tr td:first-of-type { padding-left: 20px; }
-.grid_regular table tr td:last-of-type { padding-right: 20px; }
-.grid_regular table tr td.action { text-align: right; padding: 0 5px; }
-.grid_regular table tr td.action .d-flex { align-items: center; justify-content: flex-end; }
-.grid_regular table tr td.action svg { fill: black; }
+.grid_regular table, table.styled { width: 100%; font-size: 14px; margin-bottom: 0; }
+.grid_regular table th, table.styled th { padding: 15px 8px; }
+.grid_regular table th:first-of-type, table.styled th:first-of-type { padding-left: 20px; }
+.grid_regular table th:last-of-type, table.styled th:last-of-type { padding-right: 20px; width: 60px; }
+.grid_regular table.noAction th:last-of-type, table.styled.noAction th:last-of-type { width: auto; }
+.grid_regular table th a, table.styled th a { display: block; position: relative; text-decoration: none !important; }
+.grid_regular table th a:after, table.styled th a:after { width: 16px; height: 16px; background: url(/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }
+.grid_regular table th a:hover:after, table.styled th a:hover:after { opacity: 1; }
+.grid_regular table tbody tr:hover, table.styled tbody tr:hover { box-shadow: 0px 0px 10px rgba(5, 38, 95, 0.05); }
+.grid_regular table tr td, table.styled tr td { vertical-align: top; padding: 17px 10px; border-bottom: 1px solid #eaecef; font-size: 13px; line-height: 15px; }
+.grid_regular table tr td:first-of-type, table.styled tr td:first-of-type { padding-left: 20px; }
+.grid_regular table tr td:last-of-type, table.styled tr td:last-of-type { padding-right: 20px; }
+.grid_regular table tr td.action, table.styled tr td.action { text-align: right; padding: 0 5px; }
+.grid_regular table tr td.action .d-flex, table.styled tr td.action .d-flex { align-items: center; justify-content: flex-end; }
+.grid_regular table tr td.action svg, table.styled tr td.action svg { fill: black; }
 
-.grid_regular table tr.deactive { color: #ababab; }
+.grid_regular table tr.deactive, table.styled tr.deactive { color: #ababab; }
 
-.grid_regular table.tiny { font-size:13px;}
-.grid_regular table.tiny th { padding: 8px 5px;}
-.grid_regular table.tiny th:first-of-type { padding-left: 20px; }
-.grid_regular table.tiny th:last-of-type { padding-right: 20px; width: 60px; }
-.grid_regular table.tiny tr td { padding: 8px 8px;font-size: 13px; line-height: 14px; }
-.grid_regular table.tiny tr td > input.form-control { font-size: 12px; line-height: 12px; padding: 7px; height:32px; }
-.grid_regular table.tiny tr td:first-of-type { padding-left: 20px; }
-.grid_regular table.tiny tr td:last-of-type { padding-right: 20px; }
+.grid_regular table.tiny, table.styled.tiny { font-size: 13px; }
+.grid_regular table.tiny th, table.styled.tiny th { padding: 8px 5px; }
+.grid_regular table.tiny th:first-of-type, table.styled.tiny th:first-of-type { padding-left: 20px; }
+.grid_regular table.tiny th:last-of-type, table.styled.tiny th:last-of-type { padding-right: 20px; width: 60px; }
+.grid_regular table.tiny.noAction th:first-of-type, table.styled.tiny.noAction th:first-of-type { padding-left: 5px; width:auto; }
+.grid_regular table.tiny.noAction th:last-of-type, table.styled.tiny.noAction th:last-of-type { padding-right: 5px; width: auto; }
+.grid_regular table.tiny tr td, table.styled.tiny tr td { padding: 8px 8px; font-size: 13px; line-height: 14px; }
+.grid_regular table.tiny tr td > input.form-control, table.styled.tiny tr td > input.form-control { font-size: 12px; line-height: 12px; padding: 7px; height: 32px; }
+.grid_regular table.tiny tr td:first-of-type, table.styled.tiny tr td:first-of-type { padding-left: 20px; }
+.grid_regular table.tiny tr td:last-of-type, table.styled.tiny tr td:last-of-type { padding-right: 20px; }
+.grid_regular table.tiny.noAction tr td:first-of-type, table.styled.tiny.noAction tr td:first-of-type { padding-left: 5px; }
+.grid_regular table.tiny.noAction tr td:last-of-type, table.styled.tiny.noAction tr td:last-of-type { padding-right: 5px; }
 
 .grid_regular td.multiline > span { display: block; }
 .grid_regular td.multiline > span.svgIcon-small { position: relative; padding-left: 22px; }

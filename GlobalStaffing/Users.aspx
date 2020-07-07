@@ -98,11 +98,12 @@
                     data: null,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
+                        let user = x0(".grid_regular table").querySelector("tr[data-rowid='" + id + "']  td").innerText;
 
-                    popIt('form', 'single', 450, 'Change Master User', {
-                        text: data,
-                        footlink: [{ name: "Confirm", onclick: "saveRestrictPayees(this)" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
-                    });
+                        popIt('form', 'single', 600, 'Restrict Payees for "' + user.trim() + '"', {
+                            text: data,
+                            footlink: [{ name: "Confirm", onclick: "saveRestrictPayees(this)" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                        });
 
                     },
                     error: function (data) {
@@ -113,7 +114,15 @@
             });
         }
         function saveRestrictPayees(el, id) {
-
+            let checks = document.getElementById("uPayeeRestrict").querySelectorAll("input");
+            let ids = [];
+            checks.forEach(function (c) {
+                if (c.checked == true) {
+                    ids.push(c.value);
+                }
+            });
+            alert("FOR NICK >>>" + ids.join(","))
+            overlayBoxClose();
         }
 
     </script>

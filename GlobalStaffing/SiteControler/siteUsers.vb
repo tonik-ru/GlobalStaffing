@@ -472,12 +472,16 @@ Public Class siteUsers
         Dim dtPermission As DataTable = DS.Tables(1)
 
         Dim html As New StringBuilder
-        html.Append("<table>
+
+        html.Append("<div class='f_scroll maxH_4'>")
+        html.Append("<table id='uPayeeRestrict' class='w100 styled tiny noAction'>
+                <thead>
                     <Tr>
-                        <td></td>
-                        <td>Payee</td>
-                        <td>Type</td>
-                    </tr>")
+                        <th>Restricted</th>
+                        <th>Payee</th>
+                        <th>Type</th>
+                    </tr>
+                </thead>")
 
         For Each rP As DataRow In dtProfile.Rows
             Dim checked As Boolean = dtPermission.Select("userid=" & rP("id")).Count > 0
@@ -489,7 +493,9 @@ Public Class siteUsers
                     <td>" & rP("Type") & "<td>
                 </tr>")
         Next
+
         html.Append("</table>")
+        html.Append("</div>")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(html.ToString)
