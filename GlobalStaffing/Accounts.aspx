@@ -635,11 +635,11 @@
                 let txtReplenishMin = x0("#txtReplenishMin");
                 let txtReplenishAmount = x0("#txtReplenishAmount");
                 if (chkReplenish.checked) {
-                    txtReplenishMin.removeAttribute("disabled");
-                    txtReplenishAmount.removeAttribute("disabled");
+                    txtReplenishMin.removeAttribute("readonly");
+                    txtReplenishAmount.removeAttribute("readonly");
                 } else {
-                    txtReplenishMin.setAttribute("disabled", "disabled");
-                    txtReplenishAmount.setAttribute("disabled", "disabled");
+                    txtReplenishMin.setAttribute("readonly", "readonly");
+                    txtReplenishAmount.setAttribute("readonly", "readonly");
                 }
             }
         }
