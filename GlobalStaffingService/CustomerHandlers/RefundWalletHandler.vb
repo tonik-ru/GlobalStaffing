@@ -181,6 +181,7 @@ Public Class RefundWalletHandler
         Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(tx.refundTxID, Coin, 2).ConfigureAwait(False)
         If status <> 4 Then
             If status = 2 Then
+                Await ReplenishmentHandler.SendGasToReserve(PendingTransactionHandler.RefundReplenishment, RefundWallet, RefundWalletPrivateKey, Coin.CoinCode).ConfigureAwait(False)
                 Dim newInvoice As New GlobalStaffing.Invoice() With {
                     .ID = -1,
                     .Items = New List(Of GlobalStaffing.InvoiceItem),

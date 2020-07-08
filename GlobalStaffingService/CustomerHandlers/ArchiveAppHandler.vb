@@ -16,7 +16,7 @@ Public Class ArchiveAppHandler
 
 
             Dim grpList = Wallets.Select(Function(x) x.appGroupID).ToList
-            Dim coins = CoinList.Where(Function(x) x.CoinCode.ToLower = "usdc" Or x.CoinCode.ToLower = "eth").ToList
+            Dim coins = CoinList.Where(Function(x) x.CoinCode.ToLower = "usdc" Or x.CoinCode.ToLower = "eth").ToList 'TODO ask If we need another eth coins then change to isETHBlockchain
             Dim addresses As New List(Of String)
 
             Dim a = Apps.Where(Function(x) x.Archives.Count > 0 AndAlso x.bankName.ToLower <> "btc" AndAlso grpList.Contains(x.groupID)).Select(Function(z)
@@ -27,7 +27,7 @@ Public Class ArchiveAppHandler
                                                                                                                                                 End Function).ToList
             a.ForEach(Sub(x) addresses.AddRange(x))
 
-            Dim aLastBlock As ULong = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(CoinList.Where(Function(x) x.CoinCode.ToLower = "usdc" Or x.CoinCode.ToLower = "eth").First).ConfigureAwait(False)
+            Dim aLastBlock As ULong = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coins.First).ConfigureAwait(False)
             Dim activeWallets As List(Of String) = Await GlobalStaffingCrypto.Crypto.GetActiveWalletsAsync(addresses, ArchiveLastBlock, aLastBlock).ConfigureAwait(False)
             Dim params As New List(Of SqlParameter)
 

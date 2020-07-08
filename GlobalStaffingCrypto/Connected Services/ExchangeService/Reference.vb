@@ -5003,6 +5003,9 @@ Namespace ExchangeService
         Private CurrencyField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private CurrentBalanceField As Double
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private IdField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -5056,6 +5059,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.CurrencyField, value) <> true) Then
                     Me.CurrencyField = value
                     Me.RaisePropertyChanged("Currency")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property CurrentBalance() As Double
+            Get
+                Return Me.CurrentBalanceField
+            End Get
+            Set
+                If (Me.CurrentBalanceField.Equals(value) <> true) Then
+                    Me.CurrentBalanceField = value
+                    Me.RaisePropertyChanged("CurrentBalance")
                 End If
             End Set
         End Property
@@ -5266,7 +5282,7 @@ Namespace ExchangeService
         Private BeginningBalanceField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private CurrentCardBalanceField As String
+        Private CurrentCardBalanceField As Double
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private EndingBalanceField As String
@@ -5319,12 +5335,12 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property CurrentCardBalance() As String
+        Public Property CurrentCardBalance() As Double
             Get
                 Return Me.CurrentCardBalanceField
             End Get
             Set
-                If (Object.ReferenceEquals(Me.CurrentCardBalanceField, value) <> true) Then
+                If (Me.CurrentCardBalanceField.Equals(value) <> true) Then
                     Me.CurrentCardBalanceField = value
                     Me.RaisePropertyChanged("CurrentCardBalance")
                 End If

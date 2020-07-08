@@ -11,7 +11,7 @@
   <xs:complexType name="TransactionHistory">
     <xs:sequence>
       <xs:element minOccurs="0" name="BeginningBalance" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="CurrentCardBalance" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="CurrentCardBalance" type="xs:double" />
       <xs:element minOccurs="0" name="EndingBalance" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ErrorFound" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ErrorMessage" nillable="true" type="xs:string" />

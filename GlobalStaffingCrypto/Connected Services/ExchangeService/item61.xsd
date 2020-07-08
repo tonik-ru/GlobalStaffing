@@ -839,6 +839,7 @@
       <xs:element minOccurs="0" name="CardType" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Country" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Currency" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="CurrentBalance" type="xs:double" />
       <xs:element minOccurs="0" name="Id" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="LastFourDigits" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Provider" nillable="true" type="xs:string" />

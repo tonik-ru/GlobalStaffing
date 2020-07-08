@@ -427,9 +427,9 @@ Public Class Crypto
         Dim output As New AssetOutput With {
             .Amount = New AssetAmount With {
                 .Amount = outputAmount,
-                .Asset = CreateAssetInfo(If(nominatedCoin IsNot Nothing, nominatedCoin, toCoin))
+                .Asset = CreateAssetInfo(toCoin)
                 },
-            .NominatedIn = CreateAssetInfo(toCoin), ' switched with output asset
+            .NominatedIn = CreateAssetInfo(nominatedCoin),
             .OutputAddress = toWallet
             }
         Dim rWallets As New List(Of WalletAssetAmount)
@@ -521,6 +521,10 @@ Public Class Crypto
                 ret.Asset = Asset.XMR
             Case "usd"
                 ret.Asset = Asset.USD
+            Case "gbp"
+                ret.Asset = Asset.GBP
+            Case "eur"
+                ret.Asset = Asset.EUR
             Case Else
                 ret.Asset = Asset.ERC20Token
                 ret.ContractAddress = coin.ContractAddress

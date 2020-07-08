@@ -76,10 +76,10 @@ Public Class ReplenishmentHandler
 
     Public Shared Async Function SendGasToReserve(replenishment As EthReplenishment, Address As String, privateKey As String, coinCode As String) As Task(Of String)
         If coinCode.ToLower = "btc" Then Return Nothing
-        Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Address, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
+        Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Address, ethcoin).ConfigureAwait(False))
         Dim amount = ethBalance - CDec(Eth.RecommendedGasPrice("fast")) * 21000D
         If amount > 0 Then
-            Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(Address, privateKey, replenishment.FromAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), "fast").ConfigureAwait(False)
+            Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(Address, privateKey, replenishment.FromAddress, ethcoin, amount, "fast").ConfigureAwait(False)
             Return result.TxID
         End If
         Return Nothing

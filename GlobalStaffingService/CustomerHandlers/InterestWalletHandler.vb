@@ -60,12 +60,12 @@ Public Class InterestWalletHandler
         End Try
         Try
             Dim udt As DateTime
-            If Not lastUpdated.TryGetValue(CustomerID, udt) OrElse (udt < Today AndAlso Now.Hour >= 5) Then
+            If Not lastUpdated.TryGetValue(CustomerID, udt) OrElse (udt < Today AndAlso Now.Hour >= 5) Then ' Called once a day at 5am or on restart service
                 Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestBalances", New SqlParameter() {New SqlParameter("@customerID", CustomerID)})
                 Dim Accounts = DT.Select.Select(Function(x) New InvestBalance(x)).ToList
                 For Each W In Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.InterestWalet AndAlso x.App IsNot Nothing)
                     If Not String.IsNullOrEmpty(W.App.InvestAccessKey) AndAlso Not String.IsNullOrEmpty(W.App.InvestAccountID) Then
-                        Dim acc = Accounts.FirstOrDefault(Function(x) x.id = W.ID)
+                        Dim acc = Accounts.FirstOrDefault(Function(x) x.accountID = W.ID)
                         If acc Is Nothing Then
                             acc = New InvestBalance() With {.accountID = W.ID, .id = -1, .updateDate = Today.AddDays(-1)}
                             Accounts.Add(acc)
@@ -294,6 +294,7 @@ Public Class InterestWalletHandler
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", A.ID))
             pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@groupID", A.groupID))
             pList.Add(New SqlParameter("@investAccountID", accID))
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray).ConfigureAwait(False)
         End If
@@ -311,7 +312,7 @@ Public Class InterestWalletHandler
         A.customerID = CustomerID
         pList.Add(New SqlParameter("@customerID", CustomerID))
         If A.updateDate < Today Then
-            A.pendingAccrual += A.dailyAccrual
+            A.pendingAccrual += A.dailyAccrual * Math.Floor((Today - A.updateDate.Date).TotalDays)
             pList.Add(New SqlParameter("@pendingAccrual", A.pendingAccrual))
         End If
         If A.marketAccrued <> acc.total_accrued Then
@@ -330,7 +331,7 @@ Public Class InterestWalletHandler
         A.nextPayoutDt = acc.next_payout_date
         pList.Add(New SqlParameter("@nextPayoutDt", A.nextPayoutDt))
         'TODO calculate daily accrual
-        A.dailyAccrual = A.balance * W.investAPR / 36600D ' daily percent
+        A.dailyAccrual = Math.Floor(1000000 * A.balance * W.investAPR / 36600D) / 1000000D ' daily percent
         If A.dailyAccrual > A.marketDailyAccrual Then A.dailyAccrual = A.marketDailyAccrual
         pList.Add(New SqlParameter("@dailyAccrual", A.dailyAccrual))
 
