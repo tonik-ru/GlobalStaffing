@@ -3426,15 +3426,31 @@ function formatCurrency() {
             let type = input.getAttribute("data-format");
             switch (type) {
                 case "currency":
+                    var currencySymbol = "$";
+                    var decimalSymbol = ".";
+                    var thousandsSymbol = ",";
                     const numberMask = textMaskAddons.createNumberMask({
-                        prefix: '$',
+                        prefix: currencySymbol,
                         allowDecimal: true,
-                        includeThousandsSeparator: false,
-                        thousandsSeparatorSymbol: ","
+                        decimalSymbol: decimalSymbol,
+                        decimalLimit: 2,
+                        requireDecimal: false,
+                        allowLeadingZeroes: true,
+                        includeThousandsSeparator: true,
+                        thousandsSeparatorSymbol: thousandsSymbol
                     })
                     var maskedInputController = vanillaTextMask.maskInput({
                         inputElement: input,
                         mask: numberMask
+                    });
+                    input.addEventListener('focus', (event) => {
+                        setTimeout(function () { input.select(); }, 10);
+                    }, true);
+                    input.addEventListener('blur', (event) => {
+                        let val = input.value;
+                        if (val.indexOf(decimalSymbol) <= 0) {
+                            input.value = val + ".00";
+                        } 
                     });
                     break;
             }
