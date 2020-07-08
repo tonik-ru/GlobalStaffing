@@ -231,8 +231,12 @@ Public Class SiteMaster
         If success Then
             st = "success"
         End If
+
+        Dim pFn As String = "popIt('message', '" & st & "', 450, '" & title.Replace("'", "\'").Replace(vbCr, "").Replace(vbLf, "") & "', '" & text.Replace("'", "\'").Replace(vbCr, "").Replace(vbLf, "") & "')"
+        Dim fn As String = "if (typeof popIt != 'undefined') { " & pFn & " } else { head.ready(['jquery'], function () { " & pFn & " }); }"
+
         'ScriptManager.RegisterStartupScript(Me, Page.GetType, "Script", "popIt('message', " & style & ", 450, " & title & ", " & text & ");", True)
-        ScriptManager.RegisterClientScriptBlock(Page, Page.GetType, "Script", "popIt('message', '" & st & "', 450, '" & title.Replace("'", "\'").Replace(vbCr, "").Replace(vbLf, "") & "', '" & text.Replace("'", "\'").Replace(vbCr, "").Replace(vbLf, "") & "')", True)
+        ScriptManager.RegisterClientScriptBlock(Page, Page.GetType, "Script", fn, True)
     End Sub
 
     Private Sub SiteMaster_PreRender(sender As Object, e As EventArgs) Handles Me.PreRender

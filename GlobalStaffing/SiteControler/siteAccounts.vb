@@ -616,12 +616,15 @@ Public Class siteAccounts
             html.Append("</div></div>")
         End If
 
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Card Auto Replenish Settings</span></div>")
+
         html.Append("<div class='form-group row autpRepRow' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Auto Replenish: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Gas refers to the fee, or pricing value, required to successfully conduct a transaction. <br><br>This feature will make sure payee wallet has at least $1 USD in ETH for gas, and refill automatically up to $7 USD in ETH once balance drops below $1 USD.', 'Replenish Gas', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
         html.Append("<div class='col-9 modCheckBoxesWrp'>")
-        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'></label></div>")
-        html.Append("   <div><input type='text' id='txtReplenishMin' name='txtReplenishMin' value='" & Common.ConvertDecimal(R("autoReplinishMinTrigger")) & "'/><label for='chkReplenish'></label></div>")
-        html.Append("   <div><input type='text' id='txtReplenishAmount' name='txtReplenishAmount' value='" & Common.ConvertDecimal(R("autoReplinishAmount")) & "'/><label for='chkReplenish'></label></div>")
+        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' onchange='accountsEditProp()' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'></label></div>")
         html.Append("</div></div>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Minimal Balance:</label><div class='col-sm-9'> <input type='text' data-format='currency' id='txtReplenishMin' name='txtReplenishMin' class='form-control maxW_1' value='" & Common.ConvertDecimal(R("autoReplinishMinTrigger")) & "'/> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Replenish Amount:</label><div class='col-sm-9'> <input type='text' data-format='currency' id='txtReplenishAmount' name='txtReplenishAmount' class='form-control maxW_1' value='" & Common.ConvertDecimal(R("autoReplinishAmount")) & "'/> </div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")

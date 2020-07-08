@@ -416,7 +416,7 @@ Public Class siteProfiles
 
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Account</span></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawApp' name='cboWithdrawApp' class='form-control'><option value=''>None</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawApp' name='cboWithdrawApp' class='form-control' onchange='populateCoins()'><option value=''>None</option>")
         Dim availCoins As String
         If screenMode = "wire" Then
             availCoins = "USDC"

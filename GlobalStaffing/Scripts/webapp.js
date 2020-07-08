@@ -2894,6 +2894,7 @@ var show2faPopup = {
                 catchEnterKey(true);
                 qTipLoad();
                 fancyScroll();
+                formatCurrency();
             } else {
                 close2fa(true);
             }
@@ -3417,6 +3418,30 @@ function maskPhone(id, country) {
     });
 }
 
+function formatCurrency() {
+    let activeCur = "USDC";
+    let inputs = x("[data-format]");
+    head.load("/Scripts/textMask/vanillaTextMask.js", "/Scripts/textMask/createNumberMask.js", function () {
+        inputs.forEach(function (input) {
+            let type = input.getAttribute("data-format");
+            switch (type) {
+                case "currency":
+                    const numberMask = textMaskAddons.createNumberMask({
+                        prefix: '$',
+                        allowDecimal: true,
+                        includeThousandsSeparator: false,
+                        thousandsSeparatorSymbol: ","
+                    })
+                    var maskedInputController = vanillaTextMask.maskInput({
+                        inputElement: input,
+                        mask: numberMask
+                    });
+                    break;
+            }
+        });
+    });
+}
+
 
 function pinCustomer(id, pin, element, popupView) {
     event.stopPropagation();
@@ -3869,6 +3894,7 @@ head.ready(["jquery"], function () {
         }
 
         fancyScroll();
+        formatCurrency();
 
         $(document).on("wheel", "input[type=number]", function (e) {
             $(this).blur();
@@ -3915,6 +3941,7 @@ prm.add_endRequest(function (s, e) {
     }
 
     fancyScroll();
+    formatCurrency();
 });
 
 function fancyScroll() {

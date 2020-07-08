@@ -103,6 +103,26 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .minw20 { min-width: 20% !important; }
 .minw10 { min-width: 10% !important; }
 
+.maxW_1 { max-width: 100px !important; }
+.maxW_2 { max-width: 200px !important; }
+.maxW_3 { max-width: 300px !important; }
+.maxW_4 { max-width: 400px !important; }
+.maxW_5 { max-width: 500px !important; }
+.maxW_6 { max-width: 600px !important; }
+.maxW_7 { max-width: 700px !important; }
+.maxW_8 { max-width: 800px !important; }
+.maxW_9 { max-width: 900px !important; }
+
+.maxH_1 { max-height: 100px !important; }
+.maxH_2 { max-height: 200px !important; }
+.maxH_3 { max-height: 300px !important; }
+.maxH_4 { max-height: 400px !important; }
+.maxH_5 { max-height: 500px !important; }
+.maxH_6 { max-height: 600px !important; }
+.maxH_7 { max-height: 700px !important; }
+.maxH_8 { max-height: 800px !important; }
+.maxH_9 { max-height: 900px !important; }
+
 .p0 { padding: 0 !important; }
 
 .p5 { padding: 5px !important; }
@@ -239,15 +259,9 @@ svg.svg-40 { width: 40px !important; height: 40px !important; }
 /* BACKGROUNDS */
 .bg-white { background: #fff; }
 
-.maxH_1 { max-height: 100px !important; }
-.maxH_2 { max-height: 200px !important; }
-.maxH_3 { max-height: 300px !important; }
-.maxH_4 { max-height: 400px !important; }
-.maxH_5 { max-height: 500px !important; }
-.maxH_6 { max-height: 600px !important; }
-.maxH_7 { max-height: 700px !important; }
-.maxH_8 { max-height: 800px !important; }
-.maxH_9 { max-height: 900px !important; }
+
+
+
 
 .f_scroll { overflow-y:auto;}
 

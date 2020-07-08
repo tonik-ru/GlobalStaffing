@@ -350,6 +350,7 @@ var overlayBox = {
         qTipLoad();
         gsContextMenuClose();
         fancyScroll();
+        formatCurrency();
 
     },
     setsize: function (width) {

@@ -592,6 +592,7 @@
             var cboExchange = document.getElementById("cboExchange");
             var cboCoin = document.getElementById("cboCoin");
             let cboRecreate = x0("#cboRecreate");
+            let chkReplenish = x0("#chkReplenish");
 
             if (cboExchange) {
                 let cboLockedR = x0(".cboLocked");
@@ -628,6 +629,17 @@
                     } else {
                         floatWarning.classList.remove("d-none");
                     }
+                }
+            }
+            if (chkReplenish) {
+                let txtReplenishMin = x0("#txtReplenishMin");
+                let txtReplenishAmount = x0("#txtReplenishAmount");
+                if (chkReplenish.checked) {
+                    txtReplenishMin.removeAttribute("disabled");
+                    txtReplenishAmount.removeAttribute("disabled");
+                } else {
+                    txtReplenishMin.setAttribute("disabled", "disabled");
+                    txtReplenishAmount.setAttribute("disabled", "disabled");
                 }
             }
         }

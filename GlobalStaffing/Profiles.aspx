@@ -160,6 +160,32 @@
             }
         }
 
+        function populateCoins() {
+            let cboWithdrawApp = x0("#cboWithdrawApp");
+            let cboCoin = x0("#cboCoin");
+            if (cboWithdrawApp) {
+                let selType = cboWithdrawApp.options[cboWithdrawApp.selectedIndex].getAttribute("data-coin");
+                if (selType.indexOf(",") > -1) {
+                    let s = selType.split(",");
+                    cboCoin.options.length = 0;
+                    for (let i = 0; i < s.length; i++) {
+                        let option = document.createElement("option");
+                        option.text = s[i];
+                        option.value = s[i];
+                        cboCoin.add(option);
+                    }
+                    cboCoin.selectedIndex = 0;
+                } else {
+                    cboCoin.options.length = 0;
+                    let option = document.createElement("option");
+                    option.text = selType;
+                    option.value = selType;
+                    cboCoin.add(option);
+                    cboCoin.selectedIndex = 0;
+                }
+            }
+        }
+
         head.ready(["jquery"], function () {
             $(document).ready(function () {
                 if (localStorage.length > 0) {
