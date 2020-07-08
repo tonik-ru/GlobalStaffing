@@ -3449,7 +3449,7 @@ function formatCurrency() {
                     input.addEventListener('blur', (event) => {
                         let val = input.value;
                         if (val.indexOf(decimalSymbol) <= 0) {
-                            input.value = val + ".00";
+                            input.value = val + decimalSymbol + "00";
                         } 
                     });
                     break;
