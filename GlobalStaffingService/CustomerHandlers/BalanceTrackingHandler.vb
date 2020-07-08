@@ -221,6 +221,11 @@ Public Class BalanceTrackingHandler
             If changesMade Then
                 GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, W.App.apiKey, W.CoinCode)
             End If
+
+            If W.App.autoReplinish AndAlso W.App.autoReplinishMinTrigger >= currentBalance Then
+                FundDebitCard(W, W.App.autoReplinishAmount)
+            End If
+
         Catch ex As Exception
             errText = ex.ToString()
         End Try
@@ -235,6 +240,136 @@ Public Class BalanceTrackingHandler
 
     End Function
 
+
+    Private Function FundDebitCard(W As CustomerAccount, Amount As Decimal) As Boolean
+
+        Dim defaultProfile As String = "BitPay Debit " & W.name & " (" & W.App.bankID & ")"
+        Dim rows = SessionBasket.ProfilesForCustomerAsync(CustomerID).GetAwaiter.GetResult.Tables(0).Select("name='" & defaultProfile & "'")
+        If rows.Count = 0 Then
+            Return False
+        End If
+
+        Dim walletFrom As New Account With {.Type = Customer.EntryWallet.Type, .CoinCode = Customer.EntryWallet.CoinCode, .AppID = Customer.EntryWallet.AppID}
+        Dim walletTo As New Account With {.Type = W.typeID, .CoinCode = W.CoinCode, .AppID = W.appID}
+
+        Dim Profile As DestinationProfile = New DestinationProfile(rows(0))
+        Dim coin = Customer.Coins.FirstOrDefault(Function(x) x.Key = walletFrom.CoinCode).Value
+        Dim CoinFrom = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = WalletFrom.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+
+        Dim coinCode As String = If(walletTo.CoinCode = "USD" OrElse walletTo.CoinCode = "", "USDC", walletTo.CoinCode)  'needed for debit Visa card, as its USD
+        coin = Customer.Coins.FirstOrDefault(Function(x) x.Key = coinCode).Value
+        Dim CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+
+        Dim usdcAmount As Decimal = Amount
+
+        Dim fees = SessionBasket.GetTransferFee(
+                                        Customer,
+                                        walletFrom,
+                                        walletTo,
+                                        Profile.ID,
+                                        CoinFrom,
+                                        Amount,
+                                        CoinTo,
+                                        CoinTo,
+                                        usdcAmount,
+                                        True)
+
+        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Amount, fees) = False
+        If avail < 0 Then
+            Return False
+        End If
+
+        Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
+                                                                                                    New SqlParameter("@customerID", Customer.ID),
+                                                                                                    New SqlParameter("@amount", Amount)})
+        If tierDT.Rows(0).Item(0).ToString <> "" Then
+            Throw New Exception("Account Tier Error - " & tierDT.Rows(0).Item(0).ToString)
+        End If
+
+        Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(Amount,
+                                                                                    Customer.fiatCode,
+                                                                                     fees,
+                                                                                     eDestinationProfileType.BitPay,
+                                                                                     eTransactionType.Vendor,
+                                                                                     Profile.toAddress,
+                                                                                     "USDC",
+                                                                                     Profile.toCoinCode,
+                                                                                     Profile.Anonymous,
+                                                                                     0)
+        If reserveAmount.Value > 0 Then
+            Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
+
+            If ress Is Nothing Then
+                Throw New Exception("Not enough reserve to cover full invoice balance")
+            End If
+        End If
+
+
+        Dim DT As DataTable
+        Dim params As List(Of SqlParameter)
+
+        Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+        Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+
+
+        PrivateInvoice.AddressID = Profile.addressID
+        PrivateInvoice.ExchangeFee = 0
+        PrivateInvoice.NetworkFee = 0
+        Dim newItem As New InvoiceItem
+        newItem.Item = Profile.Name
+        newItem.Price = Amount
+        newItem.Qty = 1
+        newItem.Description = ""
+        PrivateInvoice.Items.Add(newItem)
+
+
+        PublicInvoice.AddressID = Profile.publicAddressID
+        PublicInvoice.ExchangeFee = 0 'Request.Params("hExchangeFee")
+        PublicInvoice.NetworkFee = 0 'Request.Params("hNetworkFee")
+        newItem = New InvoiceItem
+        newItem.Item = Profile.Name
+        newItem.Price = Amount
+        newItem.Qty = 1
+        newItem.Description = ""
+        PublicInvoice.Items.Add(newItem)
+
+
+
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", 0))
+        params.Add(New SqlParameter("@customerID", Customer.ID))
+        params.Add(New SqlParameter("@type", 5))
+        params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+        params.Add(New SqlParameter("@fromWallet", Customer.EntryWallet.Address))
+        params.Add(New SqlParameter("@toWallet", Profile.toAddress))
+        params.Add(New SqlParameter("@fromCoinCode", "USDC"))
+        params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
+        params.Add(New SqlParameter("@fromAmountFiat", Amount))
+        params.Add(New SqlParameter("@fromAmount", 0))
+        params.Add(New SqlParameter("@confirmStatus", 1))
+        params.Add(New SqlParameter("@confirmDate", Now))
+        params.Add(New SqlParameter("@createBy", DBNull.Value))
+        params.Add(New SqlParameter("@transactionSpeeed", 0))
+        params.Add(New SqlParameter("@estimateFee", fees))
+
+
+
+        DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+        Dim transactionID As Integer = DT.Rows(0).Item("id")
+
+        Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(Customer.ID, Customer.ReserveID)
+        If reserves IsNot Nothing Then
+            ReservePoolMgr.SaveReserveLock(transactionID, reserves)
+            ReservePoolMgr.ReserveLock(Customer.ID, 0) = Nothing
+        End If
+
+        PrivateInvoice.Save(CN, 1, transactionID, Customer.ID)
+        PublicInvoice.Save(CN, 2, transactionID, Customer.ID)
+
+        siteCommon.SendPaymentNotification(Profile.Name, FormatCurrency(Amount))
+
+        Return True
+    End Function
 
     Private Shared Async Function SaveEntry(CustomerID As Integer, entry As BalanceTrackerEntry, CN As SqlConnection) As Task(Of DataTable)
         Dim pList As New List(Of SqlParameter)

@@ -1342,6 +1342,12 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         SendWyreExternal = 5
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Kuna = 6
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        BinanceJE = 7
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -1385,6 +1391,12 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         XMR = 7
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        GBP = 8
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        EUR = 9
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -4937,9 +4949,6 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private CardsField() As ExchangeService.DebitCardInfo
         
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private FacadeField As String
-        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -4959,19 +4968,6 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.CardsField, value) <> true) Then
                     Me.CardsField = value
                     Me.RaisePropertyChanged("Cards")
-                End If
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Facade() As String
-            Get
-                Return Me.FacadeField
-            End Get
-            Set
-                If (Object.ReferenceEquals(Me.FacadeField, value) <> true) Then
-                    Me.FacadeField = value
-                    Me.RaisePropertyChanged("Facade")
                 End If
             End Set
         End Property
@@ -4998,6 +4994,9 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private CardTypeField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private CountryField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -5019,6 +5018,19 @@ Namespace ExchangeService
             End Get
             Set
                 Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property CardType() As String
+            Get
+                Return Me.CardTypeField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.CardTypeField, value) <> true) Then
+                    Me.CardTypeField = value
+                    Me.RaisePropertyChanged("CardType")
+                End If
             End Set
         End Property
         
@@ -5458,16 +5470,16 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private AmountField As String
+        Private AmountField As Double
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private DateField As String
+        Private DateField As Date
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private DescriptionField() As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private FeeField As String
+        Private FeeField As Double
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private MccField As String
@@ -5504,12 +5516,12 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Amount() As String
+        Public Property Amount() As Double
             Get
                 Return Me.AmountField
             End Get
             Set
-                If (Object.ReferenceEquals(Me.AmountField, value) <> true) Then
+                If (Me.AmountField.Equals(value) <> true) Then
                     Me.AmountField = value
                     Me.RaisePropertyChanged("Amount")
                 End If
@@ -5517,12 +5529,12 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property [Date]() As String
+        Public Property [Date]() As Date
             Get
                 Return Me.DateField
             End Get
             Set
-                If (Object.ReferenceEquals(Me.DateField, value) <> true) Then
+                If (Me.DateField.Equals(value) <> true) Then
                     Me.DateField = value
                     Me.RaisePropertyChanged("Date")
                 End If
@@ -5543,12 +5555,12 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Fee() As String
+        Public Property Fee() As Double
             Get
                 Return Me.FeeField
             End Get
             Set
-                If (Object.ReferenceEquals(Me.FeeField, value) <> true) Then
+                If (Me.FeeField.Equals(value) <> true) Then
                     Me.FeeField = value
                     Me.RaisePropertyChanged("Fee")
                 End If

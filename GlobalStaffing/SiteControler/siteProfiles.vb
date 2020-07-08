@@ -411,11 +411,37 @@ Public Class siteProfiles
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
         html.Append("<div class='row gEditPopMainRow'>")
-        html.Append("<div class='col-lg-6 col-sm-12'>")
+        html.Append("<div class='col-lg-12 col-sm-12'>")
+        Dim rows As DataRow()
+
+
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Account</span></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawApp' name='cboWithdrawApp' class='form-control'><option value=''>None</option>")
+        Dim availCoins As String
+        If screenMode = "wire" Then
+            availCoins = "USDC"
+            rows = SessionBasket.Apps.Select("exchangeID in (3)")
+            For Each aR As DataRow In rows
+                html.Append("<option value='" & aR("id") & "' " & If(Profile.withdrawAppID = aR("id"), " selected='selected' ", "") & " data-coin>" & aR("name") & If(Profile.BankSettings IsNot Nothing, " (" & Profile.BankSettings.AccountNumber & ")", "") & "</Option>")
+            Next
+        Else
+            availCoins = ""
+
+            rows = SessionBasket.Apps.Select("(exchangeID > 0 and isnull(bankID,'') <> '') or exchangeID = 7")
+            For Each aR As DataRow In rows
+                If Val(aR("exchangeID")) = eExchangeType.BinanceJE Then
+                    availCoins = "EUR,GBP"
+                Else
+                    availCoins = "USDC"
+                End If
+                html.Append("<option value='" & aR("id") & "' " & If(Profile.withdrawAppID = aR("id"), " selected='selected' ", "") & " data-coin='" & availCoins & "'>" & aR("name") & If(aR("bankName").ToString <> "", " (" & aR("bankName").ToString & ")", "") & "</Option>")
+            Next
+        End If
+        html.Append("</select></div></div>")
+
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Wallet</span></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & If(SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice, "Private ", "") & "Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>" & If(ID = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False AndAlso screenMode <> "wire", "<option value='new'>< NEW ></option>", ""))
-        Dim rows As DataRow()
         If screenMode = "wire" Then
             rows = SessionBasket.Addresses.Select("type=1 and bankAccountNum <> ''")
         Else
@@ -434,14 +460,13 @@ Public Class siteProfiles
         End If
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & Profile.Name & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & Profile.Description & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' " & If(newRow = False, "  readonly", "") & ">")
-        Dim type As KeyValuePair(Of Integer, String) = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = 5)
-        html.Append("<option value='" & type.Key & "' selected='selected'>" & type.Value & "</Option>")
-        html.Append("</select></div></div>")
+        html.Append("<input type='hidden' id='cboType' name='cboType' value='" & SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = 5).Key & "'/>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' class='form-control'><option value=''>Select One</option>")
-        For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-            html.Append("<option value='" & coin.Key & "' " & If(Profile.toCoinCode = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
-        Next
+        If availCoins <> "" Then
+            For Each coin As String In Split(availCoins, ",")
+                html.Append("<option value='" & coin & "' " & If(Profile.toCoinCode = coin, " selected='selected' ", "") & ">" & coin & "</Option>")
+            Next
+        End If
         html.Append("</select></div></div>")
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Settings</span></div>")
@@ -455,23 +480,9 @@ Public Class siteProfiles
             </div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
-        html.Append("<div class='col-lg-6 col-sm-12'>")
+        html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Account</span></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawApp' name='cboWithdrawApp' class='form-control'><option value=''>None</option>")
-        If screenMode = "wire" Then
-            rows = SessionBasket.Apps.Select("exchangeID in (3)")
-            For Each aR As DataRow In rows
-                html.Append("<option value='" & aR("id") & "' " & If(Profile.withdrawAppID = aR("id"), " selected='selected' ", "") & ">" & aR("name") & If(Profile.BankSettings IsNot Nothing, " (" & Profile.BankSettings.AccountNumber & ")", "") & "</Option>")
-            Next
-        Else
-            rows = SessionBasket.Apps.Select("exchangeID > 0 and isnull(bankID,'') <> ''")
-            For Each aR As DataRow In rows
-                html.Append("<option value='" & aR("id") & "' " & If(Profile.withdrawAppID = aR("id"), " selected='selected' ", "") & ">" & aR("name") & " (" & aR("bankName").ToString & ")</Option>")
-            Next
-        End If
 
-        html.Append("</select></div></div>")
 
         If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
             Dim proxyDD As New StringBuilder
@@ -581,12 +592,12 @@ Public Class siteProfiles
             payButtonText = ""
             payButtonTip = ""
         ElseIf screenMode = "bank" Then
-            edithWidth = 980
+            edithWidth = 600
             payButtonText = "Withdraw"
             payButtonTip = ""
             payButtonURL = "/Pay/Withdraw?pid="
         ElseIf screenMode = "wire" Then
-            edithWidth = 980
+            edithWidth = 600
             payButtonText = "Wire"
             payButtonTip = ""
             payButtonURL = "/Pay/Wire?pid="
@@ -715,12 +726,24 @@ Public Class siteProfiles
             'End If
 
             Dim withdrawApp As DataRow = Nothing
+            Dim exchangeID As eExchangeType = eExchangeType.None
+
             If Val(withdrawAppID) > 0 Then
                 withdrawApp = SessionBasket.Apps.Select("id = " & withdrawAppID)(0)
+                exchangeID = withdrawApp("exchangeID")
             End If
 
             If TypeID = eDestinationProfileType.Withdraw Then 'wallet / withdrawal
-                If CoinCode.ToLower <> "usdc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDC allowed with withdrawal"})
+                If exchangeID = eExchangeType.BinanceJE Then
+                    Select Case CoinCode.ToLower
+                        Case "eur", "gbp"
+                            'good to go
+                        Case Else
+                            errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only EUR and GBP allowed with withdrawal"})
+                    End Select
+                Else
+                    If CoinCode.ToLower <> "usdc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDC allowed with withdrawal"})
+                End If
                 If Anonymous > eAnonymousType.None Then
                     'switch to binance route
                     TypeID = eDestinationProfileType.Exchange
@@ -730,7 +753,7 @@ Public Class siteProfiles
             '    If CoinCode.ToLower <> "btc" AndAlso CoinCode.ToLower <> "eth" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only BTC or ETH allowed with Bitpay"})
             'Else
 
-            If withdrawApp IsNot Nothing AndAlso (withdrawApp("exchangeID") = ExchangeService.Exchange.Coinbase OrElse withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyre) Then
+            If withdrawApp IsNot Nothing AndAlso (exchangeID = ExchangeService.Exchange.Coinbase OrElse exchangeID = ExchangeService.Exchange.SendWyre) Then
                 If CoinCode.ToLower = "usdt" Then
                     errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDT allowed with Coinbase or SendWyre"})
                 End If
@@ -742,7 +765,7 @@ Public Class siteProfiles
                 Else
                     Wallet = ""
                 End If
-            ElseIf withdrawApp IsNot Nothing AndAlso withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyre Then
+            ElseIf withdrawApp IsNot Nothing AndAlso exchangeID = ExchangeService.Exchange.SendWyre Then
                 Wallet = ""
             ElseIf String.IsNullOrEmpty(Wallet) = False AndAlso Wallet.Contains("...") = False AndAlso TypeID <> eDestinationProfileType.Withdraw Then
                 If Wallet <> "" AndAlso Common.isValidCoinAddress(CoinCode, Wallet) = False Then

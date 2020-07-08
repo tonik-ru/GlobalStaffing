@@ -62,4 +62,11 @@ Public Class User
             End If
         End Get
     End Property
+
+    Public ReadOnly Property PhoneCountryCode As String
+        Get
+            Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & MobileCountryCode & "'")(0)
+            Return "+" & countryR("countryPhoneCode")
+        End Get
+    End Property
 End Class

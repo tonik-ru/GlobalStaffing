@@ -108,6 +108,10 @@ Public Class ReserveHandler
     Private Async Function ReplenishReserve(AmountFiat As Decimal, ProfileID As Integer, ToAddress As String, ToCoinCode As String) As Task(Of Boolean)
         Dim Account As Account = Await MasterAccount.ConfigureAwait(False)
 
+        Dim DT = SessionBasket.Profiles
+        Dim rows As DataRow() = dt.Select("id=" & ProfileID)
+        Dim Profile = New DestinationProfile(rows(0))
+
         Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, Account.Address, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Account.CoinCode, "").ConfigureAwait(False)
 
         Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = Account.CoinCode.ToLower)
@@ -124,11 +128,53 @@ Public Class ReserveHandler
         pList.Add(New SqlParameter("@type", eTransactionType.Vendor))
         pList.Add(New SqlParameter("@confirmStatus", 1))
         pList.Add(New SqlParameter("@confirmDate", Now))
-        pList.Add(New SqlParameter("@destinationProfileID", ProfileID))
+        pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
         pList.Add(New SqlParameter("@createBy", DBNull.Value))
 
-        Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+        dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
         Dim tID = CInt(dt.Rows(0)("id"))
+
+        Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+        Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+        Dim SalesInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+
+        PrivateInvoice.AddressID = Profile.addressID
+        PrivateInvoice.ExchangeFee = 0
+        PrivateInvoice.NetworkFee = 0
+        Dim newItem As New InvoiceItem
+        newItem.Item = Profile.Name
+        newItem.Price = AmountFiat
+        newItem.Qty = 1
+        newItem.Description = ""
+        PrivateInvoice.Items.Add(newItem)
+
+
+        PublicInvoice.AddressID = Profile.publicAddressID
+        PublicInvoice.ExchangeFee = 0
+        PublicInvoice.NetworkFee = 0
+        newItem = New InvoiceItem
+        newItem.Item = Profile.Name
+        newItem.Price = AmountFiat
+        newItem.Qty = 1
+        newItem.Description = ""
+        PublicInvoice.Items.Add(newItem)
+
+
+        SalesInvoice.AddressID = Profile.publicAddressID
+        SalesInvoice.ExchangeFee = 0
+        SalesInvoice.NetworkFee = 0
+        newItem = New InvoiceItem
+        newItem.Item = Profile.Name
+        newItem.Price = AmountFiat
+        newItem.Qty = 1
+        newItem.Description = ""
+        SalesInvoice.Items.Add(newItem)
+
+        PrivateInvoice.Save(CN, 1, tID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        If _MasterCustomer.HasPublicInvoice Then
+            PublicInvoice.Save(CN, 2, tID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            SalesInvoice.Save(CN, 3, tID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        End If
 
         Return True
     End Function

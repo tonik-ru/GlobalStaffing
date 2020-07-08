@@ -484,7 +484,7 @@ Public Class siteUsers
                 </thead>")
 
         For Each rP As DataRow In dtProfile.Rows
-            Dim checked As Boolean = dtPermission.Select("userid=" & rP("id")).Count > 0
+            Dim checked As Boolean = dtPermission.Select("userid=" & ReqParams("id") & " and profileID =" & rP("id")).Count > 0
 
             html.Append("
                 <tr>
@@ -515,6 +515,13 @@ Public Class siteUsers
     End Function
 
     Public Shared Function SaveUserProfiles(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim IDs As String = ReqParams("ids"),
+            ID As String = ReqParams("id")
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        DB.ExecuteDT(CN, "spSaveUserDestinationProfile", New SqlParameter() {New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID), New SqlParameter("@userID", ID), New SqlParameter("@profileIDs", IDs)})
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function

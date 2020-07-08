@@ -41,11 +41,11 @@ Public Class Profiles
                     searchPlaceholder = "Search Customers..."
                 Case "bank"
                     screenTitle = "Bank Withdrawal"
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'bank-1', 0, 900);"" data-title='Add a Withdrawal' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Withdrawal</span></a>"
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'bank-1', 0, 600);"" data-title='Add a Withdrawal' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Withdrawal</span></a>"
                     searchPlaceholder = "Search Addresses..."
                 Case "wire"
                     screenTitle = "Wire Transfer"
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'wire-1', 0, 900);"" data-title='Add a Wire' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Wire</span></a>"
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'wire-1', 0, 600);"" data-title='Add a Wire' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Wire</span></a>"
                     searchPlaceholder = "Search Addresses..."
             End Select
 
@@ -59,7 +59,7 @@ Public Class Profiles
                     ElseIf screenMode = "income" Then
                         rows = DT.Select("isnull(incomingTransfer,0) <> 0 or isnull(incomingWallet,'') <> '' and isnull(withdrawExchangeID,0) = 0", "active desc,  name")
                     ElseIf screenMode = "bank" Then
-                        rows = DT.Select("isnull(withdrawExchangeID,0) in (1,2,3,4) and isnull(withdrawBankID,'') <> ''", "active desc, name")
+                        rows = DT.Select("(isnull(withdrawExchangeID,0) in (1,2,3,4) and isnull(withdrawBankID,'') <> '') or isnull(withdrawExchangeID,0) in (7)", "active desc, name")
                     ElseIf screenMode = "wire" Then
                         rows = DT.Select("isnull(withdrawExchangeID,0) in (3,5) and isnull(withdrawBankID,'') = ''", "active desc, name")
                     End If

@@ -71,4 +71,7 @@ Public Class CustomerAccount
         End Get
     End Property
 
+    Public Overrides Function ToString() As String
+        Return ID & ": " & name
+    End Function
 End Class

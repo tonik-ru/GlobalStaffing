@@ -28,7 +28,7 @@ Public Class Transfer
                 ElseIf screenMode = "wire" Then
                     rowsRaw = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card:%' and isnull(destinationWallet,'') not like 'DebitCard:%' and isnull(withdrawExchangeID,0) in (3,5) and isnull(withdrawBankID,'') = ''", "name")
                 ElseIf screenMode = "withdraw" Then
-                    rowsRaw = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card:%' and isnull(destinationWallet,'') not like 'DebitCard:%' and isnull(withdrawExchangeID,0) in (1,2,3,4) and isnull(withdrawBankID,'') <> ''", "name")
+                    rowsRaw = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card:%' and isnull(destinationWallet,'') not like 'DebitCard:%' and ((isnull(withdrawExchangeID,0) in (1,2,3,4) and isnull(withdrawBankID,'') <> '') or isnull(withdrawExchangeID,0) in (7)) ", "name")
                 End If
 
                 If SessionBasket.CurrentVisitor.User.ProfileRestrictions.Count = 0 Then
@@ -313,7 +313,7 @@ Public Class Transfer
                 rowsRaw = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card:%' and isnull(destinationWallet,'') not like 'DebitCard:%' and isnull(withdrawExchangeID,0) in (3,5) and isnull(withdrawBankID,'') = ''", "lastTransaction desc,  name")
             ElseIf screenMode = "withdraw" Then
                 Me.Title = "Withdraw To Bank"
-                rowsRaw = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card:%' and isnull(destinationWallet,'') not like 'DebitCard:%' and isnull(withdrawExchangeID,0) in (1,2,3,4) and isnull(withdrawBankID,'') <> ''", "lastTransaction desc,  name")
+                rowsRaw = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card:%' and isnull(destinationWallet,'') not like 'DebitCard:%' and ((isnull(withdrawExchangeID,0) in (1,2,3,4) and isnull(withdrawBankID,'') <> '') or isnull(withdrawExchangeID,0) in (7))", "lastTransaction desc,  name")
             End If
 
             If SessionBasket.CurrentVisitor.User.ProfileRestrictions.Count = 0 Then

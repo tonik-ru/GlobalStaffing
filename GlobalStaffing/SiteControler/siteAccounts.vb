@@ -319,7 +319,7 @@ Public Class siteAccounts
         'If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
         '    apiK = ID
         'End If
-        If secretKey <> "" AndAlso apiK <> "" Then
+        If secretKey <> "" AndAlso apiK <> "" AndAlso (ExchangeID = ExchangeService.Exchange.Coinbase OrElse ExchangeID = ExchangeService.Exchange.SendWyre) Then
             Try
                 list = SessionBasket.ExchangeBankAccounts(ExchangeID, apiK, secretKey, Proxy)
             Catch ex As Exception
@@ -518,6 +518,7 @@ Public Class siteAccounts
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Connector:</label><div class='col-sm-9'><select id='cboExchange' name='cboExchange' onChange='getProfileBankAccounts(""" & ReqParams("id") & """); cboExchangeChange(); accountsEditProp()' class='form-control'><option value=''>None</option>")
         html.Append("<option value='1' " & If(exchangeID = eExchangeType.Binance, " selected='selected' ", "") & ">Binance</Option>")
+        html.Append("<option value='7' " & If(exchangeID = eExchangeType.BinanceJE, " selected='selected' ", "") & ">Binance Jersey</Option>")
         html.Append("<option value='2' " & If(exchangeID = eExchangeType.Coinbase, " selected='selected' ", "") & ">Coinbase</Option>")
         html.Append("<option value='3' " & If(exchangeID = eExchangeType.SendWyre, " selected='selected' ", "") & ">SendWyre</Option>")
         'html.Append("<option value='5' " & If(R("exchangeID").ToString = "5", " selected='selected' ", "") & ">SendWyre External</Option>")
@@ -595,9 +596,10 @@ Public Class siteAccounts
                 html.Append("<option value='2~2222~USD' >Visa ****-****-****-2222</Option>")
             Else
                 Dim client As New ExchangeService.TokensExchangeServiceClient
-                Dim res As ExchangeService.ListBitPayCardsResponse = client.ListBitpayCards(ReqParams("cloneFromId"))
-                For Each card As ExchangeService.DebitCardInfo In res.Cards
-                    html.Append("<option value='" & card.Id & "~" & card.LastFourDigits & "~" & "USD' >Visa ****-****-****- " & card.LastFourDigits & "</Option>")
+                Dim hash As String = ReqParams("cloneFromId")
+                Dim res As ExchangeService.ListBitPayCardsResponse = client.ListBitpayCards(hash)
+                For Each card As ExchangeService.DebitCardInfo In res.Cards.Where(Function(x) x.Provider = "galileo" AndAlso x.CardType = "virtual")
+                    html.Append("<option value='" & card.Id & "~" & card.LastFourDigits & "~" & "USD' >MasterCard ****-****-****-" & card.LastFourDigits & "</Option>")
                 Next
             End If
 
@@ -613,6 +615,14 @@ Public Class siteAccounts
             html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkNewAcc' name='chkNewAcc' value='0' data-runafter='bridgeNewAccount()'/><label for='chkNewAcc'></label></div>")
             html.Append("</div></div>")
         End If
+
+        html.Append("<div class='form-group row autpRepRow' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Auto Replenish: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Gas refers to the fee, or pricing value, required to successfully conduct a transaction. <br><br>This feature will make sure payee wallet has at least $1 USD in ETH for gas, and refill automatically up to $7 USD in ETH once balance drops below $1 USD.', 'Replenish Gas', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+        html.Append("<div class='col-9 modCheckBoxesWrp'>")
+        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'></label></div>")
+        html.Append("   <div><input type='text' id='txtReplenishMin' name='txtReplenishMin' value='" & Common.ConvertDecimal(R("autoReplinishMinTrigger")) & "'/><label for='chkReplenish'></label></div>")
+        html.Append("   <div><input type='text' id='txtReplenishAmount' name='txtReplenishAmount' value='" & Common.ConvertDecimal(R("autoReplinishAmount")) & "'/><label for='chkReplenish'></label></div>")
+        html.Append("</div></div>")
+
         html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")
         'html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -1270,7 +1280,19 @@ Public Class siteAccounts
                 params.Add(New SqlParameter("@lockedType", 0))
             End If
 
-            DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+            Try
+                DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+            Catch ex As Exception
+                If ex.ToString.Contains("Profile exists from selected app") Then
+                    Throw New Exception("Profile exists from selected app")
+                ElseIf ex.ToString.Contains("Account exists from selected app") Then
+                    Throw New Exception("Account exists from selected app")
+                ElseIf ex.ToString.Contains("Recurring Deposit exists from selected app") Then
+                    Throw New Exception("Recurring Deposit exists from selected app")
+                Else
+                    Throw
+                End If
+            End Try
             ID = DT.Rows(0).Item("id") 'refresh if new record
 
             SessionBasket.Apps = Nothing

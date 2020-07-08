@@ -102,7 +102,7 @@
 
                         popIt('form', 'single', 600, 'Restrict Payees for "' + user.trim() + '"', {
                             text: data,
-                            footlink: [{ name: "Confirm", onclick: "saveRestrictPayees(this)" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                            footlink: [{ name: "Confirm", onclick: "saveRestrictPayees(this," + id + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
                         });
 
                     },
@@ -121,9 +121,26 @@
                     ids.push(c.value);
                 }
             });
-            alert("FOR NICK >>>" + ids.join(","))
-            overlayBoxClose();
+
+            head.ready(["jquery"], function () {
+                loading ? loading.classList.add("visible") : void 0;
+
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/usersSaveUserProfiles?id=" + id + "&ids=" + ids.join(","),
+                    data: null,
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        popIt('message', 'success', 350, 'Restrict Payees', 'Restriction was saved');
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    }
+                });
+            });
         }
+
 
     </script>
 

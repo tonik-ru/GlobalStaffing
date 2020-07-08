@@ -24,6 +24,8 @@ Public Class CustomerApp
         updateBy = GlobalStaffing.Common.ConvertInteger(R("updateBy"))
         locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
         autoReplinish = GlobalStaffing.Common.ConvertBoolean(R("autoReplinish"))
+        autoReplinishMinTrigger = Common.ConvertDecimal(R("autoReplinishMinTrigger"))
+        autoReplinishAmount = Common.ConvertDecimal(R("autoReplinishAmount"))
         plaidID = GlobalStaffing.Common.ConvertInteger(R("plaidID"))
         cardExternalID = GlobalStaffing.Common.ConvertString(R("cardExternalID"))
         recreateInterval = GlobalStaffing.Common.ConvertInteger(R("recreateInterval"))
@@ -70,6 +72,8 @@ Public Class CustomerApp
     Public Property updateBy As Integer
     Public Property locked As Boolean
     Public Property autoReplinish As Boolean
+    Public Property autoReplinishMinTrigger As Decimal
+    Public Property autoReplinishAmount As Decimal
     Public Property plaidID As Integer
     Public Property cardExternalID As String
     Public Property recreateInterval As Integer
@@ -145,4 +149,7 @@ Public Class CustomerApp
         End Get
     End Property
 
+    Public Overrides Function ToString() As String
+        Return ID & ": " & name
+    End Function
 End Class

@@ -784,9 +784,6 @@ Public Class SessionBasket
 
                         Dim value As Decimal = DT.Rows(0)("availableFiat")
                         Dim coin = New CryptoCoin With {.CoinCode = CoinCode}
-                        If CoinCode = "" OrElse coin.isStableCoin AndAlso value > 0 Then
-                            value -= 0.01 'to make sure there is no overdraft if real wallet contains fraction of the cent and its higher than half cent  - $XX.7752222222
-                        End If
 
                         Item = New WalletBalance() With {.CoinCode = CoinCode,
                                                         .availableCoin = DT.Rows(0)("availableCoin"), 'value3
@@ -1635,7 +1632,7 @@ Public Class SessionBasket
         Return Nothing
     End Function
 
-    Public Shared Function AgreementSigned(status As String, documentID As String, filename As String) As Boolean
+    Public Shared Function AgreementSigned(status As String, documentID As String, filename As String) As Integer
         Try
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@documentID", documentID))
@@ -1647,20 +1644,20 @@ Public Class SessionBasket
                 Using CN
                     DT = DB.ExecuteDT(CN, "spSaveAgreement", pList.ToArray)
                 End Using
-                If dt.Rows.Count > 0 Then
-                    Return True
+                If DT.Rows.Count > 0 Then
+                    Return DT.Rows(0)("customerID")
                 Else
-                    Return False
+                    Return 0
                 End If
                 'Else
                 '    pList.Add(New SqlParameter("@status", 0))
             End If
 
-            Return True
+            Return 0
         Catch ex As Exception
             'skip exception. do not send it back to Zapier
         End Try
-        Return False
+        Return 0
     End Function
 
     Public Shared Function AgreementTriggers() As DataTable

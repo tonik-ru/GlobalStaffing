@@ -60,6 +60,8 @@
       <xs:enumeration value="SendWyre" />
       <xs:enumeration value="BitPay" />
       <xs:enumeration value="SendWyreExternal" />
+      <xs:enumeration value="Kuna" />
+      <xs:enumeration value="BinanceJE" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Exchange" nillable="true" type="tns:Exchange" />
@@ -105,6 +107,8 @@
       <xs:enumeration value="USDC" />
       <xs:enumeration value="ETH" />
       <xs:enumeration value="XMR" />
+      <xs:enumeration value="GBP" />
+      <xs:enumeration value="EUR" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Asset" nillable="true" type="tns:Asset" />
@@ -821,7 +825,6 @@
   <xs:complexType name="ListBitPayCardsResponse">
     <xs:sequence>
       <xs:element minOccurs="0" name="Cards" nillable="true" type="tns:ArrayOfDebitCardInfo" />
-      <xs:element minOccurs="0" name="Facade" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ListBitPayCardsResponse" nillable="true" type="tns:ListBitPayCardsResponse" />
@@ -833,6 +836,7 @@
   <xs:element name="ArrayOfDebitCardInfo" nillable="true" type="tns:ArrayOfDebitCardInfo" />
   <xs:complexType name="DebitCardInfo">
     <xs:sequence>
+      <xs:element minOccurs="0" name="CardType" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Country" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Currency" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Id" nillable="true" type="xs:string" />

@@ -5,4 +5,6 @@
     SendWyre = 3
     BitPay = 4
     SendWyreExternal = 5
+    Kuna = 6
+    BinanceJE = 7
 End Enum
