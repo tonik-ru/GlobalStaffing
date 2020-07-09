@@ -98,6 +98,8 @@ Public Class Wallets
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
         params.Add(New SqlParameter("@type", -1))
+        params.Add(New SqlParameter("@recCount", 13))
+
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
         html.Append("<span class='h6 t-6 mb-3 db mh5 mAlignCenter'>Recent Transactions</span>")
         html.Append("<div class='grid_regular w_recenttbl shadow-normal'>")
@@ -110,7 +112,6 @@ Public Class Wallets
                     "            <th Class=""text-right"">Amount</th>" &
                     "        </thead>" &
                     "        <tbody>")
-        Dim count As Integer = 0
         Dim pending As Boolean = False
 
         If DT.Rows.Count = 0 Then
@@ -147,7 +148,6 @@ Public Class Wallets
                                 "           </tr>")
                         End If
                 End Select
-                count += 1
                 html.Append("<tr Class=""gridRow " & If(pending, "pending", "") & """ onclick=""gridToggleRow(this)"">" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
                     "                <td Class=""d-none d-sm-table-cell"">" & W.DisplayName & "</td>" &
@@ -155,9 +155,6 @@ Public Class Wallets
                     "                <td Class=""nowrap text-right""><span>" & amount & "</span></td>" &
                     "           </tr>")
 
-                If count > 13 Then
-                    Exit For
-                End If
             Next
         End If
 

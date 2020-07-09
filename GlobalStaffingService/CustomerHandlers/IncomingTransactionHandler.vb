@@ -92,7 +92,8 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@confirmDate", Now)) 'TODO get latest block date (ask Nick)
                     'pList.Add(New SqlParameter("@createBy", 0))
                     'pList.Add(New SqlParameter("@notes", -1))
-                    dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spInsertIncomingTransaction", pList.ToArray()).ConfigureAwait(False)
+                    Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spInsertIncomingTransaction", pList.ToArray()).ConfigureAwait(False)
+                    dt = DS.Tables(0)
                     Dim newID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("id"))
                     Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
 
@@ -129,6 +130,16 @@ Public Class IncomingTransactionHandler
                         End If
                         If TaxFee > 0 AndAlso dt.Select("type=3").Length = 0 Then
                             Await CreateTaxFeeTransactionAsync(T, newID).ConfigureAwait(False)
+                        End If
+
+                        If DS.Tables.Count > 0 Then  'notifications needed
+                            Dim themeURL As String = DS.Tables(1).Rows(0)("url")
+                            Dim Sender As String = DS.Tables(1).Rows(0)("incomename")
+                            Try
+                                GlobalStaffing.siteCommon.SendIncomeNotification(themeURL, CustomerID, Sender, FormatCurrency(fromAmountFiat))
+                            Catch ex As Exception
+                                Logger.Log("IncomingTransactionHandler.runAsync SendIncomeNotification customerID: " & CustomerID, ex)
+                            End Try
                         End If
                     End If
                 Next

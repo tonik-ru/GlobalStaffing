@@ -183,12 +183,22 @@ Public Class Settings
                             Master.PopError(True, "Email Addreess is required in order to activate Email Notifications", "")
                             chkNotifyPaymentEmail.Checked = False
                         End If
+                        If SessionBasket.CurrentVisitor.User.Mobile = "" AndAlso chkNotifyIncomeSMS.Checked Then
+                            Master.PopError(True, "Mobile Phone number is required in order to activate SMS Notifications", "")
+                            chkNotifyIncomeSMS.Checked = False
+                        End If
+                        If SessionBasket.CurrentVisitor.User.Email = "" AndAlso chkNotifyIncomeEmail.Checked Then
+                            Master.PopError(True, "Email Addreess is required in order to activate Email Notifications", "")
+                            chkNotifyIncomeEmail.Checked = False
+                        End If
 
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID))
                         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                         params.Add(New SqlParameter("@paymentSMS", chkNotifyPaymentSMS.Checked))
                         params.Add(New SqlParameter("@paymentEmail", chkNotifyPaymentEmail.Checked))
+                        params.Add(New SqlParameter("@incomeSMS", chkNotifyIncomeSMS.Checked))
+                        params.Add(New SqlParameter("@incomeEmail", chkNotifyIncomeEmail.Checked))
 
                         DB.ExecuteDT(CN, "spSaveCustomerNotifications", params.ToArray)
                         SessionBasket.Notifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing

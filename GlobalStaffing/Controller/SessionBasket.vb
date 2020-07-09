@@ -3175,7 +3175,9 @@ Public Class SessionBasket
         End If
 
         If URL = "" Then
-            URL = Web.HttpContext.Current.Request.Url.Host
+            URL = Web.HttpContext.Current.Request.Url.Host.ToLower
+        Else
+            URL = URL.ToLower
             '            Return Nothing
         End If
 

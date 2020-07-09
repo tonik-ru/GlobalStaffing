@@ -353,6 +353,20 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        <div class='form-group row'>
+                                            <Label Class='col-3 col-form-label'>Incoming Payment:</label>
+                                            <div class='col-9 modCheckBoxesWrp'>
+                                                <div class='modCheckBox'>
+                                                    <asp:CheckBox runat="server" ID="chkNotifyIncomeSMS" ClientIDMode="Static" />
+                                                    <label for='chkNotifyIncomeSMS'>SMS</label>
+                                                </div>
+                                                <div class='modCheckBox'>
+                                                    <asp:CheckBox runat="server" ID="chkNotifyIncomeEmail" ClientIDMode="Static" />
+                                                    <label for='chkNotifyIncomeEmail'>Email</label>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                         <hr>
 
                                         <input id="butSaveNotification" type="button" value="Save" onclick="saveNotification()" class="btn btn-primary btn-wide" />

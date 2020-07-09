@@ -356,6 +356,24 @@ Partial Public Class Settings
     Protected WithEvents chkNotifyPaymentEmail As Global.System.Web.UI.WebControls.CheckBox
     
     '''<summary>
+    '''chkNotifyIncomeSMS control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkNotifyIncomeSMS As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
+    '''chkNotifyIncomeEmail control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkNotifyIncomeEmail As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
     '''divCustomer control.
     '''</summary>
     '''<remarks>

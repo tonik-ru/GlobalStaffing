@@ -618,7 +618,7 @@ Public Class siteAccounts
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Card Auto Replenish Settings</span></div>")
 
-        html.Append("<div class='form-group row autpRepRow' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Auto Replenish: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Gas refers to the fee, or pricing value, required to successfully conduct a transaction. <br><br>This feature will make sure payee wallet has at least $1 USD in ETH for gas, and refill automatically up to $7 USD in ETH once balance drops below $1 USD.', 'Replenish Gas', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+        html.Append("<div class='form-group row autpRepRow' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Auto Replenish: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('This feature will ensure that your debit card always funded.  System will fund the card with amount of your choice once card's balance falls below choosen threshold.<br/><br/>Prinmary Account will be used to fund your card and must have enough funds to settle transaction.  Fees may apply.', 'Auto Replenish', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
         html.Append("<div class='col-9 modCheckBoxesWrp'>")
         html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' onchange='accountsEditProp()' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'></label></div>")
         html.Append("</div></div>")
@@ -1124,6 +1124,9 @@ Public Class siteAccounts
         Dim cboProxy = Common.ConvertString(ReqParams("cboProxy"))
         Dim txtAppName = Common.ConvertString(ReqParams("txtAppName"))
         Dim autoReplenish = Val(ReqParams("chkReplenish"))
+        Dim replenishMin = Common.TransformToMoney(ReqParams("txtReplenishMin"))
+        Dim replenishAmount = Common.TransformToMoney(ReqParams("txtReplenishAmount"))
+
         Dim recreateInterval As Integer = Val(ReqParams("cboRecreate"))
         Dim cboLocked = Val(ReqParams("cboLocked"))
         Dim cardExternalID As String = ""
@@ -1206,6 +1209,11 @@ Public Class siteAccounts
                 End Select
             ElseIf mode = "debit" Then
                 If newRow AndAlso cboBank.Trim = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Card is required"})
+                If autoReplenish AndAlso (replenishAmount = 0 OrElse replenishMin = 0) Then
+                    errors.Add(New DataItem With {.ID = "chkReplenish", .Value = "Auto Replenishment settings are missing"})
+                ElseIf autoReplenish AndAlso replenishAmount < 10 Then
+                    errors.Add(New DataItem With {.ID = "txtReplenishAmount", .Value = "Auto Replenish amount has be greater than $10"})
+                End If
             End If
 
         End If
@@ -1270,11 +1278,20 @@ Public Class siteAccounts
             ElseIf cboBank <> "" Then
                 params.Add(New SqlParameter("@BankID", cboBank))
             End If
-            params.Add(New SqlParameter("@BankName", BankName))
-            If cardExternalID <> "" Then params.Add(New SqlParameter("@cardExternalID", cardExternalID))
+            If BankName.Trim <> "" Then params.Add(New SqlParameter("@BankName", BankName))
+            If mode = "debit" Then
+                If cardExternalID <> "" Then params.Add(New SqlParameter("@cardExternalID", cardExternalID))
+                params.Add(New SqlParameter("@autoReplenish", autoReplenish))
+                params.Add(New SqlParameter("@autoReplinishMinTrigger", replenishMin))
+                params.Add(New SqlParameter("@autoReplinishAmount", replenishAmount))
+            ElseIf mode = "wallet" Then
+                params.Add(New SqlParameter("@autoReplenish", autoReplenish))
+                params.Add(New SqlParameter("@recreateInterval", recreateInterval))
+            End If
+
+
             If Val(cboProxy) > 0 Then params.Add(New SqlParameter("@ProxyID", Val(cboProxy)))
-            If mode = "wallet" Then params.Add(New SqlParameter("@autoReplenish", autoReplenish))
-            If mode = "wallet" Then params.Add(New SqlParameter("@recreateInterval", recreateInterval))
+
             If cboLocked > 0 Then
                 params.Add(New SqlParameter("@locked", 1))
                 params.Add(New SqlParameter("@lockedType", cboLocked))
@@ -1320,9 +1337,9 @@ Public Class siteAccounts
 
             If Delete AndAlso String.IsNullOrEmpty(extKey) = False Then
                 Dim vault As New DataManager(Nothing) With {
-                            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
                 If ID > 0 Then
                     vault.RemoveData(New StorageKey(extKey))

@@ -108,8 +108,8 @@ Public Class ReserveHandler
     Private Async Function ReplenishReserve(AmountFiat As Decimal, ProfileID As Integer, ToAddress As String, ToCoinCode As String) As Task(Of Boolean)
         Dim Account As Account = Await MasterAccount.ConfigureAwait(False)
 
-        Dim DT = SessionBasket.Profiles
-        Dim rows As DataRow() = dt.Select("id=" & ProfileID)
+        Dim DT = (Await SessionBasket.ProfilesForCustomerAsync(_MasterCustomer.ID)).Tables(0)
+        Dim rows As DataRow() = DT.Select("id=" & ProfileID)
         Dim Profile = New DestinationProfile(rows(0))
 
         Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, Account.Address, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Account.CoinCode, "").ConfigureAwait(False)
@@ -170,10 +170,10 @@ Public Class ReserveHandler
         newItem.Description = ""
         SalesInvoice.Items.Add(newItem)
 
-        PrivateInvoice.Save(CN, 1, tID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        PrivateInvoice.Save(CN, 1, tID, _MasterCustomer.ID)
         If _MasterCustomer.HasPublicInvoice Then
-            PublicInvoice.Save(CN, 2, tID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
-            SalesInvoice.Save(CN, 3, tID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            PublicInvoice.Save(CN, 2, tID, _MasterCustomer.ID)
+            SalesInvoice.Save(CN, 3, tID, _MasterCustomer.ID)
         End If
 
         Return True

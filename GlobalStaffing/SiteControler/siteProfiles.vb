@@ -416,7 +416,7 @@ Public Class siteProfiles
 
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Account</span></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawApp' name='cboWithdrawApp' class='form-control' onchange='populateCoins()'><option value=''>None</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>App:</label><div class='col-sm-9'><select id='cboWithdrawApp' name='cboWithdrawApp' class='form-control' onchange='populateCoins()'><option value=''>None</option>")
         Dim availCoins As String
         If screenMode = "wire" Then
             availCoins = "USDC"
@@ -547,18 +547,20 @@ Public Class siteProfiles
 
         Dim address As String = ""
 
-        Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & R("addressID"))
-        If rows.Count > 0 Then
-            Dim ar As DataRow = rows(0)
-            Dim tag As String = ""
-            If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
-                tag = " (private)"
+        If R("addressID").ToString <> "" Then
+            Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & R("addressID"))
+            If rows.Count > 0 Then
+                Dim ar As DataRow = rows(0)
+                Dim tag As String = ""
+                If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+                    tag = " (private)"
+                End If
+                address = "<span class='recipientTooltip' data-tooltip=""<span style='font-size:12px;'><strong class='d-block'>" & ar.Item("name") & tag & ":</strong>" & ar.Item("company").ToString & "<br/>" & ar.Item("address1").ToString & "<br/>" & ar.Item("city").ToString & "</span>"">" & If(tag <> "", "Private", "Recipient") & "</span>"
             End If
-            address = "<span class='recipientTooltip' data-tooltip=""<span style='font-size:12px;'><strong class='d-block'>" & ar.Item("name") & tag & ":</strong>" & ar.Item("company").ToString & "<br/>" & ar.Item("address1").ToString & "<br/>" & ar.Item("city").ToString & "</span>"">" & If(tag <> "", "Private", "Recipient") & "</span>"
         End If
         If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
             If R("publicAddressID").ToString <> "" Then
-                rows = SessionBasket.Addresses.Select("id=" & R("publicAddressID"))
+                Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & R("publicAddressID"))
                 If rows.Count > 0 Then
                     Dim ar As DataRow = rows(0)
                     address &= "<span class='recipientTooltip' data-tooltip=""<span style='font-size:12px;'><strong class='d-block'>" & ar.Item("name") & " (public):</strong>" & ar.Item("company").ToString & "<br/>" & ar.Item("address1").ToString & "<br/>" & ar.Item("city").ToString & "</span>"">Public</span>"

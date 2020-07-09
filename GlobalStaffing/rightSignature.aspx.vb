@@ -13,8 +13,9 @@ Public Class rightSignature
                 Dim customerID As Integer = SessionBasket.AgreementSigned(status, guid, filename)
                 If customerID > 0 Then
                     SessionBasket.ResetExchangeBalances(customerID)
-                    Dim C As Customer = SessionBasket.CurrentVisitor?.ActiveCustomer
-                    SessionBasket.ResetAvailableFunds(C?.ID, C?.EntryWallet.Address, C?.EntryWallet.CoinCode)
+                    '*** entry wallet not avaialble
+                    'Dim C As Customer = SessionBasket.CurrentVisitor?.ActiveCustomer
+                    'SessionBasket.ResetAvailableFunds(C?.ID, C?.EntryWallet.Address, C?.EntryWallet.CoinCode)
                 End If
             ElseIf String.IsNullOrEmpty(sendLog) = False Then
                 Dim ser As Web.Script.Serialization.JavaScriptSerializer = New Web.Script.Serialization.JavaScriptSerializer()

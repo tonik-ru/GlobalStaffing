@@ -78,6 +78,13 @@ Public Class Common
         End If
     End Function
 
+    Shared Function TransformToMoney(Text As String) As Decimal
+        If String.IsNullOrEmpty(Text) OrElse Text.Trim = "" Then
+            Return 0
+        End If
+        Dim value = Regex.Replace(Text, "[^-?0-9]+", "")
+        Return Val(value) / 100
+    End Function
 
     Public Shared Function Key() As String
         Dim i As Integer

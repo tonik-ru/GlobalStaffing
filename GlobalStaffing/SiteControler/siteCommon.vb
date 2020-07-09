@@ -1,6 +1,7 @@
 ﻿Imports System.Drawing
 Imports System.Net.Http
 Imports System.Net.Http.Headers
+Imports System.Threading.Tasks
 Imports System.Web.Hosting
 Imports QRCoder
 
@@ -234,6 +235,47 @@ Public Class siteCommon
         Return False
     End Function
 
+    Public Shared Function SendIncomeNotification(ThemeURL As String, CustomerID As Integer, Sender As String, Amount As String) As Boolean
+        Dim Theme As Theme = SessionBasket.CurrentTheme(ThemeURL)
+
+        Dim rawEmails As String = SessionBasket.EmailNotifications(CustomerID, eNotificationType.Income)
+        If rawEmails <> "" Then
+            Dim subject As String = "Payment received into your " & Theme.Name & " account"
+            Dim body As String = "<h4>Payment in amount of " & Amount & " was received</h4>
+                            <ul>
+                                <li><b>Amount:</b> " & Amount & "</li>
+                                <li><b>From:</b> " & Sender & "</li>
+                                <li><b>Time stamp:</b> " & Now & "</li>
+                            </ul>
+                            <br>
+                            <p>
+                            </p><center>
+                                <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
+                                </center>
+                            <p></p>"
+
+
+            Parallel.ForEach(Split(rawEmails, ","),
+                                    New ParallelOptions() With {.MaxDegreeOfParallelism = 10},
+                                    Async Sub(email)
+                                        Await Task.Run(Function() Theme.SendEmail(email, subject, body, "")).ConfigureAwait(False)
+                                    End Sub)
+        End If
+
+
+        Dim rawPhones As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.Payment)
+        If rawPhones <> "" Then
+            Dim text As String = "Payment in amount of " & Amount & " was received into your " & Theme.Name & " from " & Sender
+
+            Parallel.ForEach(Split(rawPhones, ","),
+                                    New ParallelOptions() With {.MaxDegreeOfParallelism = 10},
+                                    Async Sub(phone)
+                                        Await Task.Run(Function() Theme.SendSMS(phone, text)).ConfigureAwait(False)
+                                    End Sub)
+        End If
+
+        Return True
+    End Function
 
     Public Shared Function SendPaymentNotification(Destination As String, Amount As String) As Boolean
         Dim Theme As Theme = SessionBasket.CurrentTheme("")
