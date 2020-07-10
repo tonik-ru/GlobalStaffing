@@ -19,7 +19,7 @@ Public Class TempWalletHandler
                 If StartDate > Now Then Return
                 If String.IsNullOrEmpty(TempWallet) Then Return
                 Dim coinList = Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList
-                Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coinList.First).ConfigureAwait(False))
+                Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coinList.First).ConfigureAwait(False)) - 10
                 Dim trans = Await GlobalStaffingCrypto.Crypto.GetNewTransactionsAsync(TempWallet, coinList, StartDate.ToUniversalTime, TempWalletLastBlock + 1).ConfigureAwait(False)
                 Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).ToList
                 If trList IsNot Nothing AndAlso trList.Count > 0 Then

@@ -263,7 +263,7 @@ Public Class siteCommon
         End If
 
 
-        Dim rawPhones As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.Payment)
+        Dim rawPhones As String = SessionBasket.SMSNotifications(CustomerID, eNotificationType.Payment)
         If rawPhones <> "" Then
             Dim text As String = "Payment in amount of " & Amount & " was received into your " & Theme.Name & " from " & Sender
 

@@ -2930,7 +2930,13 @@ Public Class SessionBasket
         Get
             Dim key As String = "Notifications" & CustomerID
 
-            Dim output As DataTable = CType(Web.HttpContext.Current.Items(key), DataTable)
+
+            Dim output As DataTable = Nothing
+
+            If Web.HttpContext.Current IsNot Nothing Then
+                output = CType(Web.HttpContext.Current.Items(key), DataTable)
+            End If
+
 
             If output IsNot Nothing Then
                 Return output
@@ -2964,7 +2970,9 @@ Public Class SessionBasket
                 End Try
             End If
 
-            Web.HttpContext.Current.Items(key) = output
+            If Web.HttpContext.Current IsNot Nothing Then
+                Web.HttpContext.Current.Items(key) = output
+            End If
 
             Return output
         End Get
@@ -3169,9 +3177,11 @@ Public Class SessionBasket
         Dim theme As Theme = Nothing
         Dim List As List(Of Theme) = Nothing
 
-        theme = CType(Web.HttpContext.Current.Items(key), Theme)
-        If theme IsNot Nothing Then
-            Return theme
+        If Web.HttpContext.Current IsNot Nothing Then
+            theme = CType(Web.HttpContext.Current.Items(key), Theme)
+            If theme IsNot Nothing Then
+                Return theme
+            End If
         End If
 
         If URL = "" Then
@@ -3218,7 +3228,9 @@ Public Class SessionBasket
             '4 = Wattum
         End If
 
-        Web.HttpContext.Current.Items(key) = theme
+        If Web.HttpContext.Current IsNot Nothing Then
+            Web.HttpContext.Current.Items(key) = theme
+        End If
         Return theme
     End Function
 End Class

@@ -230,6 +230,7 @@ Public Class Visitor
             data("bot_status") = ""
             data("abuse_velocity") = ""
             data("fraud_score") = ""
+            LogError("login", ex.ToString)
         End Try
 
         Try
@@ -273,6 +274,9 @@ Public Class Visitor
         Catch ex As Exception
             OutsideAuthonticationNeeded = True
             OutsideAuthonticationReason = "Fingerprint not available"
+
+            LogError("Login", ex.ToString)
+            Return New DataItem() With {.ID = 1, .Value = "Browser verifiation is not avaialble"}
         End Try
 
 
@@ -429,8 +433,9 @@ Public Class Visitor
                     End If
 
                     If User.Email <> "" Then
-                        Dim subject As String = "New sign-in to your " & Theme.Name & " account"
-                        Dim body As String = "<h4>A new device was used to sign in  (" & User.Username & ") to your " & Theme.Name & " account:</h4>
+                        Try
+                            Dim subject As String = "New sign-in to your " & Theme.Name & " account"
+                            Dim body As String = "<h4>A new device was used to sign in  (" & User.Username & ") to your " & Theme.Name & " account:</h4>
                             <ul>
                                 <li><b>Account:</b> " & User.Email & "</li>
                                 <li><b>Device:</b> " & data("os") & " " & data("osVersion") & " " & data("browser") & " " & data("browserVersion") & "</li>
@@ -444,13 +449,29 @@ Public Class Visitor
                                 <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
                                 </center>
                             <p></p>
-                            " & If(R.Item("emailSecurityCode") <> "", "<p>Email Security Code: " & R.Item("emailSecurityCode") & "</p>", "")
+                            " & If(R.Item("emailSecurityCode").ToString <> "", "<p>Email Security Code: " & R.Item("emailSecurityCode").ToString & "</p>", "")
 
-                        Theme.SendEmail(User.Email, subject, body, User.emailSecurityCode)
+                            Theme.SendEmail(User.Email, subject, body, User.emailSecurityCode)
+                        Catch ex As Exception
+                            LogError("populateUser " & data.ContainsKey("os") & " " & data.ContainsKey("osVersion") & " " & data("browser") & " " & data("browserVersion"), ex.ToString)
+                        End Try
+
                     End If
                 End If
         End Select
 
         Return errorOut
     End Function
+
+    Public Sub LogError(Location As String, errText As String)
+        Dim userID As String = "[User --]"
+        Dim customerID As String = "[Customer --]"
+        If User IsNot Nothing Then
+            userID = "[User " & User.ID & " - " & User.Username & "]"
+        End If
+        If ActiveCustomer IsNot Nothing Then
+            customerID = "[Customer " & ActiveCustomer.ID & " - " & ActiveCustomer.Name & "]"
+        End If
+        IO.File.AppendAllText("c:\log\webError.txt", Now & " " & Location & ": " & userID & " " & customerID & " -> " & errText & vbCrLf)
+    End Sub
 End Class

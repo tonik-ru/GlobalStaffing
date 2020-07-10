@@ -132,7 +132,7 @@ Public Class IncomingTransactionHandler
                             Await CreateTaxFeeTransactionAsync(T, newID).ConfigureAwait(False)
                         End If
 
-                        If DS.Tables.Count > 0 Then  'notifications needed
+                        If DS.Tables.Count > 1 Then  'notifications needed
                             Dim themeURL As String = DS.Tables(1).Rows(0)("url")
                             Dim Sender As String = DS.Tables(1).Rows(0)("incomename")
                             Try
