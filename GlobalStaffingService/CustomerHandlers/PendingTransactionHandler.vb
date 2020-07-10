@@ -521,7 +521,7 @@ Public Class PendingTransactionHandler
             If newConfirmStatus = eTransactionStatus.Complete Then
                 Dim fromWallet = FindWallet(T.fromAddress)
                 If fromWallet IsNot Nothing Then
-                    Await ReplenishmentHandler.SendGasToReserve(EthReplenishment, fromWallet.address, fromWallet.PrivateKey, T.fromCoinCode).ConfigureAwait(False)
+                    Await ReplenishmentHandler.SendGasToReserve(EthReplenishment, fromWallet.address, fromWallet.PrivateKey, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
                 End If
             End If
             If newConfirmStatus = eTransactionStatus.Cancelled AndAlso T.confirmStatus <> eTransactionStatus.Cancelled Then
@@ -1358,7 +1358,7 @@ Public Class PendingTransactionHandler
             If newConfirmStatus = eTransactionStatus.SentToDestination Then
                 Dim fromWallet = FindWallet(T.fromAddress)
                 If fromWallet IsNot Nothing Then
-                    Await ReplenishmentHandler.SendGasToReserve(EthReplenishment, fromWallet.address, fromWallet.PrivateKey, T.fromCoinCode).ConfigureAwait(False)
+                    Await ReplenishmentHandler.SendGasToReserve(EthReplenishment, fromWallet.address, fromWallet.PrivateKey, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
                 End If
             End If
         End If
