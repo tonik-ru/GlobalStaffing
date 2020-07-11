@@ -531,7 +531,8 @@ Public Class Eth
                                        End If
                                    End Function)?.ToList
 
-        Return output
+        output.AddRange(trList.Select(Function(x) x.FromAddress)?.ToList)
+        Return output.Distinct.ToList
     End Function
 
     Private Shared Async Function GetAllTransactionsAsync(incomingAddress As String, startblock As BigInteger, coin As CryptoCoin, web3 As Web3, blockCount As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))

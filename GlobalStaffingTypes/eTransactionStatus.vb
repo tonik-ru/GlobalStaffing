@@ -1,4 +1,5 @@
 ﻿Public Enum eTransactionStatus As Integer
+    AdminConfirmation = -1
     Unknown = 0
     Pending = 1
     Complete = 2

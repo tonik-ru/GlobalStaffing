@@ -356,6 +356,24 @@ Partial Public Class Settings
     Protected WithEvents chkNotifyPaymentEmail As Global.System.Web.UI.WebControls.CheckBox
     
     '''<summary>
+    '''chkNotifyPaymentCompleteSMS control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkNotifyPaymentCompleteSMS As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
+    '''chkNotifyPaymentCompleteEmail control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkNotifyPaymentCompleteEmail As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
     '''chkNotifyIncomeSMS control.
     '''</summary>
     '''<remarks>
@@ -372,6 +390,24 @@ Partial Public Class Settings
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents chkNotifyIncomeEmail As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
+    '''chkNotifyNewPayeeSMS control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkNotifyNewPayeeSMS As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
+    '''chkNotifyNewPayeeEmail control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkNotifyNewPayeeEmail As Global.System.Web.UI.WebControls.CheckBox
     
     '''<summary>
     '''divCustomer control.
@@ -417,6 +453,15 @@ Partial Public Class Settings
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtGroup As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''chkConfirmOutgoing control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkConfirmOutgoing As Global.System.Web.UI.WebControls.CheckBox
     
     '''<summary>
     '''divSettingsProfile control.

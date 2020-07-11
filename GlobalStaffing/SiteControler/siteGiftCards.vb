@@ -325,6 +325,14 @@ Public Class siteGiftCards
             End If
         End If
 
+        Dim holdPayment As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS
+        If holdPayment Then
+            Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserAlert)
+            If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Admin must confirm previous transcation before new transaction can be initiated"})
+            End If
+        End If
+
         If errors.Count > 0 Then
             Dim resE As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
             Dim js As New Script.Serialization.JavaScriptSerializer()
@@ -439,7 +447,7 @@ Public Class siteGiftCards
             SalesInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
         End If
 
-        siteCommon.SendPaymentNotification(Profile.toAddress, FormatCurrency(ReqParams("txtAmount")))
+        Notifications.SendPaymentNotification(Profile.toAddress, FormatCurrency(ReqParams("txtAmount")), transactionID)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res

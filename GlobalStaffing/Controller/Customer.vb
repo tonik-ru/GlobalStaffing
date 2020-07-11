@@ -40,6 +40,7 @@ Public Class Customer
     Public Property KYCApproved As Boolean
     Public Property KYCid As Integer
     Public Property TierID As Integer
+    Public Property ConfirmPaymentSMS As Boolean
 
     Public Property Permission As UserPermission
     Public Property PreferedCustomer As Boolean
@@ -154,6 +155,7 @@ Public Class Customer
             .KYCApproved = Common.ConvertDate(R("kycApprove")) > DateTime.MinValue
             .KYCid = Common.ConvertInteger(R("kycID"))
             .TierID = Common.ConvertInteger(R("tierID"))
+            .ConfirmPaymentSMS = Common.ConvertBoolean(R("confirmPaymentSMS"))
 
             If R.Table.Columns.Contains("PreferedCustomer") Then
                 .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer"))

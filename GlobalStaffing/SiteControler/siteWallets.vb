@@ -270,6 +270,13 @@ Public Class siteWallets
             End If
         End If
 
+        Dim holdPayment As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS
+        If holdPayment Then
+            Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserAlert)
+            If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
+                Throw New Exception("Admin must confirm previous transcation before new transaction can be initiated")
+            End If
+        End If
 
         Dim DT As DataTable
         Dim params As List(Of SqlParameter)
@@ -336,7 +343,7 @@ Public Class siteWallets
         PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
         PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
-        siteCommon.SendPaymentNotification(Profile.Name, FormatCurrency(totalAmount))
+        Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(totalAmount), transactionID)
 
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

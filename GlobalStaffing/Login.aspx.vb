@@ -562,21 +562,24 @@ Public Class Login
                 V.authorizedDevice = True
                 V.authorizedDeviceDate = Now
 
-                Dim vault As New DataManager(Nothing) With {
-                  .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                  .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                  .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+                If V.User.TwoFactorKeyID = "" Then
+                    Dim vault As New DataManager(Nothing) With {
+                      .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                      .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                      .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-                Dim temp As IStorageKey = vault.AddString(V.User.TwoFactorKey)
-                V.User.TwoFactorKeyID = temp.EncodedKey
+                    Dim temp As IStorageKey = vault.AddString(V.User.TwoFactorKey)
+                    V.User.TwoFactorKeyID = temp.EncodedKey
 
-                Dim params As New List(Of SqlParameter)
-                params.Add(New SqlParameter("@operatorUserID", V.User.ID))
-                params.Add(New SqlParameter("@customerID", 0))
-                params.Add(New SqlParameter("@id", V.User.ID))
-                params.Add(New SqlParameter("@twoFactorKeyID", V.User.TwoFactorKeyID))
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@operatorUserID", V.User.ID))
+                    params.Add(New SqlParameter("@customerID", 0))
+                    params.Add(New SqlParameter("@id", V.User.ID))
+                    params.Add(New SqlParameter("@twoFactorKeyID", V.User.TwoFactorKeyID))
 
-                DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+                    DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+                End If
+
 
                 V.IsDirty = True
                 SessionBasket.Visitor = V
@@ -788,9 +791,11 @@ Public Class Login
             Dim userPass As String = hPass.Value
 
             Dim inviteID As Integer = 0
+            Dim customerId As Integer = 0
             If ViewState("inviteData") IsNot Nothing Then
                 Dim R As DataRow = CType(ViewState("inviteData"), DataTable).Rows(0)
                 inviteID = R("id")
+                customerId = R("customerID")
 
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", -1))
@@ -858,6 +863,41 @@ Public Class Login
             'clean up
             If inviteID > 0 Then
                 DB.ExecuteDT(CN, "spSaveUserInvite", New SqlParameter() {New SqlParameter("@id", inviteID)})  'delete invite
+
+                If customerId > 0 Then
+                    Try
+                        Dim Theme As Theme = SessionBasket.CurrentTheme("")
+                        Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(SessionBasket.CurrentVisitor.IPAddress)
+                        Dim masterMobile As String = SessionBasket.SMSNotifications(customerId, eNotificationType.MasterUserAlert)
+                        If masterMobile <> "" Then
+                            Dim text As String = txtNewFirst.Text.Trim & " " & txtNewLast.Text.Trim & " accepted invitation to your " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & SessionBasket.CurrentVisitor.IPAddress
+
+                            Theme.SendSMS(masterMobile, text)
+                        End If
+
+                        Dim masterEmail As String = SessionBasket.EmailNotifications(customerId, eNotificationType.MasterUserAlert)
+                        If masterEmail <> "" Then
+                            Dim subject As String = "Invitation to your " & Theme.Name & " account was accepted"
+                            Dim body As String = "<h4>" & txtNewFirst.Text.Trim & " " & txtNewLast.Text.Trim & " accepted invitation to your " & Theme.Name & " account:</h4>
+                            <ul>
+                                <li><b>Username:</b> " & txtNewUser.Text & "</li>
+                                <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
+                                <li><b>IP address:</b> " & SessionBasket.CurrentVisitor.IPAddress & "</li>
+                            </ul>
+                            <p>If you don't recognize this activity, we recommend that you <a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>change your password</a> immediately to secure your account.</p>
+                            <br>
+                            <p>
+                            </p><center>
+                                <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
+                                </center>
+                            <p></p>"
+
+                            Theme.SendEmail(masterEmail, subject, body, "")
+                        End If
+                    Catch ex As Exception
+                        SessionBasket.CurrentVisitor.LogError("login.butRegister", ex.ToString)
+                    End Try
+                End If
             End If
             If Request.Cookies("invite") IsNot Nothing Then
                 Try

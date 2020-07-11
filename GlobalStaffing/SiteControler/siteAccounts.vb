@@ -1346,6 +1346,19 @@ Public Class siteAccounts
                 End If
             End If
 
+            If newRow Then
+                Dim Entity As String = ""
+                If mode = "app" Then
+                    Entity = "App"
+                ElseIf mode = "wallet" Then
+                    Entity = "Storage Wallet"
+                ElseIf mode = "debit" Then
+                    Entity = "Debit Card"
+                Else
+                    Entity = "unknown"
+                End If
+                Notifications.SendNewEntityNotification(Entity, txtAppName)
+            End If
             Return res
         Else
             Dim js As New Script.Serialization.JavaScriptSerializer()

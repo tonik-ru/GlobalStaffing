@@ -225,6 +225,11 @@ Public Class siteTransactions
                                       OrElse confirmStatus = eTransactionStatus.Step7 _
                                       OrElse confirmStatus = eTransactionStatus.SentToDestination) AndAlso R("exchangeState").ToString <> "" Then 'processing
                             status = SessionBasket.ProcessingState(R("id"), Val(R("exchangeState").ToString), True)
+                        ElseIf confirmStatus = eTransactionStatus.AdminConfirmation Then
+                            status = "Waiting Admin Confirmation" &
+                                    "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a>"
+                            inputNeeded = False
+                            cancelAllowed = False
                         Else
                             status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value
                         End If

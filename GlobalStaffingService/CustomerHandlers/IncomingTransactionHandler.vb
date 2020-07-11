@@ -136,7 +136,7 @@ Public Class IncomingTransactionHandler
                             Dim themeURL As String = DS.Tables(1).Rows(0)("url")
                             Dim Sender As String = DS.Tables(1).Rows(0)("incomename")
                             Try
-                                GlobalStaffing.siteCommon.SendIncomeNotification(themeURL, CustomerID, Sender, FormatCurrency(fromAmountFiat))
+                                GlobalStaffing.Notifications.SendIncomeNotification(themeURL, CustomerID, Sender, FormatCurrency(fromAmountFiat))
                             Catch ex As Exception
                                 Logger.Log("IncomingTransactionHandler.runAsync SendIncomeNotification customerID: " & CustomerID, ex)
                             End Try

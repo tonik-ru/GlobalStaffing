@@ -159,6 +159,10 @@ Public Class siteUsers
     Public Shared Function BuildGridRow(R As DataRow, IncludeRow As Boolean) As String
         Dim check As String = "<svg class='icon-checkmark-round' style='width:12px; height:12px;'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg>"
         '<span style='height: 1rem; font-size: 0.75rem; color:#767c8c;'>(" & R("name") & ")</span>
+        Dim master As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = R("id")
+        Dim super As Boolean = SessionBasket.CurrentVisitor.User.SuperUser
+        Dim myself As Boolean = SessionBasket.CurrentVisitor.User.ID = R("id")
+
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & R("username").ToString & "<br/></td>" &
@@ -176,11 +180,11 @@ Public Class siteUsers
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0)"">Edit</a>
-                                        " & If(SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = R("id"), "", "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""restrictPayees(this, " & R("id") & ", 0)"">Restrict Payees</a>") & "
+                                        " & If(master, "", "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""restrictPayees(this, " & R("id") & ", 0)"">Restrict Payees</a>") & "
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""editPassword(this, " & R("id") & ")"">Change Password</a>
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditSave(this, " & R("id") & ", document.forms[0].id, 'usersReset2fa')"">Reset 2FA</a>
-                                        <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",0, '', 'User Removal')"">Remove From Here</a>
-                                       " & If(SessionBasket.CurrentVisitor.User.SuperUser, "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",1, '', 'User Removal')"">Remove From All</a>", "") & "
+                                       " & If((master OrElse super) AndAlso Not myself, "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",0, '', 'User Removal')"">Remove From Here</a>", "") & "
+                                       " & If(super AndAlso Not myself, "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",1, '', 'User Removal')"">Remove From All</a>", "") & "
                                     </div>
                                  </div>" &
             "                </td>" &

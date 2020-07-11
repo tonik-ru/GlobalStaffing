@@ -426,13 +426,15 @@ Public Class Visitor
                 If R.Item("deviceStatus") = 1 Then
                     Dim Theme As Theme = SessionBasket.CurrentTheme("")
                     Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(IPAddress)
-                    If User.Mobile <> "" Then
+                    Dim masterMobile As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserAlert)
+                    If masterMobile <> "" Then
                         Dim text As String = "New sign-in (" & User.Username & ") to your " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
 
-                        Theme.SendSMS(User.PhoneCountryCode & User.Mobile, text)
+                        Theme.SendSMS(masterMobile, text)
                     End If
 
-                    If User.Email <> "" Then
+                    Dim masterEmail As String = SessionBasket.EmailNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserAlert)
+                    If masterEmail <> "" Then
                         Try
                             Dim subject As String = "New sign-in to your " & Theme.Name & " account"
                             Dim body As String = "<h4>A new device was used to sign in  (" & User.Username & ") to your " & Theme.Name & " account:</h4>
@@ -451,11 +453,10 @@ Public Class Visitor
                             <p></p>
                             " & If(R.Item("emailSecurityCode").ToString <> "", "<p>Email Security Code: " & R.Item("emailSecurityCode").ToString & "</p>", "")
 
-                            Theme.SendEmail(User.Email, subject, body, User.emailSecurityCode)
+                            Theme.SendEmail(masterEmail, subject, body, "")
                         Catch ex As Exception
                             LogError("populateUser " & data.ContainsKey("os") & " " & data.ContainsKey("osVersion") & " " & data("browser") & " " & data("browserVersion"), ex.ToString)
                         End Try
-
                     End If
                 End If
         End Select

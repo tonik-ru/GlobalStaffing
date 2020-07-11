@@ -221,6 +221,7 @@
                                                     </div>
                                                 </div>
 
+
                                                 <label for="txtFirst">Secret Question 1:</label>
                                                 <asp:DropDownList ID="cboQuestion1" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
                                                 <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
@@ -354,6 +355,19 @@
                                             </div>
                                         </div>
                                         <div class='form-group row'>
+                                            <Label Class='col-3 col-form-label'>Outgoing Payment Complete:</label>
+                                            <div class='col-9 modCheckBoxesWrp'>
+                                                <div class='modCheckBox'>
+                                                    <asp:CheckBox runat="server" ID="chkNotifyPaymentCompleteSMS" ClientIDMode="Static" />
+                                                    <label for='chkNotifyPaymentCompleteSMS'>SMS</label>
+                                                </div>
+                                                <div class='modCheckBox'>
+                                                    <asp:CheckBox runat="server" ID="chkNotifyPaymentCompleteEmail" ClientIDMode="Static" />
+                                                    <label for='chkNotifyPaymentCompleteEmail'>Email</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class='form-group row'>
                                             <Label Class='col-3 col-form-label'>Incoming Payment:</label>
                                             <div class='col-9 modCheckBoxesWrp'>
                                                 <div class='modCheckBox'>
@@ -363,6 +377,19 @@
                                                 <div class='modCheckBox'>
                                                     <asp:CheckBox runat="server" ID="chkNotifyIncomeEmail" ClientIDMode="Static" />
                                                     <label for='chkNotifyIncomeEmail'>Email</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class='form-group row'>
+                                            <Label Class='col-3 col-form-label'>New Entity Created (Payee, Wallet, App, etc) :</label>
+                                            <div class='col-9 modCheckBoxesWrp'>
+                                                <div class='modCheckBox'>
+                                                    <asp:CheckBox runat="server" ID="chkNotifyNewPayeeSMS" ClientIDMode="Static" />
+                                                    <label for='chkNotifyNewPayeeSMS'>SMS</label>
+                                                </div>
+                                                <div class='modCheckBox'>
+                                                    <asp:CheckBox runat="server" ID="chkNotifyNewPayeeEmail" ClientIDMode="Static" />
+                                                    <label for='chkNotifyNewPayeeEmail'>Email</label>
                                                 </div>
                                             </div>
                                         </div>
@@ -404,6 +431,13 @@
                                                 <div class="form-group">
                                                     <label for="txtGroup">Group:</label>
                                                     <asp:TextBox ID="txtGroup" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <div class='modCheckBox'>
+                                                        <label for='chkConfirmOutgoing'>Additional SMS verification for Outgoing payments</label>
+                                                        <asp:CheckBox runat="server" ID="chkConfirmOutgoing" ClientIDMode="Static" />
+                                                    </div>
                                                 </div>
 
                                                 <div id="divSettingsProfile" runat="server">

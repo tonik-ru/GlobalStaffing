@@ -1531,22 +1531,23 @@ Public Class SessionBasket
         Return list
     End Function
 
-    Public Shared Function TransactionStatuses() As List(Of KeyValuePair(Of Byte, String))
-        Dim list As List(Of KeyValuePair(Of Byte, String)) = CType(Web.HttpContext.Current.Items("TransactionStatuses"), List(Of KeyValuePair(Of Byte, String)))
+    Public Shared Function TransactionStatuses() As List(Of KeyValuePair(Of Integer, String))
+        Dim list As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("TransactionStatuses"), List(Of KeyValuePair(Of Integer, String)))
         If list IsNot Nothing Then
             Return list
         End If
 
-        list = New List(Of KeyValuePair(Of Byte, String))
-        list.Add(New KeyValuePair(Of Byte, String)(0, "unknown"))
-        list.Add(New KeyValuePair(Of Byte, String)(1, "Pending"))
-        list.Add(New KeyValuePair(Of Byte, String)(2, "Complete"))
-        list.Add(New KeyValuePair(Of Byte, String)(3, "Cancelled"))
-        list.Add(New KeyValuePair(Of Byte, String)(4, "Processing"))
-        list.Add(New KeyValuePair(Of Byte, String)(5, "Processing Int"))
-        list.Add(New KeyValuePair(Of Byte, String)(6, "Preparing Reserve"))
-        list.Add(New KeyValuePair(Of Byte, String)(7, "Processing"))
-        list.Add(New KeyValuePair(Of Byte, String)(8, "Almost Complete"))
+        list = New List(Of KeyValuePair(Of Integer, String))
+        list.Add(New KeyValuePair(Of Integer, String)(-1, "waiting admin confirmation"))
+        list.Add(New KeyValuePair(Of Integer, String)(0, "unknown"))
+        list.Add(New KeyValuePair(Of Integer, String)(1, "Pending"))
+        list.Add(New KeyValuePair(Of Integer, String)(2, "Complete"))
+        list.Add(New KeyValuePair(Of Integer, String)(3, "Cancelled"))
+        list.Add(New KeyValuePair(Of Integer, String)(4, "Processing"))
+        list.Add(New KeyValuePair(Of Integer, String)(5, "Processing Int"))
+        list.Add(New KeyValuePair(Of Integer, String)(6, "Preparing Reserve"))
+        list.Add(New KeyValuePair(Of Integer, String)(7, "Processing"))
+        list.Add(New KeyValuePair(Of Integer, String)(8, "Almost Complete"))
 
         Web.HttpContext.Current.Items("TransactionStatuses") = list
         Return list

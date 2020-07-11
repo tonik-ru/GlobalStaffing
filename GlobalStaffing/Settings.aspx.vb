@@ -143,10 +143,12 @@ Public Class Settings
                     Case "password"
                         If SavePassword() Then
                             Master.PopError(True, "Password changed successfully", "")
+                            Notifications.SendUserNotification("password")
                         End If
                     Case "pin"
                         If SavePin() Then
                             Master.PopError(True, "PIN Created Successfully", "")
+                            Notifications.SendUserNotification("pin")
                         End If
                     Case "2fa"
                         Dim params As New List(Of SqlParameter)
@@ -160,6 +162,8 @@ Public Class Settings
                         SessionBasket.CurrentVisitor.User.Pin = txtPinNew.Text
                         SessionBasket.CurrentVisitor.IsDirty = True
                         SessionBasket.Visitor = SessionBasket.Visitor
+
+                        Notifications.SendUserNotification("2fa")
                     Case "user"
                         Try
                             If SaveUser() Then
@@ -175,21 +179,25 @@ Public Class Settings
                             Master.PopError(True, ex.Message, "")
                         End Try
                     Case "notification"
-                        If SessionBasket.CurrentVisitor.User.Mobile = "" AndAlso chkNotifyPaymentSMS.Checked Then
+                        If SessionBasket.CurrentVisitor.User.Mobile = "" AndAlso (chkNotifyPaymentSMS.Checked OrElse
+                                                                                     chkNotifyPaymentCompleteSMS.Checked OrElse
+                                                                                     chkNotifyIncomeSMS.Checked OrElse
+                                                                                     chkNotifyNewPayeeSMS.Checked) Then
                             Master.PopError(True, "Mobile Phone number is required in order to activate SMS Notifications", "")
                             chkNotifyPaymentSMS.Checked = False
+                            chkNotifyPaymentCompleteSMS.Checked = False
+                            chkNotifyIncomeSMS.Checked = False
+                            chkNotifyNewPayeeSMS.Checked = False
                         End If
-                        If SessionBasket.CurrentVisitor.User.Email = "" AndAlso chkNotifyPaymentEmail.Checked Then
+                        If SessionBasket.CurrentVisitor.User.Email = "" AndAlso (chkNotifyPaymentEmail.Checked OrElse
+                                                                                    chkNotifyPaymentCompleteEmail.Checked OrElse
+                                                                                    chkNotifyIncomeEmail.Checked OrElse
+                                                                                    chkNotifyNewPayeeEmail.Checked) Then
                             Master.PopError(True, "Email Addreess is required in order to activate Email Notifications", "")
                             chkNotifyPaymentEmail.Checked = False
-                        End If
-                        If SessionBasket.CurrentVisitor.User.Mobile = "" AndAlso chkNotifyIncomeSMS.Checked Then
-                            Master.PopError(True, "Mobile Phone number is required in order to activate SMS Notifications", "")
-                            chkNotifyIncomeSMS.Checked = False
-                        End If
-                        If SessionBasket.CurrentVisitor.User.Email = "" AndAlso chkNotifyIncomeEmail.Checked Then
-                            Master.PopError(True, "Email Addreess is required in order to activate Email Notifications", "")
+                            chkNotifyPaymentCompleteEmail.Checked = False
                             chkNotifyIncomeEmail.Checked = False
+                            chkNotifyNewPayeeEmail.Checked = False
                         End If
 
                         Dim params As New List(Of SqlParameter)
@@ -199,6 +207,9 @@ Public Class Settings
                         params.Add(New SqlParameter("@paymentEmail", chkNotifyPaymentEmail.Checked))
                         params.Add(New SqlParameter("@incomeSMS", chkNotifyIncomeSMS.Checked))
                         params.Add(New SqlParameter("@incomeEmail", chkNotifyIncomeEmail.Checked))
+                        params.Add(New SqlParameter("@newPayeeSMS", chkNotifyNewPayeeSMS.Checked))
+                        params.Add(New SqlParameter("@newPayeeEmail", chkNotifyNewPayeeEmail.Checked))
+
 
                         DB.ExecuteDT(CN, "spSaveCustomerNotifications", params.ToArray)
                         SessionBasket.Notifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
@@ -562,6 +573,15 @@ Public Class Settings
 
         chkNotifyPaymentEmail.Checked = SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.Email)
         chkNotifyPaymentSMS.Checked = SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.SMS)
+        chkNotifyPaymentCompleteEmail.Checked = SessionBasket.NotificationActivated(eNotificationType.PaymentComplete, eNotificationMethod.Email)
+        chkNotifyPaymentCompleteSMS.Checked = SessionBasket.NotificationActivated(eNotificationType.PaymentComplete, eNotificationMethod.SMS)
+        chkNotifyIncomeEmail.Checked = SessionBasket.NotificationActivated(eNotificationType.Income, eNotificationMethod.Email)
+        chkNotifyIncomeSMS.Checked = SessionBasket.NotificationActivated(eNotificationType.Income, eNotificationMethod.SMS)
+        chkNotifyNewPayeeEmail.Checked = SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.Email)
+        chkNotifyNewPayeeSMS.Checked = SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.SMS)
+
+        chkConfirmOutgoing.Checked = C.ConfirmPaymentSMS
+        chkConfirmOutgoing.Enabled = (C.MasterUserID = U.ID)
 
         PopulateDevices()
         PopulateEventLog()
@@ -659,7 +679,7 @@ Public Class Settings
                 html.Append("           </div>")
                 html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
                 html.Append("               <label class='small'>Browser</label>")
-                html.Append("               <span class='db'>" & R("fpBrowser") & "</span>")
+                html.Append("               <span class='db'>" & R("fpBrowser") & " " & R("fpBrowserVersion") & "</span>")
                 html.Append("           </div>")
                 html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
                 html.Append("               <label class='small'>IP Address</label>")
@@ -764,6 +784,7 @@ Public Class Settings
         params.Add(New SqlParameter("@name", txtName.Text))
         params.Add(New SqlParameter("@tag", txtGroup.Text))
         If Val(cboTier.SelectedValue) > 0 Then params.Add(New SqlParameter("@tierID", Val(cboTier.SelectedValue)))
+        If chkConfirmOutgoing.Enabled Then params.Add(New SqlParameter("@confirmPaymentSMS", chkConfirmOutgoing.Checked))
         params.Add(New SqlParameter("@entryWallet", txtWallet.Text.Trim))  'TODO: validate wallet type
         params.Add(New SqlParameter("@tempWallet", txtTempWallet.Text.Trim))  'TODO: validate wallet type
         params.Add(New SqlParameter("@refundWallet", txtRefundWallet.Text.Trim))  'TODO: validate wallet type

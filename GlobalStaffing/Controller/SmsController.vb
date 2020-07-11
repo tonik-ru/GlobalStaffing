@@ -29,27 +29,46 @@ Public Class SmsController
 
             If Not String.IsNullOrEmpty(request) Then
                 reason = Split(request, "~")(0)
-                url = Split(request, "~")(1)
-                If Body.ToLower.Trim = "yes" Or Body.ToLower.Trim = "y" Then
+
+                If reason = "transactionHold" Then
+                    Dim transactionID As Integer = Split(request, "~")(1)
                     Dim params As New List(Of SqlClient.SqlParameter)
-                    params.Add(New SqlClient.SqlParameter("@id", 0))
-                    params.Add(New SqlClient.SqlParameter("@mobileNumber", from))
-                    params.Add(New SqlClient.SqlParameter("@updateBy", DBNull.Value))
+                    params.Add(New SqlClient.SqlParameter("@transationID", transactionID))
+
+                    If Body.ToLower.Trim = "yes" Or Body.ToLower.Trim = "y" Then
+                        params.Add(New SqlClient.SqlParameter("@confirmed", 1))
+                    Else
+                        params.Add(New SqlClient.SqlParameter("@confirmed", 0))
+                    End If
 
                     Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-                    Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveUserUnblock", params.ToArray)
+                    Dim dt As DataTable = DB.ExecuteDT(CN, "spProcessConfirmingTransaction", params.ToArray)
+                Else
+                    'various soft blocks  
+                    url = Split(request, "~")(1)
+                    If Body.ToLower.Trim = "yes" Or Body.ToLower.Trim = "y" Then
+                        Dim params As New List(Of SqlClient.SqlParameter)
+                        params.Add(New SqlClient.SqlParameter("@id", 0))
+                        params.Add(New SqlClient.SqlParameter("@mobileNumber", from))
+                        params.Add(New SqlClient.SqlParameter("@updateBy", DBNull.Value))
 
-                    If dt.Rows.Count > 0 AndAlso dt.Rows(0).Item(0) > 0 Then
-                        success = True
+                        Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                        Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveUserUnblock", params.ToArray)
+
+                        If dt.Rows.Count > 0 AndAlso dt.Rows(0).Item(0) > 0 Then
+                            success = True
+                        End If
+                    End If
+
+                    If success Then
+                        SessionBasket.CurrentTheme(url).SendSMS(from, "Thank you for confirmation.  Your account is active again")
+                    Else
+                        SessionBasket.CurrentTheme(url).SendSMS(from, "Please call Customer Service Department for further assistance")
                     End If
                 End If
-
-                If success Then
-                    SessionBasket.CurrentTheme(url).SendSMS(from, "Thank you for confirmation.  Your account is active again")
-                Else
-                    SessionBasket.CurrentTheme(url).SendSMS(from, "Please call Customer Service Department for further assistance")
-                End If
             End If
+
+            SessionBasket.SMSRequest(from) = Nothing
 
             'Dim r = New MessagingResponse()
             'r.Message($"Hello {from}. You said {Body}")

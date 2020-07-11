@@ -905,6 +905,38 @@ Public Class siteProfiles
                 End If
             End If
 
+            If newRow Then
+                If Id.StartsWith("vendor") Then
+                    Id = Id.Replace("vendor", "")
+                    screenMode = "vendor"
+                ElseIf Id.StartsWith("income") Then
+                    Id = Id.Replace("income", "")
+                    screenMode = "income"
+                ElseIf Id.StartsWith("bank") Then
+                    Id = Id.Replace("bank", "")
+                    screenMode = "bank"
+                ElseIf Id.StartsWith("wire") Then
+                    Id = Id.Replace("wire", "")
+                    screenMode = "wire"
+                Else
+                    Throw New Exception("screeen mode is not resolved")
+                End If
+
+                Dim Entity As String = ""
+                If screenMode = "vendor" Then
+                    Entity = "Payee"
+                ElseIf screenMode = "income" Then
+                    Entity = "Customer"
+                ElseIf screenMode = "bank" Then
+                    Entity = "Bank Withdrawal"
+                ElseIf screenMode = "wire" Then
+                    Entity = "Wire Transfer"
+                Else
+                    Entity = "unknown"
+                End If
+                Notifications.SendNewEntityNotification(Entity, Name)
+            End If
+
             Return res
         Else
             Dim js As New Script.Serialization.JavaScriptSerializer()

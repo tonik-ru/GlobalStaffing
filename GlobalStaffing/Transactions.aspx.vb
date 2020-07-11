@@ -68,7 +68,7 @@ Public Class Transactions
                 Next
 
                 cboStatus.Items.Add(New ListItem("< any >", ""))
-                For Each type As KeyValuePair(Of Byte, String) In SessionBasket.TransactionStatuses
+                For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionStatuses
                     cboStatus.Items.Add(New ListItem(type.Value, type.Key))
                 Next
 

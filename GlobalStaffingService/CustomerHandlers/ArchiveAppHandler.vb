@@ -11,10 +11,9 @@ Public Class ArchiveAppHandler
 
 
     Protected Overrides Async Function RunAsync() As Task
+        Dim currentAppID As Integer
+
         Try
-
-
-
             Dim grpList = Wallets.Select(Function(x) x.appGroupID).ToList
             Dim coins = CoinList.Where(Function(x) x.CoinCode.ToLower = "usdc" Or x.CoinCode.ToLower = "eth").ToList 'TODO ask If we need another eth coins then change to isETHBlockchain
             Dim addresses As New List(Of String)
@@ -34,6 +33,7 @@ Public Class ArchiveAppHandler
             For Each toApp In Apps.Where(Function(x) x.Archives.Count > 0 AndAlso x.bankName.ToLower <> "btc" AndAlso grpList.Contains(x.groupID))
                 For Each App In toApp.Archives
                     If activeWallets.FirstOrDefault(Function(x) String.Compare(App.bankID, x, True) = 0) IsNot Nothing Then
+                        currentAppID = App.ID
                         Dim transfered As New Dictionary(Of String, Decimal)
                         params.Clear()
                         For Each coin In coins.Where(Function(x) x.CoinCode.ToLower <> "btc").OrderBy(Function(x) If(x.CoinCode.ToLower = "eth", "ZZZZZZZZZ", x.CoinCode)) 'make sure ETH will be last one processed
@@ -161,7 +161,7 @@ Public Class ArchiveAppHandler
             Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", params.ToArray()).ConfigureAwait(False)
 
         Catch ex As Exception
-            Logger.Log("ArchiveAppHandler.RunAsync", ex)
+            Logger.Log("ArchiveAppHandler.RunAsync appID = " & currentAppID, ex)
         End Try
 
     End Function

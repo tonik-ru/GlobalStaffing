@@ -340,6 +340,14 @@ Public Class siteTransfer
             errors.Add(New DataItem With {.ID = "", .Value = "Time expired.  Please try again"})
         End If
 
+        Dim holdPayment As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS
+        If holdPayment Then
+            Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserAlert)
+            If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Admin must confirm previous transcation before new transaction can be initiated"})
+            End If
+        End If
+
         If errors.Count = 0 Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -421,7 +429,7 @@ Public Class siteTransfer
             If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
             If T.SaleInvoice.Items.Count > 0 Then T.SaleInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
-            siteCommon.SendPaymentNotification(Profile.Name, FormatCurrency(T.Amount))
+            Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(T.Amount), transactionID)
         End If
 
         If errors.Count = 0 Then
@@ -566,6 +574,14 @@ Public Class siteTransfer
             End If
         End If
 
+        Dim holdPayment As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS
+        If holdPayment Then
+            Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserAlert)
+            If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Admin must confirm previous transcation before new transaction can be initiated"})
+            End If
+        End If
+
         If errors.Count = 0 Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -595,7 +611,7 @@ Public Class siteTransfer
             End If
             params.Add(New SqlParameter("@fromAmountFiat", usdcAmount))
 
-            params.Add(New SqlParameter("@confirmStatus", 1))
+            params.Add(New SqlParameter("@confirmStatus", If(Not holdPayment, 1, -1)))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", 0))
@@ -669,7 +685,7 @@ Public Class siteTransfer
                 SalesInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
             End If
 
-            siteCommon.SendPaymentNotification(Profile.Name, FormatCurrency(usdcAmount))
+            Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(usdcAmount), transactionID)
         End If
 
         If errors.Count = 0 Then

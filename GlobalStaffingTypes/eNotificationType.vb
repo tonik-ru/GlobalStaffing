@@ -2,6 +2,9 @@
     None = 0
     Payment = 1
     Income = 2
+    PaymentComplete = 3
+    NewEntity = 4
+    MasterUserAlert = 5
 End Enum
 
 Public Enum eNotificationMethod As Integer
