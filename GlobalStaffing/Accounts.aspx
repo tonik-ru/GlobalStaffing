@@ -894,13 +894,17 @@
             /* accounts screen popup to create a new account (QUICK) */
             postAjax("/api/Site/accountsEdit", { id: type }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
+                let preTitle = "Create";
                 let title = "";
                 if (type.startsWith("wallet")) {
                     title = "Wallet";
                 } else if (type.startsWith("app")) {
                     title = "Connector";
+                } else if (type.startsWith("debit")) {
+                    title = "Debit Card";
+                    preTitle = "Link";
                 }
-                popIt("form", "widget-form", 660, "Create a New <span style='text-transform: capitalize;'>" + title + "</span>", {
+                popIt("form", "widget-form", 660, ""+ preTitle +" a New <span style='text-transform: capitalize;'>" + title + "</span>", {
                     content: data,
                     onopen: "accountsEditProp()",
                     footlink: [{ name: "Save", onclick: "accountsNewSave(\"" + type +"\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
