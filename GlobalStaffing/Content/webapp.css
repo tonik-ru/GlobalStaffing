@@ -480,13 +480,13 @@ body.accver .verify_check { padding: 13px; }
 body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-weight:600; margin-bottom:10px;}
 /* end account verification page */
 /* context menu */
-.gsContextMenu { position: relative; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; background: #eaebec; }
+.gsContextMenu { position: relative; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; background: #eaebec; z-index:4; }
 .gsContextMenu:before  { content: ""; width: 40px; height: 40px; background: url("/Content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; position: absolute; top: 0px; left: 0; transform: rotate(0); display:block; }
 .gsContextMenu[data-customicon]:before {background:none;}
 .gsContextMenu[data-customicon] > svg { width: 20px; height: 20px; position: absolute; top: calc(50% - 10px); left: calc(50% - 10px); }
 .gsContextMenu[data-customicon]:after {display:none !important;}
 .gsContextMenu:after { content: ""; width: 40px; height: 40px;  background-size: 12px 12px; position: absolute; top: 0px; left: 0; display: none; }
-.gsContextMenu.active {background-color:#d3d6e0;}
+.gsContextMenu.active {background-color:#d3d6e0; z-index:5;}
 .gs_cmw {display:none; position:absolute; z-index:99; padding:15px 0; right:40px; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:white; overflow:visible !important; }
 .gs_cmw[data-scrollbar] { position:absolute; display:none;}
 .gs_cmw.wScroll { padding: 0; }
@@ -1161,9 +1161,6 @@ body.notReady .switch_tabs > a { border-color: transparent !important;}
 
 .switch_tabs.buttons > a { padding: 20px;border-radius: 5px; font-size: 14px; margin: 0 2px; font-weight: 600; }
 
-/*side switch tabs */
-.switch_tabs.side > a { display:block; width:100%; float:none; clear:both; border:none; font-size:14px;}
-.switch_tabs.sub { background: #F4F4F7; }
 
 .switch_tabs_content { margin: 20px 0; }
 body.notReady .switch_tabs_content .form_regular > * { color:transparent !important; background:none !important; }
@@ -1526,7 +1523,7 @@ table.Institution tr:hover { background: #f9f9f9; }
 .dataCards.dc-3 .dataCard {float:left; clear:none; width:33.333%;}
 .dataCards .dataCard { padding: 20px; background: white; box-shadow: 0 5px 19px -6px rgba(16, 27, 53, 0.12); border-radius: 5px; position:relative; }
 .dataCards.dc-context .dataCard { padding-right:70px;  }
-.dataCards.dc-context .dc-cntx { position: absolute; top: 20px; right: 20px; z-index: 5; }
+.dataCards.dc-context .dc-cntx { position: absolute; top: 20px; right: 20px; }
 
 .dataCards.dc-2 .dataCard:nth-child(1n) { clear:left; float:left;}
 .dataCards.dc-2 .dataCard:nth-child(2n) { clear:right; float:right;}
@@ -1963,8 +1960,10 @@ body .growl-notification__image { min-width: 28px;}
     .form-control { height: 42px; padding: 0.5rem 0.75rem ;}
     .form-control.small-text { height: 36px;}
 
-
     .gsContextMenu:after { background: url("/Content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; }
+
+    /* header */
+    .hdr_logo img { max-height: 31px; }
 
     /* page*/
     .page_top_wTabs { padding-top: 30px; display: table; width: 100%; }
@@ -2140,9 +2139,12 @@ body .growl-notification__image { min-width: 28px;}
     .divCards.tabular .gcBox .gcamount { display: none !important; }
 
     /* SETTINGS MOBILE VERSION */
-    .Settings_wrp { position:relative; display:block; width:100%; }
-    .Settings_sideMenu { width:100%; padding-top:0; float:none; clear:none;}
-    .Settings_content { float:none; clear:none; width:100%; display:block; position:absolute; top:0; right:-100%; z-index:10;}
+    .Settings_wrp { position:relative; display:table; width:100%; background:none; box-shadow:none;}
+    .Settings_sideMenu { width:100%; padding-top:0; float:left; clear:both; margin-bottom:30px;}
+    .Settings_content { float: left; clear: both; width: 100%; display: block; box-shadow:none;}
+
+    /* SWITCH TABS */
+    .switch_tabs > a.h-primary:hover, .switch_tabs > a.h-primary.active { color: inherit !important; background: transparent !important; }
 
     .editModuleFooter { margin-top: 20px; }
     footer { margin-top: 20px; color: black; font-size: 12px; }
@@ -2151,6 +2153,55 @@ body .growl-notification__image { min-width: 28px;}
 /* ==========================================================================
    END MOBILE ONLY
    ========================================================================== */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2193,6 +2244,11 @@ body .growl-notification__image { min-width: 28px;}
 
     /* login */
     .loginBoxWrp { max-width: 500px; margin: 0 auto; }
+
+
+    /*side switch tabs */
+    .switch_tabs.side > a { display: block; width: 100%; float: none; clear: both; border: none; font-size: 14px; }
+    .switch_tabs.sub { background: #F4F4F7; }
 
 
     /* EDIT MODULE GENERAL OVERLAYBOX POPUP - REUSING */
