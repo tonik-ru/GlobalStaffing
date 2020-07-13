@@ -61,7 +61,7 @@ Public Class siteProxy
                         End Select
 
                         html.Append("
-                            <tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
+                            <tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">
                                 <td>" & R("zone") & "</td>
                                 <td>" & R("customers") & "</td>
                                 <td>" & status & "</td>
@@ -158,17 +158,17 @@ Public Class siteProxy
     End Function
 
     Private Shared Function ZoneRow(CustomerID As Integer, ID As Integer, Name As String, Count As Integer) As String
-        Return "<tr Class=""gridRow"" onclick=""tableCollapseRow(this,'next')"">
+        Return "<tr Class=""gridRow"" data-rowid=""" & ID & """ onclick=""tableCollapseRow(this,'next')"">
                                         <td>" & Name & "</td>
                                         <td class='text-center'>" & Count & "</td>
                                         <td><a href='javascript:void(0)' class='btn btn-xxs btn-primary round fr cb' onclick='addProxy(" & ID & ", this, " & CustomerID & ")'>Add proxy</a></td>
                                    </tr>"
     End Function
     Private Shared Function ItemRow(CustomerID As Integer, ID As Integer, Name As String, Proxy As String) As String
-        Return "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
+        Return "<tr Class=""gridRow"" data-rowid=""" & ID & """ onclick=""gridToggleRow(this)"">
                                         <td>" & Name & "</td>
                                         <td Class=""text-center d-none d-lg-table-cell"">" & Proxy & "</td>
-                                        <td class='text-right'><a href='javascript:void(0)' class='text-danger' onclick='removeProxy(" & ID & "," & CustomerID & ")'>Remove</a></td>
+                                        <td class='text-right'><a href='javascript:void(0)' class='text-danger' onclick='proxyRemovePre(" & ID & "," & CustomerID & ")'>Remove</a></td>
                                    </tr>"
     End Function
 

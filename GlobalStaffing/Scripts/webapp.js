@@ -47,8 +47,18 @@ function execute(event) {
         // is DOM element
         if (event.srcElement != undefined) {
             element = event.srcElement;
+            if (element.getAttribute("data-f") == null) {
+                if (element.closest("[data-f]")) {
+                    element = element.closest("[data-f]");
+                }
+            }
         } else if (event.target != undefined) {
             element = event.target;
+            if (element.getAttribute("data-f") == null) {
+                if (element.closest("[data-f]")) {
+                    element = element.closest("[data-f]");
+                }
+            }
         }
         //element.classList.add("ex__targcls");
         dataF = element.getAttribute("data-f");
@@ -85,6 +95,10 @@ function execute(event) {
         } else {
             fnparams = [dataP];
         }
+    }
+
+    if (fnparams == null) {
+        fnparams = "";
     }
 
     // replaces !!~!! with comma from executePost data to avoid comma parameter split issue

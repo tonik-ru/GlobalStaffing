@@ -65,8 +65,8 @@
 
 
     <script>
-        function proxyRemovePre(x, id) {
-            var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove proxy</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='proxyRemove(\"" + id + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+        function proxyRemovePre(proxID, groupID) {
+            var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove proxy</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='proxyRemove(\"" + proxID + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 500,
@@ -82,7 +82,10 @@
             postAjax("/api/Site/proxyRemove?", { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 overlayBoxClose();
-                alert('do something')
+                let delRow = x0("[data-rowid='" + id + "']");
+                if (delRow) {
+                    delRow.remove();
+                }
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 ajaxErrorMulti(data, true);
