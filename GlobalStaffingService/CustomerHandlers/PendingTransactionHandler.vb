@@ -1644,7 +1644,7 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Async Function SendFee(T As Transaction, amountFiat As Decimal) As Task
-        Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, T.fromAddress, FiatCode, New Numerics.BigInteger(0 * CDec(Math.Pow(10, ethcoin.Decimals))), CheckingWallet.CoinCode, T.toAddress).ConfigureAwait(False)
+        Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode, New Numerics.BigInteger(0 * CDec(Math.Pow(10, ethcoin.Decimals))), CheckingWallet.CoinCode, T.toAddress).ConfigureAwait(False)
 
         Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower)
         Dim amount = Await CoinRates.GetAmountFromFiatAsync(coin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)

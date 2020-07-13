@@ -436,6 +436,17 @@
                                                     <asp:TextBox ID="txtGroup" runat="server" CssClass="form-control"></asp:TextBox>
                                                 </div>
 
+                                                <hr class="fl cb w100 dt p0 m0">
+
+                                                <h5 class="db mb-4">Additional SMS Verifications</h5>
+                                                <div class="form-group mb0">
+                                                    <p>All outgoing payments will require Admin to confirm via SMS</p>
+                                                    <div class='modCheckBox'>
+                                                        <asp:CheckBox runat="server" ID="chkConfirmOutgoing" ClientIDMode="Static" />
+                                                        <label for='chkConfirmOutgoing'>Outgoing payments:</label>
+                                                    </div>
+                                                </div>
+
                                                 <div id="divSettingsProfile" runat="server">
                                                     <div class="form-group">
                                                         <label for="cboTier">Tier:</label>
@@ -462,17 +473,7 @@
                                                  </div>
                                             </div>
 
-                                            <hr class="fl cb w100 dt p0 m0">
 
-                                            <div class="form_regular fl cb mb0">
-                                                <h5 class="db mb-4">Additional SMS Verifications</h5>
-                                                <div class="form-group mb0">
-                                                    <div class='modCheckBox'>
-                                                        <asp:CheckBox runat="server" ID="chkConfirmOutgoing" ClientIDMode="Static" />
-                                                        <label for='chkConfirmOutgoing'>Outgoing payments:</label>
-                                                    </div>
-                                                </div>
-                                            </div>
 
                                             <hr class="fl cb w100 dt p0 m0">
 

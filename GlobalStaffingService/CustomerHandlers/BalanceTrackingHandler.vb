@@ -366,7 +366,7 @@ Public Class BalanceTrackingHandler
         PrivateInvoice.Save(CN, 1, transactionID, Customer.ID)
         PublicInvoice.Save(CN, 2, transactionID, Customer.ID)
 
-        siteCommon.SendPaymentNotification(Profile.Name, FormatCurrency(Amount))
+        Notifications.SendPaymentNotification(Profile.Name, transactionID, FormatCurrency(Amount))
 
         Return True
     End Function

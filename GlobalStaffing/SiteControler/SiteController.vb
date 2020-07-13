@@ -21,7 +21,7 @@ Public Class SiteController
             Return func()
 
         Catch ex As Exception
-            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.ToString)
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "<span style='word-break: break-all'>" & ex.ToString & "</span>")
         End Try
 
     End Function

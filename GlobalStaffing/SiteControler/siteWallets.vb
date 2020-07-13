@@ -576,10 +576,26 @@ Public Class siteWallets
                 End If
             End If
 
-            Dim fees As Decimal = Val(ReqParams("hFee"))
-            Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, usdcAmount, fees)
-            If avail < 0 Then
-                errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(usdcAmount + avail)})
+            If WalletFrom.Type = eAccountType.IncomeWallet Then
+                Dim fees As Decimal = Val(ReqParams("hFee"))
+                Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, usdcAmount, fees)
+                If avail < 0 Then
+                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(usdcAmount + avail)})
+                End If
+            Else
+                Dim fees As Decimal = Val(ReqParams("hFee"))
+                If fees > 0 Then
+                    Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, fees, 0)
+                    If avail < 0 Then
+                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to cover " & FormatCurrency(fees) & " in fees"})
+                    End If
+
+                    avail = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, usdcAmount, 0)
+                    If avail < 0 Then
+                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(usdcAmount + avail)})
+                    End If
+                End If
+
             End If
 
             If errors.Count = 0 Then

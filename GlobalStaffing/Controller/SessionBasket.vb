@@ -3185,11 +3185,18 @@ Public Class SessionBasket
             End If
         End If
 
+        Try
+            If URL = "" Then
+                URL = Web.HttpContext.Current.Request.Url.Host.ToLower
+            Else
+                URL = URL.ToLower
+                '            Return Nothing
+            End If
+        Catch ex As Exception
+            Throw New Exception("Theme URL cannot be resolved")
+        End Try
         If URL = "" Then
-            URL = Web.HttpContext.Current.Request.Url.Host.ToLower
-        Else
-            URL = URL.ToLower
-            '            Return Nothing
+            Throw New Exception("Theme URL cannot be blank")
         End If
 
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)

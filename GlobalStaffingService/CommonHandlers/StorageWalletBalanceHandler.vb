@@ -1,4 +1,5 @@
-﻿Imports System.Data.SqlClient
+﻿Imports System.Configuration
+Imports System.Data.SqlClient
 Imports System.Threading
 Imports GlobalStaffingCrypto
 
@@ -14,6 +15,8 @@ Public Class StorageWalletBalanceHandler
     Dim wallets As List(Of Wallet)
     Dim addresses As List(Of String)
     Dim btcCheckDate As DateTime = DateTime.MinValue
+
+    Dim entryWalletBalanceCheck As DateTime = DateTime.MinValue
 
     Protected Overrides Async Function RunAsync() As Task
         Try
@@ -51,6 +54,12 @@ Public Class StorageWalletBalanceHandler
 
             Await ethCheck(storageLastBlock).ConfigureAwait(False)
             Await btcCheck().ConfigureAwait(False)
+
+
+            If entryWalletBalanceCheck.AddDays(1) < Now Then
+                entryWalletBalanceCheck = Now
+                Await CheckPrimaryWallet().ConfigureAwait(False)
+            End If
 
         Catch ex As Exception
             Logger.Log("AccountBalanceHandler.RunAsync", ex)
@@ -148,6 +157,35 @@ Public Class StorageWalletBalanceHandler
             End If
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBalanceResult", params.ToArray()).ConfigureAwait(False)
         Next
+    End Function
+
+    Private Async Function CheckPrimaryWallet() As Task
+        Dim DT As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetEntryWalletBalanceToCheck", Nothing).ConfigureAwait(False)
+
+        If DT.Rows.Count = 0 Then
+            Return
+        End If
+
+        Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = "USDC")
+
+        Parallel.ForEach(DT.Select(),
+                        New ParallelOptions() With {.MaxDegreeOfParallelism = 10},
+                                                 Sub(R)
+                                                     Task.Run(Async Function()
+                                                                  Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(R("bankID"), coin).ConfigureAwait(False)
+                                                                  Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", CDec(B) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
+
+                                                                  Dim pList As New List(Of SqlParameter)
+                                                                  pList.Add(New SqlParameter("@id", R("accountID")))
+                                                                  pList.Add(New SqlParameter("@lastCheckDt", Now))
+                                                                  If Math.Floor(amount * 100) / 100 <> Math.Floor(R("balance") * 100) / 100 Then
+                                                                      pList.Add(New SqlParameter("@lastError", "Balance out of sync. Blockchain: " & Math.Floor(amount * 100) / 100 & " / Ledger: " & R("balance")))
+                                                                  End If
+
+                                                                  Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                                                                  Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBalanceResult", pList.ToArray()).ConfigureAwait(False)
+                                                              End Function).ConfigureAwait(False).GetAwaiter.GetResult()
+                                                 End Sub)
     End Function
 
     Private Class Wallet
