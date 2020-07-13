@@ -138,7 +138,7 @@
             const e2 = document.getElementById("txtProxyURL");
             if (e1.value != "" && e2.value != "") {
                 executePost({
-                    send: [{ action: "proxyCreateProxy", zoneID: zoneID, name: e1.value, url: e2.value, customerID: customerID}],
+                    send: [{ action: "proxyCreateProxy", zoneID: zoneID, name: e1.value, bpurl: e2.value, customerID: customerID}],
                     success: [{ "populateProxy": "data" }]
                 });
             } else {

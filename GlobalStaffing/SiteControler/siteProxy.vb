@@ -249,7 +249,7 @@ Public Class siteProxy
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim ZoneID As Integer = ReqParams("zoneID"),
             Name As String = ReqParams("name"),
-            Url As String = ReqParams("url"),
+            Url As String = ReqParams("bpurl"),
             CustomerID As Integer = ReqParams("customerID")
 
 
