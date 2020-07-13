@@ -464,6 +464,24 @@ Partial Public Class Settings
     Protected WithEvents chkConfirmOutgoing As Global.System.Web.UI.WebControls.CheckBox
     
     '''<summary>
+    '''txtDumpETH control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtDumpETH As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtDumpBTC control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtDumpBTC As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''divSettingsProfile control.
     '''</summary>
     '''<remarks>

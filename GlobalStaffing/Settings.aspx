@@ -447,6 +447,16 @@
                                                     </div>
                                                 </div>
 
+                                                <h5 class="db mb-4">Backup Wallets</h5>
+                                                <div class="form-group mb0">
+                                                    <label for="txtDumpETH">Eth / Erc20:</label>
+                                                    <asp:TextBox ID="txtDumpETH" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                                <div class="form-group mb0">
+                                                    <label for="txtDumpBTC">BTC:</label>
+                                                    <asp:TextBox ID="txtDumpBTC" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+
                                                 <div id="divSettingsProfile" runat="server">
                                                     <div class="form-group">
                                                         <label for="cboTier">Tier:</label>
@@ -470,67 +480,69 @@
                                                         <label for="txtTempWalletAgreementHook">Temporary Wallet Agreement Webhook:</label>
                                                         <asp:TextBox ID="txtTempWalletAgreementHook" runat="server" CssClass="form-control"></asp:TextBox>
                                                     </div>
-                                                 </div>
-                                            </div>
 
 
+                                                    <hr class="fl cb w100 dt p0 m0">
 
-                                            <hr class="fl cb w100 dt p0 m0">
+                                                    <div class="form_regular fl cb mb0">
+                                                        <h5 class="db mb-4">Wallets</h5>
+                                                        <div class="form-group">
+                                                            <label for="txtWallet">Balance Wallet:</label>
+                                                            <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label for="txtPrivateKey">Balance Wallet Private Key:</label>
+                                                            <asp:TextBox ID="txtPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
+                                                        </div>
+                                                    </div>
 
-                                            <div class="form_regular fl cb mb0">
-                                                <h5 class="db mb-4">Wallets</h5>
-                                                <div class="form-group">
-                                                    <label for="txtWallet">Balance Wallet:</label>
-                                                    <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    <div class="form_regular fl cb mb0 pt-0">
+                                                            <div class="form-group">
+                                                                <label for="txtRefundWallet">Refund Wallet:</label>
+                                                                <asp:TextBox ID="txtRefundWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="txtRefundWalletPrivateKey">Refund Wallet Private Key:</label>
+                                                                <asp:TextBox ID="txtRefundWalletPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
+                                                            </div>
+                                                    </div>
+
+                                                    <div class="form_regular fl cb mb0 pt-0">
+                                                            <div class="form-group">
+                                                                <label for="txtServiceWallet">Service Wallet:</label>
+                                                                <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="txtServiceFee">Service Fee %:</label>
+                                                                <asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="txtTaxFee">Tax Fee %:</label>
+                                                                <asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                            </div>
+                                                    </div>
+
+                                                    <hr class="fl cb w100 dt p0 m0">
+
+                                                    <div class="form_regular fl cb mb0">
+                                                        <h5 class="db mb-4">Signer Settings</h5>
+                                                            <div class="form-group">
+                                                                <label for="txtSignerName">Signer Name:</label>
+                                                                <asp:TextBox ID="txtSignerName" runat="server" CssClass="form-control"></asp:TextBox>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label for="txtSignerEmail">Signer Email:</label>
+                                                                <asp:TextBox ID="txtSignerEmail" runat="server" CssClass="form-control"></asp:TextBox>
+                                                            </div>
+                                                            <div class="form-group mb0">
+                                                                <asp:CheckBox runat="server" id="chkOutgoinAgreement" Text ="&nbsp;Outgoing Agreements" />
+                                                            </div>
+                                                    </div>
+
                                                 </div>
-                                                <div class="form-group">
-                                                    <label for="txtPrivateKey">Balance Wallet Private Key:</label>
-                                                    <asp:TextBox ID="txtPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
-                                                </div>
                                             </div>
 
-                                            <div class="form_regular fl cb mb0 pt-0">
-                                                    <div class="form-group">
-                                                        <label for="txtRefundWallet">Refund Wallet:</label>
-                                                        <asp:TextBox ID="txtRefundWallet" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtRefundWalletPrivateKey">Refund Wallet Private Key:</label>
-                                                        <asp:TextBox ID="txtRefundWalletPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                            </div>
 
-                                            <div class="form_regular fl cb mb0 pt-0">
-                                                    <div class="form-group">
-                                                        <label for="txtServiceWallet">Service Wallet:</label>
-                                                        <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtServiceFee">Service Fee %:</label>
-                                                        <asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtTaxFee">Tax Fee %:</label>
-                                                        <asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                            </div>
-
-                                            <hr class="fl cb w100 dt p0 m0">
-
-                                            <div class="form_regular fl cb mb0">
-                                                <h5 class="db mb-4">Signer Settings</h5>
-                                                    <div class="form-group">
-                                                        <label for="txtSignerName">Signer Name:</label>
-                                                        <asp:TextBox ID="txtSignerName" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtSignerEmail">Signer Email:</label>
-                                                        <asp:TextBox ID="txtSignerEmail" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group mb0">
-                                                        <asp:CheckBox runat="server" id="chkOutgoinAgreement" Text ="&nbsp;Outgoing Agreements" />
-                                                    </div>
-                                            </div>
 
                                             <hr class="fl cb w100 dt p0 m0">
 
