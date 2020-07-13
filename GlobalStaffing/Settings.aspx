@@ -416,6 +416,9 @@
                                     
                                         <div id="customer" class="switch_tab_box active">
                                             <div class="form_regular fl cb mb0">
+
+                                                <h5 class="db mb-4">Customer Information</h5>
+
                                                 <div class="form-group">
                                                     <label for="cboStatus">Status:</label>
                                                     <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" AutoPostBack="True">
@@ -431,13 +434,6 @@
                                                 <div class="form-group">
                                                     <label for="txtGroup">Group:</label>
                                                     <asp:TextBox ID="txtGroup" runat="server" CssClass="form-control"></asp:TextBox>
-                                                </div>
-
-                                                <div class="form-group">
-                                                    <div class='modCheckBox'>
-                                                        <label for='chkConfirmOutgoing'>Additional SMS verification for Outgoing payments</label>
-                                                        <asp:CheckBox runat="server" ID="chkConfirmOutgoing" ClientIDMode="Static" />
-                                                    </div>
                                                 </div>
 
                                                 <div id="divSettingsProfile" runat="server">
@@ -469,6 +465,19 @@
                                             <hr class="fl cb w100 dt p0 m0">
 
                                             <div class="form_regular fl cb mb0">
+                                                <h5 class="db mb-4">Additional SMS Verifications</h5>
+                                                <div class="form-group mb0">
+                                                    <div class='modCheckBox'>
+                                                        <asp:CheckBox runat="server" ID="chkConfirmOutgoing" ClientIDMode="Static" />
+                                                        <label for='chkConfirmOutgoing'>Outgoing payments:</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <hr class="fl cb w100 dt p0 m0">
+
+                                            <div class="form_regular fl cb mb0">
+                                                <h5 class="db mb-4">Wallets</h5>
                                                 <div class="form-group">
                                                     <label for="txtWallet">Balance Wallet:</label>
                                                     <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
@@ -479,9 +488,7 @@
                                                 </div>
                                             </div>
 
-                                            <hr class="fl cb w100 dt p0 m0">
-
-                                            <div class="form_regular fl cb mb0">
+                                            <div class="form_regular fl cb mb0 pt-0">
                                                     <div class="form-group">
                                                         <label for="txtRefundWallet">Refund Wallet:</label>
                                                         <asp:TextBox ID="txtRefundWallet" runat="server" CssClass="form-control"></asp:TextBox>
@@ -492,9 +499,7 @@
                                                     </div>
                                             </div>
 
-                                            <hr class="fl cb w100 dt p0 m0">
-
-                                            <div class="form_regular fl cb mb0">
+                                            <div class="form_regular fl cb mb0 pt-0">
                                                     <div class="form-group">
                                                         <label for="txtServiceWallet">Service Wallet:</label>
                                                         <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
@@ -512,6 +517,7 @@
                                             <hr class="fl cb w100 dt p0 m0">
 
                                             <div class="form_regular fl cb mb0">
+                                                <h5 class="db mb-4">Signer Settings</h5>
                                                     <div class="form-group">
                                                         <label for="txtSignerName">Signer Name:</label>
                                                         <asp:TextBox ID="txtSignerName" runat="server" CssClass="form-control"></asp:TextBox>
@@ -520,7 +526,7 @@
                                                         <label for="txtSignerEmail">Signer Email:</label>
                                                         <asp:TextBox ID="txtSignerEmail" runat="server" CssClass="form-control"></asp:TextBox>
                                                     </div>
-                                                    <div class="form-group">
+                                                    <div class="form-group mb0">
                                                         <asp:CheckBox runat="server" id="chkOutgoinAgreement" Text ="&nbsp;Outgoing Agreements" />
                                                     </div>
                                             </div>
