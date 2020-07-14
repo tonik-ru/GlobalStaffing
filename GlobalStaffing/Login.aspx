@@ -117,7 +117,7 @@
                     <a href="javascript:void(0)"><svg class="icon-unlock-alt svg-24"><use xlink:href="/Content/icons/icons.svg#icon-unlock-alt"></use></svg>Verification</a>
                 </div>
 
-                <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox">
+                <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox btl0 btr0">
 
                     <div class="db w100 p30 pb10 text-left">
                         <h5 class="mb-4 t-6 text-left">New User Information</h5>
@@ -207,7 +207,7 @@
                     <a href="javascript:void(0)" class="active text-primary"><svg class="icon-unlock-alt svg-24"><use xlink:href="/Content/icons/icons.svg#icon-unlock-alt"></use></svg>Verification</a>
                 </div>
 
-                <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox">
+                <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox btl0 btr0">
                     <div class="db w100 p30 pb10 text-left">
                         <h5 class="mb-4 t-6 text-left">Enter Your Verification Codes</h5>
                         <p class="mb-4">We have sent you two security codes, one into your inbox and the other by SMS. Please enter both of them below to finish your registartion.</p>
@@ -252,7 +252,7 @@
                 </div>
 
 
-                <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox">
+                <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox btl0 btr0">
                     <div class="db w100 p30 pb10 text-left">
                         <h5 class="mb-4 t-6 text-left">Your Account Recovery Secure Questions</h5>
                         <div class='form-group row'>
