@@ -203,20 +203,31 @@ Public Class siteKyc
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim KYC As KYC = SessionBasket.KYC(ReqParams("id"))
         Dim flag As String = ReqParams("flag")
+        Dim user As User = SessionBasket.CurrentVisitor.User
 
-        If KYC IsNot Nothing AndAlso VerifyStart(ReqParams("id"), ReqParams("flag")) Then
+        If KYC IsNot Nothing AndAlso
+                (KYC.ID < 0 OrElse (user IsNot Nothing AndAlso KYC.UserID = user.ID)) AndAlso
+                VerifyStart(ReqParams("id"), ReqParams("flag")) Then
+
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             If flag = "emailphone" OrElse flag = "phone" Then
                 res.Content = New StringContent(KYC.Mobile)
             ElseIf flag = "emailphonequestions" Then
-                Dim U As New User With {.ID = KYC.UserID}
-                Dim output As New List(Of String)
-                output.AddRange(U.SecretQuestions.Select(Function(x) x.Value).ToList)
+                If KYC.UserID = user.ID Then
+                    Dim questions As List(Of DataItem) = user.SecretQuestions
+                    Dim output As New List(Of String)
 
-                Dim js As New Script.Serialization.JavaScriptSerializer()
-                js.RecursionLimit = 500
+                    output.Add(SessionBasket.SecretQuestions(1).FirstOrDefault(Function(x) x.Key = questions(0).ID).Value)
+                    output.Add(SessionBasket.SecretQuestions(2).FirstOrDefault(Function(x) x.Key = questions(1).ID).Value)
+                    output.Add(SessionBasket.SecretQuestions(3).FirstOrDefault(Function(x) x.Key = questions(2).ID).Value)
 
-                res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+                    Dim js As New Script.Serialization.JavaScriptSerializer()
+                    js.RecursionLimit = 500
+
+                    res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+                Else
+                    res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+                End If
             End If
             Return res
         Else
