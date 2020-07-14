@@ -2875,7 +2875,13 @@ var show2faPopup = {
                             "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
                     } else if (type == "resetQuestions") {
 
-                        postAjax('/api/Site/kycVerify', { id: 1, flag: "emailphone" }, function (data) {
+                        let hkyc = x0("#hkyc");
+                        let kycID = 1;
+                        if (hkyc) {
+                            kycID = hkyc.value;
+                        }
+
+                        postAjax('/api/Site/kycVerify', { id: kycID, flag: "emailphone" }, function (data) {
                             console.log(data)
                         }, function (data) {
                             loading ? loading.classList.remove("visible") : void 0;
@@ -2888,7 +2894,13 @@ var show2faPopup = {
                     } else if (type == "reset2fa") {
                         //set2fa.width = 500;
 
-                        postAjax('/api/Site/kycVerify', { id: 1, flag: "emailphonequestions" }, function (data) {
+                        let hkyc = x0("#hkyc");
+                        let kycID = 1;
+                        if (hkyc) {
+                            kycID = hkyc.value;
+                        }
+
+                        postAjax('/api/Site/kycVerify', { id: kycID, flag: "emailphonequestions" }, function (data) {
                             console.log(data)
                         }, function (data) {
                             loading ? loading.classList.remove("visible") : void 0;

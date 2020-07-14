@@ -1,6 +1,7 @@
 ﻿html, body { overflow: visible; overflow-y: scroll; min-height: 100vh; }
 html { overflow-y:visible;}
 html.altStyle, body.altStyle { height: 100vh; height: calc(var(--vh, 1vh) * 100);}
+body.altStyle { animation: breath 115s linear infinite; }
 body { overflow-x: hidden; font-family: 'Open Sans', sans-serif; }
 body form {height:100%; overflow:visible !important;}
 body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
