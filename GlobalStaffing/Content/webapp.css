@@ -387,8 +387,8 @@ input[type="number"] { -moz-appearance: textfield; }
 .modCheckBox > label:after { width: 21px; height: 21px; display: block; content: ""; background: white; position: absolute; top: 2px; right: 19px; transition: all 0.3s ease; border-radius: 50%; }
 .modCheckBox.small > label:after { width: 18px; height: 18px; right: 20px; }
 .modCheckBox > label:empty:before { margin-left: 0; }
-.modCheckBox > input[type="checkbox"]:checked + label:before { background: #71C462; }
-.modCheckBox > input[type="checkbox"]:checked + label:after { right: 2px; }
+.modCheckBox > input[type="checkbox"]:checked + label:before, .modCheckBox > span.aspNetDisabled.checked + label:before { background: #71C462; }
+.modCheckBox > input[type="checkbox"]:checked + label:after, .modCheckBox > span.aspNetDisabled.checked + label:after { right: 2px; }
 .modCheckBox > span.aspNetDisabled { display:none; }
 
 .custom-checkbox { position: relative; margin-bottom: 0; vertical-align: top; cursor: pointer; padding-left: 1.5rem; }
