@@ -596,7 +596,6 @@ Public Class Login
         Dim V As Visitor = SessionBasket.CurrentVisitor
         cboGroup.Items.Clear()
 
-        Debug.Print(V.User.SecretQuestions.Count)
         If V.DeviceAuthorized = False Then
             RenderCode(V)
             mvLogin.ActiveViewIndex = eTab.Authenticate
@@ -623,6 +622,8 @@ Public Class Login
                 V.ActiveCustomer = V.Customers(0)
                 V.IsDirty = True
                 SessionBasket.Visitor = V
+
+                V.SendAdminNotification(V.ActiveCustomer.ID)
 
                 If SessionBasket.WaitingURL = "" Then
                     Response.Redirect("/", True)
@@ -683,6 +684,9 @@ Public Class Login
             End If
         End If
     End Sub
+
+
+
     Private Sub lnkCompany_Click(sender As Object, e As EventArgs) Handles lnkCompany.Click
         Try
             If SessionBasket.CurrentVisitor.Customers Is Nothing AndAlso SessionBasket.CurrentVisitor.User Is Nothing Then

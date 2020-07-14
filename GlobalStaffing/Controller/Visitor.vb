@@ -414,28 +414,37 @@ Public Class Visitor
                     .KYCApproved = Common.ConvertDate(uR("kycApprove")) > DateTime.MinValue,
                     .KYCid = Common.ConvertInteger(uR("kycID")),
                     .SecretQuestionsID = uR("secretQuestionsID").ToString,
-                    .ProfileRestrictions = New List(Of Integer)
+                    .ProfileRestrictions = New List(Of Integer),
+                    .FingerprintData = data,
+                    .NewDeviceUsed = Common.ConvertBoolean(R.Item("deviceStatus"))
                 }
                 User.ProfileRestrictions.AddRange(DS.Tables("Profiles").Select().Select(Function(x) CInt(x.Item("profileID"))))
 
-                If R.Item("deviceStatus") = 1 Then
-                    Dim Theme As Theme = SessionBasket.CurrentTheme("")
-                    Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(IPAddress)
-                    Dim masterMobile As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserAlert)
-                    If masterMobile <> "" Then
-                        Dim text As String = "New sign-in (" & User.Username & ") to your " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
+        End Select
 
-                        Theme.SendSMS(masterMobile, text)
-                    End If
+        Return errorOut
+    End Function
 
-                    Dim masterEmail As String = SessionBasket.EmailNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserAlert)
-                    If masterEmail <> "" Then
-                        Try
-                            Dim subject As String = "New sign-in to your " & Theme.Name & " account"
-                            Dim body As String = "<h4>A new device was used to sign in  (" & User.Username & ") to your " & Theme.Name & " account:</h4>
+    Public Sub SendAdminNotification(CustomerID As Integer)
+        Dim Theme As Theme = SessionBasket.CurrentTheme("")
+        Dim U As User = User
+
+        Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(IPAddress)
+        Dim masterMobile As String = SessionBasket.SMSNotifications(CustomerID, eNotificationType.MasterUserAlert)
+        If masterMobile <> "" Then
+            Dim text As String = "New sign-in (" & U.Username & ") to your " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
+
+            Theme.SendSMS(masterMobile, text)
+        End If
+
+        Dim masterEmail As String = SessionBasket.EmailNotifications(CustomerID, eNotificationType.MasterUserAlert)
+        If masterEmail <> "" Then
+            Try
+                Dim subject As String = "New sign-in to your " & Theme.Name & " account"
+                Dim body As String = "<h4>A new device was used to sign in  (" & User.Username & ") to your " & Theme.Name & " account:</h4>
                             <ul>
-                                <li><b>Account:</b> " & User.Email & "</li>
-                                <li><b>Device:</b> " & data("os") & " " & data("osVersion") & " " & data("browser") & " " & data("browserVersion") & "</li>
+                                <li><b>Account:</b> " & U.Email & "</li>
+                                <li><b>Device:</b> " & U.FingerprintData("os") & " " & U.FingerprintData("osVersion") & " " & U.FingerprintData("browser") & " " & U.FingerprintData("browserVersion") & "</li>
                                 <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
                                 <li><b>IP address:</b> " & IPAddress & "</li>
                             </ul>
@@ -445,19 +454,16 @@ Public Class Visitor
                             </p><center>
                                 <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
                                 </center>
-                            <p></p>
-                            " & If(R.Item("emailSecurityCode").ToString <> "", "<p>Email Security Code: " & R.Item("emailSecurityCode").ToString & "</p>", "")
+                            <p></p>"
 
-                            Theme.SendEmail(masterEmail, subject, body, "")
-                        Catch ex As Exception
-                            LogError("populateUser " & data.ContainsKey("os") & " " & data.ContainsKey("osVersion") & " " & data("browser") & " " & data("browserVersion"), ex.ToString)
-                        End Try
-                    End If
-                End If
-        End Select
 
-        Return errorOut
-    End Function
+                Theme.SendEmail(masterEmail, subject, body, "")
+            Catch ex As Exception
+                LogError("SendAdminNotification " & U.FingerprintData.ContainsKey("os") & " " & U.FingerprintData.ContainsKey("osVersion") & " " & U.FingerprintData("browser") & " " & U.FingerprintData("browserVersion"), ex.ToString)
+            End Try
+        End If
+    End Sub
+
 
     Public Sub LogError(Location As String, errText As String)
         Dim userID As String = "[User --]"

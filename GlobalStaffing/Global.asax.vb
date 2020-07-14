@@ -189,6 +189,7 @@ Public Class Global_asax
                                     V.ActiveCustomer = Cust
                                     V.IsDirty = True
                                     SessionBasket.Visitor = V
+                                    V.SendAdminNotification(Cust.ID)
                                     Response.Redirect("~/wallets", True)
                                     Exit Select
                                 End If

@@ -22,6 +22,8 @@ Public Class User
     Public Property emailSecurityCode As String
     Public Property ProfileRestrictions As List(Of Integer)
     Public Property SecretQuestionsID As String
+    Public Property FingerprintData As Dictionary(Of String, String)
+    Public Property NewDeviceUsed As Boolean
 
 
     Public Property SuperUser As Boolean
