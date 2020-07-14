@@ -1,7 +1,7 @@
 ﻿html, body { overflow: visible; overflow-y: scroll; min-height: 100vh; }
 html { overflow-y:visible;}
 html.altStyle, body.altStyle { height: 100vh; height: calc(var(--vh, 1vh) * 100);}
-body.altStyle { animation: breath 115s linear infinite; }
+.altStyle_bg { position: fixed; width: 100%; height: 100%; z-index: 0; top: 0; left: 0; right: 0; bottom: 0; background-size: cover; background-repeat: no-repeat; animation: breath 115s linear infinite; }
 body { overflow-x: hidden; font-family: 'Open Sans', sans-serif; }
 body form {height:100%; overflow:visible !important;}
 body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
@@ -389,6 +389,7 @@ input[type="number"] { -moz-appearance: textfield; }
 .modCheckBox > label:empty:before { margin-left: 0; }
 .modCheckBox > input[type="checkbox"]:checked + label:before { background: #71C462; }
 .modCheckBox > input[type="checkbox"]:checked + label:after { right: 2px; }
+.modCheckBox > span.aspNetDisabled { display:none; }
 
 .custom-checkbox { position: relative; margin-bottom: 0; vertical-align: top; cursor: pointer; padding-left: 1.5rem; }
 .custom-checkbox input { position: absolute; pointer-events: none; opacity: 0; }
@@ -2222,7 +2223,8 @@ body .growl-notification__image { min-width: 28px;}
    DESKTOP AND TABLETS ONLY
    ========================================================================== */
 @media (min-width: 768px) {
-    body.altStyle { background-size: cover; background-position:center center; background-repeat:no-repeat; }
+
+    body.altStyle { }
     body.altStyle .main_hdr { display: none; }
     body.altStyle .body-content { position: relative; display:table-cell; width:100%; height:100%; vertical-align:middle; padding:30px 0; }
     .altStylePage_wrp { display: table; margin: 0 auto; width: 100%; }

@@ -177,6 +177,7 @@
 
 </head>
 <body id="Body" runat="server">
+    <div id="altStyleBG" class="altStyle_bg" runat="server"></div>
     <script>
         body = x0("body");
         if (body.classList.contains("altStyle")) {

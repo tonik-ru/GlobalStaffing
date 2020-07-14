@@ -41,6 +41,15 @@ Partial Public Class SiteMaster
     Protected WithEvents Body As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''altStyleBG control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents altStyleBG As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''divAvailableFunds control.
     '''</summary>
     '''<remarks>

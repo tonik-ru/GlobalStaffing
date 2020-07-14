@@ -178,7 +178,8 @@ Public Class SiteMaster
             Select Case TypeName(Page).ToLower
                 Case "login_aspx"
                     Body.Attributes("class") &= " altStyle"
-                    Body.Attributes("style") = "background-image:url('" & ThemePath & "/altStyle-1.jpg" & "');"
+                    'Body.Attributes("style") = "background-image:url('" & ThemePath & "/altStyle-1.jpg" & "');"
+                    altStyleBG.Attributes("style") = "background-image:url('" & ThemePath & "/altStyle-1.jpg" & "');"
                 Case "accountverification_aspx"
                     Body.Attributes("class") &= " accver"
             End Select
