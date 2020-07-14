@@ -3080,6 +3080,7 @@ Public Class SessionBasket
                 cache.Remove(key)
             Else
                 cache.Insert(key, value, New CreatePolicy(60, True), True, False)
+                Web.HttpContext.Current.Items(key) = value
             End If
         End Set
     End Property

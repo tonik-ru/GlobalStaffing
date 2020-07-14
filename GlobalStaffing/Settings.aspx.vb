@@ -482,6 +482,8 @@ Public Class Settings
         txtExchangeFee.Text = C.ExchangeFee
         txtSignerEmail.Text = C.SignerEmail
         txtSignerName.Text = C.SignerName
+        txtDumpBTC.Text = C.BackupWalletBTC
+        txtDumpETH.Text = C.BackupWalletETH
 
         txtFeeServiceWallet.Text = C.FeeServiceWallet
         txtFeeReplenishMin.Text = C.feeReplenishMin
@@ -604,6 +606,10 @@ Public Class Settings
 
         chkConfirmOutgoing.Checked = C.ConfirmPaymentSMS
         chkConfirmOutgoing.Enabled = (C.MasterUserID = U.ID)
+        If chkConfirmOutgoing.Checked AndAlso chkConfirmOutgoing.Enabled = False Then
+            chkConfirmOutgoing.CssClass = "checked"
+        End If
+
 
         PopulateDevices()
         PopulateEventLog()
@@ -835,6 +841,8 @@ Public Class Settings
         params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
         params.Add(New SqlParameter("@accountingProxyPrivateID", cboProxyPrivate.SelectedValue))
         params.Add(New SqlParameter("@accountingProxyPublicID", cboProxyPublic.SelectedValue))
+        params.Add(New SqlParameter("@backupWalletETH", txtDumpETH.Text))
+        params.Add(New SqlParameter("@backupWalletBTC", txtDumpBTC.Text))
         params.Add(New SqlParameter("@feeReplenishMin", Val(txtFeeReplenishMin.Text)))
         params.Add(New SqlParameter("@feeExchange", Val(txtExFee.Text)))
         params.Add(New SqlParameter("@feeExchangeMin", Val(txtExMin.Text)))
@@ -886,6 +894,8 @@ Public Class Settings
         C.SignerName = txtSignerName.Text
         C.SignerEmail = txtSignerEmail.Text
         C.OutgoingAgreements = chkOutgoinAgreement.Checked
+        C.BackupWalletETH = txtDumpETH.Text
+        C.BackupWalletBTC = txtDumpBTC.Text
 
         C.FeeServiceWallet = txtFeeServiceWallet.Text
         C.feeReplenishMin = txtFeeReplenishMin.Text

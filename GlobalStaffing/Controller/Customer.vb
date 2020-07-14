@@ -41,6 +41,8 @@ Public Class Customer
     Public Property KYCid As Integer
     Public Property TierID As Integer
     Public Property ConfirmPaymentSMS As Boolean
+    Public Property BackupWalletETH As String
+    Public Property BackupWalletBTC As String
 
     Public Property Permission As UserPermission
     Public Property PreferedCustomer As Boolean
@@ -156,6 +158,8 @@ Public Class Customer
             .KYCid = Common.ConvertInteger(R("kycID"))
             .TierID = Common.ConvertInteger(R("tierID"))
             .ConfirmPaymentSMS = Common.ConvertBoolean(R("confirmPaymentSMS"))
+            .BackupWalletETH = R("backupWalletETH").ToString
+            .BackupWalletBTC = R("backupWalletBTC").ToString
 
             If R.Table.Columns.Contains("PreferedCustomer") Then
                 .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer"))
