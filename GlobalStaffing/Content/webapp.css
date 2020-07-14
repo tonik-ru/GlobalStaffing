@@ -2,7 +2,7 @@
 html { overflow-y:visible;}
 html.altStyle, body.altStyle { height: 100vh; height: calc(var(--vh, 1vh) * 100);}
 .altStyle_bg { display: none; }
-body.altStyle .altStyle_bg {display:block; position: fixed; width: 100%; height: 100%; z-index: 0; top: 0; left: 0; right: 0; bottom: 0; background-size: cover; background-repeat: no-repeat; animation: breath 115s linear infinite; }
+body.altStyle .altStyle_bg { display: block; position: fixed; width: 100%; height: 100%; z-index: 0; top: 0; left: 0; right: 0; bottom: 0; background-size: cover; background-repeat: no-repeat; background-position: center center; animation: breath 115s linear infinite; }
 body { overflow-x: hidden; font-family: 'Open Sans', sans-serif; }
 body form {height:100%; overflow:visible !important;}
 body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
