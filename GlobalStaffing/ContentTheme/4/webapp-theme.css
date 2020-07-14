@@ -52,7 +52,7 @@ a:hover { color: #0056b3;}
 .muted > a { color: #767c8c; }
 
 /* states */
-.h-primary:hover, .h-primary.active  { background: #214ee2 !important; color: white !important; }
+.h-primary:hover, .h-primary.active { background: #214ee2 !important; color: white !important; }
 
 svg.text-danger { fill: #dc3545 !important; }
 svg.text-success { fill: #28a745 !important; }
@@ -72,7 +72,7 @@ input.match_context_dd, input.form-control.match_context_dd { border: 1px solid 
 .main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { color: #214ee2; }
 .main_nav .nav_itemMega .dropdown-item:focus { color: white; background: #214ee2; }
 
-.hdr_logo img { width: 112px; }
+.hdr_logo img { width: 179px; }
 
 header .divAvailableFunds a.hdr_depo_icn:hover { background: #214ee2; border-color: #214ee2; color: white; }
 
@@ -157,6 +157,7 @@ table.modv2 > thead > tr > th { border-top: 1px solid #dfe2ef; border-bottom: 1p
 .switch_tabs > a { color: #515b6c !important; }
 body.notReady .switch_tabs > a { border-color: transparent !important; color: #13171E !important; }
 .switch_tabs > a:hover, .switch_tabs > a.active, .OverlayBox .switch_tabs > a:hover, .OverlayBox .switch_tabs > a.active { border-color: #214ee2; color: #214ee2; }
+.switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab { color: #13171E !important; }
 .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab.active { color: #214ee2 !important; }
 
 .switch_tabs.buttons > a { background: white; border: 1px solid #c9d0e4; color: #6c7696; }
@@ -199,7 +200,7 @@ body.notReady .switch_tabs > a { border-color: transparent !important; color: #1
    ========================================================================== */
 @media (min-width: 768px) {
     /* login */
-    .gs-logo-login img { width: 160px; }
+    .gs-logo-login img { width: 200px; }
 }
 
 
@@ -213,4 +214,5 @@ body.notReady .switch_tabs > a { border-color: transparent !important; color: #1
     /* login */
     .gs-logo-login img { width: 130px; }
     .gs-logo-login.lg img { width: 180px; }
+
 }

@@ -2851,7 +2851,6 @@ var show2faPopup = {
                 saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + formatter.format(sendAmount) + "</b></span>"
             }
 
-
             if (type != "none") {
                 var text = "<h2>Two-Factor Authentication</h2>" + saCnfrm +"<p>Please enter your token key</p>";
                 var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Token...' value='' autocomplete='off'/>";
@@ -2865,15 +2864,40 @@ var show2faPopup = {
 
                 if (set2fa.content == "") {
                     if (type == "password") {
-                        text = "<h2>Password Required</h2>" + saCnfrm +"<p>Please enter your password</p>";
+                        text = "<h2>Password Required</h2>" + saCnfrm + "<p>Please enter your password</p>";
                         form = "<input type='password' id='txtPass' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Password' value='' autocomplete='off'/>";
                     } else if (type == "pin") {
-                        text = "<h2>Pin Required</h2>" + saCnfrm +"<p>Please enter your PIN code</p>";
+                        text = "<h2>Pin Required</h2>" + saCnfrm + "<p>Please enter your PIN code</p>";
                         form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
                     } else if (type == "2fa-pin") {
-                        text = "<h2>Authentication Needed</h2>" + saCnfrm +"<p>Please enter your two-Factor authentication token and your PIN code</p>";
+                        text = "<h2>Authentication Needed</h2>" + saCnfrm + "<p>Please enter your two-Factor authentication token and your PIN code</p>";
                         form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
                             "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
+                    } else if (type == "resetQuestions") {
+
+                        postAjax('/api/Site/kycVerify', { id: 1, flag: "emailphone" }, function (data) {
+                            console.log(data)
+                        }, function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            ajaxErrorMulti(data, true);
+                        });
+
+                        text = "<h2>Security Questions Reset</h2><p>You are about to reset your security questions. We have sent you two codes via SMS and into your inbox. Please enter them below to continue.</p>";
+                        form = "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                            "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Email Code' value='' autocomplete='off'/>";
+                    } else if (type == "reset2fa") {
+                        //set2fa.width = 500;
+
+                        postAjax('/api/Site/kycVerify', { id: 1, flag: "emailphonequestions" }, function (data) {
+                            console.log(data)
+                        }, function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            ajaxErrorMulti(data, true);
+                        });
+
+                        text = "<h2>Two-Factor Authentication Reset</h2><p>We have sent you two codes by SMS and Email. Please enter the codes and your security questions to continue.</p>";
+                        form = "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                            "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Email Code' value='' autocomplete='off'/>";
                     }
                     content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                         "<div class='s2fa_content text-center'>" +
@@ -2890,7 +2914,7 @@ var show2faPopup = {
 
 
                 var ob = "<div class='s2fa_bg'></div>";
-                var obc = "<div class='s2fa_box " + set2fa.customclass +"'>" +
+                var obc = "<div class='s2fa_box animated zoomIn animated-fast  " + set2fa.customclass +"'>" +
                     "<div class='s2fa_boxinr'>" +
                     content +
                     "</div>";
@@ -2901,8 +2925,12 @@ var show2faPopup = {
                     set2fa.onOpen.call(this);
                 }
 
-                show2faPopup.resize();
-                show2faPopup.setsize();
+                setTimeout(function () {
+                    show2faPopup.resize();
+                    show2faPopup.setsize();
+                    show2faPopup.resize();
+                    show2faPopup.setsize();
+                }, 0);
 
 
                 catchEnterKey(true);
@@ -3014,6 +3042,25 @@ function close2fa(run) {
     $(window).unbind("scroll.s2faScroll");
     catchEnterKey($(".OverlayBox").length > 0);
 
+}
+
+function resetQuestions(token) {
+    alert(token)
+}
+
+function askSecQuestions(token) {
+    content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon'><h2>Two-Factor Authentication Reset</h2><p>Please answer your security questions to reset your 2fa.</p><input type='number' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Code...'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"secQuestions\");' class='btn btn-primary'>Reset</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
+    show2faPopup.setup({
+        content: content,
+        customclass: "editModule popIt text-center ",
+        width: 400,
+        onOpen: function () {
+            setTimeout(function () {
+                //document.getElementById("txtCode").click();
+               // document.getElementById("txtCode").focus();
+            }, 300);
+        }
+    });
 }
 
 function selectAll() {

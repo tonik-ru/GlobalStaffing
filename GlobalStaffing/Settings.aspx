@@ -221,6 +221,7 @@
                                                     </div>
                                                 </div>
 
+                                                <br>
 
                                                 <label for="txtFirst">Secret Question 1:</label>
                                                 <asp:DropDownList ID="cboQuestion1" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
@@ -233,7 +234,15 @@
                                                 <label for="txtFirst">Secret Question 3:</label>
                                                 <asp:DropDownList ID="cboQuestion3" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
                                                 <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
-                                            </div>                            
+
+                                                <a href="javascript:void(0)" data-2Fa="resetQuestions" data-2Farun='resetQuestions(~token~)' onclick='show2fa(this, false);' class="link-icon"><svg class="icon-refresh"><use xlink:href="/Content/icons/icons.svg#icon-refresh"></use></svg>Reset Secret Questions</a>
+                                                
+                                                <br>Temporary placement: <a href="javascript:void(0)" data-2Fa="reset2fa" data-2Farun='askSecQuestions(~token~)' onclick='show2fa(this, false);' class="link-icon"><svg class="icon-refresh"><use xlink:href="/Content/icons/icons.svg#icon-refresh"></use></svg>Reset 2FA</a>
+
+                                            </div>                
+                                            
+                                            <br>
+
                                             <div class="form-group">
                                                 <label for="txtEmailSecretCode">Email Secret Code:</label>
                                                 <asp:TextBox ID="txtUserEmailSecretCode" runat="server" CssClass="form-control"></asp:TextBox>
