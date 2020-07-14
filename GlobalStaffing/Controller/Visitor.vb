@@ -413,12 +413,7 @@ Public Class Visitor
                     .SuperUser = Common.ConvertBoolean(uR.Item("SuperUser")),
                     .KYCApproved = Common.ConvertDate(uR("kycApprove")) > DateTime.MinValue,
                     .KYCid = Common.ConvertInteger(uR("kycID")),
-                    .Question1ID = Common.ConvertInteger(uR("question1id")),
-                    .Question1Answer = uR("question1answer").ToString,
-                    .Question2ID = Common.ConvertInteger(uR("question2id")),
-                    .Question2Answer = uR("question2answer").ToString,
-                    .Question3ID = Common.ConvertInteger(uR("question3id")),
-                    .Question3Answer = uR("question3answer").ToString,
+                    .SecretQuestionsID = uR("secretQuestionsID").ToString,
                     .ProfileRestrictions = New List(Of Integer)
                 }
                 User.ProfileRestrictions.AddRange(DS.Tables("Profiles").Select().Select(Function(x) CInt(x.Item("profileID"))))

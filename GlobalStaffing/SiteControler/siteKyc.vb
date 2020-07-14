@@ -184,14 +184,14 @@ Public Class siteKyc
             If SessionBasket.CurrentVisitor.User IsNot Nothing Then
                 securityCode = SessionBasket.CurrentVisitor.User.emailSecurityCode
             End If
-            Theme.SendEmail(KYC.EmailAddress, "Verification Code", "<p>Your verification Code Is " & KYC.EmailVerificationCode & "</p><p>Above code Is valid For 15 minutes</p><p>If you didn't request this code please contact us</p>", securityCode)
+            Theme.SendEmail(KYC.EmailAddress, "Verification Code", "<p>Your verification Code Is " & KYC.EmailVerificationCode & "</p><p>Above code Is valid For 5 minutes</p><p>If you didn't request this code please contact us</p>", securityCode)
 
             sent = True
         End If
         If Flag = "emailphone" OrElse Flag = "phone" Then
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
             Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & KYC.MobileCountryCode & "'")(0)
-            Theme.SendSMS("+" & countryR("countryPhoneCode") & KYC.Mobile, "Your verification Code is " & KYC.MobileVerificationCode & "." & vbCrLf & "Code is valid for 15 minutes")
+            Theme.SendSMS("+" & countryR("countryPhoneCode") & KYC.Mobile, "Your verification Code is " & KYC.MobileVerificationCode & "." & vbCrLf & "Code is valid for 5 minutes")
 
             sent = True
         End If
@@ -227,7 +227,7 @@ Public Class siteKyc
         Dim params As New List(Of SqlParameter)
 
         If flag = "emailphone" OrElse flag = "email" Then
-            If KYC.EmailVerificationCode = code AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
+            If KYC.EmailVerificationCode = code AndAlso KYC.VerificationDate.AddMinutes(5) > Now Then
                 params.Add(New SqlParameter("@emailAddressVerified", 1))
                 KYC.EmailVerified = 1
                 If U IsNot Nothing Then U.EmailVerified = True
@@ -237,7 +237,7 @@ Public Class siteKyc
             End If
         End If
         If flag = "emailphone" OrElse flag = "phone" Then
-            If KYC.MobileVerificationCode = code AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
+            If KYC.MobileVerificationCode = code AndAlso KYC.VerificationDate.AddMinutes(5) > Now Then
                 params.Add(New SqlParameter("@phoneMobileVerified", 1))
                 KYC.MobileVerified = 1
                 If U IsNot Nothing Then U.MobileVerified = True

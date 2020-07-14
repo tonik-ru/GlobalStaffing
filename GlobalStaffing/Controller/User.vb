@@ -3,6 +3,7 @@
 <Serializable()>
 Public Class User
     Private _TwoFactorKey As String
+    Private _secretQuestions As String
     Public Property ID As Integer
     Public Property Username As String
     Public Property Password As String
@@ -20,12 +21,7 @@ Public Class User
     Public Property KYCid As Integer
     Public Property emailSecurityCode As String
     Public Property ProfileRestrictions As List(Of Integer)
-    Public Property Question1ID As Integer
-    Public Property Question1Answer As String
-    Public Property Question2ID As Integer
-    Public Property Question2Answer As String
-    Public Property Question3ID As Integer
-    Public Property Question3Answer As String
+    Public Property SecretQuestionsID As String
 
 
     Public Property SuperUser As Boolean
@@ -44,6 +40,47 @@ Public Class User
         End Get
         Set(value As String)
             _TwoFactorKey = value
+        End Set
+    End Property
+
+    Public Property SecretQuestions As List(Of DataItem)
+        Get
+            If SecretQuestionsID = "" Then
+                Return Nothing
+            End If
+
+            If SecretQuestionsID <> "" AndAlso _secretQuestions = "" Then
+                Dim vault As New DataManager(Nothing) With {
+                 .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                 .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                 .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                _secretQuestions = vault.GetString(0, New VaultClient.StorageKey(SecretQuestionsID))
+            End If
+
+            Return Split(_secretQuestions, "~!~").Select(Function(x)
+                                                             Dim parts = Split(x, "^^")
+                                                             Return New DataItem() With {.ID = parts(0), .Value = parts(1)}
+                                                         End Function).ToList
+        End Get
+        Set(value As List(Of DataItem))
+            Dim vault As New DataManager(Nothing) With {
+                 .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                 .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                 .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+            If SecretQuestionsID <> "" Then
+                vault.RemoveData(New StorageKey(SecretQuestionsID))
+            End If
+
+            If value Is Nothing Then
+                SecretQuestionsID = ""
+            Else
+                Dim questions As String = Join(value.Select(Function(x) x.ID & "^^" & x.Value).ToArray, "~!~")
+
+                Dim temp As IStorageKey = vault.AddString(questions)
+                SecretQuestionsID = temp.EncodedKey
+            End If
         End Set
     End Property
 

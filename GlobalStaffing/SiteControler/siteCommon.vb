@@ -234,6 +234,4 @@ Public Class siteCommon
         OutputResponse.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
         Return False
     End Function
-
-
 End Class

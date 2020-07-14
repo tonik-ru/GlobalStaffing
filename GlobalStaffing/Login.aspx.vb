@@ -22,6 +22,7 @@ Public Class Login
         Verify = 7
         Terms = 8
         Security = 9
+        SecurityReset = 10
     End Enum
 
     Private Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As Boolean
@@ -227,9 +228,8 @@ Public Class Login
                     altStylePage_wrp.Attributes("class") &= " login"
                     gsLogo.Attributes("class") &= " lg"
                 End If
-                'needs locking for high load .. might conflich with two hits at the same milliseconds
-                Dim rnd = New Random(DateTime.Now.Millisecond)
-                hTempID.Value = rnd.Next(100, 99999999) * -1
+
+                hTempID.Value = SessionBasket.RandomNumber(100, 99999999) * -1
 
             ElseIf Request.Form("g-Recaptcha-Response") <> "" AndAlso mvLogin.ActiveViewIndex <> eTab.ForgotPass AndAlso mvLogin.ActiveViewIndex <> eTab.Terms Then
                 butLogin_Click(sender, e)
@@ -596,9 +596,28 @@ Public Class Login
         Dim V As Visitor = SessionBasket.CurrentVisitor
         cboGroup.Items.Clear()
 
+        Debug.Print(V.User.SecretQuestions.Count)
         If V.DeviceAuthorized = False Then
             RenderCode(V)
             mvLogin.ActiveViewIndex = eTab.Authenticate
+        ElseIf V.User IsNot Nothing AndAlso V.User.SecretQuestionsID = "" Then
+            cboQuestion1m.Items.Insert(0, New ListItem("Choose one", 0))
+            cboQuestion1m.SelectedIndex = 0
+            For Each item In SessionBasket.SecretQuestions(1)
+                cboQuestion1m.Items.Add(New ListItem(item.Value, item.Key))
+            Next
+            cboQuestion2m.Items.Insert(0, New ListItem("Choose one", 0))
+            cboQuestion2m.SelectedIndex = 0
+            For Each item In SessionBasket.SecretQuestions(2)
+                cboQuestion2m.Items.Add(New ListItem(item.Value, item.Key))
+            Next
+            cboQuestion3m.Items.Insert(0, New ListItem("Choose one", 0))
+            cboQuestion3m.SelectedIndex = 0
+            For Each item In SessionBasket.SecretQuestions(3)
+                cboQuestion3m.Items.Add(New ListItem(item.Value, item.Key))
+            Next
+
+            mvLogin.ActiveViewIndex = eTab.SecurityReset
         ElseIf V.User IsNot Nothing AndAlso V.ActiveCustomer Is Nothing Then
             If V.Customers.Count = 1 Then
                 V.ActiveCustomer = V.Customers(0)
@@ -792,6 +811,14 @@ Public Class Login
 
             Dim inviteID As Integer = 0
             Dim customerId As Integer = 0
+
+            Dim questions As New List(Of DataItem)
+            Dim U As New User
+            questions.Add(New DataItem() With {.ID = cboQuestion1.SelectedValue, .Value = txtQuestion1.Text})
+            questions.Add(New DataItem() With {.ID = cboQuestion2.SelectedValue, .Value = txtQuestion2.Text})
+            questions.Add(New DataItem() With {.ID = cboQuestion3.SelectedValue, .Value = txtQuestion3.Text})
+            U.SecretQuestions = questions
+
             If ViewState("inviteData") IsNot Nothing Then
                 Dim R As DataRow = CType(ViewState("inviteData"), DataTable).Rows(0)
                 inviteID = R("id")
@@ -813,18 +840,12 @@ Public Class Login
                 params.Add(New SqlParameter("@fname", txtNewFirst.Text.Trim))
                 params.Add(New SqlParameter("@lname", txtNewLast.Text.Trim))
                 params.Add(New SqlParameter("@emailAddress", txtNewEmail.Text.Trim))
-                params.Add(New SqlParameter("@question1id", cboQuestion1.SelectedValue))
-                params.Add(New SqlParameter("@question1answer", txtQuestion1.Text))
-                params.Add(New SqlParameter("@question2id", cboQuestion2.SelectedValue))
-                params.Add(New SqlParameter("@question2answer", txtQuestion2.Text))
-                params.Add(New SqlParameter("@question3id", cboQuestion3.SelectedValue))
-                params.Add(New SqlParameter("@question3answer", txtQuestion3.Text))
+                params.Add(New SqlParameter("@secretQuestionsID", U.SecretQuestionsID))
                 params.Add(New SqlParameter("@emailAddressVerified", 1))
                 params.Add(New SqlParameter("@phoneMobileVerified", 1))
                 params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
                 params.Add(New SqlParameter("@phoneMobileCarrier", phoneInfo.CarrierName))
                 params.Add(New SqlParameter("@phoneMobile", txtNewMobile.Text.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
-
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
                 ID = DT.Rows(0).Item("id") 'refresh if new record
@@ -840,12 +861,7 @@ Public Class Login
                 params.Add(New SqlParameter("@fname", txtNewFirst.Text.Trim))
                 params.Add(New SqlParameter("@lname", txtNewLast.Text.Trim))
                 params.Add(New SqlParameter("@emailAddress", txtNewEmail.Text.Trim))
-                params.Add(New SqlParameter("@question1id", cboQuestion1.SelectedValue))
-                params.Add(New SqlParameter("@question1answer", txtQuestion1.Text))
-                params.Add(New SqlParameter("@question2id", cboQuestion2.SelectedValue))
-                params.Add(New SqlParameter("@question2answer", txtQuestion2.Text))
-                params.Add(New SqlParameter("@question3id", cboQuestion3.SelectedValue))
-                params.Add(New SqlParameter("@question3answer", txtQuestion3.Text))
+                params.Add(New SqlParameter("@secretQuestionsID", U.SecretQuestionsID))
                 params.Add(New SqlParameter("@emailAddressVerified", 1))
                 params.Add(New SqlParameter("@phoneMobileVerified", 1))
                 params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
@@ -1226,6 +1242,44 @@ Public Class Login
         End Try
     End Sub
 
+    Private Sub butSecurity_Click(sender As Object, e As EventArgs) Handles butSecurity.Click
+        Try
+            If txtQuestion1m.Text.Trim = "" OrElse cboQuestion1m.SelectedIndex <= 0 Then
+                LoginShowError("Security Questions are required")
+                Exit Sub
+            End If
+            If txtQuestion2m.Text.Trim = "" OrElse cboQuestion2m.SelectedIndex <= 0 Then
+                LoginShowError("Security Questions are required")
+                Exit Sub
+            End If
+            If txtQuestion3m.Text.Trim = "" OrElse cboQuestion3m.SelectedIndex <= 0 Then
+                LoginShowError("Security Questions are required")
+                Exit Sub
+            End If
+
+            Dim questions As New List(Of DataItem)
+            questions.Add(New DataItem() With {.ID = cboQuestion1m.SelectedValue, .Value = txtQuestion1m.Text})
+            questions.Add(New DataItem() With {.ID = cboQuestion2m.SelectedValue, .Value = txtQuestion2m.Text})
+            questions.Add(New DataItem() With {.ID = cboQuestion3m.SelectedValue, .Value = txtQuestion3m.Text})
+            SessionBasket.CurrentVisitor.User.SecretQuestions = questions
+
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@username", SessionBasket.CurrentVisitor.User.Username))
+            params.Add(New SqlParameter("@customerID", 0))
+            params.Add(New SqlParameter("@secretQuestionsID", SessionBasket.CurrentVisitor.User.SecretQuestionsID))
+
+            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+            SessionBasket.CurrentVisitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+
+
+            CheckCompany()
+        Catch ex As Exception
+            LoginShowError(ex.ToString)
+        End Try
+    End Sub
 
     Public Class ReCaptchaClassGS
         Public Shared Function Validate(ByVal EncodedResponse As String) As String

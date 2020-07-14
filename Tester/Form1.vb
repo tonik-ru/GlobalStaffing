@@ -361,9 +361,6 @@ Public Class Form1
     End Sub
 
     Private Sub Button7_Click(sender As Object, e As EventArgs) Handles Button7.Click
-        Dim url As String = "https://api.rightsignature.com/public/v1/documents"
-        Dim wc As New Net.WebClient
-        wc.Headers("")
-        Dim resp = wc.DownloadString(url)
+
     End Sub
 End Class

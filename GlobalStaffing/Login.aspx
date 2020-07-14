@@ -284,6 +284,38 @@
                 </div>
             </asp:View>
 
+            <asp:View ID="viewMissingSecurity" runat="server">
+                <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox">
+                    <div class="db w100 p30 pb10 text-left">
+                        <h5 class="mb-4 t-6 text-left">Your Account Recovery Secure Questions</h5>
+                        <div class='form-group row'>
+                            <Label Class='col-sm-4 col-form-label'>Secret Question 1:</label>
+                            <div class='col-sm-8'>
+                                <asp:DropDownList ID="cboQuestion1m" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
+                                <asp:TextBox ID="txtQuestion1m" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
+                            </div>
+                        </div>
+                        <div class='form-group row'>
+                            <Label Class='col-sm-4 col-form-label'>Secret Question 2:</label>
+                            <div class='col-sm-8'>
+                                <asp:DropDownList ID="cboQuestion2m" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
+                                <asp:TextBox ID="txtQuestion2m" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
+                            </div>
+                        </div>
+                        <div class='form-group row'>
+                            <Label Class='col-sm-4 col-form-label'>Secret Question 3:</label>
+                            <div class='col-sm-8'>
+                                <asp:DropDownList ID="cboQuestion3m" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
+                                <asp:TextBox ID="txtQuestion3m" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
+                            </div>
+                        </div>
+                        <div class="loginBoxWrp nb mt-4">
+                            <asp:Button ID="butSecurity" runat="server" Text="Continue" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                        </div>
+                    </div>
+
+                </div>
+            </asp:View>
         </asp:MultiView>
     </div>
 

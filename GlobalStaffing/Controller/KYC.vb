@@ -145,15 +145,12 @@ Public Class KYC
     End Function
 
     Public Sub GenerateVerificationCode(AllowLetters As Boolean)
-        Dim code As String = RandomCode(AllowLetters)
-
         Me.EmailVerificationCode = RandomCode(AllowLetters)
         Me.MobileVerificationCode = RandomCode(AllowLetters)
         Me.VerificationDate = Now
     End Sub
 
     Public Shared Function RandomCode(AllowLetters As Boolean) As String
-        Randomize()
         Dim R As Random = New Random(Now.Millisecond)
 
         Dim i As Integer

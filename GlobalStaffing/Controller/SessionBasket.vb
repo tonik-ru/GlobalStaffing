@@ -1767,7 +1767,6 @@ Public Class SessionBasket
             Return rows(0)("proxy")
         ElseIf LoadDefault Then
             rows = DT.Select("proxyZoneID = 1")
-            Randomize()
             Dim Rnd = New Random(DateTime.Now.Millisecond)
             Dim index As Integer = Rnd.Next(0, rows.Count - 1)
             Return rows(index)("proxy")
@@ -3240,5 +3239,34 @@ Public Class SessionBasket
             Web.HttpContext.Current.Items(key) = theme
         End If
         Return theme
+    End Function
+
+
+    Public Shared Function RandomNumber(Min As Integer, Max As Integer) As Integer
+        Dim key As String = "randomSeed"
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim rnd As Random
+
+        rnd = CType(cache.Retrieve(key, False), Random)
+
+        If rnd Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(1), False, False)
+
+                Try
+                    rnd = New Random
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                rnd = CType(PollForCachedObj(key), Random)
+            Catch ex As Exception
+                Throw New Exception("Error getting Themes", ex)
+            End Try
+        End If
+
+        Return rnd.Next(Min, Max)
     End Function
 End Class

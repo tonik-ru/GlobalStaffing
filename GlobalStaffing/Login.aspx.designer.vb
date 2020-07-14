@@ -606,4 +606,76 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents butPreRegister2 As Global.System.Web.UI.WebControls.Button
+    
+    '''<summary>
+    '''viewMissingSecurity control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents viewMissingSecurity As Global.System.Web.UI.WebControls.View
+    
+    '''<summary>
+    '''cboQuestion1m control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboQuestion1m As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtQuestion1m control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtQuestion1m As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboQuestion2m control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboQuestion2m As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtQuestion2m control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtQuestion2m As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboQuestion3m control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboQuestion3m As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtQuestion3m control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtQuestion3m As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''butSecurity control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents butSecurity As Global.System.Web.UI.WebControls.Button
 End Class

@@ -277,6 +277,8 @@ Public Class Settings
     End Sub
 
     Private Function SaveUser()
+        Dim phoneInfo As siteKyc.PhoneDetail = Nothing
+
         If txtFirst.Text.Trim = "" Then
             Master.PopError(False, "First Name Is required", "")
             Return False
@@ -285,15 +287,40 @@ Public Class Settings
             Master.PopError(False, "Email Address Is required", "")
             Return False
         End If
-        If txtUserMobile.Text.Trim = "" OrElse cboPhoneCountry.SelectedValue = "" Then
-            Master.PopError(False, "Mobile phone Is required", "")
+        If txtQuestion1.ReadOnly = False AndAlso (txtQuestion1.Text.Trim = "" OrElse cboQuestion1.SelectedIndex <= 0) Then
+            Master.PopError(False, "Security Questions are required", "")
+            Return False
+        End If
+        If txtQuestion2.ReadOnly = False AndAlso (txtQuestion2.Text.Trim = "" OrElse cboQuestion2.SelectedIndex <= 0) Then
+            Master.PopError(False, "Security Questions are required", "")
+            Return False
+        End If
+        If txtQuestion3.ReadOnly = False AndAlso (txtQuestion3.Text.Trim = "" OrElse cboQuestion3.SelectedIndex <= 0) Then
+            Master.PopError(False, "Security Questions are required", "")
             Return False
         End If
 
-        Dim phoneInfo = siteKyc.GetPhoneNumberDetails(cboPhoneCountry.SelectedValue, txtUserMobile.Text.Trim)
-        If phoneInfo.ErrorText <> "" Then
-            Master.PopError(False, phoneInfo.ErrorText, "")
-            Return False
+
+        If txtUserMobile.Text <> SessionBasket.CurrentVisitor.User.Mobile Then
+            If txtUserMobile.Text.Trim = "" OrElse cboPhoneCountry.SelectedValue = "" Then
+                Master.PopError(False, "Mobile phone Is required", "")
+                Return False
+            End If
+
+            phoneInfo = siteKyc.GetPhoneNumberDetails(cboPhoneCountry.SelectedValue, txtUserMobile.Text.Trim)
+            If phoneInfo.ErrorText <> "" Then
+                Master.PopError(False, phoneInfo.ErrorText, "")
+                Return False
+            End If
+        End If
+
+
+        If txtQuestion1.ReadOnly = False AndAlso txtQuestion1.Text.Trim <> "" Then
+            Dim questions As New List(Of DataItem)
+            questions.Add(New DataItem() With {.ID = cboQuestion1.SelectedValue, .Value = txtQuestion1.Text})
+            questions.Add(New DataItem() With {.ID = cboQuestion2.SelectedValue, .Value = txtQuestion2.Text})
+            questions.Add(New DataItem() With {.ID = cboQuestion3.SelectedValue, .Value = txtQuestion3.Text})
+            SessionBasket.CurrentVisitor.User.SecretQuestions = questions
         End If
 
         Dim params As New List(Of SqlParameter)
@@ -308,23 +335,14 @@ Public Class Settings
         If txtUserEmail.Text <> SessionBasket.CurrentVisitor.User.Email Then
             params.Add(New SqlParameter("@emailAddressVerified", 0))
         End If
-        params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
-        params.Add(New SqlParameter("@phoneMobileCarrier", phoneInfo.CarrierName))
-        params.Add(New SqlParameter("@phoneMobile", txtUserMobile.Text.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
         If txtUserMobile.Text <> SessionBasket.CurrentVisitor.User.Mobile Then
+            params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
+            params.Add(New SqlParameter("@phoneMobileCarrier", phoneInfo.CarrierName))
+            params.Add(New SqlParameter("@phoneMobile", txtUserMobile.Text.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
             params.Add(New SqlParameter("@phoneMobileVerified", 0))
         End If
         If Val(cboQuestion1.SelectedValue) > 0 AndAlso txtQuestion1.Text.Trim <> "" Then
-            params.Add(New SqlParameter("@question1id", cboQuestion1.SelectedValue))
-            params.Add(New SqlParameter("@question1answer", txtQuestion1.Text))
-        End If
-        If Val(cboQuestion2.SelectedValue) > 0 AndAlso txtQuestion2.Text.Trim <> "" Then
-            params.Add(New SqlParameter("@question2id", cboQuestion2.SelectedValue))
-            params.Add(New SqlParameter("@question2answer", txtQuestion2.Text))
-        End If
-        If Val(cboQuestion3.SelectedValue) > 0 AndAlso txtQuestion3.Text.Trim <> "" Then
-            params.Add(New SqlParameter("@question3id", cboQuestion3.SelectedValue))
-            params.Add(New SqlParameter("@question3answer", txtQuestion3.Text))
+            params.Add(New SqlParameter("@secretQuestionsID", SessionBasket.CurrentVisitor.User.SecretQuestionsID))
         End If
 
         Try
@@ -343,6 +361,8 @@ Public Class Settings
         SessionBasket.CurrentVisitor.User.Email = txtUserEmail.Text
         SessionBasket.CurrentVisitor.User.Mobile = txtUserMobile.Text
         SessionBasket.CurrentVisitor.User.emailSecurityCode = txtUserEmailSecretCode.Text
+        SessionBasket.CurrentVisitor.User.Mobile = txtUserMobile.Text
+
         SessionBasket.CurrentVisitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
 
@@ -536,37 +556,39 @@ Public Class Settings
             End If
         Next
 
-        For Each item In SessionBasket.SecretQuestions(1)
-            cboQuestion1.Items.Add(New ListItem(item.Value, item.Key))
-        Next
-        If U.Question1ID = 0 Then
+        If U.SecretQuestionsID = "" Then
+            For Each item In SessionBasket.SecretQuestions(1)
+                cboQuestion1.Items.Add(New ListItem(item.Value, item.Key))
+            Next
             cboQuestion1.Items.Insert(0, New ListItem("Choose one", 0))
             cboQuestion1.SelectedIndex = 0
-        Else
-            cboQuestion1.SelectedValue = U.Question1ID
-            txtQuestion1.Text = U.Question1Answer
-        End If
 
-        For Each item In SessionBasket.SecretQuestions(2)
-            cboQuestion2.Items.Add(New ListItem(item.Value, item.Key))
-        Next
-        If U.Question2ID = 0 Then
+            For Each item In SessionBasket.SecretQuestions(2)
+                cboQuestion2.Items.Add(New ListItem(item.Value, item.Key))
+            Next
             cboQuestion2.Items.Insert(0, New ListItem("Choose one", 0))
             cboQuestion2.SelectedIndex = 0
-        Else
-            cboQuestion2.SelectedValue = U.Question2ID
-            txtQuestion2.Text = U.Question2Answer
-        End If
 
-        For Each item In SessionBasket.SecretQuestions(3)
-            cboQuestion3.Items.Add(New ListItem(item.Value, item.Key))
-        Next
-        If U.Question3ID = 0 Then
+            For Each item In SessionBasket.SecretQuestions(3)
+                cboQuestion3.Items.Add(New ListItem(item.Value, item.Key))
+            Next
             cboQuestion3.Items.Insert(0, New ListItem("Choose one", 0))
             cboQuestion3.SelectedIndex = 0
         Else
-            cboQuestion3.SelectedValue = U.Question3ID
-            txtQuestion3.Text = U.Question3Answer
+            cboQuestion1.Visible = False
+            txtQuestion1.Text = ""
+            txtQuestion1.ReadOnly = True
+            txtQuestion1.Attributes("placeholder") = "hidden..."
+
+            cboQuestion2.Visible = False
+            txtQuestion2.Text = ""
+            txtQuestion2.ReadOnly = True
+            txtQuestion2.Attributes("placeholder") = "hidden..."
+
+            cboQuestion3.Visible = False
+            txtQuestion3.Text = ""
+            txtQuestion3.ReadOnly = True
+            txtQuestion3.Attributes("placeholder") = "hidden..."
         End If
 
         cboStatusColor()
