@@ -178,7 +178,7 @@ Public Class siteKyc
         KYC.GenerateVerificationCode(False)
         SessionBasket.KYC(KYCid) = KYC
 
-        If Flag = "emailphone" OrElse Flag = "email" Then
+        If Flag = "emailphone" OrElse Flag = "email" OrElse Flag = "emailphonequestions" Then
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
             Dim securityCode As String = ""
             If SessionBasket.CurrentVisitor.User IsNot Nothing Then
@@ -188,7 +188,7 @@ Public Class siteKyc
 
             sent = True
         End If
-        If Flag = "emailphone" OrElse Flag = "phone" Then
+        If Flag = "emailphone" OrElse Flag = "phone" OrElse Flag = "emailphonequestions" Then
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
             Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & KYC.MobileCountryCode & "'")(0)
             Theme.SendSMS("+" & countryR("countryPhoneCode") & KYC.Mobile, "Your verification Code is " & KYC.MobileVerificationCode & "." & vbCrLf & "Code is valid for 5 minutes")
@@ -204,10 +204,19 @@ Public Class siteKyc
         Dim KYC As KYC = SessionBasket.KYC(ReqParams("id"))
         Dim flag As String = ReqParams("flag")
 
-        If VerifyStart(ReqParams("id"), ReqParams("flag")) Then
+        If KYC IsNot Nothing AndAlso VerifyStart(ReqParams("id"), ReqParams("flag")) Then
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             If flag = "emailphone" OrElse flag = "phone" Then
                 res.Content = New StringContent(KYC.Mobile)
+            ElseIf flag = "emailphonequestions" Then
+                Dim U As New User With {.ID = KYC.UserID}
+                Dim output As New List(Of String)
+                output.AddRange(U.SecretQuestions.Select(Function(x) x.Value).ToList)
+
+                Dim js As New Script.Serialization.JavaScriptSerializer()
+                js.RecursionLimit = 500
+
+                res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
             End If
             Return res
         Else
