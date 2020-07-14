@@ -153,11 +153,14 @@ Public Class SiteMaster
                                     </div>
                                  </a>"
                 End If
+
+                hkyc.Value = SessionBasket.CurrentVisitor.User.KYCid
             Else
                 WelcomeText = "<a Class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
                 divAvailableFunds.Visible = False
                 divAvailableFundsHam.Visible = False
                 menu.Visible = False
+                hkyc.Value = ""
             End If
 
             If SessionBasket.CurrentVisitor?.User?.Fname = "" AndAlso Page.Title = "Home Page" Then

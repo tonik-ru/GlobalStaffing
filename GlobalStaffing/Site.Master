@@ -471,6 +471,8 @@
             </div>
             <div class="hamOverlay animated fadeIn animated-fast"></div>
         </div>
+
+        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hkyc" Value="" />
     </form>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.css" />
 

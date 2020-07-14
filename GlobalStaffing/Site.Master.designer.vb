@@ -104,6 +104,15 @@ Partial Public Class SiteMaster
     Protected WithEvents hamAddMenus As Global.System.Web.UI.WebControls.PlaceHolder
     
     '''<summary>
+    '''hkyc control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hkyc As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''phCSSBottom control.
     '''</summary>
     '''<remarks>
