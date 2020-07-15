@@ -648,6 +648,9 @@ Public Class Eth
             Await Eth.Log("GetIncomingTransactionsAsync").ConfigureAwait(False)
 
             Dim rec = Await web3.Eth.Transactions.GetTransactionReceipt().SendRequestAsync(T.TxID).ConfigureAwait(False)
+            If rec Is Nothing OrElse rec.Status Is Nothing Then
+                Throw New Exception("Transaction Receipt is missing. txID: " & T.TxID)
+            End If
             If rec.Status.Value.IsZero Then
                 Continue For
             End If

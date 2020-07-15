@@ -623,7 +623,7 @@ Public Class Login
                 V.IsDirty = True
                 SessionBasket.Visitor = V
 
-                V.SendAdminNotification(V.ActiveCustomer.ID)
+                V.SendAdminNotification(V.ActiveCustomer)
 
                 If SessionBasket.WaitingURL = "" Then
                     Response.Redirect("/", True)

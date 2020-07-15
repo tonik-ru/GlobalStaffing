@@ -425,24 +425,25 @@ Public Class Visitor
         Return errorOut
     End Function
 
-    Public Sub SendAdminNotification(CustomerID As Integer)
+    Public Sub SendAdminNotification(Customer As Customer)
         Dim Theme As Theme = SessionBasket.CurrentTheme("")
         Dim U As User = User
 
         Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(IPAddress)
-        Dim masterMobile As String = SessionBasket.SMSNotifications(CustomerID, eNotificationType.MasterUserAlert)
+        Dim masterMobile As String = SessionBasket.SMSNotifications(Customer.ID, eNotificationType.MasterUserAlert)
         If masterMobile <> "" Then
-            Dim text As String = "New sign-in (" & U.Username & ") to your " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
+            Dim text As String = "New sign-in (" & U.Username & ") to your " & Theme.Name & " account (" & Customer.Name & "). Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
 
             Theme.SendSMS(masterMobile, text)
         End If
 
-        Dim masterEmail As String = SessionBasket.EmailNotifications(CustomerID, eNotificationType.MasterUserAlert)
+        Dim masterEmail As String = SessionBasket.EmailNotifications(Customer.ID, eNotificationType.MasterUserAlert)
         If masterEmail <> "" Then
             Try
-                Dim subject As String = "New sign-in to your " & Theme.Name & " account"
+                Dim subject As String = "New sign-in to your " & Theme.Name & " account (" & Customer.Name & ")"
                 Dim body As String = "<h4>A new device was used to sign in  (" & User.Username & ") to your " & Theme.Name & " account:</h4>
                             <ul>
+                                <li><b>Customer:</b> " & Customer.Name & "</li>
                                 <li><b>Account:</b> " & U.Email & "</li>
                                 <li><b>Device:</b> " & U.FingerprintData("os") & " " & U.FingerprintData("osVersion") & " " & U.FingerprintData("browser") & " " & U.FingerprintData("browserVersion") & "</li>
                                 <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>

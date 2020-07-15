@@ -3010,7 +3010,7 @@ Public Class SessionBasket
             Return ("," & text & ",").Contains("," & U.Email & ",")
         ElseIf Method = eNotificationMethod.SMS Then
             Dim text As String = DT.Select("type=" & Type)(0).Item("phones").ToString
-            Return ("," & text & ",").Contains("," & U.Mobile & ",")
+            Return ("," & text & ",").Contains("," & U.PhoneCountryCode & U.Mobile & ",")
         Else
             Return False
         End If

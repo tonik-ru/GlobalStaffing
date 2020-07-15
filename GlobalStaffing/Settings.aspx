@@ -237,8 +237,6 @@
 
                                                 <a href="javascript:void(0)" onclick='resetQ()' class="link-icon"><svg class="icon-refresh"><use xlink:href="/Content/icons/icons.svg#icon-refresh"></use></svg>Reset Secret Questions</a>
                                                 
-                                                <br>Temporary placement: <a href="javascript:void(0)" onclick='reset2fa()' class="link-icon"><svg class="icon-refresh"><use xlink:href="/Content/icons/icons.svg#icon-refresh"></use></svg>Reset 2FA</a>
-
                                             </div>                
                                             
                                             <br>
@@ -819,12 +817,7 @@
     });
 
     function reset2fa() {
-        let hkyc = x0("#hkyc");
-        let kycID = 1;
-        if (hkyc) {
-            kycID = hkyc.value;
-        }
-        postAjax('/api/Site/kycVerify', { id: kycID, flag: "emailphonequestions" }, function (data) {
+        postAjax('/api/Site/kycVerify', { flag: "emailphonequestions" }, function (data) {
             localStorage.setItem("qFields", data);
             loading ? loading.classList.remove("visible") : void 0;
             show2faPopup.setup({
@@ -846,28 +839,26 @@
     }
 
     function proceedReset2fa() {
-        let hkyc = x0("#hkyc");
-        let kycID = 1;
-        if (hkyc) {
-            kycID = hkyc.value;
-        }
         let form = "" || $(document.forms["frm2fa"]).serialize();
-        
-        postAjax('/api/Site/kycVerify', { id: kycID, action: "reset2fa", data: form }, function (data) {
-            alert("something fun");
-        }, function (data) {
-            loading ? loading.classList.remove("visible") : void 0;
-            ajaxErrorMulti(data, true);
+
+        head.ready(["jquery"], function () {
+            $.ajax({
+                type: "POST",
+                url: "/api/Site/kycValidate?action=reset2fa",
+                data: form,
+                success: function (data) {
+                    window.location.href ='/login';          
+                },
+                error: function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    ajaxErrorMulti(data, true);
+                }
+            });
         });
     }
 
     function resetQ() {
-        let hkyc = x0("#hkyc");
-        let kycID = 1;
-        if (hkyc) {
-            kycID = hkyc.value;
-        }
-        postAjax('/api/Site/kycVerify', { id: kycID, flag: "emailphone" }, function (data) {
+        postAjax('/api/Site/kycVerify', { flag: "emailphone" }, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
             show2faPopup.setup({
                 type: "resetQuestions",
@@ -888,19 +879,23 @@
     }
 
     function proceedResetQ() {
-        let hkyc = x0("#hkyc");
-        let kycID = 1;
-        if (hkyc) {
-            kycID = hkyc.value;
-        }
         let form = "" || $(document.forms["frm2fa"]).serialize();
-        
-        postAjax('/api/Site/kycVerify', { id: kycID, action: "resetQ", data: form }, function (data) {
-            alert("something fun too");
-        }, function (data) {
-            loading ? loading.classList.remove("visible") : void 0;
-            ajaxErrorMulti(data, true);
+
+        head.ready(["jquery"], function () {
+            $.ajax({
+                type: "POST",
+                url: "/api/Site/kycValidate?action=resetQ",
+                data: form,
+                success: function (data) {
+                    window.location.href ='/login';          
+                },
+                error: function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    ajaxErrorMulti(data, true);
+                }
+            });
         });
+        
     }
 
     function verify(flag) {

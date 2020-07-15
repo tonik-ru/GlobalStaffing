@@ -248,7 +248,9 @@ Public Class siteUsers
 
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
-        DB.ExecuteDT(CN, "spSaveUserDeviceInvalidate", New SqlParameter() {New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID)})
+        'TODO .. remove old 2fa from vault
+
+        DB.ExecuteDT(CN, "spSaveUserDeviceInvalidate", New SqlParameter() {New SqlParameter("@userID", ReqParams("id"))})
 
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500

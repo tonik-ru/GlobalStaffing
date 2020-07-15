@@ -46,6 +46,7 @@ Public Class TempWalletHandler
                                 Logger.Log("TempWalletHandler.RunAsync", "Failed to transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " tBlock:" & TempWalletLastBlock & " lblock:" & lastBlockRead & " " & Tr?.LastError?.ToString())
                             Else
                                 balance -= CoinAmount * CDec(Math.Pow(10, T.Coin.Decimals))
+                                Await GlobalStaffingCrypto.Crypto.WaitReceipt(T.Coin, TempWalletPrivateKey, Tr.TxID).ConfigureAwait(False)
                             End If
 
                             Continue For
@@ -92,6 +93,8 @@ Public Class TempWalletHandler
                                     Else
                                         txID = tr.TxID
                                         balance -= T.Amount
+                                        Await GlobalStaffingCrypto.Crypto.WaitReceipt(T.Coin, TempWalletPrivateKey, tr.TxID).ConfigureAwait(False)
+
                                         Logger.Log("TempWalletHandler.RunAsync", "TEST -  success transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " tBlock:" & TempWalletLastBlock & " lblock:" & lastBlockRead & " " & " / txID:" & T.TxID)
                                     End If
                                 End If

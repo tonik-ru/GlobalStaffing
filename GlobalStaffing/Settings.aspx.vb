@@ -150,20 +150,6 @@ Public Class Settings
                             Master.PopError(True, "PIN Created Successfully", "")
                             Notifications.SendUserNotification("pin")
                         End If
-                    Case "2fa"
-                        Dim params As New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
-                        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-                        params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
-                        params.Add(New SqlParameter("@twoFactorKeyID", ""))
-                        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
-
-                        SessionBasket.CurrentVisitor.User.TwoFactorKeyID = ""
-                        SessionBasket.CurrentVisitor.User.Pin = txtPinNew.Text
-                        SessionBasket.CurrentVisitor.IsDirty = True
-                        SessionBasket.Visitor = SessionBasket.Visitor
-
-                        Notifications.SendUserNotification("2fa")
                     Case "user"
                         Try
                             If SaveUser() Then
@@ -209,10 +195,13 @@ Public Class Settings
                         params.Add(New SqlParameter("@incomeEmail", chkNotifyIncomeEmail.Checked))
                         params.Add(New SqlParameter("@newPayeeSMS", chkNotifyNewPayeeSMS.Checked))
                         params.Add(New SqlParameter("@newPayeeEmail", chkNotifyNewPayeeEmail.Checked))
-
+                        params.Add(New SqlParameter("@paymentCompleteSMS", chkNotifyPaymentCompleteSMS.Checked))
+                        params.Add(New SqlParameter("@paymentCompleteEmail", chkNotifyPaymentCompleteEmail.Checked))
 
                         DB.ExecuteDT(CN, "spSaveCustomerNotifications", params.ToArray)
                         SessionBasket.Notifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+
+                        Master.ShowInfo("Notifications saved successfully")
                 End Select
 
                 hAction.Value = ""
