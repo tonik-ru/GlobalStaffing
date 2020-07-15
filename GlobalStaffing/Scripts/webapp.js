@@ -2608,6 +2608,28 @@ function feeValidate(a) {
     });
 }
 
+function validateForm(element) {
+    var pass = true;
+    let frm = x0("#" + element);
+    if (!frm) {
+        frm = x0("." + element);
+    }
+    if (frm) {
+        let frmFields = frm.querySelectorAll(".req");
+
+        if (frmFields) {
+            frmFields.forEach(function (req) {
+                if (req.value == "") {
+                    req.classList.add("error");
+                    pass = false;
+                }
+            });
+        }
+
+    }
+    return pass;
+}
+
 /* AUTHENTIFICATION */
 var s2fatmr;
 function show2fa(x, feeCheck) {
@@ -2854,6 +2876,7 @@ var show2faPopup = {
             if (type != "none") {
                 var text = "<h2>Two-Factor Authentication</h2>" + saCnfrm +"<p>Please enter your token key</p>";
                 var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Token...' value='' autocomplete='off'/>";
+                var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
 
                 $(".s2fa_bg").remove();
                 $(".s2fa_box").remove();
@@ -2881,39 +2904,31 @@ var show2faPopup = {
                             kycID = hkyc.value;
                         }
 
-                        postAjax('/api/Site/kycVerify', { id: kycID, flag: "emailphone" }, function (data) {
-                            console.log(data)
-                        }, function (data) {
-                            loading ? loading.classList.remove("visible") : void 0;
-                            ajaxErrorMulti(data, true);
-                        });
-
                         text = "<h2>Security Questions Reset</h2><p>You are about to reset your security questions. We have sent you two codes via SMS and into your inbox. Please enter them below to continue.</p>";
                         form = "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
                             "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Email Code' value='' autocomplete='off'/>";
                     } else if (type == "reset2fa") {
-                        //set2fa.width = 500;
 
-                        let hkyc = x0("#hkyc");
-                        let kycID = 1;
-                        if (hkyc) {
-                            kycID = hkyc.value;
-                        }
+                        icon = "";
+                        set2fa.width = 450;
 
-                        postAjax('/api/Site/kycVerify', { id: kycID, flag: "emailphonequestions" }, function (data) {
-                            console.log(data)
-                        }, function (data) {
-                            loading ? loading.classList.remove("visible") : void 0;
-                            ajaxErrorMulti(data, true);
-                        });
-
-                        text = "<h2>Two-Factor Authentication Reset</h2><p>We have sent you two codes by SMS and Email. Please enter the codes and your security questions to continue.</p>";
+                        text = "<h2>2FA Reset</h2><p>Please enter the codes sent to you by SMS, Email and answer your security questions to continue.</p>";
                         form = "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
                             "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Email Code' value='' autocomplete='off'/>";
+                        if (localStorage.getItem("qFields")) {
+                            let qFields = JSON.parse(localStorage.getItem("qFields"));
+                            form += "<div class='qFields mt-4 dt w100'>"
+                            qFields.forEach(function (q, index) {
+                                form += "<label>" + q + "</label>";
+                                form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Answer " + (parseInt(index) + 1) +"' value='' style='margin-bottom:10px;' autocomplete='off'/>";
+                            });
+                            form += "</div>";
+                            localStorage.removeItem("qFields");
+                        } 
                     }
                     content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                         "<div class='s2fa_content text-center'>" +
-                        "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
+                        icon +
                         text +
                         "<form name='frm2fa' id='frm2fa' autocomplete='new-password'>" +
                         form +
@@ -3001,6 +3016,7 @@ var show2faPopup = {
     }, norun: function () {
         if ($(".OverlayBoxWrapper").length == 0) {
             $('body, html').removeClass('hideScrollBar');
+            localStorage.removeItem('sendAmount');
         }
         loading ? loading.classList.remove("visible") : void 0;
         $(".OverlayBoxBG").removeClass("d-none");
@@ -3010,6 +3026,11 @@ var show2faPopup = {
         }
         $(".s2fa_bg").remove();
         $(".s2fa_box").remove();
+
+        $(window).unbind("resize.s2faResizing");
+        $(window).unbind("scroll.s2faScroll");
+        catchEnterKey($(".OverlayBox").length > 0);
+
         return false;
     }
 }
@@ -3029,6 +3050,11 @@ function set2faSuccess(type, script, hash) {
         }
         $(".s2fa_bg").remove();
         $(".s2fa_box").remove();
+
+        $(window).unbind("resize.s2faResizing");
+        $(window).unbind("scroll.s2faScroll");
+        catchEnterKey($(".OverlayBox").length > 0);
+
     } else {
         var script = script.replace(/~token~/g, "" + hash + "");
         if (script != "") {
@@ -3046,33 +3072,14 @@ function close2fa(run) {
     if ($.isFunction(set2fa.onClose)) {
         set2fa.onClose.call(this, r);
     }
-    if ($(".OverlayBoxWrapper").length == 0) {
-        $('body, html').removeClass('hideScrollBar');
-        localStorage.removeItem('sendAmount');
-    }
-    $(window).unbind("resize.s2faResizing");
-    $(window).unbind("scroll.s2faScroll");
-    catchEnterKey($(".OverlayBox").length > 0);
+    //if ($(".OverlayBoxWrapper").length == 0) {
+    //    $('body, html').removeClass('hideScrollBar');
+    //    localStorage.removeItem('sendAmount');
+    //}
+    //$(window).unbind("resize.s2faResizing");
+    //$(window).unbind("scroll.s2faScroll");
+    //catchEnterKey($(".OverlayBox").length > 0);
 
-}
-
-function resetQuestions(token) {
-    alert(token)
-}
-
-function askSecQuestions(token) {
-    content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon'><h2>Two-Factor Authentication Reset</h2><p>Please answer your security questions to reset your 2fa.</p><input type='number' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Code...'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"secQuestions\");' class='btn btn-primary'>Reset</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
-    show2faPopup.setup({
-        content: content,
-        customclass: "editModule popIt text-center ",
-        width: 400,
-        onOpen: function () {
-            setTimeout(function () {
-                //document.getElementById("txtCode").click();
-               // document.getElementById("txtCode").focus();
-            }, 300);
-        }
-    });
 }
 
 function selectAll() {

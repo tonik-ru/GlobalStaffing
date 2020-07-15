@@ -47,14 +47,14 @@
             document.getElementById("<%=hAction.ClientID %>").value = "pin";
             __doPostBack('<%= updUsers.ClientID  %>', '');
         }
-        function reset2fa() {
+        <%--function reset2fa() {
             if (document.getElementById("divError"))
                 document.getElementById("divError").innerHTML = '';
             document.getElementById("<%=hAction.ClientID %>").value = "2fa";
             __doPostBack('<%= updUsers.ClientID  %>', '');
 
             window.location.href='/Login?authenticate=1'
-        }
+        }--%>
         function saveUser() {
             if (document.getElementById("divError"))
                 document.getElementById("divError").innerHTML = '';
@@ -235,9 +235,9 @@
                                                 <asp:DropDownList ID="cboQuestion3" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
                                                 <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
 
-                                                <a href="javascript:void(0)" data-2Fa="resetQuestions" data-2Farun='resetQuestions(~token~)' onclick='show2fa(this, false);' class="link-icon"><svg class="icon-refresh"><use xlink:href="/Content/icons/icons.svg#icon-refresh"></use></svg>Reset Secret Questions</a>
+                                                <a href="javascript:void(0)" onclick='resetQ()' class="link-icon"><svg class="icon-refresh"><use xlink:href="/Content/icons/icons.svg#icon-refresh"></use></svg>Reset Secret Questions</a>
                                                 
-                                                <br>Temporary placement: <a href="javascript:void(0)" data-2Fa="reset2fa" data-2Farun='askSecQuestions(~token~)' onclick='show2fa(this, false);' class="link-icon"><svg class="icon-refresh"><use xlink:href="/Content/icons/icons.svg#icon-refresh"></use></svg>Reset 2FA</a>
+                                                <br>Temporary placement: <a href="javascript:void(0)" onclick='reset2fa()' class="link-icon"><svg class="icon-refresh"><use xlink:href="/Content/icons/icons.svg#icon-refresh"></use></svg>Reset 2FA</a>
 
                                             </div>                
                                             
@@ -817,6 +817,91 @@
             loadSelect2(false);
         });
     });
+
+    function reset2fa() {
+        let hkyc = x0("#hkyc");
+        let kycID = 1;
+        if (hkyc) {
+            kycID = hkyc.value;
+        }
+        postAjax('/api/Site/kycVerify', { id: kycID, flag: "emailphonequestions" }, function (data) {
+            localStorage.setItem("qFields", data);
+            loading ? loading.classList.remove("visible") : void 0;
+            show2faPopup.setup({
+                type: "reset2fa",
+                onClose: function (run) {
+                    if (run) {
+                        if (validateForm("frm2fa")) {
+                            proceedReset2fa();
+                        }
+                    } else {
+                        show2faPopup.norun.call(this);
+                    }
+                }
+            });
+        }, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            ajaxErrorMulti(data, true);
+        });
+    }
+
+    function proceedReset2fa() {
+        let hkyc = x0("#hkyc");
+        let kycID = 1;
+        if (hkyc) {
+            kycID = hkyc.value;
+        }
+        let form = "" || $(document.forms["frm2fa"]).serialize();
+        
+        postAjax('/api/Site/kycVerify', { id: kycID, action: "reset2fa", data: form }, function (data) {
+            alert("something fun");
+        }, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            ajaxErrorMulti(data, true);
+        });
+    }
+
+    function resetQ() {
+        let hkyc = x0("#hkyc");
+        let kycID = 1;
+        if (hkyc) {
+            kycID = hkyc.value;
+        }
+        postAjax('/api/Site/kycVerify', { id: kycID, flag: "emailphone" }, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            show2faPopup.setup({
+                type: "resetQuestions",
+                onClose: function (run) {
+                    if (run) {
+                        if (validateForm("frm2fa")) {
+                            proceedResetQ();
+                        }
+                    } else {
+                        show2faPopup.norun.call(this);
+                    }
+                }
+            });
+        }, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            ajaxErrorMulti(data, true);
+        });
+    }
+
+    function proceedResetQ() {
+        let hkyc = x0("#hkyc");
+        let kycID = 1;
+        if (hkyc) {
+            kycID = hkyc.value;
+        }
+        let form = "" || $(document.forms["frm2fa"]).serialize();
+        
+        postAjax('/api/Site/kycVerify', { id: kycID, action: "resetQ", data: form }, function (data) {
+            alert("something fun too");
+        }, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            ajaxErrorMulti(data, true);
+        });
+    }
 
     function verify(flag) {
         loading ? loading.classList.add("visible") : void 0;
