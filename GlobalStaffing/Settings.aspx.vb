@@ -926,6 +926,11 @@ Public Class Settings
         C.feeCard = txtCardFee.Text
         C.feeCardType = Val(cboCard.SelectedValue)
 
+        If chkConfirmOutgoing.Enabled Then
+            C.ConfirmPaymentSMS = chkConfirmOutgoing.Checked
+            C.SigninAlertSMS = chkSigninAlertSMS.Checked
+        End If
+
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
         C.TimeStamp = DT.Rows(0).Item("timeStamp")
 

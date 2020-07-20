@@ -183,13 +183,19 @@ Public Class siteCommon
         Dim errors As New List(Of DataItem)
         Dim Params As NameValueCollection = Web.HttpContext.Current.Request.Params
 
+        Dim last = SessionBasket.LastAuthontication
+
+        If last IsNot Nothing AndAlso last.ID = Params("txtCode") Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Same code cannot be used twice"})
+        End If
+
         If Params("type") = "pin" OrElse Params("type") = "2fa-pin" Then
             If SessionBasket.CurrentVisitor.User.Pin <> Params("txtPin") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Pin Validation failed"})
             End If
         End If
 
-        If Params("type") = "2fa" OrElse Params("type") = "2fa-pin" Then
+        If errors.Count = 0 AndAlso (Params("type") = "2fa" OrElse Params("type") = "2fa-pin") Then
             errors.AddRange(SessionBasket.TwoFA(SessionBasket.CurrentVisitor.User, Params("txtCode")))
         End If
 
@@ -201,7 +207,7 @@ Public Class siteCommon
             res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
             Return res
         Else
-            SessionBasket.LastAuthontication = New DataItem() With {.ID = Params("h"), .Value = Now, .Value2 = Params("type")}
+            SessionBasket.LastAuthontication = New DataItem() With {.ID = Params("txtCode"), .Value3 = Params("h"), .Value = Now, .Value2 = Params("type")}
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return res

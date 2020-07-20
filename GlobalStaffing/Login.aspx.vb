@@ -354,6 +354,7 @@ Public Class Login
                     Catch ex As Exception
                     End Try
                     Dim C As New Web.HttpCookie("invite")
+                    C.Path += ";SameSite=Strict"
                     C.Expires = Now.AddDays(-1)
                     Response.Cookies.Add(C)
                 End If
@@ -368,6 +369,7 @@ Public Class Login
                     Catch ex As Exception
                     End Try
                     Dim C As New Web.HttpCookie("lad")
+                    C.Path += ";SameSite=Strict"
                     C.Expires = Now.AddDays(-1)
                     Response.Cookies.Add(C)
                     V.authorizedDevice = False
@@ -757,6 +759,7 @@ Public Class Login
 
                 If Request.QueryString("invite") <> "" AndAlso Request.Cookies("invite") Is Nothing Then
                     Dim C As New Web.HttpCookie("invite")
+                    C.Path += ";SameSite=Strict"
                     C.Item("data") = Request.QueryString("invite")
                     C.Expires = inviteData(0)
                     Response.Cookies.Add(C)
@@ -780,6 +783,7 @@ Public Class Login
                 Catch
                 End Try
                 Dim C As New Web.HttpCookie("invite")
+                C.Path += ";SameSite=Strict"
                 C.Expires = Now.AddDays(-1)
                 Response.Cookies.Add(C)
             End If
@@ -925,6 +929,7 @@ Public Class Login
                 Catch ex As Exception
                 End Try
                 Dim C As New Web.HttpCookie("invite")
+                C.Path += ";SameSite=Strict"
                 C.Expires = Now.AddDays(-1)
                 Response.Cookies.Add(C)
             End If

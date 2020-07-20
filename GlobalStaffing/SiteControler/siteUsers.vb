@@ -578,7 +578,8 @@ Public Class siteUsers
         params.Add(New SqlParameter("@exchangeApiKey", exchangeApiKey))
         'params.Add(New SqlParameter("@exchangeProxy", txtExchangeProxy.Text))
         params.Add(New SqlParameter("@exchangeSecretKeyID", exchangeSecretKeyID))
-        params.Add(New SqlParameter("@updateBy", userID))
+        params.Add(New SqlParameter("@signinAlertSMS", 1))
+        params.Add(New SqlParameter("@updateBy", UserID))
 
         params.Add(New SqlParameter("@feeReplenishMin", 0))
         params.Add(New SqlParameter("@feeReplenishAmount", 5))

@@ -216,6 +216,7 @@ Public Class SessionBasket
                         Catch ex As Exception
                         End Try
                         Dim C As New Web.HttpCookie("visitorSession")
+                        C.Path += ";SameSite=Strict"
                         C.Expires = Now.AddDays(-1)
                         Context.Response.Cookies.Add(C)
                     End If
@@ -239,6 +240,7 @@ Public Class SessionBasket
                 Catch ex As Exception
                 End Try
                 Dim C As New Web.HttpCookie("visitorSession")
+                C.Path += ";SameSite=Strict"
                 C.Expires = Now.AddDays(-1)
                 Context.Response.Cookies.Add(C)
             End If

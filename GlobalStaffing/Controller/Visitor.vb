@@ -44,6 +44,7 @@ Public Class Visitor
                 params.Add(New SqlParameter("@userID", value.ID))
 
                 Dim C As New Web.HttpCookie("lauc")
+                C.Path += ";SameSite=Strict"
                 C.Value = Common.Encrypt(value.ID & "~" & 0)
                 C.Expires = Now.AddDays(1)
                 HttpContext.Current.Response.Cookies.Add(C)
@@ -84,6 +85,7 @@ Public Class Visitor
                 params.Add(New SqlParameter("@userID", User.ID))
 
                 Dim C As New Web.HttpCookie("lauc")
+                C.Path += ";SameSite=Strict"
                 C.Value = Common.Encrypt(User.ID & "~" & value.ID)
                 C.Expires = Now.AddDays(1)
                 HttpContext.Current.Response.Cookies.Add(C)
@@ -122,6 +124,7 @@ Public Class Visitor
             DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
 
             C = New Web.HttpCookie("lauc")
+            C.Path += ";SameSite=Strict"
             C.Expires = Now.AddDays(-1)
             HttpContext.Current.Response.Cookies.Add(C)
         End If
@@ -333,6 +336,7 @@ Public Class Visitor
                     Catch ex2 As Exception
                     End Try
                     Dim C As New Web.HttpCookie("lad")
+                    C.Path += ";SameSite=Strict"
                     C.Expires = Now.AddDays(-1)
                     Context.Response.Cookies.Add(C)
                 End Try
@@ -347,6 +351,7 @@ Public Class Visitor
 
     Public Sub SetAuthorizeDeviceCookie(Response As HttpResponse)
         Dim C As New Web.HttpCookie("lad")
+        C.Path += ";SameSite=Strict"
         C.Value = Common.Encrypt(Now.ToString & "~" & IPAddress & "~" & FingerPrintData("os") & "~" & FingerPrintData("osVersion") & "~" & FingerPrintData("browser") & "~" & FingerPrintData("browserVersion") & "~" & FingerPrintData("resolution"))
         C.Expires = Now.AddMonths(1)
         Response.Cookies.Add(C)
