@@ -222,7 +222,7 @@ Public Class BalanceTrackingHandler
                 GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, W.App.apiKey, W.CoinCode)
             End If
 
-            If W.App.autoReplinish AndAlso W.App.autoReplinishMinTrigger >= currentBalance Then
+            If currentBalance > 0 AndAlso W.App.autoReplinish AndAlso W.App.autoReplinishMinTrigger >= currentBalance Then
                 FundDebitCard(W, W.App.autoReplinishAmount)
             End If
 

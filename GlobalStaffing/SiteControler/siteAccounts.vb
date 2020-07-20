@@ -227,7 +227,7 @@ Public Class siteAccounts
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'wallet" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
-                                        " & If(allowExport AndAlso Not primaryAccount, "<a class='gs_cm_item' id='lnkExport" & R("id") & "' href = ""javascript:void(0)"" data-2fa='" & SessionBasket.CurrentVisitor.User.SecurityType & "' data-2farun='exportWallet(" & R("id") & ", ~token~)' onclick='show2fa(this)'>Export</a>", "") & "
+                                        " & If(allowExport AndAlso Not primaryAccount, "<a class='gs_cm_item' id='lnkExport" & R("id") & "' href = ""javascript:void(0)"" onclick='exportWallet(" & R("id") & ")'>Export</a>", "") & "
                                         " & If(Common.ConvertBoolean(R("locked")) = False, "<a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'wallet" & R("id") & "')"">Remove</a>", "") & "
                                     </div>
                                  </div>", "") &
@@ -1499,7 +1499,7 @@ Public Class siteAccounts
 
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
-        Dim ID As String = ReqParams("id")
+        Dim ID As String = ReqParams("wid")
         Dim vault As New VaultClient.DataManager(Nothing) With {
                                 .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                                 .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),

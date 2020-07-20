@@ -799,22 +799,48 @@
             }
         }
 
-        function exportWallet(id,token) {
+        function exportWallet(id) {
+            postAjax('/api/Site/kycVerify', { flag: "emailphonequestions" }, function (data) {
+                localStorage.setItem("qFields", data);
+                loading ? loading.classList.remove("visible") : void 0;
+                show2faPopup.setup({
+                    type: "accountsExport",
+                    onClose: function (run) {
+                        if (run) {
+                            if (validateForm("frm2fa")) {
+                                proceedExportWallet(id);
+                            }
+                        } else {
+                            show2faPopup.norun.call(this);
+                        }
+                    }
+                });
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        }
+
+        function proceedExportWallet(id) {
+            let form = "" || $(document.forms["frm2fa"]).serialize();
+
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/accountsExport?id=" + id + '&token=' + token,
-                    data: "",
+                    url: "/api/Site/kycValidate?action=accountsExport&wid=" + id,
+                    data: form,
                     success: function (data) {
-                        popIt('message',"success",500,"Wallet Export",data)
-                        //console.log(data)
+                        popIt('message',"success",500,"Wallet Export",data)        
                     },
                     error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
                         ajaxErrorMulti(data, true);
                     }
                 });
             });
+        
         }
+
 
         function addBitPayCard(x) {
             popIt('form', 'single', 450, 'Link a Debit Card', {

@@ -422,7 +422,7 @@ Public Class siteProfiles
             availCoins = "USDC"
             rows = SessionBasket.Apps.Select("exchangeID in (3)")
             For Each aR As DataRow In rows
-                html.Append("<option value='" & aR("id") & "' " & If(Profile.withdrawAppID = aR("id"), " selected='selected' ", "") & " data-coin>" & aR("name") & If(Profile.BankSettings IsNot Nothing, " (" & Profile.BankSettings.AccountNumber & ")", "") & "</Option>")
+                html.Append("<option value='" & aR("id") & "' " & If(Profile.withdrawAppID = aR("id"), " selected='selected' ", "") & " data-coin='" & availCoins & "'>" & aR("name") & If(Profile.BankSettings IsNot Nothing, " (" & Profile.BankSettings.AccountNumber & ")", "") & "</Option>")
             Next
         Else
             availCoins = ""
@@ -906,22 +906,6 @@ Public Class siteProfiles
             End If
 
             If newRow Then
-                If Id.StartsWith("vendor") Then
-                    Id = Id.Replace("vendor", "")
-                    screenMode = "vendor"
-                ElseIf Id.StartsWith("income") Then
-                    Id = Id.Replace("income", "")
-                    screenMode = "income"
-                ElseIf Id.StartsWith("bank") Then
-                    Id = Id.Replace("bank", "")
-                    screenMode = "bank"
-                ElseIf Id.StartsWith("wire") Then
-                    Id = Id.Replace("wire", "")
-                    screenMode = "wire"
-                Else
-                    Throw New Exception("screeen mode is not resolved")
-                End If
-
                 Dim Entity As String = ""
                 If screenMode = "vendor" Then
                     Entity = "Payee"

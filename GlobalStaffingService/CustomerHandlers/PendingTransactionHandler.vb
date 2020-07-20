@@ -1324,6 +1324,7 @@ Public Class PendingTransactionHandler
                     If String.IsNullOrEmpty(result.txID) Then
                         Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
                         If info.ip IsNot Nothing Then
+                            Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
                             Await Refund(T, coin, info.ip).ConfigureAwait(False)
                             Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
                         End If
@@ -1332,6 +1333,7 @@ Public Class PendingTransactionHandler
                             If dtip.Rows.Count > 0 Then
                                 info.ip = New IntermediateProfile(dtip.Rows(0))
                                 Dim reserveCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
+                                Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
                                 Await SendChangeToReserve(info.ip, reserveCoin).ConfigureAwait(False)
                             End If
                         End If

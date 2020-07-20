@@ -2907,6 +2907,25 @@ var show2faPopup = {
                         text = "<h2>Security Questions Reset</h2><p>You are about to reset your security questions. We have sent you two codes via SMS and into your inbox. Please enter them below to continue.</p>";
                         form = "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
                             "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Email Code' value='' autocomplete='off'/>";
+                        accountsExport
+                    } else if (type == "accountsExport") {
+
+                        icon = "";
+                        set2fa.width = 450;
+
+                        text = "<h2>Wallet Export</h2><p>Please enter the codes sent to you by SMS, Email and answer your security questions to continue.</p>";
+                        form = "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                            "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Email Code' value='' autocomplete='off'/>";
+                        if (localStorage.getItem("qFields")) {
+                            let qFields = JSON.parse(localStorage.getItem("qFields"));
+                            form += "<div class='qFields mt-4 dt w100'>"
+                            qFields.forEach(function (q, index) {
+                                form += "<label>" + q + "</label>";
+                                form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
+                            });
+                            form += "</div>";
+                            localStorage.removeItem("qFields");
+                        }
                     } else if (type == "reset2fa") {
 
                         icon = "";

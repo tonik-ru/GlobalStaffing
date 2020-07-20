@@ -41,6 +41,7 @@ Public Class Customer
     Public Property KYCid As Integer
     Public Property TierID As Integer
     Public Property ConfirmPaymentSMS As Boolean
+    Public Property SigninAlertSMS As Boolean
     Public Property BackupWalletETH As String
     Public Property BackupWalletBTC As String
 
@@ -158,6 +159,7 @@ Public Class Customer
             .KYCid = Common.ConvertInteger(R("kycID"))
             .TierID = Common.ConvertInteger(R("tierID"))
             .ConfirmPaymentSMS = Common.ConvertBoolean(R("confirmPaymentSMS"))
+            .SigninAlertSMS = Common.ConvertBoolean(R("signinAlertSMS"))
             .BackupWalletETH = R("backupWalletETH").ToString
             .BackupWalletBTC = R("backupWalletBTC").ToString
 

@@ -186,6 +186,10 @@ Public Class Settings
                             chkNotifyNewPayeeEmail.Checked = False
                         End If
 
+                        If chkConfirmOutgoing.Enabled Then 'make sure security settings are saved on customer level
+                            SaveCustomer()
+                        End If
+
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID))
                         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
@@ -599,6 +603,12 @@ Public Class Settings
             chkConfirmOutgoing.CssClass = "checked"
         End If
 
+        chkSigninAlertSMS.Checked = C.SigninAlertSMS
+        chkSigninAlertSMS.Enabled = (C.MasterUserID = U.ID)
+        If chkSigninAlertSMS.Checked AndAlso chkSigninAlertSMS.Enabled = False Then
+            chkSigninAlertSMS.CssClass = "checked"
+        End If
+
 
         PopulateDevices()
         PopulateEventLog()
@@ -802,6 +812,7 @@ Public Class Settings
         params.Add(New SqlParameter("@tag", txtGroup.Text))
         If Val(cboTier.SelectedValue) > 0 Then params.Add(New SqlParameter("@tierID", Val(cboTier.SelectedValue)))
         If chkConfirmOutgoing.Enabled Then params.Add(New SqlParameter("@confirmPaymentSMS", chkConfirmOutgoing.Checked))
+        If chkSigninAlertSMS.Enabled Then params.Add(New SqlParameter("@signinAlertSMS", chkSigninAlertSMS.Checked))
         params.Add(New SqlParameter("@entryWallet", txtWallet.Text.Trim))  'TODO: validate wallet type
         params.Add(New SqlParameter("@tempWallet", txtTempWallet.Text.Trim))  'TODO: validate wallet type
         params.Add(New SqlParameter("@refundWallet", txtRefundWallet.Text.Trim))  'TODO: validate wallet type

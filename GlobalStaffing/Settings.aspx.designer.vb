@@ -410,6 +410,24 @@ Partial Public Class Settings
     Protected WithEvents chkNotifyNewPayeeEmail As Global.System.Web.UI.WebControls.CheckBox
     
     '''<summary>
+    '''chkSigninAlertSMS control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkSigninAlertSMS As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
+    '''chkConfirmOutgoing control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkConfirmOutgoing As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
     '''divCustomer control.
     '''</summary>
     '''<remarks>
@@ -453,15 +471,6 @@ Partial Public Class Settings
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtGroup As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
-    '''chkConfirmOutgoing control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents chkConfirmOutgoing As Global.System.Web.UI.WebControls.CheckBox
     
     '''<summary>
     '''txtDumpETH control.

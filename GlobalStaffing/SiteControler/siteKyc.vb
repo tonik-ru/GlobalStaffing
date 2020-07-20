@@ -319,6 +319,22 @@ Public Class siteKyc
                     res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
                     Return res
                 End If
+            Case "accountsExport"
+                If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now Then
+                    If U.SecretQuestions(0).Value.ToLower.Trim = ReqParams("txtQ1").ToLower.Trim AndAlso
+                        U.SecretQuestions(1).Value.ToLower.Trim = ReqParams("txtQ2").ToLower.Trim AndAlso
+                        U.SecretQuestions(2).Value.ToLower.Trim = ReqParams("txtQ3").ToLower.Trim Then
+
+                        Return siteAccounts.Export(Request)
+                    Else
+                        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+                        Return res
+                    End If
+                Else
+                    res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+                    Return res
+                End If
+
             Case Else  'registration kyc verification
                 Dim code As String = ReqParams("code")
                 Dim flag As String = ReqParams("flag")
@@ -361,7 +377,9 @@ Public Class siteKyc
         End Select
 
         res = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(KYC.Mobile)
+        If KYC IsNot Nothing Then
+            res.Content = New StringContent(KYC.Mobile)
+        End If
         Return res
 
     End Function

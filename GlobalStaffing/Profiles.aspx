@@ -194,11 +194,11 @@
                         localStorage.removeItem("newpayee");
                     }
                     if (localStorage.newbank) {
-                        gridEditRow(-1, 'bank-1', 0, 980, null, 'Add a Withdrawal', "/pay/Withdraw?pid=");
+                        gridEditRow(-1, 'bank-1', 0, 600, null, 'Add a Withdrawal', "/pay/Withdraw?pid=");
                         localStorage.removeItem("newbank");
                     }
                     if (localStorage.newwire) {
-                        gridEditRow(-1, 'wire-1', 0, 980, null, 'Add a Wire', "/pay/Wire?pid=");
+                        gridEditRow(-1, 'wire-1', 0, 600, null, 'Add a Wire', "/pay/Wire?pid=");
                         localStorage.removeItem("newwire");
                     }
                 }
