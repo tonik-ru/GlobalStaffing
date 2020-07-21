@@ -1,8 +1,36 @@
 ﻿<%@ Page Title="Transfer" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Transfer.aspx.vb" Inherits="GlobalStaffing.Transfer" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+    <div class="page_top_wTabs">
+        <div class="container">
+            <div class="content_title wBtn">
+                <h2><%=Me.Title %></h2>
+
+                <%If screenMode = "bill" Then%>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> Add a Payee</span></a>
+                <%elseIf screenMode = "withdraw" Then%>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> Add a Withdrawal</span></a>
+                <%else%>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> Add a Wire</span></a>
+                <%End if%>
+            </div>
+
+            <div class="switch_tabs">
+                <%If screenMode = "bill" Then%>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/bill"), "active", "") %>" data-id="sw_ab" href="/Pay/Bill">Pay Bills</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/vendor"), "active", "") %>" data-id="sw_profile" href="/Profile/Vendor">Manage</a>
+                <%elseIf screenMode = "withdraw" Then%>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/withdraw"), "active", "") %>" data-id="sw_ab" href="/Pay/Withdraw">Withdraw To Bank</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/bank"), "active", "") %>" data-id="sw_profile" href="/Profile/Bank">Manage</a>
+                <%elseIf screenMode = "wire" Then%>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/wire"), "active", "") %>" data-id="sw_ab" href="/Pay/Wire">Send Wire Transfer</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/wire"), "active", "") %>" data-id="sw_profile" href="/Profile/Wire">Manage</a>
+                <%End if %>
+            </div>
+        </div>
+    </div>
+
     <div class="container page_main clearfix">
         <div class="content_title m2 ns">
-            <h2 class="fl cl"><%=Me.Title %></h2>
             <div class="paySteps fr cr d-none">
                 <a href="javascript:void(0)" onclick="switchStep()" class="payStepLnk step1">Choose a Payee</a>
                 <a href="javascript:void(0)" class="payStepLnk step2 disabled">Create an Invoice</a>
@@ -19,13 +47,6 @@
                             <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
                             <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search Payees..." autocomplete="off">
                         </div>
-                        <%If screenMode = "bill" Then%>
-                        <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> Add a Payee</span></a>
-                        <%elseIf screenMode = "withdraw" Then%>
-                        <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> Add a Withdrawal</span></a>
-                        <%else%>
-                        <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> Add a Wire</span></a>
-                        <%End if%>
                     </div>
 
                     <div id="divPayeesWrp" class="divPayees divCards" runat="server">

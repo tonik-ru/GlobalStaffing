@@ -10,11 +10,27 @@
             </div>
 
             <div class="switch_tabs">
+                <%If screenMode = "vendor" Then %>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/bill"), "active", "") %>" data-id="sw_ab" href="/Pay/Bill">Pay Bills</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/vendor"), "active", "") %>" data-id="sw_profile" href="/Profile/Vendor">Manage</a>
+                <%ElseIf screenMode = "bank" Then %>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/withdraw"), "active", "") %>" data-id="sw_ab" href="/Pay/Withdraw">Withdraw To Bank</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/bank"), "active", "") %>" data-id="sw_profile" href="/Profile/Bank">Manage</a>
+                <%ElseIf screenMode = "wire" Then %>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/wire"), "active", "") %>" data-id="sw_ab" href="/Pay/Wire">Send Wire Transfer</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/wire"), "active", "") %>" data-id="sw_profile" href="/Profile/Wire">Manage</a>
+                <%ElseIf screenMode = "income" Then %>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("recipient"), "active", "") %>" data-id="sw_ab" href="/Recipient">Address Book</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/income"), "active", "") %>" data-id="sw_profile" href="/Profile/Income">Customers</a>
+
+                <%end if %>
+<!--
                 <a class="switch_tab" data-id="sw_ab" href="/Recipient">Address Book</a>
                 <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/vendor"), "active", "") %>" data-id="sw_profile" href="/Profile/Vendor">Payees</a>
                 <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/income"), "active", "") %>" data-id="sw_profile" href="/Profile/Income">Customers</a>
                 <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/bank"), "active", "") %>" data-id="sw_profile" href="/Profile/Bank">Bank Withdrawal</a>
                 <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/wire"), "active", "") %>" data-id="sw_profile" href="/Profile/Wire">Wire Transfer</a>
+    -->
             </div>
         </div>
     </div>
