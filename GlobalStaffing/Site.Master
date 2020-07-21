@@ -402,19 +402,10 @@
                         </div>
                         <%End if%>
                         <div class="hm_mP">
-                            <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Manage</a>
-                            <div class="hm_mC animated animated-fast slideInDown">
-                                <%If AllowRecipient Then %><a href="/Recipient">Address Book</a><%End if%>
-                                <%If AllowProfiles Then %><a href="/Profile/Vendor">Payees</a><%End if%>
-                                <%If AllowProfiles Then %><a href="/Profile/Income">Customers</a><%End if%>
-                                <%If AllowProfiles Then %><a href="/Profile/Bank">Bank Withdrawal</a><%End if%>
-                                <%If AllowProfiles Then %><a href="/Profile/Wire">Wire Transfer</a><%End if%>
-                                <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '1')">Accounts</a><%End if%>
-                                <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a><%End if%>
-                                <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a><%End if%>
-                                <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '5')">Debit Cards</a><%End if%>
-                                <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '3')">Banks</a><%End if%>
-                            </div>
+                            <a href="/Recipient">Recipients</a>
+                        </div>
+                        <div class="hm_mP">
+                            <a  href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '1')" class="fn_arw">Accounts</a>
                         </div>
                         <%If AllowProfiles AndAlso AllowTransfer Then %>
                         <div class="hm_mP">

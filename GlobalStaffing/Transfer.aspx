@@ -457,10 +457,10 @@
             let w = 600;
             <%elseIf screenMode = "withdraw" Then%>
             let vendor = "bank" + id;
-            let w = 980;
+            let w = 600;
             <%else%>
             let vendor = "wire" + id;
-            let w = 980;
+            let w = 600;
             <%End if%>
             loading ? loading.classList.add("visible") : void 0;
 
