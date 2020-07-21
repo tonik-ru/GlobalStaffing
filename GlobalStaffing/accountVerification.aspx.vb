@@ -231,7 +231,7 @@ Public Class accountVerification
                         params.Add(New SqlParameter("@emailAddressVerified", 0))
                         kyc.EmailVerified = 0
                     End If
-                    params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
+                    If cboPhoneCountry.SelectedValue <> "" Then params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
                     params.Add(New SqlParameter("@phoneMobile", txtPhone.Text.Trim))
                     If txtPhone.Text <> SessionBasket.CurrentVisitor.User.Mobile Then
                         params.Add(New SqlParameter("@phoneMobileVerified", 0))

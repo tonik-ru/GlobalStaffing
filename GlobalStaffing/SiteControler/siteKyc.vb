@@ -179,7 +179,7 @@ Public Class siteKyc
         KYC.GenerateVerificationCode(False)
         SessionBasket.KYC(KYCid) = KYC
 
-        If Flag = "emailphone" OrElse Flag = "email" OrElse Flag = "emailphonequestions" Then
+        If Flag = "emailphone" OrElse Flag = "email" OrElse Flag = "emailphonequestions" OrElse Flag = "2faemailphone" OrElse Flag = "2faemailphonequestions" Then
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
             Dim securityCode As String = ""
             If SessionBasket.CurrentVisitor.User IsNot Nothing Then
@@ -189,7 +189,7 @@ Public Class siteKyc
 
             sent = True
         End If
-        If Flag = "emailphone" OrElse Flag = "phone" OrElse Flag = "emailphonequestions" Then
+        If Flag = "emailphone" OrElse Flag = "phone" OrElse Flag = "emailphonequestions" OrElse Flag = "2faemailphone" OrElse Flag = "2faemailphonequestions" Then
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
             Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & KYC.MobileCountryCode & "'")(0)
             Theme.SendSMS("+" & countryR("countryPhoneCode") & KYC.Mobile, "Your verification Code is " & KYC.MobileVerificationCode & "." & vbCrLf & "Code is valid for 5 minutes")
@@ -217,9 +217,9 @@ Public Class siteKyc
                 VerifyStart(kycID, ReqParams("flag")) Then
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-            If flag = "emailphone" OrElse flag = "phone" Then
+            If flag = "emailphone" OrElse flag = "phone" OrElse flag = "2faemailphone" Then
                 res.Content = New StringContent(KYC.Mobile)
-            ElseIf flag = "emailphonequestions" Then
+            ElseIf flag = "emailphonequestions" OrElse Flag = "2faemailphonequestions" Then
                 If KYC.UserID = user.ID Then
                     Dim questions As List(Of DataItem) = user.SecretQuestions
                     Dim output As New List(Of String)
@@ -263,7 +263,7 @@ Public Class siteKyc
 
         Select Case ReqParams("action")
             Case "resetQ"
-                If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now Then
+                If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now AndAlso SessionBasket.TwoFA(U, ReqParams("txtToken")).Count = 0 Then
                     U.SecretQuestions = Nothing
 
                     Dim params As New List(Of SqlParameter)
@@ -320,7 +320,7 @@ Public Class siteKyc
                     Return res
                 End If
             Case "accountsExport"
-                If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now Then
+                If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now AndAlso SessionBasket.TwoFA(U, ReqParams("txtToken")).Count = 0 Then
                     If U.SecretQuestions(0).Value.ToLower.Trim = ReqParams("txtQ1").ToLower.Trim AndAlso
                         U.SecretQuestions(1).Value.ToLower.Trim = ReqParams("txtQ2").ToLower.Trim AndAlso
                         U.SecretQuestions(2).Value.ToLower.Trim = ReqParams("txtQ3").ToLower.Trim Then

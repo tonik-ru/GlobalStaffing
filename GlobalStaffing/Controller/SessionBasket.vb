@@ -2472,6 +2472,10 @@ Public Class SessionBasket
                     outputAsset = ExchangeService.Asset.BTC
                 Case "eth"
                     outputAsset = ExchangeService.Asset.ETH
+                Case "eur"
+                    outputAsset = ExchangeService.Asset.EUR
+                Case "gbp"
+                    outputAsset = ExchangeService.Asset.GBP
                 Case Else
                     outputAsset = ExchangeService.Asset.ERC20Token
             End Select
@@ -3157,7 +3161,7 @@ Public Class SessionBasket
         If Not IsValid Then
             errors.Add(New DataItem With {.ID = "critical", .Value = "Token Validation failed"})
         Else
-            cache.Insert("twoFAcode-" & User.ID, code.ToLower, New CreatePolicy(2, True), True, False)
+            cache.Insert("twoFAcode-" & User.ID, code.ToLower, New CreatePolicy(1, True), True, False)
         End If
 
         Return errors

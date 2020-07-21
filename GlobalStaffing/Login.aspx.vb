@@ -851,7 +851,7 @@ Public Class Login
                 params.Add(New SqlParameter("@secretQuestionsID", U.SecretQuestionsID))
                 params.Add(New SqlParameter("@emailAddressVerified", 1))
                 params.Add(New SqlParameter("@phoneMobileVerified", 1))
-                params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
+                If cboPhoneCountry.SelectedValue <> "" Then params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
                 params.Add(New SqlParameter("@phoneMobileCarrier", phoneInfo.CarrierName))
                 params.Add(New SqlParameter("@phoneMobile", txtNewMobile.Text.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
 
@@ -872,7 +872,7 @@ Public Class Login
                 params.Add(New SqlParameter("@secretQuestionsID", U.SecretQuestionsID))
                 params.Add(New SqlParameter("@emailAddressVerified", 1))
                 params.Add(New SqlParameter("@phoneMobileVerified", 1))
-                params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
+                If cboPhoneCountry.SelectedValue <> "" Then params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
                 params.Add(New SqlParameter("@phoneMobileCarrier", phoneInfo.CarrierName))
                 params.Add(New SqlParameter("@phoneMobile", txtNewMobile.Text.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
 

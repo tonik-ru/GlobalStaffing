@@ -329,7 +329,7 @@ Public Class Settings
             params.Add(New SqlParameter("@emailAddressVerified", 0))
         End If
         If txtUserMobile.Text <> SessionBasket.CurrentVisitor.User.Mobile Then
-            params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
+            If cboPhoneCountry.SelectedValue <> "" Then params.Add(New SqlParameter("@phoneMobileCountryCode", cboPhoneCountry.SelectedValue))
             params.Add(New SqlParameter("@phoneMobileCarrier", phoneInfo.CarrierName))
             params.Add(New SqlParameter("@phoneMobile", txtUserMobile.Text.Replace(" ", "").Replace("(", "").Replace(")", "").Replace("-", "").Trim))
             params.Add(New SqlParameter("@phoneMobileVerified", 0))

@@ -817,6 +817,8 @@ Public Class siteTransfer
 
             If Profile Is Nothing Then
                 outputCoin = currencyCoin
+            ElseIf {"GBP", "EUR"}.Contains(Profile("toCoinCode").ToUpper) Then
+                outputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile("toCoinCode").ToUpper, .Decimals = 0, .ContractAddress = ""}
             Else
                 coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile("toCoinCode")).Value
                 outputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
@@ -964,7 +966,18 @@ Public Class siteTransfer
         End If
 
         Dim securityType As String = SessionBasket.CurrentVisitor.User.SecurityType
-        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile.toCoinCode).Value
+        Dim coinCode As String
+        Dim coinCodeDigits As Integer
+        If {"GBP", "EUR"}.Contains(Profile.toCoinCode.ToUpper) Then
+            coinCode = "USDC"
+            coinCodeDigits = 2
+        Else
+            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile.toCoinCode).Value
+            coinCode = Profile.toCoinCode
+            coinCodeDigits = SessionBasket.RoundingDigits(coinCode)
+        End If
+
+
 
         If Profile.Type = eDestinationProfileType.BitPay Then
             html.Append("     
@@ -998,14 +1011,14 @@ Public Class siteTransfer
             </div>
 
             <div Class='gc-additional'>
-                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & Profile.toCoinCode & "' data-decimals='" & SessionBasket.RoundingDigits(Profile.toCoinCode) & "'/>
+                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & coinCode & "' data-decimals='" & coinCodeDigits & "'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hFee' id='hFee' value='0'/>
                 <input type='hidden' name='fromID' id='fromID' value='" & ID & "'/>
                 <input type='hidden' name='toID' id='toID' value=''/>
-                <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & Profile.toCoinCode & "' data-decimals='" & SessionBasket.RoundingDigits(Profile.toCoinCode) & "'/>
+                <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & coinCode & "' data-decimals='" & coinCodeDigits & "'/>
                 <input type='hidden' name='CoinTo' id='CoinTo' value=''/>
-                <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & Profile.toCoinCode & "' data-decimals='" & SessionBasket.RoundingDigits(Profile.toCoinCode) & "'/>
+                <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & coinCode & "' data-decimals='" & coinCodeDigits & "'/>
                 <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
                 <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
             </div>
@@ -1054,14 +1067,14 @@ Public Class siteTransfer
             </div>
 
             <div Class='gc-additional'>
-                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & Profile.toCoinCode & "' data-decimals='" & SessionBasket.RoundingDigits(Profile.toCoinCode) & "'/>
+                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & coinCode & "' data-decimals='" & coinCodeDigits & "'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hFee' id='hFee' value='0'/>
                 <input type='hidden' name='fromID' id='fromID' value='" & ID & "'/>
                 <input type='hidden' name='toID' id='toID' value=''/>
-                <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & Profile.toCoinCode & "' data-decimals='" & SessionBasket.RoundingDigits(Profile.toCoinCode) & "'/>
+                <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & coinCode & "' data-decimals='" & coinCodeDigits & "'/>
                 <input type='hidden' name='CoinTo' id='CoinTo' value=''/>
-                <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & Profile.toCoinCode & "' data-decimals='" & SessionBasket.RoundingDigits(Profile.toCoinCode) & "'/>
+                <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & coinCode & "' data-decimals='" & coinCodeDigits & "'/>
                 <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
                 <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
             </div>
