@@ -869,7 +869,7 @@
     }
 
     function resetQ() {
-        postAjax('/api/Site/kycVerify', { flag: "emailphone" }, function (data) {
+        postAjax('/api/Site/kycVerify', { flag: "2faemailphone" }, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
             show2faPopup.setup({
                 type: "resetQuestions",

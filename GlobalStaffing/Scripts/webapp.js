@@ -2875,7 +2875,7 @@ var show2faPopup = {
 
             if (type != "none") {
                 var text = "<h2>Two-Factor Authentication</h2>" + saCnfrm +"<p>Please enter your token key</p>";
-                var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Token...' value='' autocomplete='off'/>";
+                var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value='' autocomplete='off'/>";
                 var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
 
                 $(".s2fa_bg").remove();
@@ -2888,14 +2888,14 @@ var show2faPopup = {
                 if (set2fa.content == "") {
                     if (type == "password") {
                         text = "<h2>Password Required</h2>" + saCnfrm + "<p>Please enter your password</p>";
-                        form = "<input type='password' id='txtPass' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Password' value='' autocomplete='off'/>";
+                        form = "<input type='password' id='txtPass' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>";
                     } else if (type == "pin") {
                         text = "<h2>Pin Required</h2>" + saCnfrm + "<p>Please enter your PIN code</p>";
-                        form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
+                        form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
                     } else if (type == "2fa-pin") {
                         text = "<h2>Authentication Needed</h2>" + saCnfrm + "<p>Please enter your two-Factor authentication token and your PIN code</p>";
-                        form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                            "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
+                        form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                            "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
                     } else if (type == "resetQuestions") {
 
                         let hkyc = x0("#hkyc");
@@ -2905,16 +2905,17 @@ var show2faPopup = {
                         }
 
                         text = "<h2>Security Questions Reset</h2><p>You are about to reset your security questions. We have sent you two codes via SMS and into your inbox. Please enter them below to continue.</p>";
-                        form = "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                            "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Email Code' value='' autocomplete='off'/>";
-                        accountsExport
+                        form = "<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                             "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                            "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' placeholder='Email Code' value='' autocomplete='off'/>";
                     } else if (type == "accountsExport") {
 
                         icon = "";
                         set2fa.width = 450;
 
-                        text = "<h2>Wallet Export</h2><p>Please enter the codes sent to you by SMS, Email and answer your security questions to continue.</p>";
-                        form = "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                        text = "<h2>Wallet Export</h2><p>Please enter your 2FA token, codes sent to you by SMS and Email, and answer your security questions.</p>";
+                        form = "<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                            "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
                             "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Email Code' value='' autocomplete='off'/>";
                         if (localStorage.getItem("qFields")) {
                             let qFields = JSON.parse(localStorage.getItem("qFields"));
@@ -2932,14 +2933,14 @@ var show2faPopup = {
                         set2fa.width = 450;
 
                         text = "<h2>2FA Reset</h2><p>Please enter the codes sent to you by SMS, Email and answer your security questions to continue.</p>";
-                        form = "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                            "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Email Code' value='' autocomplete='off'/>";
+                        form = "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                            "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' placeholder='Email Code' value='' autocomplete='off'/>";
                         if (localStorage.getItem("qFields")) {
                             let qFields = JSON.parse(localStorage.getItem("qFields"));
                             form += "<div class='qFields mt-4 dt w100'>"
                             qFields.forEach(function (q, index) {
                                 form += "<label>" + q + "</label>";
-                                form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Answer " + (parseInt(index) + 1) +"' value='' style='margin-bottom:10px;' autocomplete='off'/>";
+                                form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy req' placeholder='Answer " + (parseInt(index) + 1) +"' value='' style='margin-bottom:10px;' autocomplete='off'/>";
                             });
                             form += "</div>";
                             localStorage.removeItem("qFields");
@@ -2949,7 +2950,7 @@ var show2faPopup = {
                         "<div class='s2fa_content text-center'>" +
                         icon +
                         text +
-                        "<form name='frm2fa' id='frm2fa' autocomplete='new-password'>" +
+                        "<form name='frm2fa' id='frm2fa' autocomplete='off'>" +
                         form +
                         "</form>" +
                         "</div>" +

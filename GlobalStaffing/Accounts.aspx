@@ -800,7 +800,7 @@
         }
 
         function exportWallet(id) {
-            postAjax('/api/Site/kycVerify', { flag: "emailphonequestions" }, function (data) {
+            postAjax('/api/Site/kycVerify', { flag: "2faemailphonequestions" }, function (data) {
                 localStorage.setItem("qFields", data);
                 loading ? loading.classList.remove("visible") : void 0;
                 show2faPopup.setup({
