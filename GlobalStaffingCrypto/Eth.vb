@@ -25,20 +25,20 @@ Public Class Eth
     ''' set EthUsername app setting as empty string
     ''' </summary>
 
-    Private Shared blockDates As Dictionary(Of BigInteger, DateTime)
-    Private Shared blockRemoveDates As Dictionary(Of BigInteger, DateTime)
-    Private Shared ReadOnly ReferenceDate As Date
-    Private Shared Username As String
-    Private Shared Password As String
-    Private Shared Url As String
-    Private Shared AuthenticationHeader As Net.Http.Headers.AuthenticationHeaderValue
+    Protected Shared blockDates As Dictionary(Of BigInteger, DateTime)
+    Protected Shared blockRemoveDates As Dictionary(Of BigInteger, DateTime)
+    Protected Shared ReadOnly ReferenceDate As Date
+    Protected Shared Username As String
+    Protected Shared Password As String
+    Protected Shared Url As String
+    Protected Shared AuthenticationHeader As Net.Http.Headers.AuthenticationHeaderValue
 
-    Private Shared syncRecommendedGasPrice As New Object
+    Protected Shared syncRecommendedGasPrice As New Object
 
-    Private Shared defaultGasSpeed As String = "average"
-    Private Shared _RecommendedGasPrice As New Dictionary(Of String, BigInteger)
-    Private Shared NodeAccessLimit As New SemaphoreSlim(1, 70)
-    Private Shared NodeHeavyAccessLimit As New SemaphoreSlim(1, 10)
+    Protected Shared defaultGasSpeed As String = "average"
+    Protected Shared _RecommendedGasPrice As New Dictionary(Of String, BigInteger)
+    Protected Shared NodeAccessLimit As New SemaphoreSlim(1, 70)
+    Protected Shared NodeHeavyAccessLimit As New SemaphoreSlim(1, 10)
 
     Public Shared Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get
@@ -111,6 +111,7 @@ Public Class Eth
         'TODO find the way to check if transaction is still pending or does not exists at all. For now return "Processing"
         If T Is Nothing Then Return 4 ' Processing
         If T.Status.Value.IsZero Then Return 3 ' Cancelled
+        If T.BlockNumber.Value.IsZero Then Return 4 ' Processing
         Dim txBlockID = T.BlockNumber.Value
         Dim LastBlockID As BigInteger
         'Await Task.Delay(5000).ConfigureAwait(False)
