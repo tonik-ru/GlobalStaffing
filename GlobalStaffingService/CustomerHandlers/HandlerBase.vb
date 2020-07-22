@@ -138,6 +138,7 @@ Public MustInherit Class HandlerBase
         tempWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("tempWalletPrivateKeyID"))
         TempWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("tempWalletLastBlock"))
         TempWalletAgreementHook = GlobalStaffing.Common.ConvertString(R("TempWalletAgreementHook"))
+        tempWalletRightSignatureAPI = Common.ConvertString(R("tempWalletRightSignatureAPI"))
         SignerName = GlobalStaffing.Common.ConvertString(R("SignerName"))
         SignerEmail = GlobalStaffing.Common.ConvertString(R("SignerEmail"))
         Proxy = GlobalStaffing.Common.ConvertString(R("proxy"))
@@ -220,6 +221,7 @@ Public MustInherit Class HandlerBase
 
     Property TempWallet As String
     Property TempWalletAgreementHook As String
+    Property TempWalletRightSignatureAPI As String
 
     Private tempWalletPrivateKeyID As String
     Private _TempWalletPrivateKey As String

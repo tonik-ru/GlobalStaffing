@@ -623,6 +623,7 @@
     <Compile Include="Controller\Notifications.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />
     <Compile Include="Controller\ReservePoolMgr.vb" />
+    <Compile Include="Controller\RightSignatureController.vb" />
     <Compile Include="Controller\SmsController.vb" />
     <Compile Include="Controller\Theme.vb" />
     <Compile Include="Controller\WalletBalance.vb" />
@@ -921,6 +922,10 @@
     <ProjectReference Include="..\QbOnline\QbOnline.csproj">
       <Project>{eb22393c-e8a7-4cac-9586-882f918271d1}</Project>
       <Name>QbOnline</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\RightSignatureApi\RightsignatureApi.csproj">
+      <Project>{debb5ae5-46f3-425a-a3e6-4ea8be8fb0ca}</Project>
+      <Name>RightsignatureApi</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

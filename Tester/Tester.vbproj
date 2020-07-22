@@ -206,6 +206,10 @@
       <Project>{cd8e53d2-b177-494b-ae08-1ceef98e43d7}</Project>
       <Name>GlobalStaffing</Name>
     </ProjectReference>
+    <ProjectReference Include="..\RightSignatureApi\RightsignatureApi.csproj">
+      <Project>{debb5ae5-46f3-425a-a3e6-4ea8be8fb0ca}</Project>
+      <Name>RightsignatureApi</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>

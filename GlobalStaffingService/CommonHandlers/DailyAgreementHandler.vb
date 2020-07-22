@@ -10,7 +10,7 @@ Public Class DailyAgreementHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             Dim ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactionsForAgreement", New SqlClient.SqlParameter() {}).ConfigureAwait(False)
-            Dim Transactions = Enumerable.Repeat(New With {.T = New Transaction, .customerID = 0, .dt = Now, .agreementTriggerID = 0, .url = "", .signerName = "", .SignerEmail = "", .agreementAmount = 0D, .Ratio = 0D}, 0).ToList()
+            Dim Transactions = Enumerable.Repeat(New With {.T = New Transaction, .customerID = 0, .dt = Now, .agreementTriggerID = 0, .url = "", .rightSignatureAPI = "", .signerName = "", .SignerEmail = "", .agreementAmount = 0D, .Ratio = 0D}, 0).ToList()
             Dim Agreements = Enumerable.Repeat(New With {.triggerID = 0, .agreementID = 0, .Sum = 0D, .Amount = 0D}, 0).ToList()
             For Each R As DataRow In ds.Tables(1).Rows
                 Transactions.Add(New With {.T = New Transaction(CN, R),
@@ -18,6 +18,7 @@ Public Class DailyAgreementHandler
                                  .dt = GlobalStaffing.Common.ConvertDate(R("createDate")),
                                  .agreementTriggerID = GlobalStaffing.Common.ConvertInteger(R("triggerID")),
                                  .url = GlobalStaffing.Common.ConvertString(R("url")),
+                                 .rightSignatureAPI = Common.ConvertString(R("rightSignatureAPI")),
                                  .signerName = GlobalStaffing.Common.ConvertString(R("signerName")),
                                  .SignerEmail = GlobalStaffing.Common.ConvertString(R("emailAddress")),
                                  .agreementAmount = GlobalStaffing.Common.ConvertDecimal(R("agreementAmount")),
@@ -62,7 +63,7 @@ Public Class DailyAgreementHandler
                 End If
             Next
 
-            Dim groupped = Transactions.Where(Function(x) x.T.fromAmountFiat > x.agreementAmount).GroupBy(Function(x) New With {Key .createDate = x.T.createDate.Date, Key .triggerID = x.agreementTriggerID, Key .url = x.url, Key .signerName = x.signerName, Key .SignerEmail = x.SignerEmail})
+            Dim groupped = Transactions.Where(Function(x) x.T.fromAmountFiat > x.agreementAmount).GroupBy(Function(x) New With {Key .createDate = x.T.createDate.Date, Key .triggerID = x.agreementTriggerID, Key .url = x.url, Key .rightSignatureAPI = x.rightSignatureAPI, Key .signerName = x.signerName, Key .SignerEmail = x.SignerEmail})
             For Each g In groupped
                 Dim amount = g.Sum(Function(x) x.T.fromAmountFiat - x.agreementAmount)
                 If amount > 0 Then
@@ -82,23 +83,40 @@ Public Class DailyAgreementHandler
                     Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spCreateAgreement", pList.ToArray()).ConfigureAwait(False)
                     Dim agreementID = dt.Rows(0).Item("id")
                     Dim counterID = dt.Rows(0).Item("counterID")
-                    Dim url As String = g.Key.url & "?name=" & g.Key.signerName & "&email=" & g.Key.SignerEmail & "&number=" & counterID & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
-                    Dim wc As New Net.WebClient
-                    Dim resp = wc.DownloadString(url)
-                    Dim ser As New JavaScriptSerializer()
-                    Dim o As Object = ser.DeserializeObject(resp)
-                    If TypeOf o Is Generic.Dictionary(Of String, Object) Then
-                        Dim d = CType(o, Generic.Dictionary(Of String, Object))
-                        If d("status") = "success" Then
-                            Dim id As String = d("id")
 
-                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)}).ConfigureAwait(False)
-                        Else
-                            Throw New Exception($"Agreement was not saved successfully ({url})")
-                        End If
-                    Else
-                        Throw New Exception($"Agreement was not saved. webhook interrupted ({url})")
-                    End If
+
+                    Dim client = New RightSignatureApi.ApiClient(Convert.ToBase64String(System.Text.Encoding.Default.GetBytes(g.Key.rightSignatureAPI)))
+                    Dim r3 = Await client.GetReusableTemplates()
+                    Dim tempTemplate = r3.ReusableTemplates.Where(Function(x) x.Name = g.Key.url).First()
+                    Dim r4 = Await client.GetReusableTemplate(tempTemplate.Id)
+                    Dim Template = r4.ReusableTemplate
+
+                    Dim doc = New RightSignatureApi.Model.SendDocumentRequest With {
+                                .Name = g.Key.url,
+                                .ExpiresIn = 3,
+                                .Message = "Signature required",
+                                .CallbackUrl = "https://portal.globalstaffing.io/api/RightSignature/ProcessNotification" '"http://ca01dc9fad09.ngrok.io/api/Rightsignature/ProcessNotification"
+                        }
+
+                    Dim docBuilder = New RightSignatureApi.SendDocumentBuilder(doc, Template)
+                    docBuilder.AddRole("Signer", g.Key.signerName, g.Key.SignerEmail)
+
+
+                    docBuilder.AddFieldByName("number", counterID)
+                    docBuilder.AddFieldByName("usd", usd)
+                    docBuilder.AddFieldByName("usdc", CoinAmount)
+                    docBuilder.AddFieldByName("dt1", dtUA)
+                    docBuilder.AddFieldByName("dt2", dtUS)
+
+                    Try
+                        Dim r5 = Await client.SendDocument(Template.Id, docBuilder.Build())
+                        Dim id = r5.Document.Id
+
+                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)}).ConfigureAwait(False)
+                    Catch ex As Exception
+                        Logger.Log("DailyAgreementHandler.RunAsync", "error making agreement " + ex.ToString)
+                    End Try
+
 
                     For Each T In g
                         pList.Clear()

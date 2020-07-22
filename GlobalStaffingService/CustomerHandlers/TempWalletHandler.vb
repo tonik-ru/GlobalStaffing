@@ -37,7 +37,7 @@ Public Class TempWalletHandler
 
                         Dim CoinAmount As Decimal = Math.Floor(CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals - 2))) / 100
 
-                        If String.IsNullOrEmpty(TempWalletAgreementHook) Then
+                        If String.IsNullOrEmpty(TempWalletAgreementHook) OrElse String.IsNullOrEmpty(TempWalletRightSignatureAPI) Then
                             Dim reserve As Numerics.BigInteger = 0
                             If T.Coin.CoinCode.ToLower = "eth" Then reserve = CoinAmount * CDec(Math.Pow(10, T.Coin.Decimals))
                             Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, T.Coin.CoinCode, "").ConfigureAwait(False)
@@ -66,56 +66,73 @@ Public Class TempWalletHandler
                         Dim counter As Integer = DT.Rows(0).Item("counterID")
                         Dim agreementID As Integer = DT.Rows(0).Item("id")
 
-                        'Dim url As String = "https://hooks.zapier.com/hooks/catch/12661/ood2vws/?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counter & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
-                        Dim url As String = TempWalletAgreementHook & "?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counter & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
 
-                        Dim resp = Await wc.DownloadStringTaskAsync(url).ConfigureAwait(False)
-                        Dim ser As New JavaScriptSerializer()
-                        Dim o As Object = ser.DeserializeObject(resp)
-                        If TypeOf o Is Generic.Dictionary(Of String, Object) Then
-                            Dim d = CType(o, Generic.Dictionary(Of String, Object))
-                            If d("status") = "success" Then
-                                Dim newStatus As Integer = 1
-                                Dim lastError As String = Nothing
-                                Dim txID As String = Nothing
-                                If Not waitForSignAgrrement Then
-                                    Await Logger.SendEmailNotificationAsync("agreement", $"{CoinAmount.ToString()} arriving. customer email: {SignerEmail}")
-                                    newStatus = 3
-                                    Dim reserve As Decimal = 0
-                                    If T.Coin.CoinCode.ToLower = "eth" Then
-                                        reserve = T.Amount
-                                    End If
-                                    Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, T.Coin.CoinCode, "").ConfigureAwait(False)
-                                    Dim tr = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, IncomingAddress, T.Coin, T.Amount, Nothing).ConfigureAwait(False)
-                                    If tr Is Nothing OrElse tr.LastError IsNot Nothing OrElse String.IsNullOrEmpty(tr.TxID) Then
-                                        Logger.Log("TempWalletHandler.RunAsync", "Failed to transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " tBlock:" & TempWalletLastBlock & " lblock:" & lastBlockRead & " " & " / txID:" & T.TxID & " " & tr?.LastError?.ToString)
-                                        lastError = "Failed to transfer from entry wallet"
-                                    Else
-                                        txID = tr.TxID
-                                        balance -= T.Amount
-                                        Await GlobalStaffingCrypto.Crypto.WaitReceipt(T.Coin, TempWalletPrivateKey, tr.TxID).ConfigureAwait(False)
+                        Dim client = New RightSignatureApi.ApiClient(Convert.ToBase64String(System.Text.Encoding.Default.GetBytes(TempWalletRightSignatureAPI)))
+                        Dim r3 = Await client.GetReusableTemplates()
+                        Dim tempTemplate = r3.ReusableTemplates.Where(Function(x) x.Name = TempWalletAgreementHook).First()
+                        Dim r4 = Await client.GetReusableTemplate(tempTemplate.Id)
+                        Dim Template = r4.ReusableTemplate
 
-                                        Logger.Log("TempWalletHandler.RunAsync", "TEST -  success transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " tBlock:" & TempWalletLastBlock & " lblock:" & lastBlockRead & " " & " / txID:" & T.TxID)
-                                    End If
+                        Dim doc = New RightSignatureApi.Model.SendDocumentRequest With {
+                                .Name = TempWalletAgreementHook,
+                                .ExpiresIn = 3,
+                                .Message = "Signature required",
+                                .CallbackUrl = "https://portal.globalstaffing.io/api/RightSignature/ProcessNotification" '"http://ca01dc9fad09.ngrok.io/api/Rightsignature/ProcessNotification"
+                        }
+
+                        Dim docBuilder = New RightSignatureApi.SendDocumentBuilder(doc, Template)
+                        docBuilder.AddRole("Signer", SignerName, SignerEmail)
+
+
+                        docBuilder.AddFieldByName("usd", usd)
+                        docBuilder.AddFieldByName("usdc", CoinAmount)
+                        docBuilder.AddFieldByName("number", counter)
+                        docBuilder.AddFieldByName("dt1", dtUA)
+                        docBuilder.AddFieldByName("dt2", dtUS)
+
+
+                        Try
+                            Dim r5 = Await client.SendDocument(Template.Id, docBuilder.Build())
+                            Dim id = r5.Document.Id
+
+                            Dim newStatus As Integer = 1
+                            Dim lastError As String = Nothing
+                            Dim txID As String = Nothing
+                            If Not waitForSignAgrrement Then
+                                Await Logger.SendEmailNotificationAsync("agreement", $"{CoinAmount.ToString()} arriving. customer email: {SignerEmail}")
+                                newStatus = 3
+                                Dim reserve As Decimal = 0
+                                If T.Coin.CoinCode.ToLower = "eth" Then
+                                    reserve = T.Amount
                                 End If
+                                Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, T.Coin.CoinCode, "").ConfigureAwait(False)
+                                Dim tr = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, IncomingAddress, T.Coin, T.Amount, Nothing).ConfigureAwait(False)
+                                If tr Is Nothing OrElse tr.LastError IsNot Nothing OrElse String.IsNullOrEmpty(tr.TxID) Then
+                                    Logger.Log("TempWalletHandler.RunAsync", "Failed to transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " tBlock:" & TempWalletLastBlock & " lblock:" & lastBlockRead & " " & " / txID:" & T.TxID & " " & tr?.LastError?.ToString)
+                                    lastError = "Failed to transfer from entry wallet"
+                                Else
+                                    txID = tr.TxID
+                                    balance -= T.Amount
+                                    Await GlobalStaffingCrypto.Crypto.WaitReceipt(T.Coin, TempWalletPrivateKey, tr.TxID).ConfigureAwait(False)
 
-                                Dim id As String = d("id")
-                                pList.Clear()
-                                pList.Add(New SqlParameter("@id", agreementID))
-                                pList.Add(New SqlParameter("@documentID", id))
-                                pList.Add(New SqlParameter("@status", newStatus))
-                                If Not String.IsNullOrEmpty(txID) Then pList.Add(New SqlParameter("@entryWalletTxID", txID))
-                                If Not String.IsNullOrEmpty(lastError) Then pList.Add(New SqlParameter("@lastError", lastError))
-                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
-
-                                GlobalStaffing.SessionBasket.ResetExchangeBalances(CustomerID)
-                                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, IncomingAddress, "USDC")
-                            Else
-                                Logger.Log("TempWalletHandler.RunAsync", "response status is not succesful. " + resp)
+                                    Logger.Log("TempWalletHandler.RunAsync", "TEST -  success transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " tBlock:" & TempWalletLastBlock & " lblock:" & lastBlockRead & " " & " / txID:" & T.TxID)
+                                End If
                             End If
-                        Else
-                            Logger.Log("TempWalletHandler.RunAsync", "cannot to decode the response. " + resp)
-                        End If
+
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@id", agreementID))
+                            pList.Add(New SqlParameter("@documentID", id))
+                            pList.Add(New SqlParameter("@status", newStatus))
+                            If Not String.IsNullOrEmpty(txID) Then pList.Add(New SqlParameter("@entryWalletTxID", txID))
+                            If Not String.IsNullOrEmpty(lastError) Then pList.Add(New SqlParameter("@lastError", lastError))
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
+
+                            GlobalStaffing.SessionBasket.ResetExchangeBalances(CustomerID)
+                            GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, IncomingAddress, "USDC")
+
+                        Catch ex As Exception
+                            Logger.Log("TempWalletHandler.RunAsync", "error making agreement " + ex.ToString)
+                        End Try
                     Next
 
                     TempWalletLastBlock = CULng(trList.Max(Function(x) x.BlockNumber))

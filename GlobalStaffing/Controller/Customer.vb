@@ -25,6 +25,7 @@ Public Class Customer
     Public Property TempWallet As String
     Public Property TempWalletPrivateKeyID As String
     Public Property TempWalletAgreementHook As String
+    Public Property TempWalletRightSignatureAPI As String
     Public Property RefundWallet As String
     Public Property RefundWalletPrivateKeyID As String
     Public Property ExchangeApiKey As String
@@ -94,6 +95,7 @@ Public Class Customer
             .TempWallet = R.Item("tempWallet").ToString
             .TempWalletPrivateKeyID = R.Item("tempWalletPrivateKeyID").ToString
             .TempWalletAgreementHook = R.Item("tempWalletAgreementHook").ToString
+            .TempWalletRightSignatureAPI = R.Item("tempWalletRightSignatureAPI").ToString
             .RefundWallet = R.Item("refundWallet").ToString
             .RefundWalletPrivateKeyID = R.Item("refundWalletPrivateKeyID").ToString
             .ServiceWallet = R.Item("serviceWallet").ToString

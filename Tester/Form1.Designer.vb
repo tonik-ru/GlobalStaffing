@@ -212,7 +212,7 @@ Partial Class Form1
         Me.Button7.Name = "Button7"
         Me.Button7.Size = New System.Drawing.Size(111, 23)
         Me.Button7.TabIndex = 15
-        Me.Button7.Text = "Get Private Key"
+        Me.Button7.Text = "Send RighSignature"
         Me.Button7.UseVisualStyleBackColor = True
         '
         'Form1

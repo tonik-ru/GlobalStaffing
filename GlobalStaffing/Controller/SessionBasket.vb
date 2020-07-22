@@ -2886,6 +2886,60 @@ Public Class SessionBasket
         End Get
     End Property
 
+    Public Shared ReadOnly Property SendWyreCountries() As List(Of DataItem)
+        Get
+            Dim key As String = "SendWyreCountries"
+            Dim output As List(Of DataItem)
+
+            output = CType(Web.HttpContext.Current.Items(key), List(Of DataItem))
+            If output IsNot Nothing Then
+                Return output
+            End If
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), List(Of DataItem))
+
+            If output Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
+                        Dim json As String
+                        Using wc As New WebClient
+                            json = wc.DownloadString("https://api.sendwyre.com/v3/widget/supportedCountries")
+                        End Using
+                        Dim obj = ser.DeserializeObject(json)
+                        If TypeOf obj Is Object() Then
+                            Dim DT = Countries.Tables(0)
+                            output = New List(Of DataItem)
+                            For Each code As String In obj
+                                Dim rows = DT.Select("countryCode = '" & code & "'")
+                                If rows.Count > 0 Then
+                                    output.Add(New DataItem With {.ID = code.ToUpper, .Value = rows(0).Item("countryName")})
+                                End If
+                            Next
+                        End If
+
+                        cache.Insert(key, output, New CreatePolicy(720, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    output = CType(PollForCachedObj(key), List(Of DataItem))
+                Catch ex As Exception
+                    Throw New Exception("Error getting SendWyreCountries", ex)
+                End Try
+            End If
+
+            Web.HttpContext.Current.Items(key) = output
+            Return output
+        End Get
+    End Property
+
     Public Shared ReadOnly Property ReferralStats() As DataItem
         Get
             Dim key As String = "ReferralStats" & CurrentVisitor.ActiveCustomer.ID
@@ -2931,6 +2985,7 @@ Public Class SessionBasket
             Return output
         End Get
     End Property
+
 
     Public Shared Property Notifications(CustomerID As Integer) As DataTable
         Get
@@ -3106,7 +3161,7 @@ Public Class SessionBasket
                 output(9) = "What was your favorite sport in high school?"
             Case 2
                 output(1) = "What Is your favorite children's book?"
-                output(2) = "What was the model of your first car?"
+                                    output(2) = "What was the model of your first car?"
                 output(3) = "Where were you when you had your first kiss?"
                 output(4) = "What was your childhood nickname?"
                 output(5) = "Who Is your childhood sports hero?"

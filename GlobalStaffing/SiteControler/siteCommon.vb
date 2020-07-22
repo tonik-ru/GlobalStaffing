@@ -149,7 +149,7 @@ Public Class siteCommon
 
         Dim lastHash As DataItem = SessionBasket.LastAuthontication
         Dim errors As New List(Of DataItem)
-        If lastHash Is Nothing OrElse lastHash.ID <> Web.HttpContext.Current.Request.Params("token") Then
+        If lastHash Is Nothing OrElse lastHash.Value3 <> Web.HttpContext.Current.Request.Params("token") Then
             errors.Add(New DataItem With {.ID = "critical", .Value = "Validation required"})
         ElseIf lastHash IsNot Nothing AndAlso CDate(lastHash.Value).AddSeconds(30) < Now Then
             errors.Add(New DataItem With {.ID = "critical", .Value = "Validation expired"})

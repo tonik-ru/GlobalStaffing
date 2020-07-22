@@ -115,6 +115,9 @@ Public Class siteRecipients
         html.Append("<option value='EUR'" & If(R("bankCurrency").ToString = "EUR", " selected", "") & ">EUR</Option>")
         html.Append("<option value='USD'" & If(R("bankCurrency").ToString = "USD", " selected", "") & ">USD</Option>")
         html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Country:</label><div class='col-sm-8'><select id='cboBankCountry' name='cboBankCountry' class='form-control'>")
+        html.Append(Join(SessionBasket.SendWyreCountries.Select(Function(x) "<option value='" & x.ID & "'" & If(R("bankCountry").ToString = x.ID, " selected", "") & ">" & x.Value & "</Option>").ToArray, " "))
+        html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtBankFirstName' name='txtBankFirstName' class='form-control' value='" & R("bankFirstName").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtBankLastName' name='txtBankLastName' class='form-control' value='" & R("bankLastName").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Num:</label><div class='col-sm-8'><input type='text' id='txtBankAccountNum' name='txtBankAccountNum' class='form-control' value='" & R("bankAccountNum").ToString & "'/></div></div>")
@@ -157,6 +160,7 @@ Public Class siteRecipients
             bankCompanyType As String = ReqParams("cboBankCompanyType"),
             bankAccountType As String = ReqParams("cboBankAccountType"),
             bankCurrency As String = ReqParams("cboBankCurrency"),
+            bankCountry As String = ReqParams("cboBankCountry"),
             bankFirstName As String = ReqParams("txtBankFirstName"),
             bankLastName As String = ReqParams("txtBankLastName"),
             bankAccountNum As String = ReqParams("txtBankAccountNum"),
@@ -274,6 +278,7 @@ Public Class siteRecipients
             params.Add(New SqlParameter("@bankCompanyType", bankCompanyType))
             params.Add(New SqlParameter("@bankAccountType", bankAccountType))
             params.Add(New SqlParameter("@bankCurrency", bankCurrency))
+            params.Add(New SqlParameter("@bankCountry", bankCountry))
             params.Add(New SqlParameter("@bankFirstName", bankFirstName))
             params.Add(New SqlParameter("@bankLastName", bankLastName))
             params.Add(New SqlParameter("@bankAccountNum", bankAccountNum))

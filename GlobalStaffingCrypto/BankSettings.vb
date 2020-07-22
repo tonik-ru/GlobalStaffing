@@ -20,6 +20,7 @@ Public Class BankSettings
         BeneficiaryEmailAddress = ConvertString(R("emailAddress"))
         BeneficiaryType = ConvertString(R("bankCompanyType"))
         Currency = ConvertString(R("bankCurrency"))
+        Country = ConvertString(R("bankCountry"))
         FirstNameOnAccount = ConvertString(R("bankFirstName"))
         LastNameOnAccount = ConvertString(R("bankLastName"))
         AccountNumber = ConvertString(R("bankAccountNum"))

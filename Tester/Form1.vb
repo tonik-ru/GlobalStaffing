@@ -361,6 +361,51 @@ Public Class Form1
     End Sub
 
     Private Sub Button7_Click(sender As Object, e As EventArgs) Handles Button7.Click
+        Dim SignerName = "Nick"
+        Dim SignerEmail = "xishnik19@yahoo.com"
+        Dim apiKey = "pv_0c8409230ab3487ba22408a42d5d4444"
+
+        Dim usd As Decimal = 10.34
+        Dim CoinAmount As Decimal = 0.0103
+        Dim dtUA = "1/7/2020"
+        Dim dtUS = "7/1/2020"
+        Dim counter = 15
+
+
+        Dim client = New RightSignatureApi.ApiClient(Convert.ToBase64String(System.Text.Encoding.Default.GetBytes(apiKey)))
+
+        Dim r3 = client.GetReusableTemplates().GetAwaiter.GetResult
+        Dim tempTemplate = r3.ReusableTemplates.Where(Function(x) x.Name = "Act of crypto acceptance Poly").First()
+        Dim r4 = client.GetReusableTemplate(tempTemplate.Id).GetAwaiter.GetResult
+        Dim Template = r4.ReusableTemplate
+
+        Dim doc = New RightSignatureApi.Model.SendDocumentRequest With {
+                .Name = "Coin Acceptance",
+                .ExpiresIn = 3,
+                .Message = "Signature required",
+                .CallbackUrl = "https://3f344c766650.ngrok.io/api/RightSignature/ProcessNotification" '"https://portal.globalstaffing.io/rightSignature.aspx" '"http://ca01dc9fad09.ngrok.io/api/Rightsignature/ProcessNotification"
+        }
+
+        Dim docBuilder = New RightSignatureApi.SendDocumentBuilder(doc, Template)
+        docBuilder.AddRole("Signer", SignerName, SignerEmail)
+
+
+        docBuilder.AddFieldByName("usd", usd)
+        docBuilder.AddFieldByName("usdc", CoinAmount)
+        docBuilder.AddFieldByName("number", counter)
+        docBuilder.AddFieldByName("dt1", dtUA)
+        docBuilder.AddFieldByName("dt2", dtUS)
+
+
+        Try
+            Dim r5 = client.SendDocument(Template.Id, docBuilder.Build()).GetAwaiter.GetResult
+            Dim id = r5.Document.Id
+
+            Dim retD = client.GetDocument(id).GetAwaiter.GetResult
+            Debug.Print(r5.ToString)
+        Catch ex As Exception
+            Debug.Print(ex.ToString)
+        End Try
 
     End Sub
 End Class

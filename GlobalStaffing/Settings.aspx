@@ -500,6 +500,10 @@
                                                         <label for="txtTempWalletAgreementHook">Temporary Wallet Agreement Webhook:</label>
                                                         <asp:TextBox ID="txtTempWalletAgreementHook" runat="server" CssClass="form-control"></asp:TextBox>
                                                     </div>
+                                                    <div class="form-group">
+                                                        <label for="txtTempWalletRightSignatureAPI">Temporary Wallet RighSignature API:</label>
+                                                        <asp:TextBox ID="txtTempWalletRightSignatureAPI" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
 
                                                     <br>
                                                     <h5 class="db mb-4">Wallets</h5>
