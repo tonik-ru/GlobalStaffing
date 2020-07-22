@@ -235,6 +235,13 @@ svg.svg-40 { width: 40px !important; height: 40px !important; }
 
 .tlf { table-layout:fixed; }
 
+.overflow-h { overflow:hidden;}
+.overflow-a { overflow:auto;}
+.overflow-ya { overflow:visible; overflow-y:auto;}
+.overflow-v { overflow:visible;}
+.overflow-s { overflow:scroll;}
+.overflow-ys { overflow:visible; overflow-y:scroll;}
+
 .ni { touch-action:none; pointer-events:none;}
 .ns { user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
 *[data-tooltip] { touch-action:auto; pointer-events:auto;}
@@ -309,7 +316,8 @@ td > span.muted.smaller { display: inline-block; padding: 0.25em 0.4em; font-siz
 
 .nowrap { white-space: nowrap; }
 
-input.fancy, input.form-control.fancy { padding: 13px; height: 50px; font-size: 17px; font-weight: 600; width: auto; line-height: 16px; border: none; }
+input.fancy, input.form-control.fancy { padding: 13px; height: 50px; font-size: 17px; font-weight: 600; width: auto; line-height: 16px; box-shadow: 0 8px 12px -8px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: black; }
+input.fancy.tiny, input.form-control.fancy.tiny { padding: 6px 10px; height: 38px; font-size: 14px; font-weight: 600; width: auto; line-height: 16px; box-shadow: 0 8px 10px -9px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: black; }
 input.fancy.w100, input.form-control.fancy.w100 { width:100%; }
 
 input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px 10px 25px; width: 100%; -webkit-appearance:none; border-radius: 5px; font-size: 14px; line-height: 23px; height: 45px; }
@@ -1853,9 +1861,11 @@ body .growl-notification__image { min-width: 28px;}
     .mcb { clear: both; }
     .mcn { clear: none; }
 
-    .mdb { display: block; }
-    .mdn { display: none; }
-    .mdt { display: table; }
+    .mdb { display: block !important; }
+    .mdn { display: none !important; }
+    .mdt { display: table !important; }
+    .mdi { display: inline !important; }
+    .mdib { display: inline-block !important; }
 
     .mw100 { width: 100% !important; }
     .mw95 { width: 95% !important; }
@@ -2421,9 +2431,9 @@ body .growl-notification__image { min-width: 28px;}
     .tcb { clear: both !important; }
     .tcn { clear: none !important; }
 
-    .tdb { display: block; }
-    .tdn { display: none; }
-    .tdt { display: table; }
+    .tdb { display: block !important; }
+    .tdn { display: none !important; }
+    .tdt { display: table !important; }
 
     .tw100 { width: 100% !important; }
     .tw95 { width: 95% !important; }

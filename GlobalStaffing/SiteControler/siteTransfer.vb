@@ -1059,7 +1059,7 @@ Public Class siteTransfer
             <div id='accAvailable'><span><span class='muted'>Your Available Funds</span> <span class='t-6'>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</span></span></div>
             <div class='gc-popenter'>
                 " & If(Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw, "",
-                 If(Profile.toAddress.Replace("123", "") = "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:270px; width:100%; margin-bottom:15px; font-weight:400;'/>", "")) & "
+                 If(Profile.toAddress.Replace("123", "") = "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:320px; width:100%; margin-bottom:15px; font-weight:400;'/>", "")) & "
                 <div class='mod_input_w_dd fancy'>
                     " & dd & "
                     <input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onkeyup='estimateTotal(this)' onchange='estimateTotal(this)'>

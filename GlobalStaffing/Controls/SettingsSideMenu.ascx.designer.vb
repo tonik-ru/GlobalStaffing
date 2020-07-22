@@ -14,15 +14,6 @@ Option Explicit On
 Partial Public Class SettingsSideMenu
     
     '''<summary>
-    '''lnkCustomer control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lnkCustomer As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
-    '''<summary>
     '''lnkSecurity control.
     '''</summary>
     '''<remarks>
@@ -30,6 +21,15 @@ Partial Public Class SettingsSideMenu
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lnkSecurity As Global.System.Web.UI.HtmlControls.HtmlAnchor
+    
+    '''<summary>
+    '''lnkCustomer control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lnkCustomer As Global.System.Web.UI.HtmlControls.HtmlAnchor
     
     '''<summary>
     '''lnkUsers control.

@@ -484,13 +484,13 @@ Public Class Transfer
         payeesHTML.Append("<div></div>")
         payeesHTML.Append("</div>") 'end payee_circle
 
-        payeesHTML.Append("      <span class='gcname'>" & Profile.Name & "</span>")
+        payeesHTML.Append("      <span class='gcname mw100 overflow-h'>" & Profile.Name & "</span>")
 
         If desc = "" Then
             'desc = Profile.toCoinCode
             desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = Profile.Type).Value
         End If
-        payeesHTML.Append("      <span class='payee-desc'>" & desc & "</span>")
+        payeesHTML.Append("      <span class='payee-desc mdn'>" & desc & "</span>")
 
         If Profile.lastTransaction > DateTime.MinValue Then
             payeesHTML.Append("      <span class='gcamount'>" & label & " " & FormatCurrency(Profile.lastAmount) & "&nbsp;&nbsp;<i>" & Common.DateText(Profile.lastTransaction, 0) & "</i></span>")
