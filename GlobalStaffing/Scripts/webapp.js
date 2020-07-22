@@ -2938,7 +2938,7 @@ var show2faPopup = {
                             form += "<hr><div class='qFields mt-4 dt w100 mb-4'>"
                             qFields.forEach(function (q, index) {
                                 form += "<label class='fs90 t-6'>" + q + "</label>";
-                                form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy tiny req mb-2' autocomplete='new-password' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
+                                form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy tiny req mb-3' autocomplete='new-password' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
                             });
                             form += "</div><hr class='mb-4 mt--1 p-r'>";
                             localStorage.removeItem("qFields");
@@ -2957,7 +2957,7 @@ var show2faPopup = {
                             form = "<hr><div class='qFields mt-4 dt w100 mb-4'>"
                             qFields.forEach(function (q, index) {
                                 form += "<label class='fs90 t-6'>" + q + "</label>";
-                                form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy tiny req mb-2' placeholder='Answer " + (parseInt(index) + 1) +"' value='' style='margin-bottom:10px;' autocomplete='off'/>";
+                                form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy tiny req mb-3' placeholder='Answer " + (parseInt(index) + 1) +"' value='' style='margin-bottom:10px;' autocomplete='off'/>";
                             });
                             form += "</div><hr class='mb-4 mt--1 p-r'>";
                             localStorage.removeItem("qFields");
