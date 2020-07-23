@@ -728,7 +728,7 @@ a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:
 .hdr_logo { display: block; text-align: left; float: left; clear: none; }
 .logowrp { position: relative; display: table; width: auto; }
 .hdr_logo a { color: white; display:block; }
-.hdr_logo img { display: block; max-width: 100%;}
+.hdr_logo img { display: block; max-width: 100%; object-fit: contain; }
 .main_nav { float:left; clear:both; }
 .nav_item { display: block; height: 49px; position: relative; float:left; }
 .nav_item > a { display: block; font-size: 16px; line-height: 25px; height:49px; font-weight:600; padding: 12px 17px; text-decoration: none !important; }

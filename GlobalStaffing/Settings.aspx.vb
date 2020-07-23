@@ -617,7 +617,7 @@ Public Class Settings
     Private Sub PopulateEventLog()
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetEventLog", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID), New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID)})
         Dim html As New StringBuilder
-        html.Append("<table class='w100 cell-valignMiddle noAction'>
+        html.Append("<table class='w100 cell-valignMiddle noAction styled tiny'>
                     <tr>
                         <th>Date</th>
                         <th>Customer</th>

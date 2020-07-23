@@ -24,7 +24,7 @@ Public Class Wallets
                 Dim total As Decimal
                 html.Append("<div class='w100 dt mpr'>")
                 html.Append("   <div class='dt w100 wallets_topbar'>")
-                html.Append("       <div class='wallets_twrp fl cl mfn mdt mAlignCenter'>")
+                html.Append("       <div class='wallets_twrp fl cl mfn mAlignCenter mdn'>")
                 html.Append("           <span class='h5 t-6 fl cl mmb-0'>My Accounts</span>")
                 'html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""nw"", 1)' id='butAddNew' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1 mmr-0'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg><span class='mdn'>Add Account</span></a>")
                 html.Append("       </div>")
@@ -32,7 +32,7 @@ Public Class Wallets
                     total += SessionBasket.AvailableFunds(W.Address, W.CoinCode)
                 Next
                 TotalBalance = FormatCurrency(total)
-                html.Append("<div class='walTopTool fr cr mfn mdt mAlignCenter mmt-4 mmb-2 mw100'>")
+                html.Append("<div class='walTopTool fr cr mfn mdt mAlignCenter mmt-1 mmb-2 mw100'>")
                 html.Append("<a href='javascript:void(0)' onclick='dashAccReorder()' title='Reorder Accounts' class='dashSort fr cn ss'><svg class='icon-sort'><use xlink:href='/content/icons/icons.svg#icon-sort'></use></svg></a>")
                 html.Append("<div class='gsContextMenu hasTitle dashScrope fr cn ss' title='Filter Accounts' onclick='gsContextMenu(this,event); dashAccReorder(false)'data-customicon>")
                 html.Append("   <svg class='icon-filter'><use xlink:href='/content/icons/icons.svg#icon-filter'></use></svg>")

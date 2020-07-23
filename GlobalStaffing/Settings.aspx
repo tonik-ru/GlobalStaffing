@@ -138,10 +138,10 @@
                                 <div class="switch_tabs w100 sub">
                                     <!-- data-id variation of a sub menu > parent:sub -->
                                     <a class="switch_tab active" data-id="security:access" id="securityAccess">Access</a>
-                                    <a class="switch_tab" data-id="security:verify" id="securityVerify">Security Verification</a>
-                                    <a class="switch_tab" data-id="security:history" id="securityHistory">History Settings</a>
+                                    <a class="switch_tab" data-id="security:verify" id="securityVerify">Verification</a>
+                                    <a class="switch_tab" data-id="security:history" id="securityHistory">History</a>
                                     <a class="switch_tab" data-id="security:devices" id="securityDevices">Devices</a>
-                                    <a class="switch_tab" data-id="security:eventlog" id="securityEventLog">EventLog</a>
+                                    <a class="switch_tab" data-id="security:eventlog" id="securityEventLog">Activity</a>
                                 </div>
 
                                 <div class="switch_tabs_component">
@@ -194,7 +194,7 @@
                                     </div>
                                     <div id="verify" class="switch_tab_box">
                                         <div id="security-verify" class="form_regular fl cb mb0">
-                                            <h5 class="mb-4">Security Verification</h5>
+                                            <h5 class="mb-4">Verification</h5>
                                             <p>Below information will be used to verify your identity in case you need to regain access to your account.</p>
                                             <div class="form-group">
                                                 <label for="txtFirst">First Name:</label>
@@ -272,8 +272,7 @@
                                     </div>
                                     <div id="eventlog" class="switch_tab_box">
                                         <div class="p30 dt w100">
-                                            <h5 class="mb-4">Event Log</h5>
-                                            <p>Receint Activity</p>
+                                            <h5 class="mb-4">Recent Activity</h5>
                                             <asp:PlaceHolder ID="phEventLog" runat="server" ></asp:PlaceHolder>
                                         </div>
                                     </div>
