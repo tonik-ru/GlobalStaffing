@@ -56,7 +56,7 @@ Public Class SiteMaster
                         Response.StatusCode = 300
                         Response.End()
                     Else
-                        SessionBasket.LastAuthontication = New DataItem() With {.ID = Request.Params("h"), .Value = Now, .Value2 = Request.Params("type")}
+                        SessionBasket.LastAuthontication = New DataItem() With {.ID = Request.Params("txtCode"), .Value3 = Request.Params("h"), .Value = Now, .Value2 = Request.Params("type")}
                     End If
 
                     Response.End()
