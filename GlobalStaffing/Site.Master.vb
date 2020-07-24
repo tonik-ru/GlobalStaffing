@@ -188,6 +188,8 @@ Public Class SiteMaster
             phCSSBottom.Controls.Add(New LiteralControl(Optimization.Styles.Render("~/ContentTheme/" & Theme.ID & "/webapp_low-theme.css").ToString))
             phCSSTop.Controls.Add(New LiteralControl(Optimization.Styles.Render("~/ContentTheme/" & Theme.ID & "/webapp-theme.css").ToString))
 
+            phCSSTop.Controls.Add(New LiteralControl(Theme.SettingValue("header")))
+            phCSSBottom.Controls.Add(New LiteralControl(Theme.SettingValue("footer")))
         Catch ex As Exception
             ShowSystemError(ex)
         End Try

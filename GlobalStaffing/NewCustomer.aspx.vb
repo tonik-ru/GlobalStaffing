@@ -36,7 +36,11 @@ Public Class NewCustomer
                 PopulateDefaults()
             End If
         Catch ex As Exception
-            Master.ShowSystemError(ex)
+            If ex.ToString.Contains("] is not available") Then
+                Master.ShowError("Customer with this name is not available")
+            Else
+                Master.ShowSystemError(ex)
+            End If
         End Try
     End Sub
 

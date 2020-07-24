@@ -1560,10 +1560,16 @@ Namespace ExchangeService
         Private InputField As ExchangeService.AssetAmount
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private InputReserveAmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private IntermediateWalletsField() As ExchangeService.WalletAccount
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private OutputField As ExchangeService.AssetOutput
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private RefundAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ReserveWalletsField() As ExchangeService.WalletAssetAmount
@@ -1684,6 +1690,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property InputReserveAmount() As Decimal
+            Get
+                Return Me.InputReserveAmountField
+            End Get
+            Set
+                If (Me.InputReserveAmountField.Equals(value) <> true) Then
+                    Me.InputReserveAmountField = value
+                    Me.RaisePropertyChanged("InputReserveAmount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property IntermediateWallets() As ExchangeService.WalletAccount()
             Get
                 Return Me.IntermediateWalletsField
@@ -1705,6 +1724,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.OutputField, value) <> true) Then
                     Me.OutputField = value
                     Me.RaisePropertyChanged("Output")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property RefundAddress() As String
+            Get
+                Return Me.RefundAddressField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.RefundAddressField, value) <> true) Then
+                    Me.RefundAddressField = value
+                    Me.RaisePropertyChanged("RefundAddress")
                 End If
             End Set
         End Property

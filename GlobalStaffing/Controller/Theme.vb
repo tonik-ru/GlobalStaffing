@@ -20,6 +20,8 @@ Public Class Theme
     Public Property Terms As String
     Public Property Privacy As String
 
+    Public Property Settings As Dictionary(Of String, String)
+
     Public Sub New()
     End Sub
     Public Sub New(R As DataRow)
@@ -51,7 +53,31 @@ Public Class Theme
             Privacy = "not available"
         End If
 
+        Dim settingsFile = HttpContext.Current.Server.MapPath("/ContentTheme/" & Me.ID & "/header.txt")
+        If IO.File.Exists(settingsFile) Then
+            If Settings Is Nothing Then
+                Settings = New Dictionary(Of String, String)
+            End If
+            Settings.Add("header", IO.File.ReadAllText(settingsFile))
+        End If
+        settingsFile = HttpContext.Current.Server.MapPath("/ContentTheme/" & Me.ID & "/footer.txt")
+        If IO.File.Exists(settingsFile) Then
+            If Settings Is Nothing Then
+                Settings = New Dictionary(Of String, String)
+            End If
+            Settings.Add("footer", IO.File.ReadAllText(settingsFile))
+        End If
     End Sub
+    Public Function SettingValue(Key As String) As String
+        If Settings Is Nothing Then
+            Return ""
+        Else
+            Dim out As String = ""
+            Settings.TryGetValue(Key, out)
+
+            Return out
+        End If
+    End Function
 
 
     Public Function SendSMS(MobileNumber As String, Text As String) As String

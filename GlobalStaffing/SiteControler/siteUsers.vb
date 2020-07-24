@@ -183,7 +183,7 @@ Public Class siteUsers
                                         " & If(master, "", "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""restrictPayees(this, " & R("id") & ", 0)"">Restrict Payees</a>") & "
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""editPassword(this, " & R("id") & ")"">Change Password</a>
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditSave(this, " & R("id") & ", document.forms[0].id, 'usersReset2fa')"">Reset 2FA</a>
-                                       " & If((master OrElse super) AndAlso Not myself, "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",0, '', 'User Removal')"">Remove From Here</a>", "") & "
+                                       " & If((master AndAlso Not myself) OrElse (super AndAlso Not master), "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",0, '', 'User Removal')"">Remove From Here</a>", "") & "
                                        " & If(super AndAlso Not myself, "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",1, '', 'User Removal')"">Remove From All</a>", "") & "
                                     </div>
                                  </div>" &
@@ -283,6 +283,15 @@ Public Class siteUsers
             params.Add(New SqlParameter("@removeFlag", RemoveFlag))
 
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+            If SessionBasket.CurrentVisitor.User.ID = ID Then
+                'log off if user removed himself from customer
+                SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
+                SessionBasket.CurrentVisitor.Customers = Nothing
+                SessionBasket.CurrentVisitor.User = Nothing
+                SessionBasket.Visitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
+            End If
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

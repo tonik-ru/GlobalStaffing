@@ -1177,6 +1177,7 @@ Public Class SessionBasket
                     cache.Insert(key, QbOnlineClient, New CreatePolicy(30, True), True, False)
 
                 Catch ex As Exception
+                    cache.Insert(key, New Object, New CreatePolicy(1, True), True, False)
                     Throw New Exception("Populate Cache Error", ex)
                 Finally
                     cache.Remove("lock-" & key)

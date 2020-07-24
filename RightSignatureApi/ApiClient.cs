@@ -1,5 +1,4 @@
 ﻿using RestSharp;
-using RestSharp.Serializers.NewtonsoftJson;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -86,7 +85,7 @@ namespace RightSignatureApi
 
             req.AddHeader("Authorization", $"Basic {apiSecret}");
 
-            var res = await client.ExecuteAsync<T>(req).ConfigureAwait(false);
+            var res = await client.ExecuteTaskAsync<T>(req).ConfigureAwait(false);
             if (res.IsSuccessful)
                 return res.Data;
 
