@@ -1822,6 +1822,12 @@ function gsContextMenu(element, event) {
                                         // render data directly into context/contextPh
                                         contextPh.html(data);
                                     }
+
+                                    setTimeout(function () {
+                                        $(".contextHover #recSearch").click();
+                                        $(".contextHover #recSearch").focus();
+                                    }, 150);
+
                                 }
                             },
                             error: function (data) {
@@ -1838,9 +1844,9 @@ function gsContextMenu(element, event) {
                     }
 
                     setTimeout(function () {
-                        $("#recSearch").click();
-                        $("#recSearch").focus();
-                    }, 100);
+                        $(".contextHover #recSearch").click();
+                        $(".contextHover #recSearch").focus();
+                    }, 150);
 
                     var cMoutTmr;
                     context.unbind("mouseout").bind("mouseout", function () {
@@ -2892,7 +2898,7 @@ var show2faPopup = {
             }
 
             if (type != "none") {
-                var text = "<h2>Two-Factor Authentication</h2>" + saCnfrm +"<p>Please enter your token key</p>";
+                var text = "<h2>Two-Factor Authentication</h2>" + saCnfrm +"<p>Please enter a 2FA token key</p>";
                 var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value='' autocomplete='off'/>";
                 var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
 
