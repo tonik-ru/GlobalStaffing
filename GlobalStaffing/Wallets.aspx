@@ -476,6 +476,29 @@
             }
         }
 
+        function walletRemovePre(x, id) {
+            var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove your account?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(\"" + id + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+            overlayBox.setup({
+                content: content,
+                width: 500,
+                customclass: "editModule text-center",
+                title: "Account Removal",
+                modal: false
+            });
+        }
+
+        function walletRemove(id) {
+            loading ? loading.classList.add("visible") : void 0;
+
+            postAjax("/api/Site/accountsRemove?", { id: id }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                overlayBoxClose();
+                window.location.reload();
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        }
 
         var acSrtTmr;
         function updateAccSort() {

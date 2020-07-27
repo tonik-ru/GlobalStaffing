@@ -307,6 +307,10 @@ Public Class Wallets
                     aID = "accountB" & W.ID
             End Select
             html.Append("    <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""editAcc"", """ & aID & """)' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
+            If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
+                html.Append("<a class='gs_cm_item text-danger' href=""javascript:void(0)"" onclick=""walletRemovePre(this, '" & aID & "')"">Remove</a>")
+            End If
+
         End If
         html.Append("</div>")
         html.Append("</div>") 'end gsContextMenu

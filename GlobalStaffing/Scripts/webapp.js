@@ -2399,8 +2399,9 @@ document.addEventListener("DOMContentLoaded", function (event) {
         let tabBox = comp.querySelectorAll(".switch_tab_box");
         if (comp && tabBox) {
             let aTB = false;
+
             for (var i = 0; i < tabBox.length; ++i) {
-                if (!tabBox[i].closest(".switch_tab_box") && tabBox[i].classList.contains("active")) {
+                if (!tabBox[i].parentElement.closest(".switch_tab_box") && tabBox[i].classList.contains("active")) {
                     aTB = true;
                     break;
                 }
@@ -2612,6 +2613,10 @@ function feeValidate(a) {
         const hFeeReplenish = document.getElementById("hFeeReplenish");
         hFeeReplenish.value = a.needed;
 
+        if (typeof a.confirmMessage != "undefined") {
+
+        }
+
         if (a.result == "success") {
             show2fa(btn, "success");
             return true;
@@ -2760,12 +2765,16 @@ function show2fa(x, feeCheck) {
                             const CoinFrom = document.getElementById("CoinFrom").value || "";
                             const CoinTo = document.getElementById("CoinTo").value || "";
                             const CoinCurrency = document.getElementById("CoinCurrency").value || "";
-                            const hProfileID = document.getElementById("hProfileID").value || "";
+                            let hProfileID = document.getElementById("hProfileID");
+                            let profID = "";
+                            if (hProfileID) {
+                                profID = hProfileID.value;
+                            }
 
                             if (fee != "0") {
                                 executePost({
                                     send: [{ action: "availableFee" }],
-                                    data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency + "&hProfileID=" + hProfileID,
+                                    data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency + "&hProfileID=" + profID,
                                     success: [{ "feeValidate": "data" }]
                                 });
                             } else {
@@ -2813,12 +2822,16 @@ function show2fa(x, feeCheck) {
                     const CoinFrom = document.getElementById("CoinFrom").value || "";
                     const CoinTo = document.getElementById("CoinTo").value || "";
                     const CoinCurrency = document.getElementById("CoinCurrency").value || "";
-                    const hProfileID = document.getElementById("hProfileID").value || "";
+                    let hProfileID = document.getElementById("hProfileID");
+                    let profID = "";
+                    if (hProfileID) {
+                        profID = hProfileID.value;
+                    }
 
                     if (fee != "0") {
                         executePost({
                             send: [{ action: "availableFee" }],
-                            data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency + "&hProfileID=" + hProfileID,
+                            data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency + "&hProfileID=" + profID,
                             success: [{ "feeValidate": "data" }]
                         });
                     } else {
