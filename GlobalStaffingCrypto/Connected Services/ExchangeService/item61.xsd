@@ -227,10 +227,10 @@
       <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="ExternalTaskId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Input" nillable="true" type="tns:AssetAmount" />
-      <xs:element minOccurs="0" name="InputReserveAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="IntermediateWallets" nillable="true" type="tns:ArrayOfWalletAccount" />
       <xs:element minOccurs="0" name="Output" nillable="true" type="tns:AssetOutput" />
       <xs:element minOccurs="0" name="RefundAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="RefundAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="ReserveWallets" nillable="true" type="tns:ArrayOfWalletAssetAmount" />
       <xs:element minOccurs="0" name="ReservesAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="SecondExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />

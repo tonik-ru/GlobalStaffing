@@ -502,6 +502,15 @@ Public Class SiteController
         Return SafeFunction(Function() siteUsers.SaveDevice(Request))
     End Function
 
+    <HttpPost> <ActionName("usersSendInvite")>
+    Public Function usersSendInvite() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.SendInvite(Request))
+    End Function
+
+    <HttpPost> <ActionName("usersUserLookup")>
+    Public Function usersUserLookup() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.UserLookup(Request))
+    End Function
 #End Region
 
 

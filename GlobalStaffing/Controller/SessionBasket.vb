@@ -112,40 +112,8 @@ Public Class SessionBasket
 
             Dim V As Visitor = CType(cache("vistor" & sessionID), Visitor)
 
-            If V Is Nothing Then
-                'check cookies for old session ID
-                'Dim C As Web.HttpCookie = Context.Request.Cookies("visitorSession")
-                'If C IsNot Nothing Then
-                '    Dim recDt As DateTime
-                '    Try
-                '        recDt = CDate(C.Item("rec"))
-                '    Catch ex As Exception
-                '        recDt = DateTime.MinValue
-                '    End Try
-
-                '    If recDt.AddHours(visitorCacheHours) > Now Then
-                '        V = CType(cache("vistor" & C.Item("s")), Visitor)
-                '    End If
-
-                '    If C.Item("s") <> sessionID Then
-                '        cache.Remove("vistor" & C.Item("s"))
-                '        If V IsNot Nothing Then
-                '            V.SessionID = sessionID
-
-                '            Dim CN As SqlConnection = SessionBasket.CN
-                '            Using CN
-                '                V.Login(CN, Val(C.Item("u")), V.IPAddress)
-                '            End Using
-                '            Dim customerID As Integer = Val(C.Item("customerID"))
-                '            V.ActiveCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = customerID)
-                '            V.IsDirty = True
-                '        End If
-                '    End If
-                'End If
-            Else
-                If V.ActiveCustomer IsNot Nothing Then 'make sure correct reference is used
-                    V.ActiveCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = V.ActiveCustomer.ID)
-                End If
+            If V IsNot Nothing AndAlso V.ActiveCustomer IsNot Nothing Then 'make sure correct reference is used
+                V.ActiveCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = V.ActiveCustomer.ID)
             End If
 
             If V Is Nothing Then
@@ -186,40 +154,6 @@ Public Class SessionBasket
             If value IsNot Nothing Then
                 If value.IsDirty Then
                     value.IsDirty = False
-
-                    If value.IsLoggedIn Then
-                        'security measure
-                        'Dim C As Web.HttpCookie = Context.Request.Cookies("visitorSession")
-                        'If C Is Nothing OrElse C.Item("rec") Is Nothing Then
-                        '    C = New Web.HttpCookie("visitorSession")
-                        '    C.Item("rec") = Now.ToString
-                        '    C.Item("s") = sessionID
-                        '    C.Item("u") = Visitor.User.ID
-                        '    C.Item("c") = Visitor.ActiveCustomer?.ID
-                        '    C.Expires = Now.AddHours(visitorCacheHours)
-                        '    Context.Response.Cookies.Add(C)
-                        'Else
-                        '    C.Item("rec") = Now.ToString
-                        '    C.Item("s") = sessionID
-                        '    C.Item("u") = value.User.ID
-                        '    C.Item("c") = value.ActiveCustomer?.ID
-                        '    C.Expires = Now.AddHours(visitorCacheHours)
-                        '    Try
-                        '        Context.Response.Cookies.Remove("visitorSession")
-                        '    Catch ex As Exception
-                        '    End Try
-                        '    Context.Response.Cookies.Add(C)
-                        'End If
-                    Else
-                        Try
-                            Context.Response.Cookies.Remove("visitorSession")
-                        Catch ex As Exception
-                        End Try
-                        Dim C As New Web.HttpCookie("visitorSession")
-                        C.Path += ";SameSite=Strict"
-                        C.Expires = Now.AddDays(-1)
-                        Context.Response.Cookies.Add(C)
-                    End If
                     value.SessionID = Context.Session.SessionID
                     If value.IsLoggedIn Then
                         cache.Insert("vistor" & sessionID, value, New CreatePolicy(visitorCacheHours * 60, False, ObjectPreemptionPriority.NotRemovable, Nothing, True), True, False)
@@ -235,14 +169,6 @@ Public Class SessionBasket
                 If cache.Contains("vistor" & sessionID) Then
                     cache.Remove("vistor" & sessionID)
                 End If
-                Try
-                    Context.Response.Cookies.Remove("visitorSession")
-                Catch ex As Exception
-                End Try
-                Dim C As New Web.HttpCookie("visitorSession")
-                C.Path += ";SameSite=Strict"
-                C.Expires = Now.AddDays(-1)
-                Context.Response.Cookies.Add(C)
             End If
 
             Context.Items("vistor" & sessionID) = value
@@ -2060,7 +1986,7 @@ Public Class SessionBasket
             Catch ex As Soss.Client.ObjectExistsException
                 gasPrice = CType(PollForCachedObj(key), Decimal)
             Catch ex As Exception
-                Throw New Exception("Error getting AgreementTriggers", ex)
+                Throw New Exception("Error getting RecommendedGasPrice", ex)
             End Try
         End If
 
@@ -2643,6 +2569,11 @@ Public Class SessionBasket
     Public Shared Function CheckAvailableFunds(Customer As Customer, Wallet As Account, TransactionAmount As Decimal, Fees As Decimal) As Decimal
         Fees = Fees * 1.15
 
+        Dim availFiat As Decimal = CDec(SessionBasket.AvailableFunds(Customer.ID, Wallet.Address, Wallet.CoinCode).availableFiat)
+        If availFiat < TransactionAmount Then
+            Return availFiat - TransactionAmount
+        End If
+
         Dim availFeeFund As Decimal = CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value)
         If Fees > availFeeFund Then
             If Customer.feeReplenishAmount > 0 Then
@@ -2650,7 +2581,7 @@ Public Class SessionBasket
             End If
         End If
 
-        Dim avail As Decimal = CDec(SessionBasket.AvailableFunds(Customer.ID, Wallet.Address, Wallet.CoinCode).availableFiat) + CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value)
+        Dim avail As Decimal = availFiat + CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value)
 
         'If Fees < 10 Then Fees = 10
 

@@ -497,7 +497,7 @@ Public Class Crypto
             .SecondExchangeInfo = secondExchange,
             .WithdrawToBankExchangeInfo = If(withdrawToBank, withdrawToBankExchangeInfo, Nothing),
             .RefundAddress = RefundAddress,
-            .InputReserveAmount = 0
+            .RefundAmount = RefundAmount
         }
         'Newtonsoft.Json.JsonConvert.SerializeObject(req)
         Dim res = Await client.CreateExchangeTaskV2Async(req).ConfigureAwait(False)

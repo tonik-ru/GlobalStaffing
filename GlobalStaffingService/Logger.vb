@@ -36,6 +36,9 @@
                 ex = ex.InnerException
             End While
             msg = Text.RegularExpressions.Regex.Replace(msg, "\[[\d\.,\s]+\]", "[***]")
+            If msg.Contains("SqlException: Execution Timeout Expired") Then
+                msg = "SqlException: Execution Timeout Expired"
+            End If
             SyncLock lock
                 'Dim rows = errorCache.Select($"loc='{where.Replace("'", "''")}' and msg='{msg.Replace("'", "''")}'")
                 Dim rows = errorCache.Select($"msg='{msg.Replace("'", "''")}'")

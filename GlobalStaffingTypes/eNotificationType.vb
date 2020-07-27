@@ -5,6 +5,7 @@
     PaymentComplete = 3
     NewEntity = 4
     MasterUserAlert = 5
+    MasterUserCriticalAlert = 6
 End Enum
 
 Public Enum eNotificationMethod As Integer

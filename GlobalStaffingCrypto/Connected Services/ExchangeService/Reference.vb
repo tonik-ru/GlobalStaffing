@@ -1560,9 +1560,6 @@ Namespace ExchangeService
         Private InputField As ExchangeService.AssetAmount
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private InputReserveAmountField As Decimal
-        
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private IntermediateWalletsField() As ExchangeService.WalletAccount
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1570,6 +1567,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private RefundAddressField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private RefundAmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ReserveWalletsField() As ExchangeService.WalletAssetAmount
@@ -1690,19 +1690,6 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property InputReserveAmount() As Decimal
-            Get
-                Return Me.InputReserveAmountField
-            End Get
-            Set
-                If (Me.InputReserveAmountField.Equals(value) <> true) Then
-                    Me.InputReserveAmountField = value
-                    Me.RaisePropertyChanged("InputReserveAmount")
-                End If
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property IntermediateWallets() As ExchangeService.WalletAccount()
             Get
                 Return Me.IntermediateWalletsField
@@ -1737,6 +1724,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.RefundAddressField, value) <> true) Then
                     Me.RefundAddressField = value
                     Me.RaisePropertyChanged("RefundAddress")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property RefundAmount() As Decimal
+            Get
+                Return Me.RefundAmountField
+            End Get
+            Set
+                If (Me.RefundAmountField.Equals(value) <> true) Then
+                    Me.RefundAmountField = value
+                    Me.RaisePropertyChanged("RefundAmount")
                 End If
             End Set
         End Property

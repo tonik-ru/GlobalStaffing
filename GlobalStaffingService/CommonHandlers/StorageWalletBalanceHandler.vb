@@ -14,6 +14,8 @@ Public Class StorageWalletBalanceHandler
 
     Dim wallets As List(Of Wallet)
     Dim addresses As List(Of String)
+    Dim coinCodes As List(Of String)
+    Dim balances As Dictionary(Of Integer, Decimal)
     Dim btcCheckDate As DateTime = DateTime.MinValue
 
     Dim entryWalletBalanceCheck As DateTime = DateTime.MinValue
@@ -27,7 +29,7 @@ Public Class StorageWalletBalanceHandler
                 If DSretrieved.AddMinutes(10) < Now Then
                     DSretrieved = Now
 
-                    DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 1)}).ConfigureAwait(False)
+                    DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 1), New SqlParameter("@includeBalances", 1)}).ConfigureAwait(False)
                     DS.Relations.Add(New DataRelation("CustomerCoins", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("customerID")))
                     DS.Relations.Add(New DataRelation("CustomerAccounts", DS.Tables(0).Columns("id"), DS.Tables(2).Columns("customerID")))
 
@@ -45,6 +47,8 @@ Public Class StorageWalletBalanceHandler
             If refreshNeeded Then
                 wallets = DS.Tables(2).Select("typeID = 2").Select(Function(x) New Wallet(x)).ToList 'all storage wallets
                 addresses = wallets.Select(Function(x) x.Address).Distinct.ToList
+                coinCodes = wallets.Select(Function(x) x.CoinCode).Distinct.ToList
+                balances = DS.Tables(3).Select.ToDictionary(Function(x) CInt(x("accountid")), Function(z) CDec(z("amountCoin")))
 
                 storageLastBlock = GlobalStaffing.Common.ConvertLong(DS.Tables(0).Rows(0)("storageLastBlock"))
             Else
@@ -75,6 +79,7 @@ Public Class StorageWalletBalanceHandler
 
         Dim pList As New List(Of SqlParameter)
 
+        'update new coin balances
         For Each w In wallets.Where(Function(x) activeWallets.Contains(x.Address.ToLower))
             Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = w.CoinCode)
 
@@ -110,11 +115,44 @@ Public Class StorageWalletBalanceHandler
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBalanceResult", params.ToArray()).ConfigureAwait(False)
         Next
 
+        'update only fiat balances for non-stable coins in case coin balance didn't change, but coin value againce USD did
+        For Each coin In coinCodes.Select(Function(x) New CryptoCoin() With {.CoinCode = x}).Where(Function(x) x.isStableCoin = False)
+            For Each w In wallets.Where(Function(x) x.CoinCode = coin.CoinCode AndAlso balances.ContainsKey(x.ID) AndAlso activeWallets.Contains(x.Address.ToLower) = False)
+                Dim errText As String = Nothing
+                Try
+                    Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", balances(w.ID) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
+
+                    pList.Clear()
+                    pList.Add(New SqlParameter("@id", -1))
+                    pList.Add(New SqlParameter("@customerID", w.CustomerID))
+                    pList.Add(New SqlParameter("@accountID", w.ID))
+                    pList.Add(New SqlParameter("@createDate", Now))
+                    pList.Add(New SqlParameter("@currency", coin.CoinCode))
+                    pList.Add(New SqlParameter("@amountFiat", amount))
+                    pList.Add(New SqlParameter("@amountCoin", balances(w.ID) / CDec(Math.Pow(10, coin.Decimals))))
+                    pList.Add(New SqlParameter("@pending", 0))
+                    Dim DT As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBankBalance", pList.ToArray()).ConfigureAwait(False)
+                    If DT.Rows(0).Item("changed") = 1 Then
+                        GlobalStaffing.SessionBasket.ResetAvailableFunds(w.CustomerID, w.Address, coin.CoinCode)
+                    End If
+                Catch ex As Exception
+                    errText = ex.ToString()
+                End Try
+
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", w.ID))
+                params.Add(New SqlParameter("@lastCheckDt", Now))
+                If Not String.IsNullOrEmpty(errText) Then
+                    params.Add(New SqlParameter("@lastError", errText))
+                End If
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBalanceResult", params.ToArray()).ConfigureAwait(False)
+            Next
+        Next
+
         pList.Clear()
         pList.Add(New SqlParameter("@id", 0))
         pList.Add(New SqlParameter("@storageLastBlock", CLng(aLastBlock)))
         Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
-
     End Function
 
     Private Async Function btcCheck() As Task

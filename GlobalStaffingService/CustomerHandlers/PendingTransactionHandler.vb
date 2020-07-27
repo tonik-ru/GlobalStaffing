@@ -276,7 +276,7 @@ Public Class PendingTransactionHandler
                     End If
                     If Wfrom.typeID = eAccountType.Exchange Then
                         newConfirmStatus = eTransactionStatus.Step6
-                    ElseIf T.fromCoinCode = T.toCoinCode AndAlso P.Anonymous = eAnonymousType.None AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 Then
+                    ElseIf T.fromCoinCode = T.toCoinCode AndAlso P.Anonymous = eAnonymousType.None AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 AndAlso Wto.typeID <> eAccountType.Exchange Then
                         If SessionBasket.TransactionCancelPending(T.id) Then
                             newConfirmStatus = eTransactionStatus.Cancelled
                         Else

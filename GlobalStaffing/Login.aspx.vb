@@ -563,6 +563,7 @@ Public Class Login
 
                 V.authorizedDevice = True
                 V.authorizedDeviceDate = Now
+                V.User.NewDeviceUsed = True
 
                 If V.User.TwoFactorKeyID = "" Then
                     Dim vault As New DataManager(Nothing) With {
@@ -625,7 +626,11 @@ Public Class Login
                 V.IsDirty = True
                 SessionBasket.Visitor = V
 
-                V.SendAdminNotification(V.ActiveCustomer)
+                If V.SendSignInNotification(V.ActiveCustomer, eNotificationType.MasterUserAlert) = False Then
+                    If V.User.NewDeviceUsed Then
+                        V.SendSignInNotification(V.ActiveCustomer, eNotificationType.MasterUserCriticalAlert)
+                    End If
+                End If
 
                 If SessionBasket.WaitingURL = "" Then
                     Response.Redirect("/", True)
@@ -697,9 +702,17 @@ Public Class Login
             End If
 
             If hCompany.Value <> "" Then
-                SessionBasket.CurrentVisitor.ActiveCustomer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = hCompany.Value)
-                SessionBasket.CurrentVisitor.IsDirty = True
-                SessionBasket.Visitor = SessionBasket.Visitor
+                Dim V As Visitor = SessionBasket.CurrentVisitor
+                V.ActiveCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = hCompany.Value)
+                V.IsDirty = True
+                SessionBasket.Visitor = V
+
+                If V.SendSignInNotification(V.ActiveCustomer, eNotificationType.MasterUserAlert) = False Then
+                    If V.User.NewDeviceUsed Then
+                        V.SendSignInNotification(V.ActiveCustomer, eNotificationType.MasterUserCriticalAlert)
+                    End If
+                End If
+
                 CheckCompany()
             End If
         Catch ex As Exception

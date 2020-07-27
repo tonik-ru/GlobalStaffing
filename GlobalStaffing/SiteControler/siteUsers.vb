@@ -28,6 +28,9 @@ Public Class siteUsers
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Email Address:</label><div class='col-sm-8'><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & R("emailAddress").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & R("fname").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & R("lname").ToString & "'/></div></div>")
         If newRow = False Then
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Username:</label><div class='col-sm-8'><input type='text' id='txtUsername' name='txtUsername' class='form-control' " & readonlyMode & " value='" & R("username").ToString & "'/></div></div>")
         Else
@@ -42,9 +45,7 @@ Public Class siteUsers
                                     <option value='2880'>2 day</option>
                                 </select></div></div>")
         End If
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & R("fname").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & R("lname").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Email Address:</label><div class='col-sm-8'><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & R("emailAddress").ToString & "'/></div></div>")
+        html.Append("<hr/>")
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Transfers:</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowTransfer' name='chkAllowTransfer' value='1' " & If(Common.ConvertBoolean(R("allowTransfer")), " checked='checked' ", "") & " /><label for='chkAllowTransfer'></label></div></div></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Profiles:</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowProfiles' name='chkAllowProfiles' value='1' " & If(Common.ConvertBoolean(R("allowProfiles")), " checked='checked' ", "") & " /><label for='chkAllowProfiles'></label></div></div></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Recipients:</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowRecipient' name='chkAllowRecipient' value='1' " & If(Common.ConvertBoolean(R("allowRecipient")), " checked='checked' ", "") & " /><label for='chkAllowRecipient'></label></div></div></div></div>")
@@ -113,7 +114,7 @@ Public Class siteUsers
 
                 Dim theme As Theme = SessionBasket.CurrentTheme("")
                 Dim link As String = "https://" & theme.URL & "/login?invite=" & HttpContext.Current.Server.UrlEncode(Common.Encrypt(expireDate & "," & ID))
-                theme.SendEmail(Email, theme.Name & " invitation", "<p>Below is invitation link to your " & theme.Name & " account</p><a href='" & link & ">Invitaion</a>", "")
+                theme.SendEmail(Email, theme.Name & " invitation", "<p>" & Fname & "</p><p>Below is invitation link to your " & theme.Name & " account</p><a href='" & link & ">Invitaion</a>", "")
 
                 Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
                 Return res
@@ -286,8 +287,6 @@ Public Class siteUsers
 
             If SessionBasket.CurrentVisitor.User.ID = ID Then
                 'log off if user removed himself from customer
-                SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
-                SessionBasket.CurrentVisitor.Customers = Nothing
                 SessionBasket.CurrentVisitor.User = Nothing
                 SessionBasket.Visitor.IsDirty = True
                 SessionBasket.Visitor = SessionBasket.Visitor
@@ -538,6 +537,45 @@ Public Class siteUsers
         DB.ExecuteDT(CN, "spSaveUserDestinationProfile", New SqlParameter() {New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID), New SqlParameter("@userID", ID), New SqlParameter("@profileIDs", IDs)})
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function SendInvite(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim ID As String = ReqParams("id")
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", ID)})
+        Dim R As DataRow = DT.Rows(0)
+
+        Dim Theme = SessionBasket.CurrentTheme("")
+
+        Dim link As String = "https://" & Theme.URL & "/login?invite=" & HttpContext.Current.Server.UrlEncode(Common.Encrypt(R("expireDate") & "," & ID))
+        Theme.SendEmail(R("emailAddress"), Theme.Name & " invitation", "<p>" & R("fname").ToString & "</p><p>Below is invitation link to your " & Theme.Name & " account</p><a href='" & link & ">Invitaion</a>", "")
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function UserLookup(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim email As String = ReqParams("email")
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", email), New SqlParameter("@scopeUserID", SessionBasket.CurrentVisitor.User.ID)})
+        Dim output As New Dictionary(Of String, String)
+
+        If DT.Rows.Count > 0 Then
+            Dim R As DataRow = DT.Rows(0)
+            output.Add("fname", R("fname").ToString)
+            output.Add("lname", R("lname").ToString)
+            output.Add("emailAddress", R("emailAddress").ToString)
+            output.Add("username", R("username").ToString)
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 

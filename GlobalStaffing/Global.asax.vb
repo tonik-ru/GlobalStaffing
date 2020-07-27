@@ -82,16 +82,19 @@ Public Class Global_asax
                     dt = DateTime.MinValue
                 End If
 
-                If dt.AddMinutes(45) < Now AndAlso SessionBasket.CurrentVisitor.User IsNot Nothing Then
-                    SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
+                If dt.AddMinutes(25) < Now AndAlso SessionBasket.CurrentVisitor.User IsNot Nothing Then
                     SessionBasket.CurrentVisitor.User = Nothing
                     SessionBasket.Visitor.IsDirty = True
                     SessionBasket.Visitor = SessionBasket.Visitor
 
                     Web.HttpContext.Current.Items("sessionExpire") = 1
                     SessionBasket.Visitor.RecordLogoff()
-                ElseIf Request.Url.AbsolutePath.Contains("/api/Site/") = False AndAlso Request.Params("action") = "" Then
+                ElseIf Request.Url.AbsolutePath.ToLower.StartsWith("/api/site/") = False AndAlso Request.Params("action") = "" Then
                     Context.Session.Item("hit") = Now
+
+                    If SessionBasket.CurrentVisitor.User Is Nothing Then
+                        SessionBasket.Visitor.RecordLogoff()
+                    End If
                 End If
 
                 If Request.Url.AbsolutePath.Contains("/api/Site/") OrElse Request.Params("action") <> "" Then
@@ -118,8 +121,6 @@ Public Class Global_asax
                 ElseIf Request.Url.AbsolutePath.ToLower = "/default.aspx" Then
                     If SessionBasket.CurrentVisitor.User IsNot Nothing Then
                         If Request.QueryString("logoff") = "1" Then
-                            SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
-                            SessionBasket.CurrentVisitor.Customers = Nothing
                             SessionBasket.CurrentVisitor.User = Nothing
                             SessionBasket.Visitor.IsDirty = True
                             SessionBasket.Visitor = SessionBasket.Visitor
@@ -189,7 +190,11 @@ Public Class Global_asax
                                     V.ActiveCustomer = Cust
                                     V.IsDirty = True
                                     SessionBasket.Visitor = V
-                                    V.SendAdminNotification(Cust)
+                                    If V.SendSignInNotification(Cust, eNotificationType.MasterUserAlert) = False Then
+                                        If V.User.NewDeviceUsed Then
+                                            V.SendSignInNotification(Cust, eNotificationType.MasterUserCriticalAlert)
+                                        End If
+                                    End If
                                     Response.Redirect("~/wallets", True)
                                     Exit Select
                                 End If

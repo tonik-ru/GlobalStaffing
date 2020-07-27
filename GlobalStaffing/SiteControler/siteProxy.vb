@@ -122,7 +122,7 @@ Public Class siteProxy
                                 </thead>
                                 <tbody>")
                     For Each row As DataRow In DS.Tables(0).Rows
-                        html.Append(ZoneRow(customerID, row("id"), row("zoneName"), row.GetChildRows("Items").Count))
+                        html.Append(ZoneRow(customerID, row("zoneID"), row("zoneName"), row.GetChildRows("Items").Count))
 
                         html.Append("<tr class='animated slideDown animated-fast'>
                                     <td colspan='3'>
@@ -212,7 +212,7 @@ Public Class siteProxy
         Dim ID As Integer = ReqParams("id")
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", ReqParams("id"))})
+        DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", ReqParams("id")), New SqlClient.SqlParameter("@proxy", "")})
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res

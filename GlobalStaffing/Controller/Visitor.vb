@@ -53,6 +53,22 @@ Public Class Visitor
                 params.Add(New SqlParameter("@createdBy", _User.ID))
                 params.Add(New SqlParameter("@typeID", 9))
                 params.Add(New SqlParameter("@userID", _User.ID))
+                If _ActiveCustomer IsNot Nothing Then
+                    params.Add(New SqlParameter("@customerID", _ActiveCustomer.ID))
+                End If
+
+                Dim C As Web.HttpCookie = HttpContext.Current.Request.Cookies("lauc")
+                If C IsNot Nothing Then
+                    C = New Web.HttpCookie("lauc")
+                    C.Path += ";SameSite=Strict"
+                    C.Expires = Now.AddDays(-1)
+                    HttpContext.Current.Response.Cookies.Add(C)
+                End If
+            End If
+
+            If value Is Nothing Then
+                _ActiveCustomer = Nothing
+                Customers = Nothing
             End If
 
             If params.Count > 0 Then
@@ -84,12 +100,6 @@ Public Class Visitor
                 params.Add(New SqlParameter("@customerID", value.ID))
                 params.Add(New SqlParameter("@userID", User.ID))
 
-                Dim C As New Web.HttpCookie("lauc")
-                C.Path += ";SameSite=Strict"
-                C.Value = Common.Encrypt(User.ID & "~" & value.ID)
-                C.Expires = Now.AddDays(1)
-                HttpContext.Current.Response.Cookies.Add(C)
-
             ElseIf value Is Nothing AndAlso _ActiveCustomer IsNot Nothing Then
                 params.Add(New SqlParameter("@createdBy", User.ID))
                 params.Add(New SqlParameter("@typeID", 9))
@@ -98,11 +108,17 @@ Public Class Visitor
             End If
 
             If params.Count > 0 Then
-                params.Add(New SqlParameter("@details", ""))
+                params.Add(New SqlParameter("@details", "switching account"))
 
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                 Dim DT As DataTable
                 DT = DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
+
+                Dim C As New Web.HttpCookie("lauc")
+                C.Path += ";SameSite=Strict"
+                C.Value = Common.Encrypt(User.ID & "~" & value.ID)
+                C.Expires = Now.AddDays(1)
+                HttpContext.Current.Response.Cookies.Add(C)
             End If
 
             _ActiveCustomer = value
@@ -341,6 +357,12 @@ Public Class Visitor
                     Context.Response.Cookies.Add(C)
                 End Try
             End If
+
+            Dim C3 As New Web.HttpCookie("lld")
+            C3.Path += ";SameSite=Strict"
+            C3.Value = Common.Encrypt(Now.ToString & "~" & User.ID)
+            C3.Expires = Now.AddMonths(6)
+            Context.Response.Cookies.Add(C3)
         End If
 
         IsDirty = True
@@ -430,19 +452,22 @@ Public Class Visitor
         Return errorOut
     End Function
 
-    Public Sub SendAdminNotification(Customer As Customer)
+    Public Function SendSignInNotification(Customer As Customer, AlertType As eNotificationType) As Boolean
         Dim Theme As Theme = SessionBasket.CurrentTheme("")
         Dim U As User = User
 
+        Dim ret As Boolean = False
+
         Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(IPAddress)
-        Dim masterMobile As String = SessionBasket.SMSNotifications(Customer.ID, eNotificationType.MasterUserAlert)
+        Dim masterMobile As String = SessionBasket.SMSNotifications(Customer.ID, AlertType)
         If masterMobile <> "" Then
             Dim text As String = "New sign-in (" & U.Username & ") to your " & Theme.Name & " account (" & Customer.Name & "). Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
 
             Theme.SendSMS(masterMobile, text)
+            ret = True
         End If
 
-        Dim masterEmail As String = SessionBasket.EmailNotifications(Customer.ID, eNotificationType.MasterUserAlert)
+        Dim masterEmail As String = SessionBasket.EmailNotifications(Customer.ID, AlertType)
         If masterEmail <> "" Then
             Try
                 Dim subject As String = "New sign-in to your " & Theme.Name & " account (" & Customer.Name & ")"
@@ -464,11 +489,14 @@ Public Class Visitor
 
 
                 Theme.SendEmail(masterEmail, subject, body, "")
+                ret = True
             Catch ex As Exception
                 LogError("SendAdminNotification " & U.FingerprintData.ContainsKey("os") & " " & U.FingerprintData.ContainsKey("osVersion") & " " & U.FingerprintData("browser") & " " & U.FingerprintData("browserVersion"), ex.ToString)
             End Try
         End If
-    End Sub
+
+        Return ret
+    End Function
 
 
     Public Sub LogError(Location As String, errText As String)
