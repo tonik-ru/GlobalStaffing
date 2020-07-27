@@ -2673,11 +2673,12 @@ function show2fa(x, feeCheck) {
                 feeChk = feeCheck;
             }
 
-            if (x == "popItPassObject") {
+            if (x == "popItPassObject" && typeof popItPassObject != "undefined") {
                 type = popItPassObject["2fa"] || "none";
                 script = popItPassObject["2farun"] || "";
                 validate = ""; // hardcoded to "" blank because it's a second run, validation should already be done
                 validateBefore = "";
+                delete popItPassObject;
             } else {
                 
                 if (typeof x == "object") {
@@ -2750,14 +2751,15 @@ function show2fa(x, feeCheck) {
                         loading ? loading.classList.remove("visible") : void 0;
                         
                         /* RUN FEE CHECK BEFORE RUNNING 2FA FUNCTION AGAIN */
-                        if (feeChk && feeChk != "success") { // LEAVE IT LIKE THIS
+                        //if (feeChk && feeChk != "success") { // LEAVE IT LIKE THIS
+                        if (feeChk == true) {
                             const fee = document.getElementById("hFee").value || "";
                             const amount = document.getElementById("hTransactionAmount").value || "";
                             const fromID = document.getElementById("fromID").value || "";
-                            const toID = document.getElementById("fromID").value || "";
-                            const CoinFrom = document.getElementById("fromID").value || "";
-                            const CoinTo = document.getElementById("fromID").value || "";
-                            const CoinCurrency = document.getElementById("fromID").value || "";
+                            const toID = document.getElementById("toID").value || "";
+                            const CoinFrom = document.getElementById("CoinFrom").value || "";
+                            const CoinTo = document.getElementById("CoinTo").value || "";
+                            const CoinCurrency = document.getElementById("CoinCurrency").value || "";
 
                             if (fee != "0") {
                                 executePost({
@@ -2806,10 +2808,10 @@ function show2fa(x, feeCheck) {
                     const fee = document.getElementById("hFee").value || "";
                     const amount = document.getElementById("hTransactionAmount").value || "";
                     const fromID = document.getElementById("fromID").value || "";
-                    const toID = document.getElementById("fromID").value || "";
-                    const CoinFrom = document.getElementById("fromID").value || "";
-                    const CoinTo = document.getElementById("fromID").value || "";
-                    const CoinCurrency = document.getElementById("fromID").value || "";
+                    const toID = document.getElementById("toID").value || "";
+                    const CoinFrom = document.getElementById("CoinFrom").value || "";
+                    const CoinTo = document.getElementById("CoinTo").value || "";
+                    const CoinCurrency = document.getElementById("CoinCurrency").value || "";
                     if (fee != "0") {
                         executePost({
                             send: [{ action: "availableFee" }],

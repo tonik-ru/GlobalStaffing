@@ -144,7 +144,7 @@
                                     <a class="switch_tab" data-id="security:eventlog" id="securityEventLog">Activity</a>
                                 </div>
 
-                                <div class="switch_tabs_component">
+                                <div class="switch_tabs_component sub">
                                     <div id="access" class="switch_tab_box active">
                                         <div class="form_regular fl cb mb0">
                                             <h5 class="mb-4">Password</h5>

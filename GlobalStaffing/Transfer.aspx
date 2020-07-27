@@ -594,10 +594,10 @@
                         const fee = document.getElementById("hFee").value || "";
                         const amount = document.getElementById("hTransactionAmount").value || "";
                         const fromID = document.getElementById("fromID").value || "";
-                        const toID = document.getElementById("fromID").value || "";
-                        const CoinFrom = document.getElementById("fromID").value || "";
-                        const CoinTo = document.getElementById("fromID").value || "";
-                        const CoinCurrency = document.getElementById("fromID").value || "";
+                        const toID = document.getElementById("toID").value || "";
+                        const CoinFrom = document.getElementById("CoinFrom").value || "";
+                        const CoinTo = document.getElementById("CoinTo").value || "";
+                        const CoinCurrency = document.getElementById("CoinCurrency").value || "";
                         executePost({
                             send: [{ action: "availableFee" }],
                             data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency,
