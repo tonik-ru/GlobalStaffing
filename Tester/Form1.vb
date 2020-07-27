@@ -409,4 +409,68 @@ Public Class Form1
         End Try
 
     End Sub
+
+    Private Sub Button8_Click(sender As Object, e As EventArgs) Handles Button8.Click
+        Dim email As String = "r0cket.null@gmail.com"
+        Dim api As String = "23043d3a42e51f17d315ff2faf75f98e6f8d6"
+
+        Dim ser As Web.Script.Serialization.JavaScriptSerializer = New Web.Script.Serialization.JavaScriptSerializer()
+        Dim wc As New Net.WebClient
+        wc.Headers(Net.HttpRequestHeader.ContentType) = "application/json"
+        wc.Headers.Add("X-Auth-Key", api)
+        wc.Headers.Add("X-Auth-Email", email)
+        wc.Headers.Add(Net.HttpRequestHeader.UserAgent, "BBA")
+
+        Dim wresult As String = wc.DownloadString("https://api.cloudflare.com/client/v4/accounts")
+        Dim o As Object = ser.DeserializeObject(wresult)
+        Dim accountID As String
+        If TypeOf o Is Generic.Dictionary(Of String, Object) Then
+            If CType(o, Generic.Dictionary(Of String, Object))("success") = "true" Then
+                Dim result As Object() = CType(o, Generic.Dictionary(Of String, Object))("result")
+                If Result.Count > 0 Then
+                    accountID = result(0)("id")
+
+                    wresult = wc.DownloadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules")
+
+                    Dim params As New Dictionary(Of String, Object)
+                    Dim target As New Dictionary(Of String, Object)
+                    target.Add("target", "ip")
+                    target.Add("value", "151.205.188.123")
+
+                    params.Add("mode", "challenge")
+                    params.Add("configuration", target)
+                    params.Add("notes", "system login block")
+                    Dim json As String = (New Web.Script.Serialization.JavaScriptSerializer).Serialize(params)
+
+                    Try
+                        wc = New Net.WebClient
+                        wc.Headers(Net.HttpRequestHeader.ContentType) = "application/json"
+                        wc.Headers.Add("X-Auth-Key", api)
+                        wc.Headers.Add("X-Auth-Email", email)
+                        wc.Headers.Add(Net.HttpRequestHeader.UserAgent, "BBA")
+                        wresult = wc.UploadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules", "POST", json)
+                    Catch ex As WebException
+                        Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
+                        MsgBox(sr.ReadToEnd)
+                    End Try
+                    o = ser.DeserializeObject(wresult)
+                Else
+                    'Return False
+                End If
+            Else
+                'return false
+            End If
+        Else
+            'Return false
+        End If
+
+        wc = New Net.WebClient
+        wc.Headers(Net.HttpRequestHeader.ContentType) = "application/json"
+        wc.Headers.Add("X-Auth-Key", api)
+        wc.Headers.Add("X-Auth-Email", email)
+        wc.Headers.Add(Net.HttpRequestHeader.UserAgent, "BBA")
+        wresult = wc.DownloadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules")
+        Dim rules = CType(ser.DeserializeObject(wresult), Generic.Dictionary(Of String, Object))("result")
+
+    End Sub
 End Class

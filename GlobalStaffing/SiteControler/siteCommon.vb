@@ -1,4 +1,5 @@
-﻿Imports System.Drawing
+﻿Imports System.Data.SqlClient
+Imports System.Drawing
 Imports System.Net.Http
 Imports System.Net.Http.Headers
 Imports System.Threading.Tasks
@@ -171,7 +172,24 @@ Public Class siteCommon
         Dim fees As Decimal = Val(Params("fees"))
         Dim transactionAmount As Decimal = Val(Params("amount"))
         Dim fromAccountID As Decimal = Val(Params("fromID"))
+        Dim profileID As Integer = Val(Params("hProfileID"))
         Dim output As Dictionary(Of String, String) = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, transactionAmount, fromAccountID)
+
+        Dim confirmation As String = ""
+        If profileID > 0 Then
+            Dim CN As SqlConnection = SessionBasket.CN
+            Dim DT As DataTable
+            Using CN
+                DT = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", profileID)})
+            End Using
+
+            If DT.Rows(0)("30Day") = 0 Then
+                confirmation = "You are about to send " & FormatCurrency(transactionAmount)
+            ElseIf DT.Rows(0)("max") * 1.5 < transactionAmount Then
+                confirmation = "You are about to send " & FormatCurrency(transactionAmount)
+            End If
+        End If
+        output.Add("confirmMessage", confirmation)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Dim js As New Script.Serialization.JavaScriptSerializer()

@@ -1307,11 +1307,11 @@ Public Class siteAccounts
                 DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
             Catch ex As Exception
                 If ex.ToString.Contains("Profile exists from selected app") Then
-                    Throw New Exception("Profile exists from selected app")
+                    Throw New Exception("Profile attached to selected app")
                 ElseIf ex.ToString.Contains("Account exists from selected app") Then
-                    Throw New Exception("Account exists from selected app")
+                    Throw New Exception("Account attached to selected app")
                 ElseIf ex.ToString.Contains("Recurring Deposit exists from selected app") Then
-                    Throw New Exception("Recurring Deposit exists from selected app")
+                    Throw New Exception("Recurring Deposit attached to selected app")
                 Else
                     Throw
                 End If

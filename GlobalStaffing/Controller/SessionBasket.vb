@@ -879,9 +879,9 @@ Public Class SessionBasket
                     '    Next
                     'Else
                     If ExchangeID = ExchangeService.Exchange.Binance Then
-                            'no banks in binance
-                        Else
-                            If SecretID = "" Then
+                        'no banks in binance
+                    Else
+                        If SecretID = "" Then
                             Return Nothing
                         End If
 
@@ -1824,13 +1824,13 @@ Public Class SessionBasket
 
         Dim attempDates As List(Of Date) = IpAddressLoginAttempts(IPAddress)
 
-        If attempDates.Where(Function(x) x.AddHours(4) > Now).Count > 10 OrElse V.LoginAttempts > 10 Then
+        If attempDates.Where(Function(x) x.AddHours(4) > Now).Count > 10 OrElse V.LoginAttempts >= 7 Then
             SetIPBlock(IPAddress, 240)
             Return Now.AddHours(4)
-        ElseIf attempDates.Where(Function(x) x.AddHours(1) > Now).Count > 6 OrElse V.LoginAttempts > 6 Then
+        ElseIf attempDates.Where(Function(x) x.AddHours(1) > Now).Count >= 6 OrElse V.LoginAttempts >= 6 Then
             SetIPBlock(IPAddress, 60)
             Return Now.AddHours(1)
-        ElseIf attempDates.Where(Function(x) x.AddMinutes(5) > Now).Count > 5 OrElse V.LoginAttempts > 5 Then
+        ElseIf attempDates.Where(Function(x) x.AddMinutes(5) > Now).Count >= 5 OrElse V.LoginAttempts >= 5 Then
             SetIPBlock(IPAddress, 5)
             Return Now.AddMinutes(5)
         End If
@@ -1849,6 +1849,64 @@ Public Class SessionBasket
         cache.SetMetadata(key, metadata, True)
 
         Web.HttpContext.Current.Items(key) = Now.AddMinutes(Minutes)
+
+        If Minutes = 1000 Then
+            'block IP on Cloudflare
+            Dim email As String = ConfigurationManager.AppSettings.Item("cloudFlareEmail") '"r0cket.null@gmail.com"
+            Dim api As String = ConfigurationManager.AppSettings.Item("cloudFlareAPI") '"23043d3a42e51f17d315ff2faf75f98e6f8d6"
+            Dim accountID As String = ConfigurationManager.AppSettings.Item("cloudFlareAccount") '"f40c7a53992248ea07ffe4bcb6d10a98"
+
+            Dim ser As Web.Script.Serialization.JavaScriptSerializer = New Web.Script.Serialization.JavaScriptSerializer()
+            Dim wc As Net.WebClient
+
+            If accountID = "" Then
+                wc = New Net.WebClient
+                wc.Headers(Net.HttpRequestHeader.ContentType) = "application/json"
+                wc.Headers.Add("X-Auth-Key", api)
+                wc.Headers.Add("X-Auth-Email", email)
+                wc.Headers.Add(Net.HttpRequestHeader.UserAgent, "BBA")
+
+                Dim wresult As String = wc.DownloadString("https://api.cloudflare.com/client/v4/accounts")
+                Dim o As Object = ser.DeserializeObject(wresult)
+                If TypeOf o Is Generic.Dictionary(Of String, Object) Then
+                    If CType(o, Generic.Dictionary(Of String, Object))("success") = "true" Then
+                        Dim result As Object() = CType(o, Generic.Dictionary(Of String, Object))("result")
+                        If result.Count > 0 Then
+                            accountID = result(0)("id")
+                        End If
+                    End If
+                End If
+            End If
+
+            If accountID <> "" Then
+                Dim params As New Dictionary(Of String, Object)
+                Dim target As New Dictionary(Of String, Object)
+                If IpAddress.Contains(".") AndAlso IpAddress.Contains(":") = False Then
+                    target.Add("target", "ip")
+                Else
+                    target.Add("target", "ip6")
+                End If
+                target.Add("value", IpAddress)
+
+                params.Add("mode", "block")
+                params.Add("configuration", target)
+                params.Add("notes", "system login block," & Now)
+                Dim json As String = (New Web.Script.Serialization.JavaScriptSerializer).Serialize(params)
+
+                Try
+                    wc = New Net.WebClient
+                    wc.Headers(Net.HttpRequestHeader.ContentType) = "application/json"
+                    wc.Headers.Add("X-Auth-Key", api)
+                    wc.Headers.Add("X-Auth-Email", email)
+                    wc.Headers.Add(Net.HttpRequestHeader.UserAgent, "BBA")
+                    wc.UploadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules", "POST", json)
+                Catch ex As WebException
+                    Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
+                    Throw New Exception(sr.ReadToEnd)
+                End Try
+            End If
+
+        End If
     End Sub
 
     Public Shared Function GetAllBlockedIps() As List(Of DataItem)
@@ -2014,13 +2072,13 @@ Public Class SessionBasket
                     fieldName = reader.GetValue("EthSelectGasPrice", GetType(String))
                     Select Case fieldName
                         Case "safeLow"
-                            btcamount = Convert.ToDecimal(d("hourFee"))
+                            btcAmount = Convert.ToDecimal(d("hourFee"))
                         Case "fast"
-                            btcamount = Convert.ToDecimal(d("halfHourFee"))
+                            btcAmount = Convert.ToDecimal(d("halfHourFee"))
                         Case "fastest"
-                            btcamount = Convert.ToDecimal(d("fastestFee"))
+                            btcAmount = Convert.ToDecimal(d("fastestFee"))
                         Case Else
-                            btcamount = (Convert.ToDecimal(d("hourFee")) + Convert.ToDecimal(d("halfHourFee"))) / 2
+                            btcAmount = (Convert.ToDecimal(d("hourFee")) + Convert.ToDecimal(d("halfHourFee"))) / 2
                     End Select
                 Catch ex As Exception
 
@@ -3093,7 +3151,7 @@ Public Class SessionBasket
                 output(9) = "What was your favorite sport in high school?"
             Case 2
                 output(1) = "What Is your favorite children's book?"
-                                    output(2) = "What was the model of your first car?"
+                output(2) = "What was the model of your first car?"
                 output(3) = "Where were you when you had your first kiss?"
                 output(4) = "What was your childhood nickname?"
                 output(5) = "Who Is your childhood sports hero?"
@@ -3203,7 +3261,7 @@ Public Class SessionBasket
                     Dim CN As SqlConnection = SessionBasket.CN
                     Using CN
                         Dim DT = DB.ExecuteDT(CN, "spGetThemes", Nothing)
-                        List = DT.Select.Select(Function(x) New Theme(x)).tolist
+                        List = DT.Select.Select(Function(x) New Theme(x)).ToList
                         cache.Insert(key, List, New CreatePolicy(60, True), True, False)
                     End Using
 

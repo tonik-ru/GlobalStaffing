@@ -130,12 +130,28 @@ Public Class Visitor
             Dim text As String = Common.Decrypt(C.Value)
             Dim userID As Integer = Val(Split(text, "~")(0))
             Dim customerID As Integer = Val(Split(text, "~")(1))
+            Dim dt As DateTime = DateTime.MinValue
+
+            Dim Cu As Web.HttpCookie = HttpContext.Current.Request.Cookies("lld")
+            If Cu IsNot Nothing Then
+                Dim parts = Split(Common.Decrypt(Cu.Value), "~")
+                Dim lastUserId As Integer = parts(1)
+                Dim lastLoginDt As DateTime = parts(0)
+
+                If userID = lastUserId AndAlso lastLoginDt.AddMinutes(40) < Now Then
+                    dt = lastLoginDt.AddMinutes(40)
+                End If
+            End If
+
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@createdBy", userID))
             params.Add(New SqlParameter("@typeID", 9))
             params.Add(New SqlParameter("@userID", userID))
             params.Add(New SqlParameter("@customerID", customerID))
             params.Add(New SqlParameter("@details", "session expired"))
+            If dt > DateTime.MinValue Then params.Add(New SqlParameter("@createDate", dt))
+
+
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
 
@@ -173,23 +189,22 @@ Public Class Visitor
             Return (ActiveCustomer IsNot Nothing AndAlso User IsNot Nothing)
         End Get
     End Property
-    <Obsolete>
-    Public Function Login(Cn As SqlConnection, UserID As Integer, IPAddress As String)
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@userid", UserID))
-        params.Add(New SqlParameter("@ipAddress", IPAddress))
-        params.Add(New SqlParameter("@themeID", Web.HttpContext.Current.Items("_themeID")))
 
-        Dim DS As DataSet = DB.ExecuteDS(Cn, "spLoginUser", params.ToArray)
-        DS.Tables(0).TableName = "Status"
-        DS.Tables(1).TableName = "Customer"
-        DS.Tables(2).TableName = "Coin"
-        DS.Tables(3).TableName = "Wallet"
-        DS.Tables(4).TableName = "User"
+    'Public Function Login(Cn As SqlConnection, UserID As Integer, IPAddress As String)
+    '    Dim params As New List(Of SqlParameter)
+    '    params.Add(New SqlParameter("@userid", UserID))
+    '    params.Add(New SqlParameter("@ipAddress", IPAddress))
+    '    params.Add(New SqlParameter("@themeID", Web.HttpContext.Current.Items("_themeID")))
 
-        Return PopulateUser(DS, Nothing)
+    '    Dim DS As DataSet = DB.ExecuteDS(Cn, "spLoginUser", params.ToArray)
+    '    DS.Tables(0).TableName = "Status"
+    '    DS.Tables(1).TableName = "Customer"
+    '    DS.Tables(2).TableName = "Coin"
+    '    DS.Tables(3).TableName = "Wallet"
+    '    DS.Tables(4).TableName = "User"
 
-    End Function
+    '    Return PopulateUser(DS, Nothing)
+    'End Function
 
     Public Function Login(CN As SqlConnection, Username As String, Password As String, Fingerprint As String, InviteID As Integer) As DataItem
 
@@ -251,6 +266,19 @@ Public Class Visitor
             data("fraud_score") = ""
             LogError("login", ex.ToString)
         End Try
+
+
+        Dim C As Web.HttpCookie
+        C = HttpContext.Current.Request.Cookies("lauc")
+        If C IsNot Nothing Then
+            params.Add(New SqlParameter("@authorizedDevice", 1))
+        End If
+        C = HttpContext.Current.Request.Cookies("lld")
+        If C IsNot Nothing Then
+            Dim parts = Split(Common.Decrypt(C.Value), "~")
+            params.Add(New SqlParameter("@lastLoginDt", parts(0)))
+            params.Add(New SqlParameter("@lastUserId", parts(1)))
+        End If
 
         Try
             Dim sha1Obj As New Security.Cryptography.SHA1CryptoServiceProvider
@@ -351,7 +379,7 @@ Public Class Visitor
                         Context.Response.Cookies.Remove("lad")
                     Catch ex2 As Exception
                     End Try
-                    Dim C As New Web.HttpCookie("lad")
+                    C = New Web.HttpCookie("lad")
                     C.Path += ";SameSite=Strict"
                     C.Expires = Now.AddDays(-1)
                     Context.Response.Cookies.Add(C)
@@ -401,7 +429,7 @@ Public Class Visitor
 
                 Me.LoginAttempts = R.Item("attempts")
                 Me.BlockLevel = R.Item("blockLevel")
-                Me.newBlockLevel = R.Item("newBlockLevel")
+                Me.NewBlockLevel = R.Item("newBlockLevel")
 
                 If 5 - Me.LoginAttempts > 0 Then
                     errorOut.Value &= " " & 5 - Me.LoginAttempts & " attemps remain."
@@ -508,6 +536,6 @@ Public Class Visitor
         If ActiveCustomer IsNot Nothing Then
             customerID = "[Customer " & ActiveCustomer.ID & " - " & ActiveCustomer.Name & "]"
         End If
-        IO.File.AppendAllText("c:\log\webError.txt", Now & " " & Location & ": " & userID & " " & customerID & " -> " & errText & vbCrLf)
+        IO.File.AppendAllText("c:\log\webError.txt", Now & " " & Location & ": " & userID & " " & customerID & " -> " & errText & vbCrLf & "--------------------------" & vbCrLf)
     End Sub
 End Class
