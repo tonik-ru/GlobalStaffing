@@ -598,9 +598,11 @@
                         const CoinFrom = document.getElementById("CoinFrom").value || "";
                         const CoinTo = document.getElementById("CoinTo").value || "";
                         const CoinCurrency = document.getElementById("CoinCurrency").value || "";
+                        const hProfileID = x0(".cboProfile").value || "";
+
                         executePost({
                             send: [{ action: "availableFee" }],
-                            data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency,
+                            data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency + "&hProfileID=" + hProfileID,
                             success: [{ "invoiceFeeValidate": "data" }]
                         });
                         

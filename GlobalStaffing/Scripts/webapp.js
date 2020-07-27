@@ -2760,11 +2760,12 @@ function show2fa(x, feeCheck) {
                             const CoinFrom = document.getElementById("CoinFrom").value || "";
                             const CoinTo = document.getElementById("CoinTo").value || "";
                             const CoinCurrency = document.getElementById("CoinCurrency").value || "";
+                            const hProfileID = document.getElementById("hProfileID").value || "";
 
                             if (fee != "0") {
                                 executePost({
                                     send: [{ action: "availableFee" }],
-                                    data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency,
+                                    data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency + "&hProfileID=" + hProfileID,
                                     success: [{ "feeValidate": "data" }]
                                 });
                             } else {
@@ -2812,10 +2813,12 @@ function show2fa(x, feeCheck) {
                     const CoinFrom = document.getElementById("CoinFrom").value || "";
                     const CoinTo = document.getElementById("CoinTo").value || "";
                     const CoinCurrency = document.getElementById("CoinCurrency").value || "";
+                    const hProfileID = document.getElementById("hProfileID").value || "";
+
                     if (fee != "0") {
                         executePost({
                             send: [{ action: "availableFee" }],
-                            data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency,
+                            data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency + "&hProfileID=" + hProfileID,
                             success: [{ "feeValidate": "data" }]
                         });
                     } else {
