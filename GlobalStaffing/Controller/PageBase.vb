@@ -27,4 +27,10 @@ Public Class PageBase
     Protected Function FindKey(ID As String) As String
         Return Request.Params.AllKeys.FirstOrDefault(Function(x) x.ToLower.EndsWith(ID.ToLower))
     End Function
+
+    Public ReadOnly Property RandonString() As String
+        Get
+            Return (New Random).Next(5000, 99999999)
+        End Get
+    End Property
 End Class
