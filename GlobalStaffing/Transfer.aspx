@@ -552,22 +552,49 @@
 
         function invoiceFeeValidate(a) {
 
-            const d = a || "";
+            if ((typeof a.confirmMessage != "undefined" && a.confirmMessage != "") || a == "confirmedMessage") {
+                if (a == "confirmedMessage") { /* after confirmed recipient continue fee confirmation */
+                        let s = JSON.parse(localStorage.getItem("confirmMessage"));
+                        needed = s.needed;
+                        result = s.result;
+                        localStorage.removeItem("confirmMessage");
+                } else {
+                    let cStore = {
+                        needed: a.needed,
+                        result: a.result
+                    }
+                    localStorage.setItem("confirmMessage", JSON.stringify(cStore));
+                    
+                    popIt("form", "single", 440, "Recipient Confirmation", {
+                        icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                        text: "<span class='db text-center'>" + a.confirmMessage +"</span>",
+                        footlink: [{ name: "Confirm", onclick: "invoiceFeeValidate(\"confirmedMessage\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
+                    }, "", true);
+
+                    return false;
+                }
+            }
+
+            if (a != "confirmedMessage") {
+                needed = a.needed;
+                result = a.result;
+            }
+
             let hFeeReplenish = document.querySelectorAll("#hFeeReplenish");
             hFeeReplenish.forEach(function (el) {
-                el = d.needed;
+                el = needed;
             });
-            //hFeeReplenish.value = d.needed;
 
-            if (d.result == "success") {
+            if (result == "success") {
                 run2fa();
-            } else if (d.result == "fail") {
+            } else if (result == "fail") {
                 popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Not Enough Funds.");
-            } else if (d.result == "confirm") {
+            } else if (result == "confirm") {
                 popIt("form", "single", 440, "Fee Charge Confirmation", {
                     icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
-                    text: "<span class='db text-center'>Please confirm a charge of <b>" + formatter.format(d.needed) + "</b> to replenish your Fee Account and complete this transaction.</span>",
+                    text: "<span class='db text-center'>Please confirm a charge of <b>" + formatter.format(needed) + "</b> to replenish your Fee Account and complete this transaction.</span>",
                     footlink: [{ name: "Confirm", onclick: "run2fa()" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                    type: 1,
                 });
             }           
         }

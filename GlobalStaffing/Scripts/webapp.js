@@ -2609,30 +2609,67 @@ function showAddressQR(address, url, displayname) {
 
 function feeValidate(a) {
     head.ready(["jquery"], function () {
-        const btn = $("*[onclick^='show2fa']:visible")[0];
-        const hFeeReplenish = document.getElementById("hFeeReplenish");
-        hFeeReplenish.value = a.needed;
 
-        if (typeof a.confirmMessage != "undefined") {
+        if (typeof tmpfeeBtn == "undefined") {
+            tmpfeeBtn = $("*[onclick^='show2fa']:visible")[0];
+        }
+        let btnDataset = "";
+        let hFeeReplenish = "";
+        let needed = "";
+        let result = "";
 
+        if ((typeof a.confirmMessage != "undefined" && a.confirmMessage != "") || a == "confirmedMessage") {
+            if (a == "confirmedMessage") { /* after confirmed recipient continue fee confirmation */
+                let s = JSON.parse(localStorage.getItem("confirmMessage"));
+                btnDataset = s.btnDataset;
+                needed = s.needed;
+                result = s.result;
+                localStorage.removeItem("confirmMessage");
+            } else {
+                let cStore = {
+                    btnDataset: $("*[onclick^='show2fa']:visible")[0].dataset,
+                    needed: a.needed,
+                    result: a.result
+                }
+                localStorage.setItem("confirmMessage", JSON.stringify(cStore));
+
+                popIt("form", "single", 440, "Recipient Confirmation", {
+                    icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                    text: "<span class='db text-center'>" + a.confirmMessage +"</span>",
+                    footlink: [{ name: "Confirm", onclick: "feeValidate(\"confirmedMessage\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
+                }, "", true);
+
+                return false;
+            }
         }
 
-        if (a.result == "success") {
-            show2fa(btn, "success");
+        if (a != "confirmedMessage") {
+            btnDataset = tmpfeeBtn.dataset;
+            needed = a.needed;
+            result = a.result;
+        }
+
+        hFeeReplenish = document.getElementById("hFeeReplenish");
+        hFeeReplenish.value = needed;
+
+        if (result == "success") {
+            show2fa(tmpfeeBtn, "success");
             return true;
-        } else if (a.result == "fail") {
+        } else if (result == "fail") {
             if (a.message != "")
                 popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. " + a.message);
             else
                 popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Not Enough Funds.");
-        } else if (a.result == "confirm") {
+        } else if (result == "confirm") {
             popIt("form", "single", 440, "Fee Charge Confirmation", {
                 icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
-                text: "<span class='db text-center'>Please confirm a charge of <b>" + formatter.format(a.needed) + "</b> to replenish your Fee Account and complete this transaction.</span>",
+                text: "<span class='db text-center'>Please confirm a charge of <b>" + formatter.format(needed) + "</b> to replenish your Fee Account and complete this transaction.</span>",
                 footlink: [{ name: "Confirm", onclick: "show2fa(\"popItPassObject\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }],
-                passObject: btn.dataset
+                passObject: btnDataset
             }, "", true);
         }
+
+        delete tmpfeeBtn;
 
     });
 }
@@ -3313,6 +3350,7 @@ function popIt(type, style, size, title, content, extra, inner) {
     if (inner == true) {
         innerPop = true;
     }
+    var type = 0;
 
     var modal = false;
     if (type != "message") {
@@ -3412,6 +3450,9 @@ function popIt(type, style, size, title, content, extra, inner) {
         if (content.content) {
             pMes += "<div class='popIt_form'>" + content.content + "</div>";
         }
+        if (content.type) {
+            type = content.type
+        }
     }
 
     var pFoot = "<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>Close</a>";
@@ -3447,7 +3488,7 @@ function popIt(type, style, size, title, content, extra, inner) {
 
     var output = "<div class='editModuleBody " + editModCls +"'><div id='popupProfileEditError' class='popupError' style='display:none'></div>" + icon + pTitle + pMes + "</div><div class='editModuleFooter '> "+ pFoot +"</div>"; 
 
-    if (!innerPop) {
+    if (!innerPop && type == 0) {
         overlayBox.setup({
             content: output,
             width: pSize,
