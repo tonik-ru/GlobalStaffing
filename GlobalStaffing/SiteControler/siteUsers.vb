@@ -28,9 +28,11 @@ Public Class siteUsers
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Email Address:</label><div class='col-sm-8'><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & R("emailAddress").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & R("fname").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & R("lname").ToString & "'/></div></div>")
+        Dim rnd As New Random
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Email Address:</label><div class='col-sm-8'><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & R("emailAddress").ToString & "' autocomplete='" & rnd.Next(5000, 99999999) & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & R("fname").ToString & "' autocomplete='" & rnd.Next(5000, 99999999) & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & R("lname").ToString & "' autocomplete='" & rnd.Next(5000, 99999999) & "'/></div></div>")
         If newRow = False Then
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Username:</label><div class='col-sm-8'><input type='text' id='txtUsername' name='txtUsername' class='form-control' " & readonlyMode & " value='" & R("username").ToString & "'/></div></div>")
         Else
