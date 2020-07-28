@@ -1825,8 +1825,8 @@ Public Class SessionBasket
         Dim attempDates As List(Of Date) = IpAddressLoginAttempts(IPAddress)
 
         If attempDates.Where(Function(x) x.AddHours(4) > Now).Count > 10 OrElse V.LoginAttempts >= 7 Then
-            SetIPBlock(IPAddress, 240)
-            Return Now.AddHours(4)
+            SetIPBlock(IPAddress, 1000)
+            Return Now.AddYears(4)
         ElseIf attempDates.Where(Function(x) x.AddHours(1) > Now).Count >= 6 OrElse V.LoginAttempts >= 6 Then
             SetIPBlock(IPAddress, 60)
             Return Now.AddHours(1)

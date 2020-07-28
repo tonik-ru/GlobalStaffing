@@ -1028,6 +1028,7 @@ Public Class PendingTransactionHandler
                     Dim fromWallet As WalletAccount
                     If wfrom IsNot Nothing AndAlso wfrom.typeID = eAccountType.Exchange Then
                         fromWallet = Nothing
+                        fromAmount = 0
                     Else
                         fromWallet = New WalletAccount With {
                         .address = If(T.fromCoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet),

@@ -35,22 +35,31 @@ Public Class Login
         Dim visitorAttemps As Integer = V.LoginAttempts
 
         If BadLogin Then
-            If visitorAttemps >= 7 OrElse V.BlockLevel = 2 Then
+            If visitorAttemps >= 7 OrElse V.BlockLevel = 2 OrElse V.NewBlockLevel = 2 Then
                 blockMessage = "For security reasons your account was placed on-hold.  Please contact us for further assistance"
                 If V.BlockLevel <> 2 Then
                     blockReason = "password 7 attemps"
                     blockLevel = 2
                     smsMessage = visitorAttemps & " invalid login attempts detected"
                 End If
-            ElseIf visitorAttemps >= 5 OrElse V.BlockLevel = 1 Then
-                If V.BlockLevel = 1 Then
-                    blockMessage = "For security reasons your account was placed on-hold.  Please contact us for further assistance"
+            ElseIf visitorAttemps >= 5 OrElse V.BlockLevel = 1 OrElse V.NewBlockLevel = 1 Then
+                Dim C As Web.HttpCookie = HttpContext.Current.Request.Cookies("lauc")
+                Dim C2 As Web.HttpCookie = HttpContext.Current.Request.Cookies("lld")
+
+                If C IsNot Nothing OrElse C2 IsNot Nothing Then 'known device
+                    If V.BlockLevel = 1 Then
+                        blockMessage = "For security reasons your account was placed on-hold.  Please contact us for further assistance"
+                    Else
+                        blockMessage = "For security reasons your account was placed on-hold.  Please check your mobile phone, or contact us for further assistance"
+                        blockReason = "password 5 attemps"
+                        blockLevel = 1
+                        smsMessage = visitorAttemps & " invalid login attempts detected"
+                    End If
                 Else
-                    blockMessage = "For security reasons your account was placed on-hold.  Please check your mobile phone, or contact us for further assistance"
-                    blockReason = "password 5 attemps"
-                    blockLevel = 1
-                    smsMessage = visitorAttemps & " invalid login attempts detected"
+                    blockMessage = "For security reasons your access was blocked"
+                    SessionBasket.SetIPBlock(V.IPAddress, 1000)
                 End If
+
             End If
         End If
 
@@ -401,6 +410,12 @@ Public Class Login
                     End If
 
                     divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & softError.Value & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
+                End If
+
+                If V.NewBlockLevel > 0 AndAlso V.LoginAttempts = 5 Then
+                    SessionBasket.CurrentTheme("").SendAdminAlert("Alert - Password Login attemp - " & SessionBasket.CurrentTheme("").Name, "Alert - Password Login attemp - " & SessionBasket.CurrentTheme("").Name & ".  Username: " & txtUsername.Text)
+                ElseIf V.NewBlockLevel = 0 AndAlso list.Count > 6 Then
+                    SessionBasket.CurrentTheme("").SendAdminAlert("Alert - Bruteforce attempt - " & SessionBasket.CurrentTheme("").Name, "Alert - Bruteforce attempt - " & SessionBasket.CurrentTheme("").Name & ".  IP: " & V.IPAddress)
                 End If
             End If
 

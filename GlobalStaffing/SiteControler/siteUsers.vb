@@ -563,14 +563,18 @@ Public Class siteUsers
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", email), New SqlParameter("@scopeUserID", SessionBasket.CurrentVisitor.User.ID)})
-        Dim output As New Dictionary(Of String, String)
+        Dim output As New List(Of Dictionary(Of String, String))
 
         If DT.Rows.Count > 0 Then
-            Dim R As DataRow = DT.Rows(0)
-            output.Add("fname", R("fname").ToString)
-            output.Add("lname", R("lname").ToString)
-            output.Add("emailAddress", R("emailAddress").ToString)
-            output.Add("username", R("username").ToString)
+            Dim u As New Dictionary(Of String, String)
+            For Each R As DataRow In DT.Rows
+                u.Add("fname", R("fname").ToString)
+                u.Add("lname", R("lname").ToString)
+                u.Add("emailAddress", R("emailAddress").ToString)
+                u.Add("username", R("username").ToString)
+
+                output.Add(u)
+            Next
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

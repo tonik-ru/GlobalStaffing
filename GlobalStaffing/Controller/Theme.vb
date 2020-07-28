@@ -132,7 +132,27 @@ Public Class Theme
         End Try
     End Function
 
+    Public Function SendAdminAlert(Subject As String, Body As String) As Boolean
+        Dim smtp As New System.Net.Mail.SmtpClient()
+        Dim msg As New System.Net.Mail.MailMessage()
+        Try
+            Dim sendTo As String = System.Configuration.ConfigurationManager.AppSettings("adminAlertEmail")
+            If String.IsNullOrEmpty(sendTo) Then
+                sendTo = "nick@shoppingcartelite.com"
+            End If
+            msg.To.Add(sendTo)
+            msg.Subject = Subject
+            msg.SubjectEncoding = System.Text.Encoding.UTF8
+            msg.Body = Body
+            'msg.BodyEncoding = System.Text.Encoding.UTF8
 
+            smtp.Send(msg)
+            Return True
+        Catch ex As Exception
+            ex.ToString()
+            Return False
+        End Try
+    End Function
 
     Public Function WriteCompressedFile(type As String, ByVal fileName As String, output As StringBuilder) As Boolean
 
