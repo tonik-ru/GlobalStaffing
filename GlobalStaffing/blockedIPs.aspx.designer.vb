@@ -14,6 +14,24 @@ Option Explicit On
 Partial Public Class blockedIPs
     
     '''<summary>
+    '''hAction control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hAction As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''hActionValue control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hActionValue As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''hTabActive control.
     '''</summary>
     '''<remarks>
@@ -39,4 +57,31 @@ Partial Public Class blockedIPs
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents divResultTempBlock As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''txtIPAddress control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtIPAddress As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''butCfBlock control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents butCfBlock As Global.System.Web.UI.WebControls.Button
+    
+    '''<summary>
+    '''divResultCfBlock control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divResultCfBlock As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 End Class

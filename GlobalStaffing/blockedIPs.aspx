@@ -14,8 +14,15 @@
             });
         }
 
+        function unblockCFip(id) {
+            document.getElementById("<%=hAction.ClientID%>").value = "unblock";
+            document.getElementById("<%=hActionValue.ClientID%>").value = id;
+            __doPostBack('', '');
+        }
     </script>
 
+    <asp:HiddenField ID="hAction" runat="server"  ClientIDMode="Static" />
+    <asp:HiddenField ID="hActionValue" runat="server"  ClientIDMode="Static" />
     <asp:HiddenField ID="hTabActive" runat="server"  ClientIDMode="Static" />
 
     <div class="page_top_wTabs">
@@ -28,6 +35,7 @@
             <div class="switch_tabs">
                 <a class="switch_tab <%=If(hTabActive.Value = "userBlock", "active", "")%>" data-id="sw_User">User Blocks</a>
                 <a class="switch_tab <%=If(hTabActive.Value = "tempBlock", "active", "")%>" data-id="sw_Temp">Temporary Blocks</a>
+                <a class="switch_tab <%=If(hTabActive.Value = "cfBlock", "active", "")%>" data-id="sw_CF">Firewall Blocks</a>
             </div>
         </div>
     </div>
@@ -41,6 +49,10 @@
                 </div>
                 <div id="sw_Temp" class="switch_tab_box <%=If(hTabActive.Value = "tempBlock", "active", "")%>">
                     <div id="divResultTempBlock" class="trans_results" runat="server"></div>
+                </div>
+                <div id="sw_CF" class="switch_tab_box <%=If(hTabActive.Value = "cfBlock", "active", "")%>">
+                    <asp:TextBox ID="txtIPAddress" runat="server"></asp:TextBox><asp:Button ID="butCfBlock" runat="server" />
+                    <div id="divResultCfBlock" class="trans_results" runat="server"></div>
                 </div>
             </div>
         </div>
