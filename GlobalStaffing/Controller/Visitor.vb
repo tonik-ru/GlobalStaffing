@@ -28,6 +28,7 @@ Public Class Visitor
     Public OutsideAuthonticationNeeded As Boolean
     Public OutsideAuthonticationReason As String
 
+    Public RecentLoginAttempts As Integer
     Public LoginAttempts As Integer
     Public BlockLevel As Integer
     Public NewBlockLevel As Integer
@@ -430,6 +431,7 @@ Public Class Visitor
                 Me.LoginAttempts = R.Item("attempts")
                 Me.BlockLevel = R.Item("blockLevel")
                 Me.NewBlockLevel = R.Item("newBlockLevel")
+                Me.RecentLoginAttempts = 0
 
                 If 5 - Me.LoginAttempts > 0 Then
                     errorOut.Value &= " " & 5 - Me.LoginAttempts & " attemps remain."
@@ -439,6 +441,7 @@ Public Class Visitor
                 Me.LoginAttempts = 0
                 Me.BlockLevel = 0
                 Me.NewBlockLevel = 0
+                Me.RecentLoginAttempts = R.Item("recentAttempts")
                 errorOut = New DataItem() With {.ID = "", .Value = ""}
 
                 deviceInvalidateDate = Common.ConvertDate(R.Item("invalidateDate"))

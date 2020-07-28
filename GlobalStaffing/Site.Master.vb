@@ -46,7 +46,7 @@ Public Class SiteMaster
                     End If
 
                     If Request.Params("type") = "2fa" OrElse Request.Params("type") = "2fa-pin" Then
-                        errors.AddRange(SessionBasket.TwoFA(SessionBasket.CurrentVisitor.User, Request.Params("txtCode")))
+                        errors.AddRange(SessionBasket.TwoFA(Request.Params("txtCode")))
                     End If
 
                     If errors.Count > 0 AndAlso Request.Params("type") <> "none" Then

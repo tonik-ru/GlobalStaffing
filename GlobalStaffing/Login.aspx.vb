@@ -184,6 +184,7 @@ Public Class Login
         End If
 
         If blockMessage <> "" Then
+            isLoginProcessed = True
             LoginShowError(blockMessage)
             butLogin.Visible = False
             mvLogin.ActiveViewIndex = eTab.Login
@@ -553,16 +554,16 @@ Public Class Login
             Dim V As Visitor = SessionBasket.CurrentVisitor
 
 
-            Dim IsValid As Boolean = SessionBasket.TwoFA(V.User, txtToken.Text).Count = 0
+            Dim IsValid As Boolean = SessionBasket.TwoFA(txtToken.Text).Count = 0
             If IsValid = False Then
                 Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
                 list.Add(Now)
                 SessionBasket.IpAddressLoginAttempts(V.IPAddress) = list
 
                 If BlockCheck(False, False, True, V.User.Mobile, V.User.Email, V.User.emailSecurityCode) = False Then
-                    V.LoginAttempts += 1
-                    V.IsDirty = True
-                    SessionBasket.Visitor = V
+                    'V.LoginAttempts += 1
+                    'V.IsDirty = True
+                    'SessionBasket.Visitor = V
 
                     Response.Redirect("~/Login", True)
                     Exit Sub

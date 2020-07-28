@@ -184,9 +184,11 @@ Public Class siteCommon
             End Using
 
             If DT.Rows(0)("30Day") = 0 Then
-                confirmation = "You are about to send " & FormatCurrency(transactionAmount)
+                Dim P = SessionBasket.Profiles.Select("id = " & profileID)(0)
+                confirmation = "You are about to send " & FormatCurrency(transactionAmount) & " to " & P("name").ToString
             ElseIf DT.Rows(0)("max") * 1.5 < transactionAmount Then
-                confirmation = "You are about to send " & FormatCurrency(transactionAmount)
+                Dim P = SessionBasket.Profiles.Select("id = " & profileID)(0)
+                confirmation = "You are about to send " & FormatCurrency(transactionAmount) & " to " & P("name").ToString
             End If
         End If
         output.Add("confirmMessage", confirmation)
@@ -214,7 +216,7 @@ Public Class siteCommon
         End If
 
         If errors.Count = 0 AndAlso (Params("type") = "2fa" OrElse Params("type") = "2fa-pin") Then
-            errors.AddRange(SessionBasket.TwoFA(SessionBasket.CurrentVisitor.User, Params("txtCode")))
+            errors.AddRange(SessionBasket.TwoFA(Params("txtCode")))
         End If
 
         If errors.Count > 0 AndAlso Params("type") <> "none" Then

@@ -3190,7 +3190,9 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Function TwoFA(User As User, code As String) As List(Of DataItem)
+    Public Shared Function TwoFA(code As String) As List(Of DataItem)
+        Dim V = CurrentVisitor()
+        Dim User = V.User
         Dim errors As New List(Of DataItem)
 
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
@@ -3205,8 +3207,41 @@ Public Class SessionBasket
         Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(User.TwoFactorKey, code, New TimeSpan(0, 0, 60))
         If Not IsValid Then
             errors.Add(New DataItem With {.ID = "critical", .Value = "Token Validation failed"})
+
+            V.LoginAttempts += 1
         Else
             cache.Insert("twoFAcode-" & User.ID, code.ToLower, New CreatePolicy(1, True), True, False)
+
+            V.LoginAttempts = 0
+        End If
+
+        If V.LoginAttempts >= 3 Then
+            If V.RecentLoginAttempts < 3 Then
+                CurrentTheme("").SendSMS(NotificationActivated(eNotificationType.MasterUserCriticalAlert, eNotificationMethod.SMS), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account")
+                CurrentTheme("").SendEmail(NotificationActivated(eNotificationType.MasterUserCriticalAlert, eNotificationMethod.Email), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account", "Invalid two-factor authontication token was used in your " & CurrentTheme("").Name & " account.  If this was not you. You must change your password immidiatly or contact us for futher assistance", "")
+            Else
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@operatorUserID", V.User.ID))
+                params.Add(New SqlParameter("@customerID", 0))
+                params.Add(New SqlParameter("@id", V.User.ID))
+                params.Add(New SqlParameter("@blockLevel", 2))
+                params.Add(New SqlParameter("@blockReason", "exceeded allowed 2fa tries"))
+                DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+                V.BlockLevel = 2
+
+                CurrentTheme("").SendSMS(NotificationActivated(eNotificationType.MasterUserCriticalAlert, eNotificationMethod.SMS), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account. Your account was frozen.  Contact us for further assistance")
+                CurrentTheme("").SendEmail(NotificationActivated(eNotificationType.MasterUserCriticalAlert, eNotificationMethod.Email), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account", "Invalid two-factor authontication token was used in your " & CurrentTheme("").Name & " account.  Your account was frozen.  Contact us for further assistance", "")
+            End If
+
+            V.User = Nothing
+
+            V.IsDirty = True
+            SessionBasket.Visitor = V
+            Throw New Exception("exceeded allowed 2fa tries")
+        Else
+            V.IsDirty = True
+            SessionBasket.Visitor = V
         End If
 
         Return errors

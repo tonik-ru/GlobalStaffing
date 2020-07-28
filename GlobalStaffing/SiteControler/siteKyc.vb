@@ -263,7 +263,7 @@ Public Class siteKyc
 
         Select Case ReqParams("action")
             Case "resetQ"
-                If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now AndAlso SessionBasket.TwoFA(U, ReqParams("txtToken")).Count = 0 Then
+                If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now AndAlso SessionBasket.TwoFA(ReqParams("txtToken")).Count = 0 Then
                     U.SecretQuestions = Nothing
 
                     Dim params As New List(Of SqlParameter)
@@ -320,7 +320,7 @@ Public Class siteKyc
                     Return res
                 End If
             Case "accountsExport"
-                If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now AndAlso SessionBasket.TwoFA(U, ReqParams("txtToken")).Count = 0 Then
+                If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now AndAlso SessionBasket.TwoFA(ReqParams("txtToken")).Count = 0 Then
                     If U.SecretQuestions(0).Value.ToLower.Trim = ReqParams("txtQ1").ToLower.Trim AndAlso
                         U.SecretQuestions(1).Value.ToLower.Trim = ReqParams("txtQ2").ToLower.Trim AndAlso
                         U.SecretQuestions(2).Value.ToLower.Trim = ReqParams("txtQ3").ToLower.Trim Then
