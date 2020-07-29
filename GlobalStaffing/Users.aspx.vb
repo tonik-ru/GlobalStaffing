@@ -52,7 +52,7 @@ Public Class Users
                     html.Append(
                         "<br/><br/>
                         <div class='container'>
-                        <div class='db p30 borderRadius bg-lightgrey' style='max-width: 430px;'>
+                        <div class='db p30 mp10 borderRadius bg-lightgrey' style='max-width: 430px;'>
                             <h5 class='mb-3'>Master User Settings</h5>
                                 <p style='margin-bottom: 10px;'>Change Master User to:</p>
                             <div class='input-group' style='max-width:400px;'>
