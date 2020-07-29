@@ -468,6 +468,7 @@
     <Content Include="NewCustomer.aspx" />
     <Content Include="Privacy.aspx" />
     <Content Include="Proxies.aspx" />
+    <Content Include="ReportAdhoc.aspx" />
     <Content Include="reportfile.aspx" />
     <Content Include="Reserves.aspx" />
     <Content Include="rightSignature.aspx" />
@@ -643,6 +644,13 @@
     </Compile>
     <Compile Include="kyc.aspx.vb">
       <DependentUpon>kyc.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="ReportAdhoc.aspx.designer.vb">
+      <DependentUpon>ReportAdhoc.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="ReportAdhoc.aspx.vb">
+      <DependentUpon>ReportAdhoc.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Reserves.aspx.designer.vb">

@@ -300,11 +300,12 @@
                                         <div class="fl cl w50">
                                             <label>System</label>
                                             <a class="dropdown-item" href="/NewCustomer">New Customer</a>
-                                            <%If IsSuperUser Then %><a class="dropdown-item" href="/KYCs">KYCs</a><%End if%>
+                                            <%If IsSuperUser Then %><a class="dropdown-item" href="/KYC">KYCs</a><%End if%>
                                             <%If IsSuperUser Then %><a class="dropdown-item" href="/Reserves">Reserves</a><%End if%>
                                             <%If IsSuperUser Then %><a class="dropdown-item" href="Exchanges">Exchanges</a><%End if%>
                                             <a class="dropdown-item" href="/Proxies">Proxies</a>
                                             <a class="dropdown-item" href="/blockedips">Blocked IPs</a>
+                                            <a class="dropdown-item" href="/ReportAdhoc">Reports</a>
                                             
                                         </div>
                                         <div class="fl cr w50"">
