@@ -441,7 +441,7 @@ Public Class Visitor
                 Me.LoginAttempts = 0
                 Me.BlockLevel = 0
                 Me.NewBlockLevel = 0
-                Me.RecentLoginAttempts = R.Item("recentAttempts")
+                'Me.RecentLoginAttempts = R.Item("recentAttempts")
                 errorOut = New DataItem() With {.ID = "", .Value = ""}
 
                 deviceInvalidateDate = Common.ConvertDate(R.Item("invalidateDate"))

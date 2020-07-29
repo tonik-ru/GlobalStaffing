@@ -68,6 +68,11 @@ function execute(event) {
         dataF = event.dataF;
         if (event.dataP != undefined) {
             dataP = event.dataP;
+            /* prevent fail by checking for function() and remove () leaving function name only otherwise function will return undefined when executed */
+            if (dataF.indexOf("(") > -1) {
+                ndataF = dataF.split("(")[0];
+                dataF = ndataF;
+            }
         } else {
             dataP = "";
             if (dataF.indexOf("(") > -1) {
@@ -324,7 +329,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
 
     postAjax("/api/Site/" + requestAjaxEditUrl(), { id: id, cloneFromId: cloneFromId }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
-        content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title +"</h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null,"+ requestAjaxSaveUrl() +"," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+        content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null," + requestAjaxSaveUrl() + "," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
         overlayBox.setup({
             content: content,
             width: popSize,
@@ -1536,7 +1541,7 @@ function gsContextMenu(element, event) {
         let allowClick = true;
 
         if (event != null && (event.code == "ArrowLeft" || event.code == "ArrowRight")) { return false; }
-        if (event != null && event.code == "Enter") {
+            if (event != null && event.code == "Enter") {
             enter = true;
             let focusedItem = $(".gs_cm_item.focus");
             if (focusedItem.length > 0) {
@@ -1545,6 +1550,7 @@ function gsContextMenu(element, event) {
             }
         }
         if (event != null && (event.code == "ArrowDown" || event.code == "ArrowUp")) {
+            event.preventDefault();
             navigating = true;
             var navDirection = event.code;
         }
@@ -1560,6 +1566,12 @@ function gsContextMenu(element, event) {
         if (typeof cb.attr("data-update") != "undefined") {
             runUpdate = true;
         }
+
+        /* closes search autocomplete popup, because it interferes with hover menu */
+        $(".ac_wrap_tmp .gs_cmw ").remove();
+        $(".ac_wrap_tmp").contents().unwrap();
+        $("body").unbind("click.toggleActiveFunction");
+
         if (typeof cb.attr("data-hover") != "undefined") {
             isHover = true;
             cb.wrap("<div class='ac_wrap_tmp contextHover'></div>");
@@ -1580,7 +1592,7 @@ function gsContextMenu(element, event) {
             if (cbwrp.length <= 0 && cb.val() != "" && !navigating) {
                 cb.wrap("<div class='ac_wrap_tmp'></div>");
                 cb.focus();
-                $(".ac_wrap_tmp").append("<div class='gs_cmw'><div id='ac_popBox' class='ac_popupInr'><div class='inlineLoader-small'></div></div></div>");
+                $(".ac_wrap_tmp").append("<div class='gs_cmw' data-type='search'><div id='ac_popBox' class='ac_popupInr'><div class='inlineLoader-small'></div></div></div>");
                 context = $(".ac_wrap_tmp").find(".gs_cmw");
                 head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
                     var Scrollbar = window.Scrollbar;
@@ -1634,11 +1646,12 @@ function gsContextMenu(element, event) {
             } else {
                 if (isSearch) {
                     let url = cb.attr("data-url") || "";
+                    let fetch = cb.attr("data-fetch") || "";
                     let time = 500;
                     if (cb.val() == "") {
                         time = 50;
                     }
-                    if (url == "") {
+                    if (url == "" && fetch== "") {
                         return false;
                     } else if (navigating) {
                         let dd = $(".gs_cmw:visible");
@@ -1680,53 +1693,70 @@ function gsContextMenu(element, event) {
                     } else {
                         clearTimeout(acTmr);
                         acTmr = setTimeout(function () {
-                            let val = cb.val();
-                            if (val == "") {
-                                $(".ac_wrap_tmp .gs_cmw ").remove();
-                                $(".ac_wrap_tmp").contents().unwrap();
-                                $("body").unbind("click.toggleActiveFunction");
-                                if (runUpdate) {
-                                    // clear control
-                                    var generic = cb.attr("data-update");
-                                    var gControl = $("#" + generic);
-                                    if (gControl[0] && gControl[0].nodeName == "SELECT") {
-                                        gControl.val("");
-                                    } else {
-                                        gControl.val("");
-                                    }
-                                }
-                                cb.focus();
-                            } else {
-                                cb.focus();
-                                $.ajax({
-                                    type: "POST",
-                                    url: url,
-                                    data: { text: val },
-                                    success: function (data) {
-                                        if (data != "") {
-                                            $(".ac_popupInr").html(data);
-                                            /* focus on item if only one */
-                                            let dd = $(".gs_cmw:visible");
-                                            let ddi = dd.find(".gs_cm_item");
-                                            if (ddi.length == 1) {
-                                                ddi.addClass("focus");
-                                            }
+                        /* DATA URL PROCESS */
+                            if (url != "") {
+                                let val = cb.val();
+                                if (val == "") {
+                                    $(".ac_wrap_tmp .gs_cmw ").remove();
+                                    $(".ac_wrap_tmp").contents().unwrap();
+                                    $("body").unbind("click.toggleActiveFunction");
+                                    if (runUpdate) {
+                                        // clear control
+                                        var generic = cb.attr("data-update");
+                                        var gControl = $("#" + generic);
+                                        if (gControl[0] && gControl[0].nodeName == "SELECT") {
+                                            gControl.val("");
                                         } else {
-                                            $(".ac_wrap_tmp .gs_cmw ").remove();
-                                            $(".ac_wrap_tmp").contents().unwrap();
-                                            $("body").unbind("click.toggleActiveFunction");
-                                            cb.focus();
+                                            gControl.val("");
                                         }
-                                    },
-                                    error: function (data) {
-                                        ajaxErrorMulti(data, true);
                                     }
-                                });
-
+                                    cb.focus();
+                                } else {
+                                    cb.focus();
+                                    $.ajax({
+                                        type: "POST",
+                                        url: url,
+                                        data: { text: val },
+                                        success: function (data) {
+                                            if (data != "") {
+                                                $(".ac_popupInr").html(data);
+                                                /* focus on item if only one */
+                                                let dd = $(".gs_cmw:visible");
+                                                let ddi = dd.find(".gs_cm_item");
+                                                if (ddi.length == 1) {
+                                                    ddi.addClass("focus");
+                                                }
+                                            } else {
+                                                $(".ac_wrap_tmp .gs_cmw ").remove();
+                                                $(".ac_wrap_tmp").contents().unwrap();
+                                                $("body").unbind("click.toggleActiveFunction");
+                                                cb.focus();
+                                            }
+                                        },
+                                        error: function (data) {
+                                            ajaxErrorMulti(data, true);
+                                        }
+                                    });
+                                }
+                            }
+                            /* DATA FETCH PROCESS A FUNCTION */
+                            let dd = $(".gs_cmw:visible");
+                            if (fetch != "") {
+                                let val = cb.val();
+                                if (val == "") {
+                                    $(".ac_wrap_tmp .gs_cmw ").remove();
+                                    $(".ac_wrap_tmp").contents().unwrap();
+                                    $("body").unbind("click.toggleActiveFunction");
+                                    cb.focus();
+                                } else {
+                                    execute({ dataF: fetch, dataP: { value: val, element: dd } });
+                                    cb.focus();
+                                }
                             }
                         }, time);
                     }
                 } else if (isHover) {
+                    
                     // is hover context menu
                     let contextPh = context.find(".ac_popupInr");
                     let url = cb.attr("data-url") || "";
@@ -1944,44 +1974,54 @@ function gsContextMenu(element, event) {
 
                 if (runUpdate) {
                     var value = "";
+                    let passTarget = "";
                     if (target.hasClass("gs_cm_item")) {
                         value = target.attr("value");
+                        passTarget = target;
                     } else if (target.closest(".gs_cm_item").length > 0) {
                         value = target.closest(".gs_cm_item").attr("value");
+                        passTarget = target.closest(".gs_cm_item");
                     }
                     if (value != "") {
                         var generic = cb.attr("data-update");
-                        var gControl = $("#" + generic);
-                        if (gControl[0] && gControl[0].nodeName == "SELECT") {
-                            let selOption = gControl.find("option[value='" + value + "']");
-                            let fancyOption = cb.find(".gs_cm_item[value='" + value + "']");
-                            cb.children("span").html(fancyOption.html());
-                            gControl.find("option").prop('selected', false).removeAttr("selected");
-                            selOption.prop('selected', true);
-                            gControl.change();
-                            gControl.click();
-                        } else {
-                            gControl.val(value);
-                            if (isSearch) {
-                                let t = "";
-                                if (target.hasClass("gs_cm_item")) {
-                                    if (target.attr("data-name") != "") {
-                                        t = target.attr("data-name");
-                                    } else {
-                                        t = target.text();
-                                    }
-                                } else if (target.closest(".gs_cm_item").length > 0) {
-                                    if (target.attr("data-name") != "") {
-                                        t = target.closest(".gs_cm_item").attr("data-name");
-                                    } else {
-                                        t = target.closest(".gs_cm_item").text();
-                                    }
-                                }
-                                cb.val(t.trim());
+
+                        /* update a single element */
+                        if (generic.indexOf("(") <= 0) {
+                            var gControl = $("#" + generic);
+                            if (gControl[0] && gControl[0].nodeName == "SELECT") {
+                                let selOption = gControl.find("option[value='" + value + "']");
+                                let fancyOption = cb.find(".gs_cm_item[value='" + value + "']");
+                                cb.children("span").html(fancyOption.html());
+                                gControl.find("option").prop('selected', false).removeAttr("selected");
+                                selOption.prop('selected', true);
+                                gControl.change();
+                                gControl.click();
                             } else {
-                                let fOpt = cb.find(".gs_cm_item[value='" + value + "']");
-                                cb.children("span").html(fOpt.html());
+                                gControl.val(value);
+                                if (isSearch) {
+                                    let t = "";
+                                    if (target.hasClass("gs_cm_item")) {
+                                        if (target.attr("data-name") != "") {
+                                            t = target.attr("data-name");
+                                        } else {
+                                            t = target.text();
+                                        }
+                                    } else if (target.closest(".gs_cm_item").length > 0) {
+                                        if (target.attr("data-name") != "") {
+                                            t = target.closest(".gs_cm_item").attr("data-name");
+                                        } else {
+                                            t = target.closest(".gs_cm_item").text();
+                                        }
+                                    }
+                                    cb.val(t.trim());
+                                } else {
+                                    let fOpt = cb.find(".gs_cm_item[value='" + value + "']");
+                                    cb.children("span").html(fOpt.html());
+                                }
                             }
+                        } else {
+                            /* update run function */
+                            execute({ dataF: generic, dataP: passTarget });
                         }
                     }
                 }
@@ -2138,38 +2178,39 @@ function refreshHeadAmount() {
     }
 }
 
+var iACTmr;
 function qTipLoad() {
-        head.ready(["qtip"], function () {
-            $('[data-tooltip!=""]').qtip({ // Grab all elements with a non-blank data-tooltip attr.
-                events: {
-                    render: function (event, api) {
-                        let $el = $(api.elements.target[0]);
-                        const fixed = $($el[0]).attr("data-tfixed") || true;
-                        if (fixed == "false") {
-                            $el.qtip().set({
-                                'hide.fixed': false,
-                                'hide.delay': 0
-                            });
-                        }
+    head.ready(["qtip"], function () {
+        $('[data-tooltip!=""]').qtip({ // Grab all elements with a non-blank data-tooltip attr.
+            events: {
+                render: function (event, api) {
+                    let $el = $(api.elements.target[0]);
+                    const fixed = $($el[0]).attr("data-tfixed") || true;
+                    if (fixed == "false") {
+                        $el.qtip().set({
+                            'hide.fixed': false,
+                            'hide.delay': 0
+                        });
                     }
-                },
-                content: {
-                    attr: 'data-tooltip' // Tell qTip2 to look inside this attr for its content
-                },
-                position: {
-                    my: 'bottom center',  // Position my top left...
-                    at: 'top center', // at the bottom right of...
-                    viewport: $(window)
-                },
-                style: {
-                    classes: 'qtip-bootstrap'
-                },
-                hide: {
-                    fixed: true,
-                    delay: 100
                 }
-            });
+            },
+            content: {
+                attr: 'data-tooltip' // Tell qTip2 to look inside this attr for its content
+            },
+            position: {
+                my: 'bottom center',  // Position my top left...
+                at: 'top center', // at the bottom right of...
+                viewport: $(window)
+            },
+            style: {
+                classes: 'qtip-bootstrap'
+            },
+            hide: {
+                fixed: true,
+                delay: 100
+            }
         });
+    });
 }
 
 
@@ -3758,6 +3799,7 @@ function cSwitchClearRecent() {
         $(".hdr_companyList_mod.recent, .hdr_c_l_ttl").remove();
     }, 100);
 }
+
 
 function collectFingerprint() {
     //plugin list

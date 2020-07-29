@@ -145,6 +145,53 @@
 
         }
 
+        function usersLookup(obj) {
+            let keyword = obj.value;
+            let element = obj.element[0];
+
+            postAjax('/api/Site/usersUserLookup', { email: keyword }, function (data) {
+                let d = JSON.parse(data);
+                let parsed = "";
+                for (i = 0; i < d.length; i++) {
+                    parsed += "<div class='gs_cm_item' value='0' data-fname='"+ d[i].fname +"' data-lname='"+ d[i].lname +"' data-usern='"+ d[i].username +"'>" + d[i].emailAddress + "</div>";
+                }
+
+                let focusedEl = document.activeElement;
+
+                if (data != "" && data != "[]") {
+                    $(".ac_popupInr").html(parsed);
+                    /* focus on item if only one */
+                    let dd = $(element);
+                    let ddi = dd.find(".gs_cm_item");
+                    if (ddi.length == 1) {
+                        ddi.addClass("focus");
+                    }
+                } else {
+                    $(".ac_wrap_tmp .gs_cmw ").remove();
+                    $(".ac_wrap_tmp").contents().unwrap();
+                    $("body").unbind("click.toggleActiveFunction");
+                    if (focusedEl) {
+                        focusedEl.click();
+                        focusedEl.focus();
+                    }
+                }
+
+            });
+        }
+
+        function usersLookupApply(target) {
+            if (target) {
+                let fname = target[0].dataset.fname || "";
+                let lname = target[0].dataset.lname || "";
+                let usern = target[0].dataset.usern || "";
+                let email = target[0].textContent || "";
+
+                x0("#txtEmail").value = email;
+                x0("#txtFname").value = fname;
+                x0("#txtLname").value = lname;
+            }
+        }
+
 
     </script>
 
@@ -158,7 +205,7 @@
                  <div class="switch_tabs_component">
                     <div class="switch_tabs_content dt w100 m0 bg-white">
                         <div id="sw_ab" class="switch_tab_box active">
-                            <div class="content_title wBtn">
+                            <div class="content_title wBtn mdn">
                                 <h4 class="t-6">Users</h4>
                                 <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Invite User</span></a>
                             </div>

@@ -1,6 +1,8 @@
 ﻿Public Class SettingsSideMenu
     Inherits System.Web.UI.UserControl
 
+    Public isMobile As Boolean = False
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
 
         Dim U As User = SessionBasket.CurrentVisitor.User
@@ -16,6 +18,9 @@
             lnkCustomer.Visible = False
             lnkNotify.Visible = False
         End If
+
+        Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
+        isMobile = myBrowserCaps.IsMobileDevice
 
         Dim pageName As String = Page.GetType.BaseType.Name
         Select Case pageName
