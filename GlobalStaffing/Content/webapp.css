@@ -639,7 +639,7 @@ table.collapsible > tbody > tr:not([onclick]).active > td table tr td { border-b
 
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary { white-space: nowrap; background: #57688e; border-color: #57688e; }
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary:hover, .s2fa_box.widget-form btn.btn-secondary:hover { background: #1d3263; border-color: #1d3263; }
-.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; font-size: 13px; height: 36px; line-height: 22px; background: white; border-color: #cacaca; margin-left: 2px; }
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #cacaca; margin-left: 2px; }
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default svg, .s2fa_box.widget-form .btn.btn-default svg { width: 14px; height: 14px; color: black; top: -1px; }
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default:hover, .s2fa_box.widget-form .btn.btn-default:hover { background: #f1f1f1; }
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default.wire, .s2fa_box.widget-form .btn.btn-default.wire { border: 1px solid black; line-height: 21px; }
@@ -1976,8 +1976,9 @@ body .growl-notification__image { min-width: 28px;}
 
     .form-control { height: 42px; padding: 0.5rem 0.75rem; font-size:0.9rem;}
     .form-control.small-text { height: 36px;}
-    .btn { height:42px; line-height:1.88;}
 
+    .btn { height:42px; line-height:1.88;}
+    .btn-xxxs, .btn.btn-xxs, .btn-xs, .btn-sm, .btn-lg { height:auto;}
 
     .gsContextMenu:after { background: url("/Content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; }
 
@@ -1991,7 +1992,7 @@ body .growl-notification__image { min-width: 28px;}
     .content_title h2 { display: none !important; }
     .content_title.m2 { margin-bottom: 0; }
     .content_title.wBtn > a.btn, .mob_pg_mainActBtn { display: block; width: 60px; height:50px; min-width:60px; max-width:60px; padding:0; margin: 0; float: right; position:relative; }
-    .content_title.wBtn > a.btn svg, .mob_pg_mainActBtn svg { margin: 0 !important; top: calc(50% - 13px); width: 19px; height: 19px; }
+    .content_title.wBtn > a.btn svg, .mob_pg_mainActBtn svg { margin: 0 !important; top: calc(50% - 14px); width: 19px; height: 19px; }
     .content_title.wMod { display: none; }
     
     /* Sub Navigation */
@@ -2260,6 +2261,7 @@ body .growl-notification__image { min-width: 28px;}
     .gs-logo-login { margin-bottom: 30px; }
 
     .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary { font-size: 13px; height: 36px; line-height: 21px; }
+    .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #cacaca; }
 
     /* hamburger */
     .hamM .hdr_user { margin: 10px 20px; }
