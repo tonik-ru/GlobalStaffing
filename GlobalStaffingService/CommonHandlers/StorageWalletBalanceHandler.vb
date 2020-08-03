@@ -29,11 +29,14 @@ Public Class StorageWalletBalanceHandler
                 If DSretrieved.AddMinutes(10) < Now Then
                     DSretrieved = Now
 
-                    DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 1), New SqlParameter("@includeBalances", 1)}).ConfigureAwait(False)
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@getAll", 1))
+                    params.Add(New SqlParameter("@includeBalances", 1))
+                    DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", params.ToArray).ConfigureAwait(False)
                     DS.Relations.Add(New DataRelation("CustomerCoins", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("customerID")))
                     DS.Relations.Add(New DataRelation("CustomerAccounts", DS.Tables(0).Columns("id"), DS.Tables(2).Columns("customerID")))
 
-                    Coins = DS.Tables(0).Rows(2).GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+                    Coins = DS.Tables(0).Rows(0).GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
 
                     refreshNeeded = True
 
@@ -217,7 +220,7 @@ Public Class StorageWalletBalanceHandler
                                                                   pList.Add(New SqlParameter("@id", R("accountID")))
                                                                   pList.Add(New SqlParameter("@lastCheckDt", Now))
                                                                   If Math.Floor(amount * 100) / 100 <> Math.Floor(R("balance") * 100) / 100 Then
-                                                                      pList.Add(New SqlParameter("@lastError", "Balance out of sync. Blockchain: " & Math.Floor(amount * 100) / 100 & " / Ledger: " & R("balance")))
+                                                                      pList.Add(New SqlParameter("@lastError", "Balance out of sync. Blockchain: " & Math.Floor(amount * 100) / 100 & " / Ledger: " & Math.Floor(R("balance") * 100) / 100))
                                                                   End If
 
                                                                   Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

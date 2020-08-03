@@ -73,7 +73,7 @@ Public Class Notifications
 
         Dim rawPhones As String = SessionBasket.SMSNotifications(CustomerID, eNotificationType.PaymentComplete)
         If rawPhones <> "" Then
-            Dim text As String = "Payment to " & Destimation & " in amount of " & Amount & " was sent successfully from your " & Theme.Name & " acount"
+            Dim text As String = "Payment to " & Destimation & " in amount of " & Amount & " was sent successfully from your " & Theme.Name & " account"
 
             Parallel.ForEach(Split(rawPhones, ","),
                                     New ParallelOptions() With {.MaxDegreeOfParallelism = 10},

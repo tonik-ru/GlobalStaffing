@@ -3210,15 +3210,17 @@ Public Class SessionBasket
 
             V.LoginAttempts += 1
         Else
-            cache.Insert("twoFAcode-" & User.ID, code.ToLower, New CreatePolicy(1, True), True, False)
+            cache.Insert("twoFAcode-" & User.ID, code.ToLower, New CreatePolicy(3, True), True, False)
 
             V.LoginAttempts = 0
         End If
 
         If V.LoginAttempts >= 3 Then
             If V.RecentLoginAttempts < 3 Then
-                CurrentTheme("").SendSMS(NotificationActivated(eNotificationType.MasterUserCriticalAlert, eNotificationMethod.SMS), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account")
-                CurrentTheme("").SendEmail(NotificationActivated(eNotificationType.MasterUserCriticalAlert, eNotificationMethod.Email), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account", "Invalid two-factor authontication token was used in your " & CurrentTheme("").Name & " account.  If this was not you. You must change your password immidiatly or contact us for futher assistance", "")
+                If CurrentVisitor.ActiveCustomer IsNot Nothing Then
+                    CurrentTheme("").SendSMS(SMSNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account")
+                    CurrentTheme("").SendEmail(EmailNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account", "Invalid two-factor authontication token was used in your " & CurrentTheme("").Name & " account.  If this was not you. You must change your password immidiatly or contact us for futher assistance", "")
+                End If
             Else
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@operatorUserID", V.User.ID))
@@ -3230,8 +3232,10 @@ Public Class SessionBasket
 
                 V.BlockLevel = 2
 
-                CurrentTheme("").SendSMS(NotificationActivated(eNotificationType.MasterUserCriticalAlert, eNotificationMethod.SMS), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account. Your account was frozen.  Contact us for further assistance")
-                CurrentTheme("").SendEmail(NotificationActivated(eNotificationType.MasterUserCriticalAlert, eNotificationMethod.Email), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account", "Invalid two-factor authontication token was used in your " & CurrentTheme("").Name & " account.  Your account was frozen.  Contact us for further assistance", "")
+                If CurrentVisitor.ActiveCustomer IsNot Nothing Then
+                    CurrentTheme("").SendSMS(SMSNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account. Your account was frozen.  Contact us for further assistance")
+                    CurrentTheme("").SendEmail(EmailNotifications(CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert), "Invalid 2fa was used in your " & CurrentTheme("").Name & " account", "Invalid two-factor authontication token was used in your " & CurrentTheme("").Name & " account.  Your account was frozen.  Contact us for further assistance", "")
+                End If
             End If
 
             V.User = Nothing

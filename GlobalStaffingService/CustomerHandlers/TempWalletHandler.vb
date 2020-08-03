@@ -54,7 +54,7 @@ Public Class TempWalletHandler
 
                         pList.Clear()
                         T.Amount = CoinAmount * CDec(Math.Pow(10, T.Coin.Decimals))
-                        Dim usd As Decimal = CoinAmount * 0.01
+                        Dim usd As Decimal = Math.Ceiling(CoinAmount * 0.01 * 100) / 100
                         pList.Add(New SqlParameter("@amount", CoinAmount))
                         pList.Add(New SqlParameter("@source", 3))
                         pList.Add(New SqlParameter("@type", 2))

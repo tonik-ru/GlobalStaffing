@@ -909,7 +909,7 @@ Public Class Login
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
                 Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
 
-                Dim output = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, txtNewFirst.Text.Trim & " " & txtNewLast.Text.Trim, 0, 0, 0)
+                Dim output = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, txtNewFirst.Text.Trim & " " & txtNewLast.Text.Trim, 0, 0, 0, "")
             End If
 
 

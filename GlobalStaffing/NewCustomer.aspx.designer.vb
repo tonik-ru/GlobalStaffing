@@ -68,6 +68,15 @@ Partial Public Class NewCustomer
     Protected WithEvents txtServiceWallet As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''txtGroup control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGroup As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''txtExchangeAPIKey control.
     '''</summary>
     '''<remarks>

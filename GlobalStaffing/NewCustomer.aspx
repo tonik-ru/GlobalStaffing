@@ -39,6 +39,10 @@
                         <label for="txtServiceWallet">Service Wallet:</label>
                         <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control" placeholder="<default>"></asp:TextBox>
                     </div>
+                    <div class="form-group">
+                        <label for="txtGroup">Group:</label>
+                        <asp:TextBox ID="txtGroup" runat="server" CssClass="form-control" placeholder="<none>"></asp:TextBox>
+                    </div>
 <div style="display:none">
                     <div class="form-group">
                         <label for="txtExhangeAPIKey">Binance API key:</label>

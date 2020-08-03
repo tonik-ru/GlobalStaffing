@@ -11,7 +11,7 @@
             lnkBilling.Visible = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowTransfer OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
 
             lnkCustomer.Visible = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
-            lnkNotify.Visible = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
+            lnkNotify.Visible = True
         Else
             lnkUsers.Visible = False
             lnkBilling.Visible = False

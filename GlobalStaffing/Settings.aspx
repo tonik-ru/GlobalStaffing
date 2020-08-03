@@ -399,27 +399,30 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class='form-group row'>
-                                            <Label Class='col-3 col-form-label'>New Signin :</label>
-                                            <div class='col-9 modCheckBoxesWrp'>
-                                                <div class='modCheckBox'>
-                                                    <asp:CheckBox runat="server" ID="chkSigninAlertSMS" ClientIDMode="Static" />
-                                                    <label for='chkSigninAlertSMS'>SMS</label>
+
+                                        <div id="divAdminNotify" runat="server">
+                                            <div class='form-group row'>
+                                                <Label Class='col-3 col-form-label'>User Sign-in:</label>
+                                                <div class='col-9 modCheckBoxesWrp'>
+                                                    <div class='modCheckBox'>
+                                                        <asp:CheckBox runat="server" ID="chkSigninAlertSMS" ClientIDMode="Static" />
+                                                        <label for='chkSigninAlertSMS'>SMS</label>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
                                         
-                                        <hr>
+                                            <hr>
 
-                                        <div class="form-group">
-                                            <h5 class="db mb-1">Additional SMS Verifications</h5>
-                                            <p>All outgoing payments will require Admin to confirm via SMS</p>
-                                            <div class='modCheckBox'>
-                                                <asp:CheckBox runat="server" ID="chkConfirmOutgoing" ClientIDMode="Static" />
-                                                <label for='chkConfirmOutgoing'>Outgoing payments:</label>
-                                            </div>
-                                        </div>                                        
-                                        
+                                            <div class="form-group">
+                                                <h5 class="db mb-1">Additional SMS Verifications</h5>
+                                                <p>All outgoing payments will require Admin to confirm via SMS</p>
+                                                <div class='modCheckBox'>
+                                                    <asp:CheckBox runat="server" ID="chkConfirmOutgoing" ClientIDMode="Static" />
+                                                    <label for='chkConfirmOutgoing'>Outgoing payments:</label>
+                                                </div>
+                                            </div>                                        
+                                        </div>
+
                                         <hr>
 
                                         <input id="butSaveNotification" type="button" value="Save" onclick="saveNotification()" class="btn btn-primary btn-wide" />

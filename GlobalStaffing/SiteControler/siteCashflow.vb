@@ -177,8 +177,8 @@ Public Class siteCashflow
                         details(R("name")).Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
                                         <td>" & CDate(R("dt")).ToShortDateString & "</td>
                                         <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("amount") * -1) & "</td>
-                                        <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("spent") + R("reserveSpent") * -1) & "</td>
-                                        <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency((R("amount") - R("spent") - R("reserveSpent")) * -1) & "</td>
+                                        <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("spent") * -1) & "</td>
+                                        <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency((R("amount") - R("spent")) * -1) & "</td>
                                    </tr>")
                     Next
 

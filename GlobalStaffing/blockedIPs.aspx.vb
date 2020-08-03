@@ -120,7 +120,13 @@ Public Class blockedIPs
         wc.Headers.Add("X-Auth-Key", api)
         wc.Headers.Add("X-Auth-Email", email)
         wc.Headers.Add(Net.HttpRequestHeader.UserAgent, "BBA")
-        wc.UploadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules/" & hActionValue.Value, "DELETE")
+        Try
+            wc.UploadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules/" & hActionValue.Value, "POST")
+        Catch ex As Net.WebException
+            Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
+            Dim inner As String = sr.ReadToEnd
+            Throw New Exception(ex.Message & " - " & inner)
+        End Try
 
         butCfBlock_Click(Me, EventArgs.Empty)
     End Sub

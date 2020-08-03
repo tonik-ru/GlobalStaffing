@@ -410,6 +410,15 @@ Partial Public Class Settings
     Protected WithEvents chkNotifyNewPayeeEmail As Global.System.Web.UI.WebControls.CheckBox
     
     '''<summary>
+    '''divAdminNotify control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divAdminNotify As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''chkSigninAlertSMS control.
     '''</summary>
     '''<remarks>

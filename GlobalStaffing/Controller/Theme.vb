@@ -82,6 +82,10 @@ Public Class Theme
 
     Public Function SendSMS(MobileNumber As String, Text As String) As String
         Try
+            If MobileNumber.Trim = "" Then
+                Return ""
+            End If
+
             Dim accountSid = Me.smsAccount ' "AC82416426413e621bc89a9e09803767c5"
             Dim authToken = Me.smsToken ' "b4131cb1d6039780a674e7ad01de679f"
             Dim sourcePhone = Me.smsPhone '"+16466920040"
@@ -104,6 +108,10 @@ Public Class Theme
 
     Public Function SendEmail(ToAddress As String, Subject As String, Body As String, SecurityCode As String) As Boolean
         Try
+            If ToAddress.Trim = "" Then
+                Return False
+            End If
+
             If String.IsNullOrEmpty(SecurityCode) = False Then
                 Body &= "<p>Email Verification Code:" & SecurityCode & "</p>"
             End If

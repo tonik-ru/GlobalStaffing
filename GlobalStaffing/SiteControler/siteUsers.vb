@@ -114,7 +114,7 @@ Public Class siteUsers
 
                 Dim theme As Theme = SessionBasket.CurrentTheme("")
                 Dim link As String = "https://" & theme.URL & "/login?invite=" & HttpContext.Current.Server.UrlEncode(Common.Encrypt(expireDate & "," & ID))
-                theme.SendEmail(Email, theme.Name & " invitation", "<p>" & Fname & "</p><p>Below is invitation link to your " & theme.Name & " account</p><a href='" & link & ">Invitaion</a>", "")
+                theme.SendEmail(Email, theme.Name & " invitation", "<p>" & Fname & "</p><p>Below is invitation link to your " & theme.Name & " account</p><a href='" & link & "'>Invitation</a>", "")
 
                 Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
                 Return res
@@ -551,7 +551,7 @@ Public Class siteUsers
         Dim Theme = SessionBasket.CurrentTheme("")
 
         Dim link As String = "https://" & Theme.URL & "/login?invite=" & HttpContext.Current.Server.UrlEncode(Common.Encrypt(R("expireDate") & "," & ID))
-        Theme.SendEmail(R("emailAddress"), Theme.Name & " invitation", "<p>" & R("fname").ToString & "</p><p>Below is invitation link to your " & Theme.Name & " account</p><a href='" & link & ">Invitaion</a>", "")
+        Theme.SendEmail(R("emailAddress"), Theme.Name & " invitation", "<p>" & R("fname").ToString & "</p><p>Below is invitation link to your " & Theme.Name & " account</p><a href='" & link & "'>Invitation</a>", "")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
@@ -583,7 +583,7 @@ Public Class siteUsers
         Return res
     End Function
 
-    Public Shared Function CreateNewCustomer(ServiceWallet As String, exchangeApiKey As String, exchangeSecretKey As String, UserID As Integer, Name As String, ServiceFee As Decimal, TaxFee As Decimal, ExchangeFee As Decimal) As NewCustomerInfo
+    Public Shared Function CreateNewCustomer(ServiceWallet As String, exchangeApiKey As String, exchangeSecretKey As String, UserID As Integer, Name As String, ServiceFee As Decimal, TaxFee As Decimal, ExchangeFee As Decimal, Tag As String) As NewCustomerInfo
         Dim vault As New DataManager(Nothing) With {
                     .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                     .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
@@ -660,7 +660,7 @@ Public Class siteUsers
         params.Add(New SqlParameter("@feeWithdrawSWothType", 3))
         params.Add(New SqlParameter("@feeWithdrawSWothMax", 0))
         params.Add(New SqlParameter("@feeWithdrawSWothMin", 2))
-
+        If Tag.Trim <> "" Then params.Add(New SqlParameter("@tag", Tag))
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
         output.CustomerID = DT.Rows(0).Item("id")

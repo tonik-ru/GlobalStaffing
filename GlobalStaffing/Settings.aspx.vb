@@ -63,9 +63,9 @@ Public Class Settings
             End If
 
             If SessionBasket.CurrentVisitor.User?.SuperUser OrElse SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = SessionBasket.CurrentVisitor.User.ID Then
-                divNotify.Visible = True
+                divAdminNotify.Visible = True
             Else
-                divNotify.Visible = False
+                divAdminNotify.Visible = False
             End If
 
             If Page.IsPostBack = False Then

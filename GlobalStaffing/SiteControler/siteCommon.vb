@@ -137,6 +137,39 @@ Public Class siteCommon
         Return res
     End Function
 
+    Public Shared Function IsAuthenticatedV2(twoFA As Boolean, Pin As Boolean, SMS As Boolean, Email As Boolean, Questions As Boolean, Request As HttpRequestMessage) As HttpResponseMessage
+        Dim statusResponse As HttpResponseMessage = Nothing
+        If siteCommon.CustomerStatusCheck(Request, True, statusResponse) = False Then
+            Return statusResponse
+        End If
+
+        If Pin OrElse twoFA Then
+            If SessionBasket.CurrentVisitor.User.SecurityType = "none" Then
+                Return Nothing
+            End If
+        End If
+
+        Dim Params As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        If (twoFA AndAlso Params("txtCode") = "") OrElse
+            (Pin AndAlso Params("txtPin") = "") OrElse
+            (SMS AndAlso Params("txtSMS") = "") OrElse
+            (Email AndAlso Params("txtEmail") = "") Then
+
+        End If
+
+        Dim errors As New List(Of DataItem)
+
+        If Pin Then '"2fa-pin" 
+            If SessionBasket.CurrentVisitor.User.Pin <> Params("txtPin") Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Pin Validation failed"})
+            End If
+        End If
+
+        If errors.Count = 0 AndAlso twoFA Then '"2fa-pin"
+            errors.AddRange(SessionBasket.TwoFA(Params("txtCode")))
+        End If
+    End Function
 
     Public Shared Function IsAuthenticated(Request As HttpRequestMessage) As HttpResponseMessage
         Dim statusResponse As HttpResponseMessage = Nothing
@@ -171,7 +204,8 @@ Public Class siteCommon
 
         Dim fees As Decimal = Val(Params("fees"))
         Dim transactionAmount As Decimal = Val(Params("amount"))
-        Dim fromAccountID As Decimal = Val(Params("fromID"))
+        Dim fromAccountID As Integer = Val(Params("fromID"))
+        Dim toAccountID As Integer = Val(Params("toID"))
         Dim profileID As Integer = Val(Params("hProfileID"))
         Dim output As Dictionary(Of String, String) = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, transactionAmount, fromAccountID)
 
@@ -189,6 +223,13 @@ Public Class siteCommon
             ElseIf DT.Rows(0)("max") * 1.5 < transactionAmount Then
                 Dim P = SessionBasket.Profiles.Select("id = " & profileID)(0)
                 confirmation = "You are about to send " & FormatCurrency(transactionAmount) & " to " & P("name").ToString
+            End If
+        ElseIf toAccountID > 0 Then
+            Dim W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.StorageWallet AndAlso x.ID = toAccountID)
+            If W IsNot Nothing Then
+                If W.PrivateKeyID = "" Then
+                    confirmation = "You are about to send " & FormatCurrency(transactionAmount) & " to read-only wallet"
+                End If
             End If
         End If
         output.Add("confirmMessage", confirmation)

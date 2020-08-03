@@ -175,7 +175,7 @@ Public Class Eth
                     .Gas = New HexBigInteger(21000),
                     .GasPrice = New HexBigInteger(RecommendedGasPrice(gasSpeed)),
                     .[To] = toAddress,
-                    .Value = New HexBigInteger(BigInteger.Parse(amount.ToString()))
+                    .Value = New HexBigInteger(BigInteger.Parse(Math.Floor(amount).ToString()))
                     }
 
                 If Nonce > 0 Then

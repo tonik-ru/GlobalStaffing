@@ -308,7 +308,7 @@ Public Class siteDepositSchedule
                     Next
                 End If
                 If foundPlaid Is Nothing Then
-                    errors.Add(New DataItem With {.ID = "cboPlaid", .Value = "Bank Acount wasn't found"})
+                    errors.Add(New DataItem With {.ID = "cboPlaid", .Value = "Bank Account wasn't found"})
                 End If
             End If
         End If

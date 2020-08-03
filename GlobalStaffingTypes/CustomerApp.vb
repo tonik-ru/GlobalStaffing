@@ -151,7 +151,7 @@ Public Class CustomerApp
     ''' <returns>Signer key or NULL if wallet is not multisig</returns>
     Public ReadOnly Property SignerKey As String
         Get
-            If String.IsNullOrEmpty(signerKeyID OrElse Not isMultisig) Then Return Nothing
+            If String.IsNullOrEmpty(signerKeyID) OrElse Not isMultisig Then Return Nothing
             If String.IsNullOrEmpty(_SignerKey) Then
                 Try
                     _SignerKey = Common.GetVaultStringAsync(signerKeyID).GetAwaiter().GetResult()
