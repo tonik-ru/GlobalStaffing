@@ -89,7 +89,7 @@ Public Class Notifications
         Dim Theme As Theme = SessionBasket.CurrentTheme("")
 
         If SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS Then
-            Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserAlert)
+            Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
 
             Dim text = "Do you approve " & Amount & " transaction to " & Destination & " made by " & SessionBasket.CurrentVisitor.User.Username & " from your " & Theme.Name & " account?  Reply within 10 min: Yes / No"
             SessionBasket.SMSRequest(mobileNumber) = "transactionHold~" & TransactionID

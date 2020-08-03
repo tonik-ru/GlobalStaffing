@@ -137,37 +137,138 @@ Public Class siteCommon
         Return res
     End Function
 
-    Public Shared Function IsAuthenticatedV2(twoFA As Boolean, Pin As Boolean, SMS As Boolean, Email As Boolean, Questions As Boolean, Request As HttpRequestMessage) As HttpResponseMessage
+    Public Shared Function IsAuthenticatedV2(Request As HttpRequestMessage, Title As String, Password As Boolean, twoFA As Boolean, Pin As Boolean, SMS As Boolean, Email As Boolean, Questions As Boolean) As HttpResponseMessage
         Dim statusResponse As HttpResponseMessage = Nothing
         If siteCommon.CustomerStatusCheck(Request, True, statusResponse) = False Then
             Return statusResponse
         End If
 
+        Dim U = SessionBasket.CurrentVisitor.User
         If Pin OrElse twoFA Then
-            If SessionBasket.CurrentVisitor.User.SecurityType = "none" Then
+            If U.SecurityType = "none" Then
                 Return Nothing
             End If
         End If
 
         Dim Params As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim errors As New List(Of DataItem)
+        Dim renderNeeded As Boolean = False
 
         If (twoFA AndAlso Params("txtCode") = "") OrElse
             (Pin AndAlso Params("txtPin") = "") OrElse
             (SMS AndAlso Params("txtSMS") = "") OrElse
-            (Email AndAlso Params("txtEmail") = "") Then
+            (Email AndAlso Params("txtEmail") = "") OrElse
+            (Questions AndAlso Params("txtQ1") = "") OrElse
+            (Password AndAlso Params("txtPass") = "") Then
 
-        End If
+            renderNeeded = True
+        Else
 
-        Dim errors As New List(Of DataItem)
+            If Pin Then '"2fa-pin" 
+                If U.Pin <> Params("txtPin") Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Pin Validation failed"})
+                End If
+            End If
 
-        If Pin Then '"2fa-pin" 
-            If SessionBasket.CurrentVisitor.User.Pin <> Params("txtPin") Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = "Pin Validation failed"})
+            If errors.Count = 0 AndAlso twoFA Then '"2fa-pin"
+                errors.AddRange(SessionBasket.TwoFA(Params("txtCode")))
+            End If
+
+            If errors.Count = 0 AndAlso Password Then
+                If U.Password = Params("txtPass") Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Password Validation failed"})
+                End If
+            End If
+
+            If errors.Count = 0 AndAlso Email Then
+                Dim kyc = SessionBasket.KYC(U.KYCid)
+                If kyc.EmailVerificationCode <> Params("txtEmail") OrElse kyc.VerificationDate.AddMinutes(5) < Now Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Email Validation failed"})
+                End If
+            End If
+            If errors.Count = 0 AndAlso SMS Then
+                Dim kyc = SessionBasket.KYC(U.KYCid)
+                If kyc.MobileVerificationCode <> Params("txtSMS") OrElse kyc.VerificationDate.AddMinutes(5) < Now Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Mobile Validation failed"})
+                End If
+            End If
+
+            If errors.Count = 0 AndAlso Questions Then
+                If U.SecretQuestions(0).Value.ToLower.Trim <> Params("txtQ1").ToLower.Trim OrElse
+                            U.SecretQuestions(1).Value.ToLower.Trim <> Params("txtQ2").ToLower.Trim OrElse
+                            U.SecretQuestions(2).Value.ToLower.Trim <> Params("txtQ3").ToLower.Trim Then
+
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Identity Validation failed"})
+                End If
+            End If
+
+            If errors.Count = 0 Then
+                Return Nothing
             End If
         End If
 
-        If errors.Count = 0 AndAlso twoFA Then '"2fa-pin"
-            errors.AddRange(SessionBasket.TwoFA(Params("txtCode")))
+
+        If renderNeeded OrElse errors.Count > 0 Then
+            Dim form As New StringBuilder
+
+            If Password Then
+                Title &= "<p>Please enter your password</p>"
+            End If
+            If Pin AndAlso Not twoFA Then
+                Title &= "<p>Please enter your PIN code</p>"
+            ElseIf Pin OrElse twoFA Then
+                Title &= "<p>Please enter your two-Factor authentication token and your PIN code</p>"
+            End If
+            If Questions AndAlso (SMS OrElse Email) Then
+                Title &= "<p>To continue, please answer security questions, enter the codes sent to you by SMS and Email, and provide your 2FA token.</p>"
+            ElseIf twoFA AndAlso (SMS OrElse Email) Then
+                Title &= "<p>To continue, please enter the codes sent to you by SMS and Email, and provide our 2FA token.</p>"
+            ElseIf SMS OrElse Email Then
+                Title &= "<p>To continue, please enter the codes sent to you by SMS and Email.</p>"
+            End If
+
+
+            If Questions Then
+                Dim Qs As List(Of DataItem) = U.SecretQuestions
+                Dim output As New List(Of String)
+
+                form.Append("<hr><div class='qFields mt-4 dt w100 mb-4'>
+                    <label class='fs90 t-6'>" + SessionBasket.SecretQuestions(1).FirstOrDefault(Function(x) x.Key = Qs(0).ID).Value + "</label>
+                    <input type='text' id='txtQ1' name='txtQ1' class='form-control AlignCenter border-round fancy tiny req mb-3' autocomplete='new-password' placeholder='Answer 1' value='' style='margin-bottom:10px;' autocomplete='off'/>
+                    <label class='fs90 t-6'>" + SessionBasket.SecretQuestions(2).FirstOrDefault(Function(x) x.Key = Qs(1).ID).Value + "</label>
+                    <input type='text' id='txtQ2' name='txtQ2' class='form-control AlignCenter border-round fancy tiny req mb-3' autocomplete='new-password' placeholder='Answer 2' value='' style='margin-bottom:10px;' autocomplete='off'/>
+                    <label class='fs90 t-6'>" + SessionBasket.SecretQuestions(3).FirstOrDefault(Function(x) x.Key = Qs(2).ID).Value + "</label>
+                    <input type='text' id='txtQ3' name='txtQ3' class='form-control AlignCenter border-round fancy tiny req mb-3' autocomplete='new-password' placeholder='Answer 3' value='' style='margin-bottom:10px;' autocomplete='off'/>
+                </div><hr class='mb-4 mt--1 p-r'>")
+            End If
+            If Password Then
+                form.Append("<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>")
+            End If
+            If Pin Then
+                form.Append("<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>")
+            End If
+            If Email Then
+                form.Append("<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>")
+            End If
+            If SMS Then
+                form.Append("<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>")
+            End If
+            If twoFA Then
+                form.Append("<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>")
+            End If
+
+
+            errors.Add(New DataItem With {.ID = "validation", .Value = form.ToString, .Value2 = Title})
+
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+
+            statusResponse = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            statusResponse.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+
+            Return statusResponse
+        Else
+            Return Nothing
         End If
     End Function
 

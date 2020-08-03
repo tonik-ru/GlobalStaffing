@@ -272,7 +272,7 @@ Public Class siteWallets
 
         Dim holdPayment As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS
         If holdPayment Then
-            Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserAlert)
+            Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
             If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
                 Throw New Exception("Admin must confirm previous transcation before new transaction can be initiated")
             End If

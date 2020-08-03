@@ -3008,7 +3008,7 @@ var show2faPopup = {
                 if (set2fa.content == "") {
                     if (type == "password") {
                         text = "<h2>Password Required</h2>" + saCnfrm + "<p>Please enter your password</p>";
-                        form = "<input type='password' id='txtPass' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>";
+                        form = "<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>";
                     } else if (type == "pin") {
                         text = "<h2>Pin Required</h2>" + saCnfrm + "<p>Please enter your PIN code</p>";
                         form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
