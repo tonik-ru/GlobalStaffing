@@ -185,9 +185,11 @@
     <Compile Include="Crypto.vb" />
     <Compile Include="CryptoCoin.vb" />
     <Compile Include="Eth.vb" />
+    <Compile Include="EthMultiSig.vb" />
     <Compile Include="ExchangeTaskResult.vb" />
     <Compile Include="ExchangeTaskState.vb" />
     <Compile Include="ExchangeTaskStatus.vb" />
+    <Compile Include="LostTransactionException.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>

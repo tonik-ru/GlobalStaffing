@@ -169,7 +169,15 @@ Public Class InterestWalletHandler
                 End If
                 Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin.CoinCode, "").ConfigureAwait(False)
             End If
-            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
+            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, W.SignerKey, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing, T.lostTxID).ConfigureAwait(False)
+            If te.LastError IsNot Nothing AndAlso TypeOf te.LastError Is LostTransactionException Then
+                Dim ex = DirectCast(te.LastError, LostTransactionException)
+                Dim pList As New List(Of SqlParameter)
+                pList.Add(New SqlParameter("@id", T.id))
+                pList.Add(New SqlParameter("@customerID", CustomerID))
+                pList.Add(New SqlParameter("@lostTxID", ex.txID))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
+            End If
             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                 Await CancelTransactionWithError(T, A, W, "Error on SendAsync: " & te?.LastError.Message).ConfigureAwait(False)
                 Return

@@ -218,6 +218,11 @@ Public MustInherit Class HandlerBase
             'Return _PrivateKey
         End Get
     End Property
+    ReadOnly Property SignerKey As String
+        Get
+            Return CheckingWallet?.SignerKey
+        End Get
+    End Property
 
     Property TempWallet As String
     Property TempWalletAgreementHook As String
@@ -342,7 +347,7 @@ Public MustInherit Class HandlerBase
 
     Public ReadOnly Property CheckingWallet As CustomerAccount
         Get
-            Return Wallets?.FirstOrDefault(Function(x) x.typeID = 1)
+            Return Wallets?.FirstOrDefault(Function(x) x.typeID = eAccountType.IncomeWallet)
         End Get
     End Property
 

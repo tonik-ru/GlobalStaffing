@@ -162,7 +162,7 @@ Public Class RefundWalletHandler
                 End While
             End If
         End If
-        Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(RefundWallet, RefundWalletPrivateKey, IncomingAddress, Coin, tx.fromAmount * CDec(Math.Pow(10, Coin.Decimals)), Nothing).ConfigureAwait(False)
+        Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(RefundWallet, RefundWalletPrivateKey, Nothing, IncomingAddress, Coin, tx.fromAmount * CDec(Math.Pow(10, Coin.Decimals)), Nothing, Nothing).ConfigureAwait(False)
         If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on Refund Step 1 in SendAsync", te?.LastError)
         If Not String.IsNullOrEmpty(te.TxID) Then
             Dim pList As New List(Of SqlParameter)
@@ -181,7 +181,7 @@ Public Class RefundWalletHandler
         Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(tx.refundTxID, Coin, 2).ConfigureAwait(False)
         If status <> 4 Then
             If status = 2 Then
-                Await ReplenishmentHandler.SendGasToReserve(PendingTransactionHandler.RefundReplenishment, RefundWallet, RefundWalletPrivateKey, Coin.CoinCode, CustomerID, CN).ConfigureAwait(False)
+                Await ReplenishmentHandler.SendGasToReserve(PendingTransactionHandler.RefundReplenishment, RefundWallet, RefundWalletPrivateKey, Nothing, Coin.CoinCode, CustomerID, CN).ConfigureAwait(False)
                 Dim newInvoice As New GlobalStaffing.Invoice() With {
                     .ID = -1,
                     .Items = New List(Of GlobalStaffing.InvoiceItem),

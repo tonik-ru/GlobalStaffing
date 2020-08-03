@@ -382,4 +382,9 @@ Public Class Bitcoin
         End Try
         Return ret
     End Function
+
+    Public Shared Function GetWalletAddress(pk As String) As String
+        Dim key As New BitcoinSecret(pk)
+        Return key.GetAddress(ScriptPubKeyType.Legacy).ToString
+    End Function
 End Class

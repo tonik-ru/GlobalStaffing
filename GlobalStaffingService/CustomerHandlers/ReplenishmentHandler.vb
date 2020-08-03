@@ -64,7 +64,7 @@ Public Class ReplenishmentHandler
                     Throw New Exception($"Need to replenish eth for replenishment source {replenishment.FromAddress}")
                 End If
             End If
-            Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(replenishment.FromAddress, replenishment.PrivateKey, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), Nothing).ConfigureAwait(False)
+            Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(replenishment.FromAddress, replenishment.PrivateKey, Nothing, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), Nothing, Nothing).ConfigureAwait(False)
             If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
                 Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
             End If
@@ -74,7 +74,7 @@ Public Class ReplenishmentHandler
         Return Nothing
     End Function
 
-    Public Shared Async Function SendGasToReserve(replenishment As EthReplenishment, Address As String, privateKey As String, coinCode As String, CustomerID As Integer, CN As SqlConnection) As Task(Of String)
+    Public Shared Async Function SendGasToReserve(replenishment As EthReplenishment, Address As String, privateKey As String, signerKey As String, coinCode As String, CustomerID As Integer, CN As SqlConnection) As Task(Of String)
         If coinCode.ToLower = "btc" Then Return Nothing
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -84,7 +84,7 @@ Public Class ReplenishmentHandler
             Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Address, ethcoin).ConfigureAwait(False))
             Dim amount = ethBalance - CDec(Eth.RecommendedGasPrice("fast")) * 21000D
             If amount > 0 Then
-                Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(Address, privateKey, replenishment.FromAddress, ethcoin, amount, "fast").ConfigureAwait(False)
+                Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(Address, privateKey, signerKey, replenishment.FromAddress, ethcoin, amount, "fast", Nothing).ConfigureAwait(False)
                 Return result.TxID
             End If
         End If

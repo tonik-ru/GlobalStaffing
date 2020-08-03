@@ -31,6 +31,7 @@ Public Class CustomerApp
         recreateInterval = GlobalStaffing.Common.ConvertInteger(R("recreateInterval"))
         recreateCheckDate = Common.ConvertDate(R("recreateCheckDate"))
         groupID = GlobalStaffing.Common.ConvertInteger(R("groupID"))
+        isMultisig = GlobalStaffing.Common.ConvertBoolean(R("multisig"))
 
         InvestTypeID = GlobalStaffing.Common.ConvertInteger(R("investTypeID"))
         InvestAccountID = GlobalStaffing.Common.ConvertString(R("investAccountID"))
@@ -59,6 +60,14 @@ Public Class CustomerApp
     Public Property apiKey As String
     Public Property secretKeyID As String
     Public Property signerKeyID As String
+        Get
+            Return _SignerKeyID
+        End Get
+        Set(value As String)
+            _SignerKey = Nothing
+            _SignerKeyID = value
+        End Set
+    End Property
     Public Property bankID As String
     Public Property bankName As String
     Public Property proxyID As Integer
@@ -88,8 +97,11 @@ Public Class CustomerApp
     Public Property InvestPassword As String
     Public Property Archives As New List(Of CustomerApp)
 
+    Public Property isMultisig As Boolean
+
     Private _SecretKey As String
     Private _SignerKey As String
+    Private _SignerKeyID As String
 
     Public Function Clone(newW As WalletBasket) As CustomerApp
         Dim A As CustomerApp = DirectCast(MemberwiseClone(), CustomerApp)
@@ -133,8 +145,13 @@ Public Class CustomerApp
             Return _SecretKey
         End Get
     End Property
+    ''' <summary>
+    ''' Gets Signer key in case wallet is multisig
+    ''' </summary>
+    ''' <returns>Signer key or NULL if wallet is not multisig</returns>
     Public ReadOnly Property SignerKey As String
         Get
+            If String.IsNullOrEmpty(signerKeyID OrElse Not isMultisig) Then Return Nothing
             If String.IsNullOrEmpty(_SignerKey) Then
                 Try
                     _SignerKey = Common.GetVaultStringAsync(signerKeyID).GetAwaiter().GetResult()
@@ -148,6 +165,28 @@ Public Class CustomerApp
             Return _SignerKey
         End Get
     End Property
+
+    ''' <summary>
+    ''' Gets Signer key if it exists. It maybe useless if customers switched from multisig (isMultisig is false),
+    ''' but Signer key will be saved in case customer wants to switch to multisig again.
+    ''' Also, in process switching off multisig we may want to send existing coins from multisig wallet.
+    ''' In this case we need signer key to send coins from multisig. The property <see cref="SignerKey"/> will return NULL if wallet switched off multisig already
+    ''' </summary>
+    ''' <returns>Signer key for the wallet</returns>
+    Public Function GetSignerKey() As String
+        If String.IsNullOrEmpty(signerKeyID) Then Return Nothing
+        If String.IsNullOrEmpty(_SignerKey) Then
+            Try
+                _SignerKey = Common.GetVaultStringAsync(signerKeyID).GetAwaiter().GetResult()
+            Catch ex As Security.Cryptography.CryptographicException
+                If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                    Throw New Exception($"Wrong data in signerKeyID column of customer table for record with customerID={customerID.ToString()} and ID= {ID.ToString()}")
+                End If
+                Throw New Exception("Unexpected error.", ex)
+            End Try
+        End If
+        Return _SignerKey
+    End Function
 
     Public Overrides Function ToString() As String
         Return ID & ": " & name

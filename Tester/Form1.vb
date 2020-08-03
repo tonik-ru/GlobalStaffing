@@ -159,18 +159,19 @@ Public Class Form1
 
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
         GlobalStaffing.WalletPoolMgr.Load()
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.ReserveHandler))
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.ReserveHandler))
+        Await GlobalStaffingService.FloatingWalletHandler.RunAsync()
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 1)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 35)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 27)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 54)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 61)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 60)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 30)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 8)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyProxyHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler))
 
@@ -225,27 +226,34 @@ Public Class Form1
     Private Async Sub Refund_Click(sender As Object, e As EventArgs) Handles btnRefund.Click
 
         ' Please always comment out this code to prevent unwanted refund on accidental button pressing
+        Try
 
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
+            'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
 
-        Dim keyID = "RILTQBT3k5j2oqwcr4VK19/JZcslvTYiOZjBz003ES4GhJreZNiXVAx2E+FedPv7ScLWDEZNiQGc7mzbHv8bM/4XlRgn9ScmXIC/Tu/KwKRmrDwVMJ5DTjEKp0trAjaKsWepzjkeASLaLtriiAiQVA=="
-        Dim toAddress = "0xd83D5Cb1825EF866c60cA12B94D87c2Ac86b8829"
-        Dim amount = 1000D
-        Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
-        Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
-        'Dim pK = "0x5aa064115f7a57f84aafa642b4e13df0cda7cc1971c46fae55f453e19227e883"
-        Dim from = Eth.GetWalletAddress(pK)
-        Dim result = Nothing
-        'result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-        '                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-        '                                      coinAmount, "average").ConfigureAwait(False)
-        'result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-        '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-        '                                      coinAmount, "fast").ConfigureAwait(False)
-        'result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-        '                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-        '                                      coinAmount, "fast").ConfigureAwait(False)
-        result.ToString()
+            'Dim keyID = "d7a/J8/RUQdEyKbsewGNuqkQuW6R9IA3PvnjVejf+pgZkfH+ERT+U7StG3DOXamLRh3ru58cR4kGUmyIeMtFt/SNAtgTnqTPfv3GkWhyQbSQW11xufBp77bQj8ZOtFNG3dmXiQK5FvcU0FuLL2yZ6Fuzzts32r1pmfA/Dc5s3hecTLLm++zUIlrY/xCwrwve"
+            'Dim signerKeyID = "FUl4EuKP1vUu1B5ZSyj1foftSXKaJLIxd2d6H2KdiwGRlvKRWCmxfihfbdcBJ5kIbPqpLrL3qPX3EKtl8OTqCxnzk+rDjeXAJQJhsbE3QfX75RbbqD/mfzDIYsTRZCf4CMEQggO5R8e2q1OrKbSOML9BKbr1M/1hB38ss2IapjxO8gGAuQj8AcZTwwptIFIr"
+            'Dim toAddress = "0x300A055E6a8e75893FE67de339fD4160e49696De"
+            'Dim amount = 5D
+            'Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
+            'Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
+            'Dim sK = Await Common.GetVaultStringAsync(signerKeyID).ConfigureAwait(False)
+            ''Dim pK = "0x5aa064115f7a57f84aafa642b4e13df0cda7cc1971c46fae55f453e19227e883"
+            ''Dim sK As String = Nothing
+            ''Dim from = Eth.GetWalletAddress(pK)
+            'Dim from = "0xd4b34f88d94c98b8efc692b4c484e8e2d5f523d6"
+            ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
+            ''                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+            ''                                      coinAmount, "average",nothing).ConfigureAwait(False)
+            'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, sK, toAddress,
+            '                                  New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+            '                                  coinAmount, Nothing, Nothing).ConfigureAwait(False)
+            ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
+            ''                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+            ''                                      coinAmount, "fast",nothing).ConfigureAwait(False)
+            'result.ToString()
+        Catch ex As Exception
+            ex.ToString()
+        End Try
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
@@ -362,115 +370,6 @@ Public Class Form1
     End Sub
 
     Private Sub Button7_Click(sender As Object, e As EventArgs) Handles Button7.Click
-        Dim SignerName = "Nick"
-        Dim SignerEmail = "xishnik19@yahoo.com"
-        Dim apiKey = "pv_0c8409230ab3487ba22408a42d5d4444"
-
-        Dim usd As Decimal = 10.34
-        Dim CoinAmount As Decimal = 0.0103
-        Dim dtUA = "1/7/2020"
-        Dim dtUS = "7/1/2020"
-        Dim counter = 15
-
-
-        Dim client = New RightSignatureApi.ApiClient(Convert.ToBase64String(System.Text.Encoding.Default.GetBytes(apiKey)))
-
-        Dim r3 = client.GetReusableTemplates().GetAwaiter.GetResult
-        Dim tempTemplate = r3.ReusableTemplates.Where(Function(x) x.Name = "Act of crypto acceptance Poly").First()
-        Dim r4 = client.GetReusableTemplate(tempTemplate.Id).GetAwaiter.GetResult
-        Dim Template = r4.ReusableTemplate
-
-        Dim doc = New RightSignatureApi.Model.SendDocumentRequest With {
-                .Name = "Coin Acceptance",
-                .ExpiresIn = 3,
-                .Message = "Signature required",
-                .CallbackUrl = "https://3f344c766650.ngrok.io/api/RightSignature/ProcessNotification" '"https://portal.globalstaffing.io/rightSignature.aspx" '"http://ca01dc9fad09.ngrok.io/api/Rightsignature/ProcessNotification"
-        }
-
-        Dim docBuilder = New RightSignatureApi.SendDocumentBuilder(doc, Template)
-        docBuilder.AddRole("Signer", SignerName, SignerEmail)
-
-
-        docBuilder.AddFieldByName("usd", usd)
-        docBuilder.AddFieldByName("usdc", CoinAmount)
-        docBuilder.AddFieldByName("number", counter)
-        docBuilder.AddFieldByName("dt1", dtUA)
-        docBuilder.AddFieldByName("dt2", dtUS)
-
-
-        Try
-            Dim r5 = client.SendDocument(Template.Id, docBuilder.Build()).GetAwaiter.GetResult
-            Dim id = r5.Document.Id
-
-            Dim retD = client.GetDocument(id).GetAwaiter.GetResult
-            Debug.Print(r5.ToString)
-        Catch ex As Exception
-            Debug.Print(ex.ToString)
-        End Try
-
-    End Sub
-
-    Private Sub Button8_Click(sender As Object, e As EventArgs) Handles Button8.Click
-        Dim email As String = "r0cket.null@gmail.com"
-        Dim api As String = "23043d3a42e51f17d315ff2faf75f98e6f8d6"
-
-        Dim ser As Web.Script.Serialization.JavaScriptSerializer = New Web.Script.Serialization.JavaScriptSerializer()
-        Dim wc As New Net.WebClient
-        wc.Headers(Net.HttpRequestHeader.ContentType) = "application/json"
-        wc.Headers.Add("X-Auth-Key", api)
-        wc.Headers.Add("X-Auth-Email", email)
-        wc.Headers.Add(Net.HttpRequestHeader.UserAgent, "BBA")
-
-        Dim wresult As String = wc.DownloadString("https://api.cloudflare.com/client/v4/accounts")
-        Dim o As Object = ser.DeserializeObject(wresult)
-        Dim accountID As String
-        If TypeOf o Is Generic.Dictionary(Of String, Object) Then
-            If CType(o, Generic.Dictionary(Of String, Object))("success") = "true" Then
-                Dim result As Object() = CType(o, Generic.Dictionary(Of String, Object))("result")
-                If Result.Count > 0 Then
-                    accountID = result(0)("id")
-
-                    wresult = wc.DownloadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules")
-
-                    Dim params As New Dictionary(Of String, Object)
-                    Dim target As New Dictionary(Of String, Object)
-                    target.Add("target", "ip")
-                    target.Add("value", "151.205.188.123")
-
-                    params.Add("mode", "challenge")
-                    params.Add("configuration", target)
-                    params.Add("notes", "system login block")
-                    Dim json As String = (New Web.Script.Serialization.JavaScriptSerializer).Serialize(params)
-
-                    Try
-                        wc = New Net.WebClient
-                        wc.Headers(Net.HttpRequestHeader.ContentType) = "application/json"
-                        wc.Headers.Add("X-Auth-Key", api)
-                        wc.Headers.Add("X-Auth-Email", email)
-                        wc.Headers.Add(Net.HttpRequestHeader.UserAgent, "BBA")
-                        wresult = wc.UploadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules", "POST", json)
-                    Catch ex As WebException
-                        Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
-                        MsgBox(sr.ReadToEnd)
-                    End Try
-                    o = ser.DeserializeObject(wresult)
-                Else
-                    'Return False
-                End If
-            Else
-                'return false
-            End If
-        Else
-            'Return false
-        End If
-
-        wc = New Net.WebClient
-        wc.Headers(Net.HttpRequestHeader.ContentType) = "application/json"
-        wc.Headers.Add("X-Auth-Key", api)
-        wc.Headers.Add("X-Auth-Email", email)
-        wc.Headers.Add(Net.HttpRequestHeader.UserAgent, "BBA")
-        wresult = wc.DownloadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules")
-        Dim rules = CType(ser.DeserializeObject(wresult), Generic.Dictionary(Of String, Object))("result")
 
     End Sub
 End Class

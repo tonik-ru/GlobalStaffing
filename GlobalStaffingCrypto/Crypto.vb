@@ -28,7 +28,7 @@ Public Class Crypto
         Return Await Eth.GetActiveWalletsAsync(incomingAddresses, startBlock, endBlock).ConfigureAwait(False)
     End Function
 
-    Public Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String) As Task(Of TransferEvent)
+    Public Shared Async Function SendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String) As Task(Of TransferEvent)
         Dim txID As String
         If coin.CoinCode.ToLower = "btc" Then
             Try
@@ -44,7 +44,21 @@ Public Class Crypto
         End If
 
         Try
-            txID = Await Eth.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
+            If Not String.IsNullOrEmpty(possibleTxID) Then
+                Dim details = Await Eth.GetTransactionDetailsAsync(possibleTxID, coin).ConfigureAwait(False)
+                If details IsNot Nothing Then
+                    Dim te1 = New TransferEvent(coin, possibleTxID)
+                    te1.From = fromAddress
+                    te1.To = toAddress
+                    te1.Amount = amount
+                    Return te1
+                End If
+            End If
+            If Not String.IsNullOrEmpty(signerKey) Then
+                txID = Await EthMultiSig.SendMultisigAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
+            Else
+                txID = Await Eth.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
+            End If
             Dim te = New TransferEvent(coin, txID)
             te.From = fromAddress
             te.To = toAddress
@@ -349,6 +363,14 @@ Public Class Crypto
         Return wallet
     End Function
 
+    Public Shared Async Function CreateMultisigWalletAsync(privateKey As String, signer2 As String, coinCode As String, Optional gasSpeed As String = Nothing) As Task(Of String)
+        If coinCode.ToLower = "btc" Then
+            Return Nothing
+        Else
+            Return Await EthMultiSig.CreateMultisigWalletAsync(privateKey, signer2, gasSpeed).ConfigureAwait(False)
+        End If
+    End Function
+
     Public Shared Async Function RequestDeposit(Exchange As ExchangeService.Exchange, apiKey As String, apiSecret As String, fromAddress As String, toAddress As String, coin As CryptoCoin, outputAmount As Decimal, exchangeProxy As String, taskID As String) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
 
@@ -537,6 +559,14 @@ Public Class Crypto
     Public Shared Async Function CancelTask(taskID As Integer) As Task
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Await client.CancelTaskAsync(taskID).ConfigureAwait(False)
+    End Function
+
+    Public Shared Function GetWalletAddress(pk As String, coin As CryptoCoin) As String
+        If coin.isEthBlockchain Then
+            Return Eth.GetWalletAddress(pk)
+        Else
+            Return Bitcoin.GetWalletAddress(pk)
+        End If
     End Function
 End Class
 

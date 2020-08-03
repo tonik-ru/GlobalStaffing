@@ -21,7 +21,8 @@ namespace CoinLoanApi
         {
             this.accessKey = accessKey;
             this.secretKey = secretKey;
-            client = new RestClient("https://cl-staging-app.itsg.io");
+            //client = new RestClient("https://cl-staging-app.itsg.io");
+            client = new RestClient("https://app.coinloan.io");
             credential = new NetworkCredential(username, password);
             client.Authenticator = new HmacAuthenticator(accessKey, secretKey, username, password);
         }

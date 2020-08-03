@@ -4,10 +4,12 @@ Imports System.Threading
 Imports GlobalStaffingCrypto
 Imports Nethereum.ABI.FunctionEncoding.Attributes
 Imports Nethereum.Contracts
+Imports Nethereum.Contracts.MessageEncodingServices
 Imports Nethereum.Hex.HexConvertors.Extensions
 Imports Nethereum.Hex.HexTypes
 Imports Nethereum.JsonRpc.Client
 Imports Nethereum.RPC.Eth.DTOs
+Imports Nethereum.RPC.TransactionManagers
 Imports Nethereum.StandardTokenEIP20
 Imports Nethereum.StandardTokenEIP20.ContractDefinition
 Imports Nethereum.Web3
@@ -58,7 +60,7 @@ Public Class Eth
         Username = reader.GetValue("EthUsername", GetType(String)) ' ""
         Password = reader.GetValue("EthPassword", GetType(String)) ' "7a046bee5fb4460b98f9c1f15f518eb7"
         Url = reader.GetValue("EthUrl", GetType(String)) ' "https://mainnet.infura.io/v3/b1510d0b17e545b59c3aa96db190a3c0"
-        Dim auth = New UserAuthentication() With {.Username = Username, .Password = Password}
+        Dim auth = New UserAuthentication() With {.UserName = Username, .Password = Password}
         AuthenticationHeader = auth.GetBasicAuthenticationHeaderValue()
 
         ReferenceDate = New Date(1970, 1, 1)
@@ -69,7 +71,7 @@ Public Class Eth
         _RecommendedGasPrice("fast") = 7000000000
         _RecommendedGasPrice("fastest") = 15000000000
         defaultGasSpeed = reader.GetValue("EthSelectGasPrice", GetType(String))
-        'Load from cache
+        Nethereum.JsonRpc.Client.ClientBase.ConnectionTimeout = TimeSpan.FromSeconds(300)
     End Sub
 
     Friend Shared Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin) As Task(Of BigInteger)
@@ -158,36 +160,49 @@ Public Class Eth
 
         Await Log("SendAsync").ConfigureAwait(False)
 
+        Dim txID As String
+
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             If coin.CoinCode.ToLower = "btc" Then Return Nothing
             Dim account As New Account(privateKey)
             Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
+            Dim ti As TransactionInput = Nothing
+
             If coin.CoinCode.ToLower = "eth" Then
+                ti = New TransactionInput With {
+                    .From = fromAddress,
+                    .Gas = New HexBigInteger(21000),
+                    .GasPrice = New HexBigInteger(RecommendedGasPrice(gasSpeed)),
+                    .[To] = toAddress,
+                    .Value = New HexBigInteger(BigInteger.Parse(amount.ToString()))
+                    }
+
                 If Nonce > 0 Then
-                    Return Await web3.Eth.GetEtherTransferService().TransferEtherAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals)), CDec(RecommendedGasPrice(gasSpeed)) / 1000000000D, nonce:=Nonce).ConfigureAwait(False) '15 gwei
-                Else
-                    Return Await web3.Eth.GetEtherTransferService().TransferEtherAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals)), CDec(RecommendedGasPrice(gasSpeed)) / 1000000000D).ConfigureAwait(False) '15 gwei
+                    ti.Nonce = New HexBigInteger(Nonce)
                 End If
             Else
-                Dim service As New StandardTokenService(web3, coin.ContractAddress)
-                Dim func As TransferFunction
-                If Nonce > 0 Then
-                    func = New TransferFunction With {
+                Dim svc As New FunctionMessageEncodingService(Of TransferFunction)
+                svc.SetContractAddress(coin.ContractAddress)
+                Dim func = New TransferFunction With {
                         .[To] = toAddress,
-                        .Value = New BigInteger(amount),
-                        .GasPrice = RecommendedGasPrice(gasSpeed),
-                        .Nonce = Nonce
-                    }
-                Else
-                    func = New TransferFunction With {
-                        .[To] = toAddress,
-                        .Value = New BigInteger(amount),
+                        .Value = amount,
                         .GasPrice = RecommendedGasPrice(gasSpeed)
                     }
-                End If
-                Return Await service.TransferRequestAsync(func).ConfigureAwait(False)
+                If Nonce > 0 Then func.Nonce = Nonce
+                ti = svc.CreateTransactionInput(func)
+                ti.From = fromAddress
             End If
+            If ti IsNot Nothing Then
+                txID = Await SignAndSendTransaction(web3, ti).ConfigureAwait(False)
+                Return txID
+            End If
+        Catch ex As LostTransactionException
+            ex.fromAddress = fromAddress
+            ex.toAddress = toAddress
+            ex.coin = coin
+            ex.lastBlock = New HexBigInteger(GetLastBlockValue)
+            throwEx = ex
         Catch ex As Exception
             If ex.Message.IndexOf("nonce too low") >= 0 AndAlso tryCount > 1 Then
                 needRestart = True
@@ -204,6 +219,42 @@ Public Class Eth
         If throwEx IsNot Nothing Then Throw throwEx
         Return Nothing
     End Function
+
+    Protected Shared Async Function SignAndSendTransaction(Web3 As Web3, ti As TransactionInput) As Task(Of String)
+        Dim txID As String = Nothing
+        If ti.Nonce Is Nothing Then
+            Dim oldNonce = Await Web3.Eth.Transactions.GetTransactionCount.SendRequestAsync(ti.From).ConfigureAwait(False)
+            ti.Nonce = oldNonce
+        End If
+        If ti.Gas Is Nothing Then
+            Dim estGas = Await Web3.TransactionManager.EstimateGasAsync(ti).ConfigureAwait(False)
+            ti.Gas = estGas
+        End If
+        Dim rawtx = Await Web3.TransactionManager.SignTransactionAsync(ti).ConfigureAwait(False)
+        Dim txHash = Nethereum.Util.Sha3Keccack.Current.CalculateHash(rawtx.HexToByteArray()).ToHex(True)
+        Dim lastException As Exception = Nothing
+        Try
+            txID = Await Web3.Eth.Transactions.SendRawTransaction.SendRequestAsync(rawtx).ConfigureAwait(False)
+        Catch ex As Exception
+            If ex.ToString.IndexOf("timeout") < 0 Then Throw
+            lastException = ex
+        End Try
+        If lastException?.ToString.IndexOf("timeout") >= 0 Then
+            For i As Integer = 1 To 10
+                Dim trx = Await Web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txHash).ConfigureAwait(False)
+                If trx IsNot Nothing Then
+                    Return txHash
+                End If
+                Await Task.Delay(5000).ConfigureAwait(False)
+            Next
+            Throw New LostTransactionException("Failed to recover from timeout", txHash, ti.From, ti.To, Nothing, ti.Value, Nothing, ti)
+        End If
+        If lastException IsNot Nothing Then
+            Throw New Exception("Error on sending transaction. Possibly lost transaction: " & txHash, lastException)
+        End If
+        Return txID
+    End Function
+
 
     Public Shared Async Function GetNewTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
 
@@ -1051,5 +1102,21 @@ Public Class Eth
         Finally
             NodeAccessLimit.Release(1)
         End Try
+    End Function
+
+    Public Shared Async Function testHash() As Task
+        Dim acc = New Account("0x5aa064115f7a57f84aafa642b4e13df0cda7cc1971c46fae55f453e19227e883")
+        Dim web3 = New Web3(acc, Url, Nothing, AuthenticationHeader)
+        Dim tx = New TransactionInput With {
+            .From = "0x300A055E6a8e75893FE67de339fD4160e49696De",
+            .[To] = "0x07a1a91e0089bbc492ee7881161e04118598f922",
+            .Gas = New HexBigInteger(21000),
+            .GasPrice = New HexBigInteger(26000000000),
+            .Nonce = New HexBigInteger(8),
+            .Value = New HexBigInteger(BigInteger.Parse(CDec(1.0E+16).ToString()))
+            }
+        Dim rawtx = Await web3.TransactionManager.SignTransactionAsync(tx).ConfigureAwait(False)
+        Dim hash = Nethereum.Util.Sha3Keccack.Current.CalculateHash(rawtx.HexToByteArray()).ToHex()
+        hash.ToString()
     End Function
 End Class

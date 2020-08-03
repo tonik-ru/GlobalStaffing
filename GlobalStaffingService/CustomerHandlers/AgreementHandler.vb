@@ -75,7 +75,7 @@ Public Class AgreementHandler
                             If toCoin.CoinCode.ToLower = "eth" Then reserve = amount * Math.Pow(10, toCoin.Decimals)
                             Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, toCoin.CoinCode, "").ConfigureAwait(False)
                         End If
-                        Dim T = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, IncomingAddress, toCoin, amount * Math.Pow(10, toCoin.Decimals), Nothing).ConfigureAwait(False)
+                        Dim T = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, Nothing, IncomingAddress, toCoin, amount * Math.Pow(10, toCoin.Decimals), Nothing, Nothing).ConfigureAwait(False)
                         If T Is Nothing OrElse T.LastError IsNot Nothing OrElse String.IsNullOrEmpty(T.TxID) Then
                             Logger.Log("AgreementHandler.RunAsync", "Failed to transfer from TempWallet: " & amount & " - " & TempWallet & " " & T?.LastError?.ToString())
                             lastError = "Failed to transfer from entry wallet"
