@@ -327,7 +327,7 @@ Public Class Crypto
 
     Public Shared Async Function GetLastBlockAsync(coin As CryptoCoin) As Task(Of ULong)
         If coin.CoinCode.ToLower <> "btc" Then
-            Return Await Eth.GetLastBlock().ConfigureAwait(False)
+            Return Await Eth.GetParityLastBlockAsync().ConfigureAwait(False)
         End If
         Return 0
     End Function

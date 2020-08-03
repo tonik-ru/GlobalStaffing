@@ -32,6 +32,7 @@ Public Class Form1
                                                                                  Return False
                                                                              End Function
 
+        'Dim lb = Await Eth.GetParityLastBlockAsync().ConfigureAwait(False)
 
         'Dim btcCoin As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "BTC", .Decimals = 8}
         'Dim det = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync("5b975b7bc4256597520acdb0abd64a913b34b62afa0982455fbcb579124c58da", btcCoin).ConfigureAwait(False)

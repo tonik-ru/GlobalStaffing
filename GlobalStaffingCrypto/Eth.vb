@@ -454,6 +454,30 @@ Public Class Eth
         End Try
     End Function
 
+    Public Shared Async Function GetParityLastBlockAsync() As Task(Of ULong)
+        Await Log("GetParityLastBlockAsync" & vbTab & System.Environment.StackTrace.Replace(vbCr, " ").Replace(vbLf, " ")).ConfigureAwait(False)
+
+        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            Dim wc As New WebClient
+
+            Dim data As String
+            Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
+            Try
+                data = Await wc.DownloadStringTaskAsync("http://144.168.49.233:3000/api/ETH/mainnet/block/tip").ConfigureAwait(False)
+            Finally
+                NodeHeavyAccessLimit.Release(1)
+            End Try
+
+            Dim jo As Newtonsoft.Json.Linq.JObject = Newtonsoft.Json.JsonConvert.DeserializeObject(data)
+            Dim retVal = jo("height").ToObject(Of ULong)
+
+            Return retVal
+        Finally
+            NodeAccessLimit.Release(1)
+        End Try
+    End Function
+
     Friend Shared Async Function FindTransactionAsync(blockAfter As BigInteger, fromAddress As String, destAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of TransferEvent)
         Dim trans = Await GetNewTransactionsForCoinAsync(destAddress, coin, Now.AddMinutes(-5), blockAfter).ConfigureAwait(False)
         For Each T In trans
@@ -470,7 +494,7 @@ Public Class Eth
         Try
             If GetLastBlockDt.AddSeconds(30) < Now Then
                 GetLastBlockDt = Now
-                GetLastBlockValue = Await Eth.GetLastBlockAsync.ConfigureAwait(False)
+                GetLastBlockValue = Await Eth.GetParityLastBlockAsync.ConfigureAwait(False)
             End If
         Finally
             StrictNodeAccessLimit.Release(1)
