@@ -362,16 +362,16 @@ Public Class siteCommon
 
             If DT.Rows(0)("30Day") = 0 Then
                 Dim P = SessionBasket.Profiles.Select("id = " & profileID)(0)
-                confirmation = "You are about to send " & FormatCurrency(transactionAmount) & " to " & P("name").ToString
+                confirmation = "You are about to send <b>" & FormatCurrency(transactionAmount) & "</b> to " & P("name").ToString
             ElseIf DT.Rows(0)("max") * 1.5 < transactionAmount Then
                 Dim P = SessionBasket.Profiles.Select("id = " & profileID)(0)
-                confirmation = "You are about to send " & FormatCurrency(transactionAmount) & " to " & P("name").ToString
+                confirmation = "You are about to send <b>" & FormatCurrency(transactionAmount) & "</b> to " & P("name").ToString
             End If
         ElseIf toAccountID > 0 Then
             Dim W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.StorageWallet AndAlso x.ID = toAccountID)
             If W IsNot Nothing Then
                 If W.PrivateKeyID = "" Then
-                    confirmation = "You are about to send " & FormatCurrency(transactionAmount) & " to read-only wallet"
+                    confirmation = "You are about to send <b>" & FormatCurrency(transactionAmount) & "</b> to read-only wallet"
                 End If
             End If
         End If
