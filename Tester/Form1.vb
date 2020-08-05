@@ -231,17 +231,18 @@ Public Class Form1
 
             'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
 
-            'Dim keyID = "d7a/J8/RUQdEyKbsewGNuqkQuW6R9IA3PvnjVejf+pgZkfH+ERT+U7StG3DOXamLRh3ru58cR4kGUmyIeMtFt/SNAtgTnqTPfv3GkWhyQbSQW11xufBp77bQj8ZOtFNG3dmXiQK5FvcU0FuLL2yZ6Fuzzts32r1pmfA/Dc5s3hecTLLm++zUIlrY/xCwrwve"
+            'Dim keyID = "C1v/aVjmZ/I0gf51SPuYmSJ7rL9UC586NqxzPRFhVPHOPr2mS0EGlAgEGGls0ewbPTm8Bg+sI3gHnxSURdvyTVJjukfvAhFbkqoLvg89LjKDtG9R4fkYC6HQHf0NJvaO01agwqBTkz4vmthN00IoeQY9UrWduRVpe0i6gxF1yTquMw5pWAuntUWYOq3YMm2G9U17No8MhtbjvU9xF/qxrw=="
             'Dim signerKeyID = "FUl4EuKP1vUu1B5ZSyj1foftSXKaJLIxd2d6H2KdiwGRlvKRWCmxfihfbdcBJ5kIbPqpLrL3qPX3EKtl8OTqCxnzk+rDjeXAJQJhsbE3QfX75RbbqD/mfzDIYsTRZCf4CMEQggO5R8e2q1OrKbSOML9BKbr1M/1hB38ss2IapjxO8gGAuQj8AcZTwwptIFIr"
-            'Dim toAddress = "0x300A055E6a8e75893FE67de339fD4160e49696De"
-            'Dim amount = 5D
+            'Dim toAddress = "0x8Da7E4397c10715e6DcbF702832Bfc615d2606D7"
+            'Dim amount = 1600D
             'Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
             'Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
-            'Dim sK = Await Common.GetVaultStringAsync(signerKeyID).ConfigureAwait(False)
+            'Dim sK '= Await Common.GetVaultStringAsync(signerKeyID).ConfigureAwait(False)
             ''Dim pK = "0x5aa064115f7a57f84aafa642b4e13df0cda7cc1971c46fae55f453e19227e883"
             ''Dim sK As String = Nothing
-            ''Dim from = Eth.GetWalletAddress(pK)
-            'Dim from = "0xd4b34f88d94c98b8efc692b4c484e8e2d5f523d6"
+            'Dim from = Eth.GetWalletAddress(pK)
+            ''Dim from = "0xd4b34f88d94c98b8efc692b4c484e8e2d5f523d6"
+            'Await GlobalStaffingService.ReplenishmentHandler.ReplenishGasIfNeeded(GlobalStaffingService.PendingTransactionHandler.EthReplenishment, from, "USD", 0, "USDC", "").ConfigureAwait(False)
             ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
             ''                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
             ''                                      coinAmount, "average",nothing).ConfigureAwait(False)

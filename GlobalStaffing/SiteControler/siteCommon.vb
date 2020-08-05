@@ -137,14 +137,33 @@ Public Class siteCommon
         Return res
     End Function
 
-    Public Shared Function IsAuthenticatedV2(Request As HttpRequestMessage, Title As String, Password As Boolean, twoFA As Boolean, Pin As Boolean, SMS As Boolean, Email As Boolean, Questions As Boolean) As HttpResponseMessage
+    Public Enum eAuthenticateRequest
+        Systen = 0
+        Force=1
+        Skip = 2
+    End Enum
+    Public Shared Function IsAuthenticatedV2(Request As HttpRequestMessage, amountUSDC As Decimal, Title As String, Optional Password As eAuthenticateRequest = eAuthenticateRequest.Systen, Optional twoFA As eAuthenticateRequest = eAuthenticateRequest.Systen, Optional Pin As eAuthenticateRequest = eAuthenticateRequest.Systen, Optional SMS As eAuthenticateRequest = eAuthenticateRequest.Systen, Optional Email As eAuthenticateRequest = eAuthenticateRequest.Systen, Optional Questions As eAuthenticateRequest = eAuthenticateRequest.Systen) As HttpResponseMessage
         Dim statusResponse As HttpResponseMessage = Nothing
         If siteCommon.CustomerStatusCheck(Request, True, statusResponse) = False Then
             Return statusResponse
         End If
 
         Dim U = SessionBasket.CurrentVisitor.User
-        If Pin OrElse twoFA Then
+
+        If Password = eAuthenticateRequest.Systen Then Password = eAuthenticateRequest.Skip
+        If twoFA = eAuthenticateRequest.Systen Then twoFA = If(U.SecurityType = "2fa-pin" OrElse U.SecurityType = "2fa", eAuthenticateRequest.Force, eAuthenticateRequest.Skip)
+        If Pin = eAuthenticateRequest.Systen Then Pin = If(U.SecurityType = "2fa-pin" OrElse U.SecurityType = "pin", eAuthenticateRequest.Force, eAuthenticateRequest.Skip)
+        If SMS = eAuthenticateRequest.Systen Then SMS = eAuthenticateRequest.Skip
+        If Email = eAuthenticateRequest.Systen Then Email = eAuthenticateRequest.Skip
+        If Questions = eAuthenticateRequest.Systen Then Questions = eAuthenticateRequest.Skip
+
+
+        If (Pin = eAuthenticateRequest.Force OrElse twoFA = eAuthenticateRequest.Force) AndAlso
+                SMS = eAuthenticateRequest.Skip AndAlso
+                Email = eAuthenticateRequest.Skip AndAlso
+                Questions = eAuthenticateRequest.Skip AndAlso
+                Password = eAuthenticateRequest.Skip Then
+
             If U.SecurityType = "none" Then
                 Return Nothing
             End If
@@ -154,46 +173,46 @@ Public Class siteCommon
         Dim errors As New List(Of DataItem)
         Dim renderNeeded As Boolean = False
 
-        If (twoFA AndAlso Params("txtCode") = "") OrElse
-            (Pin AndAlso Params("txtPin") = "") OrElse
-            (SMS AndAlso Params("txtSMS") = "") OrElse
-            (Email AndAlso Params("txtEmail") = "") OrElse
-            (Questions AndAlso Params("txtQ1") = "") OrElse
-            (Password AndAlso Params("txtPass") = "") Then
+        If (twoFA = eAuthenticateRequest.Force AndAlso Params("txtCode") = "") OrElse
+            (Pin = eAuthenticateRequest.Force AndAlso Params("txtPin") = "") OrElse
+            (SMS = eAuthenticateRequest.Force AndAlso Params("txtSMS") = "") OrElse
+            (Email = eAuthenticateRequest.Force AndAlso Params("txtEmail") = "") OrElse
+            (Questions = eAuthenticateRequest.Force AndAlso Params("txtQ1") = "") OrElse
+            (Password = eAuthenticateRequest.Force AndAlso Params("txtPass") = "") Then
 
             renderNeeded = True
         Else
 
-            If Pin Then '"2fa-pin" 
+            If Pin = eAuthenticateRequest.Force Then '"2fa-pin" 
                 If U.Pin <> Params("txtPin") Then
                     errors.Add(New DataItem With {.ID = "critical", .Value = "Pin Validation failed"})
                 End If
             End If
 
-            If errors.Count = 0 AndAlso twoFA Then '"2fa-pin"
+            If errors.Count = 0 AndAlso twoFA = eAuthenticateRequest.Force Then '"2fa-pin"
                 errors.AddRange(SessionBasket.TwoFA(Params("txtCode")))
             End If
 
-            If errors.Count = 0 AndAlso Password Then
+            If errors.Count = 0 AndAlso Password = eAuthenticateRequest.Force Then
                 If U.Password = Params("txtPass") Then
                     errors.Add(New DataItem With {.ID = "critical", .Value = "Password Validation failed"})
                 End If
             End If
 
-            If errors.Count = 0 AndAlso Email Then
+            If errors.Count = 0 AndAlso Email = eAuthenticateRequest.Force Then
                 Dim kyc = SessionBasket.KYC(U.KYCid)
                 If kyc.EmailVerificationCode <> Params("txtEmail") OrElse kyc.VerificationDate.AddMinutes(5) < Now Then
                     errors.Add(New DataItem With {.ID = "critical", .Value = "Email Validation failed"})
                 End If
             End If
-            If errors.Count = 0 AndAlso SMS Then
+            If errors.Count = 0 AndAlso SMS = eAuthenticateRequest.Force Then
                 Dim kyc = SessionBasket.KYC(U.KYCid)
                 If kyc.MobileVerificationCode <> Params("txtSMS") OrElse kyc.VerificationDate.AddMinutes(5) < Now Then
                     errors.Add(New DataItem With {.ID = "critical", .Value = "Mobile Validation failed"})
                 End If
             End If
 
-            If errors.Count = 0 AndAlso Questions Then
+            If errors.Count = 0 AndAlso Questions = eAuthenticateRequest.Force Then
                 If U.SecretQuestions(0).Value.ToLower.Trim <> Params("txtQ1").ToLower.Trim OrElse
                             U.SecretQuestions(1).Value.ToLower.Trim <> Params("txtQ2").ToLower.Trim OrElse
                             U.SecretQuestions(2).Value.ToLower.Trim <> Params("txtQ3").ToLower.Trim Then
@@ -211,24 +230,34 @@ Public Class siteCommon
         If renderNeeded OrElse errors.Count > 0 Then
             Dim form As New StringBuilder
 
-            If Password Then
+            If amountUSDC > 0 Then
+                Title = "<h2>" & Title & "</h2><span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + FormatCurrency(amountUSDC) + "</b></span>"
+            Else
+                Title = "<h2>" & Title & "</h2>"
+            End If
+
+            Dim icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />"
+
+            If Password = eAuthenticateRequest.Force Then
                 Title &= "<p>Please enter your password</p>"
             End If
-            If Pin AndAlso Not twoFA Then
+            If Pin = eAuthenticateRequest.Force AndAlso twoFA = eAuthenticateRequest.Skip Then
                 Title &= "<p>Please enter your PIN code</p>"
-            ElseIf Pin OrElse twoFA Then
+            ElseIf Pin = eAuthenticateRequest.Force OrElse twoFA = eAuthenticateRequest.Force Then
                 Title &= "<p>Please enter your two-Factor authentication token and your PIN code</p>"
             End If
-            If Questions AndAlso (SMS OrElse Email) Then
+            If Questions = eAuthenticateRequest.Force AndAlso (SMS = eAuthenticateRequest.Force OrElse Email = eAuthenticateRequest.Force) Then
+                icon = ""
                 Title &= "<p>To continue, please answer security questions, enter the codes sent to you by SMS and Email, and provide your 2FA token.</p>"
-            ElseIf twoFA AndAlso (SMS OrElse Email) Then
+            ElseIf twoFA = eAuthenticateRequest.Force AndAlso (SMS OrElse Email = eAuthenticateRequest.Force) Then
                 Title &= "<p>To continue, please enter the codes sent to you by SMS and Email, and provide our 2FA token.</p>"
-            ElseIf SMS OrElse Email Then
+            ElseIf SMS = eAuthenticateRequest.Force OrElse Email = eAuthenticateRequest.Force Then
+                icon = ""
                 Title &= "<p>To continue, please enter the codes sent to you by SMS and Email.</p>"
             End If
 
 
-            If Questions Then
+            If Questions = eAuthenticateRequest.Force Then
                 Dim Qs As List(Of DataItem) = U.SecretQuestions
                 Dim output As New List(Of String)
 
@@ -241,24 +270,24 @@ Public Class siteCommon
                     <input type='text' id='txtQ3' name='txtQ3' class='form-control AlignCenter border-round fancy tiny req mb-3' autocomplete='new-password' placeholder='Answer 3' value='' style='margin-bottom:10px;' autocomplete='off'/>
                 </div><hr class='mb-4 mt--1 p-r'>")
             End If
-            If Password Then
+            If Password = eAuthenticateRequest.Force Then
                 form.Append("<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>")
             End If
-            If Pin Then
+            If Pin = eAuthenticateRequest.Force Then
                 form.Append("<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>")
             End If
-            If Email Then
+            If Email = eAuthenticateRequest.Force Then
                 form.Append("<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>")
             End If
-            If SMS Then
+            If SMS = eAuthenticateRequest.Force Then
                 form.Append("<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>")
             End If
-            If twoFA Then
+            If twoFA = eAuthenticateRequest.Force Then
                 form.Append("<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>")
             End If
 
 
-            errors.Add(New DataItem With {.ID = "validation", .Value = form.ToString, .Value2 = Title})
+            errors.Add(New DataItem With {.ID = "validation", .Value = form.ToString, .Value2 = Title & icon})
 
             Dim js As New Script.Serialization.JavaScriptSerializer()
             js.RecursionLimit = 500

@@ -1934,7 +1934,7 @@ Public Class SessionBasket
         Dim result As ICollection = cache.Query(querySpec)
         Dim output As New List(Of DataItem)
         For Each key As CachedObjectId In result
-            output.Add(New DataItem() With {.ID = key.GetStringKey.Replace("loginAttempts", ""), .Value = key.Value})
+            output.Add(New DataItem() With {.ID = key.GetStringKey.Replace("loginAttempts", ""), .Value = key.Value.count})
         Next
         Return output
     End Function

@@ -460,11 +460,6 @@ Public Class siteTransfer
         End If
     End Function
     Public Shared Function InitiateQuickPay(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim errorResponse = siteCommon.IsAuthenticated(Request)
-        If errorResponse IsNot Nothing Then
-            Return errorResponse
-        End If
-
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim errors As New List(Of DataItem)
 
@@ -474,6 +469,19 @@ Public Class siteTransfer
         Dim currencyCode As String = ReqParams("cboCurrency")
         Dim toCoinCode As String = profileRow("toCoinCode").ToString
         Dim amount As Decimal = Val(ReqParams("txtAmount"))
+
+        Dim usdcAmount As Decimal = amount
+        If currencyCode <> "USDC" Then
+            usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(toCoinCode, "USDC", amount)).GetAwaiter.GetResult())
+        End If
+
+
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, usdcAmount, "Authentication Needed")
+        If errorResponse IsNot Nothing Then
+            Return errorResponse
+        End If
+
+
 
         If ReqParams.AllKeys.FirstOrDefault(Function(x) x = "txtInvoiceID") IsNot Nothing Then
             'bitpay invoice
@@ -505,11 +513,6 @@ Public Class siteTransfer
                     errors.Add(New DataItem With {.ID = FindKey("txtToAddress"), .Value = "Destination Wallet is not valid"})
                 End If
             End If
-        End If
-
-        Dim usdcAmount As Decimal = amount
-        If currencyCode <> "USDC" Then
-            usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(toCoinCode, "USDC", amount)).GetAwaiter.GetResult())
         End If
 
         If usdcAmount = 0 Then

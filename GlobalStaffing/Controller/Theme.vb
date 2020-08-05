@@ -53,20 +53,28 @@ Public Class Theme
             Privacy = "not available"
         End If
 
-        Dim settingsFile = HttpContext.Current.Server.MapPath("/ContentTheme/" & Me.ID & "/header.txt")
+        Dim themePath As String
+        If Web.HttpContext.Current IsNot Nothing Then
+            themePath = HttpContext.Current.Server.MapPath("/ContentTheme/" & Me.ID)
+        Else
+            themePath = ConfigurationManager.AppSettings.Item("websitePath") & "/ContentTheme/" & Me.ID
+        End If
+
+        Dim settingsFile = themePath & "/header.txt"
         If IO.File.Exists(settingsFile) Then
             If Settings Is Nothing Then
                 Settings = New Dictionary(Of String, String)
             End If
             Settings.Add("header", IO.File.ReadAllText(settingsFile))
         End If
-        settingsFile = HttpContext.Current.Server.MapPath("/ContentTheme/" & Me.ID & "/footer.txt")
+        settingsFile = themePath & "/footer.txt"
         If IO.File.Exists(settingsFile) Then
             If Settings Is Nothing Then
                 Settings = New Dictionary(Of String, String)
             End If
             Settings.Add("footer", IO.File.ReadAllText(settingsFile))
         End If
+
     End Sub
     Public Function SettingValue(Key As String) As String
         If Settings Is Nothing Then
