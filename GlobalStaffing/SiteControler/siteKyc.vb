@@ -319,21 +319,21 @@ Public Class siteKyc
                     res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
                     Return res
                 End If
-            Case "accountsExport"
-                If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now AndAlso SessionBasket.TwoFA(ReqParams("txtToken")).Count = 0 Then
-                    If U.SecretQuestions(0).Value.ToLower.Trim = ReqParams("txtQ1").ToLower.Trim AndAlso
-                        U.SecretQuestions(1).Value.ToLower.Trim = ReqParams("txtQ2").ToLower.Trim AndAlso
-                        U.SecretQuestions(2).Value.ToLower.Trim = ReqParams("txtQ3").ToLower.Trim Then
+                'Case "accountsExport"
+                '    If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now AndAlso SessionBasket.TwoFA(ReqParams("txtToken")).Count = 0 Then
+                '        If U.SecretQuestions(0).Value.ToLower.Trim = ReqParams("txtQ1").ToLower.Trim AndAlso
+                '            U.SecretQuestions(1).Value.ToLower.Trim = ReqParams("txtQ2").ToLower.Trim AndAlso
+                '            U.SecretQuestions(2).Value.ToLower.Trim = ReqParams("txtQ3").ToLower.Trim Then
 
-                        Return siteAccounts.Export(Request)
-                    Else
-                        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-                        Return res
-                    End If
-                Else
-                    res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-                    Return res
-                End If
+                '            Return siteAccounts.Export(Request)
+                '        Else
+                '            res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+                '            Return res
+                '        End If
+                '    Else
+                '        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+                '        Return res
+                '    End If
 
             Case Else  'registration kyc verification
                 Dim code As String = ReqParams("code")
