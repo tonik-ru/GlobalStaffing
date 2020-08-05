@@ -331,6 +331,8 @@ Public Class Global_asax
 
                 Web.HttpContext.Current.Items("_themeID") = Theme.ID
             End If
+        Catch ex As Threading.ThreadAbortException
+            'do nothing
         Catch ex As Exception
 
         End Try

@@ -33,35 +33,35 @@ Public Class SiteMaster
                 End If
             End If
 
-            Select Case Request.Params("action")
-                Case "2fa"
-                    Dim errors As New List(Of DataItem)
+            'Select Case Request.Params("action")
+            '    Case "2fa"
+            '        Dim errors As New List(Of DataItem)
 
-                    Response.Clear()
+            '        Response.Clear()
 
-                    If Request.Params("type") = "pin" OrElse Request.Params("type") = "2fa-pin" Then
-                        If SessionBasket.CurrentVisitor.User.Pin <> Request.Params("txtPin") Then
-                            errors.Add(New DataItem With {.ID = "critical", .Value = "Pin Validation failed"})
-                        End If
-                    End If
+            '        If Request.Params("type") = "pin" OrElse Request.Params("type") = "2fa-pin" Then
+            '            If SessionBasket.CurrentVisitor.User.Pin <> Request.Params("txtPin") Then
+            '                errors.Add(New DataItem With {.ID = "critical", .Value = "Pin Validation failed"})
+            '            End If
+            '        End If
 
-                    If Request.Params("type") = "2fa" OrElse Request.Params("type") = "2fa-pin" Then
-                        errors.AddRange(SessionBasket.TwoFA(Request.Params("txtCode")))
-                    End If
+            '        If Request.Params("type") = "2fa" OrElse Request.Params("type") = "2fa-pin" Then
+            '            errors.AddRange(SessionBasket.TwoFA(Request.Params("txtCode")))
+            '        End If
 
-                    If errors.Count > 0 AndAlso Request.Params("type") <> "none" Then
-                        Dim js As New Script.Serialization.JavaScriptSerializer()
-                        js.RecursionLimit = 500
-                        Response.Write(js.Serialize(errors))
-                        Response.StatusCode = 300
-                        Response.End()
-                    Else
-                        SessionBasket.LastAuthontication = New DataItem() With {.ID = Request.Params("txtCode"), .Value3 = Request.Params("h"), .Value = Now, .Value2 = Request.Params("type")}
-                    End If
+            '        If errors.Count > 0 AndAlso Request.Params("type") <> "none" Then
+            '            Dim js As New Script.Serialization.JavaScriptSerializer()
+            '            js.RecursionLimit = 500
+            '            Response.Write(js.Serialize(errors))
+            '            Response.StatusCode = 300
+            '            Response.End()
+            '        Else
+            '            SessionBasket.LastAuthontication = New DataItem() With {.ID = Request.Params("txtCode"), .Value3 = Request.Params("h"), .Value = Now, .Value2 = Request.Params("type")}
+            '        End If
 
-                    Response.End()
-                    Exit Sub
-            End Select
+            '        Response.End()
+            '        Exit Sub
+            'End Select
 
             ThemePath = "/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
             lnkFavIcon.Href = ThemePath & "/favicon/favicon.ico"

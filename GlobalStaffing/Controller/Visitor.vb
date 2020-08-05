@@ -115,11 +115,21 @@ Public Class Visitor
                 Dim DT As DataTable
                 DT = DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
 
-                Dim C As New Web.HttpCookie("lauc")
-                C.Path += ";SameSite=Strict"
-                C.Value = Common.Encrypt(User.ID & "~" & value.ID)
-                C.Expires = Now.AddDays(1)
-                HttpContext.Current.Response.Cookies.Add(C)
+                If value IsNot Nothing Then
+                    Dim C As New Web.HttpCookie("lauc")
+                    C.Path += ";SameSite=Strict"
+                    C.Value = Common.Encrypt(User.ID & "~" & value.ID)
+                    C.Expires = Now.AddDays(1)
+                    HttpContext.Current.Response.Cookies.Add(C)
+                Else
+                    Dim C As Web.HttpCookie = HttpContext.Current.Request.Cookies("lauc")
+                    If C IsNot Nothing Then
+                        C = New Web.HttpCookie("lauc")
+                        C.Path += ";SameSite=Strict"
+                        C.Expires = Now.AddDays(-1)
+                        HttpContext.Current.Response.Cookies.Add(C)
+                    End If
+                End If
             End If
 
             _ActiveCustomer = value

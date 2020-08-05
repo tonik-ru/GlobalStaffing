@@ -230,12 +230,12 @@ Public Class siteWallets
     End Function
 
     Public Shared Function InitiateFundCard(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim errorResponse = siteCommon.IsAuthenticated(Request)
+        Dim totalAmount As Decimal = Web.HttpContext.Current.Request.Params("txtAmount")
+
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, totalAmount, "Authentication Needed")
         If errorResponse IsNot Nothing Then
             Return errorResponse
         End If
-
-        Dim totalAmount As Decimal = Web.HttpContext.Current.Request.Params("txtAmount")
 
         Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, totalAmount, Val(Web.HttpContext.Current.Request.Params("hFee"))) = False
         If avail < 0 Then
@@ -563,6 +563,13 @@ Public Class siteWallets
                 usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", amount)).GetAwaiter.GetResult())
             End If
 
+
+            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, usdcAmount, "Authentication Needed")
+            If errorResponse IsNot Nothing Then
+                Return errorResponse
+            End If
+
+
             'If SessionBasket.AvailableFunds(WalletFrom.Address, WalletFrom.CoinCode) < amount Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount is required"})
 
             If usdcAmount < 12 Then
@@ -626,18 +633,13 @@ Public Class siteWallets
     End Function
 
     Public Shared Function StartTransfer(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim errorResponse = siteCommon.IsAuthenticated(Request)
-        If errorResponse IsNot Nothing Then
-            Return errorResponse
-        End If
-
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-
-        Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
-        Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
 
         Dim validateResponse = StartTransferValidate(Request)
         If validateResponse.StatusCode = Net.HttpStatusCode.OK Then
+            Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
+            Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
+
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim Profile As DataRow = SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0)
 

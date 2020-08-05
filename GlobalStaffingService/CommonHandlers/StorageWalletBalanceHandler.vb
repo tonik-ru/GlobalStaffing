@@ -219,8 +219,14 @@ Public Class StorageWalletBalanceHandler
                                                                   Dim pList As New List(Of SqlParameter)
                                                                   pList.Add(New SqlParameter("@id", R("accountID")))
                                                                   pList.Add(New SqlParameter("@lastCheckDt", Now))
-                                                                  If Math.Floor(amount * 100) / 100 <> Math.Floor(R("balance") * 100) / 100 Then
-                                                                      pList.Add(New SqlParameter("@lastError", "Balance out of sync. Blockchain: " & Math.Floor(amount * 100) / 100 & " / Ledger: " & Math.Floor(R("balance") * 100) / 100))
+
+                                                                  amount = Math.Floor(amount * 100) / 100
+                                                                  Dim balance As Decimal = Math.Floor(R("balance") * 100) / 100
+                                                                  If amount <> balance Then
+                                                                      If amount + 0.01 <> balance AndAlso amount - 0.01 <> balance Then
+                                                                          'ignore if difference 1 cent or less
+                                                                          pList.Add(New SqlParameter("@lastError", "Balance out of sync. Blockchain: " & amount & " / Ledger: " & balance & " / Difference: " & amount - balance))
+                                                                      End If
                                                                   End If
 
                                                                   Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

@@ -272,18 +272,18 @@ Public Class siteGiftCards
     End Function
 
     Public Shared Function Inititate(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim errorResponse = siteCommon.IsAuthenticated(Request)
-        If errorResponse IsNot Nothing Then
-            Return errorResponse
-        End If
-
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim Profile As DestinationProfile = Nothing
-
         Dim errors As New List(Of DataItem)
         If Val(ReqParams("txtAmount")) <= 1 Then
             errors.Add(New DataItem With {.ID = "critical", .Value = "Amount is missing"})
         End If
+
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, Val(ReqParams("txtAmount")), "Authentication Needed")
+        If errorResponse IsNot Nothing Then
+            Return errorResponse
+        End If
+
         Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Val(ReqParams("txtAmount")), Val(ReqParams("hFee")))
         If avail < 0 Then
             errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(Val(ReqParams("txtAmount")) + avail)})

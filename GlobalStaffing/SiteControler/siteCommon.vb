@@ -138,11 +138,11 @@ Public Class siteCommon
     End Function
 
     Public Enum eAuthenticateRequest
-        Systen = 0
-        Force=1
+        System = 0
+        Force = 1
         Skip = 2
     End Enum
-    Public Shared Function IsAuthenticatedV2(Request As HttpRequestMessage, amountUSDC As Decimal, Title As String, Optional Password As eAuthenticateRequest = eAuthenticateRequest.Systen, Optional twoFA As eAuthenticateRequest = eAuthenticateRequest.Systen, Optional Pin As eAuthenticateRequest = eAuthenticateRequest.Systen, Optional SMS As eAuthenticateRequest = eAuthenticateRequest.Systen, Optional Email As eAuthenticateRequest = eAuthenticateRequest.Systen, Optional Questions As eAuthenticateRequest = eAuthenticateRequest.Systen) As HttpResponseMessage
+    Public Shared Function IsAuthenticatedV2(Request As HttpRequestMessage, amountUSDC As Decimal, Title As String, Optional Password As eAuthenticateRequest = eAuthenticateRequest.System, Optional twoFA As eAuthenticateRequest = eAuthenticateRequest.System, Optional Pin As eAuthenticateRequest = eAuthenticateRequest.System, Optional SMS As eAuthenticateRequest = eAuthenticateRequest.System, Optional Email As eAuthenticateRequest = eAuthenticateRequest.System, Optional Questions As eAuthenticateRequest = eAuthenticateRequest.System) As HttpResponseMessage
         Dim statusResponse As HttpResponseMessage = Nothing
         If siteCommon.CustomerStatusCheck(Request, True, statusResponse) = False Then
             Return statusResponse
@@ -150,12 +150,12 @@ Public Class siteCommon
 
         Dim U = SessionBasket.CurrentVisitor.User
 
-        If Password = eAuthenticateRequest.Systen Then Password = eAuthenticateRequest.Skip
-        If twoFA = eAuthenticateRequest.Systen Then twoFA = If(U.SecurityType = "2fa-pin" OrElse U.SecurityType = "2fa", eAuthenticateRequest.Force, eAuthenticateRequest.Skip)
-        If Pin = eAuthenticateRequest.Systen Then Pin = If(U.SecurityType = "2fa-pin" OrElse U.SecurityType = "pin", eAuthenticateRequest.Force, eAuthenticateRequest.Skip)
-        If SMS = eAuthenticateRequest.Systen Then SMS = eAuthenticateRequest.Skip
-        If Email = eAuthenticateRequest.Systen Then Email = eAuthenticateRequest.Skip
-        If Questions = eAuthenticateRequest.Systen Then Questions = eAuthenticateRequest.Skip
+        If Password = eAuthenticateRequest.System Then Password = eAuthenticateRequest.Skip
+        If twoFA = eAuthenticateRequest.System Then twoFA = If(U.SecurityType = "2fa-pin" OrElse U.SecurityType = "2fa", eAuthenticateRequest.Force, eAuthenticateRequest.Skip)
+        If Pin = eAuthenticateRequest.System Then Pin = If(U.SecurityType = "2fa-pin" OrElse U.SecurityType = "pin", eAuthenticateRequest.Force, eAuthenticateRequest.Skip)
+        If SMS = eAuthenticateRequest.System Then SMS = eAuthenticateRequest.Skip
+        If Email = eAuthenticateRequest.System Then Email = eAuthenticateRequest.Skip
+        If Questions = eAuthenticateRequest.System Then Questions = eAuthenticateRequest.Skip
 
 
         If (Pin = eAuthenticateRequest.Force OrElse twoFA = eAuthenticateRequest.Force) AndAlso
@@ -172,6 +172,14 @@ Public Class siteCommon
         Dim Params As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim errors As New List(Of DataItem)
         Dim renderNeeded As Boolean = False
+        Dim verificationFlag As String = ""
+
+        If Email = eAuthenticateRequest.Force Then
+            verificationFlag = "email"
+        End If
+        If SMS = eAuthenticateRequest.Force Then
+            verificationFlag &= "phone"
+        End If
 
         If (twoFA = eAuthenticateRequest.Force AndAlso Params("txtCode") = "") OrElse
             (Pin = eAuthenticateRequest.Force AndAlso Params("txtPin") = "") OrElse
@@ -179,6 +187,11 @@ Public Class siteCommon
             (Email = eAuthenticateRequest.Force AndAlso Params("txtEmail") = "") OrElse
             (Questions = eAuthenticateRequest.Force AndAlso Params("txtQ1") = "") OrElse
             (Password = eAuthenticateRequest.Force AndAlso Params("txtPass") = "") Then
+
+
+            If verificationFlag <> "" Then
+                siteKyc.VerifyStart(U.KYCid, verificationFlag)
+            End If
 
             renderNeeded = True
         Else
@@ -301,33 +314,33 @@ Public Class siteCommon
         End If
     End Function
 
-    Public Shared Function IsAuthenticated(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim statusResponse As HttpResponseMessage = Nothing
-        If siteCommon.CustomerStatusCheck(Request, True, statusResponse) = False Then
-            Return statusResponse
-        End If
+    'Public Shared Function IsAuthenticated(Request As HttpRequestMessage) As HttpResponseMessage
+    '    Dim statusResponse As HttpResponseMessage = Nothing
+    '    If siteCommon.CustomerStatusCheck(Request, True, statusResponse) = False Then
+    '        Return statusResponse
+    '    End If
 
-        If SessionBasket.CurrentVisitor.User.SecurityType = "none" Then
-            Return Nothing
-        End If
+    '    If SessionBasket.CurrentVisitor.User.SecurityType = "none" Then
+    '        Return Nothing
+    '    End If
 
-        Dim lastHash As DataItem = SessionBasket.LastAuthontication
-        Dim errors As New List(Of DataItem)
-        If lastHash Is Nothing OrElse lastHash.Value3 <> Web.HttpContext.Current.Request.Params("token") Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = "Validation required"})
-        ElseIf lastHash IsNot Nothing AndAlso CDate(lastHash.Value).AddSeconds(30) < Now Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = "Validation expired"})
-        End If
+    '    Dim lastHash As DataItem = SessionBasket.LastAuthontication
+    '    Dim errors As New List(Of DataItem)
+    '    If lastHash Is Nothing OrElse lastHash.Value3 <> Web.HttpContext.Current.Request.Params("token") Then
+    '        errors.Add(New DataItem With {.ID = "critical", .Value = "Validation required"})
+    '    ElseIf lastHash IsNot Nothing AndAlso CDate(lastHash.Value).AddSeconds(30) < Now Then
+    '        errors.Add(New DataItem With {.ID = "critical", .Value = "Validation expired"})
+    '    End If
 
-        If errors.Count = 0 Then
-            Return Nothing
-        Else
-            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-            Dim js As New Script.Serialization.JavaScriptSerializer()
-            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
-            Return res
-        End If
-    End Function
+    '    If errors.Count = 0 Then
+    '        Return Nothing
+    '    Else
+    '        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+    '        Dim js As New Script.Serialization.JavaScriptSerializer()
+    '        res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+    '        Return res
+    '    End If
+    'End Function
 
     Public Shared Function AvailableFees(Request As HttpRequestMessage) As HttpResponseMessage
         Dim Params As NameValueCollection = Web.HttpContext.Current.Request.Params
@@ -370,40 +383,40 @@ Public Class siteCommon
         Return res
     End Function
 
-    Public Shared Function TwoFactorAuthonticate(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim errors As New List(Of DataItem)
-        Dim Params As NameValueCollection = Web.HttpContext.Current.Request.Params
+    'Public Shared Function TwoFactorAuthonticate(Request As HttpRequestMessage) As HttpResponseMessage
+    '    Dim errors As New List(Of DataItem)
+    '    Dim Params As NameValueCollection = Web.HttpContext.Current.Request.Params
 
-        Dim last = SessionBasket.LastAuthontication
+    '    Dim last = SessionBasket.LastAuthontication
 
-        If last IsNot Nothing AndAlso last.ID = Params("txtCode") Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = "Same code cannot be used twice"})
-        End If
+    '    If last IsNot Nothing AndAlso last.ID = Params("txtCode") Then
+    '        errors.Add(New DataItem With {.ID = "critical", .Value = "Same code cannot be used twice"})
+    '    End If
 
-        If Params("type") = "pin" OrElse Params("type") = "2fa-pin" Then
-            If SessionBasket.CurrentVisitor.User.Pin <> Params("txtPin") Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = "Pin Validation failed"})
-            End If
-        End If
+    '    If Params("type") = "pin" OrElse Params("type") = "2fa-pin" Then
+    '        If SessionBasket.CurrentVisitor.User.Pin <> Params("txtPin") Then
+    '            errors.Add(New DataItem With {.ID = "critical", .Value = "Pin Validation failed"})
+    '        End If
+    '    End If
 
-        If errors.Count = 0 AndAlso (Params("type") = "2fa" OrElse Params("type") = "2fa-pin") Then
-            errors.AddRange(SessionBasket.TwoFA(Params("txtCode")))
-        End If
+    '    If errors.Count = 0 AndAlso (Params("type") = "2fa" OrElse Params("type") = "2fa-pin") Then
+    '        errors.AddRange(SessionBasket.TwoFA(Params("txtCode")))
+    '    End If
 
-        If errors.Count > 0 AndAlso Params("type") <> "none" Then
-            Dim js As New Script.Serialization.JavaScriptSerializer()
-            js.RecursionLimit = 500
+    '    If errors.Count > 0 AndAlso Params("type") <> "none" Then
+    '        Dim js As New Script.Serialization.JavaScriptSerializer()
+    '        js.RecursionLimit = 500
 
-            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
-            Return res
-        Else
-            SessionBasket.LastAuthontication = New DataItem() With {.ID = Params("txtCode"), .Value3 = Params("h"), .Value = Now, .Value2 = Params("type")}
+    '        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+    '        res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+    '        Return res
+    '    Else
+    '        SessionBasket.LastAuthontication = New DataItem() With {.ID = Params("txtCode"), .Value3 = Params("h"), .Value = Now, .Value2 = Params("type")}
 
-            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-            Return res
-        End If
-    End Function
+    '        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+    '        Return res
+    '    End If
+    'End Function
 
     Public Shared Function CustomerStatusCheck(Request As HttpRequestMessage, Sensative As Boolean, ByRef OutputResponse As HttpResponseMessage) As Boolean
         Dim err As String = ""

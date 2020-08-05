@@ -324,11 +324,6 @@ Public Class siteTransfer
     End Sub
 
     Public Shared Function Initiate(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim errorResponse = siteCommon.IsAuthenticated(Request)
-        If errorResponse IsNot Nothing Then
-            Return errorResponse
-        End If
-
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim errors As New List(Of DataItem)
@@ -338,6 +333,13 @@ Public Class siteTransfer
 
         If T Is Nothing Then
             errors.Add(New DataItem With {.ID = "", .Value = "Time expired.  Please try again"})
+        End If
+
+        If errors.Count = 0 Then
+            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, T.Amount, "Authentication Needed")
+            If errorResponse IsNot Nothing Then
+                Return errorResponse
+            End If
         End If
 
         Dim holdPayment As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS
