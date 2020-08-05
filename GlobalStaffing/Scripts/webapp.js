@@ -2648,6 +2648,85 @@ function showAddressQR(address, url, displayname) {
     return false
 }
 
+function feeValidateV2(data) {
+    head.ready(["jquery"], function () {
+
+        let d1 = "";
+        let d2 = "";
+        if (typeof data == "object") {
+            d1 = data[0] || ""; // response data
+            d2 = data[1] || ""; // pass command
+        } else {
+            d1 = data;
+        }
+
+        if (typeof tmpfeeBtn == "undefined") {
+            tmpfeeBtn = $("*[onclick^='show2fa']:visible")[0];
+        }
+        let hFeeReplenish = "";
+        let needed = "";
+        let result = "";
+        let pass = "";
+
+        if ((typeof d1.confirmMessage != "undefined" && d1.confirmMessage != "") || d1 == "confirmedMessage") {
+            if (d1 == "confirmedMessage") { /* after confirmed recipient continue fee confirmation */
+                let s = JSON.parse(localStorage.getItem("confirmMessage"));
+                needed = s.needed;
+                result = s.result;
+                pass = s.pass;
+                localStorage.removeItem("confirmMessage");
+            } else {
+                let cStore = {
+                    needed: d1.needed,
+                    result: d1.result,
+                    pass: d2
+                }
+                localStorage.setItem("confirmMessage", JSON.stringify(cStore));
+
+                popIt("form", "single", 420, "Recipient Confirmation", {
+                    icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                    text: "<span class='db text-center'>" + d1.confirmMessage + "</span>",
+                    footlink: [{ name: "Confirm", onclick: "feeValidateV2(\"confirmedMessage\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
+                }, "", true);
+
+                return false;
+            }
+        }
+
+        if (d1 != "confirmedMessage") {
+            needed = d1.needed;
+            result = d1.result;
+        }
+
+        hFeeReplenish = document.getElementById("hFeeReplenish");
+        hFeeReplenish.value = needed;
+
+        if (result == "success") {
+            pa(pass, true);
+            return true;
+        } else if (result == "fail") {
+            if (a.message != "")
+                popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. " + a.message);
+            else
+                popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Not Enough Funds.");
+        } else if (result == "confirm") {
+            popIt("form", "single", 440, "Fee Charge Confirmation", {
+                icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                text: "<span class='db text-center'>Please confirm a charge of <b>" + formatter.format(needed) + "</b> to replenish your Fee Account and complete this transaction.</span>",
+                footlink: [{ name: "Confirm", onclick: "pa(\"" + pass + "\", true)" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
+            }, "", true);
+        }
+
+        delete tmpfeeBtn;
+
+    });
+}
+
+
+
+
+
+
 function feeValidate(a) {
     head.ready(["jquery"], function () {
 
@@ -2741,15 +2820,43 @@ function validateForm(element) {
 
 /* PROCESS ACTION */
 var s2fatmr;
-function pa(x) {
+function pa(command, pass) {
     clearTimeout(s2fatmr);
     s2fatmr = setTimeout(function () {
-        processAction.match(x);
+        processAction.match(command, pass);
     }, 100);
 }
 
 var processAction = {
-    match: function (command) {
+    match: function (command, pass) {
+
+        if (pass == null || pass == false) {
+            let hFee = x0("#hFee");
+            let hFeeV = "";
+            if (hFee) {
+                hFeeV = hFee.value;
+            }
+            if (hFeeV != "") {
+                const amount = document.getElementById("hTransactionAmount").value || "";
+                const fromID = document.getElementById("fromID").value || "";
+                const toID = document.getElementById("toID").value || "";
+                const CoinFrom = document.getElementById("CoinFrom").value || "";
+                const CoinTo = document.getElementById("CoinTo").value || "";
+                const CoinCurrency = document.getElementById("CoinCurrency").value || "";
+                let hProfileID = document.getElementById("hProfileID");
+                let profID = "";
+                if (hProfileID) {
+                    profID = hProfileID.value;
+                }
+                executePost({
+                    send: [{ action: "availableFee" }],
+                    data: "fees=" + hFeeV + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency + "&hProfileID=" + profID,
+                    success: [{ "feeValidateV2": "data, "+ command +"" }]
+                });
+                return false;
+            }
+        }
+
         switch (command) {
             case "quickpay":
                 processAction.setup({
@@ -2807,7 +2914,7 @@ var processAction = {
                 if (validateO.length <= 0) {
                     validateO = $("." + processActionSettings.form);
                 }
-                if (validateO.length > 0 && validateO.is(":visible")) {
+                if (validateO.length > 0) {
                     if (validateO[0].tagName == "FORM") {
                         valData = validateO.serialize();
                     }
@@ -3373,7 +3480,6 @@ var show2faPopup = {
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         //ajaxErrorMulti(data, true);
-                        debugger
                         return false;
                     }
                 });
