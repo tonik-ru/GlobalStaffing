@@ -42,7 +42,7 @@
             <div class="payStep step1">
                 <div class="gcListBoxWrp">
 
-                    <div id="payeeTlbr" class="mod_toolbar tb_payBill walTopTool mmt-2 mmb-4" runat="server" visible="true">
+                    <div id="payeeTlbr" class="mod_toolbar tb_payBill walTopTool mmt-1 mmb-4" runat="server" visible="true">
                         <div id="payeeSearch" runat="server" visible="true" class="recSearchWrp gCards toolbar_item mode_icon">
                             <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
                             <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search Payees..." autocomplete="off">

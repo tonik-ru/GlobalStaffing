@@ -283,11 +283,11 @@ Public Class siteCommon
                 form.Append("<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>")
             End If
             If twoFA = eAuthenticateRequest.Force Then
-                form.Append("<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>")
+                form.Append("<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>")
             End If
 
 
-            errors.Add(New DataItem With {.ID = "validation", .Value = form.ToString, .Value2 = Title & icon})
+            errors.Add(New DataItem With {.ID = "validation", .Value = form.ToString, .Value2 = icon & Title})
 
             Dim js As New Script.Serialization.JavaScriptSerializer()
             js.RecursionLimit = 500

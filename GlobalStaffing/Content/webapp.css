@@ -2034,7 +2034,7 @@ body .growl-notification__image { min-width: 28px;}
     body .newAccTypeBox a { width: 100%; }
 
     /* gift cards */
-    .divCards .gcBox { margin-bottom: 15px; zoom: 0.85; }
+    .divCards .gcBox { margin-bottom: 15px; zoom: 0.85; padding:14px 17px; min-height:105px; }
 
     .OverlayBoxWrapper { transform: scale(0.8); }
     .OverlayBoxWrapper.iZoom { padding: 0 !important; }
@@ -2159,6 +2159,7 @@ body .growl-notification__image { min-width: 28px;}
     .mod_toolbar.tb_payBill > .toolbar_item { width: 100%; }
     .mod_toolbar.tb_payBill > .btn { padding-left: 15px; padding-right: 15px; margin-left: 15px; }
     .divCards.tabular .gcContent { padding-left:36px;}
+    .divCards.tabular .gcBox { padding: 12px 10px; min-height: 58px; }
     .divCards.tabular .gcBox .gcname { width: 55%; }
     .divCards.tabular .gcBox .payee-desc { width:45%;}
     .divCards.tabular .gcBox .gcamount { display: none !important; }
@@ -2340,15 +2341,17 @@ body .growl-notification__image { min-width: 28px;}
    ========================================================================== */
 @media (max-width:991px) {
 
-    header.main_hdr { height: auto; padding: 13px 0; position: fixed; top: 0; left: 0; z-index: 1000; height: 56px; }
-    header .main_hdrInr { padding: 0; }
-    header .hdr_logo { float: none; display: table;; margin: 0 auto; }
+    header.main_hdr { height: auto; padding: 0; position: fixed; top: 0; left: 0; z-index: 1000; height: 56px; }
+    header.main_hdr > .container { height:56px; max-height:56px;}
+    header .main_hdrInr { padding: 0; height: 56px; max-height: 56px; vertical-align:middle; display:table; }
+    header .hdr_logo { float: none; display: table-cell; width: 100%; text-align: center; vertical-align: middle; }
+    header .logowrp { margin:0 auto; display:table;}
     header .hdr_user { display: none; }
 
     header .nav_item { display: none; }
     header .nav_item.hamNavItm { display: block; height: 55px; }
-    header .main_nav_wrp { display: block; width: auto; background: none; position: absolute; top: 0; left: 0; width: 70px; height: 100%; z-index: 10; }
-    header .main_nav_wrp .container { padding: 0; margin: 0; width: 100%; position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; }
+    header .main_nav_wrp { display: block; width: auto; background: none; position: absolute; top: 0; left: 0; width: 70px; height: 100%; z-index: 10; max-height:56px; }
+    header .main_nav_wrp .container { padding: 0; margin: 0; width: 100%; position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; max-height: 56px; }
 
     body.altStyle { background-size: cover; background-position:center center; background-repeat:no-repeat; }
     body.altStyle .main_hdr { display: none; }

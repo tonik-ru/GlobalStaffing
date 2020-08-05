@@ -1031,9 +1031,9 @@ Public Class siteTransfer
                 <span class='bp_amnt'></span>
                 <span class='feeTermEst'></span>
                 <span class='bp_msg'></span>
-            </div>
-            
-            <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='" & securityType & "' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this, true);'>Pay</button>")
+            </div>")
+            html.Append("<Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='" & securityType & "' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this, true);'>Pay</button>")
+
         Else
             html.Append("     
             <div id='gcCardInfo' class='gcCardInfo payeeBox' data-name='" & name & "'>
@@ -1085,9 +1085,10 @@ Public Class siteTransfer
             <div class='dt w100 cb'>
                 <span class='feeTerm' data-init='*Processing fee will apply.'>*Processing fee will apply.</span>
                 <span class='feeTermEst'></span>
-            </div>
-            
-            <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='" & securityType & "' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this, true);'>Pay</button>")
+            </div>")
+            'html.Append("<Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='" & securityType & "' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this, true);'>Pay</button>")
+            html.Append("<Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' onclick='pa(""quickpay"")'>Pay</button>")
+
         End If
         '<Button type ='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
 

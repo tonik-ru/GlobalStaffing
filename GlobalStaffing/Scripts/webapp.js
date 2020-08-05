@@ -2737,6 +2737,123 @@ function validateForm(element) {
     return pass;
 }
 
+
+
+/* PROCESS ACTION */
+var s2fatmr;
+function pa(x) {
+    clearTimeout(s2fatmr);
+    s2fatmr = setTimeout(function () {
+        processAction.match(x);
+    }, 100);
+}
+
+var processAction = {
+    match: function (command) {
+        switch (command) {
+            case "quickpay":
+                processAction.setup({
+                    action: "transferInitiateQuickPay",
+                    precheck: "frmEditQP",
+                    form: "frmEditQP",
+                    execute: "paymentConfirmation",
+                    executeArg: "data"
+                });
+                break;
+        }
+    }, setup: function (options) {
+        processActionSettings = $.extend({
+            action: "",
+            precheck: "",
+            form: "",
+            execute: "",
+            executeArg: "",
+        }, options);
+
+        /* ///// PRECHECK ////// */
+        if (processActionSettings.precheck != "") {
+            let frm = $("#" + processActionSettings.precheck);
+            if (frm.length <= 0) {
+                frm = $("." + processActionSettings.precheck);
+            }
+            if (frm.length > 0) {
+                let frmFields = frm.find(".req");
+                let pass = true;
+                frmFields.each(function () {
+                    let f = $(this);
+                    if (f.val() == "") {
+                        f.addClass("error");
+                        pass = false;
+                    }
+                });
+
+                let estm1 = document.querySelector(".transferFunds_estimate");
+                let estm2 = document.querySelector(".feeTermEst");
+                if (estm1 && estm1.innerHTML == "$0.00") { pass = false; }
+                if (estm2 && estm2.innerHTML == "") { pass = false; }
+                if (!pass) {
+                    return false;
+                }
+            }
+        }
+        /* ///// END PRECHECK ///// */
+
+        /* ///// ACTION ///// */
+        if (processActionSettings.action != "") {
+            var valData = "";
+            if (processActionSettings.form != "") {
+                var validateO = "";
+                validateO = $("#" + processActionSettings.form);
+                if (validateO.length <= 0) {
+                    validateO = $("." + processActionSettings.form);
+                }
+                if (validateO.length > 0 && validateO.is(":visible")) {
+                    if (validateO[0].tagName == "FORM") {
+                        valData = validateO.serialize();
+                    }
+                }
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "/api/Site/" + processActionSettings.action,
+                data: valData,
+                success: function () {
+                    loading ? loading.classList.remove("visible") : void 0;
+                },
+                error: function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    let response = data.responseJSON || "";
+                    if (response != "") {
+                        if (response[0]) {
+                            let eType = response[0].ID || "";
+                            let value1 = response[0].Value || "";
+                            let value2 = response[0].Value2 || "";
+                            let value3 = response[0].Value3 || "";
+                            let value4 = response[0].Value4 || "";
+                            if (eType == "validation") {
+                                show2faPopup.setup({
+                                    header: value2,
+                                    fields: value1,
+                                    passObject: this,
+                                    execute: processActionSettings.execute,
+                                    executeArg: processActionSettings.executeArg
+                                });
+                            }
+                        }
+                    }
+                    //ajaxErrorMulti(data, true);
+                    return false;
+                }
+            });
+        }
+        /* ///// END ACTION ///// */
+    }
+}
+
+
+
+
 /* AUTHENTIFICATION */
 var s2fatmr;
 function show2fa(x, feeCheck) {
@@ -2968,13 +3085,18 @@ var show2faPopup = {
     setup: function (options) {
         head.ready(["jquery"], function () {
             set2fa = $.extend({
+                header: "",
+                fields: "",
+                passObject: null,
+                execute: "",
+                executeArg: "",
                 type: null,
                 content: "",
                 customclass: "",
                 script: null,
                 hash: '',
                 data: null,
-                width: 400,
+                width: 420,
                 onOpen: null,
                 onClose: function (run) {
                     loading ? loading.classList.add("visible") : void 0;
@@ -2986,105 +3108,29 @@ var show2faPopup = {
                 },
             }, options);
 
-            const type = set2fa.type || "";
-            const sendAmount = localStorage.getItem('sendAmount') || "";
-            let saCnfrm = "";
-            if (sendAmount != "") {
-                saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + formatter.format(sendAmount) + "</b></span>"
-            }
+            if (set2fa.fields != "") {
 
-            if (type != "none") {
-                var text = "<h2>Two-Factor Authentication</h2>" + saCnfrm +"<p>Please enter a 2FA token key</p>";
-                var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value='' autocomplete='off'/>";
-                var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
+                var text = set2fa.header;
+                var form = set2fa.fields;
+                //var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
 
                 $(".s2fa_bg").remove();
                 $(".s2fa_box").remove();
-
                 /* hide overlaybox */
                 $(".OverlayBoxBG").addClass("d-none");
                 $(".OverlayBoxWrapper").addClass("d-none");
 
-                if (set2fa.content == "") {
-                    if (type == "password") {
-                        text = "<h2>Password Required</h2>" + saCnfrm + "<p>Please enter your password</p>";
-                        form = "<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>";
-                    } else if (type == "pin") {
-                        text = "<h2>Pin Required</h2>" + saCnfrm + "<p>Please enter your PIN code</p>";
-                        form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
-                    } else if (type == "2fa-pin") {
-                        text = "<h2>Authentication Needed</h2>" + saCnfrm + "<p>Please enter your two-Factor authentication token and your PIN code</p>";
-                        form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                            "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
-                    } else if (type == "resetQuestions") {
-                        set2fa.width = 420;
-                        let hkyc = x0("#hkyc");
-                        let kycID = 1;
-                        if (hkyc) {
-                            kycID = hkyc.value;
-                        }
-
-                        text = "<h2>Security Questions Reset</h2><p>To continue, please enter the codes sent to you by SMS and Email, and provide our 2FA token.</p>";
-                        form = "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                             "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                            "<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
-                    } else if (type == "accountsExport") {
-
-                        icon = "";
-                        set2fa.width = 450;
-
-                        text = "<h2>Wallet Export</h2><p>To continue, please answer security questions, enter the codes sent to you by SMS and Email, and provide your 2FA token.</p>";
-                        form = "";
-                        if (localStorage.getItem("qFields")) {
-                            let qFields = JSON.parse(localStorage.getItem("qFields"));
-                            form += "<hr><div class='qFields mt-4 dt w100 mb-4'>"
-                            qFields.forEach(function (q, index) {
-                                form += "<label class='fs90 t-6'>" + q + "</label>";
-                                form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy tiny req mb-3' autocomplete='new-password' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
-                            });
-                            form += "</div><hr class='mb-4 mt--1 p-r'>";
-                            localStorage.removeItem("qFields");
-                        }
-                        form += "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                            "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                            "<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
-                    } else if (type == "reset2fa") {
-
-                        icon = "";
-                        set2fa.width = 450;
-
-                        text = "<h2>2FA Reset</h2><p>To continue, please answer security questions and enter the codes sent to you by SMS and Email.</p>";
-                        if (localStorage.getItem("qFields")) {
-                            let qFields = JSON.parse(localStorage.getItem("qFields"));
-                            form = "<hr><div class='qFields mt-4 dt w100 mb-4'>"
-                            qFields.forEach(function (q, index) {
-                                form += "<label class='fs90 t-6'>" + q + "</label>";
-                                form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy tiny req mb-3' placeholder='Answer " + (parseInt(index) + 1) +"' value='' style='margin-bottom:10px;' autocomplete='off'/>";
-                            });
-                            form += "</div><hr class='mb-4 mt--1 p-r'>";
-                            localStorage.removeItem("qFields");
-                        } 
-                        form += "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                            "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' placeholder='Email Code' value='' autocomplete='off'/>";
-                    }
-                    content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                var ob = "<div class='s2fa_bg'></div>";
+                var obc = "<div class='s2fa_box animated zoomIn animated-fast  " + set2fa.customclass + "'>" +
+                    "<div class='s2fa_boxinr'>" +
+                    "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                         "<div class='s2fa_content text-center'>" +
-                        icon +
                         text +
                         "<form name='frm2fa' id='frm2fa' autocomplete='off'>" +
                         form +
                         "</form>" +
                         "</div>" +
-                        "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
-                } else {
-                    content = set2fa.content;
-                }
-
-
-                var ob = "<div class='s2fa_bg'></div>";
-                var obc = "<div class='s2fa_box animated zoomIn animated-fast  " + set2fa.customclass +"'>" +
-                    "<div class='s2fa_boxinr'>" +
-                    content +
+                        "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>"+
                     "</div>";
                 "</div>";
                 $("body").append(ob + obc);
@@ -3100,14 +3146,138 @@ var show2faPopup = {
                     show2faPopup.setsize();
                 }, 0);
 
+                $("#frm2fa").find("input").first().focus();
 
                 catchEnterKey(true);
                 qTipLoad();
                 fancyScroll();
                 formatCurrency();
+
             } else {
-                close2fa(true);
+                const type = set2fa.type || "";
+                const sendAmount = localStorage.getItem('sendAmount') || "";
+                let saCnfrm = "";
+                if (sendAmount != "") {
+                    saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + formatter.format(sendAmount) + "</b></span>"
+                }
+
+                if (type != "none") {
+                    var text = "<h2>Two-Factor Authentication</h2>" + saCnfrm +"<p>Please enter a 2FA token key</p>";
+                    var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value='' autocomplete='off'/>";
+                    var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
+
+                    $(".s2fa_bg").remove();
+                    $(".s2fa_box").remove();
+
+                    /* hide overlaybox */
+                    $(".OverlayBoxBG").addClass("d-none");
+                    $(".OverlayBoxWrapper").addClass("d-none");
+
+                    if (set2fa.content == "") {
+                        if (type == "password") {
+                            text = "<h2>Password Required</h2>" + saCnfrm + "<p>Please enter your password</p>";
+                            form = "<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>";
+                        } else if (type == "pin") {
+                            text = "<h2>Pin Required</h2>" + saCnfrm + "<p>Please enter your PIN code</p>";
+                            form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
+                        } else if (type == "2fa-pin") {
+                            text = "<h2>Authentication Needed</h2>" + saCnfrm + "<p>Please enter your two-Factor authentication token and your PIN code</p>";
+                            form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                                "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
+                        } else if (type == "resetQuestions") {
+                            set2fa.width = 420;
+                            let hkyc = x0("#hkyc");
+                            let kycID = 1;
+                            if (hkyc) {
+                                kycID = hkyc.value;
+                            }
+
+                            text = "<h2>Security Questions Reset</h2><p>To continue, please enter the codes sent to you by SMS and Email, and provide our 2FA token.</p>";
+                            form = "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                                 "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                                "<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
+                        } else if (type == "accountsExport") {
+
+                            icon = "";
+                            set2fa.width = 450;
+
+                            text = "<h2>Wallet Export</h2><p>To continue, please answer security questions, enter the codes sent to you by SMS and Email, and provide your 2FA token.</p>";
+                            form = "";
+                            if (localStorage.getItem("qFields")) {
+                                let qFields = JSON.parse(localStorage.getItem("qFields"));
+                                form += "<hr><div class='qFields mt-4 dt w100 mb-4'>"
+                                qFields.forEach(function (q, index) {
+                                    form += "<label class='fs90 t-6'>" + q + "</label>";
+                                    form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy tiny req mb-3' autocomplete='new-password' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
+                                });
+                                form += "</div><hr class='mb-4 mt--1 p-r'>";
+                                localStorage.removeItem("qFields");
+                            }
+                            form += "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                                "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                                "<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
+                        } else if (type == "reset2fa") {
+
+                            icon = "";
+                            set2fa.width = 450;
+
+                            text = "<h2>2FA Reset</h2><p>To continue, please answer security questions and enter the codes sent to you by SMS and Email.</p>";
+                            if (localStorage.getItem("qFields")) {
+                                let qFields = JSON.parse(localStorage.getItem("qFields"));
+                                form = "<hr><div class='qFields mt-4 dt w100 mb-4'>"
+                                qFields.forEach(function (q, index) {
+                                    form += "<label class='fs90 t-6'>" + q + "</label>";
+                                    form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy tiny req mb-3' placeholder='Answer " + (parseInt(index) + 1) +"' value='' style='margin-bottom:10px;' autocomplete='off'/>";
+                                });
+                                form += "</div><hr class='mb-4 mt--1 p-r'>";
+                                localStorage.removeItem("qFields");
+                            } 
+                            form += "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                                "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' placeholder='Email Code' value='' autocomplete='off'/>";
+                        }
+                        content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                            "<div class='s2fa_content text-center'>" +
+                            icon +
+                            text +
+                            "<form name='frm2fa' id='frm2fa' autocomplete='off'>" +
+                            form +
+                            "</form>" +
+                            "</div>" +
+                            "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
+                    } else {
+                        content = set2fa.content;
+                    }
+
+
+                    var ob = "<div class='s2fa_bg'></div>";
+                    var obc = "<div class='s2fa_box animated zoomIn animated-fast  " + set2fa.customclass +"'>" +
+                        "<div class='s2fa_boxinr'>" +
+                        content +
+                        "</div>";
+                    "</div>";
+                    $("body").append(ob + obc);
+
+                    if ($.isFunction(set2fa.onOpen)) {
+                        set2fa.onOpen.call(this);
+                    }
+
+                    setTimeout(function () {
+                        show2faPopup.resize();
+                        show2faPopup.setsize();
+                        show2faPopup.resize();
+                        show2faPopup.setsize();
+                    }, 0);
+
+
+                    catchEnterKey(true);
+                    qTipLoad();
+                    fancyScroll();
+                    formatCurrency();
+                } else {
+                    close2fa(true);
+                }
             }
+
 
         });
     }, setsize: function () {
@@ -3149,11 +3319,72 @@ var show2faPopup = {
         }
         $("#popupProfileEditError").html("");
         $("#popupProfileEditError").hide();
-        executePost({
-            send: [{ action: "2fa", type: set2fa.type, h: set2fa.hash.toString().replace(/'/g, '') }],
-            data: $(document.forms['frm2fa']).serialize(),
-            success: [{ "set2faSuccess": "" + set2fa.type + "," + set2fa.script + "," + set2fa.hash.toString().replace(/'/g, '') + "" }]
-        });
+
+        if (set2fa.fields != "") {
+            if (set2fa.passObject != null) {
+                let originalUrl = set2fa.passObject.url || "";
+                let originalData = set2fa.passObject.data || "";
+                let frm2fa = document.forms["frm2fa"];
+                let newData = "";
+                let sendData = originalData;
+                if (frm2fa) {
+                    newData = $(frm2fa).serialize();
+                }
+
+                if (sendData != "" && newData != "") {
+                    sendData += "&" + newData;
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: originalUrl,
+                    data: sendData,
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+
+                        /* run execute scripts if there */
+                        if (set2fa.execute != "") {
+                            let arg = "";
+                            if (set2fa.executeArg == "data") {
+                                arg = data;
+                            } else if (set2fa.executeArg != "") {
+                                arg = set2fa.executeArg;
+                            }
+                            execute({
+                                dataF: set2fa.execute,
+                                dataP: arg
+                            });
+                        }
+
+                        /* close 2fa box */
+                        $(".OverlayBoxBG").removeClass("d-none");
+                        $(".OverlayBoxWrapper").removeClass("d-none");
+                        if ($(".OverlayBox").length > 0) {
+                            overlayBox.setsize();
+                        }
+                        $(".s2fa_bg").remove();
+                        $(".s2fa_box").remove();
+
+                        $(window).unbind("resize.s2faResizing");
+                        $(window).unbind("scroll.s2faScroll");
+                        catchEnterKey($(".OverlayBox").length > 0);
+
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        //ajaxErrorMulti(data, true);
+                        debugger
+                        return false;
+                    }
+                });
+            }
+        } else {
+            executePost({
+                send: [{ action: "2fa", type: set2fa.type, h: set2fa.hash.toString().replace(/'/g, '') }],
+                data: $(document.forms['frm2fa']).serialize(),
+                success: [{ "set2faSuccess": "" + set2fa.type + "," + set2fa.script + "," + set2fa.hash.toString().replace(/'/g, '') + "" }]
+            });
+        }
     }, norun: function () {
         if ($(".OverlayBoxWrapper").length == 0) {
             $('body, html').removeClass('hideScrollBar');
