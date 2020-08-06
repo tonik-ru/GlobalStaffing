@@ -607,54 +607,30 @@
 
             loading ? loading.classList.add("visible") : void 0;
 
-            pa("invoicepay");
-            return true;
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/transferSave",
+                    data: $(document.forms[0]).serialize(),
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
 
-            //head.ready(["jquery"], function () {
-            //    $.ajax({
-            //        type: "POST",
-            //        url: "/api/Site/transferSave",
-            //        data: $(document.forms[0]).serialize(),
-            //        success: function (data) {
-            //            loading ? loading.classList.remove("visible") : void 0;
-            //            var prevErFields = document.querySelectorAll(".error");
-            //            prevErFields.forEach((el) => {
-            //                el.classList.remove("error");
-            //            });
-
-            //            const fee = document.getElementById("hFee").value || "";
-            //            const amount = document.getElementById("hTransactionAmount").value || "";
-            //            const fromID = document.getElementById("fromID").value || "";
-            //            const toID = document.getElementById("toID").value || "";
-            //            const CoinFrom = document.getElementById("CoinFrom").value || "";
-            //            const CoinTo = document.getElementById("CoinTo").value || "";
-            //            const CoinCurrency = document.getElementById("CoinCurrency").value || "";
-            //            let hProfileID = document.getElementById("hProfileID");
-            //                let profID = "";
-            //                if (hProfileID) {
-            //                    profID = hProfileID.value;
-            //                }
-
-            //            executePost({
-            //                send: [{ action: "availableFee" }],
-            //                data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency + "&hProfileID=" + profID,
-            //                success: [{ "invoiceFeeValidate": "data" }]
-            //            });
-                        
-            //        },
-            //        error: function (data) {
-            //            loading ? loading.classList.remove("visible") : void 0;
-            //            var errorBox = document.querySelector(".divError");
-            //            ajaxErrorMulti(data, false);
-            //            setTimeout(function () {
-            //                var erH = errorBox.clientHeight;
-            //                errorBox.style.height = erH +"px";
-            //                errorBox.classList.add("floating");
-            //                window.addEventListener('scroll', errorBoxScrolling, false);
-            //            }, 100);
-            //        }
-            //    });
-            //});
+                        pa("invoicepay");
+                        return true;                        
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorBox = document.querySelector(".divError");
+                        ajaxErrorMulti(data, false);
+                        setTimeout(function () {
+                            var erH = errorBox.clientHeight;
+                            errorBox.style.height = erH +"px";
+                            errorBox.classList.add("floating");
+                            window.addEventListener('scroll', errorBoxScrolling, false);
+                        }, 100);
+                    }
+                });
+            });
         }
 
         function errorBoxScrolling() {
@@ -670,24 +646,24 @@
             }
         }
 
-        //function initiateTransfer(token) {
-        //    loading ? loading.classList.add("visible") : void 0;
-        //    head.ready(["jquery"], function () {
-        //        $.ajax({
-        //            type: "POST",
-        //            url: "/api/Site/transferInitiate?token=" + token,
-        //            data: $(document.forms[0]).serialize(),
-        //            success: function (data) {
-        //                loading ? loading.classList.remove("visible") : void 0;
-        //                paymentConfirmation(data);
-        //            },
-        //            error: function (data) {
-        //                loading ? loading.classList.remove("visible") : void 0;
-        //                ajaxErrorMulti(data, true);
-        //            }
-        //        });
-        //    });
-        //}
+        function initiateTransfer() {
+            loading ? loading.classList.add("visible") : void 0;
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/transferInitiate?token=" + token,
+                    data: $(document.forms[0]).serialize(),
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        paymentConfirmation(data);
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    }
+                });
+            });
+        }
 
 
 
