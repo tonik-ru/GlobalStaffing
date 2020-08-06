@@ -237,6 +237,11 @@ Public Class siteUsers
     End Function
 
     Public Shared Function Reset2fa(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+        If errorResponse IsNot Nothing Then
+            Return errorResponse
+        End If
+
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -244,7 +249,11 @@ Public Class siteUsers
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-        params.Add(New SqlParameter("@id", ReqParams("id")))
+        If ReqParams("id") = "-1" Then
+            params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
+        Else
+            params.Add(New SqlParameter("@id", ReqParams("id")))
+        End If
         params.Add(New SqlParameter("@twoFactorKeyID", ""))
 
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
@@ -257,6 +266,22 @@ Public Class siteUsers
         js.RecursionLimit = 500
         Dim message As New List(Of DataItem)
         message.Add(New DataItem With {.ID = "info", .Value = "Two-Factore Authontication", .Value2 = "2fa code was reset successfully"})
+
+        If ReqParams("id") = "-1" Then
+            If SessionBasket.CurrentVisitor.User.TwoFactorKeyID <> "" Then
+                Dim vault As New DataManager(Nothing) With {
+                              .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                              .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                              .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+                vault.RemoveData(New StorageKey(SessionBasket.CurrentVisitor.User.TwoFactorKeyID))
+            End If
+
+            SessionBasket.CurrentVisitor.User.TwoFactorKeyID = ""
+            SessionBasket.CurrentVisitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+
+            Notifications.SendUserNotification("2fa")
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(js.Serialize(message), Encoding.UTF8, "application/json")
@@ -472,6 +497,34 @@ Public Class siteUsers
         For Each R As DataRow In dt.Rows
             SessionBasket.IpAddressLoginAttempts(R("ipAddress")) = Nothing
         Next
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function ResetQuestions(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Skip)
+        If errorResponse IsNot Nothing Then
+            Return errorResponse
+        End If
+
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim U = SessionBasket.CurrentVisitor.User
+
+        U.SecretQuestions = Nothing
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@operatorUserID", U.ID))
+        params.Add(New SqlParameter("@customerID", 0))
+        params.Add(New SqlParameter("@id", U.ID))
+        params.Add(New SqlParameter("@username", U.Username))
+        params.Add(New SqlParameter("@secretQuestionsID", U.SecretQuestionsID))
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+        SessionBasket.CurrentVisitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res

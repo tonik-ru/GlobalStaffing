@@ -261,120 +261,122 @@ Public Class siteKyc
 
         Dim KYC As KYC = SessionBasket.KYC(kycID)
 
-        Select Case ReqParams("action")
-            Case "resetQ"
-                If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now AndAlso SessionBasket.TwoFA(ReqParams("txtToken")).Count = 0 Then
-                    U.SecretQuestions = Nothing
+        'Select Case ReqParams("action")
+        'Case "resetQ"
+        '    If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now AndAlso SessionBasket.TwoFA(ReqParams("txtToken")).Count = 0 Then
+        '        U.SecretQuestions = Nothing
 
-                    Dim params As New List(Of SqlParameter)
-                    params.Add(New SqlParameter("@operatorUserID", KYC.UserID))
-                    params.Add(New SqlParameter("@customerID", 0))
-                    params.Add(New SqlParameter("@id", KYC.UserID))
-                    params.Add(New SqlParameter("@username", U.Username))
-                    params.Add(New SqlParameter("@secretQuestionsID", U.SecretQuestionsID))
+        '        Dim params As New List(Of SqlParameter)
+        '        params.Add(New SqlParameter("@operatorUserID", KYC.UserID))
+        '        params.Add(New SqlParameter("@customerID", 0))
+        '        params.Add(New SqlParameter("@id", KYC.UserID))
+        '        params.Add(New SqlParameter("@username", U.Username))
+        '        params.Add(New SqlParameter("@secretQuestionsID", U.SecretQuestionsID))
 
-                    Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-                    DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+        '        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        '        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
-                    SessionBasket.CurrentVisitor.IsDirty = True
-                    SessionBasket.Visitor = SessionBasket.Visitor
-                Else
-                    res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-                    Return res
-                End If
-            Case "reset2fa"
-                If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now Then
-                    If U.SecretQuestions(0).Value.ToLower.Trim = ReqParams("txtQ1").ToLower.Trim AndAlso
-                        U.SecretQuestions(1).Value.ToLower.Trim = ReqParams("txtQ2").ToLower.Trim AndAlso
-                        U.SecretQuestions(2).Value.ToLower.Trim = ReqParams("txtQ3").ToLower.Trim Then
+        '        SessionBasket.CurrentVisitor.IsDirty = True
+        '        SessionBasket.Visitor = SessionBasket.Visitor
+        '    Else
+        '        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+        '        Return res
+        '    End If
+        'Case "reset2fa"
+        '    If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now Then
+        '        If U.SecretQuestions(0).Value.ToLower.Trim = ReqParams("txtQ1").ToLower.Trim AndAlso
+        '            U.SecretQuestions(1).Value.ToLower.Trim = ReqParams("txtQ2").ToLower.Trim AndAlso
+        '            U.SecretQuestions(2).Value.ToLower.Trim = ReqParams("txtQ3").ToLower.Trim Then
 
-                        Dim params As New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
-                        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-                        params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
-                        params.Add(New SqlParameter("@twoFactorKeyID", ""))
+        '            Dim params As New List(Of SqlParameter)
+        '            params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+        '            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        '            params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
+        '            params.Add(New SqlParameter("@twoFactorKeyID", ""))
 
-                        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-                        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+        '            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        '            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
-                        If SessionBasket.CurrentVisitor.User.TwoFactorKeyID <> "" Then
-                            Dim vault As New DataManager(Nothing) With {
-                              .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                              .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                              .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-                            vault.RemoveData(New StorageKey(SessionBasket.CurrentVisitor.User.TwoFactorKeyID))
-                        End If
+        '            If SessionBasket.CurrentVisitor.User.TwoFactorKeyID <> "" Then
+        '                Dim vault As New DataManager(Nothing) With {
+        '                  .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+        '                  .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+        '                  .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+        '                vault.RemoveData(New StorageKey(SessionBasket.CurrentVisitor.User.TwoFactorKeyID))
+        '            End If
 
-                        SessionBasket.CurrentVisitor.User.TwoFactorKeyID = ""
-                        SessionBasket.CurrentVisitor.IsDirty = True
-                        SessionBasket.Visitor = SessionBasket.Visitor
+        '            SessionBasket.CurrentVisitor.User.TwoFactorKeyID = ""
+        '            SessionBasket.CurrentVisitor.IsDirty = True
+        '            SessionBasket.Visitor = SessionBasket.Visitor
 
-                        Notifications.SendUserNotification("2fa")
+        '            Notifications.SendUserNotification("2fa")
 
-                    Else
-                        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-                        Return res
-                    End If
-                Else
-                    res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-                    Return res
-                End If
-                'Case "accountsExport"
-                '    If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now AndAlso SessionBasket.TwoFA(ReqParams("txtToken")).Count = 0 Then
-                '        If U.SecretQuestions(0).Value.ToLower.Trim = ReqParams("txtQ1").ToLower.Trim AndAlso
-                '            U.SecretQuestions(1).Value.ToLower.Trim = ReqParams("txtQ2").ToLower.Trim AndAlso
-                '            U.SecretQuestions(2).Value.ToLower.Trim = ReqParams("txtQ3").ToLower.Trim Then
+        '        Else
+        '            res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+        '            Return res
+        '        End If
+        '    Else
+        '        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+        '        Return res
+        '    End If
+        'Case "accountsExport"
+        '    If KYC.EmailVerificationCode = ReqParams("txtEmail") AndAlso KYC.MobileVerificationCode = ReqParams("txtSMS") AndAlso KYC.VerificationDate.AddMinutes(5) > Now AndAlso SessionBasket.TwoFA(ReqParams("txtToken")).Count = 0 Then
+        '        If U.SecretQuestions(0).Value.ToLower.Trim = ReqParams("txtQ1").ToLower.Trim AndAlso
+        '            U.SecretQuestions(1).Value.ToLower.Trim = ReqParams("txtQ2").ToLower.Trim AndAlso
+        '            U.SecretQuestions(2).Value.ToLower.Trim = ReqParams("txtQ3").ToLower.Trim Then
 
-                '            Return siteAccounts.Export(Request)
-                '        Else
-                '            res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-                '            Return res
-                '        End If
-                '    Else
-                '        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-                '        Return res
-                '    End If
+        '            Return siteAccounts.Export(Request)
+        '        Else
+        '            res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+        '            Return res
+        '        End If
+        '    Else
+        '        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+        '        Return res
+        '    End If
 
-            Case Else  'registration kyc verification
-                Dim code As String = ReqParams("code")
-                Dim flag As String = ReqParams("flag")
+        '    Case Else  'registration kyc verification
 
-                Dim params As New List(Of SqlParameter)
+        'End Select
 
-                If flag = "emailphone" OrElse flag = "email" Then
-                    If KYC.EmailVerificationCode = code AndAlso KYC.VerificationDate.AddMinutes(5) > Now Then
-                        params.Add(New SqlParameter("@emailAddressVerified", 1))
-                        KYC.EmailVerified = 1
-                        If U IsNot Nothing Then U.EmailVerified = True
-                    Else
-                        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-                        Return res
-                    End If
-                End If
-                If flag = "emailphone" OrElse flag = "phone" Then
-                    If KYC.MobileVerificationCode = code AndAlso KYC.VerificationDate.AddMinutes(5) > Now Then
-                        params.Add(New SqlParameter("@phoneMobileVerified", 1))
-                        KYC.MobileVerified = 1
-                        If U IsNot Nothing Then U.MobileVerified = True
-                    Else
-                        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-                        Return res
-                    End If
-                End If
+        Dim code As String = ReqParams("code")
+        Dim flag As String = ReqParams("flag")
 
-                params.Add(New SqlParameter("@operatorUserID", KYC.UserID))
-                params.Add(New SqlParameter("@customerID", 0))
-                params.Add(New SqlParameter("@id", KYC.UserID))
+        Dim params As New List(Of SqlParameter)
 
-                SessionBasket.KYC(ReqParams("id")) = KYC
-                If U IsNot Nothing Then
-                    SessionBasket.CurrentVisitor.IsDirty = True
-                    SessionBasket.Visitor = SessionBasket.CurrentVisitor
-                End If
+        If flag = "emailphone" OrElse flag = "email" Then
+            If KYC.EmailVerificationCode = code AndAlso KYC.VerificationDate.AddMinutes(5) > Now Then
+                params.Add(New SqlParameter("@emailAddressVerified", 1))
+                KYC.EmailVerified = 1
+                If U IsNot Nothing Then U.EmailVerified = True
+            Else
+                res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+                Return res
+            End If
+        End If
+        If flag = "emailphone" OrElse flag = "phone" Then
+            If KYC.MobileVerificationCode = code AndAlso KYC.VerificationDate.AddMinutes(5) > Now Then
+                params.Add(New SqlParameter("@phoneMobileVerified", 1))
+                KYC.MobileVerified = 1
+                If U IsNot Nothing Then U.MobileVerified = True
+            Else
+                res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+                Return res
+            End If
+        End If
 
-                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-                DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
-        End Select
+        params.Add(New SqlParameter("@operatorUserID", KYC.UserID))
+        params.Add(New SqlParameter("@customerID", 0))
+        params.Add(New SqlParameter("@id", KYC.UserID))
+
+        SessionBasket.KYC(ReqParams("id")) = KYC
+        If U IsNot Nothing Then
+            SessionBasket.CurrentVisitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.CurrentVisitor
+        End If
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
         res = Request.CreateResponse(Net.HttpStatusCode.OK)
         If KYC IsNot Nothing Then
