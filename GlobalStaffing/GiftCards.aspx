@@ -232,50 +232,11 @@
         }, 800);
     }
 
-<%--    function sendCardCreate() {
-        var txtAmount = document.getElementById("txtAmount");
-        var gcAmountDropdown = document.getElementById("gcAmountDropdown");
-        if (txtAmount && txtAmount.value == "") {
-            txtAmount.classList.add("error");
-            if (gcAmountDropdown) {
-                gcAmountDropdown.classList.add("error");
-            }
-            return false;
-        }
 
-        show2faPopup.setup({
-            type: "<%=securityType%>",
-            script: "createCard(~token~)"
-        });
-    }--%>
-
-    function createCard(token) {
-        head.ready(["jquery"], function () {
-            loading ? loading.classList.add("visible") : void 0;
-            $.ajax({
-                type: "POST",
-                url: "/api/Site/giftCardInititate?token=" + token,
-                data: $(document.forms['frmEdit']).serialize(),
-                success: function (data) {
-                    loading ? loading.classList.remove("visible") : void 0;
-                    //txtAmount.classList.remove("error");
-                    //gcAmountDropdown.classList.remove("error");
-
-                    //$(".cardInstructonsBox").html("");
-                    //$(".cardInstructonsBox").removeClass("d-block");
-                    //$(".OverlayBox").contents().detach().appendTo(".cardCreateInfo");
-                    //$(".gcBox").removeClass("active");
-
-                    overlayBoxClose();
-                    searchCards(1);
-                    switchTabsClick("sw_active");
-                },
-                error: function (data) {
-                    loading ? loading.classList.remove("visible") : void 0;
-                    ajaxErrorMulti(data, true);
-                }
-            });
-        });
+    function confirmGC() {
+        overlayBoxClose();
+        searchCards(1);
+        switchTabsClick("sw_active");
     }
 
     function searchCards(flag) {

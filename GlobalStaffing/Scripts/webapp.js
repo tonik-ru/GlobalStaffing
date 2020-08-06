@@ -2650,7 +2650,6 @@ function showAddressQR(address, url, displayname) {
 
 function feeValidateV2(data) {
     head.ready(["jquery"], function () {
-
         let d1 = "";
         let d2 = "";
         if (typeof data == "object") {
@@ -2660,9 +2659,6 @@ function feeValidateV2(data) {
             d1 = data;
         }
 
-        if (typeof tmpfeeBtn == "undefined") {
-            tmpfeeBtn = $("*[onclick^='show2fa']:visible")[0];
-        }
         let hFeeReplenish = "";
         let needed = "";
         let result = "";
@@ -2696,6 +2692,7 @@ function feeValidateV2(data) {
         if (d1 != "confirmedMessage") {
             needed = d1.needed;
             result = d1.result;
+            pass = d2;
         }
 
         hFeeReplenish = document.getElementById("hFeeReplenish");
@@ -2716,8 +2713,6 @@ function feeValidateV2(data) {
                 footlink: [{ name: "Confirm", onclick: "pa(\"" + pass + "\", true)" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
             }, "", true);
         }
-
-        delete tmpfeeBtn;
 
     });
 }
@@ -2830,13 +2825,13 @@ function pa(command, pass) {
 var processAction = {
     match: function (command, pass) {
 
-        if (pass == null || pass == false) {
+        if (typeof pass == "undefined" || pass == null || pass == false || pass == "") {
             let hFee = x0("#hFee");
             let hFeeV = "";
             if (hFee) {
                 hFeeV = hFee.value;
             }
-            if (hFeeV != "") {
+            if (hFeeV != "" && hFeeV != "0") {
                 const amount = document.getElementById("hTransactionAmount").value || "";
                 const fromID = document.getElementById("fromID").value || "";
                 const toID = document.getElementById("toID").value || "";
@@ -2857,6 +2852,7 @@ var processAction = {
             }
         }
 
+        /* COMMAND PROCESS -- ADD NEW SCREENS HERE */
         switch (command) {
             case "quickpay":
                 processAction.setup({
@@ -2867,6 +2863,43 @@ var processAction = {
                     executeArg: "data"
                 });
                 break;
+
+            case "invoicepay":
+                processAction.setup({
+                    action: "transferInitiate",
+                    form: "page", // page/master main form
+                    execute: "paymentConfirmation",
+                    executeArg: "data"
+                });
+                break;
+
+            case "transfer":
+                processAction.setup({
+                    action: "walletStartTransfer",
+                    precheck: "frmEdit",
+                    form: "frmEdit",
+                    execute: "confirmTransfer"
+                });
+                break;
+
+            case "fundcard":
+                processAction.setup({
+                    action: "walletInitiateFundCard",
+                    precheck: "frmEdit",
+                    form: "frmEdit",
+                    execute: "confirmCardTransfer"
+                });
+                break;
+
+            case "creategc":
+                processAction.setup({
+                    action: "giftCardInititate",
+                    precheck: "frmEdit",
+                    form: "frmEdit",
+                    execute: "confirmGC"
+                });
+                break;
+
         }
     }, setup: function (options) {
         processActionSettings = $.extend({
@@ -2904,15 +2937,20 @@ var processAction = {
             }
         }
         /* ///// END PRECHECK ///// */
-
+        
         /* ///// ACTION ///// */
         if (processActionSettings.action != "") {
             var valData = "";
+
             if (processActionSettings.form != "") {
                 var validateO = "";
-                validateO = $("#" + processActionSettings.form);
-                if (validateO.length <= 0) {
-                    validateO = $("." + processActionSettings.form);
+                if (processActionSettings.form == "page") {
+                    validateO = $("form");
+                } else {
+                    validateO = $("#" + processActionSettings.form);
+                    if (validateO.length <= 0) {
+                        validateO = $("." + processActionSettings.form);
+                    }
                 }
                 if (validateO.length > 0) {
                     if (validateO[0].tagName == "FORM") {
@@ -2931,6 +2969,7 @@ var processAction = {
                 error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
                     let response = data.responseJSON || "";
+
                     if (response != "") {
                         if (response[0]) {
                             let eType = response[0].ID || "";

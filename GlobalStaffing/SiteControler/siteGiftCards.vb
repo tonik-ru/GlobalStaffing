@@ -67,7 +67,7 @@ Public Class siteGiftCards
         Dim securityType As String = SessionBasket.CurrentVisitor.User.SecurityType
 
         html.Append("
-            <form name='frmEdit' action='post'>
+            <form name='frmEdit' id='frmEdit' action='post'>
             <div class='cardCreateInfo'>
                 <div class='cardInstructonsBox animated slideInLeft'>
                     <div class='gcInstructions' data-id=""spanC" & card.name & """>
@@ -115,7 +115,7 @@ Public Class siteGiftCards
                     </div>
                 </div>
 
-                <a href='javascript:void(0)' id='initiateTransferBtn' class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='cardCreateInfo' data-2Fa='" & securityType & "' data-2Farun='createCard(~token~)' onclick='show2fa(this, true);'>Create a Card</a>
+                <a href='javascript:void(0)' id='initiateTransferBtn' class='btn AlignCenter btn-primary btn-glow big gcCardCreate' onclick='pa(""creategc"");'>Create a Card</a>
             </div>
             </form>
         ")

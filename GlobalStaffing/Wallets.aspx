@@ -19,7 +19,7 @@
 
             postAjax('/api/Site/walletPrepareFundCard', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' data-2fa='<%=securityType%>' data-validate='frmEdit' data-2farun='initiateFundCard(" + id + ", ~token~)' onclick='show2fa(this, true);' class='btn btn-primary'>Fund Card</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='pa(\"fundcard\");' class='btn btn-primary'>Fund Card</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: 400,
@@ -41,37 +41,20 @@
 
         }
 
-        function initiateFundCard(id,token) {
-            loading ? loading.classList.add("visible") : void 0;
-            head.ready(["jquery"], function () {
-                $.ajax({
-                    type: "POST",
-                    url: "/api/Site/walletInitiateFundCard?id=" + id + "&token=" + token,
-                    data: $(document.forms['frmEdit']).serialize(),
-                    success: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        //window.location.reload();
-                        //qTipLoad();
-                        overlayBox.setup({
-                            content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Transfer Initiated</h4><a href='/Wallets' class='btn btn-primary round mt-2'>Close</a></div>",
-                            width: 400,
-                            customclass: "editModule gridEdit text-center",
-                            modal: true,
-                            mobileSleek: true,
-                            onOpen: function () {
-                                //qTipLoad();
-                            },
-                            onClose: function () {
-                                //localStorage.setItem('scrollpos', window.scrollY);
-                                //window.location.reload();
-                            }
-                        });
-                    },
-                    error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        ajaxErrorMulti(data, true);
-                    }
-                });
+        function confirmCardTransfer() {
+            overlayBox.setup({
+                content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Transfer Initiated</h4><a href='/Wallets' class='btn btn-primary round mt-2'>Close</a></div>",
+                width: 400,
+                customclass: "editModule gridEdit text-center",
+                modal: true,
+                mobileSleek: true,
+                onOpen: function () {
+                    //qTipLoad();
+                },
+                onClose: function () {
+                    //localStorage.setItem('scrollpos', window.scrollY);
+                    //window.location.reload();
+                }
             });
         }
 
@@ -81,7 +64,7 @@
 
             postAjax('/api/Site/walletPrepareTransfer', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' data-2fa='<%=securityType%>' data-validate='frmEdit' data-2farun='initiateTransfer(" + id + ", ~token~)' onclick='show2fa(this, true);' class='btn btn-primary'>Transfer</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='pa(\"transfer\");' class='btn btn-primary'>Transfer</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: 400,
@@ -123,37 +106,20 @@
             localStorage.removeItem("scrollpos");
         });
 
-        function initiateTransfer(id,token) {
-            loading ? loading.classList.add("visible") : void 0;
-            head.ready(["jquery"], function () {
-                $.ajax({
-                    type: "POST",
-                    url: "/api/Site/walletStartTransfer?" + "id=" + id + "&token=" + token,
-                    data: $(document.forms['frmEdit']).serialize(),
-                    success: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        //window.location.reload();
-                        //qTipLoad();
-                        overlayBox.setup({
-                            content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Transfer Initiated</h4><a href='/Wallets' class='btn btn-primary round mt-2'>Close</a></div>",
-                            width: 400,
-                            customclass: "editModule gridEdit text-center",
-                            modal: true,
-                            mobileSleek: true,
-                            onOpen: function () {
-                                //qTipLoad();
-                            },
-                            onClose: function () {
-                                //localStorage.setItem('scrollpos', window.scrollY);
-                                //window.location.reload();
-                            }
-                        });
-                    },
-                    error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        ajaxErrorMulti(data, true);
-                    }
-                });
+        function confirmTransfer() {
+            overlayBox.setup({
+                content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Transfer Initiated</h4><a href='/Wallets' class='btn btn-primary round mt-2'>Close</a></div>",
+                width: 400,
+                customclass: "editModule gridEdit text-center",
+                modal: true,
+                mobileSleek: true,
+                onOpen: function () {
+                    //qTipLoad();
+                },
+                onClose: function () {
+                    //localStorage.setItem('scrollpos', window.scrollY);
+                    //window.location.reload();
+                }
             });
         }
 
