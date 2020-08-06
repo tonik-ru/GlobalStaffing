@@ -141,6 +141,8 @@ Public Class SessionBasket
                 V.LocationCountry = Context.Request.ServerVariables("HTTP_CF_IPCOUNTRY")
                 V.LocationRegion = ipLocation.StateCode
                 V.LocationPostal = ipLocation.PostalCode
+                V.LocationLon = ipLocation.Lon
+                V.LocationLat = ipLocation.Lat
             End If
 
             Context.Items("vistor" & sessionID) = V

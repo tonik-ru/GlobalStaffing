@@ -17,6 +17,8 @@ Public Class Visitor
     Public Property LocationRegion As String
     Public Property LocationPostal As String
     Public Property LocationCity As String
+    Public Property LocationLat As Decimal
+    Public Property LocationLon As Decimal
     Public Property FingerPrintData As Dictionary(Of String, String)
 
     Private _User As User
@@ -484,7 +486,7 @@ Public Class Visitor
                     .SecretQuestionsID = uR("secretQuestionsID").ToString,
                     .ProfileRestrictions = New List(Of Integer),
                     .FingerprintData = data,
-                    .NewDeviceUsed = Common.ConvertBoolean(R.Item("deviceStatus"))
+                    .NewDeviceUsed = Val(R.Item("deviceStatus")) = 2
                 }
                 User.ProfileRestrictions.AddRange(DS.Tables("Profiles").Select().Select(Function(x) CInt(x.Item("profileID"))))
 
