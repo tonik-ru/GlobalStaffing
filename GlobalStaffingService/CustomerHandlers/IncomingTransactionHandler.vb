@@ -15,8 +15,8 @@ Public Class IncomingTransactionHandler
                 Return
             End If
 
+            Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)) - 10
             Dim trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(IncomingAddress, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList, StartDate.ToUniversalTime, LastBlock + 1).ConfigureAwait(False)
-            Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)) - 2
 
             For Each T In trans.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower)
                 If T.Coin.CoinCode.ToLower = "eth" Then
