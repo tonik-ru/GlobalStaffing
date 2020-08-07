@@ -3055,9 +3055,7 @@ function paErrorResponse(data, ajax) {
                 ajaxErrorMulti(value1, false);
                 break;
                 // break to show error on that popup because new validation popup would reset the html and hide error box
-            }
-
-            if (eType == "validation") {
+            } else if (eType == "validation") {
                 show2faPopup.setup({
                     header: value2,
                     fields: value1,
@@ -3065,6 +3063,9 @@ function paErrorResponse(data, ajax) {
                     execute: processActionSettings.execute,
                     executeArg: processActionSettings.executeArg
                 });
+            } else {
+                ajaxErrorMulti(value1, false);
+                break;
             }
 
 
