@@ -974,6 +974,12 @@ function ajaxErrorMulti(data, scroll) {
     }
 }
 
+function ajaxErrorHide() {
+    head.ready(["jquery"], function () {
+        $(".alert:visible").hide();
+    });
+}
+
 function transferInvoiceAddLine(x) {
     var parent = x.closest(".tra_invoice");
     head.ready(["jquery"], function () {
@@ -2957,6 +2963,7 @@ var processAction = {
                 if (estm1 && estm1.innerHTML == "$0.00") { pass = false; }
                 if (estm2 && estm2.innerHTML == "") { pass = false; }
                 if (!pass) {
+                    loading ? loading.classList.remove("visible") : void 0;
                     return false;
                 }
             }
@@ -3017,28 +3024,7 @@ var processAction = {
                 },
                 error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
-                    let response = data.responseJSON || "";
-
-                    if (response != "") {
-                        if (response[0]) {
-                            let eType = response[0].ID || "";
-                            let value1 = response[0].Value || "";
-                            let value2 = response[0].Value2 || "";
-                            let value3 = response[0].Value3 || "";
-                            let value4 = response[0].Value4 || "";
-                            if (eType == "validation") {
-                                show2faPopup.setup({
-                                    header: value2,
-                                    fields: value1,
-                                    passObject: this,
-                                    execute: processActionSettings.execute,
-                                    executeArg: processActionSettings.executeArg
-                                });
-                            }
-                        }
-                    }
-                    //ajaxErrorMulti(data, true);
-                    return false;
+                    paErrorResponse(data, this);
                 }
             });
         }
@@ -3046,7 +3032,46 @@ var processAction = {
     }
 }
 
+function paErrorResponse(data, ajax) {
+    let response = data.responseJSON || "";
 
+    if (typeof ajax != "undefined" || ajax != null) {
+        paEResStoreAjax = ajax;
+    }
+
+    ajaxErrorHide();
+
+    if (typeof response == "object") {
+
+        for (let i = 0; i < response.length; i++) {
+
+            let eType = response[i].ID || "";
+            let value1 = response[i].Value || "";
+            let value2 = response[i].Value2 || "";
+            let value3 = response[i].Value3 || "";
+            let value4 = response[i].Value4 || "";
+
+            if (eType == "critical") {
+                ajaxErrorMulti(value1, false);
+                break;
+                // break to show error on that popup because new validation popup would reset the html and hide error box
+            }
+
+            if (eType == "validation") {
+                show2faPopup.setup({
+                    header: value2,
+                    fields: value1,
+                    passObject: paEResStoreAjax,
+                    execute: processActionSettings.execute,
+                    executeArg: processActionSettings.executeArg
+                });
+            }
+
+
+        }
+    }
+    return false;
+}
 
 
 /* AUTHENTIFICATION */
@@ -3537,7 +3562,7 @@ var show2faPopup = {
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
 
-                        /* run execute scripts if there */
+                    /* run execute scripts if there */
                         if (set2fa.execute != "") {
                             let arg = "";
                             if (set2fa.executeArg == "data") {
@@ -3567,7 +3592,8 @@ var show2faPopup = {
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        //ajaxErrorMulti(data, true);
+                        /* parse data just like pa function did on error // to validate or show critical error, etc */
+                        paErrorResponse(data);
                         return false;
                     }
                 });
