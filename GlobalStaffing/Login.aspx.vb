@@ -579,7 +579,7 @@ Public Class Login
 
                 V.authorizedDevice = True
                 V.authorizedDeviceDate = Now
-                V.User.NewDeviceUsed = True
+                V.User.DeviceStatus = 2
 
                 If V.User.TwoFactorKeyID = "" Then
                     Dim vault As New DataManager(Nothing) With {

@@ -23,10 +23,22 @@ Public Class User
     Public Property ProfileRestrictions As List(Of Integer)
     Public Property SecretQuestionsID As String
     Public Property FingerprintData As Dictionary(Of String, String)
-    Public Property NewDeviceUsed As Boolean
+
+    Public Property DeviceStatus As Integer
+    Public Property LocationStatus As Integer
+    Public Property TimeStatus As Integer
+    Public Property DistanceStatus As Integer
+    Public Property VpnStatus As Integer
+    Public Property TorStatus As Integer
 
 
     Public Property SuperUser As Boolean
+
+    Public ReadOnly Property NewDeviceUsed As Boolean
+        Get
+            Return (DeviceStatus = 2)
+        End Get
+    End Property
 
     Public Property TwoFactorKey As String
         Get

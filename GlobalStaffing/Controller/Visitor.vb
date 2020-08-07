@@ -19,10 +19,11 @@ Public Class Visitor
     Public Property LocationCity As String
     Public Property LocationLat As Decimal
     Public Property LocationLon As Decimal
-    Public Property FingerPrintData As Dictionary(Of String, String)
 
     Private _User As User
     Private _ActiveCustomer As Customer
+    Private _dangerScore As Integer
+    Private _dangerScoreReason As List(Of DataItem)
 
     Public authorizedDevice As Boolean
     Public authorizedDeviceDate As DateTime
@@ -267,17 +268,23 @@ Public Class Visitor
                 data("fraud_score") = Val(d("fraud_score"))
             End If
         Catch ex As Exception
-            data("connection_type") = ""
-            data("proxy") = ""
-            data("vpn") = ""
-            data("tor") = ""
-            data("active_vpn") = ""
-            data("active_tor") = ""
-            data("recent_abuse") = ""
-            data("bot_status") = ""
-            data("abuse_velocity") = ""
-            data("fraud_score") = ""
-            LogError("login", ex.ToString)
+            OutsideAuthonticationNeeded = True
+            OutsideAuthonticationReason = "Fingerprint not available"
+
+            LogError("Login", ex.ToString)
+            Return New DataItem() With {.ID = 1, .Value = "Browser verifiation is not avaialble"}
+
+            'data("connection_type") = ""
+            'data("proxy") = ""
+            'data("vpn") = ""
+            'data("tor") = ""
+            'data("active_vpn") = ""
+            'data("active_tor") = ""
+            'data("recent_abuse") = ""
+            'data("bot_status") = ""
+            'data("abuse_velocity") = ""
+            'data("fraud_score") = 0
+            'LogError("login", ex.ToString)
         End Try
 
 
@@ -364,7 +371,6 @@ Public Class Visitor
         Dim errors As DataItem = PopulateUser(DS, data)
 
         If errors.ID = "" Then
-            Me.FingerPrintData = data
 
             Dim C2 As Web.HttpCookie = Context.Request.Cookies("lad") 'authorizedDevice
             If C2 IsNot Nothing Then
@@ -381,7 +387,7 @@ Public Class Visitor
                     If created.AddMonths(1) < Now Then
                         Throw New Exception("bad cookie date")
                     End If
-                    If FingerPrintData("os") <> os OrElse FingerPrintData("osVersion") <> osVersion OrElse FingerPrintData("browser") <> browser OrElse FingerPrintData("browserVersion") <> browserVersion OrElse FingerPrintData("resolution") <> resolution Then
+                    If User.FingerprintData("os") <> os OrElse User.FingerprintData("osVersion") <> osVersion OrElse User.FingerprintData("browser") <> browser OrElse User.FingerprintData("browserVersion") <> browserVersion OrElse User.FingerprintData("resolution") <> resolution Then
                         Throw New Exception("bad cookie fp")
                     End If
 
@@ -415,10 +421,82 @@ Public Class Visitor
     Public Sub SetAuthorizeDeviceCookie(Response As HttpResponse)
         Dim C As New Web.HttpCookie("lad")
         C.Path += ";SameSite=Strict"
-        C.Value = Common.Encrypt(Now.ToString & "~" & IPAddress & "~" & FingerPrintData("os") & "~" & FingerPrintData("osVersion") & "~" & FingerPrintData("browser") & "~" & FingerPrintData("browserVersion") & "~" & FingerPrintData("resolution"))
+        C.Value = Common.Encrypt(Now.ToString & "~" & IPAddress & "~" & User.FingerprintData("os") & "~" & User.FingerprintData("osVersion") & "~" & User.FingerprintData("browser") & "~" & User.FingerprintData("browserVersion") & "~" & User.FingerprintData("resolution"))
         C.Expires = Now.AddMonths(1)
         Response.Cookies.Add(C)
     End Sub
+
+    Public Function DangerScore(Optional Refresh As Boolean = False) As Integer
+        If User Is Nothing Then
+            Return 0
+        ElseIf _dangerScore = 0 OrElse Refresh Then
+            _dangerScoreReason = CalculateDangerScore()
+            Dim newScore = _dangerScoreReason.Sum(Function(x) CInt(x.Value))
+            If newScore <> _dangerScore Then
+
+            End If
+            Return CalculateDangerScore.Sum(Function(x) CInt(x.Value))
+        Else
+            Return _dangerScore
+        End If
+    End Function
+
+    Private Function CalculateDangerScore() As List(Of DataItem)
+        Dim output As New List(Of DataItem)
+
+        If User Is Nothing Then
+            output.Add(New DataItem() With {.ID = "no user", .Value = -1})
+            Return output
+        End If
+
+        Dim fraud As Integer = User.FingerprintData("fraud_score")
+        If fraud >= 100 Then
+            output.Add(New DataItem() With {.ID = "fraud_score100", .Value = -120})
+        ElseIf fraud >= 85 Then
+            output.Add(New DataItem() With {.ID = "fraud_score85", .Value = -100})
+        ElseIf fraud >= 75 Then
+            output.Add(New DataItem() With {.ID = "fraud_score75", .Value = -75})
+        ElseIf fraud >= 40 Then
+            output.Add(New DataItem() With {.ID = "fraud_score40", .Value = -50})
+        ElseIf fraud >= 20 Then
+            output.Add(New DataItem() With {.ID = "fraud_score20", .Value = -25})
+        ElseIf fraud >= 1 Then
+            output.Add(New DataItem() With {.ID = "fraud_score1", .Value = 0})
+        Else
+            output.Add(New DataItem() With {.ID = "fraud_score0", .Value = 50})
+        End If
+
+        If Common.ConvertBoolean(User.FingerprintData("recent_abuse")) Then
+            output.Add(New DataItem() With {.ID = "recent_abuse", .Value = -50})
+        End If
+
+        If Common.ConvertBoolean(User.FingerprintData("bot_status")) Then
+            output.Add(New DataItem() With {.ID = "bot_status", .Value = -25})
+        End If
+
+        If Common.ConvertBoolean(User.FingerprintData("vpn")) AndAlso User.VpnStatus > 0 Then
+            output.Add(New DataItem() With {.ID = "vpn", .Value = -50})
+        End If
+
+        If Common.ConvertBoolean(User.FingerprintData("tor")) AndAlso User.TorStatus > 0 Then
+            output.Add(New DataItem() With {.ID = "tor", .Value = -75})
+        End If
+
+        Select Case User.FingerprintData("abuse_velocity")
+            Case 0
+                output.Add(New DataItem() With {.ID = "velocity0", .Value = 50})
+            Case 1
+                output.Add(New DataItem() With {.ID = "velocity1", .Value = -25})
+            Case 2
+                output.Add(New DataItem() With {.ID = "velocity2", .Value = -50})
+            Case 2
+                output.Add(New DataItem() With {.ID = "velocity3", .Value = -100})
+        End Select
+
+
+
+        Return output
+    End Function
 
     Private Function PopulateUser(DS As DataSet, data As Dictionary(Of String, String)) As DataItem
         Dim errorOut As DataItem
@@ -486,8 +564,13 @@ Public Class Visitor
                     .SecretQuestionsID = uR("secretQuestionsID").ToString,
                     .ProfileRestrictions = New List(Of Integer),
                     .FingerprintData = data,
-                    .NewDeviceUsed = Val(R.Item("deviceStatus")) = 2
-                }
+                    .DeviceStatus = Val(R.Item("deviceStatus")),
+                    .LocationStatus = Val(R.Item("LocationStatus")),
+                    .TimeStatus = Val(R.Item("TimeStatus")),
+                    .DistanceStatus = Val(R.Item("DistanceStatus")),
+                    .VpnStatus = Val(R.Item("VpnStatus")),
+                    .TorStatus = Val(R.Item("TorStatus"))
+                   }
                 User.ProfileRestrictions.AddRange(DS.Tables("Profiles").Select().Select(Function(x) CInt(x.Item("profileID"))))
 
         End Select

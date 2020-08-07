@@ -240,7 +240,7 @@ Public Class siteCommon
         End If
 
 
-        If renderNeeded OrElse errors.Count > 0 Then
+        If renderNeeded Then
             Dim form As New StringBuilder
 
             If amountUSDC > 0 Then
