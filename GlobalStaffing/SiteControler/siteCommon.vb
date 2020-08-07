@@ -310,6 +310,14 @@ Public Class siteCommon
             statusResponse.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
 
             Return statusResponse
+        ElseIf errors.Count > 0 Then
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+
+            statusResponse = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            statusResponse.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+
+            Return statusResponse
         Else
             Return Nothing
         End If
