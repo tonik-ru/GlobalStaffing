@@ -283,20 +283,21 @@ Public Class siteCommon
                     <input type='text' id='txtQ3' name='txtQ3' class='form-control AlignCenter border-round fancy tiny req mb-3' autocomplete='new-password' placeholder='Answer 3' value='' style='margin-bottom:10px;' autocomplete='off'/>
                 </div><hr class='mb-4 mt--1 p-r'>")
             End If
+
             If Password = eAuthenticateRequest.Force Then
-                form.Append("<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>")
+                form.Append("<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round fancy s_fields' placeholder='Password' value='' autocomplete='off'/>")
             End If
             If Pin = eAuthenticateRequest.Force Then
-                form.Append("<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>")
+                form.Append("<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy s_fields' placeholder='Pin Code' value='' autocomplete='off'/>")
             End If
             If Email = eAuthenticateRequest.Force Then
-                form.Append("<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>")
+                form.Append("<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req s_fields' placeholder='Email Code' value='' autocomplete='off'/>")
             End If
             If SMS = eAuthenticateRequest.Force Then
-                form.Append("<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>")
+                form.Append("<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req s_fields' placeholder='SMS Code' value='' autocomplete='off'/>")
             End If
             If twoFA = eAuthenticateRequest.Force Then
-                form.Append("<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>")
+                form.Append("<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy req s_fields' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>")
             End If
 
 

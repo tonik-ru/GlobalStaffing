@@ -591,6 +591,9 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .grid_regular table.tiny.noAction tr td:first-of-type, table.styled.tiny.noAction tr td:first-of-type { padding-left: 5px; }
 .grid_regular table.tiny.noAction tr td:last-of-type, table.styled.tiny.noAction tr td:last-of-type { padding-right: 5px; }
 
+.grid_regular table.pl0 tr td:first-of-type, table.pl0 tr td:first-of-type, .grid_regular table.pl0 th:first-of-type, table.pl0 th:first-of-type { padding-left: 0; }
+.grid_regular table.pr0 tr td:last-of-type, table.pr0 tr td:last-of-type, .grid_regular table.pr0 th:last-of-type, table.pr0 th:last-of-type { padding-right: 0; }
+
 .grid_regular td.multiline > span { display: block; }
 .grid_regular td.multiline > span.svgIcon-small { position: relative; padding-left: 22px; }
 .grid_regular td.multiline > span.svgIcon-small svg { width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 0; fill: #c1c1c1; }

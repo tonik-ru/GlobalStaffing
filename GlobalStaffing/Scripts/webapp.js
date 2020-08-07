@@ -2824,7 +2824,6 @@ function pa(command, pass) {
 
 var processAction = {
     match: function (command, pass) {
-
         if (typeof pass == "undefined" || pass == null || pass == false || pass == "") {
             let hFee = x0("#hFee");
             let hFeeV = "";
@@ -2900,6 +2899,29 @@ var processAction = {
                 });
                 break;
 
+            case "accountsexport":
+                processAction.setup({
+                    action: "accountsExport",
+                    id: [{"wid": pass}], // can be a string or object
+                    execute: "confirmExport",
+                    executeArg: "data"
+                });
+                break;
+
+            case "resetq":
+                processAction.setup({
+                    action: "usersResetQuestions",
+                    execute: "confirmResetQ"
+                });
+                break;
+            case "reset2fa":
+                processAction.setup({
+                    action: "usersReset2fa",
+                    id: "-1",
+                    execute: "confirmReset2fa"
+                });
+                break;
+
         }
     }, setup: function (options) {
         processActionSettings = $.extend({
@@ -2908,7 +2930,10 @@ var processAction = {
             form: "",
             execute: "",
             executeArg: "",
+            id: ""
         }, options);
+
+        loading ? loading.classList.add("visible") : void 0;
 
         /* ///// PRECHECK ////// */
         if (processActionSettings.precheck != "") {
@@ -2955,6 +2980,30 @@ var processAction = {
                 if (validateO.length > 0) {
                     if (validateO[0].tagName == "FORM") {
                         valData = validateO.serialize();
+                    }
+                }
+            }
+
+            if (processActionSettings.id != "") {
+                if (typeof processActionSettings.id == "object") {
+
+                    processActionSettings.id.forEach(function (a) {
+                        let key = Object.keys(a)[0] || "id";
+                        let value = a[key];
+                        
+                        if (valData == "") {
+                            valData = key + "=" + value;
+                        } else {
+                            valData += "&" + key + "=" + value;
+                        }
+
+                    });
+                    
+                } else {
+                    if (valData == "") {
+                        valData = processActionSettings.id;
+                    } else {
+                        valData += "&" + processActionSettings.id;
                     }
                 }
             }

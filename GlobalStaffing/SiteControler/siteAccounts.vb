@@ -227,7 +227,7 @@ Public Class siteAccounts
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'wallet" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
-                                        " & If(allowExport AndAlso Not primaryAccount, "<a class='gs_cm_item' id='lnkExport" & R("id") & "' href = ""javascript:void(0)"" onclick='exportWallet(" & R("id") & ")'>Export</a>", "") & "
+                                        " & If(allowExport AndAlso Not primaryAccount, "<a class='gs_cm_item' id='lnkExport" & R("id") & "' href = ""javascript:void(0)"" onclick='pa(""accountsexport"", " & R("id") & ")'>Export</a>", "") & "
                                         " & If(Common.ConvertBoolean(R("locked")) = False, "<a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'wallet" & R("id") & "')"">Remove</a>", "") & "
                                     </div>
                                  </div>", "") &
@@ -1507,7 +1507,11 @@ Public Class siteAccounts
                                 .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
         Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
-        Dim output As String = "<p>Wallet: " & R("bankID").ToString & "</p><p>Private Key: " & vault.GetString(0, New VaultClient.StorageKey(R("secretKeyID"))) & "</p>"
+        'Dim output As String = "<p>Wallet: " & R("bankID").ToString & "</p><p>Private Key: " & vault.GetString(0, New VaultClient.StorageKey(R("secretKeyID"))) & "</p>"
+
+        Dim output As String = "<table class='styled w100 tiny text-left pl0 pr0'>
+            <tr><td class='muted nowrap text-left'>Wallet:</td><td>" & R("bankID").ToString & "</td></tr>
+            <tr><td class='muted nowrap text-left'>Private Key:</td><td>" & vault.GetString(0, New VaultClient.StorageKey(R("secretKeyID"))) & "</td></tr></table>"
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)

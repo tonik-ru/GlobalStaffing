@@ -47,14 +47,7 @@
             document.getElementById("<%=hAction.ClientID %>").value = "pin";
             __doPostBack('<%= updUsers.ClientID  %>', '');
         }
-        <%--function reset2fa() {
-            if (document.getElementById("divError"))
-                document.getElementById("divError").innerHTML = '';
-            document.getElementById("<%=hAction.ClientID %>").value = "2fa";
-            __doPostBack('<%= updUsers.ClientID  %>', '');
 
-            window.location.href='/Login?authenticate=1'
-        }--%>
         function saveUser() {
             if (document.getElementById("divError"))
                 document.getElementById("divError").innerHTML = '';
@@ -189,7 +182,7 @@
                                         <div class="form_regular fl cb mb0">
                                             <h5 class="mb-4">Two Factor Authentication</h5>
                                             <p>Once reset, you will be prompted to relogin.</p>
-                                            <input id="but2fa" type="button" value="Reset Code" onclick="reset2fa()" class="btn btn-primary btn-wide fl cl" />
+                                            <input id="but2fa" type="button" value="Reset Code" onclick="pa('reset2fa')" class="btn btn-primary btn-wide fl cl" />
                                         </div>
                                     </div>
                                     <div id="verify" class="switch_tab_box">
@@ -235,7 +228,7 @@
                                                 <asp:DropDownList ID="cboQuestion3" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
                                                 <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
 
-                                                <a href="javascript:void(0)" onclick='resetQ()' class="link-icon"><svg class="icon-refresh"><use xlink:href="/Content/icons/icons.svg#icon-refresh"></use></svg>Reset Secret Questions</a>
+                                                <a href="javascript:void(0)" onclick='pa("resetq")' class="link-icon"><svg class="icon-refresh"><use xlink:href="/Content/icons/icons.svg#icon-refresh"></use></svg>Reset Secret Questions</a>
                                                 
                                             </div>                
                                             
@@ -833,86 +826,94 @@
         });
     });
 
-    function reset2fa() {
-        postAjax('/api/Site/kycVerify', { flag: "emailphonequestions" }, function (data) {
-            localStorage.setItem("qFields", data);
-            loading ? loading.classList.remove("visible") : void 0;
-            show2faPopup.setup({
-                type: "reset2fa",
-                onClose: function (run) {
-                    if (run) {
-                        if (validateForm("frm2fa")) {
-                            proceedReset2fa();
-                        }
-                    } else {
-                        show2faPopup.norun.call(this);
-                    }
-                }
-            });
-        }, function (data) {
-            loading ? loading.classList.remove("visible") : void 0;
-            ajaxErrorMulti(data, true);
-        });
-    }
+    //function reset2fa() {
+    //    postAjax('/api/Site/kycVerify', { flag: "emailphonequestions" }, function (data) {
+    //        localStorage.setItem("qFields", data);
+    //        loading ? loading.classList.remove("visible") : void 0;
+    //        show2faPopup.setup({
+    //            type: "reset2fa",
+    //            onClose: function (run) {
+    //                if (run) {
+    //                    if (validateForm("frm2fa")) {
+    //                        proceedReset2fa();
+    //                    }
+    //                } else {
+    //                    show2faPopup.norun.call(this);
+    //                }
+    //            }
+    //        });
+    //    }, function (data) {
+    //        loading ? loading.classList.remove("visible") : void 0;
+    //        ajaxErrorMulti(data, true);
+    //    });
+    //}
 
-    function proceedReset2fa() {
-        let form = "" || $(document.forms["frm2fa"]).serialize();
+    //function proceedReset2fa() {
+    //    let form = "" || $(document.forms["frm2fa"]).serialize();
 
-        head.ready(["jquery"], function () {
-            $.ajax({
-                type: "POST",
-                url: "/api/Site/kycValidate?action=reset2fa",
-                data: form,
-                success: function (data) {
-                    window.location.href ='/login';          
-                },
-                error: function (data) {
-                    loading ? loading.classList.remove("visible") : void 0;
-                    ajaxErrorMulti(data, true);
-                }
-            });
-        });
-    }
+    //    head.ready(["jquery"], function () {
+    //        $.ajax({
+    //            type: "POST",
+    //            url: "/api/Site/kycValidate?action=reset2fa",
+    //            data: form,
+    //            success: function (data) {
+    //                window.location.href ='/login';          
+    //            },
+    //            error: function (data) {
+    //                loading ? loading.classList.remove("visible") : void 0;
+    //                ajaxErrorMulti(data, true);
+    //            }
+    //        });
+    //    });
+    //}
 
-    function resetQ() {
-        postAjax('/api/Site/kycVerify', { flag: "2faemailphone" }, function (data) {
-            loading ? loading.classList.remove("visible") : void 0;
-            show2faPopup.setup({
-                type: "resetQuestions",
-                onClose: function (run) {
-                    if (run) {
-                        if (validateForm("frm2fa")) {
-                            proceedResetQ();
-                        }
-                    } else {
-                        show2faPopup.norun.call(this);
-                    }
-                }
-            });
-        }, function (data) {
-            loading ? loading.classList.remove("visible") : void 0;
-            ajaxErrorMulti(data, true);
-        });
-    }
+    //function resetQ() {
+    //    postAjax('/api/Site/kycVerify', { flag: "2faemailphone" }, function (data) {
+    //        loading ? loading.classList.remove("visible") : void 0;
+    //        show2faPopup.setup({
+    //            type: "resetQuestions",
+    //            onClose: function (run) {
+    //                if (run) {
+    //                    if (validateForm("frm2fa")) {
+    //                        proceedResetQ();
+    //                    }
+    //                } else {
+    //                    show2faPopup.norun.call(this);
+    //                }
+    //            }
+    //        });
+    //    }, function (data) {
+    //        loading ? loading.classList.remove("visible") : void 0;
+    //        ajaxErrorMulti(data, true);
+    //    });
+    //}
 
-    function proceedResetQ() {
-        let form = "" || $(document.forms["frm2fa"]).serialize();
+    //function proceedResetQ() {
+    //    let form = "" || $(document.forms["frm2fa"]).serialize();
 
-        head.ready(["jquery"], function () {
-            $.ajax({
-                type: "POST",
-                url: "/api/Site/kycValidate?action=resetQ",
-                data: form,
-                success: function (data) {
-                    window.location.href ='/login';          
-                },
-                error: function (data) {
-                    loading ? loading.classList.remove("visible") : void 0;
-                    ajaxErrorMulti(data, true);
-                }
-            });
-        });
+    //    head.ready(["jquery"], function () {
+    //        $.ajax({
+    //            type: "POST",
+    //            url: "/api/Site/kycValidate?action=resetQ",
+    //            data: form,
+    //            success: function (data) {
+    //                window.location.href ='/login';          
+    //            },
+    //            error: function (data) {
+    //                loading ? loading.classList.remove("visible") : void 0;
+    //                ajaxErrorMulti(data, true);
+    //            }
+    //        });
+    //    });
         
+    //}
+
+    function confirmReset2fa() {
+        window.location.href ='/login';
+    }
+
+    function confirmResetQ() {
+        window.location.href ='/login';
     }
 
     function verify(flag) {
