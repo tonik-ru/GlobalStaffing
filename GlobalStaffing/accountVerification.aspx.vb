@@ -237,6 +237,8 @@ Public Class accountVerification
                         params.Add(New SqlParameter("@phoneMobileVerified", 0))
                         kyc.MobileVerified = 0
                     End If
+                    params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+                    params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
                     DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
                     SessionBasket.CurrentVisitor.User.Fname = txtFirst.Text.Trim

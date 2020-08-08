@@ -217,6 +217,9 @@ Public Class siteGiftCards
             params.Add(New SqlParameter("@AnonymousType", 0))
             params.Add(New SqlParameter("@versionStamp", DBNull.Value))
 
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
             Dim ID As Integer = DT.Rows(0).Item("id")
 
@@ -396,6 +399,9 @@ Public Class siteGiftCards
                 params.Add(New SqlParameter("@versionStamp", DBNull.Value))
             End If
 
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
 
             SessionBasket.Profiles = Nothing
@@ -430,6 +436,9 @@ Public Class siteGiftCards
         End If
         params.Add(New SqlParameter("@timeToComplete", span.Ticks))
         params.Add(New SqlParameter("@estimateFee", Val(ReqParams("hFee"))))
+
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
         DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
         Dim transactionID As Integer = DT.Rows(0).Item("id")
@@ -754,6 +763,9 @@ Public Class siteGiftCards
         Else
             params.Add(New SqlParameter("@archiveDate", #1/1/2000#))
         End If
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+
         Dim DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
 
         Return Search(Request)
@@ -868,6 +880,9 @@ Public Class siteGiftCards
             Else
                 params.Add(New SqlParameter("@versionStamp", DBNull.Value))
             End If
+
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
             Id = DT.Rows(0).Item("id") 'refresh if new record

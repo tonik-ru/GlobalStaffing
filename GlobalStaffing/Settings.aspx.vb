@@ -338,6 +338,9 @@ Public Class Settings
             params.Add(New SqlParameter("@secretQuestionsID", SessionBasket.CurrentVisitor.User.SecretQuestionsID))
         End If
 
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+
         Try
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
         Catch ex As Exception
@@ -383,6 +386,9 @@ Public Class Settings
         params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtPassNew.Text, Common.Key)))
         params.Add(New SqlParameter("@passResetRequired", 0))
 
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
         SessionBasket.CurrentVisitor.User.Password = Encryptor.EncryptString128Bit(txtPassNew.Text, Common.Key)
@@ -405,6 +411,9 @@ Public Class Settings
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
         params.Add(New SqlParameter("@pin", txtPinNew.Text))
+
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
@@ -623,6 +632,7 @@ Public Class Settings
                         <th>Customer</th>
                         <th>Type</th>
                         <th>Detail</th>
+                        <th>Score</th>
                     </tr>
                    ")
         Dim count As Integer = 0
@@ -637,6 +647,8 @@ Public Class Settings
                         <td>" & R("name") & "</td>
                         <td>" & R("type") & "</td>
                         <td>" & R("detail") & "</td>
+                        <td>" & Val(R("dangerScore").ToString) &
+                            If(SessionBasket.CurrentVisitor.User.SuperUser, " - " & Join(SessionBasket.CurrentVisitor.DangerScoreCodes(R("dangerScoreReason").ToString), ", "), "") & "</td>
                     </tr>")
             Next
         End If

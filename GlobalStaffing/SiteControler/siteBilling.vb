@@ -59,6 +59,9 @@ Public Class siteBilling
                 params.Add(New SqlParameter("@confirmStatus", 1))
                 params.Add(New SqlParameter("@confirmDate", Now))
                 params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+
                 DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
 
                 Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

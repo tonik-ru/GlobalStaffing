@@ -521,6 +521,8 @@ Public Class siteTransactions
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@notes", ReqParams(FindKey("hActionValue"))))
         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
         DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
 
@@ -595,6 +597,8 @@ Public Class siteTransactions
         params.Add(New SqlParameter("@withdrawInvoiceID", ReqParams("inputID")))
         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
         params.Add(New SqlParameter("@exchangePauseReason", 0))
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
         DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
 
@@ -611,6 +615,8 @@ Public Class siteTransactions
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@withdrawInvoiceID", ""))
         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
         DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
 
@@ -791,6 +797,8 @@ Public Class siteTransactions
                 plist.Add(New SqlParameter("@confirmDate", Now))
                 plist.Add(New SqlParameter("@destinationProfileID", ReqParams(key)))
                 plist.Add(New SqlParameter("@createBy", DBNull.Value))
+                plist.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+                plist.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
                 DB.ExecuteDT(CN, "spSaveTransaction", plist.ToArray())
             End If
         Next

@@ -132,8 +132,10 @@ Public Class siteUsers
                 params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(AllowInvoices)))
                 params.Add(New SqlParameter("@allowUsers", Convert.ToInt16(AllowUsers)))
                 params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(AllowDepositSchedule)))
-
                 params.Add(New SqlParameter("@allowInternalInvoices", Convert.ToInt16(AllowInternalInvoices)))
+
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
                 ID = DT.Rows(0).Item("id") 'refresh if new record
@@ -215,6 +217,8 @@ Public Class siteUsers
             params.Add(New SqlParameter("@id", ID))
             params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(NewPassword, Common.Key)))
             params.Add(New SqlParameter("@passResetRequired", If(ResetRequired = "1", 1, 0)))
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
@@ -255,6 +259,8 @@ Public Class siteUsers
             params.Add(New SqlParameter("@id", ReqParams("id")))
         End If
         params.Add(New SqlParameter("@twoFactorKeyID", ""))
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
@@ -307,6 +313,8 @@ Public Class siteUsers
             params.Add(New SqlParameter("@id", ID))
             params.Add(New SqlParameter("@username", ""))
             params.Add(New SqlParameter("@removeFlag", RemoveFlag))
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
@@ -519,6 +527,8 @@ Public Class siteUsers
         params.Add(New SqlParameter("@id", U.ID))
         params.Add(New SqlParameter("@username", U.Username))
         params.Add(New SqlParameter("@secretQuestionsID", U.SecretQuestionsID))
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
@@ -756,6 +766,8 @@ Public Class siteUsers
         params.Add(New SqlParameter("@locked", 1))
         params.Add(New SqlParameter("@incomingTransfer", 1))
         params.Add(New SqlParameter("@anonymousType", 0))
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
         DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
 
 

@@ -161,6 +161,8 @@ Public Class siteWallets
             params.Add(New SqlParameter("@toCoinCode", "USDC"))
             params.Add(New SqlParameter("@anonymousType", eAnonymousType.None))
             params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
             Dim ID As Integer = DT.Rows(0).Item("id")
@@ -328,7 +330,8 @@ Public Class siteWallets
         params.Add(New SqlParameter("@transactionSpeeed", 0))
         params.Add(New SqlParameter("@estimateFee", Web.HttpContext.Current.Request.Params("hFee")))
 
-
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
         DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
         Dim transactionID As Integer = DT.Rows(0).Item("id")
@@ -737,6 +740,8 @@ Public Class siteWallets
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
             params.Add(New SqlParameter("@estimateFee", Val(ReqParams("hFee"))))
 
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
             Dim transactionID As Integer = DT.Rows(0).Item("id")

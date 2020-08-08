@@ -779,18 +779,27 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
             Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             ClearAnnouncementCache()
-            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), If(coin.isBtcBlockchain, ip.privateKeyBTC, ip.privateKey), Nothing, RefundWallet, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), Nothing, T.lostTxID).ConfigureAwait(False)
-            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on Refund in SendAsync", te?.LastError)
-            If Not String.IsNullOrEmpty(te.TxID) Then
-                pList.Clear()
-                pList.Add(New SqlParameter("@id", dt.Rows(0).Item("id")))
-                pList.Add(New SqlParameter("@customerID", CustomerID))
-                pList.Add(New SqlParameter("@txID", te.TxID))
-                pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                pList.Add(New SqlParameter("@confirmStatus", 0))
-                pList.Add(New SqlParameter("@confirmDate", Now))
+            Dim tID = CInt(dt.Rows(0)("id"))
+            If tID > 0 Then
+                Dim txID = dt.Rows(0)("txID").ToString
+                If txID = "" Then
+                    Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), If(coin.isBtcBlockchain, ip.privateKeyBTC, ip.privateKey), Nothing, RefundWallet, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), Nothing, T.lostTxID).ConfigureAwait(False)
+                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on Refund in SendAsync", te?.LastError)
 
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                    If Not String.IsNullOrEmpty(te.TxID) Then
+                        pList.Clear()
+                        pList.Add(New SqlParameter("@id", dt.Rows(0).Item("id")))
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                        pList.Add(New SqlParameter("@txID", te.TxID))
+                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                        pList.Add(New SqlParameter("@confirmStatus", 0))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+
+                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                    End If
+                Else
+                    Throw New Exception("Error on Refund - Transaction stuck id: " & tID & " txID: " & txID)
+                End If
             End If
         End If
     End Function

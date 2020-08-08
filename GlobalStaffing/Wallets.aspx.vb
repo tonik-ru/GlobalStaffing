@@ -125,13 +125,18 @@ Public Class Wallets
 
                 Dim W As Account
                 Dim amount As String = ""
-                W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("fromWallet").ToString, True) = 0)
-                If W IsNot Nothing Then
-                    amount = FormatCurrency(Val(R("fromAmountFiat").ToString)).Replace("$", "-$")
+                If R("type") = 8 Then 'refund
+                    W = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
+                    amount = "<span class='text-primary'>" & FormatCurrency(R("fromAmountFiat").ToString) & "</span>"
                 Else
-                    W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("toWallet").ToString, True) = 0)
+                    W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("fromWallet").ToString, True) = 0)
                     If W IsNot Nothing Then
-                        amount = "<span class='text-primary'>" & FormatCurrency(R("fromAmountFiat").ToString) & "</span>"
+                        amount = FormatCurrency(Val(R("fromAmountFiat").ToString)).Replace("$", "-$")
+                    Else
+                        W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("toWallet").ToString, True) = 0)
+                        If W IsNot Nothing Then
+                            amount = "<span class='text-primary'>" & FormatCurrency(R("fromAmountFiat").ToString) & "</span>"
+                        End If
                     End If
                 End If
                 If W Is Nothing Then

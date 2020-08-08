@@ -455,6 +455,9 @@ Public Class Login
                 params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtPasswordN.Text, Common.Key)))
                 params.Add(New SqlParameter("@passResetRequired", 0))
 
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+
                 DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
                 If ViewState("userData") Is Nothing Then
@@ -595,6 +598,9 @@ Public Class Login
                     params.Add(New SqlParameter("@customerID", 0))
                     params.Add(New SqlParameter("@id", V.User.ID))
                     params.Add(New SqlParameter("@twoFactorKeyID", V.User.TwoFactorKeyID))
+
+                    params.Add(New SqlParameter("@dangerScore", V.DangerScore))
+                    params.Add(New SqlParameter("@dangerScoreReason", V.DangerScoreIDs))
 
                     DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
                 End If
@@ -1307,6 +1313,9 @@ Public Class Login
             params.Add(New SqlParameter("@username", SessionBasket.CurrentVisitor.User.Username))
             params.Add(New SqlParameter("@customerID", 0))
             params.Add(New SqlParameter("@secretQuestionsID", SessionBasket.CurrentVisitor.User.SecretQuestionsID))
+
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
             SessionBasket.CurrentVisitor.IsDirty = True

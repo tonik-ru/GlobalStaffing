@@ -84,6 +84,9 @@ Public Class Visitor
                     params.Add(New SqlParameter("@details", ""))
                 End If
 
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                 Dim DT As DataTable
                 DT = DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
@@ -431,13 +434,50 @@ Public Class Visitor
             Return 0
         ElseIf _dangerScore = 0 OrElse Refresh Then
             _dangerScoreReason = CalculateDangerScore()
-            Dim newScore = _dangerScoreReason.Sum(Function(x) CInt(x.Value))
+            Dim newScore = _dangerScoreReason.Sum(Function(x) CInt(x.Value2))
             If newScore <> _dangerScore Then
-
+                IsDirty = True
+                SessionBasket.Visitor = Me
             End If
-            Return CalculateDangerScore.Sum(Function(x) CInt(x.Value))
+            _dangerScore = newScore
+        End If
+
+        Return _dangerScore
+    End Function
+    Public Function DangerScoreIDs() As String
+        If _dangerScoreReason Is Nothing Then
+            Return ""
         Else
-            Return _dangerScore
+            Return Join(_dangerScoreReason.Select(Function(x) x.ID).ToArray, ",")
+        End If
+    End Function
+    Public Function DangerScoreCodes(Optional Codes As String = "") As String()
+        If _dangerScoreReason Is Nothing AndAlso Codes = "" Then
+            Return New String() {}
+        ElseIf Codes <> "" Then
+            Dim output As New List(Of String)
+            For Each code In Split(Codes, ",")
+                Select Case code
+                    Case 1 : output.Add("fraud100")
+                    Case 2 : output.Add("fraud85")
+                    Case 3 : output.Add("fraud75")
+                    Case 4 : output.Add("fraud40")
+                    Case 5 : output.Add("fraud20")
+                    Case 6 : output.Add("fraud1")
+                    Case 7 : output.Add("fraud0")
+                    Case 8 : output.Add("abuse")
+                    Case 9 : output.Add("bot")
+                    Case 10 : output.Add("vpn")
+                    Case 11 : output.Add("tor")
+                    Case 12 : output.Add("velocity0")
+                    Case 13 : output.Add("velocity1")
+                    Case 14 : output.Add("velocity2")
+                    Case 15 : output.Add("velocity3")
+                End Select
+            Next
+            Return output.ToArray
+        Else
+            Return _dangerScoreReason.Select(Function(x) x.Value).ToArray
         End If
     End Function
 
@@ -445,52 +485,52 @@ Public Class Visitor
         Dim output As New List(Of DataItem)
 
         If User Is Nothing Then
-            output.Add(New DataItem() With {.ID = "no user", .Value = -1})
+            output.Add(New DataItem() With {.Value = "no user", .Value2 = -1})
             Return output
         End If
 
         Dim fraud As Integer = User.FingerprintData("fraud_score")
         If fraud >= 100 Then
-            output.Add(New DataItem() With {.ID = "fraud_score100", .Value = -120})
+            output.Add(New DataItem() With {.ID = 1, .Value = "fraud100", .Value2 = -120})
         ElseIf fraud >= 85 Then
-            output.Add(New DataItem() With {.ID = "fraud_score85", .Value = -100})
+            output.Add(New DataItem() With {.ID = 2, .Value = "fraud85", .Value2 = -100})
         ElseIf fraud >= 75 Then
-            output.Add(New DataItem() With {.ID = "fraud_score75", .Value = -75})
+            output.Add(New DataItem() With {.ID = 3, .Value = "fraud75", .Value2 = -75})
         ElseIf fraud >= 40 Then
-            output.Add(New DataItem() With {.ID = "fraud_score40", .Value = -50})
+            output.Add(New DataItem() With {.ID = 4, .Value = "fraud40", .Value2 = -50})
         ElseIf fraud >= 20 Then
-            output.Add(New DataItem() With {.ID = "fraud_score20", .Value = -25})
+            output.Add(New DataItem() With {.ID = 5, .Value = "fraud20", .Value2 = -25})
         ElseIf fraud >= 1 Then
-            output.Add(New DataItem() With {.ID = "fraud_score1", .Value = 0})
+            output.Add(New DataItem() With {.ID = 6, .Value = "fraud1", .Value2 = 0})
         Else
-            output.Add(New DataItem() With {.ID = "fraud_score0", .Value = 50})
+            output.Add(New DataItem() With {.ID = 7, .Value = "fraud0", .Value2 = 50})
         End If
 
         If Common.ConvertBoolean(User.FingerprintData("recent_abuse")) Then
-            output.Add(New DataItem() With {.ID = "recent_abuse", .Value = -50})
+            output.Add(New DataItem() With {.ID = 8, .Value = "abuse", .Value2 = -50})
         End If
 
         If Common.ConvertBoolean(User.FingerprintData("bot_status")) Then
-            output.Add(New DataItem() With {.ID = "bot_status", .Value = -25})
+            output.Add(New DataItem() With {.ID = 9, .Value = "bot", .Value2 = -25})
         End If
 
         If Common.ConvertBoolean(User.FingerprintData("vpn")) AndAlso User.VpnStatus > 0 Then
-            output.Add(New DataItem() With {.ID = "vpn", .Value = -50})
+            output.Add(New DataItem() With {.ID = 10, .Value = "vpn", .Value2 = -50})
         End If
 
         If Common.ConvertBoolean(User.FingerprintData("tor")) AndAlso User.TorStatus > 0 Then
-            output.Add(New DataItem() With {.ID = "tor", .Value = -75})
+            output.Add(New DataItem() With {.ID = 11, .Value = "tor", .Value2 = -75})
         End If
 
         Select Case User.FingerprintData("abuse_velocity")
             Case 0
-                output.Add(New DataItem() With {.ID = "velocity0", .Value = 50})
+                output.Add(New DataItem() With {.ID = 12, .Value = "velocity0", .Value2 = 50})
             Case 1
-                output.Add(New DataItem() With {.ID = "velocity1", .Value = -25})
+                output.Add(New DataItem() With {.ID = 13, .Value = "velocity1", .Value2 = -25})
             Case 2
-                output.Add(New DataItem() With {.ID = "velocity2", .Value = -50})
+                output.Add(New DataItem() With {.ID = 14, .Value = "velocity2", .Value2 = -50})
             Case 2
-                output.Add(New DataItem() With {.ID = "velocity3", .Value = -100})
+                output.Add(New DataItem() With {.ID = 15, .Value = "velocity3", .Value2 = -100})
         End Select
 
 

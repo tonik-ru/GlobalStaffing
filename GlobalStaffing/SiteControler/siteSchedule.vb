@@ -84,6 +84,8 @@ Public Class siteSchedule
                 params.Add(New SqlParameter("@interval", Interval))
                 params.Add(New SqlParameter("@coinCode", FromCoinCode))
                 params.Add(New SqlParameter("@amount", Amount))
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveSchedule", params.ToArray)
                 id = DT.Rows(0).Item("id") 'refresh if new record
@@ -94,6 +96,9 @@ Public Class siteSchedule
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
                 params.Add(New SqlParameter("@createDate", StartDate))
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+
                 DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray())
 
                 SessionBasket.Schedules = Nothing

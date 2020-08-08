@@ -886,6 +886,9 @@ Public Class siteProfiles
                 params.Add(New SqlParameter("@versionStamp", DBNull.Value))
             End If
 
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
             Id = DT.Rows(0).Item("id") 'refresh if new record
 
@@ -997,6 +1000,9 @@ Public Class siteProfiles
             Else
                 params.Add(New SqlParameter("@versionStamp", DBNull.Value))
             End If
+
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
 
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
             SessionBasket.Profiles = Nothing

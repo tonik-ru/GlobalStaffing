@@ -262,8 +262,12 @@ Public Class siteCommon
             If Questions = eAuthenticateRequest.Force AndAlso (SMS = eAuthenticateRequest.Force OrElse Email = eAuthenticateRequest.Force) Then
                 icon = ""
                 Title &= "<p>To continue, please answer security questions, enter the codes sent to you by SMS and Email, and provide your 2FA token.</p>"
-            ElseIf twoFA = eAuthenticateRequest.Force AndAlso (SMS OrElse Email = eAuthenticateRequest.Force) Then
+            ElseIf twoFA = eAuthenticateRequest.Force AndAlso SMS = eAuthenticateRequest.Force AndAlso Email = eAuthenticateRequest.Force Then
                 Title &= "<p>To continue, please enter the codes sent to you by SMS and Email, and provide our 2FA token.</p>"
+            ElseIf twoFA = eAuthenticateRequest.Force AndAlso SMS = eAuthenticateRequest.Force Then
+                Title &= "<p>To continue, please enter the codes sent to you by SMS, and provide our 2FA token.</p>"
+            ElseIf twoFA = eAuthenticateRequest.Force AndAlso email = eAuthenticateRequest.Force Then
+                Title &= "<p>To continue, please enter the codes sent to you by Email, and provide our 2FA token.</p>"
             ElseIf SMS = eAuthenticateRequest.Force OrElse Email = eAuthenticateRequest.Force Then
                 icon = ""
                 Title &= "<p>To continue, please enter the codes sent to you by SMS and Email.</p>"
