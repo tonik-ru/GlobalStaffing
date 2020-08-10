@@ -338,8 +338,8 @@ Public Class Settings
             params.Add(New SqlParameter("@secretQuestionsID", SessionBasket.CurrentVisitor.User.SecretQuestionsID))
         End If
 
-        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
-        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
         Try
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
@@ -386,8 +386,8 @@ Public Class Settings
         params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtPassNew.Text, Common.Key)))
         params.Add(New SqlParameter("@passResetRequired", 0))
 
-        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
-        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
@@ -412,8 +412,8 @@ Public Class Settings
         params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
         params.Add(New SqlParameter("@pin", txtPinNew.Text))
 
-        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
-        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
@@ -630,6 +630,7 @@ Public Class Settings
                     <tr>
                         <th>Date</th>
                         <th>Customer</th>
+                        <th>User</th>
                         <th>Type</th>
                         <th>Detail</th>
                         <th>Score</th>
@@ -642,13 +643,20 @@ Public Class Settings
             For Each R As DataRow In DT.Rows
                 count += 1
 
+                Dim score As String = ""
+                If R("dangerScore") IsNot DBNull.Value Then
+                    score = R("dangerScore")
+                    If SessionBasket.CurrentVisitor.User.SuperUser Then
+                        score &= "<span data-tooltip='" & Join(SessionBasket.CurrentVisitor.DangerMgr.DangerScoreCodes(R("dangerScoreReason").ToString), "</br>") & "'><svg class='icon-help-circled svg-16 muted  p-r ml-1 db'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></span>"
+                    End If
+                End If
                 html.Append("<tr>
                         <td>" & R("dt") & "</td>
                         <td>" & R("name") & "</td>
+                        <td>" & R("createdBy").ToString & "</td>
                         <td>" & R("type") & "</td>
                         <td>" & R("detail") & "</td>
-                        <td>" & Val(R("dangerScore").ToString) &
-                            If(SessionBasket.CurrentVisitor.User.SuperUser, " - " & Join(SessionBasket.CurrentVisitor.DangerScoreCodes(R("dangerScoreReason").ToString), ", "), "") & "</td>
+                        <td>" & score & "</td>
                     </tr>")
             Next
         End If

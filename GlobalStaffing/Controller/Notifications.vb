@@ -4,10 +4,10 @@ Imports System.Web.Hosting
 Public Class Notifications
     Public Shared Function SendIncomeNotification(ThemeURL As String, CustomerID As Integer, Sender As String, Amount As String) As Boolean
         Dim Theme As Theme = SessionBasket.CurrentTheme(ThemeURL)
+        Dim Details As DataSet = SessionBasket.NotificationDetails(CustomerID)
 
         Dim rawEmails As String = SessionBasket.EmailNotifications(CustomerID, eNotificationType.Income)
         If rawEmails <> "" Then
-            Dim subject As String = "Payment received into your " & Theme.Name & " account"
             Dim body As String = "<h4>Payment in amount of " & Amount & " was received</h4>
                             <ul>
                                 <li><b>Amount:</b> " & Amount & "</li>
@@ -25,19 +25,37 @@ Public Class Notifications
             Parallel.ForEach(Split(rawEmails, ","),
                                     New ParallelOptions() With {.MaxDegreeOfParallelism = 10},
                                     Async Sub(email)
-                                        Await Task.Run(Function() Theme.SendEmail(email, subject, body, "")).ConfigureAwait(False)
+                                        Await Task.Run(Function()
+                                                           Dim rows = Details.Tables("email").Select("emailAddress = '" & email & "'")
+                                                           Dim subject As String
+                                                           If rows.Count = 0 OrElse rows(0)("accounts") <= 1 Then
+                                                               subject = "Payment received into your " & Theme.Name & " account"
+                                                           Else
+                                                               subject = "Payment received into your " & rows(0)("name") & " account"
+                                                           End If
+
+                                                           Return Theme.SendEmail(email, subject, body, "")
+                                                       End Function).ConfigureAwait(False)
                                     End Sub)
         End If
 
 
         Dim rawPhones As String = SessionBasket.SMSNotifications(CustomerID, eNotificationType.Payment)
         If rawPhones <> "" Then
-            Dim text As String = "Payment in amount of " & Amount & " was received into your " & Theme.Name & " from " & Sender
-
             Parallel.ForEach(Split(rawPhones, ","),
                                     New ParallelOptions() With {.MaxDegreeOfParallelism = 10},
                                     Async Sub(phone)
-                                        Await Task.Run(Function() Theme.SendSMS(phone, text)).ConfigureAwait(False)
+                                        Await Task.Run(Function()
+                                                           Dim rows = Details.Tables("sms").Select("phone = '" & phone & "'")
+                                                           Dim text As String
+                                                           If rows.Count = 0 OrElse rows(0)("accounts") <= 1 Then
+                                                               text = "Payment in amount of " & Amount & " was received into your " & Theme.Name & " from " & Sender
+                                                           Else
+                                                               text = "Payment in amount of " & Amount & " was received into your " & rows(0)("name") & " from " & Sender
+                                                           End If
+
+                                                           Return Theme.SendSMS(phone, text)
+                                                       End Function).ConfigureAwait(False)
                                     End Sub)
         End If
 
@@ -46,9 +64,10 @@ Public Class Notifications
 
     Public Shared Function SendPaymentCompleteNotification(ThemeURL As String, CustomerID As Integer, Destimation As String, Amount As String) As Boolean
         Dim Theme As Theme = SessionBasket.CurrentTheme(ThemeURL)
+        Dim Details As DataSet = SessionBasket.NotificationDetails(CustomerID)
+
         Dim rawEmails As String = SessionBasket.EmailNotifications(CustomerID, eNotificationType.PaymentComplete)
         If rawEmails <> "" Then
-            Dim subject As String = "Payment sent successfully from your " & Theme.Name & " account"
             Dim body As String = "<h4>Payment to " & Destimation & " in amount of " & Amount & " was  sent successfully</h4>
                             <ul>
                                 <li><b>Amount:</b> " & Amount & "</li>
@@ -66,19 +85,37 @@ Public Class Notifications
             Parallel.ForEach(Split(rawEmails, ","),
                                     New ParallelOptions() With {.MaxDegreeOfParallelism = 10},
                                     Async Sub(email)
-                                        Await Task.Run(Function() Theme.SendEmail(email, subject, body, "")).ConfigureAwait(False)
+                                        Await Task.Run(Function()
+                                                           Dim rows = Details.Tables("email").Select("emailAddress = '" & email & "'")
+                                                           Dim subject As String
+                                                           If rows.Count = 0 OrElse rows(0)("accounts") <= 1 Then
+                                                               subject = "Payment sent successfully from your " & Theme.Name & " account"
+                                                           Else
+                                                               subject = "Payment sent successfully from your " & rows(0)("name") & " account"
+                                                           End If
+
+                                                           Return Theme.SendEmail(email, subject, body, "")
+                                                       End Function).ConfigureAwait(False)
                                     End Sub)
         End If
 
 
         Dim rawPhones As String = SessionBasket.SMSNotifications(CustomerID, eNotificationType.PaymentComplete)
         If rawPhones <> "" Then
-            Dim text As String = "Payment to " & Destimation & " in amount of " & Amount & " was sent successfully from your " & Theme.Name & " account"
-
             Parallel.ForEach(Split(rawPhones, ","),
                                     New ParallelOptions() With {.MaxDegreeOfParallelism = 10},
                                     Async Sub(phone)
-                                        Await Task.Run(Function() Theme.SendSMS(phone, text)).ConfigureAwait(False)
+                                        Await Task.Run(Function()
+                                                           Dim rows = Details.Tables("sms").Select("phone = '" & phone & "'")
+                                                           Dim text As String
+                                                           If rows.Count = 0 OrElse rows(0)("accounts") <= 1 Then
+                                                               text = "Payment to " & Destimation & " in amount of " & Amount & " was sent successfully from your " & Theme.Name & " account"
+                                                           Else
+                                                               text = "Payment to " & Destimation & " in amount of " & Amount & " was sent successfully from your " & rows(0)("name") & " account"
+                                                           End If
+
+                                                           Return Theme.SendSMS(phone, text)
+                                                       End Function).ConfigureAwait(False)
                                     End Sub)
         End If
 
@@ -87,11 +124,19 @@ Public Class Notifications
 
     Public Shared Function SendPaymentNotification(Destination As String, Amount As String, TransactionID As Integer) As Boolean
         Dim Theme As Theme = SessionBasket.CurrentTheme("")
+        Dim Details As DataSet = SessionBasket.NotificationDetails(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
         If SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS Then
             Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
 
-            Dim text = "Do you approve " & Amount & " transaction to " & Destination & " made by " & SessionBasket.CurrentVisitor.User.Username & " from your " & Theme.Name & " account?  Reply within 10 min: Yes / No"
+            Dim rows = Details.Tables("sms").Select("phone = '" & mobileNumber & "'")
+            Dim text As String
+            If rows.Count = 0 OrElse rows(0)("accounts") <= 1 Then
+                text = "Do you approve " & Amount & " transaction to " & Destination & " made by " & SessionBasket.CurrentVisitor.User.Username & " from your " & Theme.Name & " account?  Reply within 10 min: Yes / No"
+            Else
+                text = "Do you approve " & Amount & " transaction to " & Destination & " made by " & SessionBasket.CurrentVisitor.User.Username & " from your " & rows(0)("name") & " account?  Reply within 10 min: Yes / No"
+            End If
+
             SessionBasket.SMSRequest(mobileNumber) = "transactionHold~" & TransactionID
 
             Theme.SendSMS(mobileNumber, text)
@@ -102,7 +147,6 @@ Public Class Notifications
 
         Dim rawEmails As String = SessionBasket.EmailNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.Payment)
         If rawEmails <> "" Then
-            Dim subject As String = "Payment was issued from " & Theme.Name & " account"
             Dim body As String = "<h4>Payment in amount of " & Amount & " was issued</h4>
                             <ul>
                                 <li><b>Destination:</b> " & Destination & "</li>
@@ -118,15 +162,34 @@ Public Class Notifications
                             <p></p>"
 
             For Each email As String In Split(rawEmails, ",")
-                HostingEnvironment.QueueBackgroundWorkItem(Function() Theme.SendEmail(email, subject, body, ""))
+                HostingEnvironment.QueueBackgroundWorkItem(Function()
+                                                               Dim rows = Details.Tables("email").Select("emailAddress = '" & email & "'")
+                                                               Dim subject As String
+                                                               If rows.Count = 0 OrElse rows(0)("accounts") <= 1 Then
+                                                                   subject = "Payment was issued from " & Theme.Name & " account"
+                                                               Else
+                                                                   subject = "Payment was issued from " & rows(0)("name") & " account"
+                                                               End If
+
+                                                               Return Theme.SendEmail(email, subject, body, "")
+                                                           End Function)
             Next
         End If
 
         Dim rawPhones As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.Payment)
         If rawPhones <> "" Then
-            Dim text As String = "Payment was issued from " & Theme.Name & " account to " & Destination & ". Amount: " & Amount & ". Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & SessionBasket.CurrentVisitor.IPAddress
             For Each phone In Split(rawPhones, ",")
-                HostingEnvironment.QueueBackgroundWorkItem(Function() Theme.SendSMS(phone, text))
+                HostingEnvironment.QueueBackgroundWorkItem(Function()
+                                                               Dim rows = Details.Tables("sms").Select("phone = '" & phone & "'")
+                                                               Dim text As String
+                                                               If rows.Count = 0 OrElse rows(0)("accounts") <= 1 Then
+                                                                   text = "Payment was issued from " & Theme.Name & " account to " & Destination & ". Amount: " & Amount & ". Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & SessionBasket.CurrentVisitor.IPAddress
+                                                               Else
+                                                                   text = "Payment was issued from " & rows(0)("name") & " account to " & Destination & ". Amount: " & Amount & ". Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & SessionBasket.CurrentVisitor.IPAddress
+                                                               End If
+
+                                                               Return Theme.SendSMS(phone, text)
+                                                           End Function)
             Next
         End If
 
@@ -135,11 +198,11 @@ Public Class Notifications
 
     Public Shared Function SendNewEntityNotification(EntityType As String, Name As String) As Boolean
         Dim Theme As Theme = SessionBasket.CurrentTheme("")
+        Dim Details As DataSet = SessionBasket.NotificationDetails(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
         Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(SessionBasket.CurrentVisitor.IPAddress)
 
         Dim rawEmails As String = SessionBasket.EmailNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.NewEntity)
         If rawEmails <> "" Then
-            Dim subject As String = "New " & EntityType & " was created in your " & Theme.Name & " account"
             Dim body As String = "<h4>New" & EntityType & " was create</h4>
                             <ul>
                                 <li><b>Name:</b> " & Name & "</li>
@@ -156,15 +219,34 @@ Public Class Notifications
                             <p></p>"
 
             For Each email As String In Split(rawEmails, ",")
-                HostingEnvironment.QueueBackgroundWorkItem(Function() Theme.SendEmail(email, subject, body, ""))
+                HostingEnvironment.QueueBackgroundWorkItem(Function()
+                                                               Dim rows = Details.Tables("email").Select("emailAddress = '" & email & "'")
+                                                               Dim subject As String
+                                                               If rows.Count = 0 OrElse rows(0)("accounts") <= 1 Then
+                                                                   subject = "New " & EntityType & " was created in your " & Theme.Name & " account"
+                                                               Else
+                                                                   subject = "New " & EntityType & " was created in your " & rows(0)("name") & " account"
+                                                               End If
+
+                                                               Return Theme.SendEmail(email, subject, body, "")
+                                                           End Function)
             Next
         End If
 
         Dim rawPhones As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.Payment)
         If rawPhones <> "" Then
-            Dim text As String = "New " & EntityType & " [" & Name & "] was created in your " & Theme.Name & " account by " & SessionBasket.CurrentVisitor.User.Username & ". Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & SessionBasket.CurrentVisitor.IPAddress
             For Each phone In Split(rawPhones, ",")
-                HostingEnvironment.QueueBackgroundWorkItem(Function() Theme.SendSMS(phone, text))
+                HostingEnvironment.QueueBackgroundWorkItem(Function()
+                                                               Dim rows = Details.Tables("sms").Select("phone = '" & phone & "'")
+                                                               Dim text As String
+                                                               If rows.Count = 0 OrElse rows(0)("accounts") <= 1 Then
+                                                                   text = "New " & EntityType & " [" & Name & "] was created in your " & Theme.Name & " account by " & SessionBasket.CurrentVisitor.User.Username & ". Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & SessionBasket.CurrentVisitor.IPAddress
+                                                               Else
+                                                                   text = "New " & EntityType & " [" & Name & "] was created in your " & rows(0)("name") & " account by " & SessionBasket.CurrentVisitor.User.Username & ". Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & SessionBasket.CurrentVisitor.IPAddress
+                                                               End If
+
+                                                               Return Theme.SendSMS(phone, text)
+                                                           End Function)
             Next
         End If
 
@@ -175,20 +257,27 @@ Public Class Notifications
         Dim Theme As Theme = SessionBasket.CurrentTheme("")
         Dim U = SessionBasket.CurrentVisitor.User
 
+        Dim accountName As String
+        If SessionBasket.CurrentVisitor.Customers IsNot Nothing AndAlso SessionBasket.CurrentVisitor.Customers.Count > 1 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
+            accountName = SessionBasket.CurrentVisitor.ActiveCustomer.Name
+        Else
+            accountName = Theme.Name
+        End If
+
         If U.EmailVerified Then
             Dim subject As String = ""
             Dim body As String = ""
 
             Select Case Type
                 Case "password"
-                    subject = Theme.Name & " password changed"
-                    body = "<h4>Your " & Theme.Name & " account password has been changed! </h4>"
+                    subject = accountName & " password changed"
+                    body = "<h4>Your " & accountName & " account password has been changed! </h4>"
                 Case "pin"
-                    subject = Theme.Name & " pin changed"
-                    body = "<h4>Your " & Theme.Name & " account pin has been changed! </h4>"
+                    subject = accountName & " pin changed"
+                    body = "<h4>Your " & accountName & " account pin has been changed! </h4>"
                 Case "2fa"
-                    subject = Theme.Name & " two-factor authontication changed"
-                    body = "<h4>Your " & Theme.Name & " account two-factor authontication has been changed! </h4>"
+                    subject = accountName & " two-factor authontication changed"
+                    body = "<h4>Your " & accountName & " account two-factor authontication has been changed! </h4>"
             End Select
             body = body &
                                     "<p>If you did not initiate this change, please contact our support team immediately.</p>
@@ -208,11 +297,11 @@ Public Class Notifications
             Dim text As String = ""
             Select Case Type
                 Case "password"
-                    text = Theme.Name & " password changed"
+                    text = accountName & " password changed"
                 Case "pin"
-                    text = Theme.Name & " pin changed"
+                    text = accountName & " pin changed"
                 Case "2fa"
-                    text = Theme.Name & " two-factor authontication changed"
+                    text = accountName & " two-factor authontication changed"
             End Select
 
             Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & U.MobileCountryCode & "'")(0)

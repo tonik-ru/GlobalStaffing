@@ -1521,8 +1521,8 @@ Public Class siteAccounts
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@appID", R("id")))
         params.Add(New SqlParameter("@details", ""))
-        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
-        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
         DT = DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
 
 

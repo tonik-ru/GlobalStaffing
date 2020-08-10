@@ -22,8 +22,6 @@ Public Class Visitor
 
     Private _User As User
     Private _ActiveCustomer As Customer
-    Private _dangerScore As Integer
-    Private _dangerScoreReason As List(Of DataItem)
 
     Public authorizedDevice As Boolean
     Public authorizedDeviceDate As DateTime
@@ -35,6 +33,7 @@ Public Class Visitor
     Public LoginAttempts As Integer
     Public BlockLevel As Integer
     Public NewBlockLevel As Integer
+    Public DangerMgr As New DangerScoreMgr
 
     Public Property User As User
         Get
@@ -73,26 +72,37 @@ Public Class Visitor
             If value Is Nothing Then
                 _ActiveCustomer = Nothing
                 Customers = Nothing
+                DangerMgr = New DangerScoreMgr
             End If
 
-            If params.Count > 0 Then
-                If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
-                    params.Add(New SqlParameter("@details", "session expired")) 'will never trigger because visitor is out of cache and we don't know who was it
-                ElseIf Web.HttpContext.Current.Request.QueryString("logoff") = "1" Then
-                    params.Add(New SqlParameter("@details", "user requested"))
-                Else
-                    params.Add(New SqlParameter("@details", ""))
-                End If
-
-                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
-                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
-
-                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-                Dim DT As DataTable
-                DT = DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
-            End If
-
+            Dim prevValue = _User
             _User = value
+
+            Try
+                If params.Count > 0 Then
+                    If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                        params.Add(New SqlParameter("@details", "session expired")) 'will never trigger because visitor is out of cache and we don't know who was it
+                    ElseIf Web.HttpContext.Current.Request.QueryString("logoff") = "1" Then
+                        params.Add(New SqlParameter("@details", "user requested"))
+                    Else
+                        params.Add(New SqlParameter("@details", ""))
+                    End If
+
+                    If value IsNot Nothing Then
+                        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+                        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+                    End If
+
+                    Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                    Dim DT As DataTable
+                    DT = DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
+                End If
+            Catch ex As Exception
+                _User = prevValue
+
+                Throw
+            End Try
+
         End Set
     End Property
     Public Property ActiveCustomer As Customer
@@ -116,6 +126,8 @@ Public Class Visitor
 
             If params.Count > 0 Then
                 params.Add(New SqlParameter("@details", "switching account"))
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                 Dim DT As DataTable
@@ -141,6 +153,8 @@ Public Class Visitor
             _ActiveCustomer = value
         End Set
     End Property
+
+
     Public Sub RecordLogoff()
         Dim C As Web.HttpCookie = HttpContext.Current.Request.Cookies("lauc")
         If C IsNot Nothing Then
@@ -429,115 +443,6 @@ Public Class Visitor
         Response.Cookies.Add(C)
     End Sub
 
-    Public Function DangerScore(Optional Refresh As Boolean = False) As Integer
-        If User Is Nothing Then
-            Return 0
-        ElseIf _dangerScore = 0 OrElse Refresh Then
-            _dangerScoreReason = CalculateDangerScore()
-            Dim newScore = _dangerScoreReason.Sum(Function(x) CInt(x.Value2))
-            If newScore <> _dangerScore Then
-                IsDirty = True
-                SessionBasket.Visitor = Me
-            End If
-            _dangerScore = newScore
-        End If
-
-        Return _dangerScore
-    End Function
-    Public Function DangerScoreIDs() As String
-        If _dangerScoreReason Is Nothing Then
-            Return ""
-        Else
-            Return Join(_dangerScoreReason.Select(Function(x) x.ID).ToArray, ",")
-        End If
-    End Function
-    Public Function DangerScoreCodes(Optional Codes As String = "") As String()
-        If _dangerScoreReason Is Nothing AndAlso Codes = "" Then
-            Return New String() {}
-        ElseIf Codes <> "" Then
-            Dim output As New List(Of String)
-            For Each code In Split(Codes, ",")
-                Select Case code
-                    Case 1 : output.Add("fraud100")
-                    Case 2 : output.Add("fraud85")
-                    Case 3 : output.Add("fraud75")
-                    Case 4 : output.Add("fraud40")
-                    Case 5 : output.Add("fraud20")
-                    Case 6 : output.Add("fraud1")
-                    Case 7 : output.Add("fraud0")
-                    Case 8 : output.Add("abuse")
-                    Case 9 : output.Add("bot")
-                    Case 10 : output.Add("vpn")
-                    Case 11 : output.Add("tor")
-                    Case 12 : output.Add("velocity0")
-                    Case 13 : output.Add("velocity1")
-                    Case 14 : output.Add("velocity2")
-                    Case 15 : output.Add("velocity3")
-                End Select
-            Next
-            Return output.ToArray
-        Else
-            Return _dangerScoreReason.Select(Function(x) x.Value).ToArray
-        End If
-    End Function
-
-    Private Function CalculateDangerScore() As List(Of DataItem)
-        Dim output As New List(Of DataItem)
-
-        If User Is Nothing Then
-            output.Add(New DataItem() With {.Value = "no user", .Value2 = -1})
-            Return output
-        End If
-
-        Dim fraud As Integer = User.FingerprintData("fraud_score")
-        If fraud >= 100 Then
-            output.Add(New DataItem() With {.ID = 1, .Value = "fraud100", .Value2 = -120})
-        ElseIf fraud >= 85 Then
-            output.Add(New DataItem() With {.ID = 2, .Value = "fraud85", .Value2 = -100})
-        ElseIf fraud >= 75 Then
-            output.Add(New DataItem() With {.ID = 3, .Value = "fraud75", .Value2 = -75})
-        ElseIf fraud >= 40 Then
-            output.Add(New DataItem() With {.ID = 4, .Value = "fraud40", .Value2 = -50})
-        ElseIf fraud >= 20 Then
-            output.Add(New DataItem() With {.ID = 5, .Value = "fraud20", .Value2 = -25})
-        ElseIf fraud >= 1 Then
-            output.Add(New DataItem() With {.ID = 6, .Value = "fraud1", .Value2 = 0})
-        Else
-            output.Add(New DataItem() With {.ID = 7, .Value = "fraud0", .Value2 = 50})
-        End If
-
-        If Common.ConvertBoolean(User.FingerprintData("recent_abuse")) Then
-            output.Add(New DataItem() With {.ID = 8, .Value = "abuse", .Value2 = -50})
-        End If
-
-        If Common.ConvertBoolean(User.FingerprintData("bot_status")) Then
-            output.Add(New DataItem() With {.ID = 9, .Value = "bot", .Value2 = -25})
-        End If
-
-        If Common.ConvertBoolean(User.FingerprintData("vpn")) AndAlso User.VpnStatus > 0 Then
-            output.Add(New DataItem() With {.ID = 10, .Value = "vpn", .Value2 = -50})
-        End If
-
-        If Common.ConvertBoolean(User.FingerprintData("tor")) AndAlso User.TorStatus > 0 Then
-            output.Add(New DataItem() With {.ID = 11, .Value = "tor", .Value2 = -75})
-        End If
-
-        Select Case User.FingerprintData("abuse_velocity")
-            Case 0
-                output.Add(New DataItem() With {.ID = 12, .Value = "velocity0", .Value2 = 50})
-            Case 1
-                output.Add(New DataItem() With {.ID = 13, .Value = "velocity1", .Value2 = -25})
-            Case 2
-                output.Add(New DataItem() With {.ID = 14, .Value = "velocity2", .Value2 = -50})
-            Case 2
-                output.Add(New DataItem() With {.ID = 15, .Value = "velocity3", .Value2 = -100})
-        End Select
-
-
-
-        Return output
-    End Function
-
     Private Function PopulateUser(DS As DataSet, data As Dictionary(Of String, String)) As DataItem
         Dim errorOut As DataItem
         Dim R As DataRow = DS.Tables("Status").Rows(0)
@@ -624,10 +529,13 @@ Public Class Visitor
 
         Dim ret As Boolean = False
 
+        Dim accountName As String
+        accountName = Theme.Name
+
         Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(IPAddress)
         Dim masterMobile As String = SessionBasket.SMSNotifications(Customer.ID, AlertType)
         If masterMobile <> "" Then
-            Dim text As String = "New sign-in (" & U.Username & ") to your " & Theme.Name & " account (" & Customer.Name & "). Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
+            Dim text As String = "New sign-in (" & U.Username & ") to your " & accountName & " account (" & Customer.Name & "). Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
 
             Theme.SendSMS(masterMobile, text)
             ret = True
@@ -636,8 +544,8 @@ Public Class Visitor
         Dim masterEmail As String = SessionBasket.EmailNotifications(Customer.ID, AlertType)
         If masterEmail <> "" Then
             Try
-                Dim subject As String = "New sign-in to your " & Theme.Name & " account (" & Customer.Name & ")"
-                Dim body As String = "<h4>A new device was used to sign in  (" & User.Username & ") to your " & Theme.Name & " account:</h4>
+                Dim subject As String = "New sign-in to your " & accountName & " account (" & Customer.Name & ")"
+                Dim body As String = "<h4>A new device was used to sign in  (" & User.Username & ") to your " & accountName & " account:</h4>
                             <ul>
                                 <li><b>Customer:</b> " & Customer.Name & "</li>
                                 <li><b>Account:</b> " & U.Email & "</li>

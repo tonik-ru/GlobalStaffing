@@ -373,8 +373,8 @@ Public Class siteTransfer
                 params.Add(New SqlParameter("@coinCode", T.FromCoinCode))
                 params.Add(New SqlParameter("@amount", T.Amount))
                 params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
-                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
-                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+                params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
                 DT = DB.ExecuteDT(CN, "spSaveSchedule", params.ToArray)
                 scheduleID = DT.Rows(0).Item("id")
@@ -418,8 +418,8 @@ Public Class siteTransfer
             End If
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
 
-            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
-            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
             DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
@@ -640,8 +640,8 @@ Public Class siteTransfer
                 params.Add(New SqlParameter("@withdrawInvoiceID", ReqParams("txtInvoiceID")))
             End If
 
-            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
-            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
             DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
             Dim transactionID As Integer = DT.Rows(0).Item("id")

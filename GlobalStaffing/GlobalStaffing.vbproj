@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -619,6 +616,8 @@
     </Compile>
     <Compile Include="Controller\BitPayCard.vb" />
     <Compile Include="Controller\CoinRates.vb" />
+    <Compile Include="Controller\DangerScore.vb" />
+    <Compile Include="Controller\DangerScoreMgr.vb" />
     <Compile Include="Controller\DataItem.vb" />
     <Compile Include="Controller\Invoice.vb" />
     <Compile Include="Controller\KYC.vb" />

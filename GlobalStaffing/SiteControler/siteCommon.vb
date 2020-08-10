@@ -243,34 +243,40 @@ Public Class siteCommon
         If renderNeeded Then
             Dim form As New StringBuilder
 
+            Dim requested As String = ""
+            If Password = eAuthenticateRequest.Force Then
+                requested = "password"
+            End If
+            If Pin = eAuthenticateRequest.Force Then
+                requested &= If(requested.Length > 0, ", ", "") & "PIN code"
+            End If
+            If twoFA = eAuthenticateRequest.Force Then
+                requested &= If(requested.Length > 0, ", ", "") & "two-Factor authentication token"
+            End If
+
+            If Questions = eAuthenticateRequest.Force Then
+                requested &= If(requested.Length > 0, ", ", "") & "security questions"
+            End If
+            If SMS = eAuthenticateRequest.Force Then
+                requested &= If(requested.Length > 0, ", ", "") & "SMS Verification code"
+            End If
+            If Email = eAuthenticateRequest.Force Then
+                requested &= If(requested.Length > 0, ", ", "") & "Email Verification code"
+            End If
+
+
             If amountUSDC > 0 Then
-                Title = "<h2>" & Title & "</h2><span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + FormatCurrency(amountUSDC) + "</b></span>"
+                Title = "<h2>" & Title & "</h2><span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + FormatCurrency(amountUSDC) + "</b></span><p>Please enter " & requested & "</p>"
             Else
-                Title = "<h2>" & Title & "</h2>"
+                Title = "<h2>" & Title & "</h2><p>Please enter " & requested & "</p>"
             End If
 
             Dim icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />"
 
-            If Password = eAuthenticateRequest.Force Then
-                Title &= "<p>Please enter your password</p>"
-            End If
-            If Pin = eAuthenticateRequest.Force AndAlso twoFA = eAuthenticateRequest.Skip Then
-                Title &= "<p>Please enter your PIN code</p>"
-            ElseIf Pin = eAuthenticateRequest.Force OrElse twoFA = eAuthenticateRequest.Force Then
-                Title &= "<p>Please enter your two-Factor authentication token and your PIN code</p>"
-            End If
             If Questions = eAuthenticateRequest.Force AndAlso (SMS = eAuthenticateRequest.Force OrElse Email = eAuthenticateRequest.Force) Then
                 icon = ""
-                Title &= "<p>To continue, please answer security questions, enter the codes sent to you by SMS and Email, and provide your 2FA token.</p>"
-            ElseIf twoFA = eAuthenticateRequest.Force AndAlso SMS = eAuthenticateRequest.Force AndAlso Email = eAuthenticateRequest.Force Then
-                Title &= "<p>To continue, please enter the codes sent to you by SMS and Email, and provide our 2FA token.</p>"
-            ElseIf twoFA = eAuthenticateRequest.Force AndAlso SMS = eAuthenticateRequest.Force Then
-                Title &= "<p>To continue, please enter the codes sent to you by SMS, and provide our 2FA token.</p>"
-            ElseIf twoFA = eAuthenticateRequest.Force AndAlso email = eAuthenticateRequest.Force Then
-                Title &= "<p>To continue, please enter the codes sent to you by Email, and provide our 2FA token.</p>"
             ElseIf SMS = eAuthenticateRequest.Force OrElse Email = eAuthenticateRequest.Force Then
                 icon = ""
-                Title &= "<p>To continue, please enter the codes sent to you by SMS and Email.</p>"
             End If
 
 

@@ -275,7 +275,7 @@ Public Class BalanceTrackingHandler
                                         usdcAmount,
                                         True)
 
-        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Amount, fees) = False
+        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Amount, fees)
         If avail < 0 Then
             Return False
         End If

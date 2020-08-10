@@ -369,8 +369,8 @@ Public Class siteKyc
         params.Add(New SqlParameter("@customerID", 0))
         params.Add(New SqlParameter("@id", KYC.UserID))
 
-        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerScore))
-        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerScoreIDs))
+        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
         SessionBasket.KYC(ReqParams("id")) = KYC
         If U IsNot Nothing Then

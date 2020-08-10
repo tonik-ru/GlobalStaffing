@@ -99,7 +99,7 @@ Public Class TempWalletHandler
 
                             Dim doc = New RightSignatureApi.Model.SendDocumentRequest With {
                                     .Name = TempWalletAgreementHook,
-                                    .ExpiresIn = 3,
+                                    .ExpiresIn = 30,
                                     .Message = "Signature required",
                                     .CallbackUrl = "https://portal.globalstaffing.io/api/RightSignature/ProcessNotification" '"http://ca01dc9fad09.ngrok.io/api/Rightsignature/ProcessNotification"
                             }

@@ -1,0 +1,66 @@
+﻿<Serializable>
+Public Class DangerScore
+    Public Property ID As eID
+    Public Property CreateDate As DateTime
+
+    Public Sub New()
+        CreateDate = Now
+    End Sub
+    Public Sub New(ID As eID)
+        CreateDate = Now
+        Me.ID = ID
+    End Sub
+
+    Public Function Code() As String
+        Return ID.ToString
+    End Function
+    Public Overrides Function ToString() As String
+        Return ID & " - " & ID.ToString
+    End Function
+
+    Public Function Value() As Integer
+        Select Case ID
+            Case eID.fraud100 : Return -120
+            Case eID.fraud85 : Return -100
+            Case eID.fraud75 : Return -75
+            Case eID.fraud40 : Return -50
+            Case eID.fraud20 : Return -25
+            Case eID.fraud1 : Return 0
+            Case eID.fraud0 : Return 50
+            Case eID.abuse : Return -50
+            Case eID.bot : Return -25
+            Case eID.vpn : Return -50
+            Case eID.tor : Return -75
+            Case eID.velocity0 : Return 50
+            Case eID.velocity1 : Return -25
+            Case eID.velocity2 : Return -50
+            Case eID.velocity3 : Return -100
+            Case eID.loginDistance : Return -50
+            Case eID.irreglarHours : Return -50
+            Case eID.newDevice : Return -50
+            Case Else : Return 0
+        End Select
+    End Function
+
+    Public Enum eID
+        None = 0
+        fraud100 = 1
+        fraud85 = 2
+        fraud75 = 3
+        fraud40 = 4
+        fraud20 = 5
+        fraud1 = 6
+        fraud0 = 7
+        abuse = 8
+        bot = 9
+        vpn = 10
+        tor = 11
+        velocity0 = 12
+        velocity1 = 13
+        velocity2 = 14
+        velocity3 = 15
+        loginDistance = 16
+        irreglarHours = 17
+        newDevice = 18
+    End Enum
+End Class

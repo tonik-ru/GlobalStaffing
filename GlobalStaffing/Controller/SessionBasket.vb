@@ -145,6 +145,8 @@ Public Class SessionBasket
                 V.LocationLat = Val(ipLocation.Lat)
             End If
 
+            V.DangerMgr.V = V
+
             Context.Items("vistor" & sessionID) = V
             Return V
         End Get
@@ -444,9 +446,9 @@ Public Class SessionBasket
     Public Shared Async Function ProfilesForCustomerAsync(CustomerID As Integer) As Threading.Tasks.Task(Of DataSet)
         Dim DS As DataSet
 
-        If Not Await lock.WaitAsync(15000).ConfigureAwait(False) Then
-            Throw New Exception("Error getting Profile lock")
-        End If
+        'If Not Await lock.WaitAsync(15000).ConfigureAwait(False) Then
+        '    Throw New Exception("Error getting Profile lock")
+        'End If
         Try
 
             Dim key As String = "profiles" & CustomerID
@@ -487,7 +489,7 @@ Public Class SessionBasket
             Return DS
 
         Finally
-            lock.Release()
+            'lock.Release()
         End Try
 
     End Function
@@ -3031,6 +3033,69 @@ Public Class SessionBasket
         End Get
         Set(value As DataTable)
             Dim key As String = "Notifications" & CustomerID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(1400, True), True, False)
+            End If
+        End Set
+    End Property
+    Public Shared Property NotificationDetails(CustomerID As Integer) As DataSet
+        Get
+            Dim key As String = "NotificationDetails" & CustomerID
+
+
+            Dim output As DataSet = Nothing
+
+            If Web.HttpContext.Current IsNot Nothing Then
+                output = CType(Web.HttpContext.Current.Items(key), DataSet)
+            End If
+
+
+            If output IsNot Nothing Then
+                Return output
+            End If
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), DataSet)
+
+            If output Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CustomerID))
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            output = DB.ExecuteDS(CN, "spGetCustomerNotificationsDetails", params.ToArray)
+                        End Using
+                        output.Tables(0).TableName = "sms"
+                        output.Tables(1).TableName = "email"
+                        output.RemotingFormat = SerializationFormat.Binary
+                        cache.Insert(key, output, New CreatePolicy(1400, True), True, False)
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    output = CType(PollForCachedObj(key), DataSet)
+                Catch ex As Exception
+                    Throw New Exception("Error getting Notifications", ex)
+                End Try
+            End If
+
+            If Web.HttpContext.Current IsNot Nothing Then
+                Web.HttpContext.Current.Items(key) = output
+            End If
+
+            Return output
+        End Get
+        Set(value As DataSet)
+            Dim key As String = "NotificationDetails" & CustomerID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 
             If value Is Nothing Then
