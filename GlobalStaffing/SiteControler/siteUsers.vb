@@ -219,12 +219,12 @@ Public Class siteUsers
 
         If errors.Count = 0 Then
             If itself Then
-                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "ResetPassword", "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "ResetPassword", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
                 If errorResponse IsNot Nothing Then
                     Return errorResponse
                 End If
             Else
-                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "ResetPassword", "Authentication Needed")
+                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "ResetPassword", 0, "Authentication Needed")
                 If errorResponse IsNot Nothing Then
                     Return errorResponse
                 End If
@@ -279,7 +279,7 @@ Public Class siteUsers
         End If
 
         If errors.Count = 0 Then
-            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "ResetPassword", "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "ResetPassword", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
             If errorResponse IsNot Nothing Then
                 Return errorResponse
             End If
@@ -319,7 +319,7 @@ Public Class siteUsers
     End Function
 
     Public Shared Function Reset2fa(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "Reset2fa", "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "Reset2fa", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
         If errorResponse IsNot Nothing Then
             Return errorResponse
         End If
@@ -589,7 +589,7 @@ Public Class siteUsers
     End Function
 
     Public Shared Function ResetQuestions(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "ResetQuestions", "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Skip)
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "ResetQuestions", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Skip)
         If errorResponse IsNot Nothing Then
             Return errorResponse
         End If
@@ -685,7 +685,7 @@ Public Class siteUsers
 
         If errors.Count = 0 Then
             If verificationNeeded Then
-                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "SaveNotifications", "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "SaveNotifications", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
                 If errorResponse IsNot Nothing Then
                     Return errorResponse
                 End If

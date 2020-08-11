@@ -1493,7 +1493,7 @@ Public Class siteAccounts
     End Function
 
     Public Shared Function Export(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "walletExport", "Wallet Export", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "walletExport", 0, "Wallet Export", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
         If errorResponse IsNot Nothing Then
             Return errorResponse
         End If
