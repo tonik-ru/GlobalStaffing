@@ -139,42 +139,42 @@
 
                                 <div class="switch_tabs_component sub">
                                     <div id="access" class="switch_tab_box active">
-                                        <div class="form_regular fl cb mb0">
+                                        <div id="rstPass" class="form_regular fl cb mb0">
                                             <h5 class="mb-4">Password</h5>
                                             <div class="form-group">
                                                 <label for="txtPassOld">Old Password</label>
-                                                <asp:TextBox ID="txtPassOld" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                                                <asp:TextBox ID="txtPassOld" runat="server" CssClass="form-control" TextMode="Password" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                             </div>
                                             <div class="form-group">
                                                 <label for="txtPassNew">New Password</label>
-                                                <asp:TextBox ID="txtPassNew" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                                                <asp:TextBox ID="txtPassNew" runat="server" CssClass="form-control" TextMode="Password" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                             </div>
                                             <div class="form-group">
                                                 <label for="txtPassConfirm">Confirm Password</label>
-                                                <asp:TextBox ID="txtPassConfirm" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                                                <asp:TextBox ID="txtPassConfirm" runat="server" CssClass="form-control" TextMode="Password" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                             </div>
 
-                                            <input id="butPassword" type="button" value="Change Password" onclick="resetPssword()" class="btn btn-primary btn-wide fl cl" />
+                                            <input id="butPassword" type="button" value="Change Password" onclick="pa('resetpass')" class="btn btn-primary btn-wide fl cl" />
                                         </div>
 
                                         <hr class="fl cb dt w100 p0 m0">
                                         
-                                        <div class="form_regular fl cb mb0">
+                                        <div id="rstPin"  class="form_regular fl cb mb0">
                                             <h5 class="mb-4">PIN code</h5>
                                             <div class="form-group" id="oldPINF" runat="server">
                                                 <label for="txtPinOld">Old PIN</label>
-                                                <asp:TextBox ID="txtPinOld" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                                                <asp:TextBox ID="txtPinOld" runat="server" CssClass="form-control" TextMode="Password" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                             </div>
                                             <div class="form-group">
                                                 <label for="txtPinNew">New PIN</label>
-                                                <asp:TextBox ID="txtPinNew" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled" MaxLength="10"></asp:TextBox>
+                                                <asp:TextBox ID="txtPinNew" runat="server" CssClass="form-control" TextMode="Password" ClientIDMode="Static" AutoCompleteType="Disabled" MaxLength="10"></asp:TextBox>
                                             </div>
                                             <div class="form-group">
                                                 <label for="txtPinNew">Confirm PIN</label>
-                                                <asp:TextBox ID="txtPinConfirm" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                                                <asp:TextBox ID="txtPinConfirm" runat="server" CssClass="form-control" TextMode="Password" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                             </div>
 
-                                            <input id="butPin" type="button" runat="server" onclick="resetPin()" class="btn btn-primary btn-wide fl cl" />
+                                            <input id="butPin" type="button" runat="server" onclick="pa('resetpin')" class="btn btn-primary btn-wide fl cl" />
                                         </div>
 
                                         <hr class="fl cb dt w100 p0 m0">

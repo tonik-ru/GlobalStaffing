@@ -2964,7 +2964,30 @@ var processAction = {
                     execute: "confirmReset2fa"
                 });
                 break;
-
+            case "resetpass":
+                let po = x0("#txtPassOld").value;
+                let pn = x0("#txtPassNew").value;
+                let pc = x0("#txtPassConfirm").value;
+                processAction.setup({
+                    action: "usersPassword",
+                    id: [{ "txtPasswordOld": po, "txtPassword": pn, "txtPasswordC": pc, "id": -1  }],
+                    form: "rstPass",
+                    execute: "genericReturn",
+                    executeArg: "data"
+                });
+                break;
+            case "resetpin":
+                let pino = x0("#txtPinOld").value;
+                let pinn = x0("#txtPinNew").value;
+                let pinc = x0("#txtPinConfirm").value;
+                processAction.setup({
+                    action: "usersResetPin",
+                    id: [{ "txtPinOld": pino, "txtPinNew": pinn, "txtPinConfirm": pinc }],
+                    form: "rstPin",
+                    execute: "genericReturn",
+                    executeArg: "data"
+                });
+                break;
         }
     }, setup: function (options) {
         processActionSettings = $.extend({
@@ -3711,6 +3734,11 @@ function close2fa(run) {
     //$(window).unbind("scroll.s2faScroll");
     //catchEnterKey($(".OverlayBox").length > 0);
 
+}
+
+function genericReturn(data) {
+    console.log(data);
+    alert("Done");
 }
 
 function selectAll() {
