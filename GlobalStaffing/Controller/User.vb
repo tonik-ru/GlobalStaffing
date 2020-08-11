@@ -30,7 +30,9 @@ Public Class User
     Public Property DistanceStatus As Integer
     Public Property VpnStatus As Integer
     Public Property TorStatus As Integer
-
+    Public Property VerificationAttempts As Integer
+    Public Property SecurityChanges As Integer
+    Public Property NotificationsChanges As Integer
 
     Public Property SuperUser As Boolean
 

@@ -516,7 +516,10 @@ Public Class Visitor
                     .TimeStatus = Val(R.Item("TimeStatus")),
                     .DistanceStatus = Val(R.Item("DistanceStatus")),
                     .VpnStatus = Val(R.Item("VpnStatus")),
-                    .TorStatus = Val(R.Item("TorStatus"))
+                    .TorStatus = Val(R.Item("TorStatus")),
+                    .VerificationAttempts = Val(R.Item("verificationAttempts")),
+                    .SecurityChanges = Val(R.Item("securityChanges")),
+                    .NotificationsChanges = Val(R.Item("notificationsChanges"))
                    }
                 User.ProfileRestrictions.AddRange(DS.Tables("Profiles").Select().Select(Function(x) CInt(x.Item("profileID"))))
 

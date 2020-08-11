@@ -148,6 +148,8 @@ Public Class siteCommon
             Return statusResponse
         End If
 
+        Dim dangerScore As Integer = SessionBasket.CurrentVisitor.DangerMgr.DangerScore(True, amountUSDC, EventName)
+
         Dim U = SessionBasket.CurrentVisitor.User
 
         If Password = eAuthenticateRequest.System Then Password = eAuthenticateRequest.Skip
@@ -185,8 +187,14 @@ Public Class siteCommon
             pList.Add(New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID))
             pList.Add(New SqlParameter("@details", EventName))
             pList.Add(New SqlParameter("@flag", 1))
+            pList.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            pList.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
             DT = DB.ExecuteDT(CN, "spSaveEventLog", pList.ToArray)
             eventID = DT.Rows(0).Item("id")
+
+            U.VerificationAttempts += 1
+            SessionBasket.CurrentVisitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.CurrentVisitor
         ElseIf Val(Params("hEventID")) > 0 Then
             eventID = Val(Params("hEventID"))
         End If
@@ -258,6 +266,10 @@ Public Class siteCommon
                     pList.Add(New SqlParameter("@id", eventID))
                     pList.Add(New SqlParameter("@flag", 0))
                     DB.ExecuteDT(CN, "spSaveEventLog", pList.ToArray)
+
+                    U.VerificationAttempts -= 1
+                    SessionBasket.CurrentVisitor.IsDirty = True
+                    SessionBasket.Visitor = SessionBasket.CurrentVisitor
                 End If
 
                 Return Nothing

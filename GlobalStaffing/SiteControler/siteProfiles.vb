@@ -969,6 +969,10 @@ Public Class siteProfiles
                     Entity = "unknown"
                 End If
                 Notifications.SendNewEntityNotification(Entity, Name)
+
+                SessionBasket.CurrentVisitor.ActiveCustomer.NewProfilesCount += 1
+                SessionBasket.CurrentVisitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.CurrentVisitor
             End If
 
             Return res

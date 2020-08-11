@@ -27,11 +27,11 @@ Public Class DangerScoreMgr
         End If
     End Function
 
-    Public Function DangerScore(Optional Refresh As Boolean = False) As Integer
+    Public Function DangerScore(Optional Refresh As Boolean = False, Optional TransferAmount As Decimal = 0, Optional EventName As String = "") As Integer
         If V.User Is Nothing Then
             Return 0
         ElseIf _dangerScore = 0 OrElse Refresh Then
-            _dangerScoreReason = CalculateDangerScore()
+            _dangerScoreReason = CalculateDangerScore(TransferAmount, EventName)
             Dim newScore = _dangerScoreReason.Sum(Function(x) x.Value)
             If newScore <> _dangerScore Then
                 V.IsDirty = True
@@ -43,7 +43,7 @@ Public Class DangerScoreMgr
         Return _dangerScore
     End Function
 
-    Private Function CalculateDangerScore() As List(Of DangerScore)
+    Private Function CalculateDangerScore(TransferAmount As Decimal, EventName As String) As List(Of DangerScore)
         Dim output As New List(Of DangerScore)
         Dim User As User = V.User
 
@@ -113,6 +113,51 @@ Public Class DangerScoreMgr
         If User.LocationStatus = 2 Then
             output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.newLocation))
         End If
+
+        If User.VerificationAttempts > 2 Then
+            output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.verificationAttempt))
+        End If
+
+        If User.SecurityChanges > 0 Then
+            output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.securityChanges))
+        End If
+
+        If User.NotificationsChanges > 0 Then
+            output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.notificationsChanges))
+        End If
+
+        If V.ActiveCustomer IsNot Nothing AndAlso V.ActiveCustomer.NewProfilesCount > 1 Then
+            output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.newProfile))
+        End If
+
+        If TransferAmount > 0 Then
+            If TransferAmount > V.ActiveCustomer.AvgPayment Then
+                output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.avgPayment))
+            End If
+
+            If TransferAmount >= 1000 Then
+                Dim avail As Decimal = SessionBasket.AvailableFunds
+                If TransferAmount >= avail * 0.9 Then
+                    output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.transfer90))
+                ElseIf TransferAmount >= avail * 0.5 Then
+                    output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.transfer50))
+                ElseIf TransferAmount >= avail * 0.3 Then
+                    output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.transfer30))
+                End If
+            End If
+
+            Select Case EventName.ToLower
+                Case "giftcard"
+                    If TransferAmount + V.ActiveCustomer.GiftCardTotal >= 1000 Then
+                        output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.giftCard))
+                    End If
+                    If V.ActiveCustomer.GiftCardCount >= 2 Then
+                        output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.giftCardCount))
+                    End If
+            End Select
+        End If
+
+
         Return output
     End Function
 End Class

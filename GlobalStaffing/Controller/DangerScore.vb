@@ -40,6 +40,16 @@ Public Class DangerScore
             Case eID.irreglarHours90 : Return -50
             Case eID.newDevice : Return -25
             Case eID.newLocation : Return -25
+            Case eID.verificationAttempt : Return -100
+            Case eID.securityChanges : Return -75
+            Case eID.newProfile : Return -25
+            Case eID.avgPayment : Return -25
+            Case eID.transfer30 : Return -50
+            Case eID.transfer50 : Return -75
+            Case eID.transfer90 : Return -125
+            Case eID.giftCard : Return -50
+            Case eID.giftCardCount : Return -50
+            Case eID.notificationsChanges : Return -50
             Case Else : Return 0
         End Select
     End Function
@@ -66,5 +76,15 @@ Public Class DangerScore
         irreglarHours90 = 18
         newDevice = 19
         newLocation = 20
+        verificationAttempt = 21
+        securityChanges = 22
+        newProfile = 23
+        avgPayment = 24
+        transfer30 = 25
+        transfer50 = 26
+        transfer90 = 27
+        giftCard = 28
+        giftCardCount = 29
+        notificationsChanges = 30
     End Enum
 End Class

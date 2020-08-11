@@ -458,6 +458,11 @@ Public Class siteGiftCards
 
         Notifications.SendPaymentNotification(Profile.toAddress, FormatCurrency(ReqParams("txtAmount")), transactionID)
 
+        SessionBasket.CurrentVisitor.ActiveCustomer.GiftCardCount += 1
+        SessionBasket.CurrentVisitor.ActiveCustomer.GiftCardTotal += Val(ReqParams("txtAmount"))
+        SessionBasket.CurrentVisitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.CurrentVisitor
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function

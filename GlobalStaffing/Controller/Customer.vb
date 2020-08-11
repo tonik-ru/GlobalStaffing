@@ -83,6 +83,10 @@ Public Class Customer
     Public Property feeWithdrawSWothMin As Decimal
     Public Property feeWithdrawSWothMax As Decimal
     Public Property IsMaster As Boolean
+    Public Property NewProfilesCount As Integer
+    Public Property AvgPayment As Decimal
+    Public Property GiftCardCount As Integer
+    Public Property GiftCardTotal As Decimal
 
     Public Sub New()
     End Sub
@@ -218,7 +222,11 @@ Public Class Customer
             End If
 
             .IsMaster = Common.ConvertBoolean(R("masterCustomerID"))
+            .NewProfilesCount = Common.ConvertInteger(R("newProfiles"))
+            .AvgPayment = Common.ConvertDecimal(R("avgPayment"))
+            .GiftCardCount = Common.ConvertInteger(R("giftCards"))
             .TimeStamp = R.Item("timeStamp").ToString
+
         End With
     End Sub
 

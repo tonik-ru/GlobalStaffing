@@ -279,7 +279,7 @@ Public Class siteUsers
         End If
 
         If errors.Count = 0 Then
-            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "ResetPassword", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "ResetPin", 0, "Authentication Needed", Pin:=siteCommon.eAuthenticateRequest.Skip, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
             If errorResponse IsNot Nothing Then
                 Return errorResponse
             End If
