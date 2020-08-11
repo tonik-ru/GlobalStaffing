@@ -113,56 +113,6 @@
             }
         }
 
-        function walletToAmazonCard(x) {
-            var cRow = x.closest(".form-group.row");
-            var amznWrp = document.querySelector(".walletAmznCardField");
-            var walletWrp = document.querySelector(".walletAddressField");
-            var cardSelect = walletWrp.getElementsByTagName("SELECT")[0];
-            var cSelName = cardSelect.options[cardSelect.selectedIndex].value;
-            cRow.classList.add("aCrdActive");
-            amznWrp.querySelector("input").value = cSelName;
-        }
-
-        function walletToAmazonCardRmv(x) {
-            var cRow = x.closest(".form-group.row");
-            var amznWrp = document.querySelector(".walletAmznCardField");
-            var walletWrp = document.querySelector(".walletAddressField");
-            cRow.classList.remove("aCrdActive");
-            amznWrp.querySelector("input").value = "";
-            walletWrp.querySelector("input").value = "";
-        }
-
-        function gcMoreTgl(element) {
-            var btn = element;
-            var inst = btn.parentNode.parentNode.querySelector(".gcInstructions");
-            if (btn.classList.contains("active")) {
-                btn.classList.remove("active");
-                inst.style.display = "none";
-            } else {
-                x(".gcmoreinfo").forEach((el) => {
-                    el.classList.remove("active");
-                });
-                x(".gcInstructions").forEach((el) => {
-                    el.style.display = "none";
-                });
-                btn.classList.add("active");
-                inst.style.display = "block";
-            }
-        }
-
-        function showGiftCardsPopup() {
-            var cards = document.querySelector(".profileGiftCards");
-            if (cards) {
-                cards.classList.remove("d-none");
-            }
-        }
-
-        function closeGiftCardsPopup() {
-            var cards = document.querySelector(".profileGiftCards");
-            if (cards) {
-                cards.classList.add("d-none");
-            }
-        }
 
         function showDescriptor() {
             var cboBank = document.getElementById("cboBank");
@@ -172,6 +122,18 @@
                     var eye = document.querySelector(".bankAccountDetails");
                     eye.setAttribute("data-tooltip", "<div class='qTipSmallText'>" + selected.getAttribute('data-description') + "</div>");
                     qTipLoad();
+                }
+            }
+        }
+
+        function wChange_extra(option) {
+            let cboDynamicWallet = x0("#cboDynamicWallet");
+            let o = option || "";
+            if (cboDynamicWallet) {
+                if (o != "") {
+                    cboDynamicWallet.value = 1;
+                } else {
+                    cboDynamicWallet.value = "";
                 }
             }
         }

@@ -351,6 +351,7 @@ var overlayBox = {
         gsContextMenuClose();
         fancyScroll();
         formatCurrency();
+        activeLoad();
 
     },
     setsize: function (width) {

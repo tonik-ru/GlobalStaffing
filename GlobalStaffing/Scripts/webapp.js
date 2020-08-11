@@ -566,41 +566,54 @@ function profilesEditXtra(x) {
     let cboAnonymous = document.getElementById("cboAnonymous");
     let exDelay = document.getElementById("txtExchangeDelay");
     let exSplit = document.getElementById("txtExchangeSplit");
+    let cboLimitType = x0("#cboLimitType");
+    let clicked = x || "";
 
-    if (cboType && document.querySelector(".amznCrdBtn")) {
+    if (cboLimitType) {
+        if (cboLimitType.value == "0") {
+            let txtLimit = x0("#txtLimit");
+            txtLimit.value = "";
+            txtLimit.setAttribute("readonly", "readonly");
+        } else {
+            txtLimit.removeAttribute("readonly");
+        }
+    }
+
+    if (cboType) {
         var selType = cboType.options[cboType.selectedIndex].value;
-
-        var cRow = document.querySelector(".amznCrdBtn").closest(".row");
-        cRow.classList.remove("amazonCard");
-        cRow.classList.remove("aCrdActive")
+        let cboDynamicWallet = x0("#cboDynamicWallet");
 
         if (selType == "1") {
-            //document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
-            //document.getElementById("txtExchangeSplit").setAttribute("disabled", "disabled");
-            //document.getElementById("txtExchangeDelay").value = "0";
-            //document.getElementById("txtExchangeSplit").value = "0";
-            txtWallet.removeAttribute("disabled");
+            if (clicked != "") {
+                if (cboDynamicWallet) {
+                    if (cboDynamicWallet.value == "1") {
+                        txtWallet.setAttribute("placeholder", "< Dynamic Wallets >");
+                        txtWallet.setAttribute("readonly", "readonly");
+                    } else {
+                        txtWallet.setAttribute("placeholder", "Wallet Address...");
+                        txtWallet.removeAttribute("readonly");
+                        txtWallet.value = "";
+                        txtWallet.focus();
+                    }
+                }
+            } else {
+                if (txtWallet.value != "") {
+                    txtWallet.setAttribute("readonly", "readonly");
+                }
+            }
         }
         else if (selType == "5") {
-            //document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
-            //document.getElementById("txtExchangeSplit").setAttribute("disabled", "disabled");
-            //document.getElementById("txtExchangeDelay").value = "0";
-            //document.getElementById("txtExchangeSplit").value = "0";
-            txtWallet.value = '< not applicable >';
-            txtWallet.setAttribute("disabled", "disabled");
+            txtWallet.setAttribute("placeholder", "< not applicable >");
+            txtWallet.setAttribute("readonly", "readonly");
         } else if (selType == "4") {
-            /* Binance / Bitpay */
-            txtWallet.setAttribute("disabled", "disabled");
-            cRow.classList.add("amazonCard");
-            if (txtWallet.value.startsWith("card:")) {
-                cRow.classList.add("aCrdActive");
-            } else {
-                cRow.classList.remove("aCrdActive");
+            /* Bitpay */
+            txtWallet.setAttribute("readonly", "readonly");
+            if (typeof x != "undefined") {
+                // means call was on click not load and should clear a field
+                txtWallet.setAttribute("placeholder", "< Bitpay Invoice >");
             }
         } else {
-            //document.getElementById("txtExchangeDelay").removeAttribute("disabled");
-            //document.getElementById("txtExchangeSplit").removeAttribute("disabled");
-            txtWallet.removeAttribute("disabled");
+            txtWallet.removeAttribute("readonly");
         }
     }
 
@@ -1915,8 +1928,10 @@ function gsContextMenu(element, event) {
                     } else {
                         if (isDropDown) {
                             const position = cb.attr("data-open-pos") || "";
-                            if (position.indexOf("right") > -1) {
-                                context.css({ "left": "calc(100% - 15px)", "top": "-" + ((context.outerHeight() / 2) - (cb.outerHeight() / 2)) + "px"})
+                            if (position == "right middle") {
+                                context.css({ "left": "calc(100% - 15px)", "top": "-" + ((context.outerHeight() / 2) - (cb.outerHeight() / 2)) + "px" })
+                            } else if (position == "right") {
+                                context.css({ "left": "auto", "right": "0px" });
                             }
 
                         }
@@ -1942,12 +1957,17 @@ function gsContextMenu(element, event) {
         setTimeout(function () {
             $("body").unbind("click.toggleActiveFunction").bind("click.toggleActiveFunction", function (e) {
                 var target = $(e.target);
+                
                 let selectclose = false;
+                let keepOriginalLabel = false; // will not change select placeholder/original label with option text
                 if (cb.attr("data-selectclose") != undefined) {
                     selectclose = true;
                 }
                 if (cb.attr("data-disable-click") != undefined) {
                     allowClick = false;
+                }
+                if (cb.attr("data-keeplabel") != undefined) {
+                    keepOriginalLabel = true;
                 }
 
                 if (!allowClick && (target.closest(cb).length > 0 || target == cb)) {
@@ -1979,15 +1999,31 @@ function gsContextMenu(element, event) {
                 }
 
                 if (runUpdate) {
+
                     var value = "";
                     let passTarget = "";
                     if (target.hasClass("gs_cm_item")) {
                         value = target.attr("value");
                         passTarget = target;
+
+                        /* reset selected */
+                        context.find(".gs_cm_item").removeAttr("selected");
+                        context.find(".gs_cm_item").removeClass("active");
+
+                        target.attr("selected", "selected");
+                        target.addClass("active");
                     } else if (target.closest(".gs_cm_item").length > 0) {
                         value = target.closest(".gs_cm_item").attr("value");
                         passTarget = target.closest(".gs_cm_item");
-                    }
+
+                        /* reset selected */
+                        context.find(".gs_cm_item").removeAttr("selected");
+                        context.find(".gs_cm_item").removeClass("active");
+
+                        target.closest(".gs_cm_item").attr("selected", "selected");
+                        target.closest(".gs_cm_item").addClass("active");
+                    }                    
+
                     if (value != "") {
                         var generic = cb.attr("data-update");
 
@@ -1997,7 +2033,9 @@ function gsContextMenu(element, event) {
                             if (gControl[0] && gControl[0].nodeName == "SELECT") {
                                 let selOption = gControl.find("option[value='" + value + "']");
                                 let fancyOption = cb.find(".gs_cm_item[value='" + value + "']");
-                                cb.children("span").html(fancyOption.html());
+                                if (!keepOriginalLabel) {
+                                    cb.children("span").html(fancyOption.html());
+                                }
                                 gControl.find("option").prop('selected', false).removeAttr("selected");
                                 selOption.prop('selected', true);
                                 gControl.change();
@@ -2022,7 +2060,9 @@ function gsContextMenu(element, event) {
                                     cb.val(t.trim());
                                 } else {
                                     let fOpt = cb.find(".gs_cm_item[value='" + value + "']");
-                                    cb.children("span").html(fOpt.html());
+                                    if (!keepOriginalLabel) {
+                                        cb.children("span").html(fOpt.html());
+                                    }
                                 }
                             }
                         } else {
@@ -2031,7 +2071,6 @@ function gsContextMenu(element, event) {
                         }
                     }
                 }
-
             });
             $(window).bind("orientationchange.context", function () {
                 gsContextMenuClose();
@@ -2316,9 +2355,7 @@ function tableCollapseRow(element, command) {
 //        searchAutoComplete();
 //    }
 //};
-var Selector = {
-    DISMISS: '[data-dismiss="alert"]'
-};
+
 document.addEventListener('click', function (e) {
 
     /* close BS alerts (removed bs scripts, extending this manually) */
@@ -3373,7 +3410,7 @@ var show2faPopup = {
                 qTipLoad();
                 fancyScroll();
                 formatCurrency();
-
+                activeLoad();
             } else {
                 const type = set2fa.type || "";
                 const sendAmount = localStorage.getItem('sendAmount') || "";
@@ -3494,6 +3531,7 @@ var show2faPopup = {
                     qTipLoad();
                     fancyScroll();
                     formatCurrency();
+                    activeLoad();
                 } else {
                     close2fa(true);
                 }
@@ -4125,7 +4163,7 @@ function formatCurrency() {
                     }, true);
                     input.addEventListener('blur', (event) => {
                         let val = input.value;
-                        if (val.indexOf(decimalSymbol) <= 0) {
+                        if (val.indexOf(decimalSymbol) <= 0 && val != "" && input.getAttribute("readonly") != "readonly") {
                             input.value = val + decimalSymbol + "00";
                         } 
                     });
@@ -4135,6 +4173,52 @@ function formatCurrency() {
     });
 }
 
+/* predefined selectors */
+var Selector = {
+    DISMISS: '[data-dismiss="alert"]',
+    DATAFLY: '[data-fly]',
+    DATAUPDATE: '[data-update]'
+};
+
+function activeLoad() {
+    /* triggers on load, postback end and popup open */
+    let df = x(Selector.DATAFLY);
+    let du = x(Selector.DATAUPDATE);
+
+    if (du.length > 0) {
+        du.forEach(function (dupdate, index) {
+            let u = dupdate.getAttribute("data-update");
+            let uEl = x0("#" + u);
+            if (!uEl) { uEl = x0("." + u) }
+            if (uEl) {
+                let uVal = uEl.value;
+                if (uVal != "") {
+                    let duList = dupdate.querySelector(".gs_cm_item[value='" + uVal + "']");
+                    if (duList) {
+                        duList.classList.add("active");
+                        duList.setAttribute("selected", "selected");
+                        dupdate.getElementsByTagName("span")[0].innerHTML = duList.innerHTML;
+                    }
+                }
+            }
+        });
+    }
+
+    if (df.length > 0) {
+        //df.forEach(function (datafly, index) {
+        //    let k = datafly.getAttribute("data-fly");
+        //    switch (k) {
+        //        case "ntoc":
+        //            let clone = datafly.cloneNode(true);
+        //            clone.id = "ntoc" + index;
+        //            clone.name = "ntoc" + index;
+        //            datafly.after(clone);
+        //            break;
+        //    }
+        //});
+    }
+
+}
 
 function pinCustomer(id, pin, element, popupView) {
     event.stopPropagation();
@@ -4589,6 +4673,7 @@ head.ready(["jquery"], function () {
 
         fancyScroll();
         formatCurrency();
+        activeLoad();
 
         $(document).on("wheel", "input[type=number]", function (e) {
             $(this).blur();
@@ -4636,6 +4721,7 @@ prm.add_endRequest(function (s, e) {
 
     fancyScroll();
     formatCurrency();
+    activeLoad();
 });
 
 function fancyScroll() {

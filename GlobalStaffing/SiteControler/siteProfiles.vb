@@ -112,38 +112,38 @@ Public Class siteProfiles
         Dim walletButton As String = ""
         Dim banks As String = ""
         Dim errors As String = ""
-        Dim amazonCardCls As String = ""
+
+        Dim walletPlaceholder As String = "Wallet Address..."
+
 
         If Val(ReqParams("clonefromid")) > 0 AndAlso Len(Profile.toAddress) > 10 Then
             wallet = Profile.toAddress
         ElseIf Profile.Type = eDestinationProfileType.Withdraw Then  'wallet / withdraw
             wallet = "< not applicable >"
-            walletButton = " "
+            walletButton = ""
         ElseIf Profile.Type = eDestinationProfileType.BitPay Then 'type 4 = wallet / bitpay
-            amazonCardCls = "amazonCard"
-            If Profile.toAddress.StartsWith("card:") Then
-                walletButton = ""
-                amazonCardCls = "amazonCard aCrdActive"
-            Else
-                wallet = "< not applicable >"
-                walletButton = " "
-            End If
+            wallet = ""
+            walletPlaceholder = "< Bitpay Invoice >"
+            walletButton = ""
         ElseIf Len(Profile.toAddress) > 10 Then
             wallet = Left(Profile.toAddress, 5) & " ... " & Right(Profile.toAddress, 5)
             walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & Profile.toAddress & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
+
+            If newRow = False Then
+                walletPlaceholder = "< Dynamic Wallets >"
+            ElseIf newRow = False Then
+                walletPlaceholder = wallet
+            End If
+
         End If
+
+
 
         Try
             banks = GetBankAccountsString(Profile.withdrawExchangeID, Profile.withdrawApiKey, secretKey, Profile.withdrawProxy, Profile.ID, If(Val(ReqParams("clonefromid")) > 0, "", Profile.withdrawBankID))
         Catch ex As Exception
             errors = ex.Message
         End Try
-
-        Dim cardOptions As New StringBuilder
-        cardOptions.Append("<option>Select Gift Card</option>")
-        For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
-            cardOptions.Append("<option value='card:" & Card.name & "' " & If(Profile.toAddress = "card:" & Card.name, "selected", "") & ">" & Card.name & "</option>")
-        Next
 
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
@@ -153,12 +153,75 @@ Public Class siteProfiles
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
+
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Wallet</span></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & If(SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice, "Private ", "") & "Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>" & If(ID = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False, "<option value='new'>< NEW ></option>", ""))
+
+
+        Dim coins As String = ""
+        Dim aCoin As String = "Select a Coin"
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Coin:</label><div class='col-sm-9'>
+            <select id='cboCoin' name='cboCoin' class='form-control d-none' onchange='profilesEditXtra()'><option value=''>Select a Coin</option>")
+        For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+            html.Append("<option value='" & coin.Key & "' " & If(Profile.toCoinCode = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
+            coins &= "<span class='gs_cm_item " & If(Profile.toCoinCode = coin.Key, "active", "") & "' value='" & coin.Key & "' " & If(Profile.toCoinCode = coin.Key, " selected='selected' ", "") & "> <span class='p-r' style='top:-2px;'><img style='width:21px; height:21px;' src='/Content/icons/crypto/" & coin.Key.ToLower & ".svg' /><span class='p-r ml-1' style='top:2px;'>" & coin.Key & "</span></span> </span>"
+            If Profile.toCoinCode = coin.Key Then
+                aCoin = coin.Key
+            End If
+        Next
+        html.Append("</select>")
+        html.Append("       <div class='gsContextMenu tiny w100' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboCoin'>
+                                <span>" & aCoin & "</span>
+                                <div class='gs_cmw animated fadeIn animated-fast'>
+                                    " & coins & "
+                                </div>
+                            </div>")
+        html.Append("</div></div>")
+
+
+        html.Append("<div class='form-group row d-none'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' onchange='profilesEditXtra(this)' " & If(newRow = False, "  readonly", "") & ">")
+        Dim activeOpt As String = "Wallet"
+        For Each type As KeyValuePair(Of Integer, String) In SessionBasket.ProfileTypes
+            If type.Key = 5 OrElse type.Key = 2 Then
+                Continue For
+            End If
+            html.Append("<option value='" & type.Key & "' " & If(Profile.Type = type.Key, " selected='selected' ", "") & ">" & type.Value & "</Option>")
+        Next
+        html.Append("")
+        html.Append("</select></div></div>")
+
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>")
+        html.Append("<div class='walletAddressField'>")
+        html.Append("   <div class='d-flex'>")
+        If walletButton <> "" Then
+            html.Append("       <div class='input_extrabtn'>")
+        End If
+
+        html.Append("       " & If(walletButton.Trim <> "", "<a href='" & If(Profile.toCoinCode.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & Profile.toAddress & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='" & walletPlaceholder & "' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & " data-lpignore='true'/>")
+        If walletButton <> "" Then
+            html.Append("       </div>") 'end input_extrabtn
+        End If
+        html.Append("       " & walletButton)
+        html.Append("       <div class='gsContextMenu nkd tiny wa dib align-vt ml-1 " & If(newRow = False, "d-none", "") & "' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboType' data-open-pos='right' data-keeplabel>
+                                <span>Change</span>
+                                <div Class='gs_cmw animated fadeIn animated-fast'>
+                                    <span Class='gs_cm_item' value='1' onclick='wChange_extra()'>Wallet</span>
+                                    <span Class='gs_cm_item' value='1' onclick='wChange_extra(""dynamic"")'>Dynamic Wallets</span>
+                                    " & If(newRow, "<span class='gs_cm_item' value='4' onclick='wChange_extra()'>Bitpay</span>", "") & "
+                                </div>
+                            </div>")
+        html.Append("   </div>") 'end d-flex
+        html.Append("</div>") 'end walletAddressField
+        html.Append("<input id='cboDynamicWallet' name='cboDynamicWallet' value='' class='d-none' />") 'using to recall dynamic wallet setting
+        html.Append("</div></div>")
+
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & If(SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice, "Private ", "") & "Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'>" & If(ID = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False, "<option value='new' selected>< NEW ></option>", ""))
         For Each rowA As DataRow In SessionBasket.Addresses.Select("type=1")
             html.Append("<option value='" & rowA("id") & "' " & If(ID <> "-1" AndAlso Profile.addressID = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") '& If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
         Next
         html.Append("</select></div></div>")
+
         If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Recipient:</label><div class='col-sm-9'><select id='cboPublicAddress' name='cboPublicAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>" & If(ID = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False, "<option value='new'>< NEW ></option>", ""))
             For Each rowA As DataRow In SessionBasket.Addresses.Select("type=2")
@@ -166,33 +229,36 @@ Public Class siteProfiles
             Next
             html.Append("</select></div></div>")
         End If
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & Profile.Name & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & Profile.Description & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' onchange='profilesEditXtra(this)' " & If(newRow = False, "  readonly", "") & "><option value=''>Select One</option>")
-        For Each type As KeyValuePair(Of Integer, String) In SessionBasket.ProfileTypes
-            If type.Key = 5 OrElse type.Key = 2 Then
-                Continue For
-            End If
-            html.Append("<option value='" & type.Key & "' " & If(Profile.Type = type.Key, " selected='selected' ", "") & ">" & type.Value & "</Option>")
-        Next
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' class='form-control' onchange='profilesEditXtra()'><option value=''>Select One</option>")
-        For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-            html.Append("<option value='" & coin.Key & "' " & If(Profile.toCoinCode = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
-        Next
-        html.Append("</select></div></div>")
 
-        html.Append("<div class='form-group row " & amazonCardCls & "'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>")
-        html.Append("<div class='walletAddressField'>")
-        html.Append("   <div class='d-flex'><div class='input_extrabtn'>" & If(walletButton.Trim <> "", "<a href='" & If(Profile.toCoinCode.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & Profile.toAddress & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='Wallet Address...' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div>")
-        html.Append("   <div class='amznCrdBtn'><span>OR</span> <div class='d-flex'><select class='form-control' onchange='walletToAmazonCard(this)' placeholder='Gift Card'>" & cardOptions.ToString & "</select><a href='javascript:void(0)' class='gCrdsViewLnk' data-tooltip='See all supported gift cards' onclick='showGiftCardsPopup()'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></div> </div>")
-        html.Append("</div>") 'end walletAddressField
-        html.Append("<div class='walletAmznCardField'><div class='d-flex'><input type='text' id='txtWalletAmazonCard' name='txtWalletAmazonCard' class='form-control' value='" & wallet & "' readonly='readonly'/> <a href='javascript:void(0)' class='btn btn-primary amznCrdBtnRmv' onclick='walletToAmazonCardRmv(this)'>Change</a></div></div>")
-        html.Append("</div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & Profile.Name & "'/></div></div>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & Profile.Description & "'/></div></div>")
+
+
+
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Limits</span></div>")
+        html.Append("<div class='form-group row'>")
+        html.Append("   <div class='col-sm-12'><div class='row'><Label Class='col-sm-3 col-form-label'>Limit:</label><div class='col-sm-9'>")
+        html.Append("<select id='cboLimitType' class='d-none' onchange='profilesEditXtra(this)'><option value='0' selected>No Limit</option><option value='1'>Per Transaction</option><option value='2'>Weekly</option><option value='3'>Monthly</option></select>")
+        html.Append("<div class='gsContextMenu nkd tiny wa dib align-vt' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboLimitType'>
+                        <span>Monthly</span>
+                        <div class='gs_cmw animated fadeIn animated-fast'>
+                        <span class='gs_cm_item' value='0'>No Limit</span>
+                        <span class='gs_cm_item' value='1'>Per Transaction</span>
+                        <span class='gs_cm_item' value='2'>Weekly</span>
+                        <span class='gs_cm_item' value='3'>Monthly</span>
+                        </div>
+                        </div>")
+        html.Append("       <input type='text' id='txtLimit' name='txtLimit' class='form-control wa dib align-vt' data-format='currency' placeholder='Limit Amount...' value='" & Math.Floor(Profile.fiatLimit30Day * 100) / 100 & "'/>")
+        html.Append("   </div>")
+        html.Append("   </div></div>")
+        'html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>30-day Limit:</label><div class='col-sm-6'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Profile.fiatLimit30Day * 100) / 100 & "'/></div></div></div>")
+        'html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>7-day Limit:</label><div class='col-sm-6'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Profile.fiatLimit7Day * 100) / 100 & "'/></div></div></div>")
+        html.Append("</div>")
+
+
         html.Append("<div class='form-group row rowSeparatorTitle autpRepRow d-none'><span>Settings</span></div>")
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Privacy</span></div>")
-
-
         html.Append("<div class='form-group row privacyTransfer'><Label Class='col-sm-3 col-form-label'>Anonymous: 
             <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>" & exicon1 & " Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>" & exicon2 & " Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
             <div class='col-sm-9'> 
@@ -207,53 +273,11 @@ Public Class siteProfiles
         html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>Split Delay (sec):</label><div class='col-sm-6'> <input id='txtExchangeDelay' name='txtExchangeDelay' class='form-control' value='" & Profile.exchangeDelay.TotalSeconds & "'/> </div></div></div>")
         html.Append("</div>")
 
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Limits</span></div>")
-        html.Append("<div class='form-group row'>")
-        html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>7-day Limit:</label><div class='col-sm-6'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Profile.fiatLimit7Day * 100) / 100 & "'/></div></div></div>")
-        html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>30-day Limit:</label><div class='col-sm-6'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Profile.fiatLimit30Day * 100) / 100 & "'/></div></div></div>")
-        html.Append("</div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
 
-
-
-
-
-
-
-        Dim html3 As New StringBuilder
-        html3.Append("<div class='d-none profileGiftCards'>")
-
-        html3.Append("<div class='profileGiftCardsInr'>")
-        html3.Append("<div class='cardsAvlb'><span>" & SessionBasket.BitPayGiftCards.Count & " Gift Cards Available</span></div>")
-
-        html3.Append("<div class='row'>")
-        For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
-            html3.Append("<div class='col col-12 col-sm-12 col-md-6'>")
-            html3.Append("<div class='gcBox'>")
-            html3.Append("<a href='http://" & Card.website & "' class='gclink' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/>")
-            html3.Append("  <span>")
-            html3.Append("      <span class='gcname'>" & Card.name & "</span>")
-            If Card.type = "fixed" Then
-                html3.Append("  <span class='gcamount'>" & Join(Card.amount.Select(Function(x) "$" & x).ToArray, ", ") & "</span>")
-            Else
-                html3.Append("  <span class='gcamount'> $" & Card.minAmount & " - $" & Card.maxAmount & "</span>")
-            End If
-            html3.Append("</span>")
-            html3.Append("</a>")
-            html3.Append("<a class='gcmoreinfo' href='javascript:void(0)' onclick='gcMoreTgl(this)'>More Info</a>")
-            html3.Append("</div>") 'end gcBox
-            html3.Append("<span class='gcInstructions'>" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "</span>")
-            html3.Append("</div>")
-        Next
-        html3.Append("</div>") 'end row
-
-        html3.Append("</div>") 'end profileGiftCardsInr
-        html3.Append("<div class='gcbackBg'><a href='javascript:void(0)' onclick='closeGiftCardsPopup()' class='btn btn-primary round btn-sm'>Close</a></div>")
-        html3.Append("</div>") 'end profileGiftCards
-
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & html3.ToString & "<div class='profileBankAccWrp'></div></form><script>profilesEditXtra();</script>"
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form><script>profilesEditXtra();</script>"
 
     End Function
     Private Shared Function BuildEditPopupIncome(ID As String) As String
