@@ -2972,6 +2972,7 @@ var processAction = {
                     action: "usersPassword",
                     id: [{ "txtPasswordOld": po, "txtPassword": pn, "txtPasswordC": pc, "id": -1  }],
                     form: "rstPass",
+                    precheck: "rstPass",
                     execute: "genericReturn",
                     executeArg: "data"
                 });
@@ -2984,6 +2985,7 @@ var processAction = {
                     action: "usersResetPin",
                     id: [{ "txtPinOld": pino, "txtPinNew": pinn, "txtPinConfirm": pinc }],
                     form: "rstPin",
+                    precheck: "rstPin",
                     execute: "genericReturn",
                     executeArg: "data"
                 });
