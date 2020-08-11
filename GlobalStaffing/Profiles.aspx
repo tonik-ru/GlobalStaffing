@@ -59,8 +59,11 @@
         rajaxRemoveURL = "profilesRemove";
 
         function prefillName(cbo) {
-            if (document.getElementById("txtName").value == '' && cbo.options[cbo.selectedIndex].value != 'new')
+            if (cbo.options[cbo.selectedIndex].value != 'new') {
                 document.getElementById("txtName").value = cbo.options[cbo.selectedIndex].innerHTML;
+            } else {
+                document.getElementById("txtName").value = "";
+            }
         }
 
         function getQBURL(profileID) {

@@ -216,11 +216,30 @@ Public Class siteProfiles
         html.Append("</div></div>")
 
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & If(SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice, "Private ", "") & "Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'>" & If(ID = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False, "<option value='new' selected>< NEW ></option>", ""))
+        Dim addr As String = ""
+        Dim selAddr As String = ""
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & If(SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice, "Private ", "") & "Recipient:</label><div class='col-sm-9'>
+            <select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control d-none'>
+            " & If(ID = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False, "<option value='new' selected>< NEW ></option>", ""))
+        If ID = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False Then
+            addr &= "<span class='gs_cm_item' value='new' selected='selected'>< NEW ></span>"
+            selAddr = "< NEW >"
+        End If
         For Each rowA As DataRow In SessionBasket.Addresses.Select("type=1")
             html.Append("<option value='" & rowA("id") & "' " & If(ID <> "-1" AndAlso Profile.addressID = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") '& If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
+            addr &= "<span class='gs_cm_item " & If(ID <> "-1" AndAlso Profile.addressID = rowA("id").ToString, "active' ", "") & "' value='" & rowA("id") & "'  " & If(ID <> "-1" AndAlso Profile.addressID = rowA("id").ToString, " selected='selected' ", "") & " >" & rowA("Name") & "</span>"
+            If ID <> "-1" AndAlso Profile.addressID = rowA("id").ToString Then
+                selAddr = rowA("Name")
+            End If
         Next
-        html.Append("</select></div></div>")
+        html.Append("</select>")
+        html.Append("       <div class='gsContextMenu tiny w100' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboAddress'>
+                                <span>" & selAddr & "</span>
+                                <div class='gs_cmw animated fadeIn animated-fast'>
+                                    " & addr & "
+                                </div>
+                            </div>")
+        html.append("</div></div>")
 
         If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Recipient:</label><div class='col-sm-9'><select id='cboPublicAddress' name='cboPublicAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>" & If(ID = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False, "<option value='new'>< NEW ></option>", ""))
@@ -232,7 +251,7 @@ Public Class siteProfiles
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & Profile.Name & "'/></div></div>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & Profile.Description & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' placeholder='Optional' maxlength='255' class='form-control' value='" & Profile.Description & "'/></div></div>")
 
 
 
@@ -353,8 +372,8 @@ Public Class siteProfiles
             Next
             html.Append("</select></div></div>")
         End If
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Payee Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' placeholder='Optional' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>")
         html.Append("<div class='walletAddressField'>")
@@ -483,7 +502,7 @@ Public Class siteProfiles
             html.Append("</select></div></div>")
         End If
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & Profile.Name & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & Profile.Description & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' placeholder='Optional' maxlength='255' class='form-control' value='" & Profile.Description & "'/></div></div>")
         html.Append("<input type='hidden' id='cboType' name='cboType' value='" & SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = 5).Key & "'/>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' class='form-control'><option value=''>Select One</option>")
         If availCoins <> "" Then
@@ -695,7 +714,7 @@ Public Class siteProfiles
             CoinCode As String = ReqParams("cboCoin"),
             Limit7 As String = ReqParams("txtLimit7"),
             Limit30 As String = ReqParams("txtLimit30"),
-            Anonymous As eAnonymousType = val(ReqParams("cboAnonymous")),
+            Anonymous As eAnonymousType = Val(ReqParams("cboAnonymous")),
             accountingCompanySale As String = ReqParams("txtSalesQB"),
             accountingCompanySaleProxyID As String = ReqParams("cboProxy"),
             exchangeDelay As String = ReqParams("txtExchangeDelay"),
