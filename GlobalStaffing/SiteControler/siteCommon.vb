@@ -142,7 +142,7 @@ Public Class siteCommon
         Force = 1
         Skip = 2
     End Enum
-    Public Shared Function IsAuthenticatedV2(Request As HttpRequestMessage, amountUSDC As Decimal, Title As String, Optional Password As eAuthenticateRequest = eAuthenticateRequest.System, Optional twoFA As eAuthenticateRequest = eAuthenticateRequest.System, Optional Pin As eAuthenticateRequest = eAuthenticateRequest.System, Optional SMS As eAuthenticateRequest = eAuthenticateRequest.System, Optional Email As eAuthenticateRequest = eAuthenticateRequest.System, Optional Questions As eAuthenticateRequest = eAuthenticateRequest.System) As HttpResponseMessage
+    Public Shared Function IsAuthenticatedV2(Request As HttpRequestMessage, EventName As String, amountUSDC As Decimal, Title As String, Optional Password As eAuthenticateRequest = eAuthenticateRequest.System, Optional twoFA As eAuthenticateRequest = eAuthenticateRequest.System, Optional Pin As eAuthenticateRequest = eAuthenticateRequest.System, Optional SMS As eAuthenticateRequest = eAuthenticateRequest.System, Optional Email As eAuthenticateRequest = eAuthenticateRequest.System, Optional Questions As eAuthenticateRequest = eAuthenticateRequest.System) As HttpResponseMessage
         Dim statusResponse As HttpResponseMessage = Nothing
         If siteCommon.CustomerStatusCheck(Request, True, statusResponse) = False Then
             Return statusResponse
@@ -173,6 +173,23 @@ Public Class siteCommon
         Dim errors As New List(Of DataItem)
         Dim renderNeeded As Boolean = False
         Dim verificationFlag As String = ""
+
+        Dim eventID As Integer
+        If String.IsNullOrEmpty(EventName) = False AndAlso Val(Params("hEventID")) = 0 Then
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim DT As DataTable
+            Dim pList = New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@createdBy", SessionBasket.CurrentVisitor.User.ID))
+            pList.Add(New SqlParameter("@typeID", 12))
+            pList.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            pList.Add(New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID))
+            pList.Add(New SqlParameter("@details", EventName))
+            pList.Add(New SqlParameter("@flag", 1))
+            DT = DB.ExecuteDT(CN, "spSaveEventLog", pList.ToArray)
+            eventID = DT.Rows(0).Item("id")
+        ElseIf Val(Params("hEventID")) > 0 Then
+            eventID = Val(Params("hEventID"))
+        End If
 
         If Email = eAuthenticateRequest.Force Then
             verificationFlag = "email"
@@ -235,7 +252,23 @@ Public Class siteCommon
             End If
 
             If errors.Count = 0 Then
+                If eventID > 0 Then
+                    Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                    Dim pList = New List(Of SqlParameter)
+                    pList.Add(New SqlParameter("@id", eventID))
+                    pList.Add(New SqlParameter("@flag", 0))
+                    DB.ExecuteDT(CN, "spSaveEventLog", pList.ToArray)
+                End If
+
                 Return Nothing
+            Else
+                If eventID > 0 Then
+                    Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                    Dim pList = New List(Of SqlParameter)
+                    pList.Add(New SqlParameter("@id", eventID))
+                    pList.Add(New SqlParameter("@flag", 2))
+                    DB.ExecuteDT(CN, "spSaveEventLog", pList.ToArray)
+                End If
             End If
         End If
 
@@ -310,6 +343,10 @@ Public Class siteCommon
                 form.Append("<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy req s_fields' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>")
             End If
 
+
+            If EventID > 0 Then
+                form.Append("<input type='hidden' id='hEventID' name='hEventID' value='" & EventID & "'/>")
+            End If
 
             errors.Add(New DataItem With {.ID = "validation", .Value = form.ToString, .Value2 = icon & Title})
 

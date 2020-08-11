@@ -121,7 +121,7 @@ Public Class blockedIPs
         wc.Headers.Add("X-Auth-Email", email)
         wc.Headers.Add(Net.HttpRequestHeader.UserAgent, "BBA")
         Try
-            wc.UploadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules/" & hActionValue.Value, "POST")
+            wc.UploadString("https://api.cloudflare.com/client/v4/accounts/" & accountID & "/firewall/access_rules/rules/" & hActionValue.Value, "DELETE")
         Catch ex As Net.WebException
             Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
             Dim inner As String = sr.ReadToEnd

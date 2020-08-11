@@ -35,9 +35,11 @@ Public Class DangerScore
             Case eID.velocity1 : Return -25
             Case eID.velocity2 : Return -50
             Case eID.velocity3 : Return -100
-            Case eID.loginDistance : Return -50
-            Case eID.irreglarHours : Return -50
-            Case eID.newDevice : Return -50
+            Case eID.loginDistance : Return -75
+            Case eID.irreglarHours80 : Return -10
+            Case eID.irreglarHours90 : Return -50
+            Case eID.newDevice : Return -25
+            Case eID.newLocation : Return -25
             Case Else : Return 0
         End Select
     End Function
@@ -60,7 +62,9 @@ Public Class DangerScore
         velocity2 = 14
         velocity3 = 15
         loginDistance = 16
-        irreglarHours = 17
-        newDevice = 18
+        irreglarHours80 = 17
+        irreglarHours90 = 18
+        newDevice = 19
+        newLocation = 20
     End Enum
 End Class

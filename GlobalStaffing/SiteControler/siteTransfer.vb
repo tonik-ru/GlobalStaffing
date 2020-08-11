@@ -336,7 +336,7 @@ Public Class siteTransfer
         End If
 
         If errors.Count = 0 Then
-            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, T.Amount, "Authentication Needed")
+            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "invoicePay", T.Amount, "Authentication Needed")
             If errorResponse IsNot Nothing Then
                 Return errorResponse
             End If
@@ -482,7 +482,7 @@ Public Class siteTransfer
         End If
 
 
-        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, usdcAmount, "Authentication Needed")
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "quickPay", usdcAmount, "Authentication Needed")
         If errorResponse IsNot Nothing Then
             Return errorResponse
         End If

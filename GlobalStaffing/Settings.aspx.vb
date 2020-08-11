@@ -140,16 +140,16 @@ Public Class Settings
                         Catch ex As Exception
                             Master.ShowError(ex.ToString)
                         End Try
-                    Case "password"
-                        If SavePassword() Then
-                            Master.PopError(True, "Password changed successfully", "")
-                            Notifications.SendUserNotification("password")
-                        End If
-                    Case "pin"
-                        If SavePin() Then
-                            Master.PopError(True, "PIN Created Successfully", "")
-                            Notifications.SendUserNotification("pin")
-                        End If
+                    'Case "password"
+                    '    If SavePassword() Then
+                    '        Master.PopError(True, "Password changed successfully", "")
+                    '        Notifications.SendUserNotification("password")
+                    '    End If
+                    'Case "pin"
+                    '    If SavePin() Then
+                    '        Master.PopError(True, "PIN Created Successfully", "")
+                    '        Notifications.SendUserNotification("pin")
+                    '    End If
                     Case "user"
                         Try
                             If SaveUser() Then
@@ -164,48 +164,48 @@ Public Class Settings
                         Catch ex As Exception
                             Master.PopError(True, ex.Message, "")
                         End Try
-                    Case "notification"
-                        If SessionBasket.CurrentVisitor.User.Mobile = "" AndAlso (chkNotifyPaymentSMS.Checked OrElse
-                                                                                     chkNotifyPaymentCompleteSMS.Checked OrElse
-                                                                                     chkNotifyIncomeSMS.Checked OrElse
-                                                                                     chkNotifyNewPayeeSMS.Checked) Then
-                            Master.PopError(True, "Mobile Phone number is required in order to activate SMS Notifications", "")
-                            chkNotifyPaymentSMS.Checked = False
-                            chkNotifyPaymentCompleteSMS.Checked = False
-                            chkNotifyIncomeSMS.Checked = False
-                            chkNotifyNewPayeeSMS.Checked = False
-                        End If
-                        If SessionBasket.CurrentVisitor.User.Email = "" AndAlso (chkNotifyPaymentEmail.Checked OrElse
-                                                                                    chkNotifyPaymentCompleteEmail.Checked OrElse
-                                                                                    chkNotifyIncomeEmail.Checked OrElse
-                                                                                    chkNotifyNewPayeeEmail.Checked) Then
-                            Master.PopError(True, "Email Addreess is required in order to activate Email Notifications", "")
-                            chkNotifyPaymentEmail.Checked = False
-                            chkNotifyPaymentCompleteEmail.Checked = False
-                            chkNotifyIncomeEmail.Checked = False
-                            chkNotifyNewPayeeEmail.Checked = False
-                        End If
+                        'Case "notification"
+                        '    If SessionBasket.CurrentVisitor.User.Mobile = "" AndAlso (chkNotifyPaymentSMS.Checked OrElse
+                        '                                                                 chkNotifyPaymentCompleteSMS.Checked OrElse
+                        '                                                                 chkNotifyIncomeSMS.Checked OrElse
+                        '                                                                 chkNotifyNewPayeeSMS.Checked) Then
+                        '        Master.PopError(True, "Mobile Phone number is required in order to activate SMS Notifications", "")
+                        '        chkNotifyPaymentSMS.Checked = False
+                        '        chkNotifyPaymentCompleteSMS.Checked = False
+                        '        chkNotifyIncomeSMS.Checked = False
+                        '        chkNotifyNewPayeeSMS.Checked = False
+                        '    End If
+                        '    If SessionBasket.CurrentVisitor.User.Email = "" AndAlso (chkNotifyPaymentEmail.Checked OrElse
+                        '                                                                chkNotifyPaymentCompleteEmail.Checked OrElse
+                        '                                                                chkNotifyIncomeEmail.Checked OrElse
+                        '                                                                chkNotifyNewPayeeEmail.Checked) Then
+                        '        Master.PopError(True, "Email Addreess is required in order to activate Email Notifications", "")
+                        '        chkNotifyPaymentEmail.Checked = False
+                        '        chkNotifyPaymentCompleteEmail.Checked = False
+                        '        chkNotifyIncomeEmail.Checked = False
+                        '        chkNotifyNewPayeeEmail.Checked = False
+                        '    End If
 
-                        If chkConfirmOutgoing.Enabled Then 'make sure security settings are saved on customer level
-                            SaveCustomer()
-                        End If
+                        '    If chkConfirmOutgoing.Enabled Then 'make sure security settings are saved on customer level
+                        '        SaveCustomer()
+                        '    End If
 
-                        Dim params As New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID))
-                        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-                        params.Add(New SqlParameter("@paymentSMS", chkNotifyPaymentSMS.Checked))
-                        params.Add(New SqlParameter("@paymentEmail", chkNotifyPaymentEmail.Checked))
-                        params.Add(New SqlParameter("@incomeSMS", chkNotifyIncomeSMS.Checked))
-                        params.Add(New SqlParameter("@incomeEmail", chkNotifyIncomeEmail.Checked))
-                        params.Add(New SqlParameter("@newPayeeSMS", chkNotifyNewPayeeSMS.Checked))
-                        params.Add(New SqlParameter("@newPayeeEmail", chkNotifyNewPayeeEmail.Checked))
-                        params.Add(New SqlParameter("@paymentCompleteSMS", chkNotifyPaymentCompleteSMS.Checked))
-                        params.Add(New SqlParameter("@paymentCompleteEmail", chkNotifyPaymentCompleteEmail.Checked))
+                        '    Dim params As New List(Of SqlParameter)
+                        '    params.Add(New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID))
+                        '    params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                        '    params.Add(New SqlParameter("@paymentSMS", chkNotifyPaymentSMS.Checked))
+                        '    params.Add(New SqlParameter("@paymentEmail", chkNotifyPaymentEmail.Checked))
+                        '    params.Add(New SqlParameter("@incomeSMS", chkNotifyIncomeSMS.Checked))
+                        '    params.Add(New SqlParameter("@incomeEmail", chkNotifyIncomeEmail.Checked))
+                        '    params.Add(New SqlParameter("@newPayeeSMS", chkNotifyNewPayeeSMS.Checked))
+                        '    params.Add(New SqlParameter("@newPayeeEmail", chkNotifyNewPayeeEmail.Checked))
+                        '    params.Add(New SqlParameter("@paymentCompleteSMS", chkNotifyPaymentCompleteSMS.Checked))
+                        '    params.Add(New SqlParameter("@paymentCompleteEmail", chkNotifyPaymentCompleteEmail.Checked))
 
-                        DB.ExecuteDT(CN, "spSaveCustomerNotifications", params.ToArray)
-                        SessionBasket.Notifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+                        '    DB.ExecuteDT(CN, "spSaveCustomerNotifications", params.ToArray)
+                        '    SessionBasket.Notifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
 
-                        Master.ShowInfo("Notifications saved successfully")
+                        '    Master.ShowInfo("Notifications saved successfully")
                 End Select
 
                 hAction.Value = ""
@@ -365,64 +365,64 @@ Public Class Settings
         Return True
     End Function
 
-    Private Function SavePassword() As Boolean
-        If Encryptor.EncryptString128Bit(txtPassOld.Text, Common.Key) <> txtPassOld.Text Then
-            Master.PopError(False, "Old password Is incorrect", "")
-            Return False
-        End If
-        If txtPassNew.Text <> txtPassConfirm.Text Then
-            Master.PopError(False, "Password didn't match", "")
-            Return False
-                        End If
-                        If Common.ValidatePassword(txtPassNew.Text) = False Then
-            Master.PopError(False, "Bad password", "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit.")
-            Return False
-        End If
+    'Private Function SavePassword() As Boolean
+    '    If Encryptor.EncryptString128Bit(txtPassOld.Text, Common.Key) <> txtPassOld.Text Then
+    '        Master.PopError(False, "Old password Is incorrect", "")
+    '        Return False
+    '    End If
+    '    If txtPassNew.Text <> txtPassConfirm.Text Then
+    '        Master.PopError(False, "Password didn't match", "")
+    '        Return False
+    '                    End If
+    '                    If Common.ValidatePassword(txtPassNew.Text) = False Then
+    '        Master.PopError(False, "Bad password", "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit.")
+    '        Return False
+    '    End If
 
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-        params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
-        params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtPassNew.Text, Common.Key)))
-        params.Add(New SqlParameter("@passResetRequired", 0))
+    '    Dim params As New List(Of SqlParameter)
+    '    params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+    '    params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+    '    params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
+    '    params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtPassNew.Text, Common.Key)))
+    '    params.Add(New SqlParameter("@passResetRequired", 0))
 
-        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
-        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+    '    params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+    '    params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+    '    DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
-        SessionBasket.CurrentVisitor.User.Password = Encryptor.EncryptString128Bit(txtPassNew.Text, Common.Key)
-        SessionBasket.CurrentVisitor.IsDirty = True
-        SessionBasket.Visitor = SessionBasket.Visitor
-        Return True
-    End Function
-    Private Function SavePin() As Boolean
-        If SessionBasket.CurrentVisitor.User.Pin <> txtPinOld.Text Then
-            Master.PopError(False, "Old PIN is incorrect", "")
-            Return False
-        End If
-        If txtPinNew.Text <> txtPinConfirm.Text Then
-            Master.PopError(False, "PIN didn't match", "")
-            Return False
-        End If
+    '    SessionBasket.CurrentVisitor.User.Password = Encryptor.EncryptString128Bit(txtPassNew.Text, Common.Key)
+    '    SessionBasket.CurrentVisitor.IsDirty = True
+    '    SessionBasket.Visitor = SessionBasket.Visitor
+    '    Return True
+    'End Function
+    'Private Function SavePin() As Boolean
+    '    If SessionBasket.CurrentVisitor.User.Pin <> txtPinOld.Text Then
+    '        Master.PopError(False, "Old PIN is incorrect", "")
+    '        Return False
+    '    End If
+    '    If txtPinNew.Text <> txtPinConfirm.Text Then
+    '        Master.PopError(False, "PIN didn't match", "")
+    '        Return False
+    '    End If
 
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-        params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
-        params.Add(New SqlParameter("@pin", txtPinNew.Text))
+    '    Dim params As New List(Of SqlParameter)
+    '    params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+    '    params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+    '    params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
+    '    params.Add(New SqlParameter("@pin", txtPinNew.Text))
 
-        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
-        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+    '    params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+    '    params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+    '    DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
-        SessionBasket.CurrentVisitor.User.Pin = txtPinNew.Text
-        SessionBasket.CurrentVisitor.IsDirty = True
-        SessionBasket.Visitor = SessionBasket.Visitor
+    '    SessionBasket.CurrentVisitor.User.Pin = txtPinNew.Text
+    '    SessionBasket.CurrentVisitor.IsDirty = True
+    '    SessionBasket.Visitor = SessionBasket.Visitor
 
-        Return True
-    End Function
+    '    Return True
+    'End Function
 
     Private Sub PopulateQBO()
         Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
@@ -832,8 +832,8 @@ Public Class Settings
         params.Add(New SqlParameter("@name", txtName.Text))
         params.Add(New SqlParameter("@tag", txtGroup.Text))
         If Val(cboTier.SelectedValue) > 0 Then params.Add(New SqlParameter("@tierID", Val(cboTier.SelectedValue)))
-        If chkConfirmOutgoing.Enabled Then params.Add(New SqlParameter("@confirmPaymentSMS", chkConfirmOutgoing.Checked))
-        If chkSigninAlertSMS.Enabled Then params.Add(New SqlParameter("@signinAlertSMS", chkSigninAlertSMS.Checked))
+        'If chkConfirmOutgoing.Enabled Then params.Add(New SqlParameter("@confirmPaymentSMS", chkConfirmOutgoing.Checked))
+        'If chkSigninAlertSMS.Enabled Then params.Add(New SqlParameter("@signinAlertSMS", chkSigninAlertSMS.Checked))
         params.Add(New SqlParameter("@entryWallet", txtWallet.Text.Trim))  'TODO: validate wallet type
         params.Add(New SqlParameter("@tempWallet", txtTempWallet.Text.Trim))  'TODO: validate wallet type
         params.Add(New SqlParameter("@refundWallet", txtRefundWallet.Text.Trim))  'TODO: validate wallet type
@@ -949,10 +949,10 @@ Public Class Settings
         C.feeCard = txtCardFee.Text
         C.feeCardType = Val(cboCard.SelectedValue)
 
-        If chkConfirmOutgoing.Enabled Then
-            C.ConfirmPaymentSMS = chkConfirmOutgoing.Checked
-            C.SigninAlertSMS = chkSigninAlertSMS.Checked
-        End If
+        'If chkConfirmOutgoing.Enabled Then
+        '    C.ConfirmPaymentSMS = chkConfirmOutgoing.Checked
+        '    C.SigninAlertSMS = chkSigninAlertSMS.Checked
+        'End If
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
         C.TimeStamp = DT.Rows(0).Item("timeStamp")

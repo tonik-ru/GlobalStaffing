@@ -374,6 +374,8 @@ Public Class Visitor
         params.Add(New SqlParameter("@country", LocationCountry))
         params.Add(New SqlParameter("@region", LocationRegion))
         params.Add(New SqlParameter("@postalCode", LocationPostal))
+        params.Add(New SqlParameter("@lat", LocationLat))
+        params.Add(New SqlParameter("@lon", LocationLon))
 
 
         Dim DS As DataSet = DB.ExecuteDS(CN, "spLoginUser", params.ToArray)

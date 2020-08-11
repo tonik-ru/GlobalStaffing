@@ -198,17 +198,38 @@ Public Class siteUsers
     Public Shared Function Password(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
-        Dim ID As Integer = ReqParams("id"),
+        Dim ID As Integer = Val(ReqParams("id")),
+            PasswordOld As String = ReqParams("txtPasswordOld"),
             NewPassword As String = ReqParams("txtPassword"),
             ConfirmPassword As String = ReqParams("txtPasswordC"),
             ResetRequired As String = ReqParams("chkReset")
 
+        Dim itself As Boolean
+        If ID <= 0 Then
+            itself = True
+            ID = SessionBasket.CurrentVisitor.User.ID
+        End If
+
+
         Dim errors As New List(Of DataItem)
+        If itself AndAlso Encryptor.EncryptString128Bit(SessionBasket.CurrentVisitor.User.Password, Common.Key) <> PasswordOld Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Old Password is not correct"})
         If String.IsNullOrEmpty(NewPassword) Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password cannot be blank"})
         If NewPassword <> ConfirmPassword Then errors.Add(New DataItem With {.ID = "txtPasswordC", .Value = "Password don't match"})
         If Common.ValidatePassword(NewPassword) = False Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit"})
 
         If errors.Count = 0 Then
+            If itself Then
+                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "ResetPassword", "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+                If errorResponse IsNot Nothing Then
+                    Return errorResponse
+                End If
+            Else
+                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "ResetPassword", "Authentication Needed")
+                If errorResponse IsNot Nothing Then
+                    Return errorResponse
+                End If
+            End If
+
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
             Dim params As New List(Of SqlParameter)
@@ -240,8 +261,65 @@ Public Class siteUsers
         End If
     End Function
 
+    Public Shared Function ResetPin(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim ID As Integer = SessionBasket.CurrentVisitor.User.ID,
+            txtPinOld As String = ReqParams("txtPinOld"),
+            txtPinNew As String = ReqParams("txtPinNew"),
+            txtPinConfirm As String = ReqParams("txtPinConfirm")
+
+
+        Dim errors As New List(Of DataItem)
+        If SessionBasket.CurrentVisitor.User.Pin <> txtPinOld Then
+            errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Old PIN is incorrect"})
+        End If
+        If txtPinNew <> txtPinConfirm Then
+            errors.Add(New DataItem With {.ID = "txtPinNew", .Value = "PIN didn't match"})
+        End If
+
+        If errors.Count = 0 Then
+            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "ResetPassword", "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+            If errorResponse IsNot Nothing Then
+                Return errorResponse
+            End If
+
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@pin", txtPinNew))
+
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+            SessionBasket.CurrentVisitor.User.Pin = txtPinNew
+            SessionBasket.CurrentVisitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Dim message As New List(Of DataItem)
+            message.Add(New DataItem With {.ID = "info", .Value = "Pin", .Value2 = "Pin was reset successfully"})
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res.Content = New StringContent(js.Serialize(message), Encoding.UTF8, "application/json")
+            Return res
+        Else
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            Return res
+        End If
+    End Function
+
     Public Shared Function Reset2fa(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "Reset2fa", "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
         If errorResponse IsNot Nothing Then
             Return errorResponse
         End If
@@ -511,7 +589,7 @@ Public Class siteUsers
     End Function
 
     Public Shared Function ResetQuestions(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Skip)
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "ResetQuestions", "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Skip)
         If errorResponse IsNot Nothing Then
             Return errorResponse
         End If
@@ -538,6 +616,131 @@ Public Class siteUsers
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
+    End Function
+
+    Public Shared Function SaveNotifications(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim U = SessionBasket.CurrentVisitor.User
+        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim chkNotifyPaymentSMS = ReqParams("chkNotifyPaymentSMS") = "1",
+            chkNotifyPaymentCompleteSMS = ReqParams("chkNotifyPaymentCompleteSMS") = "1",
+            chkNotifyIncomeSMS = ReqParams("chkNotifyIncomeSMS") = "1",
+            chkNotifyNewPayeeSMS = ReqParams("chkNotifyNewPayeeSMS") = "1",
+            chkNotifyPaymentEmail = ReqParams("chkNotifyPaymentEmail") = "1",
+            chkNotifyPaymentCompleteEmail = ReqParams("chkNotifyPaymentCompleteEmail") = "1",
+            chkNotifyIncomeEmail = ReqParams("chkNotifyIncomeEmail") = "1",
+            chkNotifyNewPayeeEmail = ReqParams("chkNotifyNewPayeeEmail") = "1"
+
+        Dim chkConfirmOutgoing = ReqParams("chkConfirmOutgoing") = "1",
+            chkSigninAlertSMS = ReqParams("chkSigninAlertSMS") = "1"
+
+        Dim saveUserNotification As Boolean = ReqParams("chkNotifyPaymentSMS") <> "" OrElse
+            chkNotifyPaymentCompleteSMS = ReqParams("chkNotifyPaymentCompleteSMS") <> "" OrElse
+            chkNotifyIncomeSMS = ReqParams("chkNotifyIncomeSMS") <> "" OrElse
+            chkNotifyNewPayeeSMS = ReqParams("chkNotifyNewPayeeSMS") <> "" OrElse
+            chkNotifyPaymentEmail = ReqParams("chkNotifyPaymentEmail") <> "" OrElse
+            chkNotifyPaymentCompleteEmail = ReqParams("chkNotifyPaymentCompleteEmail") <> "" OrElse
+            chkNotifyIncomeEmail = ReqParams("chkNotifyIncomeEmail") <> "" OrElse
+            chkNotifyNewPayeeEmail = ReqParams("chkNotifyNewPayeeEmail") <> ""
+
+        Dim saveCustomerNotification As Boolean = ReqParams("chkConfirmOutgoing") <> "" OrElse
+            ReqParams("chkSigninAlertSMS") <> ""
+
+        Dim verificationNeeded As Boolean = False
+        If saveUserNotification Then
+            If chkNotifyNewPayeeEmail = False AndAlso SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.Email) Then
+                verificationNeeded = True
+            End If
+            If chkNotifyNewPayeeSMS = False AndAlso SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.SMS) Then
+                verificationNeeded = True
+            End If
+            If chkNotifyPaymentEmail = False AndAlso SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.Email) Then
+                verificationNeeded = True
+            End If
+            If chkNotifyPaymentSMS = False AndAlso SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.SMS) Then
+                verificationNeeded = True
+            End If
+        End If
+        If saveCustomerNotification Then
+            If chkConfirmOutgoing = False AndAlso C.ConfirmPaymentSMS Then
+                verificationNeeded = True
+            End If
+        End If
+
+        Dim errors As New List(Of DataItem)
+
+        If U.Mobile = "" AndAlso (chkNotifyPaymentSMS OrElse
+                                    chkNotifyPaymentCompleteSMS OrElse
+                                    chkNotifyIncomeSMS OrElse
+                                    chkNotifyNewPayeeSMS) Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Mobile Phone number is required in order to activate SMS Notifications"})
+        End If
+        If U.Email = "" AndAlso (chkNotifyPaymentEmail OrElse
+                                                                    chkNotifyPaymentCompleteEmail OrElse
+                                                                    chkNotifyIncomeEmail OrElse
+                                                                    chkNotifyNewPayeeEmail) Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Email Addreess is required in order to activate Email Notifications"})
+        End If
+
+        If errors.Count = 0 Then
+            If verificationNeeded Then
+                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, 0, "SaveNotifications", "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+                If errorResponse IsNot Nothing Then
+                    Return errorResponse
+                End If
+            End If
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+            If saveUserNotification Then
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@userID", U.ID))
+                params.Add(New SqlParameter("@customerID", C.ID))
+                params.Add(New SqlParameter("@paymentSMS", chkNotifyPaymentSMS))
+                params.Add(New SqlParameter("@paymentEmail", chkNotifyPaymentEmail))
+                params.Add(New SqlParameter("@incomeSMS", chkNotifyIncomeSMS))
+                params.Add(New SqlParameter("@incomeEmail", chkNotifyIncomeEmail))
+                params.Add(New SqlParameter("@newPayeeSMS", chkNotifyNewPayeeSMS))
+                params.Add(New SqlParameter("@newPayeeEmail", chkNotifyNewPayeeEmail))
+                params.Add(New SqlParameter("@paymentCompleteSMS", chkNotifyPaymentCompleteSMS))
+                params.Add(New SqlParameter("@paymentCompleteEmail", chkNotifyPaymentCompleteEmail))
+
+                DB.ExecuteDT(CN, "spSaveCustomerNotifications", params.ToArray)
+                SessionBasket.Notifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+            End If
+
+            If saveCustomerNotification Then
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", C.ID))
+                params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
+                params.Add(New SqlParameter("@confirmPaymentSMS", chkConfirmOutgoing))
+                params.Add(New SqlParameter("@signinAlertSMS", chkSigninAlertSMS))
+
+                C.ConfirmPaymentSMS = chkConfirmOutgoing
+                C.SigninAlertSMS = chkSigninAlertSMS
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+                C.TimeStamp = DT.Rows(0).Item("timeStamp")
+            End If
+
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Dim message As New List(Of DataItem)
+            message.Add(New DataItem With {.ID = "info", .Value = "Notifications", .Value2 = "Notifications saved successfully"})
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res.Content = New StringContent(js.Serialize(message), Encoding.UTF8, "application/json")
+            Return res
+        Else
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            Return res
+        End If
+
     End Function
 
     Public Shared Function EditUserProfiles(Request As HttpRequestMessage) As HttpResponseMessage

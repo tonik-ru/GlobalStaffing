@@ -447,9 +447,19 @@ Public Class SiteController
         Return SafeFunction(Function() siteUsers.Password(Request))
     End Function
 
+    <HttpPost> <ActionName("usersResetPin")>
+    Public Function usersResetPin() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.ResetPin(Request))
+    End Function
+
     <HttpPost> <ActionName("usersReset2fa")>
     Public Function usersReset2fa() As HttpResponseMessage
         Return SafeFunction(Function() siteUsers.Reset2fa(Request))
+    End Function
+
+    <HttpPost> <ActionName("usersSaveNotifications")>
+    Public Function usersSaveNotifications() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.SaveNotifications(Request))
     End Function
 
     <HttpPost> <ActionName("usersRemopve")>

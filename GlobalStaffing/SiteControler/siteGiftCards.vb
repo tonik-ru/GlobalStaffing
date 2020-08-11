@@ -282,7 +282,7 @@ Public Class siteGiftCards
             errors.Add(New DataItem With {.ID = "critical", .Value = "Amount is missing"})
         End If
 
-        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, Val(ReqParams("txtAmount")), "Authentication Needed")
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "giftCard", Val(ReqParams("txtAmount")), "Authentication Needed")
         If errorResponse IsNot Nothing Then
             Return errorResponse
         End If

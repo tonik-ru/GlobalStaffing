@@ -234,7 +234,7 @@ Public Class siteWallets
     Public Shared Function InitiateFundCard(Request As HttpRequestMessage) As HttpResponseMessage
         Dim totalAmount As Decimal = Web.HttpContext.Current.Request.Params("txtAmount")
 
-        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, totalAmount, "Authentication Needed")
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "cardLoad", totalAmount, "Authentication Needed")
         If errorResponse IsNot Nothing Then
             Return errorResponse
         End If
@@ -567,7 +567,7 @@ Public Class siteWallets
             End If
 
 
-            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, usdcAmount, "Authentication Needed")
+            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "fundTransfer", usdcAmount, "Authentication Needed")
             If errorResponse IsNot Nothing Then
                 Return errorResponse
             End If

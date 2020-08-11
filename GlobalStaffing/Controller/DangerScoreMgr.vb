@@ -101,13 +101,18 @@ Public Class DangerScoreMgr
         End If
 
         If User.TimeStatus = 1 Then
-            output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.irreglarHours))
+            output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.irreglarHours80))
+        ElseIf User.TimeStatus = 2 Then
+            output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.irreglarHours90))
         End If
 
         If User.NewDeviceUsed Then
             output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.newDevice))
         End If
 
+        If User.LocationStatus = 2 Then
+            output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.newLocation))
+        End If
         Return output
     End Function
 End Class
