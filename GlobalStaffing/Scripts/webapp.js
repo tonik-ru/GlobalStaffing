@@ -2965,27 +2965,45 @@ var processAction = {
                 });
                 break;
             case "resetpass":
-                let po = x0("#txtPassOld").value;
-                let pn = x0("#txtPassNew").value;
-                let pc = x0("#txtPassConfirm").value;
+                let po = x0("#txtPassOld").value || "";
+                let pn = x0("#txtPassNew").value || "" ;
+                let pc = x0("#txtPassConfirm").value || "";
                 processAction.setup({
                     action: "usersPassword",
                     id: [{ "txtPasswordOld": po, "txtPassword": pn, "txtPasswordC": pc, "id": -1  }],
-                    form: "rstPass",
                     precheck: "rstPass",
                     execute: "genericReturn",
                     executeArg: "data"
                 });
                 break;
             case "resetpin":
-                let pino = x0("#txtPinOld").value;
-                let pinn = x0("#txtPinNew").value;
-                let pinc = x0("#txtPinConfirm").value;
+                let pino = x0("#txtPinOld").value || "";
+                let pinn = x0("#txtPinNew").value || "";
+                let pinc = x0("#txtPinConfirm").value || "";
+
                 processAction.setup({
                     action: "usersResetPin",
-                    id: [{ "txtPinOld": pino, "txtPinNew": pinn, "txtPinConfirm": pinc }],
-                    form: "rstPin",
+                    id: [{ "txtPinOld": pino }, { "txtPinNew": pinn }, {"txtPinConfirm": pinc }],
                     precheck: "rstPin",
+                    execute: "genericReturn",
+                    executeArg: "data"
+                });
+                break;
+            case "changenotify":
+                let notifyObj = [];
+                let cbs = x0(".divNotify").querySelectorAll("input[type='checkbox']");
+                cbs.forEach(function (c) {
+                    if (!c.disabled) {
+                        let obj = {};
+                        let val = 0;
+                        if (c.checked) { val = 1; }
+                        obj[c.id] = val;
+                        notifyObj.push(obj);
+                    }
+                });
+                processAction.setup({
+                    action: "usersSaveNotifications",
+                    id: notifyObj,
                     execute: "genericReturn",
                     executeArg: "data"
                 });
@@ -3014,7 +3032,7 @@ var processAction = {
                 let pass = true;
                 frmFields.each(function () {
                     let f = $(this);
-                    if (f.val() == "") {
+                    if (f.val() == "" && !f[0].disabled) {
                         f.addClass("error");
                         pass = false;
                     }
@@ -3076,7 +3094,6 @@ var processAction = {
                     }
                 }
             }
-
             $.ajax({
                 type: "POST",
                 url: "/api/Site/" + processActionSettings.action,
@@ -3739,8 +3756,20 @@ function close2fa(run) {
 }
 
 function genericReturn(data) {
-    console.log(data);
-    alert("Done");
+    debugger
+    let d = data || "";
+    if (d != "") {
+        let id = d.ID || "";
+        if (id != "") {
+            switch (id) {
+                case "info":
+                    let v1 = d.Value || "";
+                    let v2 = d.Value2 || "";
+                    popIt("message", "success", 430, v1, v2);
+                    break;
+            }
+        }
+    }
 }
 
 function selectAll() {

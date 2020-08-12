@@ -335,7 +335,7 @@
                             </div>
                             <div id="notify" class="switch_tab_box">
                                 <h4 class="t-6 p30 m0">Notifications</h4>
-                                <div id="divNotify" runat="server" class="w100">
+                                <div id="divNotify" runat="server" class="divNotify w100">
                                     <div class="p30 pt0">        
                                         <p>Below information will be used for security alerts and notifications regarding your account.</p>
 
@@ -418,7 +418,7 @@
 
                                         <hr>
 
-                                        <input id="butSaveNotification" type="button" value="Save" onclick="saveNotification()" class="btn btn-primary btn-wide" />
+                                        <input id="butSaveNotification" type="button" value="Save" onclick="pa('changenotify')" class="btn btn-primary btn-wide" />
                                     </div>
 
                                 </div>
