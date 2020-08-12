@@ -593,7 +593,6 @@ function profilesEditXtra(x) {
                         txtWallet.setAttribute("placeholder", "Wallet Address...");
                         txtWallet.removeAttribute("readonly");
                         txtWallet.value = "";
-                        txtWallet.focus();
                     }
                 }
             } else {
@@ -2037,7 +2036,9 @@ function gsContextMenu(element, event) {
                                     cb.children("span").html(fancyOption.html());
                                 }
                                 gControl.find("option").prop('selected', false).removeAttr("selected");
+                                gControl.val(value);
                                 selOption.prop('selected', true);
+                                selOption.attr("selected", "selected");
                                 gControl.change();
                                 gControl.click();
                             } else {
@@ -3756,7 +3757,6 @@ function close2fa(run) {
 }
 
 function genericReturn(data) {
-    debugger
     let d = data || "";
     if (d != "") {
         let id = d.ID || "";
@@ -4256,7 +4256,9 @@ function activeLoad() {
                     if (duList) {
                         duList.classList.add("active");
                         duList.setAttribute("selected", "selected");
-                        dupdate.getElementsByTagName("span")[0].innerHTML = duList.innerHTML;
+                        if (dupdate.getAttribute("data-keeplabel") == null) {
+                            dupdate.getElementsByTagName("span")[0].innerHTML = duList.innerHTML;
+                        }
                     }
                 }
             }

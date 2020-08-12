@@ -270,8 +270,7 @@ svg.svg-40 { width: 40px !important; height: 40px !important; }
 .bg-white { background: #fff; }
 
 
-
-
+::-webkit-input-placeholder, :-moz-placeholder, ::-moz-placeholder, :-ms-input-placeholder { font-style: italic; color: #858b91; }
 
 .f_scroll { overflow-y:auto;}
 
