@@ -3099,7 +3099,7 @@ var processAction = {
                 type: "POST",
                 url: "/api/Site/" + processActionSettings.action,
                 data: valData,
-                success: function () {
+                success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
                     genericReturn(data);
                 },
@@ -3124,32 +3124,40 @@ function paErrorResponse(data, ajax) {
 
     if (typeof response == "object") {
 
-        for (let i = 0; i < response.length; i++) {
+        if (typeof response.length != "undefined") {
+            for (let i = 0; i < response.length; i++) {
 
-            let eType = response[i].ID || "";
-            let value1 = response[i].Value || "";
-            let value2 = response[i].Value2 || "";
-            let value3 = response[i].Value3 || "";
-            let value4 = response[i].Value4 || "";
+                let eType = response[i].ID || "";
+                let value1 = response[i].Value || "";
+                let value2 = response[i].Value2 || "";
+                let value3 = response[i].Value3 || "";
+                let value4 = response[i].Value4 || "";
+                let eMessage = response[i].Message || "";
 
-            if (eType == "critical") {
-                ajaxErrorMulti(value1, false);
-                break;
-                // break to show error on that popup because new validation popup would reset the html and hide error box
-            } else if (eType == "validation") {
-                show2faPopup.setup({
-                    header: value2,
-                    fields: value1,
-                    passObject: paEResStoreAjax,
-                    execute: processActionSettings.execute,
-                    executeArg: processActionSettings.executeArg
-                });
-            } else {
-                ajaxErrorMulti(value1, false);
-                break;
+                if (eType == "critical") {
+                    ajaxErrorMulti(value1, false);
+                    break;
+                    // break to show error on that popup because new validation popup would reset the html and hide error box
+                } else if (eType == "validation") {
+                    show2faPopup.setup({
+                        header: value2,
+                        fields: value1,
+                        passObject: paEResStoreAjax,
+                        execute: processActionSettings.execute,
+                        executeArg: processActionSettings.executeArg
+                    });
+                } else {
+                    ajaxErrorMulti(value1, false);
+                    break;
+                }
+
+
             }
-
-
+        } else {
+            let eMessage = response.Message || "";
+            if (eMessage != "") {
+                ajaxErrorMulti(response.Message, true);
+            }
         }
     }
     return false;
@@ -3761,11 +3769,16 @@ function genericReturn(data) {
     let d = data || "";
     if (d != "") {
         let id = d.ID || "";
+        let v1 = d.Value || "";
+        let v2 = d.Value2 || "";
+        if (id == "" && typeof d.length != "undefined" && d.length > 0) {
+            id = d[0].ID;
+            v1 = d[0].Value || "";
+            v2 = d[0].Value2 || "";
+        }
         if (id != "") {
             switch (id) {
                 case "info":
-                    let v1 = d.Value || "";
-                    let v2 = d.Value2 || "";
                     popIt("message", "success", 430, v1, v2);
                     break;
             }
