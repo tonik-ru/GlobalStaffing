@@ -3101,6 +3101,7 @@ var processAction = {
                 data: valData,
                 success: function () {
                     loading ? loading.classList.remove("visible") : void 0;
+                    genericReturn(data);
                 },
                 error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
