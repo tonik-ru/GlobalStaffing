@@ -395,7 +395,6 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
 
     if (frm) {
         document.forms[formID].querySelectorAll(".form-control").forEach((el) => el.classList.remove("error"));
-
         head.ready(["jquery"], function () {
             $.ajax({
                 type: "POST",

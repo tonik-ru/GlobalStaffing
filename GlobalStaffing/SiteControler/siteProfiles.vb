@@ -258,7 +258,7 @@ Public Class siteProfiles
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Limits</span></div>")
         html.Append("<div class='form-group row'>")
         html.Append("   <div class='col-sm-12'><div class='row'><Label Class='col-sm-3 col-form-label'>Limit:</label><div class='col-sm-9'>")
-        html.Append("<select id='cboLimitType' class='d-none' onchange='profilesEditXtra(this)'><option value='0' selected>No Limit</option><option value='1'>Per Transaction</option><option value='2'>Weekly</option><option value='3'>Monthly</option></select>")
+        html.Append("<select id='cboLimitType' name='cboLimitType' class='d-none' onchange='profilesEditXtra(this)'><option value='0' selected>No Limit</option><option value='1'>Per Transaction</option><option value='2'>Weekly</option><option value='3'>Monthly</option></select>")
         html.Append("<div class='gsContextMenu nkd tiny wa dib align-vt' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboLimitType'>
                         <span>Monthly</span>
                         <div class='gs_cmw animated fadeIn animated-fast'>
