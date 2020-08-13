@@ -12,6 +12,7 @@ Public Class TempWalletHandler
     Public Const waitForSignAgrrement As Boolean = False
 
     Protected Overrides Async Function RunAsync() As Task
+        If Not GasPriceHandler.GasPriceReady Then Return
         Dim lock = Await GetHandlerLock(CustomerID).ConfigureAwait(False)
         If Await lock.WaitAsync(0).ConfigureAwait(False) Then
             Try

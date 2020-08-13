@@ -152,7 +152,7 @@ Public MustInherit Class HandlerBase
         refundWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("refundWalletPrivateKeyID"))
         RefundWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletLastBlock"))
         reserveID = GlobalStaffing.Common.ConvertLong(R("reserveID"))
-        ThemeURL = R("themeURL")
+        ThemeURL = GlobalStaffing.Common.ConvertString(R("themeURL"))
         Customer = New Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"))
 
         Dim ds = GlobalStaffing.SessionBasket.Plaids(CustomerID)

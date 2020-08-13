@@ -5,6 +5,14 @@ Imports Nethereum.StandardTokenEIP20.ContractDefinition
 Public Class TransferEvent
     Public Sub New(err As Exception)
         LastError = err
+        If TypeOf err Is LostTransactionException Then
+            Dim lte = DirectCast(err, LostTransactionException)
+            Me.Coin = lte.coin
+            Me.From = lte.fromAddress
+            Me.To = lte.toAddress
+            Me.Amount = CDec(lte.amount.Value)
+            Me.TxID = lte.txID
+        End If
     End Sub
     Public Sub New(coin As CryptoCoin, ev As EventLog(Of TransferEventDTO))
         Me.Coin = coin

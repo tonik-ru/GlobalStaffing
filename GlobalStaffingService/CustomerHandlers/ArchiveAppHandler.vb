@@ -12,7 +12,7 @@ Public Class ArchiveAppHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Dim currentAppID As Integer
-
+        If Not GasPriceHandler.GasPriceReady Then Return
         Try
             Dim grpList = Wallets.Select(Function(x) x.appGroupID).ToList
             Dim coins = CoinList.Where(Function(x) x.CoinCode.ToLower = "usdc" Or x.CoinCode.ToLower = "eth").ToList 'TODO ask If we need another eth coins then change to isETHBlockchain

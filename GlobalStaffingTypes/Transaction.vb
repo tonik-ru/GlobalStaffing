@@ -52,7 +52,7 @@
         additionalReserve = Common.ConvertDecimal(R("additionalReserve"))
         cancelBy = Common.ConvertDecimal(R("cancelBy"))
         lostTxID = GlobalStaffing.Common.ConvertString(R("lostTxID"))
-
+        ActiveTransactions = 0 'Common.ConvertInteger(R("activeTransactions"))
         inv = Nothing
         If externalPrivateInvoiceID > 0 Then
             inv = New GlobalStaffing.InvoiceBase()
@@ -104,6 +104,7 @@
     Public Property additionalReserve As Decimal
     Public Property cancelBy As Integer
     Public Property lostTxID As String
+    Public Property ActiveTransactions As Integer
 
     Public Overrides Function ToString() As String
         Return id.ToString & " " & fromAmount

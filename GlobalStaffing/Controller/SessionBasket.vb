@@ -3,6 +3,7 @@ Imports System.Net
 Imports System.Threading.Tasks
 Imports Soss.Client
 Imports GlobalStaffingCrypto
+Imports System.Numerics
 
 <Serializable()>
 Public Class SessionBasket
@@ -2118,7 +2119,13 @@ Public Class SessionBasket
 
     End Function
 
-    Public Shared Async Function RecommendedGasPriceAsync(ConvertToUSD As Boolean) As Task(Of Dictionary(Of String, Decimal))
+    Public Shared Async Function RecommendedGasPriceAsync(ConvertToUSD As Boolean) As Task(Of Dictionary(Of String, BigInteger))
+        Return Await Eth.GetGasPrices().ConfigureAwait(False)
+    End Function
+
+
+
+    Public Shared Async Function RecommendedGasPriceEthGasStationAsync(ConvertToUSD As Boolean) As Task(Of Dictionary(Of String, Decimal))
         Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
         Dim json As String
         Using wc As New WebClient

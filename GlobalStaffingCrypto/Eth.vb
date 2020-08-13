@@ -45,6 +45,9 @@ Public Class Eth
     Public Shared Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get
             SyncLock syncRecommendedGasPrice
+                'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+                'Dim gp = web3.Eth.GasPrice.SendRequestAsync().GetAwaiter().GetResult()
+
                 Return _RecommendedGasPrice(If(gasSpeed, defaultGasSpeed))
             End SyncLock
         End Get
@@ -1112,9 +1115,51 @@ Public Class Eth
 
     Public Shared Async Function LoadBlock(number As BigInteger) As Task(Of BlockWithTransactions)
         Await Eth.Log("LoadBlock").ConfigureAwait(False)
+        Try
+            Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+            Return Await web3.Eth.Blocks.GetBlockWithTransactionsByNumber().SendRequestAsync(New BlockParameter(New HexBigInteger(number))).ConfigureAwait(False)
+        Catch ex As Exception
+            Return Nothing
+        End Try
+    End Function
 
-        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
-        Return Await web3.Eth.Blocks.GetBlockWithTransactionsByNumber().SendRequestAsync(New BlockParameter(number)).ConfigureAwait(False)
+    Public Shared Async Function GetGasPrices() As Task(Of Dictionary(Of String, BigInteger))
+        Await Eth.Log("GetGasPrices").ConfigureAwait(False)
+
+        Dim lb = Await GetParityLastBlockAsync().ConfigureAwait(False)
+        Dim bwt As New BlockWithTransactions With {.Transactions = New Transaction() {}}
+        While bwt Is Nothing OrElse bwt.Transactions.Count < 100
+            bwt = Await LoadBlock(lb).ConfigureAwait(False)
+            lb -= 1
+        End While
+        Dim gp As HexBigInteger
+        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+            gp = Await web3.Eth.GasPrice.SendRequestAsync().ConfigureAwait(False)
+        Finally
+            NodeAccessLimit.Release(1)
+        End Try
+
+        Dim avg = bwt.Transactions.Select(Function(x) CDec(x.GasPrice.Value)).Average
+        Dim prices = bwt.Transactions.Select(Function(x) CDec(x.GasPrice.Value)).Where(Function(y) y >= (avg * 0.5) AndAlso y <= (avg * 1.5))
+        Dim grp = prices.GroupBy(Function(x) x)
+        Dim median = grp.Select(Function(x) x.Key * x.Count).Sum / prices.Count
+        Dim median2 = grp.Where(Function(x) x.Key <= median).Select(Function(x) x.Key * x.Count).Sum / prices.Where(Function(y) y <= median).Count
+
+        'Dim sigma = Math.Sqrt(bwt.Transactions.Select(Function(x) Math.Pow(avg - CDec(x.GasPrice.Value), 2)).Average)
+
+        Dim ret As New Dictionary(Of String, BigInteger)
+        ret.Add("safeLow", CDec(Math.Round(prices.Min / 100000000.0) * 100000000.0))
+        ret.Add("average", CDec(Math.Round((median2 + prices.Min) / 200000000.0) * 100000000.0))
+        ret.Add("fast", CDec(Math.Round(median2 / 100000000.0) * 100000000.0))
+        ret.Add("fastest", CDec(Math.Round(median / 100000000.0) * 100000000.0))
+
+        'Dim gasTable = String.Join(vbCrLf, bwt.Transactions.Select(Function(x) (CDec(x.GasPrice.Value) / CDec(1000000000.0)).ToString))
+        'gasTable.ToString()
+
+        Return ret
+
     End Function
 
     Public Shared Async Function Log(text As String) As Task

@@ -14,6 +14,7 @@ Public Class RefundWalletHandler
     Protected Overrides Async Function RunAsync() As Task
         Dim currentTransaction As Transaction = Nothing
         Dim lastException As Exception = Nothing
+        If Not GasPriceHandler.GasPriceReady Then Return
         Try
             If StartDate > Now Then Return
             If String.IsNullOrEmpty(RefundWallet) Then Return

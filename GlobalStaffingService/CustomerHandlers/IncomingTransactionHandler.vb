@@ -9,7 +9,7 @@ Public Class IncomingTransactionHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             If StartDate > Now Then Return
-
+            If Not GasPriceHandler.GasPriceReady Then Return
             Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spAllowIncomingTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
             If dt.Rows(0)("flag") = "0" Then
                 Return

@@ -10,6 +10,7 @@ Public Class ReplenishmentHandler
     Shared Property ethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = ""}
 
     Protected Overrides Async Function RunAsync() As Task
+        If Not GasPriceHandler.GasPriceReady Then Return
         Try
 
             If isIntermediateReplenishmentAvailable Then

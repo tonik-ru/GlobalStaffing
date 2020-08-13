@@ -12,7 +12,7 @@ Public Class InterestWalletHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Dim currentTransaction As InvestTransaction = Nothing
-
+        If Not GasPriceHandler.GasPriceReady Then Return
         Try
             If StartDate > Now Then Return
 
@@ -321,15 +321,19 @@ Public Class InterestWalletHandler
         pList.Add(New SqlParameter("@customerID", CustomerID))
         If A.updateDate < Today Then
             A.pendingAccrual += A.dailyAccrual * Math.Floor((Today - A.updateDate.Date).TotalDays)
-            pList.Add(New SqlParameter("@pendingAccrual", A.pendingAccrual))
         End If
         If A.marketAccrued <> acc.total_accrued Then
-            A.lastAccrualDt = Today
+            If A.nextPayoutDt <= Today Then
+                A.lastAccrualDt = A.nextPayoutDt
+            Else
+                A.lastAccrualDt = Today
+            End If
             pList.Add(New SqlParameter("@lastAccrualDt", A.lastAccrualDt))
             A.accrued += A.pendingAccrual
             pList.Add(New SqlParameter("@accrued", A.accrued))
             A.pendingAccrual = 0
         End If
+        pList.Add(New SqlParameter("@pendingAccrual", A.pendingAccrual))
         A.marketAccrued = acc.total_accrued
         pList.Add(New SqlParameter("@marketAccrued", A.marketAccrued))
         A.marketDailyAccrual = acc.daily_accrual
