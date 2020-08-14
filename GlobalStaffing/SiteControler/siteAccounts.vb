@@ -716,6 +716,28 @@ Public Class siteAccounts
             html.Append("</div></div>")
 
         End If
+
+        If primaryAccount Then
+            html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Proxy Wallet: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Proxy Wallet will be ceated in case coin exchange needed. Only needed funds will be exposed for coin exchange operation.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee (gas fee) will apply in order to complete this process.', 'Proxy Wallet', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+            html.Append("<div class='col-sm-9'>
+                        <select id='cboRecreate' name='cboUseIntermediate' class='form-control' onchange='accountsEditProp()'>
+                            <option value='0' " & If(Val(R("useIntermediate").ToString) = eChoice.Auto, " selected='selected' ", "") & ">Auto</option>
+                            <option value='1' " & If(Val(R("useIntermediate").ToString) = eChoice.Yes, " selected='selected' ", "") & ">On</option>
+                            <option value='2' " & If(Val(R("useIntermediate").ToString) = eChoice.No, " selected='selected' ", "") & ">Off</option>
+                        </select>
+                        </div></div>")
+
+            html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Threat Monitor: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('System will monitor wallet for any unauthorized transactions and will attempt to move funds out to safe location before they can be stolen.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee (gas fee) will apply in order to complete this process.', 'Threat Monitor', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+            html.Append("<div class='col-sm-9'>
+                        <select id='cboRecreate' name='cboClearGas' class='form-control' onchange='accountsEditProp()'>
+                            <option value='0' " & If(Val(R("clearGas").ToString) = eChoice.Auto, " selected='selected' ", "") & ">Auto</option>
+                            <option value='1' " & If(Val(R("clearGas").ToString) = eChoice.Yes, " selected='selected' ", "") & ">On</option>
+                            <option value='2' " & If(Val(R("clearGas").ToString) = eChoice.No, " selected='selected' ", "") & ">Off</option>
+                        </select>
+                        </div></div>")
+
+        End If
+
         html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")
         'html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -1132,6 +1154,8 @@ Public Class siteAccounts
 
         Dim recreateInterval As Integer = Val(ReqParams("cboRecreate"))
         Dim cboLocked = Val(ReqParams("cboLocked"))
+        Dim cboUseIntermediate = Val(ReqParams("cboUseIntermediate"))
+        Dim cboClearGas = Val(ReqParams("cboClearGas"))
         Dim cardExternalID As String = ""
         Dim groupID As Object = DBNull.Value
         Dim clearSecretKey As Boolean = False
@@ -1290,6 +1314,9 @@ Public Class siteAccounts
             ElseIf mode = "wallet" Then
                 params.Add(New SqlParameter("@autoReplenish", autoReplenish))
                 params.Add(New SqlParameter("@recreateInterval", recreateInterval))
+
+                params.Add(New SqlParameter("@ClearGas", cboClearGas))
+                params.Add(New SqlParameter("@UseIntermediate", cboUseIntermediate))
             End If
 
 

@@ -97,7 +97,7 @@ Public Class Exchanges
             End If
 
 
-            Dim accounts As ExchangeService.BalanceAccountInfo() = client.ListBinanceBalances.Accounts
+            Dim accounts As ExchangeService.BalanceAccountInfo() = client.ListBinanceBalances(False).Accounts
             For Each A As ExchangeService.BalanceAccountInfo In accounts
                 If A.Balances IsNot Nothing AndAlso A.Balances.FirstOrDefault(Function(x) x.BalanceUSD > 0) IsNot Nothing _
                     AndAlso (cboAsset.SelectedValue = "" OrElse A.Balances.FirstOrDefault(Function(x) x.Asset = cboAsset.SelectedValue AndAlso x.BalanceUSD > 0) IsNot Nothing) _

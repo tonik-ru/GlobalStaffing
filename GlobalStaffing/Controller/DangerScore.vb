@@ -35,13 +35,14 @@ Public Class DangerScore
             Case eID.velocity1 : Return -25
             Case eID.velocity2 : Return -50
             Case eID.velocity3 : Return -100
-            Case eID.loginDistance : Return -75
+            Case eID.loginDistance : Return -50
+            Case eID.loginDistance2 : Return -75
             Case eID.irreglarHours80 : Return -10
             Case eID.irreglarHours90 : Return -50
             Case eID.newDevice : Return -25
             Case eID.newLocation : Return -25
             Case eID.verificationAttempt : Return -100
-            Case eID.securityChanges : Return -75
+            Case eID.securityChanges : Return -25
             Case eID.newProfile : Return -25
             Case eID.avgPayment : Return -25
             Case eID.transfer30 : Return -50
@@ -72,19 +73,20 @@ Public Class DangerScore
         velocity2 = 14
         velocity3 = 15
         loginDistance = 16
-        irreglarHours80 = 17
-        irreglarHours90 = 18
-        newDevice = 19
-        newLocation = 20
-        verificationAttempt = 21
-        securityChanges = 22
-        newProfile = 23
-        avgPayment = 24
-        transfer30 = 25
-        transfer50 = 26
-        transfer90 = 27
-        giftCard = 28
-        giftCardCount = 29
-        notificationsChanges = 30
+        loginDistance2 = 17
+        irreglarHours80 = 18
+        irreglarHours90 = 19
+        newDevice = 20
+        newLocation = 21
+        verificationAttempt = 22
+        securityChanges = 23
+        newProfile = 24
+        avgPayment = 25
+        transfer30 = 26
+        transfer50 = 27
+        transfer90 = 28
+        giftCard = 29
+        giftCardCount = 30
+        notificationsChanges = 31
     End Enum
 End Class

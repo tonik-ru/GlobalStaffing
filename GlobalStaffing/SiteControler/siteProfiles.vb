@@ -258,17 +258,19 @@ Public Class siteProfiles
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Limits</span></div>")
         html.Append("<div class='form-group row'>")
         html.Append("   <div class='col-sm-12'><div class='row'><Label Class='col-sm-3 col-form-label'>Limit:</label><div class='col-sm-9'>")
-        html.Append("<select id='cboLimitType' name='cboLimitType' class='d-none' onchange='profilesEditXtra(this)'><option value='0' selected>No Limit</option><option value='1'>Per Transaction</option><option value='2'>Weekly</option><option value='3'>Monthly</option></select>")
+        html.Append("<select id='cboLimitType' name='cboLimitType' class='d-none' onchange='profilesEditXtra(this)'>
+                        <option value='0' " & If(Profile.fiatLimit30Day = 0 AndAlso Profile.fiatLimit7Day = 0, "selected", "") & ">No Limit</option>
+                        <option value='1' " & If(Profile.fiatLimit30Day = 0 AndAlso Profile.fiatLimit7Day > 0, "selected", "") & ">Weekly</option>
+                        <option value='2' " & If(Profile.fiatLimit30Day > 0 AndAlso Profile.fiatLimit7Day = 0, "selected", "") & ">Monthly</option></select>")
         html.Append("<div class='gsContextMenu nkd tiny wa dib align-vt' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboLimitType'>
                         <span>Monthly</span>
                         <div class='gs_cmw animated fadeIn animated-fast'>
                         <span class='gs_cm_item' value='0'>No Limit</span>
-                        <span class='gs_cm_item' value='1'>Per Transaction</span>
-                        <span class='gs_cm_item' value='2'>Weekly</span>
-                        <span class='gs_cm_item' value='3'>Monthly</span>
+                        <span class='gs_cm_item' value='1'>Weekly</span>
+                        <span class='gs_cm_item' value='2'>Monthly</span>
                         </div>
                         </div>")
-        html.Append("       <input type='text' id='txtLimit' name='txtLimit' class='form-control wa dib align-vt' data-format='currency' placeholder='Limit Amount...' value='" & Math.Floor(Profile.fiatLimit30Day * 100) / 100 & "'/>")
+        html.Append("       <input type='text' id='txtLimit' name='txtLimit' class='form-control wa dib align-vt' data-format='currency' placeholder='Limit Amount...' value='" & Math.Floor(Math.Max(Profile.fiatLimit30Day, Profile.fiatLimit7Day) * 100) / 100 & "'/>")
         html.Append("   </div>")
         html.Append("   </div></div>")
         'html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>30-day Limit:</label><div class='col-sm-6'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Profile.fiatLimit30Day * 100) / 100 & "'/></div></div></div>")
@@ -613,8 +615,10 @@ Public Class siteProfiles
 
 
         Dim limit As String
-        If Val(R("fiatLimit7day").ToString) > 0 OrElse Val(R("fiatLimit30day").ToString) > 0 Then
-            limit = "7day: " & FormatCurrency(Val(R("fiatLimit7day").ToString)) & "<br/>30day: " & FormatCurrency(Val(R("fiatLimit30day").ToString))
+        If Val(R("fiatLimit7day").ToString) > 0 Then
+            limit = "7day: " & FormatCurrency(Val(R("fiatLimit7day").ToString))
+        ElseIf Val(R("fiatLimit30day").ToString) > 0 Then
+            limit = "30day: " & FormatCurrency(Val(R("fiatLimit30day").ToString))
         Else
             limit = "no limit"
         End If
@@ -712,8 +716,8 @@ Public Class siteProfiles
             withdrawAppID As String = ReqParams("cboWithdrawApp"),
             Wallet As String = ReqParams("txtWallet"),
             CoinCode As String = ReqParams("cboCoin"),
-            Limit7 As String = ReqParams("txtLimit7"),
-            Limit30 As String = ReqParams("txtLimit30"),
+            Limit7 As String = If(ReqParams("cboLimitType") = "1", ReqParams("txtLimit"), ""),
+            Limit30 As String = If(ReqParams("cboLimitType") = "2", ReqParams("txtLimit"), ""),
             Anonymous As eAnonymousType = Val(ReqParams("cboAnonymous")),
             accountingCompanySale As String = ReqParams("txtSalesQB"),
             accountingCompanySaleProxyID As String = ReqParams("cboProxy"),

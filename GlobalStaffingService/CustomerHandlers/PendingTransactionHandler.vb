@@ -1237,7 +1237,7 @@ Public Class PendingTransactionHandler
                     Else
                         Dim res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(fromWallet, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
                                     ExchangeInfo1, "T" + T.id.ToString(), P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
-                                    T.transactionSpeed + 1, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, RefundWallet, T.fromAmount).ConfigureAwait(False)
+                                    eTransferSpeed.Normal, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, RefundWallet, T.fromAmount).ConfigureAwait(False)
                         pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
 
                         If T.toAmountFixed = False Then

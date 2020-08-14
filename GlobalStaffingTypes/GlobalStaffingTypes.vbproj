@@ -98,6 +98,7 @@
     <Compile Include="DestinationProfile.vb" />
     <Compile Include="eAccountType.vb" />
     <Compile Include="eAnonymousType.vb" />
+    <Compile Include="eChoice.vb" />
     <Compile Include="eDestinationProfileType.vb" />
     <Compile Include="eExchangeType.vb" />
     <Compile Include="eFeeType.vb" />

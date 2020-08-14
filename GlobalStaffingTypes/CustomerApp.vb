@@ -31,6 +31,8 @@ Public Class CustomerApp
         recreateInterval = GlobalStaffing.Common.ConvertInteger(R("recreateInterval"))
         recreateCheckDate = Common.ConvertDate(R("recreateCheckDate"))
         groupID = GlobalStaffing.Common.ConvertInteger(R("groupID"))
+        clearGas = Common.ConvertInteger(R("clearGas"))
+        useIntermediate = Common.ConvertInteger(R("useIntermediate"))
         isMultisig = GlobalStaffing.Common.ConvertBoolean(R("multisig"))
 
         InvestTypeID = GlobalStaffing.Common.ConvertInteger(R("investTypeID"))
@@ -88,6 +90,8 @@ Public Class CustomerApp
     Public Property recreateInterval As Integer
     Public Property recreateCheckDate As DateTime
     Public Property groupID As Integer
+    Public Property clearGas As eChoice
+    Public Property useIntermediate As eChoice
 
     Public Property InvestTypeID As eInvestAccountType
     Public Property InvestAccountID As String

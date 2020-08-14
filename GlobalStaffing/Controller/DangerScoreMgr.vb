@@ -98,6 +98,8 @@ Public Class DangerScoreMgr
 
         If User.DistanceStatus = 2 Then
             output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.loginDistance))
+        ElseIf User.DistanceStatus = 3 Then
+            output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.loginDistance2))
         End If
 
         If User.TimeStatus = 1 Then
@@ -114,7 +116,7 @@ Public Class DangerScoreMgr
             output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.newLocation))
         End If
 
-        If User.VerificationAttempts > 2 Then
+        If User.VerificationAttempts >= 2 Then
             output.Add(New DangerScore(GlobalStaffing.DangerScore.eID.verificationAttempt))
         End If
 

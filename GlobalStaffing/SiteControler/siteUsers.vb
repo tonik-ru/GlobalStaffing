@@ -635,38 +635,37 @@ Public Class siteUsers
         Dim chkConfirmOutgoing = ReqParams("chkConfirmOutgoing") = "1",
             chkSigninAlertSMS = ReqParams("chkSigninAlertSMS") = "1"
 
-        Dim saveUserNotification As Boolean = ReqParams("chkNotifyPaymentSMS") <> "" OrElse
-            chkNotifyPaymentCompleteSMS = ReqParams("chkNotifyPaymentCompleteSMS") <> "" OrElse
-            chkNotifyIncomeSMS = ReqParams("chkNotifyIncomeSMS") <> "" OrElse
-            chkNotifyNewPayeeSMS = ReqParams("chkNotifyNewPayeeSMS") <> "" OrElse
-            chkNotifyPaymentEmail = ReqParams("chkNotifyPaymentEmail") <> "" OrElse
-            chkNotifyPaymentCompleteEmail = ReqParams("chkNotifyPaymentCompleteEmail") <> "" OrElse
-            chkNotifyIncomeEmail = ReqParams("chkNotifyIncomeEmail") <> "" OrElse
-            chkNotifyNewPayeeEmail = ReqParams("chkNotifyNewPayeeEmail") <> ""
-
-        Dim saveCustomerNotification As Boolean = ReqParams("chkConfirmOutgoing") <> "" OrElse
-            ReqParams("chkSigninAlertSMS") <> ""
+        Dim saveUserNotification As Boolean
+        Dim saveCustomerNotification As Boolean
 
         Dim verificationNeeded As Boolean = False
-        If saveUserNotification Then
-            If chkNotifyNewPayeeEmail = False AndAlso SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.Email) Then
-                verificationNeeded = True
-            End If
-            If chkNotifyNewPayeeSMS = False AndAlso SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.SMS) Then
-                verificationNeeded = True
-            End If
-            If chkNotifyPaymentEmail = False AndAlso SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.Email) Then
-                verificationNeeded = True
-            End If
-            If chkNotifyPaymentSMS = False AndAlso SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.SMS) Then
-                verificationNeeded = True
-            End If
+
+        If chkNotifyNewPayeeEmail <> SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.Email) Then
+            verificationNeeded = True
+            saveUserNotification = True
         End If
-        If saveCustomerNotification Then
-            If chkConfirmOutgoing = False AndAlso C.ConfirmPaymentSMS Then
-                verificationNeeded = True
-            End If
+        If chkNotifyNewPayeeSMS <> SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.SMS) Then
+            verificationNeeded = True
+            saveUserNotification = True
         End If
+        If chkNotifyPaymentEmail <> SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.Email) Then
+            verificationNeeded = True
+            saveUserNotification = True
+        End If
+        If chkNotifyPaymentSMS <> SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.SMS) Then
+            verificationNeeded = True
+            saveUserNotification = True
+        End If
+
+        If chkConfirmOutgoing <> C.ConfirmPaymentSMS Then
+            verificationNeeded = True
+            saveCustomerNotification = True
+        End If
+        If chkSigninAlertSMS <> C.SigninAlertSMS Then
+            verificationNeeded = True
+            saveCustomerNotification = True
+        End If
+
 
         Dim errors As New List(Of DataItem)
 
@@ -722,6 +721,9 @@ Public Class siteUsers
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
                 C.TimeStamp = DT.Rows(0).Item("timeStamp")
+
+                SessionBasket.Visitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
             End If
 
             Dim js As New Script.Serialization.JavaScriptSerializer()
@@ -730,7 +732,9 @@ Public Class siteUsers
             message.Add(New DataItem With {.ID = "info", .Value = "Notifications", .Value2 = "Notifications saved successfully"})
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-            res.Content = New StringContent(js.Serialize(message), Encoding.UTF8, "application/json")
+            If saveUserNotification OrElse saveCustomerNotification Then
+                res.Content = New StringContent(js.Serialize(message), Encoding.UTF8, "application/json")
+            End If
             Return res
         Else
             Dim js As New Script.Serialization.JavaScriptSerializer()

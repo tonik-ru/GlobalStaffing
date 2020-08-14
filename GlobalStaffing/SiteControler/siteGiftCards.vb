@@ -59,6 +59,14 @@ Public Class siteGiftCards
                     <option value='2'>Monero</option>
                 </select>"
         End If
+        profileSettings &= "<div class='d-flex flex-vm gc_anonymdd'>
+                            <Label>Transfer Speed:</lable>
+                    <select id='cboSpeed' name='cboSpeed'>
+                        <option value='0'>Slow</option>
+                        <option value='1'>Average</option>
+                        <option value='2'>Fast</option>
+                        <option value='3'>Very Fast</option>
+                    </select>"
 
         Dim instructions As Boolean = card.redeemUrl <> "" OrElse card.redeemInstructions <> ""
         Dim description As Boolean = card.description <> ""

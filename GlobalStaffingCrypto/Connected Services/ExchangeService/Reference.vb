@@ -3422,6 +3422,9 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ProxyField As ExchangeService.ProxyAccount
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ResolveDepositAddressField As Boolean
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -3467,6 +3470,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.ProxyField, value) <> true) Then
                     Me.ProxyField = value
                     Me.RaisePropertyChanged("Proxy")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ResolveDepositAddress() As Boolean
+            Get
+                Return Me.ResolveDepositAddressField
+            End Get
+            Set
+                If (Me.ResolveDepositAddressField.Equals(value) <> true) Then
+                    Me.ResolveDepositAddressField = value
+                    Me.RaisePropertyChanged("ResolveDepositAddress")
                 End If
             End Set
         End Property
@@ -3551,6 +3567,9 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private BalanceUSDField As Decimal
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private DepositAddressField As String
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -3609,6 +3628,19 @@ Namespace ExchangeService
                 If (Me.BalanceUSDField.Equals(value) <> true) Then
                     Me.BalanceUSDField = value
                     Me.RaisePropertyChanged("BalanceUSD")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property DepositAddress() As String
+            Get
+                Return Me.DepositAddressField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.DepositAddressField, value) <> true) Then
+                    Me.DepositAddressField = value
+                    Me.RaisePropertyChanged("DepositAddress")
                 End If
             End Set
         End Property
@@ -5958,10 +5990,10 @@ Namespace ExchangeService
         Function GetBalancesAsync(ByVal req As ExchangeService.GetBalancesRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetBalancesResult)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListBinanceBalances", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesResponse")>  _
-        Function ListBinanceBalances() As ExchangeService.ListBalancesResult
+        Function ListBinanceBalances(ByVal resolveDepositAddress As Boolean) As ExchangeService.ListBalancesResult
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListBinanceBalances", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesResponse")>  _
-        Function ListBinanceBalancesAsync() As System.Threading.Tasks.Task(Of ExchangeService.ListBalancesResult)
+        Function ListBinanceBalancesAsync(ByVal resolveDepositAddress As Boolean) As System.Threading.Tasks.Task(Of ExchangeService.ListBalancesResult)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethod", ReplyAction:="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethodResponse")>  _
         Function CreateSendWyrePaymentMethod(ByVal req As ExchangeService.CreatePaymentMethodRequest) As ExchangeService.BankAccount
@@ -6141,12 +6173,12 @@ Namespace ExchangeService
             Return MyBase.Channel.GetBalancesAsync(req)
         End Function
         
-        Public Function ListBinanceBalances() As ExchangeService.ListBalancesResult Implements ExchangeService.ITokensExchangeService.ListBinanceBalances
-            Return MyBase.Channel.ListBinanceBalances
+        Public Function ListBinanceBalances(ByVal resolveDepositAddress As Boolean) As ExchangeService.ListBalancesResult Implements ExchangeService.ITokensExchangeService.ListBinanceBalances
+            Return MyBase.Channel.ListBinanceBalances(resolveDepositAddress)
         End Function
         
-        Public Function ListBinanceBalancesAsync() As System.Threading.Tasks.Task(Of ExchangeService.ListBalancesResult) Implements ExchangeService.ITokensExchangeService.ListBinanceBalancesAsync
-            Return MyBase.Channel.ListBinanceBalancesAsync
+        Public Function ListBinanceBalancesAsync(ByVal resolveDepositAddress As Boolean) As System.Threading.Tasks.Task(Of ExchangeService.ListBalancesResult) Implements ExchangeService.ITokensExchangeService.ListBinanceBalancesAsync
+            Return MyBase.Channel.ListBinanceBalancesAsync(resolveDepositAddress)
         End Function
         
         Public Function CreateSendWyrePaymentMethod(ByVal req As ExchangeService.CreatePaymentMethodRequest) As ExchangeService.BankAccount Implements ExchangeService.ITokensExchangeService.CreateSendWyrePaymentMethod

@@ -36,6 +36,10 @@ Public Class ReplenishmentHandler
                     Dim pID As Integer = reader.GetValue("EthReplenishmentFromProfile", GetType(Integer))
                     Await CheckGasWallet(PendingTransactionHandler.EthReplenishment.FromAddress, pID).ConfigureAwait(False)
                 End If
+
+                If CustomerID = 33 Then
+                    Await CheckExchangeReserve().ConfigureAwait(False)
+                End If
             End If
 
         Catch ex As Exception
@@ -203,6 +207,27 @@ Public Class ReplenishmentHandler
 
             PrivateInvoice.Save(CN, 1, transactionID, CustomerID)
         End If
+
+        Return True
+    End Function
+
+    Private Async Function CheckExchangeReserve() As Task(Of Boolean)
+        Dim CN As New SqlConnection(Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim DT As DataTable
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", CustomerID))
+        DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetReserveExchanges", params.ToArray).ConfigureAwait(False)
+
+        Dim client As New ExchangeService.TokensExchangeServiceClient
+        Dim accounts As ExchangeService.BalanceAccountInfo() = client.ListBinanceBalances(True).Accounts
+        For Each A As ExchangeService.BalanceAccountInfo In accounts
+            For Each B In A.Balances
+                Select Case B.Asset
+                    Case "USDC", "USDT", "ETH", "BTC"
+                End Select
+            Next
+        Next
 
         Return True
     End Function

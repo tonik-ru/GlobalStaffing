@@ -2009,9 +2009,9 @@ Public Class SessionBasket
     Public Shared Function NetworkFee(CoinCode As String) As Decimal
         Select Case CoinCode.ToLower
             Case "usdc", "usdt", "dai"
-                Return RecommendedGasPrice() * 50000
+                Return RecommendedGasPrice() * 60000
             Case "eth"
-                Return RecommendedGasPrice() * 25000
+                Return RecommendedGasPrice() * 21000
             Case Else
                 Return 0
         End Select
@@ -2037,9 +2037,9 @@ Public Class SessionBasket
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
-                    gasPrice = Task.Run(Async Function() Await RecommendedGasPriceAsync(True).ConfigureAwait(False)).GetAwaiter().GetResult()("recommended")
-
-                    cache.Insert(key, gasPrice, New CreatePolicy(3, True), True, False)
+                    gasPrice = CDec(Task.Run(Async Function() Await RecommendedGasPriceAsync(True).ConfigureAwait(False)).GetAwaiter().GetResult()("recommended"))
+                    gasPrice = gasPrice / Math.Pow(10, 18)
+                    cache.Insert(key, gasPrice, New CreatePolicy(2, True), True, False)
 
                 Catch ex As Exception
                     Throw New Exception("Populate Cache Error", ex)
@@ -2120,7 +2120,26 @@ Public Class SessionBasket
     End Function
 
     Public Shared Async Function RecommendedGasPriceAsync(ConvertToUSD As Boolean) As Task(Of Dictionary(Of String, BigInteger))
-        Return Await Eth.GetGasPrices().ConfigureAwait(False)
+        Dim prices = Await Eth.GetGasPrices().ConfigureAwait(False)
+
+        If ConvertToUSD Then
+            Dim fieldName As String = Nothing
+            Try
+                Dim reader = New AppSettingsReader()
+                fieldName = reader.GetValue("EthSelectGasPrice", GetType(String))
+            Catch ex As Exception
+
+            End Try
+
+            If String.IsNullOrEmpty(fieldName) OrElse prices.ContainsKey(fieldName) = False Then fieldName = "average"
+            Dim ethAmount As Decimal = CDec(prices(fieldName))
+            Dim usdAmount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USDC", ethAmount).ConfigureAwait(False))
+            Dim dict As New Dictionary(Of String, BigInteger)
+            dict("recommended") = usdAmount
+            Return dict
+        Else
+            Return prices
+        End If
     End Function
 
 
