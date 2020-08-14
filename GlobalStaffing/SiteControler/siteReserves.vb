@@ -20,10 +20,7 @@ Public Class siteReserves
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("@walletID", walletID)})
 
-        Dim gasPrice = Task.Run(Async Function() Await SessionBasket.RecommendedGasPriceAsync(False).ConfigureAwait(False)).GetAwaiter().GetResult()
-        For Each pair In gasPrice
-            Eth.RecommendedGasPrice(pair.Key) = pair.Value
-        Next
+        Task.Run(Async Function() Await GasMgr.RefreshGasPriceAsync().ConfigureAwait(False)).GetAwaiter().GetResult()
 
 
 

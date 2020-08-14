@@ -87,7 +87,7 @@ Public Class ReplenishmentHandler
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetPendingTransactionsCount", pList.ToArray).ConfigureAwait(False)
         If CInt(DT.Rows(0)("cnt")) = 0 Then
             Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Address, ethcoin).ConfigureAwait(False))
-            Dim amount = ethBalance - CDec(Eth.RecommendedGasPrice("fast")) * 21000D
+            Dim amount = ethBalance - CDec(Eth.RecommendedGasPrice("fast")) * CDec(GlobalStaffing.GasMgr.GasMultipier(coinCode))
             If amount > 0 Then
                 Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(Address, privateKey, signerKey, replenishment.FromAddress, ethcoin, amount, "fast", Nothing).ConfigureAwait(False)
                 Return result.TxID

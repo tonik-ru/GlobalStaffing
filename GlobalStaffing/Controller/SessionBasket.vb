@@ -2006,186 +2006,6 @@ Public Class SessionBasket
         End If
     End Function
 
-    Public Shared Function NetworkFee(CoinCode As String) As Decimal
-        Select Case CoinCode.ToLower
-            Case "usdc", "usdt", "dai"
-                Return RecommendedGasPrice() * 60000
-            Case "eth"
-                Return RecommendedGasPrice() * 21000
-            Case Else
-                Return 0
-        End Select
-    End Function
-    Public Shared Function RecommendedGasPrice() As Decimal
-        Dim key As String = "RecommendedGasPrice"
-
-        Dim gasPrice As Decimal = 0
-        If Web.HttpContext.Current IsNot Nothing Then
-            gasPrice = CType(Web.HttpContext.Current.Items(key), Decimal)
-        End If
-
-        If gasPrice > 0 Then
-            Return gasPrice
-        End If
-
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-
-        gasPrice = CType(cache.Retrieve(key, False), Decimal)
-
-        If gasPrice = 0 Then
-            Try
-                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
-
-                Try
-                    gasPrice = CDec(Task.Run(Async Function() Await RecommendedGasPriceAsync(True).ConfigureAwait(False)).GetAwaiter().GetResult()("recommended"))
-                    gasPrice = gasPrice / Math.Pow(10, 18)
-                    cache.Insert(key, gasPrice, New CreatePolicy(2, True), True, False)
-
-                Catch ex As Exception
-                    Throw New Exception("Populate Cache Error", ex)
-                Finally
-                    cache.Remove("lock-" & key)
-                End Try
-            Catch ex As Soss.Client.ObjectExistsException
-                gasPrice = CType(PollForCachedObj(key), Decimal)
-            Catch ex As Exception
-                Throw New Exception("Error getting RecommendedGasPrice", ex)
-            End Try
-        End If
-
-        If Web.HttpContext.Current IsNot Nothing Then
-            Web.HttpContext.Current.Items(key) = gasPrice
-        End If
-        Return gasPrice
-    End Function
-
-    Public Shared Async Function RecommendedFeeRateAsync(ConvertToUSD As Boolean) As Task(Of Dictionary(Of String, Decimal))
-        Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
-        Dim json As String
-        Using wc As New WebClient
-            json = Await wc.DownloadStringTaskAsync("https://bitcoinfees.earn.com/api/v1/fees/recommended").ConfigureAwait(False)
-        End Using
-        Dim obj = ser.DeserializeObject(json)
-        If TypeOf obj Is Dictionary(Of String, Object) Then
-            Dim d = CType(obj, Dictionary(Of String, Object))
-            Dim fieldName As String = Nothing
-            Dim reader = New AppSettingsReader()
-
-            If ConvertToUSD Then
-                Dim btcAmount As Decimal = 0
-                Try
-                    fieldName = reader.GetValue("EthSelectGasPrice", GetType(String))
-                    Select Case fieldName
-                        Case "safeLow"
-                            btcAmount = Convert.ToDecimal(d("hourFee"))
-                        Case "fast"
-                            btcAmount = Convert.ToDecimal(d("halfHourFee"))
-                        Case "fastest"
-                            btcAmount = Convert.ToDecimal(d("fastestFee"))
-                        Case Else
-                            btcAmount = (Convert.ToDecimal(d("hourFee")) + Convert.ToDecimal(d("halfHourFee"))) / 2
-                    End Select
-                Catch ex As Exception
-
-                End Try
-                Dim usdAmount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("BTC", "USDC", btcAmount).ConfigureAwait(False)) / CDec(100000000)
-                Dim dict As New Dictionary(Of String, Decimal)
-                dict("recommended") = usdAmount
-                Return dict
-            Else
-                Dim keys As String() = {"hourFee", "halfHourFee", "fastestFee"}
-                Dim dict As New Dictionary(Of String, Decimal)
-                For Each Key In keys
-                    Dim v As Object = Nothing
-                    If d.TryGetValue(Key, v) Then
-                        Dim btcKey As String = Nothing
-                        Select Case Key
-                            Case "hourFee"
-                                btcKey = "safeLow"
-                            Case "halfHourFee"
-                                btcKey = "fast"
-                            Case "fastestFee"
-                                btcKey = "fastest"
-                        End Select
-                        dict(btcKey) = Convert.ToDecimal(v)
-                    End If
-                Next
-                dict("average") = (dict("safeLow") + dict("fast")) / 2
-                Return dict
-            End If
-        Else
-            Throw New Exception("Couldn't retrieve fee rate from bitcoinfees.earn.com")
-        End If
-
-    End Function
-
-    Public Shared Async Function RecommendedGasPriceAsync(ConvertToUSD As Boolean) As Task(Of Dictionary(Of String, BigInteger))
-        Dim prices = Await Eth.GetGasPrices().ConfigureAwait(False)
-
-        If ConvertToUSD Then
-            Dim fieldName As String = Nothing
-            Try
-                Dim reader = New AppSettingsReader()
-                fieldName = reader.GetValue("EthSelectGasPrice", GetType(String))
-            Catch ex As Exception
-
-            End Try
-
-            If String.IsNullOrEmpty(fieldName) OrElse prices.ContainsKey(fieldName) = False Then fieldName = "average"
-            Dim ethAmount As Decimal = CDec(prices(fieldName))
-            Dim usdAmount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USDC", ethAmount).ConfigureAwait(False))
-            Dim dict As New Dictionary(Of String, BigInteger)
-            dict("recommended") = usdAmount
-            Return dict
-        Else
-            Return prices
-        End If
-    End Function
-
-
-
-    Public Shared Async Function RecommendedGasPriceEthGasStationAsync(ConvertToUSD As Boolean) As Task(Of Dictionary(Of String, Decimal))
-        Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
-        Dim json As String
-        Using wc As New WebClient
-            json = Await wc.DownloadStringTaskAsync("https://ethgasstation.info/json/ethgasAPI.json").ConfigureAwait(False)
-        End Using
-        Dim obj = ser.DeserializeObject(json)
-        If TypeOf obj Is Dictionary(Of String, Object) Then
-            Dim d = CType(obj, Dictionary(Of String, Object))
-            Dim fieldName As String = Nothing
-            Dim reader = New AppSettingsReader()
-
-            If ConvertToUSD Then
-                Try
-                    fieldName = reader.GetValue("EthSelectGasPrice", GetType(String))
-                Catch ex As Exception
-
-                End Try
-                If String.IsNullOrEmpty(fieldName) OrElse d.ContainsKey(fieldName) = False Then fieldName = "average"
-                Dim ethAmount As Decimal = Convert.ToDecimal(d(fieldName))
-                Dim usdAmount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USDC", ethAmount).ConfigureAwait(False)) / CDec(10000000000)
-                Dim dict As New Dictionary(Of String, Decimal)
-                dict("recommended") = usdAmount
-                Return dict
-            Else
-                Dim keys As String() = {"safeLow", "average", "fast", "fastest"}
-                Dim dict As New Dictionary(Of String, Decimal)
-                For Each Key In keys
-                    Dim v As Object = Nothing
-                    If d.TryGetValue(Key, v) Then
-                        dict(Key) = Convert.ToDecimal(v) * 100000000 ' price * 1e9(convert to Gwei) / 10(from api rule) => price * 1e8
-                    End If
-                Next
-                Return dict
-                'Dim gasPrice As Decimal = Convert.ToDecimal(d(fieldName)) * 100000000 ' price * 1e9(convert to Gwei) / 10(from api rule) => price * 1e8
-                'Return gasPrice
-            End If
-        Else
-            Throw New Exception("Couldn't retrieve gas from ethgasstation.info")
-        End If
-    End Function
-
     Public Shared Function BitPayGiftCards() As List(Of BitPayCard)
         Dim cards As List(Of BitPayCard) = CType(Web.HttpContext.Current.Items("BitPayGiftCards"), List(Of BitPayCard))
         If cards IsNot Nothing Then
@@ -2543,16 +2363,16 @@ Public Class SessionBasket
 
             Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
             If IncludeProfit Then
-                output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + NetworkFee(Customer.EntryWallet.CoinCode)
+                output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + GasMgr.NetworkFee(Customer.EntryWallet.CoinCode)
             Else
-                output = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + NetworkFee(Customer.EntryWallet.CoinCode)
+                output = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + GasMgr.NetworkFee(Customer.EntryWallet.CoinCode)
             End If
 
         Else
             If IncludeProfit Then
-                output = Customer.TotalFee(Customer.eFee.Wallet, NetworkFee(Customer.EntryWallet.CoinCode), usdcAmount)
+                output = Customer.TotalFee(Customer.eFee.Wallet, GasMgr.NetworkFee(Customer.EntryWallet.CoinCode), usdcAmount)
             Else
-                output = NetworkFee(Customer.EntryWallet.CoinCode)
+                output = GasMgr.NetworkFee(Customer.EntryWallet.CoinCode)
             End If
         End If
 

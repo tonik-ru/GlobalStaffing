@@ -857,11 +857,11 @@ Public Class PendingTransactionHandler
         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray()).ConfigureAwait(False)
     End Function
 
-    Private Async Function InsertTransactionFeeAsync(transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As Integer, txID As String, taskID As Integer) As Task
+    Private Async Function InsertTransactionFeeAsync(transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As eTransactrionFeeType, txID As String, taskID As Integer) As Task
         Await InsertTransactionFeeAsync(CustomerID, transactionID, userID, realAmount, filedAmount, typeID, txID, taskID, 0).ConfigureAwait(False)
     End Function
 
-    Friend Shared Async Function InsertTransactionFeeAsync(CustomerID As Integer, transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As Integer, txID As String, taskID As Integer, appGroupID As Integer) As Task
+    Friend Shared Async Function InsertTransactionFeeAsync(CustomerID As Integer, transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As eTransactrionFeeType, txID As String, taskID As Integer, appGroupID As Integer) As Task
         Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         Dim pList As New List(Of SqlParameter)
@@ -1237,7 +1237,7 @@ Public Class PendingTransactionHandler
                     Else
                         Dim res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(fromWallet, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
                                     ExchangeInfo1, "T" + T.id.ToString(), P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
-                                    eTransferSpeed.Normal, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, RefundWallet, T.fromAmount).ConfigureAwait(False)
+                                    eTransferSpeed.Safe, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, RefundWallet, T.fromAmount).ConfigureAwait(False)
                         pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
 
                         If T.toAmountFixed = False Then
@@ -1584,7 +1584,7 @@ Public Class PendingTransactionHandler
         Dim reservesAddress As String = FindReserveForChange(coin)
         Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), coin).ConfigureAwait(False))
         If coin.CoinCode.ToLower = "eth" Then
-            balance -= CDec(Eth.RecommendedGasPrice(Nothing)) * 21000
+            balance -= CDec(Eth.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier(coin.CoinCode)
         ElseIf coin.CoinCode.ToLower <> "btc" Then
             Try
                 Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)

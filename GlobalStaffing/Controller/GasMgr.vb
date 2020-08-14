@@ -1,0 +1,190 @@
+﻿Imports System.Net
+Imports System.Numerics
+Imports System.Threading.Tasks
+Imports Soss.Client
+
+Public Class GasMgr
+    Friend Shared sharedLock As New Object
+
+    Public Shared ReadOnly Property GasMultipier(CoinCode As String) As Integer
+        Get
+            Select Case CoinCode.ToLower
+                Case "usdc", "usdt", "dai"
+                    Return 60000
+                Case "eth"
+                    Return 21000
+                Case "btc"
+                    Return 400
+                Case Else
+                    Return 0
+            End Select
+        End Get
+    End Property
+
+    Public Shared Function NetworkFee(CoinCode As String) As Decimal
+        Select Case CoinCode.ToLower
+            Case "usdc", "usdt", "dai", "eth", "btc"
+                Dim list = Task.Run(Async Function() Await GasPriceAsync()).GetAwaiter.GetResult
+                Dim cents As Decimal = list("recommendedETHUSDC") * GasMultipier(CoinCode)
+                If CoinCode.ToLower = "btc" Then
+                    cents = cents / CDec(100000000)
+                Else
+                    cents = cents / CDec(Math.Pow(10, 18))
+                End If
+                Return Math.Ceiling(cents * 100) / 100
+            Case Else
+                Return 0
+        End Select
+    End Function
+
+    Public Shared Async Function GasPriceAsync(Optional ForceRefresh As Boolean = False) As Task(Of Dictionary(Of String, BigInteger))
+        Dim key As String = "Gas"
+
+        Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
+        Dim output As Dictionary(Of String, BigInteger) = Nothing
+
+        If Web.HttpContext.Current IsNot Nothing Then
+            output = CType(Web.HttpContext.Current.Items(key), Dictionary(Of String, BigInteger))
+        End If
+
+        If output IsNot Nothing Then
+            Return output
+        End If
+
+        If ForceRefresh = False Then
+            output = CType(cache.Retrieve(key, False), Dictionary(Of String, BigInteger))
+        End If
+
+        If output Is Nothing Then
+            output = Await RefreshGasPriceAsync.ConfigureAwait(False)
+        End If
+
+        If Web.HttpContext.Current IsNot Nothing Then
+            Web.HttpContext.Current.Items(key) = output
+        End If
+
+        Return output
+    End Function
+
+    Public Shared Async Function RefreshGasPriceAsync() As Task(Of Dictionary(Of String, BigInteger))
+        Dim t1 = RecommendedGasPriceAsync()
+        Dim t2 = RecommendedFeeRateAsync()
+        Await Task.WhenAll(t1, t2).ConfigureAwait(False)
+
+        Dim output As New Dictionary(Of String, BigInteger)
+
+        For Each pair In t1.Result
+            If pair.Key.EndsWith("USDC") = False Then
+                GlobalStaffingCrypto.Eth.RecommendedGasPrice(pair.Key) = pair.Value
+            End If
+            output.Add(pair.Key, pair.Value)
+        Next
+        Dim feeRate = t2.Result
+        For Each pair In feeRate
+            If pair.Key.EndsWith("USDC") = False Then
+                GlobalStaffingCrypto.Bitcoin.RecommendedFeeRate(pair.Key) = pair.Value
+            End If
+            output.Add(pair.Key, pair.Value)
+        Next
+
+        Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
+        Dim key As String = "Gas"
+
+        Try
+            cache.Insert("lock-" & key, sharedLock, New CreatePolicy(1), False, False)
+
+            Try
+                cache.Insert(key, output, New CreatePolicy(2, True), True, False)
+            Catch ex As Exception
+                Throw New Exception("Populate Cache Error", ex)
+            Finally
+                cache.Remove("lock-" & key)
+            End Try
+
+        Catch ex As Soss.Client.ObjectExistsException
+            output = CType(SessionBasket.PollForCachedObj(key), Dictionary(Of String, BigInteger))
+        Catch ex As Exception
+            Throw New Exception("Error getting RefreshGasPriceAsync", ex)
+        End Try
+
+        Return output
+    End Function
+
+
+
+    Private Shared Async Function RecommendedGasPriceAsync() As Task(Of Dictionary(Of String, BigInteger))
+        Dim prices = Await Eth.GetGasPrices().ConfigureAwait(False)
+
+        Dim defaultSpeed As String = ""
+        Try
+            defaultSpeed = ConfigurationManager.AppSettings.Item("EthSelectGasPrice")
+        Catch
+        End Try
+        If String.IsNullOrEmpty(defaultSpeed) OrElse prices.ContainsKey(defaultSpeed) = False Then defaultSpeed = "average"
+
+        Dim output As New Dictionary(Of String, BigInteger)
+        For Each pair In prices
+            output.Add(pair.Key, pair.Value)
+
+            Dim Amount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USDC", CDec(pair.Value)).ConfigureAwait(False))
+
+            output.Add(pair.Key & "ETHUSDC", Amount)
+
+            If pair.Key = defaultSpeed Then
+                output.Add("recommendedETHUSDC", Amount)
+            End If
+        Next
+
+        Return output
+    End Function
+
+    Public Shared Async Function RecommendedFeeRateAsync() As Task(Of Dictionary(Of String, BigInteger))
+        Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
+        Dim json As String
+        Using wc As New WebClient
+            json = Await wc.DownloadStringTaskAsync("https://bitcoinfees.earn.com/api/v1/fees/recommended").ConfigureAwait(False)
+        End Using
+        Dim obj = ser.DeserializeObject(json)
+        If TypeOf obj Is Dictionary(Of String, Object) Then
+            Dim d = CType(obj, Dictionary(Of String, Object))
+
+            Dim defaultSpeed As String = ""
+            Try
+                defaultSpeed = ConfigurationManager.AppSettings.Item("EthSelectGasPrice")
+            Catch
+            End Try
+            If String.IsNullOrEmpty(defaultSpeed) Then defaultSpeed = "average"
+
+
+            Dim keys As String() = {"hourFee", "halfHourFee", "fastestFee"}
+            Dim output As New Dictionary(Of String, BigInteger)
+            For Each Key In keys
+                Dim v As Object = Nothing
+                If d.TryGetValue(Key, v) Then
+                    Dim btcKey As String = Nothing
+                    Select Case Key
+                        Case "hourFee"
+                            btcKey = "safeLowBTC"
+                        Case "halfHourFee"
+                            btcKey = "fastBTC"
+                        Case "fastestFee"
+                            btcKey = "fastestBTC"
+                    End Select
+                    output(btcKey) = New BigInteger(Convert.ToDecimal(v))
+
+                    Dim usdAmount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("BTC", "USDC", Convert.ToDecimal(v)).ConfigureAwait(False))
+                    output.Add(btcKey & "USDC", usdAmount)
+                End If
+            Next
+
+            output("averageBTC") = (output("safeLowBTC") + output("fastBTC")) / 2
+            output("averageBTCUSDC") = (output("safeLowBTCUSDC") + output("fastBTCUSDC")) / 2
+
+            output.Add("recommendedBTCUSDC", output(defaultSpeed & "BTCUSDC"))
+
+            Return output
+        Else
+            Throw New Exception("Couldn't retrieve fee rate from bitcoinfees.earn.com")
+        End If
+    End Function
+End Class
