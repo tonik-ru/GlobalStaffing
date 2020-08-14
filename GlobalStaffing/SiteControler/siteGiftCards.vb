@@ -50,23 +50,25 @@ Public Class siteGiftCards
         Else
 
             'profileSettings = "<div Class='modCheckBox AlignCenter mt-3 small' style='display:table;'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1'/><label for='chkIntermediate'>Anonymous:</label></div>"
-            profileSettings = "<div class='d-flex flex-vm gc_anonymdd'>
-            <Label>Anonymous: 
-            <a href ='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>" & exicon1 & " Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>" & exicon2 & " Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
+            profileSettings = "<div class='d-flex flex-vm gc_anonymdd mt-3'>
+            <label class='muted'>Anonymous:<a href ='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>" & exicon1 & " Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>" & exicon2 & " Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
                 <select class='form-control' id='cboAnonymous' name='cboAnonymous'>
                     <option value='0' selected>Off</option>
                     <option value='1'>Exchange</option>
                     <option value='2'>Monero</option>
-                </select>"
+                </select></div>"
         End If
-        profileSettings &= "<div class='d-flex flex-vm gc_anonymdd'>
-                            <Label>Transfer Speed:</lable>
-                    <select id='cboSpeed' name='cboSpeed'>
-                        <option value='0'>Slow</option>
-                        <option value='1'>Average</option>
-                        <option value='2'>Fast</option>
-                        <option value='3'>Very Fast</option>
-                    </select>"
+        profileSettings &= "<div class='d-flex flex-vm gc_anonymdd " & If(profileExists, "mt-4_5", "mt-3") & " mb-4'>
+
+                            <label class='dt w100 text-left muted'>Transfer Speed:</label>
+                            <div id='sliderSpeed' class='dt cb'></div>
+
+                            <select id='cboSpeed' name='cboSpeed' class='d-none'>
+                                <option value='0'>Slow</option>
+                                <option value='1'>Average</option>
+                                <option value='2'>Fast</option>
+                                <option value='3'>Very Fast</option>
+                            </select></div>"
 
         Dim instructions As Boolean = card.redeemUrl <> "" OrElse card.redeemInstructions <> ""
         Dim description As Boolean = card.description <> ""

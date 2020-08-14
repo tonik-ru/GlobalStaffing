@@ -1019,9 +1019,24 @@ Public Class siteTransfer
                 <div class='mod_input_w_dd fancy nodd wide'>
                     <input type ='text' name='txtInvoiceID' id='txtInvoiceID' class='form-control req' placeholder='Enter Bitpay URL' onkeyup='estimateTotal(this)' onchange='estimateTotal(this)'>
                 </div>
+                
+                <div class='d-flex flex-vm gc_anonymdd mt-4_5 mb-5'>
+                    <Label Class='dt w100 text-left muted'>Transfer Speed:</label>
+                    <div id ='sliderSpeed' class='dt cb'></div>
+
+                    <select id ='cboSpeed' name='cboSpeed' class='d-none'>
+                        <option value='0'>Slow</option>
+                        <option value ='1'>Average</option>
+                        <option value='2'>Fast</option>
+                            <option value ='3'>Very Fast</option>
+                    </select>
+                </div>
+
             </div>
 
-            <div Class='gc-additional'>
+            
+
+        <div Class='gc-additional'>
                 <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & coinCode & "' data-decimals='" & coinCodeDigits & "'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hFee' id='hFee' value='0'/>
@@ -1075,8 +1090,20 @@ Public Class siteTransfer
                     " & dd & "
                     <input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onkeyup='estimateTotal(this)' onchange='estimateTotal(this)'>
                 </div>
-            </div>
 
+                <div class='d-flex flex-vm gc_anonymdd mt-4_5 mb-5'>
+                    <Label Class='dt w100 text-left muted'>Transfer Speed:</label>
+                    <div id ='sliderSpeed' class='dt cb'></div>
+
+                    <select id ='cboSpeed' name='cboSpeed' class='d-none'>
+                        <option value='0'>Slow</option>
+                        <option value ='1'>Average</option>
+                        <option value='2'>Fast</option>
+                            <option value ='3'>Very Fast</option>
+                    </select>
+                </div>
+            </div>") 'end gc-popenter
+            html.Append("
             <div Class='gc-additional'>
                 <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & coinCode & "' data-decimals='" & coinCodeDigits & "'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>

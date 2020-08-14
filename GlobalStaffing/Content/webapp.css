@@ -176,6 +176,8 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .ml0 { margin-left: 0 !important; }
 .mr0 { margin-right: 0 !important; }
 
+.mt-4_5, .my-4_5 { margin-top: 2rem !important; }
+
 .mt--1 { margin-top: -0.25rem !important; }
 .mt--2 { margin-top: -0.5rem !important; }
 .mt--3 { margin-top: -1rem !important; }
@@ -923,7 +925,7 @@ body .alert-dismissible { padding-right:15px;}
 
 .quickpay .lpiWrp { font-size: 12px; text-align:left;}
 .quickpay .gc-popenter .mod_input_w_dd.fancy.wide { max-width:100%;}
-.quickpay .gc-popenter .mod_input_w_dd.fancy { max-width: 320px; margin: 0 auto; flex: 1 1 auto; }
+.quickpay .gc-popenter .mod_input_w_dd.fancy { max-width: 300px; margin: 0 auto; flex: 1 1 auto; }
 .quickpay .gc-popenter .mod_input_w_dd.fancy input.form-control { padding-right:20px; padding-left:0; text-align:center; font-weight:400;}
 .quickpay .gc-popenter .mod_input_w_dd.fancy.nodd input.form-control { padding-left:20px;}
 .quickpay .gc-popenter > input { font-size: 17px; }
@@ -1574,7 +1576,8 @@ table.Institution tr:hover { background: #f9f9f9; }
 .gcCardInfo > a.btn {margin:0 3px;}
 .gc-popenter {padding:10px 30px 0; width:100%;}
 .gc-popenter > input {height:50px; padding:15px; font-size:22px; text-align:center; color:black; max-width:300px; margin:0 auto;}
-.gc-popenter > select { height:50px; max-width:300px; margin:0 auto;}
+.gc-popenter .noUi-target, .pSpeedSlider { width: 180px; margin: 0; }
+.gc-popenter > select { height: 50px; max-width: 300px; margin: 0 auto; }
 #txtTotal {display:none;}
 .gcTotalTitle { display: block; font-size: 14px; text-align: center; line-height: 28px; width: 100%; margin-top: 13px; }
 .gcTotalNum { display: block; font-size: 20px; font-weight: 600; text-align: center; width: 100%; margin-bottom: 12px; line-height: 20px; }
@@ -1620,10 +1623,12 @@ a.usrGC_stat:before {left:5px;}
 .usrGC_statError { margin-left:4px;}
 .usrGC_statError svg { width: 14px; height: 14px; fill: #cc2f2f;}
 
-.gc_anonymdd { margin-top: 25px; }
-.gc_anonymdd label { margin: 0; font-size: 12px; line-height: 12px; }
-.gc_anonymdd select.form-control { width: 105px; padding: 3px 5px; height: 31px; font-size: 14px;  margin-left:10px;}
+.gc_anonymdd { margin-top: 25px; max-width:300px; margin:0 auto; text-align:left;}
+.gc_anonymdd label { margin: 0; font-size: 12px; line-height: 12px; width:100%; }
+.gc_anonymdd select.form-control { width: 180px; min-width:180px; padding: 3px 5px; height: 31px; font-size: 14px;  margin-left:10px;}
 
+.pSpeedSlider_v2 { display: table; width: 100%; max-width: 250px; margin: 0 auto; text-align: center; }
+.pSpeedSlider_v2.pg_invoice { margin-bottom: 60px; max-width: 230px; }
 /* DASHBOARD WALLETS */
 .walletBox.checking { box-shadow: 0 4px 25px -10px rgba(40, 57, 97, 0.25); }
 .walletBox { background: white; border-radius: 5px; position: relative; margin-bottom: 30px; box-shadow: 0 4px 13px -9px rgba(16, 27, 53, 0.15); transition: all 0.2s ease; }

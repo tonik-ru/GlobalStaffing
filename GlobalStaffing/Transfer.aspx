@@ -304,6 +304,18 @@
                         </ContentTemplate>
                         </asp:UpdatePanel>
 
+                        <div class='dt pSpeedSlider_v2 pg_invoice'>
+                            <Label Class='dt w100 text-center muted'>Transfer Speed:</label>
+                            <div id='sliderSpeedInvoice' class='dt cb w100'></div>
+
+                            <select id ='cboSpeed' name='cboSpeed' class='d-none'>
+                                <option value='0'>Slow</option>
+                                <option value ='1'>Average</option>
+                                <option value='2'>Fast</option>
+                                    <option value ='3'>Very Fast</option>
+                            </select>
+                        </div>
+
                         <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
                         <span id="trTotalAmount"></span>
                         <span id="trEstimateTotal"></span>
@@ -936,6 +948,55 @@
                 mobileSleek: true,
                 onOpen: function () {
                     paintPayees();
+
+                    head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
+                        var stepSlider = document.getElementById('sliderSpeed');
+
+                        noUiSlider.create(stepSlider, {
+                            start: [1],
+                            connect: 'lower',
+                            step: 1,
+                            range: {
+                                'min': [1],
+                                'max': [4]
+                            },
+                            pips: {
+                                mode: 'positions',
+                                values: [0, 25, 50, 75, 100],
+                                density: 100,
+                                stepped: true,
+                                format: {
+                                    to: function(value) {
+                                            return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
+                                    },
+                                    from: Number
+                                }
+                            }
+                        });
+
+                        stepSlider.noUiSlider.on("change.one", function (a) {
+                            if (typeof a[0] != "undefined") {
+                                let n = parseInt(a[0]) || 0;
+                                if (typeof n == "number") {
+                                    let cboSpeed = x0("#cboSpeed");
+                                    if (cboSpeed) {
+                                        cboSpeed.value = n - 1;
+                                    }
+                                }
+                            }
+                        });
+
+                        var pips = stepSlider.querySelectorAll('.noUi-value');
+                        function clickOnPip() {
+                            var value = Number(this.getAttribute('data-value'));
+                            stepSlider.noUiSlider.set(value);
+                        }
+                        for (var i = 0; i < pips.length; i++) {
+                            pips[i].addEventListener('click', clickOnPip);
+                        }
+
+                    });
+
                 },
                 onClose: function () {
                 }
@@ -1103,6 +1164,53 @@
             }
         }
 
+        head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
+            var stepSliderInvoice = document.getElementById('sliderSpeedInvoice');
+
+            noUiSlider.create(stepSliderInvoice, {
+                start: [1],
+                connect: 'lower',
+                step: 1,
+                range: {
+                    'min': [1],
+                    'max': [4]
+                },
+                pips: {
+                    mode: 'positions',
+                    values: [0, 25, 50, 75, 100],
+                    density: 100,
+                    stepped: true,
+                    format: {
+                        to: function(value) {
+                                return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
+                        },
+                        from: Number
+                    }
+                }
+            });
+
+            stepSliderInvoice.noUiSlider.on("change.one", function (a) {
+                if (typeof a[0] != "undefined") {
+                    let n = parseInt(a[0]) || 0;
+                    if (typeof n == "number") {
+                        let cboSpeed = x0("#cboSpeed");
+                        if (cboSpeed) {
+                            cboSpeed.value = n - 1;
+                        }
+                    }
+                }
+            });
+
+            var pips = stepSliderInvoice.querySelectorAll('.noUi-value');
+            function clickOnPip() {
+                var value = Number(this.getAttribute('data-value'));
+                stepSliderInvoice.noUiSlider.set(value);
+            }
+            for (var i = 0; i < pips.length; i++) {
+                pips[i].addEventListener('click', clickOnPip);
+            }
+
+        });
 
         head.ready(["jquery"], function () {
             $(document).bind('gsContextMenuClose', function () { payeeToggle(0); });

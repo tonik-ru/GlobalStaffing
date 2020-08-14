@@ -37,12 +37,12 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
 /* TRANSFER FUNDS POPUP */
 .transferFunds_lbl { font-size: 14px; line-height: 15px; font-weight: 600; display: block; text-align: center; margin: 22px auto 10px; }
 .transFunds_noddsel { background: #f7f7f7; padding: 4px; border-radius: 5px; max-width: 250px; margin-left: auto; margin-right: auto; }
-#divAmount { display: block; min-height: 70px; padding-top: 22px; }
+#divAmount { display: block; min-height: 70px; padding-top: 30px; }
 #divAmount .transferFunds_lbl { margin: 0 auto 10px; font-size: 12px; font-weight: 400; }
 #divAmount .transferFunds_estimate { display: block; font-size: 22px; line-height: 22px; font-weight: 600; }
 .transferFunds .input_frontSymb { max-width: 200px; margin: 0 auto; }
-.transferFunds.card .input_frontSymb { max-width:250px; }
-.transferFunds.card .gsContextMenu { max-width: 250px; margin-left:auto; margin-right:auto;}
+.transferFunds.card .input_frontSymb { max-width:300px; }
+.transferFunds.card .gsContextMenu { max-width: 300px; margin-left: auto; margin-right: auto; }
 .transferFunds .input_frontSymb input { width: 100% !important; text-align: center; }
 .transferFunds .transferFundsDD .gs_cm_item { border-bottom: 1px solid #dedede; padding-top: 15px; }
 .transferFunds .transferFundsDD .gs_cm_item.selected { background: #f3f3f3; }
@@ -136,6 +136,70 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
     50% { transform: scale(1.3); }
     100% { transform: scale(1.0); }
 }
+
+
+
+
+.noUi-horizontal { height: 8px; }
+.noUi-target .noUi-handle { width: 27px; height: 27px; border-radius: 50%; cursor: pointer; }
+.noUi-handle:after, .noUi-handle:before { left: 10px; background: #cbcdd4; }
+.noUi-handle:after { left: 14px; }
+
+/* handle */
+.noUi-target .noUi-handle { top: -12px; border: 1px solid #fff; -webkit-box-shadow: 0 3px 10px -3px rgb(10 26 103 / 45%); box-shadow: 0 3px 10px -3px rgb(10 26 103 / 45%); outline: none; }
+.noUi-horizontal .noUi-handle { right: -13px; }
+.noUi-target { border: 1px solid #e2e5ec; background: #f7f8fa; -webkit-box-shadow: none; box-shadow: none; }
+.noUi-target .noUi-connect { background: #214ee2; }
+
+/* pips */
+.noUi-value { cursor:pointer;}
+.noUi-pips-horizontal { padding: 9px 0; height: 42px; }
+.noUi-marker-horizontal.noUi-marker-large { height: 8px; }
+.noUi-value { font-size: 12px; line-height: 16px; }
+
+.noUi-target.nouislider.nouislider-connect-brand .noUi-connect { background: #214ee2; }
+
+.noUi-target.nouislider.nouislider-handle-brand .noUi-handle { border: 0; background: #214ee2; -webkit-box-shadow: 0 3px 6px -3px #214ee2; box-shadow: 0 3px 6px -3px #214ee2; }
+
+.noUi-target.nouislider.nouislider-connect-metal .noUi-connect { background: #d3dae6; }
+
+.noUi-target.nouislider.nouislider-handle-metal .noUi-handle { border: 0; background: #d3dae6; -webkit-box-shadow: 0 3px 6px -3px #d3dae6; box-shadow: 0 3px 6px -3px #d3dae6; }
+
+.noUi-target.nouislider.nouislider-connect-light .noUi-connect { background: #ffffff; }
+
+.noUi-target.nouislider.nouislider-handle-light .noUi-handle { border: 0; background: #ffffff; -webkit-box-shadow: 0 3px 6px -3px #ffffff; box-shadow: 0 3px 6px -3px #ffffff; }
+
+.noUi-target.nouislider.nouislider-connect-dark .noUi-connect { background: #645ca1; }
+
+.noUi-target.nouislider.nouislider-handle-dark .noUi-handle { border: 0; background: #645ca1; -webkit-box-shadow: 0 3px 6px -3px #645ca1; box-shadow: 0 3px 6px -3px #645ca1; }
+
+.noUi-target.nouislider.nouislider-connect-accent .noUi-connect { background: #00c5dc; }
+
+.noUi-target.nouislider.nouislider-handle-accent .noUi-handle { border: 0; background: #00c5dc; -webkit-box-shadow: 0 3px 6px -3px #00c5dc; box-shadow: 0 3px 6px -3px #00c5dc; }
+
+.noUi-target.nouislider.nouislider-connect-focus .noUi-connect { background: #9816f4; }
+
+.noUi-target.nouislider.nouislider-handle-focus .noUi-handle { border: 0; background: #9816f4; -webkit-box-shadow: 0 3px 6px -3px #9816f4; box-shadow: 0 3px 6px -3px #9816f4; }
+
+.noUi-target.nouislider.nouislider-connect-primary .noUi-connect { background: #5867dd; }
+
+.noUi-target.nouislider.nouislider-handle-primary .noUi-handle { border: 0; background: #5867dd; -webkit-box-shadow: 0 3px 6px -3px #5867dd; box-shadow: 0 3px 6px -3px #5867dd; }
+
+.noUi-target.nouislider.nouislider-connect-success .noUi-connect { background: #1dc9b7; }
+
+.noUi-target.nouislider.nouislider-handle-success .noUi-handle { border: 0; background: #1dc9b7; -webkit-box-shadow: 0 3px 6px -3px #1dc9b7; box-shadow: 0 3px 6px -3px #1dc9b7; }
+
+.noUi-target.nouislider.nouislider-connect-info .noUi-connect { background: #5578eb; }
+
+.noUi-target.nouislider.nouislider-handle-info .noUi-handle { border: 0; background: #5578eb; -webkit-box-shadow: 0 3px 6px -3px #5578eb; box-shadow: 0 3px 6px -3px #5578eb; }
+
+.noUi-target.nouislider.nouislider-connect-warning .noUi-connect { background: #ffb822; }
+
+.noUi-target.nouislider.nouislider-handle-warning .noUi-handle { border: 0; background: #ffb822; -webkit-box-shadow: 0 3px 6px -3px #ffb822; box-shadow: 0 3px 6px -3px #ffb822; }
+
+.noUi-target.nouislider.nouislider-connect-danger .noUi-connect { background: #fd397a; }
+
+.noUi-target.nouislider.nouislider-handle-danger .noUi-handle { border: 0; background: #fd397a; -webkit-box-shadow: 0 3px 6px -3px #fd397a; box-shadow: 0 3px 6px -3px #fd397a; }
 
 
 

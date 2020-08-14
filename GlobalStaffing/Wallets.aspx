@@ -28,7 +28,55 @@
                     padding:"0px",
                     modal: true,
                     onOpen: function () {
-                        //qTipLoad();
+
+                        head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
+                                var stepSliderFC = document.getElementById('sliderSpeed');
+
+                                noUiSlider.create(stepSliderFC, {
+                                    start: [1],
+                                    connect: 'lower',
+                                    step: 1,
+                                    range: {
+                                        'min': [1],
+                                        'max': [4]
+                                    },
+                                    pips: {
+                                        mode: 'positions',
+                                        values: [0, 25, 50, 75, 100],
+                                        density: 100,
+                                        stepped: true,
+                                        format: {
+                                            to: function(value) {
+                                                    return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
+                                            },
+                                            from: Number
+                                        }
+                                    }
+                                });
+
+                                stepSliderFC.noUiSlider.on("change.one", function (a) {
+                                    if (typeof a[0] != "undefined") {
+                                        let n = parseInt(a[0]) || 0;
+                                        if (typeof n == "number") {
+                                            let cboSpeed = x0("#cboSpeed");
+                                            if (cboSpeed) {
+                                                cboSpeed.value = n - 1;
+                                            }
+                                        }
+                                    }
+                                });
+
+                                var pips = stepSliderFC.querySelectorAll('.noUi-value');
+                                function clickOnPip() {
+                                    var value = Number(this.getAttribute('data-value'));
+                                    stepSliderFC.noUiSlider.set(value);
+                                }
+                                for (var i = 0; i < pips.length; i++) {
+                                    pips[i].addEventListener('click', clickOnPip);
+                                }
+
+                            });
+
                     },
                     onClose: function () {
                 
@@ -74,6 +122,55 @@
                     modal: true,
                     onOpen: function () {
                         transFundsMaxAmount();
+
+                        head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
+                            var stepSlider = document.getElementById('sliderSpeed');
+
+                            noUiSlider.create(stepSlider, {
+                                start: [1],
+                                connect: 'lower',
+                                step: 1,
+                                range: {
+                                    'min': [1],
+                                    'max': [4]
+                                },
+                                pips: {
+                                    mode: 'positions',
+                                    values: [0, 25, 50, 75, 100],
+                                    density: 100,
+                                    stepped: true,
+                                    format: {
+                                        to: function(value) {
+                                                return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
+                                        },
+                                        from: Number
+                                    }
+                                }
+                            });
+
+                            stepSlider.noUiSlider.on("change.one", function (a) {
+                                if (typeof a[0] != "undefined") {
+                                    let n = parseInt(a[0]) || 0;
+                                    if (typeof n == "number") {
+                                        let cboSpeed = x0("#cboSpeed");
+                                        if (cboSpeed) {
+                                            cboSpeed.value = n - 1;
+                                        }
+                                    }
+                                }
+                            });
+
+                            var pips = stepSlider.querySelectorAll('.noUi-value');
+                            function clickOnPip() {
+                                var value = Number(this.getAttribute('data-value'));
+                                stepSlider.noUiSlider.set(value);
+                            }
+                            for (var i = 0; i < pips.length; i++) {
+                                pips[i].addEventListener('click', clickOnPip);
+                            }
+
+                        });
+
                     },
                     onClose: function () {
                 
