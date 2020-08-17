@@ -21,11 +21,31 @@ Public Class GasMgr
         End Get
     End Property
 
-    Public Shared Function NetworkFee(CoinCode As String) As Decimal
+    Public Shared Function NetworkFee(CoinCode As String, Speed As eTransferSpeed) As Decimal
         Select Case CoinCode.ToLower
             Case "usdc", "usdt", "dai", "eth", "btc"
                 Dim list = Task.Run(Async Function() Await GasPriceAsync()).GetAwaiter.GetResult
-                Dim cents As Decimal = list("recommendedETHUSDC") * GasMultipier(CoinCode)
+
+                Dim key As String = ""
+                Select Case Speed
+                    Case eTransferSpeed.Auto
+                        key = "recommended"
+                    Case eTransferSpeed.Safe
+                        key = "safeLow"
+                    Case eTransferSpeed.Normal
+                        key = "average"
+                    Case eTransferSpeed.Fast
+                        key = "fast"
+                    Case eTransferSpeed.Urgent
+                        key = "fastest"
+                End Select
+                If CoinCode.ToLower = "btc" Then
+                    key &= "BTCUSDC"
+                Else
+                    key &= "ETHUSDC"
+                End If
+
+                Dim cents As Decimal = list(key) * GasMultipier(CoinCode)
                 If CoinCode.ToLower = "btc" Then
                     cents = cents / CDec(100000000)
                 Else

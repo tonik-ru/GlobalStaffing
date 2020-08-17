@@ -2363,16 +2363,16 @@ Public Class SessionBasket
 
             Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
             If IncludeProfit Then
-                output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + GasMgr.NetworkFee(Customer.EntryWallet.CoinCode)
+                output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed)
             Else
-                output = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + GasMgr.NetworkFee(Customer.EntryWallet.CoinCode)
+                output = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed)
             End If
 
         Else
             If IncludeProfit Then
-                output = Customer.TotalFee(Customer.eFee.Wallet, GasMgr.NetworkFee(Customer.EntryWallet.CoinCode), usdcAmount)
+                output = Customer.TotalFee(Customer.eFee.Wallet, GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed), usdcAmount)
             Else
-                output = GasMgr.NetworkFee(Customer.EntryWallet.CoinCode)
+                output = GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed)
             End If
         End If
 

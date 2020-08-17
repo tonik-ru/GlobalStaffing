@@ -1158,7 +1158,7 @@ Public Class Eth
             ret.Add("safeLow", CDec(Math.Round(prices.Min / 125000000.0) * 100000000.0))
             ret.Add("average", CDec(Math.Round((median2 + prices.Min) / 200000000.0) * 100000000.0))
             ret.Add("fast", CDec(Math.Round(median2 / 100000000.0) * 100000000.0))
-            ret.Add("fastest", CDec(Math.Round(median + median2 / 200000000.0) * 100000000.0))
+            ret.Add("fastest", CDec(Math.Round((median + median2) / 200000000.0) * 100000000.0))
         Else
             Throw New Exception("Zero count! lb: " & (lb + 1).ToString() & " " & gasTable)
         End If
