@@ -61,7 +61,7 @@
                                         if (typeof n == "number") {
                                             let cboSpeed = x0("#cboSpeed");
                                             if (cboSpeed) {
-                                                cboSpeed.value = n - 1;
+                                                cboSpeed.value = n;
                                                 clearTimeout(ssldr1);
                                                 ssldr1 = setTimeout(function() {
                                                     calcTransferAmount("switch");
@@ -160,7 +160,7 @@
                                     if (typeof n == "number") {
                                         let cboSpeed = x0("#cboSpeed");
                                         if (cboSpeed) {
-                                            cboSpeed.value = n - 1;
+                                            cboSpeed.value = n;
                                             clearTimeout(ssldr1);
                                             ssldr1 = setTimeout(function() {
                                                 calcTransferAmount("switch");
