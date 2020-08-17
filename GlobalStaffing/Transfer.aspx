@@ -167,7 +167,7 @@
                             <div class="form-group row d-none">
 	                            <label for="colFormLabel" class="col-sm-2 col-form-label">Completion:</label>
 	                            <div class="col-sm-10">
-                                    <asp:DropDownList ID="cboSpeed" runat="server" CssClass="form-control" Enabled="False" AutoPostBack="True" ClientIDMode="Static">
+                                    <asp:DropDownList ID="cboSpeedOld" runat="server" CssClass="form-control" Enabled="False" AutoPostBack="True" ClientIDMode="Static">
                                         <asp:ListItem Value="0">Normal</asp:ListItem>
                                         <asp:ListItem Value="1">Fast</asp:ListItem>
                                         <asp:ListItem Value="2">Very Fast</asp:ListItem>
@@ -310,7 +310,7 @@
                             </label>
                             <div id='sliderSpeedInvoice' class='dt cb w100'></div>
 
-                            <select id ='cboSpeed' name='cboSpeed' class='d-none'>
+                            <select id='cboSpeedInvoice' name='cboSpeedInvoice' class='d-none'>
                                 <option value='0'>Slow</option>
                                 <option value ='1'>Average</option>
                                 <option value='2'>Fast</option>
@@ -992,6 +992,8 @@
                                     let cboSpeed = x0("#cboSpeed");
                                     if (cboSpeed) {
                                         cboSpeed.value = n - 1;
+                                        //selectOptionByValue(cboSpeed, n - 1);
+
                                         clearTimeout(ssldr1);
                                         ssldr1 = setTimeout(function() {
                                             estimateTotal("switch");
@@ -1071,7 +1073,7 @@
                     el.blur();
                 }
 
-                if ((el.value != "" && el.value > 0) || isSwitch && el.value != "") {          
+                if ((el.value != "" && el.value > 0) || isSwitch && el.value != "") {
                     executePost({
                         send: [{ action: "transferTransferETA" }],
                         data: $(document.forms['frmEditQP']).serialize(),
@@ -1209,9 +1211,10 @@
                 if (typeof a[0] != "undefined") {
                     let n = parseInt(a[0]) || 0;
                     if (typeof n == "number") {
-                        let cboSpeed = x0("#cboSpeed");
+                        let cboSpeed = x0("#cboSpeedInvoice");
                         if (cboSpeed) {
                             cboSpeed.value = n - 1;
+                            //selectOptionByValue(cboSpeed, n - 1);
                         }
                     }
                 }

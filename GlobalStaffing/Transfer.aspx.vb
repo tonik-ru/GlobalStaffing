@@ -89,7 +89,7 @@ Public Class Transfer
         txtAmount.Enabled = True
         cboType.Enabled = cboProfile.SelectedValue <> ""
         cboFromCoin.Enabled = cboProfile.SelectedValue <> ""
-        cboSpeed.Enabled = cboProfile.SelectedValue <> ""
+        cboSpeedOld.Enabled = cboProfile.SelectedValue <> ""
     End Sub
 
 
@@ -247,7 +247,7 @@ Public Class Transfer
         End Try
     End Sub
 
-    Private Sub cboSpeed_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboSpeed.SelectedIndexChanged
+    Private Sub cboSpeed_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboSpeedOld.SelectedIndexChanged
         Try
             'Dim fees As Dictionary(Of String, Decimal) = SessionBasket.GetTransferFee(cboProfile.SelectedValue, cboSpeed.SelectedValue)
             hExchangeFee.Value = 0 'fees("ExchangeFee")

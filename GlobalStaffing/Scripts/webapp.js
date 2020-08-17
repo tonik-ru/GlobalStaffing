@@ -19,6 +19,20 @@ function removeParams(sParam) {
     return url.substring(0, url.length - 1);
 }
 
+function selectOptionByValue(element, value) {
+    head.ready(["jquery"], function () {
+        let el = $(element);
+        let selOption = el.find("option[value='" + value + "']");
+        if (selOption.length > 0) {
+            selOption.prop('selected', true);
+            selOption.attr("selected", "selected");
+            return true;
+        } else {
+            return false;
+        }
+    });
+}
+
 function postAjax(url, data, success, error) {
     var params = typeof data == 'string' ? data : Object.keys(data).map(
         function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
