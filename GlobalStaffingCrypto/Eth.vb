@@ -1133,29 +1133,36 @@ Public Class Eth
             lb -= 1
         End While
         Dim gp As HexBigInteger
-        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-        Try
-            Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
-            gp = Await web3.Eth.GasPrice.SendRequestAsync().ConfigureAwait(False)
-        Finally
-            NodeAccessLimit.Release(1)
-        End Try
+        'Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        'Try
+        '    Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        '    gp = Await web3.Eth.GasPrice.SendRequestAsync().ConfigureAwait(False)
+        'Finally
+        '    NodeAccessLimit.Release(1)
+        'End Try
+        Dim ret As New Dictionary(Of String, BigInteger)
+
+        Dim gasTable = String.Join(vbCrLf, bwt.Transactions.Select(Function(x) (CDec(x.GasPrice.Value) / CDec(1000000000.0)).ToString))
 
         Dim avg = bwt.Transactions.Select(Function(x) CDec(x.GasPrice.Value)).Average
         Dim prices = bwt.Transactions.Select(Function(x) CDec(x.GasPrice.Value)).Where(Function(y) y >= (avg * 0.5) AndAlso y <= (avg * 1.5))
-        Dim grp = prices.GroupBy(Function(x) x)
-        Dim median = grp.Select(Function(x) x.Key * x.Count).Sum / prices.Count
-        Dim median2 = grp.Where(Function(x) x.Key <= median).Select(Function(x) x.Key * x.Count).Sum / prices.Where(Function(y) y <= median).Count
 
-        Dim sigma = Math.Sqrt(bwt.Transactions.Select(Function(x) Math.Pow(avg - CDec(x.GasPrice.Value), 2)).Average)
+        If prices.Count > 0 Then
 
-        Dim ret As New Dictionary(Of String, BigInteger)
-        ret.Add("safeLow", CDec(Math.Round(prices.Min / 125000000.0) * 100000000.0))
-        ret.Add("average", CDec(Math.Round((median2 + prices.Min) / 200000000.0) * 100000000.0))
-        ret.Add("fast", CDec(Math.Round(median2 / 100000000.0) * 100000000.0))
-        ret.Add("fastest", CDec(Math.Round(median + median2 / 200000000.0) * 100000000.0))
+            Dim grp = prices.GroupBy(Function(x) x)
+            Dim median = grp.Select(Function(x) x.Key * x.Count).Sum / prices.Count
+            Dim median2 = grp.Where(Function(x) x.Key <= median).Select(Function(x) x.Key * x.Count).Sum / prices.Where(Function(y) y <= median).Count
 
-        Dim gasTable = String.Join(vbCrLf, bwt.Transactions.Select(Function(x) (CDec(x.GasPrice.Value) / CDec(1000000000.0)).ToString))
+            Dim sigma = Math.Sqrt(bwt.Transactions.Select(Function(x) Math.Pow(avg - CDec(x.GasPrice.Value), 2)).Average)
+
+            ret.Add("safeLow", CDec(Math.Round(prices.Min / 125000000.0) * 100000000.0))
+            ret.Add("average", CDec(Math.Round((median2 + prices.Min) / 200000000.0) * 100000000.0))
+            ret.Add("fast", CDec(Math.Round(median2 / 100000000.0) * 100000000.0))
+            ret.Add("fastest", CDec(Math.Round(median + median2 / 200000000.0) * 100000000.0))
+        Else
+            Throw New Exception("Zero count! lb: " & (lb + 1).ToString() & " " & gasTable)
+        End If
+
         gasTable.ToString()
 
         Return ret
