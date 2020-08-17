@@ -215,7 +215,9 @@ Public Class siteWallets
         html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeydown='calcTransferAmount(this)'/> </div>")
 
         html.Append("<div class='d-flex flex-vm gc_anonymdd mt-4_5 mb-4'>
-                    <Label Class='dt w100 text-left muted'>Transfer Speed:</label>
+                    <Label Class='dt w100 text-left muted'>Transfer Speed:
+                        <a href ='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+                    </label>
                     <div id ='sliderSpeed' class='dt cb pSpeedSlider'></div>
 
                     <select id ='cboSpeed' name='cboSpeed' class='d-none'>
@@ -541,7 +543,9 @@ Public Class siteWallets
                      <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
 
         html.Append("<div class='d-flex flex-vm gc_anonymdd mt-4_5 mb-4'>
-                    <Label Class='dt w100 text-left muted'>Transfer Speed:</label>
+                    <Label Class='dt w100 text-left muted'>Transfer Speed:
+                        <a href ='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+                    </label>
                     <div id ='sliderSpeed' class='dt cb pSpeedSlider'></div>
 
                     <select id ='cboSpeed' name='cboSpeed' class='d-none'>

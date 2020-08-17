@@ -305,7 +305,9 @@
                         </asp:UpdatePanel>
 
                         <div class='dt pSpeedSlider_v2 pg_invoice'>
-                            <Label Class='dt w100 text-center muted'>Transfer Speed:</label>
+                            <Label Class='dt w100 text-left muted'>Transfer Speed:
+                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+                            </label>
                             <div id='sliderSpeedInvoice' class='dt cb w100'></div>
 
                             <select id ='cboSpeed' name='cboSpeed' class='d-none'>
@@ -949,6 +951,7 @@
                 onOpen: function () {
                     paintPayees();
 
+                    /* Quickpay speed slider */
                     head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
                         var stepSlider = document.getElementById('sliderSpeed');
 
@@ -956,6 +959,13 @@
                             start: [1],
                             connect: 'lower',
                             step: 1,
+                            //tooltips: true,
+                            //format: {
+                            //    to: function(value) {
+                            //        return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
+                            //    },
+                            //    from: Number
+                            //},
                             range: {
                                 'min': [1],
                                 'max': [4]
@@ -967,20 +977,25 @@
                                 stepped: true,
                                 format: {
                                     to: function(value) {
-                                            return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
+                                        return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
                                     },
                                     from: Number
                                 }
                             }
                         });
 
-                        stepSlider.noUiSlider.on("change.one", function (a) {
+                        var ssldr1;
+                        stepSlider.noUiSlider.on("set", function (a) {
                             if (typeof a[0] != "undefined") {
                                 let n = parseInt(a[0]) || 0;
                                 if (typeof n == "number") {
                                     let cboSpeed = x0("#cboSpeed");
                                     if (cboSpeed) {
                                         cboSpeed.value = n - 1;
+                                        clearTimeout(ssldr1);
+                                        ssldr1 = setTimeout(function() {
+                                            estimateTotal("switch");
+                                        }, 300);
                                     }
                                 }
                             }
@@ -1034,7 +1049,7 @@
                         cboCurrency.setAttribute("data-decimals", clicked.getAttribute("data-decimals"))
                     }
                 }
-
+                
                 if (txtAmount) {
                     el = txtAmount;
                     el.blur();
@@ -1056,7 +1071,7 @@
                     el.blur();
                 }
 
-                if ((el.value != "" && el.value > 0) || isSwitch && el.value != "") {                    
+                if ((el.value != "" && el.value > 0) || isSwitch && el.value != "") {          
                     executePost({
                         send: [{ action: "transferTransferETA" }],
                         data: $(document.forms['frmEditQP']).serialize(),
@@ -1164,6 +1179,7 @@
             }
         }
 
+        /* invoice page speed slider */
         head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
             var stepSliderInvoice = document.getElementById('sliderSpeedInvoice');
 
