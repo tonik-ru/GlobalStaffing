@@ -136,35 +136,36 @@
                             head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
                                 var stepSlider = document.getElementById('sliderSpeed');
 
-                                noUiSlider.create(stepSlider, {
-                                    start: [1],
-                                    connect: 'lower',
-                                    step: 1,
-                                    range: {
-                                        'min': [1],
-                                        'max': [4]
-                                    },
-                                    pips: {
-                                        mode: 'positions',
-                                        values: [0, 25, 50, 75, 100],
-                                        density: 100,
-                                        stepped: true,
-                                        format: {
-                                            to: function(value) {
-                                                    return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
-                                            },
-                                            from: Number
+                                let cboSpeed = x0("#cboSpeed");
+                                if (cboSpeed) {
+                                    let cboSpeedValue = cboSpeed.value;
+                                    noUiSlider.create(stepSlider, {
+                                        start: [cboSpeedValue],
+                                        connect: 'lower',
+                                        step: 1,
+                                        range: {
+                                            'min': [1],
+                                            'max': [4]
+                                        },
+                                        pips: {
+                                            mode: 'positions',
+                                            values: [0, 25, 50, 75, 100],
+                                            density: 100,
+                                            stepped: true,
+                                            format: {
+                                                to: function(value) {
+                                                        return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
+                                                },
+                                                from: Number
+                                            }
                                         }
-                                    }
-                                });
+                                    });
 
-                                var ssldr1;
-                                stepSlider.noUiSlider.on("set", function (a) {
-                                    if (typeof a[0] != "undefined") {
-                                        let n = parseInt(a[0]) || 0;
-                                        if (typeof n == "number") {
-                                            let cboSpeed = x0("#cboSpeed");
-                                            if (cboSpeed) {
+                                    var ssldr1;
+                                    stepSlider.noUiSlider.on("set", function (a) {
+                                        if (typeof a[0] != "undefined") {
+                                            let n = parseInt(a[0]) || 0;
+                                            if (typeof n == "number") {
                                                 cboSpeed.value = n;
                                                 clearTimeout(ssldr1);
                                                 ssldr1 = setTimeout(function() {
@@ -172,16 +173,16 @@
                                                 }, 300);
                                             }
                                         }
-                                    }
-                                });
+                                    });
 
-                                var pips = stepSlider.querySelectorAll('.noUi-value');
-                                function clickOnPip() {
-                                    var value = Number(this.getAttribute('data-value'));
-                                    stepSlider.noUiSlider.set(value);
-                                }
-                                for (var i = 0; i < pips.length; i++) {
-                                    pips[i].addEventListener('click', clickOnPip);
+                                    var pips = stepSlider.querySelectorAll('.noUi-value');
+                                    function clickOnPip() {
+                                        var value = Number(this.getAttribute('data-value'));
+                                        stepSlider.noUiSlider.set(value);
+                                    }
+                                    for (var i = 0; i < pips.length; i++) {
+                                        pips[i].addEventListener('click', clickOnPip);
+                                    }
                                 }
 
                             });
