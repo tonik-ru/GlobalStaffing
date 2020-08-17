@@ -254,22 +254,29 @@ Public Class siteWallets
             Return errorResponse
         End If
 
-        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, totalAmount, Val(Web.HttpContext.Current.Request.Params("hFee"))) = False
+        Dim errors As New List(Of DataItem)
+
+        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, totalAmount, Val(Web.HttpContext.Current.Request.Params("hFee")))
         If avail < 0 Then
-            Throw New Exception("Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(totalAmount + avail))
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(totalAmount + avail)})
         End If
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim Profile As DestinationProfile = GetProfile()
+        Dim Profile As DestinationProfile
 
-        Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
+        If errors.Count = 0 Then
+            Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
                                                                                                     New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
                                                                                                     New SqlParameter("@amount", totalAmount)})
-        If tierDT.Rows(0).Item(0).ToString <> "" Then
-            Throw New Exception("Account Tier Error - " & tierDT.Rows(0).Item(0).ToString)
+            If tierDT.Rows(0).Item(0).ToString <> "" Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Account Tier Error - " & tierDT.Rows(0).Item(0).ToString})
+            End If
         End If
 
-        Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(totalAmount,
+        If errors.Count = 0 Then
+            Profile = GetProfile()
+
+            Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(totalAmount,
                                                                                      SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
                                                                                      Val(Web.HttpContext.Current.Request.Params("hFee")),
                                                                                      eDestinationProfileType.BitPay,
@@ -279,94 +286,106 @@ Public Class siteWallets
                                                                                      Profile.toCoinCode,
                                                                                      Profile.Anonymous,
                                                                                      0)
-        If reserveAmount.Value > 0 Then
-            Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
+            If reserveAmount.Value > 0 Then
+                Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
 
-            If ress Is Nothing Then
-                Throw New Exception("Not enough reserve to cover full invoice balance")
+                If ress Is Nothing Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough reserve to cover full invoice balance"})
+                End If
             End If
         End If
 
-        Dim holdPayment As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS
-        If holdPayment Then
-            Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
-            If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
-                Throw New Exception("Admin must confirm previous transcation before new transaction can be initiated")
+        If errors.Count = 0 Then
+            Dim holdPayment As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS
+            If holdPayment Then
+                Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
+                If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Admin must confirm previous transcation before new transaction can be initiated"})
+                End If
             End If
         End If
 
-        Dim DT As DataTable
-        Dim params As List(Of SqlParameter)
+        If errors.Count = 0 Then
+            Dim DT As DataTable
+            Dim params As List(Of SqlParameter)
 
-        Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
-        Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+            Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+            Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
 
-        'Dim allFees As Dictionary(Of String, Decimal) = SessionBasket.GetTransferFee(Profile("id"), 0)
-        'Dim fees As Decimal = Math.Max(allFees("NetworkFee"), allFees("MinFee"))
-
-
-        PrivateInvoice.AddressID = Profile.addressID
-        PrivateInvoice.ExchangeFee = 0
-        PrivateInvoice.NetworkFee = 0
-        Dim newItem As New InvoiceItem
-        newItem.Item = Profile.Name
-        newItem.Price = totalAmount
-        newItem.Qty = 1
-        newItem.Description = ""
-        PrivateInvoice.Items.Add(newItem)
+            'Dim allFees As Dictionary(Of String, Decimal) = SessionBasket.GetTransferFee(Profile("id"), 0)
+            'Dim fees As Decimal = Math.Max(allFees("NetworkFee"), allFees("MinFee"))
 
 
-        PublicInvoice.AddressID = Profile.publicAddressID
-        PublicInvoice.ExchangeFee = 0 'Request.Params("hExchangeFee")
-        PublicInvoice.NetworkFee = 0 'Request.Params("hNetworkFee")
-        newItem = New InvoiceItem
-        newItem.Item = Profile.Name
-        newItem.Price = totalAmount
-        newItem.Qty = 1
-        newItem.Description = ""
-        PublicInvoice.Items.Add(newItem)
+            PrivateInvoice.AddressID = Profile.addressID
+            PrivateInvoice.ExchangeFee = 0
+            PrivateInvoice.NetworkFee = 0
+            Dim newItem As New InvoiceItem
+            newItem.Item = Profile.Name
+            newItem.Price = totalAmount
+            newItem.Qty = 1
+            newItem.Description = ""
+            PrivateInvoice.Items.Add(newItem)
+
+
+            PublicInvoice.AddressID = Profile.publicAddressID
+            PublicInvoice.ExchangeFee = 0 'Request.Params("hExchangeFee")
+            PublicInvoice.NetworkFee = 0 'Request.Params("hNetworkFee")
+            newItem = New InvoiceItem
+            newItem.Item = Profile.Name
+            newItem.Price = totalAmount
+            newItem.Qty = 1
+            newItem.Description = ""
+            PublicInvoice.Items.Add(newItem)
 
 
 
-        params = New List(Of SqlParameter)
-        params.Add(New SqlParameter("@id", 0))
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-        params.Add(New SqlParameter("@type", 5))
-        params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
-        params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
-        params.Add(New SqlParameter("@toWallet", Profile.toAddress))
-        params.Add(New SqlParameter("@fromCoinCode", "USDC"))
-        params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
-        params.Add(New SqlParameter("@fromAmountFiat", totalAmount))
-        params.Add(New SqlParameter("@fromAmount", 0))
-        params.Add(New SqlParameter("@confirmStatus", 1))
-        params.Add(New SqlParameter("@confirmDate", Now))
-        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-        params.Add(New SqlParameter("@transactionSpeeed", Val(Web.HttpContext.Current.Request.Params("cboSpeed"))))
-        params.Add(New SqlParameter("@estimateFee", Web.HttpContext.Current.Request.Params("hFee")))
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", 0))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@type", 5))
+            params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+            params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
+            params.Add(New SqlParameter("@toWallet", Profile.toAddress))
+            params.Add(New SqlParameter("@fromCoinCode", "USDC"))
+            params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
+            params.Add(New SqlParameter("@fromAmountFiat", totalAmount))
+            params.Add(New SqlParameter("@fromAmount", 0))
+            params.Add(New SqlParameter("@confirmStatus", 1))
+            params.Add(New SqlParameter("@confirmDate", Now))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@transactionSpeeed", Val(Web.HttpContext.Current.Request.Params("cboSpeed"))))
+            params.Add(New SqlParameter("@estimateFee", Web.HttpContext.Current.Request.Params("hFee")))
 
-        params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
-        params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-        DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
-        Dim transactionID As Integer = DT.Rows(0).Item("id")
+            DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            Dim transactionID As Integer = DT.Rows(0).Item("id")
 
-        Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
-        If reserves IsNot Nothing Then
-            ReservePoolMgr.SaveReserveLock(transactionID, reserves)
-            ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0) = Nothing
-            'ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+            Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+            If reserves IsNot Nothing Then
+                ReservePoolMgr.SaveReserveLock(transactionID, reserves)
+                ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0) = Nothing
+                'ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+            End If
+
+            PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+
+            Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(totalAmount), transactionID)
+
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            Return res
+        Else
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+
+            Return res
         End If
-
-        PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
-        PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
-
-        Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(totalAmount), transactionID)
-
-
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        Return res
-
     End Function
 
     Public Shared Function CalcTransferAmount(Request As HttpRequestMessage) As HttpResponseMessage

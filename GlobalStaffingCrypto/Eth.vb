@@ -226,7 +226,7 @@ Public Class Eth
     Protected Shared Async Function SignAndSendTransaction(Web3 As Web3, ti As TransactionInput) As Task(Of String)
         Dim txID As String = Nothing
         If ti.Nonce Is Nothing Then
-            Dim oldNonce = Await Web3.Eth.Transactions.GetTransactionCount.SendRequestAsync(ti.From).ConfigureAwait(False)
+            Dim oldNonce = Await Web3.Eth.Transactions.GetTransactionCount.SendRequestAsync(ti.From, BlockParameter.CreatePending).ConfigureAwait(False)
             ti.Nonce = oldNonce
         End If
         If ti.Gas Is Nothing Then
