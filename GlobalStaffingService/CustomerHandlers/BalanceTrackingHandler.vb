@@ -273,7 +273,8 @@ Public Class BalanceTrackingHandler
                                         CoinTo,
                                         CoinTo,
                                         usdcAmount,
-                                        True)
+                                        True,
+                                        eTransferSpeed.Normal)
 
         Dim avail As Decimal = SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Amount, fees)
         If avail < 0 Then
@@ -352,6 +353,7 @@ Public Class BalanceTrackingHandler
         params.Add(New SqlParameter("@createBy", DBNull.Value))
         params.Add(New SqlParameter("@transactionSpeeed", 0))
         params.Add(New SqlParameter("@estimateFee", fees))
+        params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Normal))
 
 
 

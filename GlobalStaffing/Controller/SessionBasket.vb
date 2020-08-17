@@ -2127,7 +2127,7 @@ Public Class SessionBasket
         Return cards
     End Function
 
-    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdcAmount As Decimal, IncludeProfit As Boolean) As Decimal
+    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdcAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed) As Decimal
         Dim output As Decimal = 0
         Dim RequestRequired As Boolean = False
 

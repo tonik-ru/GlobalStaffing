@@ -264,7 +264,8 @@ Public Class siteGiftCards
                                         outputCoin,
                                         outputCoin,
                                         usdcAmount,
-                                        True)
+                                        True,
+                                        Val(ReqParams("cboSpeed")))
 
 
         Dim output As New Dictionary(Of String, String)
@@ -434,7 +435,7 @@ Public Class siteGiftCards
         params.Add(New SqlParameter("@confirmStatus", 1))
         params.Add(New SqlParameter("@confirmDate", Now))
         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-        params.Add(New SqlParameter("@transactionSpeeed", 0))
+        params.Add(New SqlParameter("@transactionSpeeed", Val(ReqParams("cboSpeed"))))
 
         'If T.ReplenishAmount > 0 Then params.Add(New SqlParameter("@replenishAmountFiat", T.ReplenishAmount))  'REPLENISHMENT
 

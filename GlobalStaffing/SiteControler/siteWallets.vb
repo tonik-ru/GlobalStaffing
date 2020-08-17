@@ -221,10 +221,10 @@ Public Class siteWallets
                     <div id ='sliderSpeed' class='dt cb pSpeedSlider'></div>
 
                     <select id ='cboSpeed' name='cboSpeed' class='d-none'>
-                        <option value='0'>Slow</option>
-                        <option value ='1'>Average</option>
-                        <option value='2'>Fast</option>
-                            <option value ='3'>Very Fast</option>
+                        <option value='1'>Slow</option>
+                        <option value='2'>Average</option>
+                        <option value='3' selected>Fast</option>
+                        <option value='4'>Very Fast</option>
                     </select>
                 </div>")
 
@@ -342,7 +342,7 @@ Public Class siteWallets
         params.Add(New SqlParameter("@confirmStatus", 1))
         params.Add(New SqlParameter("@confirmDate", Now))
         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-        params.Add(New SqlParameter("@transactionSpeeed", 0))
+        params.Add(New SqlParameter("@transactionSpeeed", Val(Web.HttpContext.Current.Request.Params("cboSpeed"))))
         params.Add(New SqlParameter("@estimateFee", Web.HttpContext.Current.Request.Params("hFee")))
 
         params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
@@ -417,7 +417,8 @@ Public Class siteWallets
                                         CoinCurrency,
                                         CoinTo,
                                         usdcAmount,
-                                        True)
+                                        True,
+                                        Val(ReqParams("cboSpeed")))
             End If
 
 
@@ -549,10 +550,10 @@ Public Class siteWallets
                     <div id ='sliderSpeed' class='dt cb pSpeedSlider'></div>
 
                     <select id ='cboSpeed' name='cboSpeed' class='d-none'>
-                        <option value='0'>Slow</option>
-                        <option value ='1'>Average</option>
-                        <option value='2'>Fast</option>
-                            <option value ='3'>Very Fast</option>
+                        <option value='1'>Slow</option>
+                        <option value='2'>Average</option>
+                        <option value='3' selected>Fast</option>
+                        <option value='4'>Very Fast</option>
                     </select>
                 </div>")
 
@@ -760,7 +761,7 @@ Public Class siteWallets
             params.Add(New SqlParameter("@confirmStatus", 1))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-            params.Add(New SqlParameter("@transactionSpeeed", 0))
+            params.Add(New SqlParameter("@transactionSpeeed", Val(ReqParams("cboSpeed"))))
 
 
             Dim client As New ExchangeService.TokensExchangeServiceClient

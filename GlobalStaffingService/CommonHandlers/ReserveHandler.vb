@@ -130,8 +130,9 @@ Public Class ReserveHandler
         pList.Add(New SqlParameter("@confirmDate", Now))
         pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
         pList.Add(New SqlParameter("@createBy", DBNull.Value))
+        pList.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Fast))
 
-        dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+        DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
         Dim tID = CInt(dt.Rows(0)("id"))
 
         Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}

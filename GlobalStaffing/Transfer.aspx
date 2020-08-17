@@ -164,17 +164,6 @@
 	                            </div>
                             </div>
 
-                            <div class="form-group row d-none">
-	                            <label for="colFormLabel" class="col-sm-2 col-form-label">Completion:</label>
-	                            <div class="col-sm-10">
-                                    <asp:DropDownList ID="cboSpeedOld" runat="server" CssClass="form-control" Enabled="False" AutoPostBack="True" ClientIDMode="Static">
-                                        <asp:ListItem Value="0">Normal</asp:ListItem>
-                                        <asp:ListItem Value="1">Fast</asp:ListItem>
-                                        <asp:ListItem Value="2">Very Fast</asp:ListItem>
-                                        <asp:ListItem Value="3">Urgent</asp:ListItem>
-                                    </asp:DropDownList>
-	                            </div>
-                            </div>
                         </div>
                     </ContentTemplate>
                     </asp:UpdatePanel>

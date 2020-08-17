@@ -61,6 +61,7 @@ Public Class CommissionHandler
                     pList.Add(New SqlParameter("@confirmDate", Now))
                     pList.Add(New SqlParameter("@destinationProfileID", DS.Tables(1).Rows(0).Item("id")))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    pList.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Normal))
                     dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                     tID = CInt(dt.Rows(0)("id"))
 

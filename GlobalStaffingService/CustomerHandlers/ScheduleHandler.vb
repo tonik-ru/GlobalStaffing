@@ -77,6 +77,7 @@ Public Class ScheduleHandler
                         pList.Add(New SqlParameter("@clonePrivateInvoiceID", S.PrivateInvoiceID))
                         pList.Add(New SqlParameter("@clonePublicInvoiceID", S.PublicInvoiceID))
                         pList.Add(New SqlParameter("@estimateFee", estimatedFee))
+                        pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
                         Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                         Dim txID As Integer = dt.Rows(0)("id")
 

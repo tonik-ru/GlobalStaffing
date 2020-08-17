@@ -356,15 +356,6 @@ Partial Public Class Transfer
     Protected WithEvents cboType As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
-    '''cboSpeedOld control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents cboSpeedOld As Global.System.Web.UI.WebControls.DropDownList
-    
-    '''<summary>
     '''cboFrequency control.
     '''</summary>
     '''<remarks>

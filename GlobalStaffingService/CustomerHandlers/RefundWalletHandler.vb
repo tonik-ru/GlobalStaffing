@@ -111,6 +111,7 @@ Public Class RefundWalletHandler
                         pList.Add(New SqlParameter("@type", 8))
                         pList.Add(New SqlParameter("@confirmStatus", 1))
                         pList.Add(New SqlParameter("@confirmDate", Now))
+                        pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
                         If parentID > 0 Then pList.Add(New SqlParameter("@parentTransactionID", parentID))
                         If profileID > 0 Then pList.Add(New SqlParameter("@destinationProfileID", profileID))
                         pList.Add(New SqlParameter("@createBy", DBNull.Value))

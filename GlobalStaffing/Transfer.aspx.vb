@@ -89,7 +89,6 @@ Public Class Transfer
         txtAmount.Enabled = True
         cboType.Enabled = cboProfile.SelectedValue <> ""
         cboFromCoin.Enabled = cboProfile.SelectedValue <> ""
-        cboSpeedOld.Enabled = cboProfile.SelectedValue <> ""
     End Sub
 
 
@@ -183,7 +182,10 @@ Public Class Transfer
                 lblProfileType.Text = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = pRow("type")).Value
                 lblIntermediate.Text = If(Common.ConvertInteger(pRow("AnonymousType")) <> eAnonymousType.None, "Yes", "No")
 
-                cboSpeed_SelectedIndexChanged(sender, e)
+                hExchangeFee.Value = 0
+                hNetworkFee.Value = 0
+                hMinFee.Value = 0
+                hReplenishAmount.Value = 0
 
                 rows = SessionBasket.Addresses.Select("id=" & Val(pRow("publicAddressID").ToString))
                 If rows.Count > 0 Then
@@ -242,19 +244,6 @@ Public Class Transfer
             End If
 
             ScreenControl()
-        Catch ex As Exception
-            Master.ShowSystemError(ex)
-        End Try
-    End Sub
-
-    Private Sub cboSpeed_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboSpeedOld.SelectedIndexChanged
-        Try
-            'Dim fees As Dictionary(Of String, Decimal) = SessionBasket.GetTransferFee(cboProfile.SelectedValue, cboSpeed.SelectedValue)
-            hExchangeFee.Value = 0 'fees("ExchangeFee")
-            hNetworkFee.Value = 0 'fees("NetworkFee")
-            hMinFee.Value = 0 'fees("MinFee")
-            hReplenishAmount.Value = 0 'fees("ReplenishAmount")
-
         Catch ex As Exception
             Master.ShowSystemError(ex)
         End Try
