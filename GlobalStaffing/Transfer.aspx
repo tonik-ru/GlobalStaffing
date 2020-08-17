@@ -298,7 +298,7 @@
                                 <div class="input-group-prepend">
                                     <div class="input-group-text">$</div>
                                 </div>
-                                <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control txtAmount" onkeyup="enterTotalAmount(this)" onpaste="enterTotalAmount(this)" Enabled="False" placeholder="Amount"></asp:TextBox> 
+                                <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control txtAmountInvoice" onkeyup="enterTotalAmountInvoice()" onpaste="enterTotalAmountInvoice()" Enabled="False" placeholder="Amount"></asp:TextBox> 
                             </div>
                             <span id="maxTotalAmountLbl" runat="server" class="d-block text-center" style="position: relative; top: -11px; font-size: 12px; font-style: italic;">Maximum allowed total amount = <strong>2BTC</strong></span>
                         </ContentTemplate>
@@ -306,7 +306,7 @@
 
                         <div class='dt pSpeedSlider_v2 pg_invoice'>
                             <Label Class='dt w100 text-left muted'>Transfer Speed:
-                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' onclick="overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                             </label>
                             <div id='sliderSpeedInvoice' class='dt cb w100'></div>
 
@@ -992,8 +992,6 @@
                                     let cboSpeed = x0("#cboSpeed");
                                     if (cboSpeed) {
                                         cboSpeed.value = n - 1;
-                                        //selectOptionByValue(cboSpeed, n - 1);
-
                                         clearTimeout(ssldr1);
                                         ssldr1 = setTimeout(function() {
                                             estimateTotal("switch");
@@ -1181,6 +1179,76 @@
             }
         }
 
+        /* invoice page amount estimate */
+        var enTtl;
+    function enterTotalAmountInvoice() {
+        body.classList.add("pc");
+        const ev = event || "";
+        if (ev != "") {
+            if (ev.Key == "Enter") { return false; }
+        }
+        clearTimeout(enTtl);
+        enTtl = setTimeout(function () {
+            loading ? loading.classList.add("visible") : void 0;
+            var c = x0(".lblTransferComplete");
+            var element = x0(".txtAmountInvoice");
+            let cboSpeedInvoice = x0("#cboSpeedInvoice").value || 0;
+            element.blur();
+            if (element.value == "") {
+                c.innerHTML = "n/a";
+                loading ? loading.classList.remove("visible") : void 0;
+                body.classList.remove("pc");
+            } else {
+                let coin = x0("#hToCoin").value;
+                let profile = x0(".cboProfile").value;
+                head.ready(["jquery"], function () {
+                    if (c) {
+                        $.ajax({
+                            type: "POST",
+                            url: "/api/Site/transferTransferETA",
+                            data: "txtAmount=" + element.value + "&hProfileID=" + profile + "&cboSpeed=" + cboSpeedInvoice,
+                            success: function (data) {
+                                let comp = data.eta;
+                                let total = data.total || "";
+                                c.innerHTML = comp;
+                                /* save amount in local storage for confirmation/2fa */
+                                localStorage.setItem("sendAmount", data.amount);
+
+                                element.click();
+                                element.focus();
+
+                                if (total != "") {
+                                    x0("#trTotalAmount").innerHTML = "Total Amount: <b>" + formatter.format(total) + "</b>";
+                                }
+                                x0("#hFee").value = data.fees;
+                                x0("#hTransactionAmount").value = data.amount;
+                                x0("#trEstimateTotal").innerHTML = "Estimated Fee: <b>" + formatter.format(data.fees) + "</b>";
+
+                                /* populate extra fields */
+                                document.getElementById("fromID").value = data.fromID;
+                                document.getElementById("toID").value = data.toID;
+                                document.getElementById("CoinFrom").value = data.CoinFrom;
+                                document.getElementById("CoinTo").value = data.CoinTo;
+                                document.getElementById("CoinCurrency").value = data.CoinCurrency;
+
+                                loading ? loading.classList.remove("visible") : void 0;
+                                body.classList.remove("pc");
+                            },
+                            error: function (data) {
+                                body.classList.remove("pc");
+                                loading ? loading.classList.remove("visible") : void 0;
+                                ajaxErrorMulti(data, true);
+                                return false;
+                            }
+                        });
+                    }
+                });
+            }
+        }, 800);
+    }
+
+
+
         /* invoice page speed slider */
         head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
             var stepSliderInvoice = document.getElementById('sliderSpeedInvoice');
@@ -1207,14 +1275,18 @@
                 }
             });
 
-            stepSliderInvoice.noUiSlider.on("change.one", function (a) {
+            var ssldr1;
+            stepSliderInvoice.noUiSlider.on("set", function (a) {
                 if (typeof a[0] != "undefined") {
                     let n = parseInt(a[0]) || 0;
                     if (typeof n == "number") {
                         let cboSpeed = x0("#cboSpeedInvoice");
                         if (cboSpeed) {
                             cboSpeed.value = n - 1;
-                            //selectOptionByValue(cboSpeed, n - 1);
+                            clearTimeout(ssldr1);
+                            ssldr1 = setTimeout(function() {
+                                enterTotalAmountInvoice();
+                            }, 300);
                         }
                     }
                 }

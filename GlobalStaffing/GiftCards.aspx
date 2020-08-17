@@ -158,13 +158,18 @@
                                     }
                                 });
 
-                                stepSlider.noUiSlider.on("change.one", function (a) {
+                                var ssldr1;
+                                stepSlider.noUiSlider.on("set", function (a) {
                                     if (typeof a[0] != "undefined") {
                                         let n = parseInt(a[0]) || 0;
                                         if (typeof n == "number") {
                                             let cboSpeed = x0("#cboSpeed");
                                             if (cboSpeed) {
                                                 cboSpeed.value = n - 1;
+                                                clearTimeout(ssldr1);
+                                                ssldr1 = setTimeout(function() {
+                                                    calculateTotal("switch");
+                                                }, 300);
                                             }
                                         }
                                     }
@@ -201,22 +206,28 @@
 
     var calcTmr;
     function calculateTotal(inputBox) {
+        var input = "";
+        if (inputBox == "switch") {
+            input = x0("#txtAmount");
+        } else {
+             input = inputBox;
+        }
         /* if input box is visible OTHERWISE it's a amount dropdown and should skip checking event type */
-        if (inputBox && inputBox.offsetWidth > 0 && inputBox.offsetHeight > 0) {
+        if (input && input.offsetWidth > 0 && input.offsetHeight > 0) {
             if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
         }
         body.classList.add("pc");
         clearTimeout(calcTmr);
         calcTmr = setTimeout(function () {
             body.classList.remove("pc");
-            var input = inputBox;
             var inVal = parseFloat(input.value);
             var max = parseFloat(input.getAttribute("max"));
             var min = parseFloat(input.getAttribute("min"));
+            let cboSpeed = x0("#cboSpeed").value || 0;
 
             var checkedValue = parseFloat(input.getAttribute("checkedValue"));
 
-            if (checkedValue == inVal)
+            if (checkedValue == inVal && inputBox != "switch")
                 return;
 
             if (input.getAttribute("max")) {
@@ -243,7 +254,7 @@
                     $.ajax({
                         type: "POST",
                         url: "/api/Site/giftCardGetFees",
-                        data: "txtAmount=" + input.value + "&hCard=" + hCard,
+                        data: "txtAmount=" + input.value + "&hCard=" + hCard + "&cboSpeed=" + cboSpeed,
                         success: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;
                             /* save amount in local storage for confirmation/2fa */

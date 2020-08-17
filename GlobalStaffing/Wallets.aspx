@@ -54,13 +54,18 @@
                                     }
                                 });
 
-                                stepSliderFC.noUiSlider.on("change.one", function (a) {
+                                var ssldr1;
+                                stepSliderFC.noUiSlider.on("set", function (a) {
                                     if (typeof a[0] != "undefined") {
                                         let n = parseInt(a[0]) || 0;
                                         if (typeof n == "number") {
                                             let cboSpeed = x0("#cboSpeed");
                                             if (cboSpeed) {
                                                 cboSpeed.value = n - 1;
+                                                clearTimeout(ssldr1);
+                                                ssldr1 = setTimeout(function() {
+                                                    calcTransferAmount("switch");
+                                                }, 300);
                                             }
                                         }
                                     }
@@ -148,13 +153,18 @@
                                 }
                             });
 
-                            stepSlider.noUiSlider.on("change.one", function (a) {
+                            var ssldr1;
+                            stepSlider.noUiSlider.on("set", function (a) {
                                 if (typeof a[0] != "undefined") {
                                     let n = parseInt(a[0]) || 0;
                                     if (typeof n == "number") {
                                         let cboSpeed = x0("#cboSpeed");
                                         if (cboSpeed) {
                                             cboSpeed.value = n - 1;
+                                            clearTimeout(ssldr1);
+                                            ssldr1 = setTimeout(function() {
+                                                calcTransferAmount("switch");
+                                            }, 300);
                                         }
                                     }
                                 }
