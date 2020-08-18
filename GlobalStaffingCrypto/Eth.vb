@@ -226,13 +226,17 @@ Public Class Eth
 
     Protected Shared Async Function SignAndSendTransaction(Web3 As Web3, ti As TransactionInput) As Task(Of String)
         Dim txID As String = Nothing
+        Dim logNonce As String = "Nonce included: " & ti.Nonce?.ToString
         If ti.Nonce Is Nothing Then
             Dim oldNonce = Await Web3.Eth.Transactions.GetTransactionCount.SendRequestAsync(ti.From, BlockParameter.CreatePending).ConfigureAwait(False)
             ti.Nonce = oldNonce
+            logNonce = "Nonce calculated"
         End If
+        Dim logGas As String = "Gas limit included: " & ti.Gas?.ToString
         If ti.Gas Is Nothing Then
             Dim estGas = Await Web3.TransactionManager.EstimateGasAsync(ti).ConfigureAwait(False)
             ti.Gas = estGas
+            logGas = "Gas limit estimated"
         End If
         Dim rawtx = Await Web3.TransactionManager.SignTransactionAsync(ti).ConfigureAwait(False)
         Dim txHash = Nethereum.Util.Sha3Keccack.Current.CalculateHash(rawtx.HexToByteArray()).ToHex(True)
@@ -243,9 +247,8 @@ Public Class Eth
             lastException = ex
             If ex.ToString.IndexOf("timeout") < 0 Then Throw
         Finally
-            Dim rec As New SendTxLogRecord With {.tx = ti, .txID = txHash, .err = lastException.ToString}
-            Task.Run(Async Sub() Await Log("SendAsync: " & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(rec)).ConfigureAwait(False)).GetAwaiter().GetResult()
-
+            Dim rec As New SendTxLogRecord With {.tx = ti, .txID = txHash, .err = lastException.ToString, .gasDetails = logGas, .nonceDetails = logNonce}
+            Task.Run(Async Sub() Await Log("SendAsync: " & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(rec, Newtonsoft.Json.Formatting.Indented)).ConfigureAwait(False)).GetAwaiter().GetResult()
         End Try
         If lastException?.ToString.IndexOf("timeout") >= 0 Then
             For i As Integer = 1 To 10
