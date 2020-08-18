@@ -228,14 +228,14 @@ Public Class Crypto
         Return ret
     End Function
 
-    Public Shared Async Function WaitReceipt(coin As CryptoCoin, privateKey As String, txID As String) As Task(Of Boolean)
+    Public Shared Async Function WaitReceipt(coin As CryptoCoin, privateKey As String, txID As String, Optional maxGasSpeed As String = Nothing) As Task(Of Boolean)
         Dim start = Now
         Dim receipt = Await Eth.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)
         While receipt = 4
             If (Now - start).TotalMinutes < 2 Then
                 Await Task.Delay(2000).ConfigureAwait(False)
             Else
-                txID = Await Eth.AdjustGasPriceAsync(txID, privateKey, coin).ConfigureAwait(False)
+                txID = Await Eth.AdjustGasPriceAsync(txID, privateKey, coin, maxGasSpeed).ConfigureAwait(False)
                 start = Now
             End If
             receipt = Await Eth.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)

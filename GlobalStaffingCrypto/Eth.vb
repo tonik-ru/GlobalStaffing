@@ -108,6 +108,7 @@ Public Class Eth
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
+            web3.Eth.Transactions.SetDefaultBlock(BlockParameter.CreatePending())
             T = Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
         Finally
             NodeAccessLimit.Release(1)
@@ -1018,6 +1019,7 @@ Public Class Eth
         If coin.CoinCode.ToLower = "btc" Then Return Nothing
         If String.IsNullOrEmpty(txID) Then Throw New ArgumentException("Empty txID", "txID")
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        web3.Eth.Transactions.SetDefaultBlock(BlockParameter.CreatePending())
         'Dim T = Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
         Dim T As Transaction
         Await Eth.Log("GetTransactionDetailsAsync").ConfigureAwait(False)
@@ -1042,10 +1044,25 @@ Public Class Eth
                 NodeAccessLimit.Release(1)
             End Try
             ret.To = T.To
-            If T.Value?.Value.IsZero AndAlso tr?.Logs.Count > 0 Then
-                ret.ContractAddress = tr.Logs(0)("address").ToString
-                T.Value = New HexBigInteger(tr.Logs(0)("data").ToString)
-                ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(False)
+            If T.Input.Length > 4 Then
+                If T.To.ToLower = coin.ContractAddress.ToLower Then ' ERC20 token transfer
+                    ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(False)
+                    Dim valBytes = T.Input.HexToByteArray().Skip(36).Take(32).Reverse.ToArray
+                    T.Value = New HexBigInteger(New BigInteger(valBytes))
+                    ret.ContractAddress = coin.ContractAddress
+                ElseIf BitConverter.ToInt32(T.Input.HexToByteArray(), 0) = &H6C7ACD0D AndAlso T.Input.Length > 100 Then 'multisig token transfer
+                    ret.ContractAddress = T.Input.HexToByteArray().Skip(80).Take(20).ToArray.ToHex(True).ToLower
+                    T.From = T.To
+                    ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(False)
+                    Dim valBytes = T.Input.HexToByteArray().Skip(36).Take(32).Reverse.ToArray
+                    T.Value = New HexBigInteger(New BigInteger(valBytes))
+                ElseIf BitConverter.ToInt32(T.Input.HexToByteArray(), 0) = &H15521239 AndAlso T.Input.Length > 100 Then 'multisig eth transfer
+                    ret.ContractAddress = ""
+                    T.From = T.To
+                    ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(False)
+                    Dim valBytes = T.Input.HexToByteArray().Skip(36).Take(32).Reverse.ToArray
+                    T.Value = New HexBigInteger(New BigInteger(valBytes))
+                End If
             End If
             ret.coinCode = coin.CoinCode
             ret.txID = T.TransactionHash
@@ -1091,17 +1108,18 @@ Public Class Eth
         Return Nothing
     End Function
 
-    Friend Shared Async Function AdjustGasPriceAsync(txID As String, privateKey As String, coin As CryptoCoin) As Task(Of String)
+    Friend Shared Async Function AdjustGasPriceAsync(txID As String, privateKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing) As Task(Of String)
         Dim details = Await GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
-        If details Is Nothing OrElse details.Nonce = 0 Then Return txID
+        If details Is Nothing OrElse details.Nonce = 0 OrElse details.blockNum > 0 Then Return txID
 
         Dim newGasSpeed As String = Nothing
         If _RecommendedGasPrice.Keys.Contains("Adjust" + txID) Then
             _RecommendedGasPrice.Remove("Adjust" + txID)
         End If
-        Dim levels = _RecommendedGasPrice.Where(Function(x) x.Value > details.gasPrice AndAlso Not x.Key.StartsWith("Adjust")).OrderBy(Function(y) y.Value)
+        Dim maxGasPrice = If(String.IsNullOrEmpty(maxGasSpeed), 0, RecommendedGasPrice(maxGasSpeed))
+        Dim levels = _RecommendedGasPrice.Where(Function(x) x.Value > details.gasPrice AndAlso Not x.Key.StartsWith("Adjust") AndAlso (maxGasPrice = 0 OrElse x.Value <= maxGasPrice)).OrderBy(Function(y) y.Value)
         If levels.Count() = 0 Then
-            If details.gasPrice < 100000000000 Then
+            If details.gasPrice < maxGasPrice OrElse (maxGasPrice = 0 AndAlso details.gasPrice < 200000000000) Then
                 newGasSpeed = "Adjust" + txID
                 _RecommendedGasPrice(newGasSpeed) = details.gasPrice + 2 * Math.Pow(10, 9) ' add +2 GWei, Wei to GWei conversion is multiply by 1e9
             Else
@@ -1128,11 +1146,17 @@ Public Class Eth
 
         Dim lb = Await GetParityLastBlockAsync().ConfigureAwait(False)
         Dim bwt As New BlockWithTransactions With {.Transactions = New Transaction() {}}
-        While bwt Is Nothing OrElse bwt.Transactions.Count < 100
+        Dim avg As Decimal = 0
+        Dim prices As IEnumerable(Of Decimal) = Nothing
+        While bwt Is Nothing OrElse bwt.Transactions.Count < 100 OrElse prices Is Nothing OrElse prices.Count = 0
             bwt = Await LoadBlock(lb).ConfigureAwait(False)
+            If bwt IsNot Nothing AndAlso bwt.Transactions.Count >= 100 Then
+                avg = bwt.Transactions.Select(Function(x) CDec(x.GasPrice.Value)).Average
+                prices = bwt.Transactions.Select(Function(x) CDec(x.GasPrice.Value)).Where(Function(y) y >= (avg * 0.5) AndAlso y <= (avg * 1.5))
+            End If
             lb -= 1
         End While
-        Dim gp As HexBigInteger
+        'Dim gp As HexBigInteger
         'Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         'Try
         '    Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
@@ -1144,26 +1168,18 @@ Public Class Eth
 
         Dim gasTable = String.Join(vbCrLf, bwt.Transactions.Select(Function(x) (CDec(x.GasPrice.Value) / CDec(1000000000.0)).ToString))
 
-        Dim avg = bwt.Transactions.Select(Function(x) CDec(x.GasPrice.Value)).Average
-        Dim prices = bwt.Transactions.Select(Function(x) CDec(x.GasPrice.Value)).Where(Function(y) y >= (avg * 0.5) AndAlso y <= (avg * 1.5))
+        Dim grp = prices.GroupBy(Function(x) x)
+        Dim median = grp.Select(Function(x) x.Key * x.Count).Sum / prices.Count
+        Dim median2 = grp.Where(Function(x) x.Key <= median).Select(Function(x) x.Key * x.Count).Sum / prices.Where(Function(y) y <= median).Count
 
-        If prices.Count > 0 Then
+        Dim sigma = Math.Sqrt(bwt.Transactions.Select(Function(x) Math.Pow(avg - CDec(x.GasPrice.Value), 2)).Average)
 
-            Dim grp = prices.GroupBy(Function(x) x)
-            Dim median = grp.Select(Function(x) x.Key * x.Count).Sum / prices.Count
-            Dim median2 = grp.Where(Function(x) x.Key <= median).Select(Function(x) x.Key * x.Count).Sum / prices.Where(Function(y) y <= median).Count
+        ret.Add("safeLow", CDec(Math.Round(prices.Min / 125000000.0) * 100000000.0))
+        ret.Add("average", CDec(Math.Round((median2 + prices.Min) / 200000000.0) * 100000000.0))
+        ret.Add("fast", CDec(Math.Round(median2 / 100000000.0) * 100000000.0))
+        ret.Add("fastest", CDec(Math.Round((median + median2) / 200000000.0) * 100000000.0))
 
-            Dim sigma = Math.Sqrt(bwt.Transactions.Select(Function(x) Math.Pow(avg - CDec(x.GasPrice.Value), 2)).Average)
-
-            ret.Add("safeLow", CDec(Math.Round(prices.Min / 125000000.0) * 100000000.0))
-            ret.Add("average", CDec(Math.Round((median2 + prices.Min) / 200000000.0) * 100000000.0))
-            ret.Add("fast", CDec(Math.Round(median2 / 100000000.0) * 100000000.0))
-            ret.Add("fastest", CDec(Math.Round((median + median2) / 200000000.0) * 100000000.0))
-        Else
-            Throw New Exception("Zero count! lb: " & (lb + 1).ToString() & " " & gasTable)
-        End If
-
-        gasTable.ToString()
+        'gasTable.ToString()
 
         Return ret
 
