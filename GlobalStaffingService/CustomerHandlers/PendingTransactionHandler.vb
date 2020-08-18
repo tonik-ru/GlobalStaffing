@@ -276,7 +276,7 @@ Public Class PendingTransactionHandler
                             End If
                         End If
                     End If
-                    If Wfrom.typeID = eAccountType.Exchange OrElse (P.Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) Then
+                    If Wfrom.typeID = eAccountType.Exchange Then 'OrElse (P.Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) Then
                         newConfirmStatus = eTransactionStatus.Step6
                     ElseIf T.fromCoinCode = T.toCoinCode AndAlso P.Anonymous = eAnonymousType.None AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 AndAlso (Wto Is Nothing OrElse Wto.typeID <> eAccountType.Exchange) Then
                         If SessionBasket.TransactionCancelPending(T.id) Then
@@ -522,11 +522,12 @@ Public Class PendingTransactionHandler
                     GasSpeed = Nothing
             End Select
 
-            Dim newTxID = Await Eth.AdjustGasPriceAsync(T.txID, PrivateKey, coin, GasSpeed).ConfigureAwait(False)
+            Dim Wfrom = FindWallet(T.fromAddress)
+            Dim newTxID = Await Eth.AdjustGasPriceAsync(T.txID, Wfrom.PrivateKey, coin, GasSpeed).ConfigureAwait(False)
             If newTxID.ToLower <> T.txID.ToLower Then
                 pList.Add(New SqlParameter("@txID", newTxID))
             End If
-            pList.Add(New SqlParameter("@sendTxId", Now))
+            pList.Add(New SqlParameter("@sendTxDate", Now))
         End If
         If T.fromCoinCode = T.toCoinCode Then
             If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax AndAlso newConfirmStatus = eTransactionStatus.Complete Then
@@ -627,11 +628,12 @@ Public Class PendingTransactionHandler
                     GasSpeed = Nothing
             End Select
 
-            Dim newTxID = Await Eth.AdjustGasPriceAsync(T.txID, PrivateKey, coin, GasSpeed).ConfigureAwait(False)
+            Dim Wfrom = FindWallet(T.fromAddress)
+            Dim newTxID = Await Eth.AdjustGasPriceAsync(T.txID, Wfrom.PrivateKey, coin, GasSpeed).ConfigureAwait(False)
             If newTxID.ToLower <> T.txID.ToLower Then
                 pList.Add(New SqlParameter("@txID", newTxID))
             End If
-            pList.Add(New SqlParameter("@sendTxId", Now))
+            pList.Add(New SqlParameter("@sendTxDate", Now))
         End If
 
         Dim skipFakeRefund As Boolean = False
@@ -704,7 +706,7 @@ Public Class PendingTransactionHandler
                                         toAddress = info.ip.entryWalletBTC
                                     End If
                                     Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, W.SignerKey, toAddress, coin, rt.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing, Nothing).ConfigureAwait(False)
-                                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync", te?.LastError)
+                                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync from " & W.address & " to " & toAddress, te?.LastError)
                                     rt.txID = te.TxID
                                     rt.fromWallet = W.address
                                     rt.toWallet = toAddress
@@ -1027,8 +1029,10 @@ Public Class PendingTransactionHandler
                     Case Else
                         GasSpeed = Nothing
                 End Select
+                Dim pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID, coin.CoinCode).ConfigureAwait(False)
+                Dim rW = pool.Wallets.FirstOrDefault(Function(x) x.ID = rt.reserveWalletID)
 
-                Dim newTxID = Await Eth.AdjustGasPriceAsync(rt.txID, PrivateKey, coin, GasSpeed).ConfigureAwait(False)
+                Dim newTxID = Await Eth.AdjustGasPriceAsync(rt.txID, rW.PrivateKey, coin, GasSpeed).ConfigureAwait(False)
                 If newTxID.ToLower <> T.txID.ToLower Then
                     rt.txID = newTxID
                 End If
