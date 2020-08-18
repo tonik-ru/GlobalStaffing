@@ -593,39 +593,42 @@ function profilesEditXtra(x) {
     }
 
     if (cboType) {
-        var selType = cboType.options[cboType.selectedIndex].value;
-        let cboDynamicWallet = x0("#cboDynamicWallet");
+        if (cboType.nodeName == "SELECT") {
+            // payee type is select, withdrawal to bank is input hidden
+            var selType = cboType.options[cboType.selectedIndex].value;
+            let cboDynamicWallet = x0("#cboDynamicWallet");
 
-        if (selType == "1") {
-            if (clicked != "") {
-                if (cboDynamicWallet) {
-                    if (cboDynamicWallet.value == "1") {
-                        txtWallet.setAttribute("placeholder", "< Dynamic Wallets >");
+            if (selType == "1") {
+                if (clicked != "") {
+                    if (cboDynamicWallet) {
+                        if (cboDynamicWallet.value == "1") {
+                            txtWallet.setAttribute("placeholder", "< Dynamic Wallets >");
+                            txtWallet.setAttribute("readonly", "readonly");
+                        } else {
+                            txtWallet.setAttribute("placeholder", "Wallet Address...");
+                            txtWallet.removeAttribute("readonly");
+                            txtWallet.value = "";
+                        }
+                    }
+                } else {
+                    if (txtWallet.value != "") {
                         txtWallet.setAttribute("readonly", "readonly");
-                    } else {
-                        txtWallet.setAttribute("placeholder", "Wallet Address...");
-                        txtWallet.removeAttribute("readonly");
-                        txtWallet.value = "";
                     }
                 }
-            } else {
-                if (txtWallet.value != "") {
-                    txtWallet.setAttribute("readonly", "readonly");
+            }
+            else if (selType == "5") {
+                txtWallet.setAttribute("placeholder", "< not applicable >");
+                txtWallet.setAttribute("readonly", "readonly");
+            } else if (selType == "4") {
+                /* Bitpay */
+                txtWallet.setAttribute("readonly", "readonly");
+                if (typeof x != "undefined") {
+                    // means call was on click not load and should clear a field
+                    txtWallet.setAttribute("placeholder", "< Bitpay Invoice >");
                 }
+            } else {
+                txtWallet.removeAttribute("readonly");
             }
-        }
-        else if (selType == "5") {
-            txtWallet.setAttribute("placeholder", "< not applicable >");
-            txtWallet.setAttribute("readonly", "readonly");
-        } else if (selType == "4") {
-            /* Bitpay */
-            txtWallet.setAttribute("readonly", "readonly");
-            if (typeof x != "undefined") {
-                // means call was on click not load and should clear a field
-                txtWallet.setAttribute("placeholder", "< Bitpay Invoice >");
-            }
-        } else {
-            txtWallet.removeAttribute("readonly");
         }
     }
 
