@@ -1015,7 +1015,7 @@ Public Class PendingTransactionHandler
             Dim rtConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(rt.txID, coin, 2).ConfigureAwait(False)
             If rtConfirmStatus = eTransactionStatus.Cancelled Then
                 needReserve = True
-            ElseIf rtconfirmStatus = eTransactionStatus.Processing AndAlso Not coin.isBtcBlockchain AndAlso (Now - rt.confirmDate).TotalMinutes > 2 Then
+            ElseIf rtConfirmStatus = eTransactionStatus.Processing AndAlso Not coin.isBtcBlockchain AndAlso (Now - rt.confirmDate).TotalMinutes > 2 Then
                 Dim GasSpeed As String
                 Select Case T.transactionSpeed
                     Case eTransferSpeed.Safe
@@ -1079,7 +1079,7 @@ Public Class PendingTransactionHandler
                         newConfirmStatus = eTransactionStatus.ProcessingInt
                     End If
                 Else
-                    'TODO All is ready to send coins to Anton
+                    'TODO All is ready to send coins to Anton 
                     Dim fromAmount = T.fromAmount + txList.Where(Function(x) x.toWallet = If(T.fromCoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet) AndAlso x.coinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.confirmStatus = eTransactionStatus.Complete).Sum(Function(x) x.amount)
                     Dim fromCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
                     Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)

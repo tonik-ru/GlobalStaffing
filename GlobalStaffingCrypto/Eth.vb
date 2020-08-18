@@ -240,8 +240,12 @@ Public Class Eth
         Try
             txID = Await Web3.Eth.Transactions.SendRawTransaction.SendRequestAsync(rawtx).ConfigureAwait(False)
         Catch ex As Exception
-            If ex.ToString.IndexOf("timeout") < 0 Then Throw
             lastException = ex
+            If ex.ToString.IndexOf("timeout") < 0 Then Throw
+        Finally
+            Dim rec As New SendTxLogRecord With {.tx = ti, .txID = txHash, .err = lastException.ToString}
+            Task.Run(Async Sub() Await Log("SendAsync: " & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(rec)).ConfigureAwait(False)).GetAwaiter().GetResult()
+
         End Try
         If lastException?.ToString.IndexOf("timeout") >= 0 Then
             For i As Integer = 1 To 10
