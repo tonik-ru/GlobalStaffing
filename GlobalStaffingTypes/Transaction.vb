@@ -52,6 +52,7 @@
         additionalReserve = Common.ConvertDecimal(R("additionalReserve"))
         cancelBy = Common.ConvertDecimal(R("cancelBy"))
         lostTxID = GlobalStaffing.Common.ConvertString(R("lostTxID"))
+        sendTxDate = GlobalStaffing.Common.ConvertDate(R("sendTxDate"))
         ActiveTransactions = 0 'Common.ConvertInteger(R("activeTransactions"))
         inv = Nothing
         If externalPrivateInvoiceID > 0 Then
@@ -105,6 +106,7 @@
     Public Property cancelBy As Integer
     Public Property lostTxID As String
     Public Property ActiveTransactions As Integer
+    Public Property sendTxDate As Date
 
     Public Overrides Function ToString() As String
         Return id.ToString & " " & fromAmount

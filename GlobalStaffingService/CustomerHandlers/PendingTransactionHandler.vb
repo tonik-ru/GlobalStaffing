@@ -30,6 +30,7 @@ Public Class PendingTransactionHandler
     End Sub
 
     Const ReplenishmentReserve As Decimal = 0.0015
+    Const useIntermediateThreshold As Decimal = 10000
 
     Shared Property Rnd As Random
 
@@ -275,7 +276,7 @@ Public Class PendingTransactionHandler
                             End If
                         End If
                     End If
-                    If Wfrom.typeID = eAccountType.Exchange Then
+                    If Wfrom.typeID = eAccountType.Exchange OrElse (P.Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) Then
                         newConfirmStatus = eTransactionStatus.Step6
                     ElseIf T.fromCoinCode = T.toCoinCode AndAlso P.Anonymous = eAnonymousType.None AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 AndAlso (Wto Is Nothing OrElse Wto.typeID <> eAccountType.Exchange) Then
                         If SessionBasket.TransactionCancelPending(T.id) Then
@@ -500,12 +501,33 @@ Public Class PendingTransactionHandler
 
     Private Async Function ProcessStep4(T As Transaction) As Task
         'check wallet/wallet completion
+        Dim pList As New List(Of SqlParameter)
 
         Dim resetCache As Boolean = False
         Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
         Dim newConfirmStatus As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
-        Dim pList As New List(Of SqlParameter)
+        If newConfirmStatus = eTransactionStatus.Processing AndAlso Not coin.isBtcBlockchain AndAlso (Now - T.sendTxDate).TotalMinutes > 2 Then
+            Dim GasSpeed As String
+            Select Case T.transactionSpeed
+                Case eTransferSpeed.Safe
+                    GasSpeed = "safeLow"
+                Case eTransferSpeed.Normal
+                    GasSpeed = "average"
+                Case eTransferSpeed.Fast
+                    GasSpeed = "fast"
+                Case eTransferSpeed.Urgent
+                    GasSpeed = "fastest"
+                Case Else
+                    GasSpeed = Nothing
+            End Select
+
+            Dim newTxID = Await Eth.AdjustGasPriceAsync(T.txID, PrivateKey, coin, GasSpeed).ConfigureAwait(False)
+            If newTxID.ToLower <> T.txID.ToLower Then
+                pList.Add(New SqlParameter("@txID", newTxID))
+            End If
+            pList.Add(New SqlParameter("@sendTxId", Now))
+        End If
         If T.fromCoinCode = T.toCoinCode Then
             If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax AndAlso newConfirmStatus = eTransactionStatus.Complete Then
                 Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
@@ -589,6 +611,28 @@ Public Class PendingTransactionHandler
         Dim pList As New List(Of SqlParameter)
         Dim newConfirmStatus As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
         Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+
+        If newConfirmStatus = eTransactionStatus.Processing AndAlso Not coin.isBtcBlockchain AndAlso (Now - T.sendTxDate).TotalMinutes > 2 Then
+            Dim GasSpeed As String
+            Select Case T.transactionSpeed
+                Case eTransferSpeed.Safe
+                    GasSpeed = "safeLow"
+                Case eTransferSpeed.Normal
+                    GasSpeed = "average"
+                Case eTransferSpeed.Fast
+                    GasSpeed = "fast"
+                Case eTransferSpeed.Urgent
+                    GasSpeed = "fastest"
+                Case Else
+                    GasSpeed = Nothing
+            End Select
+
+            Dim newTxID = Await Eth.AdjustGasPriceAsync(T.txID, PrivateKey, coin, GasSpeed).ConfigureAwait(False)
+            If newTxID.ToLower <> T.txID.ToLower Then
+                pList.Add(New SqlParameter("@txID", newTxID))
+            End If
+            pList.Add(New SqlParameter("@sendTxId", Now))
+        End If
 
         Dim skipFakeRefund As Boolean = False
 
@@ -816,11 +860,11 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@confirmDate", Now))
 
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                    End If
+                Else
+                    Throw New Exception("Error on Refund - Transaction stuck id: " & tID & " txID: " & txID)
+                End If
             End If
-        Else
-            Throw New Exception("Error on Refund - Transaction stuck id: " & tID & " txID: " & txID)
-        End If
-        End If
         End If
     End Function
 
@@ -966,9 +1010,35 @@ Public Class PendingTransactionHandler
 
         For Each rt In txList.Where(Function(x) x.confirmStatus = eTransactionStatus.Processing)
             Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = rt.coinCode.ToLower)
-            rt.confirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(rt.txID, coin, 2).ConfigureAwait(False)
-            If rt.confirmStatus = eTransactionStatus.Cancelled Then needReserve = True
-            Await rt.SaveAsync(CN).ConfigureAwait(False)
+            Dim rtConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(rt.txID, coin, 2).ConfigureAwait(False)
+            If rtConfirmStatus = eTransactionStatus.Cancelled Then
+                needReserve = True
+            ElseIf rtconfirmStatus = eTransactionStatus.Processing AndAlso Not coin.isBtcBlockchain AndAlso (Now - rt.confirmDate).TotalMinutes > 2 Then
+                Dim GasSpeed As String
+                Select Case T.transactionSpeed
+                    Case eTransferSpeed.Safe
+                        GasSpeed = "safeLow"
+                    Case eTransferSpeed.Normal
+                        GasSpeed = "average"
+                    Case eTransferSpeed.Fast
+                        GasSpeed = "fast"
+                    Case eTransferSpeed.Urgent
+                        GasSpeed = "fastest"
+                    Case Else
+                        GasSpeed = Nothing
+                End Select
+
+                Dim newTxID = Await Eth.AdjustGasPriceAsync(rt.txID, PrivateKey, coin, GasSpeed).ConfigureAwait(False)
+                If newTxID.ToLower <> T.txID.ToLower Then
+                    rt.txID = newTxID
+                End If
+                rt.confirmStatus = eTransactionStatus.Unknown ' make it different to force saving below
+            End If
+            If rt.confirmStatus <> rtConfirmStatus Then
+                rt.confirmStatus = rtConfirmStatus
+                rt.confirmDate = Now
+                Await rt.SaveAsync(CN).ConfigureAwait(False)
+            End If
             If rt.confirmStatus = eTransactionStatus.Complete Then
                 Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(rt.txID, coin).ConfigureAwait(False)
 

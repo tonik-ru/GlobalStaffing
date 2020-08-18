@@ -1108,7 +1108,7 @@ Public Class Eth
         Return Nothing
     End Function
 
-    Friend Shared Async Function AdjustGasPriceAsync(txID As String, privateKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing) As Task(Of String)
+    Public Shared Async Function AdjustGasPriceAsync(txID As String, privateKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing) As Task(Of String)
         Dim details = Await GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
         If details Is Nothing OrElse details.Nonce = 0 OrElse details.blockNum > 0 Then Return txID
 
