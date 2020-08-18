@@ -41,6 +41,7 @@ Public Class Eth
     Protected Shared _RecommendedGasPrice As New Dictionary(Of String, BigInteger)
     Protected Shared NodeAccessLimit As New SemaphoreSlim(1, 70)
     Protected Shared NodeHeavyAccessLimit As New SemaphoreSlim(1, 10)
+    Protected Shared FileAccessLoc As New Object
 
     Public Shared Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get
@@ -191,7 +192,8 @@ Public Class Eth
                 Dim func = New TransferFunction With {
                         .[To] = toAddress,
                         .Value = amount,
-                        .GasPrice = RecommendedGasPrice(gasSpeed)
+                        .GasPrice = RecommendedGasPrice(gasSpeed),
+                        .Gas = New HexBigInteger(60000)
                     }
                 If Nonce > 0 Then func.Nonce = Nonce
                 ti = svc.CreateTransactionInput(func)
@@ -227,28 +229,31 @@ Public Class Eth
     Protected Shared Async Function SignAndSendTransaction(Web3 As Web3, ti As TransactionInput) As Task(Of String)
         Dim txID As String = Nothing
         Dim logNonce As String = "Nonce included: " & ti.Nonce?.ToString
-        If ti.Nonce Is Nothing Then
-            Dim oldNonce = Await Web3.Eth.Transactions.GetTransactionCount.SendRequestAsync(ti.From, BlockParameter.CreatePending).ConfigureAwait(False)
-            ti.Nonce = oldNonce
-            logNonce = "Nonce calculated"
-        End If
-        Dim logGas As String = "Gas limit included: " & ti.Gas?.ToString
-        If ti.Gas Is Nothing Then
-            Dim estGas = Await Web3.TransactionManager.EstimateGasAsync(ti).ConfigureAwait(False)
-            ti.Gas = estGas
-            logGas = "Gas limit estimated"
-        End If
-        Dim rawtx = Await Web3.TransactionManager.SignTransactionAsync(ti).ConfigureAwait(False)
-        Dim txHash = Nethereum.Util.Sha3Keccack.Current.CalculateHash(rawtx.HexToByteArray()).ToHex(True)
         Dim lastException As Exception = Nothing
+        Dim logGas As String = ""
+        Dim txHash As String = ""
         Try
+            If ti.Nonce Is Nothing Then
+                Dim oldNonce = Await Web3.Eth.Transactions.GetTransactionCount.SendRequestAsync(ti.From, BlockParameter.CreatePending).ConfigureAwait(False)
+                ti.Nonce = oldNonce
+                logNonce = "Nonce calculated"
+            End If
+            logGas = "Gas limit included: " & ti.Gas?.ToString
+            If ti.Gas Is Nothing Then
+                Dim estGas = Await Web3.TransactionManager.EstimateGasAsync(ti).ConfigureAwait(False)
+                ti.Gas = estGas
+                logGas = "Gas limit estimated"
+            End If
+            Dim rawtx = Await Web3.TransactionManager.SignTransactionAsync(ti).ConfigureAwait(False)
+
+            txHash = Nethereum.Util.Sha3Keccack.Current.CalculateHash(rawtx.HexToByteArray()).ToHex(True)
             txID = Await Web3.Eth.Transactions.SendRawTransaction.SendRequestAsync(rawtx).ConfigureAwait(False)
         Catch ex As Exception
             lastException = ex
             If ex.ToString.IndexOf("timeout") < 0 Then Throw
         Finally
-            Dim rec As New SendTxLogRecord With {.tx = ti, .txID = txHash, .err = lastException.ToString, .gasDetails = logGas, .nonceDetails = logNonce}
-            Task.Run(Async Sub() Await Log("SendAsync: " & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(rec, Newtonsoft.Json.Formatting.Indented)).ConfigureAwait(False)).GetAwaiter().GetResult()
+            Dim rec As New SendTxLogRecord With {.tx = ti, .txID = txHash, .err = lastException?.ToString, .gasDetails = logGas, .nonceDetails = logNonce}
+            LogTx("SendAsync: " & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(rec, Newtonsoft.Json.Formatting.Indented))
         End Try
         If lastException?.ToString.IndexOf("timeout") >= 0 Then
             For i As Integer = 1 To 10
@@ -1202,6 +1207,17 @@ Public Class Eth
             NodeAccessLimit.Release(1)
         End Try
     End Function
+
+    Public Shared Function LogTx(text As String) As Boolean
+        'Return
+
+        SyncLock FileAccessLoc
+            IO.File.AppendAllText("c:\log\SendRequest.txt", Now & vbTab & text & vbCrLf)
+        End SyncLock
+
+        Return True
+    End Function
+
 
     Public Shared Async Function testHash() As Task
         Dim acc = New Account("0x5aa064115f7a57f84aafa642b4e13df0cda7cc1971c46fae55f453e19227e883")

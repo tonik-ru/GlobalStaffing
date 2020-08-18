@@ -705,6 +705,7 @@ Public Class PendingTransactionHandler
                                     If rt.coinCode.ToLower = "btc" Then
                                         toAddress = info.ip.entryWalletBTC
                                     End If
+
                                     Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, W.SignerKey, toAddress, coin, rt.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing, Nothing).ConfigureAwait(False)
                                     If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync from " & W.address & " to " & toAddress, te?.LastError)
                                     rt.txID = te.TxID
@@ -713,6 +714,13 @@ Public Class PendingTransactionHandler
                                     rt.confirmStatus = eTransactionStatus.Processing
                                     Await rt.SaveAsync(CN).ConfigureAwait(False)
                                 Next
+                                If T.toCoinCode.ToLower <> "btc" Then
+                                    Try
+                                        Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, info.ip.entryWallet, FiatCode, 0, T.toCoinCode, T.toAddress).ConfigureAwait(False)
+                                    Catch ex As Exception
+                                        Throw New Exception("Error replinishing intermediate wallet : " & info.ip.entryWallet, ex)
+                                    End Try
+                                End If
                                 newConfirmStatus = eTransactionStatus.Step6
 
                             ElseIf reserveType = ReservePoolMgr.eReserveType.Output Then
@@ -1211,32 +1219,32 @@ Public Class PendingTransactionHandler
                         If Not String.IsNullOrEmpty(P.withdrawApiKey) Then
 
                             ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
-                        .Credentials = New ExchangeService.ExchangeApi With {
-                            .ApiKey = P.withdrawApiKey,
-                            .ApiSecret = P.withdrawSecretKey
-                        },
-                        .Exchange = withdrawExchangeID,
-                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
-                        .Proxy = If(String.IsNullOrEmpty(P.withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = P.withdrawProxy})
-                    }
+                                    .Credentials = New ExchangeService.ExchangeApi With {
+                                    .ApiKey = P.withdrawApiKey,
+                                    .ApiSecret = P.withdrawSecretKey
+                                    },
+                                .Exchange = withdrawExchangeID,
+                                .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                                .Proxy = If(String.IsNullOrEmpty(P.withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = P.withdrawProxy})
+                            }
                         End If
 
                         withdrawToBankExchangeInfo = New ExchangeService.WithdrawToBankInfo With {
-                    .BankAccountId = accountID,
-                    .SendWyreBankPaymentMethod = P.BankSettings
-                }
+                            .BankAccountId = accountID,
+                            .SendWyreBankPaymentMethod = P.BankSettings
+                        }
                     End If
 
                     If Not String.IsNullOrEmpty(ExchangeApiKey) Then
                         ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                    .Credentials = New ExchangeService.ExchangeApi() With {
-                        .ApiKey = ExchangeApiKey,
-                        .ApiSecret = ExchangeSecretKey
-                    },
-                    .Exchange = exchangeID,
-                    .ExchangeAccountToUse = ExchangeAccountToUse,
-                    .Proxy = If(Not String.IsNullOrEmpty(ExchangeProxy), New ExchangeService.ProxyAccount With {.RawData = ExchangeProxy}, Nothing)
-                }
+                            .Credentials = New ExchangeService.ExchangeApi() With {
+                                .ApiKey = ExchangeApiKey,
+                                .ApiSecret = ExchangeSecretKey
+                            },
+                            .Exchange = exchangeID,
+                            .ExchangeAccountToUse = ExchangeAccountToUse,
+                            .Proxy = If(Not String.IsNullOrEmpty(ExchangeProxy), New ExchangeService.ProxyAccount With {.RawData = ExchangeProxy}, Nothing)
+                        }
                     End If
 
                     If P.Type = eDestinationProfileType.Withdraw Then
@@ -1244,8 +1252,8 @@ Public Class PendingTransactionHandler
                         ExchangeInfo2 = Nothing
                     ElseIf P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None Then
                         ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                    .Exchange = ExchangeService.Exchange.None
-                }
+                            .Exchange = ExchangeService.Exchange.None
+                        }
                     End If
 
                     If ExchangeInfo1 Is Nothing Then 'OrElse P.Anonymous <> eAnonymousType.None
@@ -1257,14 +1265,14 @@ Public Class PendingTransactionHandler
 
                     If P.Anonymous = eAnonymousType.Monero AndAlso Not String.IsNullOrEmpty(ExchangeApiKeyA) Then
                         AnonymousExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
-                    .Credentials = New ExchangeService.ExchangeApi() With {
-                        .ApiKey = ExchangeApiKeyA,
-                        .ApiSecret = ExchangeSecretKeyA
-                    },
-                    .Exchange = exchangeID,
-                    .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
-                    .Proxy = If(Not String.IsNullOrEmpty(ExchangeProxyA), New ExchangeService.ProxyAccount With {.RawData = ExchangeProxyA}, Nothing)
-                }
+                            .Credentials = New ExchangeService.ExchangeApi() With {
+                                .ApiKey = ExchangeApiKeyA,
+                                .ApiSecret = ExchangeSecretKeyA
+                            },
+                            .Exchange = exchangeID,
+                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                            .Proxy = If(Not String.IsNullOrEmpty(ExchangeProxyA), New ExchangeService.ProxyAccount With {.RawData = ExchangeProxyA}, Nothing)
+                        }
                     End If
 
                     If wfrom IsNot Nothing AndAlso wfrom.typeID = eAccountType.Exchange Then
@@ -1315,9 +1323,12 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
 
                         If T.toAmountFixed = False Then
-                            Dim fiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, outputAmount).ConfigureAwait(False)
                             pList.Add(New SqlParameter("@toAmount", outputAmount))
-                            pList.Add(New SqlParameter("@toAmountFiat", fiat))
+
+                            If T.toCoinCode <> "EUR" AndAlso T.toCoinCode <> "GBP" Then
+                                Dim fiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, outputAmount).ConfigureAwait(False)
+                                pList.Add(New SqlParameter("@toAmountFiat", fiat))
+                            End If
                         End If
 
                         newConfirmStatus = eTransactionStatus.Step7
