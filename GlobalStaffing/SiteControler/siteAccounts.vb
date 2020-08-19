@@ -908,6 +908,8 @@ Public Class siteAccounts
             res = SaveAccount(Request, False, id)
         ElseIf id.StartsWith("accountB") Then
             res = SaveAccount(Request, False, id)
+        ElseIf id.StartsWith("dash_account") Then
+            res = SaveAccountDash(Request, id)
         End If
 
         Return res
@@ -994,6 +996,78 @@ Public Class siteAccounts
             res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
             Return res
         End If
+    End Function
+    Private Shared Function SaveAccountDash(Request As HttpRequestMessage, ID As String) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim mode As String = ""
+        If ID.StartsWith("dash_accountW") Then
+            mode = "accountW"
+            ID = ID.Replace("dash_accountW", "")
+        ElseIf ID.StartsWith("dash_accountC") Then
+            mode = "accountC"
+            ID = ID.Replace("dash_accountC", "")
+        ElseIf ID.StartsWith("dash_accountD") Then
+            mode = "accountD"
+            ID = ID.Replace("dash_accountD", "")
+        ElseIf ID.StartsWith("dash_accountB") Then
+            mode = "accountB"
+            ID = ID.Replace("dash_accountB", "")
+        End If
+
+        Dim errors As New List(Of DataItem)
+
+        Dim DT As DataTable
+        Dim W As Account
+        Dim newRecord As Boolean = False
+        Dim syncWallet As Boolean = False
+
+        If ID > 0 Then
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ID)
+        Else
+            W = New Account
+            W.ID = -1
+            If mode = "accountW" Then
+                W.Type = eAccountType.StorageWallet
+                syncWallet = True
+            ElseIf mode = "accountC" Then
+                W.Type = eAccountType.Exchange
+            ElseIf mode = "accountD" Then
+                W.Type = eAccountType.DebitCard
+            Else
+                W.Type = eAccountType.Bank
+            End If
+            newRecord = True
+        End If
+
+        Dim chkPinned = Common.ConvertString(ReqParams("chkPinned"))
+        Dim txtWalletName = Common.ConvertString(ReqParams("txtWalletName"))
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim params As List(Of SqlParameter)
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", ID))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+        If W.Type <> eAccountType.InterestWalet AndAlso W.Type <> eAccountType.IncomeWallet Then params.Add(New SqlParameter("@favorite", chkPinned))
+        If txtWalletName.Trim <> "" Then params.Add(New SqlParameter("@name", txtWalletName))
+
+        DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+        ID = DT.Rows(0).Item("id") 'refresh if new record
+
+        If txtWalletName.Trim <> "" Then
+            W.Name = txtWalletName
+        End If
+        W.Favorite = (chkPinned = "1")
+
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(BuildAccountGridRow(W, True))
+        Return res
+
     End Function
     Private Shared Function SaveAccount(Request As HttpRequestMessage, Delete As Boolean, ID As String) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
