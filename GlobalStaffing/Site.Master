@@ -261,7 +261,6 @@
                                     <a class="dropdown-item" href="/Wallets?tb=1">Transfer Funds</a>
                                     <a class="dropdown-item" href="/Pay/Withdraw">Withdraw To Bank</a>
                                     <a class="dropdown-item" href="/Pay/Wire">Send Wire Transfer</a>
-                                    <a class="dropdown-item" href="/Schedule">Payment Schedule</a>
                                 </div>
                             </div>
                             <%End if%>
@@ -378,7 +377,6 @@
                                 <a href="/Wallets?tb=1">Transfer Funds</a>
                                 <a href="/Pay/Withdraw">Withdraw To Bank</a>
                                 <a href="/Pay/Wire">Send Wire Transfer</a>
-                                <a href="/Schedule">Payment Schedule</a>
                             </div>
                         </div>
                         <% End if%>

@@ -12,6 +12,7 @@
             <div class="switch_tabs">
                 <%If screenMode = "vendor" Then %>
                 <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/bill"), "active", "") %>" data-id="sw_ab" href="/Pay/Bill">Pay Bills</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("schedule"), "active", "") %>" data-id="sw_ab" href="/Schedule">Scheduled</a>
                 <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/vendor"), "active", "") %>" data-id="sw_profile" href="/Profile/Vendor">Manage</a>
                 <%ElseIf screenMode = "bank" Then %>
                 <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/withdraw"), "active", "") %>" data-id="sw_ab" href="/Pay/Withdraw">Withdraw To Bank</a>

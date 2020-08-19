@@ -495,6 +495,28 @@
             gsContextMenuClose();
         }
 
+        function dashAccPinningAcc() {
+            let dashPin = x0(".dashPin");
+            let dashAcc = x(".dashAcc");
+            if (dashPin.classList.contains("active")) {
+                dashPin.classList.remove("active");
+                dashAcc.forEach(function (dacc) {
+                    if (dacc.classList.contains("unpinned")) {
+                        dacc.classList.add("dt");
+                        dacc.classList.remove("d-none");
+                    }
+                });
+            } else {
+                dashPin.classList.add("active");
+                dashAcc.forEach(function (dacc) {
+                    if (dacc.classList.contains("unpinned")) {
+                        dacc.classList.add("d-none");
+                        dacc.classList.remove("dt");
+                    }
+                });
+            }
+        }
+
         function dashAccReorder(b) {
             let dashList = x0(".dashAccountsList");
             let dashAcc = x(".dashAcc");
@@ -590,6 +612,31 @@
                 });
             }, 1000);
 
+        }
+
+        function dashAccPin(command, id) {
+            loading ? loading.classList.add("visible") : void 0;
+            let cmd = 0;
+            if (command == true) {
+                cmd = 1;
+            }
+            //"cboApp=183&txtWalletName=Rainy Day&chkBalance=1&cboInterest=0&chkPinned=1"
+
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/accountsSave?id=" + id,
+                    data: "chkPinned=" + cmd,
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    }
+                });
+            });
         }
 
         /* ON DOC READY */

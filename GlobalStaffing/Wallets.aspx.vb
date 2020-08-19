@@ -33,6 +33,7 @@ Public Class Wallets
                 Next
                 TotalBalance = FormatCurrency(total)
                 html.Append("<div class='walTopTool fr cr mfn mdt mAlignCenter mmt-1 mmb-2 mw100'>")
+                html.Append("<a href='javascript:void(0)' onclick='dashAccPinningAcc()' title='Show Only Pinned Accounts' class='dashPin fr cn ss active'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>")
                 html.Append("<a href='javascript:void(0)' onclick='dashAccReorder()' title='Reorder Accounts' class='dashSort fr cn ss'><svg class='icon-sort'><use xlink:href='/content/icons/icons.svg#icon-sort'></use></svg></a>")
                 html.Append("<div class='gsContextMenu hasTitle dashScrope fr cn ss' title='Filter Accounts' onclick='gsContextMenu(this,event); dashAccReorder(false)'data-customicon>")
                 html.Append("   <svg class='icon-filter'><use xlink:href='/content/icons/icons.svg#icon-filter'></use></svg>")
@@ -48,9 +49,10 @@ Public Class Wallets
                 html.Append("</div>")
 
                 html.Append("<div class='dashAccountsList'>")
-                For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet _
-                                                                                                            OrElse x.Type = eAccountType.InterestWalet _
-                                                                                                            OrElse x.Favorite)
+                'OrElse x.Favorite
+                '.Where(Function(x) x.Type = eAccountType.IncomeWallet _
+                'OrElse x.Type = eAccountType.InterestWalet
+                For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
                     html.Append(WalletBox(W))
                 Next
                 html.Append("</div>")
@@ -189,6 +191,12 @@ Public Class Wallets
         Dim earned As String
         Dim walletIcon As String = "<svg class='icon-wallet'><use xlink:href='/content/icons/icons.svg#icon-wallet'></use></svg>"
         Dim wIconClass As String = "checking"
+        Dim display As String = "d-none"
+        Dim pin As String = "unpinned"
+        If W.Favorite OrElse W.Type = eAccountType.InterestWalet OrElse W.Type = eAccountType.IncomeWallet Then
+            pin = "pinned"
+            display = "dt"
+        End If
         If W.Type = eAccountType.InterestWalet Then
             interest = W.InvestAPR & "%"
             earned = "$0"
@@ -234,7 +242,7 @@ Public Class Wallets
             wIconClass &= " readonly"
         End If
 
-        html.Append("    <div Class='dashAcc w100 dt " & wIconClass & "' data-id='" & W.ID & "'>")
+        html.Append("    <div Class='dashAcc w100 " & display & " " & wIconClass & " " & pin & "' data-id='" & W.ID & "'>")
         html.Append("        <div Class='walletBox " & wIconClass & "'>")
         html.Append("            <div Class='title-bar dt w100'>")
         html.Append("                <div Class='dtc text-left align-vm'>")
@@ -295,10 +303,6 @@ Public Class Wallets
             html.Append("    <hr>")
         End If
 
-        If W.Type <> eAccountType.Bank AndAlso W.Type <> eAccountType.Exchange AndAlso W.Type <> eAccountType.DebitCard Then
-            html.Append("    <a href='" & blockChainURL & "' class='gs_cm_item'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
-        End If
-
         If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
             Dim aID As String = ""
             Select Case W.Type
@@ -311,7 +315,21 @@ Public Class Wallets
                 Case eAccountType.Bank
                     aID = "accountB" & W.ID
             End Select
-            html.Append("    <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""editAcc"", """ & aID & """)' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
+
+            If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
+            If W.Favorite Then
+                    html.Append("    <a href='javascript:void(0)' onclick='dashAccPin(false, """ & aID & """)' class='gs_cm_item'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg> Unpin Account</a>")
+                Else
+                    html.Append("    <a href='javascript:void(0)' onclick='dashAccPin(true, """ & aID & """)' class='gs_cm_item'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg> Pin Account</a>")
+                End If
+        End If
+
+        If W.Type <> eAccountType.Bank AndAlso W.Type <> eAccountType.Exchange AndAlso W.Type <> eAccountType.DebitCard Then
+            html.Append("    <a href='" & blockChainURL & "' class='gs_cm_item'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
+        End If
+
+
+        html.Append("    <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""editAcc"", """ & aID & """)' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
             If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
                 html.Append("<a class='gs_cm_item text-danger' href=""javascript:void(0)"" onclick=""walletRemovePre(this, '" & aID & "')"">Remove</a>")
             End If

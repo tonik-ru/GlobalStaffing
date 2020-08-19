@@ -1723,9 +1723,9 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .dashScrope .gs_cm_item.active { position: relative; padding-left: 42px; }
 .dashScrope .gs_cm_item.active:before { content: ""; display: block; width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 15px; background: url("/Content/icons/check-black.svg") center center no-repeat; background-size: 16px; }
 
-.dashSort { background: white; border-radius: 5px; padding: 5px; width: 32px; height: 32px; position: relative; margin: -4px 0 0 7px; }
-.dashSort.active { background: #d3d6e0; }
-.dashSort svg { width: 18px; height: 18px; top: calc(50% - 9px); left: calc(50% - 9px); fill:black; position:absolute;}
+.dashSort, .dashPin { background: white; border-radius: 5px; padding: 5px; width: 32px; height: 32px; position: relative; margin: -4px 0 0 4px; }
+.dashSort.active, .dashPin.active{ background: #d3d6e0; }
+.dashSort svg, .dashPin svg{ width: 18px; height: 18px; top: calc(50% - 9px); left: calc(50% - 9px); fill: black; position: absolute; }
 
 .dashAccountsList.anim .dashAcc * { transition: all 0.2s ease; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
 .dashAccountsList.reodering .dashAcc { position:relative; cursor:move; cursor:-webkit-grab; }
@@ -2581,7 +2581,7 @@ body .growl-notification__image { min-width: 28px;}
 
     /* CONTEXT MENU */
     .gsContextMenu:hover { background-color: #d3d6e0; }
-    .dashSort:hover{ background: #d3d6e0; }
+    .dashSort:hover, .dashPin:hover{ background: #d3d6e0; }
 
     /* accounts */
     .newAccountType span.h2 { margin: 20px auto 10px !important; font-size: 23px; }

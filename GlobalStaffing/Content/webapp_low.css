@@ -150,9 +150,10 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
 .noUi-horizontal .noUi-handle { right: -13px; }
 .noUi-target { border: 1px solid #e2e5ec; background: #f7f8fa; -webkit-box-shadow: none; box-shadow: none; }
 .noUi-target .noUi-connect { background: #214ee2; }
+.noUi-base, .noUi-connects { height:8px;}
 
 /* pips */
-.noUi-value { cursor:pointer;}
+.noUi-value { cursor: pointer; }
 .noUi-pips-horizontal { padding: 9px 0; height: 42px; }
 .noUi-marker-horizontal.noUi-marker-large { height: 8px; }
 .noUi-value { font-size: 12px; line-height: 16px; }
