@@ -625,7 +625,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/accountsSave?id=" + id,
+                    url: "/api/Site/accountsSave?id=dash_" + id,
                     data: "chkPinned=" + cmd,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
