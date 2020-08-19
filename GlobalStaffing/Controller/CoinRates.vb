@@ -66,7 +66,7 @@ Public Class CoinRates
                         End If
                     End Using
                 Catch ex As Exception
-                    Throw New Exception("Populate Cache Error", ex)
+                    Throw New Exception("GetRateCoinMarketCapAsync Error - " & FromCurrency.ToUpper & ToCurrency.ToUpper, ex)
                 Finally
                     C.Remove("lock-" & Key)
                 End Try

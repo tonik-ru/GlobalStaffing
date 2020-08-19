@@ -1513,9 +1513,11 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@txID", result.txID))  'exchange txIDs
 
                         If result.ExchangeAmount > 0 Then
-                            T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
+                            If T.toCoinCode <> "EUR" AndAlso T.toCoinCode <> "GBP" Then
+                                T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
+                                pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
+                            End If
                             pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
-                            pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                         End If
                         pList.Add(New SqlParameter("@withdrawAmount", result.SentAmount))
                         pList.Add(New SqlParameter("@withdrawCurrency", result.WithdrawCurrency))
