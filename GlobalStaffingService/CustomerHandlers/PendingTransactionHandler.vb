@@ -316,6 +316,7 @@ Public Class PendingTransactionHandler
                             pList.Add(New SqlParameter("@toAmount", T.toAmount))
                             pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                             pList.Add(New SqlParameter("@txID", T.txID))
+                            pList.Add(New SqlParameter("@sendTxDate", Now))
 
                             newConfirmStatus = eTransactionStatus.Processing
                         End If
@@ -356,6 +357,7 @@ Public Class PendingTransactionHandler
                             T.txID = te.TxID
                             pList.Add(New SqlParameter("@fromAmount", amount / CDec(Math.Pow(10, fromCoin.Decimals))))
                             pList.Add(New SqlParameter("@txID", T.txID))
+                            pList.Add(New SqlParameter("@sendTxDate", Now))
                         End If
                     End If
                 End If

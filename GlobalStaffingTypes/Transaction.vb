@@ -53,6 +53,9 @@
         cancelBy = Common.ConvertDecimal(R("cancelBy"))
         lostTxID = GlobalStaffing.Common.ConvertString(R("lostTxID"))
         sendTxDate = GlobalStaffing.Common.ConvertDate(R("sendTxDate"))
+        If sendTxDate < #1/1/2000# Then
+            sendTxDate = createDate
+        End If
         ActiveTransactions = 0 'Common.ConvertInteger(R("activeTransactions"))
         inv = Nothing
         If externalPrivateInvoiceID > 0 Then
