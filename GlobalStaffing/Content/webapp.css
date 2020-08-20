@@ -1637,7 +1637,7 @@ a.usrGC_stat:before {left:5px;}
 .walletBox .title-bar .w_icon svg { width: 21px; height: 21px; }
 
 .walletBox.checking .title-bar .w_icon { color: #214ee2; border-color: #214ee2; }
-.walletBox.moneymarket .title-bar .w_icon { color: #953fe4; border-color: #953fe4; }
+.walletBox.rewardsaccount .title-bar .w_icon { color: #953fe4; border-color: #953fe4; }
 .walletBox.saving .title-bar .w_icon { color: #3dab22; border-color: #3dab22; }
 .col-12:nth-child(even) .walletBox.saving .title-bar .w_icon { color: #296d18; border-color: #296d18; }
 .walletBox.bank .title-bar .w_icon { color: #40b5d8; border-color: #40b5d8; }
@@ -1650,7 +1650,7 @@ a.usrGC_stat:before {left:5px;}
 .w_type { display: block; font-weight: 600; font-size: 14px; color: #214ee2 ;}
 .w_type svg {width:16px; height:16px;}
 
-.moneymarket .w_type { color: #953fe4; }
+.rewardsaccount .w_type { color: #953fe4; }
 .saving .w_type { color: #3dab22; }
 .col-12:nth-child(even) .saving .w_type { color: #296d18; }
 .bank .w_type { color: #40b5d8; }
@@ -1667,7 +1667,7 @@ a.usrGC_stat:before {left:5px;}
 .acc_type_checking, .acc_type_unknown { color: #214ee2; }
 .acc_type_bank { color: #40b5d8; }
 .acc_type_connector { color: #f79632; }
-.acc_type_moneymarket { color: #953fe4; }
+.acc_type_rewardsaccount { color: #953fe4; }
 .acc_type_saving { color: #3dab22; }
 .col-12:nth-child(even) .acc_type_saving{ color: #296d18; }
 
@@ -1723,17 +1723,22 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .dashScrope .gs_cm_item.active { position: relative; padding-left: 42px; }
 .dashScrope .gs_cm_item.active:before { content: ""; display: block; width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 15px; background: url("/Content/icons/check-black.svg") center center no-repeat; background-size: 16px; }
 
-.dashSort, .dashPin { background: white; border-radius: 5px; padding: 5px; width: 32px; height: 32px; position: relative; margin: -4px 0 0 4px; }
-.dashSort.active, .dashPin.active{ background: #d3d6e0; }
-.dashSort svg, .dashPin svg{ width: 18px; height: 18px; top: calc(50% - 9px); left: calc(50% - 9px); fill: black; position: absolute; }
+.dashSort{ background: white; border-radius: 5px; padding: 5px; width: 32px; height: 32px; position: relative; margin: -4px 0 0 4px; }
+.dashSort.active{ background: #d3d6e0; }
+.dashSort svg{ width: 18px; height: 18px; top: calc(50% - 9px); left: calc(50% - 9px); fill: black; position: absolute; }
 
 .dashAccountsList.anim .dashAcc * { transition: all 0.2s ease; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
-.dashAccountsList.reodering .dashAcc { position:relative; cursor:move; cursor:-webkit-grab; }
+.dashAccountsList.reodering .dashAcc { position:relative; cursor:move; cursor:-webkit-grab;}
 .dashAccountsList.reodering .dashAcc .wallet-content { display: none; }
 .dashAccountsList.reodering .dashAcc .walletBox { margin-bottom:0;}
 .dashAccountsList.reodering .w_top_right { display:none; }
 .dashAccountsList.reodering .walletBox .title-bar { padding:10px;}
-.dashAccountsList.reodering .dashAcc:after { content: "::"; font-size: 28px; line-height: 30px; color: #adb5bf; display: block; width: 20px; height: 35px; position: absolute; top: calc(50% - 20px); right: 15px; font-family: Georgia, serif; z-index: 10; text-align: center; letter-spacing: -1px; }
+.dashAccountsList.reodering .dashAcc:after { content: "::"; font-size: 28px; line-height: 30px; color: #92a0b1; display: block; width: 20px; height: 35px; position: absolute; top: calc(50% - 20px); right: 15px; font-family: Georgia, serif; z-index: 10; text-align: center; letter-spacing: 0px; }
+
+.dashAccPin { display: none; position: absolute; top: calc(50% - 10px); right: 53px; color: #92a0b1; transition: none !important; }
+.dashAccPin svg { transition: none !important; }
+.dashAccountsList.reodering .dashAccPin { display: block;  }
+.unpinned .dashAccPin { color: #d6dbe2; }
 
 .feeRep_blcbox { padding: 20px; }
 
@@ -2131,8 +2136,8 @@ body .growl-notification__image { min-width: 28px;}
     .dashShowAddrbtn img { width:28px;}
     .dashShowAddrbtn img { width:28px;}
     .walletBox .title-bar .w_top_right > a { display: none; }
-    .walletBox.moneymarket .w_c_br .w_cline > span.muted { font-size: 8px; }
-    .walletBox.moneymarket .w_c_br .w_cline:nth-child(3) { display:none;}
+    .walletBox.rewardsaccount .w_c_br .w_cline > span.muted { font-size: 8px; }
+    .walletBox.rewardsaccount .w_c_br .w_cline:nth-child(3) { display: none; }
     .dashShowAddrbtn { bottom:20px;}
     .w_top_right.shows_ro { min-width: 85px; }
     .w_top_right .gsContextMenu { margin-left: 5px; }

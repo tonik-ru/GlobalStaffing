@@ -462,26 +462,52 @@
             const ac = a || "";
             const f = document.querySelector(".dashScrope") || null;
             var fo = f.querySelectorAll(".gs_cmw > span.active");
+            let reordering = x0(".dashAccountsList").classList.contains("reodering");
 
             if (x.classList.contains("active")) {
                 x.classList.remove("active");
                 fo = f.querySelectorAll(".gs_cmw > span.active");
                 if (fo && fo.length == 0) {
-                    document.querySelectorAll(".dashAcc").forEach(function (acc) { acc.classList.remove("d-none"); });
+                    document.querySelectorAll(".dashAcc").forEach(function (acc) {
+                        if (reordering) {
+                            acc.classList.remove("d-none");
+                            acc.classList.add("dt");
+                        } else {
+                            if (acc.classList.contains("pinned")) {
+                                acc.classList.remove("d-none");
+                                acc.classList.add("dt");
+                            } else if (acc.classList.contains("unpinned")) {
+                                acc.classList.add("d-none");
+                            }
+                        }
+                    });
                 } else {
-                    document.querySelectorAll(".dashAcc").forEach(function (acc) { acc.classList.add("d-none"); });
+                    document.querySelectorAll(".dashAcc").forEach(function (acc) {
+                        acc.classList.add("d-none");
+                        acc.classList.remove("dt");
+                    });
                     fo.forEach(function (el) {
                         let fon = el.getAttribute("data-bn");
-                        document.querySelectorAll(".dashAcc." + fon).forEach(function (acc) { acc.classList.remove("d-none"); });
+                        document.querySelectorAll(".dashAcc." + fon).forEach(function (acc) {
+                            acc.classList.remove("d-none");
+                            acc.classList.add("dt");
+                        });
                     });
                 }
             } else {
                 x.classList.add("active");
                 fo = f.querySelectorAll(".gs_cmw > span.active");
-                document.querySelectorAll(".dashAcc").forEach(function (acc) { acc.classList.add("d-none"); });
+                document.querySelectorAll(".dashAcc").forEach(function (acc) {
+                    acc.classList.add("d-none");
+                    acc.classList.remove("dt");
+
+                });
                 fo.forEach(function (el) {
                     let fon = el.getAttribute("data-bn");
-                    document.querySelectorAll(".dashAcc." + fon).forEach(function (acc) { acc.classList.remove("d-none"); });
+                    document.querySelectorAll(".dashAcc." + fon).forEach(function (acc) {
+                        acc.classList.remove("d-none");
+                        acc.classList.add("dt");
+                    });
                 });
             }
 
@@ -490,60 +516,76 @@
         function dashFilterAccReset() {
             const f = document.querySelector(".dashScrope") || null;
             var fo = f.querySelectorAll(".gs_cmw > span.active");
-            document.querySelectorAll(".dashAcc").forEach(function (acc) { acc.classList.remove("d-none"); });
+            let reordering = x0(".dashAccountsList").classList.contains("reodering");
+
+            x(".dashAcc").forEach(function (acc) {
+                if (reordering) {
+                    acc.classList.remove("d-none");
+                    acc.classList.add("dt");
+                } else {
+                    if (acc.classList.contains("pinned")) {
+                        acc.classList.remove("d-none");
+                        acc.classList.add("dt");
+                    } else if (acc.classList.contains("unpinned")) {
+                        acc.classList.add("d-none");
+                    }
+                }
+            });
             fo.forEach(function (ff) { ff.classList.remove("active") });
-            gsContextMenuClose();
+            //gsContextMenuClose();
         }
 
-        function dashAccPinningAcc() {
-            let dashPin = x0(".dashPin");
-            let dashAcc = x(".dashAcc");
-            if (dashPin.classList.contains("active")) {
-                dashPin.classList.remove("active");
-                dashAcc.forEach(function (dacc) {
-                    if (dacc.classList.contains("unpinned")) {
-                        dacc.classList.add("dt");
-                        dacc.classList.remove("d-none");
+        function scopeRecheck() {
+            const f = document.querySelector(".dashScrope") || null;
+            var fo = f.querySelectorAll(".gs_cm_item");
+            let reordering = x0(".dashAccountsList").classList.contains("reodering");
+            
+            fo.forEach(function (el) {
+                let fon = el.getAttribute("data-bn");
+                let pinned = false;
+                if (reordering) {
+                    /* show all filters when reordering // should display all accounts pinned and unpinned */
+                    el.classList.remove("d-none");
+                } else {
+                    let acc = document.querySelectorAll(".dashAcc." + fon);
+                    for (var i = 0; i < acc.length; i++) {
+                        if (acc[i].classList.contains("pinned")) {
+                            pinned = true;
+                            break;
+                        }
                     }
-                });
-            } else {
-                dashPin.classList.add("active");
-                dashAcc.forEach(function (dacc) {
-                    if (dacc.classList.contains("unpinned")) {
-                        dacc.classList.add("d-none");
-                        dacc.classList.remove("dt");
+                    if (pinned) {
+                        el.classList.remove("d-none");
+                    } else {
+                        el.classList.add("d-none");
                     }
-                });
-            }
+                }
+            });
         }
 
-        function dashAccReorder(b) {
+        function dashAccReorder() {
             let dashList = x0(".dashAccountsList");
-            let dashAcc = x(".dashAcc");
+            let dashAccdashAcc = x(".dashAcc");
             let dashSort = x0(".dashSort");
-            var srt = true;
 
-            if (b != null) {
-                srt = b;
-            }
-
-            if (dashList.classList.contains("reodering") || !srt) {
+            if (dashList.classList.contains("reodering")) {
                 dashSort.classList.remove("active");
                 dashList.classList.remove("anim");
-                dashAcc
                 setTimeout(function () {
                     dashList.classList.remove("reodering");
+                    dashFilterAccReset();
                 }, 200);
                 if (typeof accSort != "undefined") {
                     accSort.destroy();
                     delete accSort;
                 }
             } else {
-                dashFilterAccReset();
+                /* reordering on */
                 dashSort.classList.add("active");
                 dashList.classList.add("anim");
                 setTimeout(function () {
                     dashList.classList.add("reodering");
+                    dashFilterAccReset();
 
                     head.load({ sortable: "Scripts/Sortable.min.js" }, function () {
                         if (typeof accSort != "undefined") {
@@ -604,7 +646,7 @@
             dashAcc.forEach(function (el) {
                 ids.push(el.getAttribute("data-id"));
             });
-
+            
             clearTimeout(acSrtTmr);
             acSrtTmr = setTimeout(function () {
                 executePost({
@@ -614,9 +656,10 @@
 
         }
 
-        function dashAccPin(command, id) {
+        function dashAccPin(command, id, element) {
             loading ? loading.classList.add("visible") : void 0;
             let cmd = 0;
+            let el = element;
             if (command == true) {
                 cmd = 1;
             }
@@ -629,6 +672,29 @@
                     data: "chkPinned=" + cmd,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
+                        let reordering = x0(".dashAccountsList").classList.contains("reodering");
+                        if (el) {
+                            if (cmd == 0) {
+                                let newAttr = el.getAttribute("onclick").replace("false", "true");
+                                el.setAttribute("onclick", newAttr);
+                                el.closest(".dashAcc").classList.remove("pinned");
+                                el.closest(".dashAcc").classList.add("unpinned");
+                                if (reordering) {
+                                    el.closest(".dashAcc").classList.remove("d-none");
+                                    el.closest(".dashAcc").classList.add("dt");
+                                } else {
+                                    el.closest(".dashAcc").classList.remove("dt");
+                                    el.closest(".dashAcc").classList.add("d-none");
+                                }
+                            } else {
+                                let newAttr = el.getAttribute("onclick").replace("true", "false");
+                                el.setAttribute("onclick", newAttr);
+                                el.closest(".dashAcc").classList.remove("unpinned");
+                                el.closest(".dashAcc").classList.add("pinned");
+                                el.closest(".dashAcc").classList.remove("d-none");
+                                el.closest(".dashAcc").classList.add("dt");
+                            }
+                        }
 
                     },
                     error: function (data) {
