@@ -1632,9 +1632,10 @@ a.usrGC_stat:before {left:5px;}
 /* DASHBOARD WALLETS */
 .walletBox.checking { box-shadow: 0 4px 25px -10px rgba(40, 57, 97, 0.25); }
 .walletBox { background: white; border-radius: 5px; position: relative; margin-bottom: 30px; box-shadow: 0 4px 13px -9px rgba(16, 27, 53, 0.15); transition: all 0.2s ease; }
-.walletBox .title-bar { padding: 20px; background: #ffffff; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #e4e4e4; }
-.walletBox .title-bar .w_icon { float: left; clear: none; width: 40px; margin-right: 8px; height: 40px; border: 1px solid black; border-radius: 50%; padding: 9px; position:relative; }
+.walletBox .title-bar { padding: 20px; background: #ffffff; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #e4e4e4; position:relative; }
+.walletBox .title-bar .w_icon { width: 40px; margin-right: 8px; height: 40px; border: 1px solid black; border-radius: 50%; padding: 9px; position: absolute;}
 .walletBox .title-bar .w_icon svg { width: 21px; height: 21px; }
+.walletBox .title-bar .dash_wal_hdr { padding-left:48px;}
 
 .walletBox.checking .title-bar .w_icon { color: #214ee2; border-color: #214ee2; }
 .walletBox.rewardsaccount .title-bar .w_icon { color: #953fe4; border-color: #953fe4; }
@@ -1725,14 +1726,14 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 
 .dashSort{ background: white; border-radius: 5px; padding: 5px; width: 32px; height: 32px; position: relative; margin: -4px 0 0 4px; }
 .dashSort.active{ background: #d3d6e0; }
-.dashSort svg{ width: 18px; height: 18px; top: calc(50% - 9px); left: calc(50% - 9px); fill: black; position: absolute; }
+.dashSort svg { width: 16px; height: 16px; top: calc(50% - 8px); left: calc(50% - 8px); fill: black; position: absolute; }
 
 .dashAccountsList.anim .dashAcc * { transition: all 0.2s ease; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
 .dashAccountsList.reodering .dashAcc { position:relative; cursor:move; cursor:-webkit-grab;}
 .dashAccountsList.reodering .dashAcc .wallet-content { display: none; }
 .dashAccountsList.reodering .dashAcc .walletBox { margin-bottom:0;}
 .dashAccountsList.reodering .w_top_right { display:none; }
-.dashAccountsList.reodering .walletBox .title-bar { padding:10px;}
+.dashAccountsList.reodering .walletBox .title-bar { padding:10px; min-height:61px;}
 .dashAccountsList.reodering .dashAcc:after { content: "::"; font-size: 28px; line-height: 30px; color: #92a0b1; display: block; width: 20px; height: 35px; position: absolute; top: calc(50% - 20px); right: 15px; font-family: Georgia, serif; z-index: 10; text-align: center; letter-spacing: 0px; }
 
 .dashAccPin { display: none; position: absolute; top: calc(50% - 10px); right: 53px; color: #92a0b1; transition: none !important; }

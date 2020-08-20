@@ -34,7 +34,7 @@ Public Class Wallets
                 TotalBalance = FormatCurrency(total)
                 html.Append("<div class='walTopTool fr cr mfn mdt mAlignCenter mmt-1 mmb-2 mw100'>")
                 'html.Append("<a href='javascript:void(0)' onclick='dashAccPinningAcc()' title='Show Only Pinned Accounts' class='dashPin fr cn ss active'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>")
-                html.Append("<a href='javascript:void(0)' onclick='dashAccReorder()' title='Reorder Accounts' class='dashSort fr cn ss'><svg class='icon-sort'><use xlink:href='/content/icons/icons.svg#icon-sort'></use></svg></a>")
+                html.Append("<a href='javascript:void(0)' onclick='dashAccReorder()' title='Dashboard Display Settings' class='dashSort fr cn ss'><svg class='icon-settings svg'><use xlink:href='/Content/icons/icons.svg#icon-settings'></use></svg></a>")
                 html.Append("<div class='gsContextMenu hasTitle dashScrope fr cn ss' title='Filter Accounts' onclick='gsContextMenu(this,event); scopeRecheck()'data-customicon>")
                 html.Append("   <svg class='icon-filter'><use xlink:href='/content/icons/icons.svg#icon-filter'></use></svg>")
                 html.Append("   <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
@@ -267,7 +267,7 @@ Public Class Wallets
         End If
         html.Append("                    </div>")
         If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
-            html.Append("                   <a href='javascript:void(0)' class='dashAccPin' onclick='dashAccPin(" & If(W.Favorite, "false", "true") & ", """ & aID & """, this)' data-tooltip='" & If(W.Favorite, "Unpin From Dashboard", "Pin to Dashboard") & "' data-tfixed='false'>")
+            html.Append("                   <a href='javascript:void(0)' class='dashAccPin' onclick='dashAccPin(" & If(W.Favorite, "false", "true") & ", """ & aID & """, this)' title='" & If(W.Favorite, "Unpin From Dashboard", "Pin to Dashboard") & "'>")
             html.Append("                       <svg class='icon-pin svg-18'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg>")
             html.Append("                   </a>")
         End If
