@@ -1239,80 +1239,137 @@
 
 
 
-        /* invoice page speed slider */
-        head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
-            var stepSliderInvoice = document.getElementById('sliderSpeedInvoice');
+    /* invoice page speed slider */
+    head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
+        var stepSliderInvoice = document.getElementById('sliderSpeedInvoice');
 
-            let cboSpeed = x0("#cboSpeedInvoice");
-            if (cboSpeed) {
-                let cboSpeedValue = cboSpeed.value;
-                noUiSlider.create(stepSliderInvoice, {
-                    start: [cboSpeedValue],
-                    connect: 'lower',
-                    step: 1,
-                    range: {
-                        'min': [1],
-                        'max': [4]
-                    },
-                    pips: {
-                        mode: 'positions',
-                        values: [0, 25, 50, 75, 100],
-                        density: 100,
-                        stepped: true,
-                        format: {
-                            to: function(value) {
-                                    return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
-                            },
-                            from: Number
-                        }
+        let cboSpeed = x0("#cboSpeedInvoice");
+        if (cboSpeed) {
+            let cboSpeedValue = cboSpeed.value;
+            noUiSlider.create(stepSliderInvoice, {
+                start: [cboSpeedValue],
+                connect: 'lower',
+                step: 1,
+                range: {
+                    'min': [1],
+                    'max': [4]
+                },
+                pips: {
+                    mode: 'positions',
+                    values: [0, 25, 50, 75, 100],
+                    density: 100,
+                    stepped: true,
+                    format: {
+                        to: function(value) {
+                                return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
+                        },
+                        from: Number
                     }
-                });
+                }
+            });
 
-                var ssldr1;
-                stepSliderInvoice.noUiSlider.on("set", function (a) {
-                    if (typeof a[0] != "undefined") {
-                        let n = parseInt(a[0]) || 0;
-                        if (typeof n == "number") {
-                            cboSpeed.value = n;
-                            clearTimeout(ssldr1);
-                            ssldr1 = setTimeout(function() {
-                                enterTotalAmountInvoice();
-                            }, 300);
-                        }
+            var ssldr1;
+            stepSliderInvoice.noUiSlider.on("set", function (a) {
+                if (typeof a[0] != "undefined") {
+                    let n = parseInt(a[0]) || 0;
+                    if (typeof n == "number") {
+                        cboSpeed.value = n;
+                        clearTimeout(ssldr1);
+                        ssldr1 = setTimeout(function() {
+                            enterTotalAmountInvoice();
+                        }, 300);
                     }
-                });
-
-                var pips = stepSliderInvoice.querySelectorAll('.noUi-value');
-                function clickOnPip() {
-                    var value = Number(this.getAttribute('data-value'));
-                    stepSliderInvoice.noUiSlider.set(value);
                 }
-                for (var i = 0; i < pips.length; i++) {
-                    pips[i].addEventListener('click', clickOnPip);
-                }
+            });
+
+            var pips = stepSliderInvoice.querySelectorAll('.noUi-value');
+            function clickOnPip() {
+                var value = Number(this.getAttribute('data-value'));
+                stepSliderInvoice.noUiSlider.set(value);
             }
-
-        });
-
-        head.ready(["jquery"], function () {
-            $(document).bind('gsContextMenuClose', function () { payeeToggle(0); });
-        });
-
-        function hashCode(str) {
-            var hash = 0;
-            for (var i = 0; i < str.length; i++) {
-               hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            for (var i = 0; i < pips.length; i++) {
+                pips[i].addEventListener('click', clickOnPip);
             }
-            return hash;
-        } 
-
-        function intToRGB(i){
-            var c = (i & 0x00FFFFFF)
-                .toString(16)
-                .toUpperCase();
-
-            return "00000".substring(0, 6 - c.length) + c;
         }
+
+    });
+
+    head.ready(["jquery"], function () {
+        $(document).bind('gsContextMenuClose', function () { payeeToggle(0); });
+    });
+
+    function componentToHex(c) {
+        var hex = c.toString(16);
+        return hex.length == 1 ? "0" + hex : hex;
+    }
+
+    function hexToRgb(hex) {
+        var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+        return result ? {
+            r: parseInt(result[1], 16),
+            g: parseInt(result[2], 16),
+            b: parseInt(result[3], 16)
+        } : null;
+    }
+
+    function rgbToHex(r, g, b) {
+        return componentToHex(r) + componentToHex(g) + componentToHex(b);
+    }
+
+    function luminanace(r, g, b) {
+        var a = [r, g, b].map(function (v) {
+            v /= 255;
+            return v <= 0.03928
+                ? v / 12.92
+                : Math.pow( (v + 0.055) / 1.055, 2.4 );
+        });
+        return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
+    }
+
+    function checkContrast(rgb2) {
+        var lum = luminanace(rgb2[0], rgb2[1], rgb2[2]);
+        var brightest = Math.max(1, lum);
+        var darkest = Math.min(1, lum);
+        return (brightest + 0.05)
+             / (darkest + 0.05) >= 3;
+    }
+
+    function hashCode(str) {
+        var hash = 0;
+        for (var i = 0; i < str.length; i++) {
+            hash = str.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        return hash;
+    } 
+
+    function adjustContrast(value) {
+        var r = value[0];
+        var g = value[1];
+        var b = value[2];
+        var newColor = [r !== 0 ? parseInt(r/1.05, 10) : r, g !== 0 ? parseInt(g/1.05, 10): g, b];
+
+        if (checkContrast(newColor) ) {
+            return rgbToHex(newColor[0], newColor[1], newColor[2] );
+        } else {
+            return adjustContrast(newColor);
+        }
+    }
+
+
+    function intToRGB(i){
+        var c = (i & 0x00FFFFFF)
+            .toString(16)
+            .toUpperCase();
+        var color = "00000".substring(0, 6 - c.length) + c;
+        var rgb = hexToRgb(color);
+        var rgbArray = [rgb.r, rgb.g, rgb.b];
+
+        if (!checkContrast(rgbArray)) {
+            color = adjustContrast(rgbArray);
+        }
+
+        return "#" + color;
+    }
 
     function paintPayees(){
 
@@ -1327,8 +1384,9 @@
                 }
                 setTimeout(function(){
                     elID = el.getAttribute("data-name");
-                    el.querySelector(".payee_circle div").style.borderColor = "#" + intToRGB(hashCode(elID));
-                    el.querySelector(".payee_circle span").style.color = "#" + intToRGB(hashCode(elID));
+                    var color = intToRGB(hashCode(elID));
+                    el.querySelector(".payee_circle div").style.borderColor = color;
+                    el.querySelector(".payee_circle span").style.color = color;
                 }, count);
             });
     }
