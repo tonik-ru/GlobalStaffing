@@ -641,28 +641,28 @@ Public Class siteUsers
         Dim verificationNeeded As Boolean = False
 
         If chkNotifyNewPayeeEmail <> SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.Email) Then
-            verificationNeeded = True
+            verificationNeeded = (chkNotifyNewPayeeEmail = False)
             saveUserNotification = True
         End If
         If chkNotifyNewPayeeSMS <> SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.SMS) Then
-            verificationNeeded = True
+            verificationNeeded = (chkNotifyNewPayeeSMS = False)
             saveUserNotification = True
         End If
         If chkNotifyPaymentEmail <> SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.Email) Then
-            verificationNeeded = True
+            verificationNeeded = (chkNotifyPaymentEmail = False)
             saveUserNotification = True
         End If
         If chkNotifyPaymentSMS <> SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.SMS) Then
-            verificationNeeded = True
+            verificationNeeded = (chkNotifyPaymentSMS = False)
             saveUserNotification = True
         End If
 
         If chkConfirmOutgoing <> C.ConfirmPaymentSMS Then
-            verificationNeeded = True
+            verificationNeeded = (chkConfirmOutgoing = False)
             saveCustomerNotification = True
         End If
         If chkSigninAlertSMS <> C.SigninAlertSMS Then
-            verificationNeeded = True
+            verificationNeeded = (chkSigninAlertSMS = False)
             saveCustomerNotification = True
         End If
 

@@ -329,16 +329,20 @@ Public Class Login
                 Dim inviteData As String() = Nothing
                 Dim inviteID As Integer = 0
                 Try
-                    If Request.QueryString("invite") <> "" Then
-                        inviteData = Split(Common.Decrypt(Request.QueryString("invite")), ",")
-                    ElseIf Request.Cookies("invite") IsNot Nothing Then
-                        Dim C As HttpCookie = Request.Cookies("invite")
-                        inviteData = Split(Common.Decrypt(C.Item("data")), ",")
-                    End If
+                    If ViewState("inviteData") IsNot Nothing Then
+                        inviteID = ViewState("inviteData").Rows(0)("id")
+                    Else
+                        If Request.QueryString("invite") <> "" Then
+                            inviteData = Split(Common.Decrypt(Request.QueryString("invite")), ",")
+                        ElseIf Request.Cookies("invite") IsNot Nothing Then
+                            Dim C As HttpCookie = Request.Cookies("invite")
+                            inviteData = Split(Common.Decrypt(C.Item("data")), ",")
+                        End If
 
-                    If inviteData IsNot Nothing AndAlso inviteData.Length > 0 Then
-                        Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
-                        inviteID = DT.Rows(0)("id")
+                        If inviteData IsNot Nothing AndAlso inviteData.Length > 0 Then
+                            Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
+                            inviteID = DT.Rows(0)("id")
+                        End If
                     End If
                 Catch
                 End Try
