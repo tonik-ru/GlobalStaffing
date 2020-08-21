@@ -713,6 +713,7 @@ function gridToggleRow(x) {
                 $("tr.tempTR").remove();
             } else {
                 var mTable = row.closest("table");
+                let thCount = mTable.find("thead th:visible").length || 99;
                 mTable.find("tr").removeClass("gridRowToggled");
                 $("tr.tempTR").remove();
                 row.addClass("gridRowToggled");
@@ -730,7 +731,7 @@ function gridToggleRow(x) {
                 });
                 con += "</table>";
 
-                row.after("<tr class='tempTR'> <td colspan='99'>" + con +"</td> </tr>");
+                row.after("<tr class='tempTR'> <td colspan='" + thCount +"'>" + con +"</td> </tr>");
             }
         });
     }
@@ -2656,6 +2657,7 @@ function feeValidateV2(data) {
         let hFeeReplenish = "";
         let needed = "";
         let result = "";
+        let message = "";
         let pass = "";
 
         if ((typeof d1.confirmMessage != "undefined" && d1.confirmMessage != "") || d1 == "confirmedMessage") {
@@ -2663,12 +2665,17 @@ function feeValidateV2(data) {
                 let s = JSON.parse(localStorage.getItem("confirmMessage"));
                 needed = s.needed;
                 result = s.result;
+                if (typeof s.message != "undefined") {
+                    message = s.message;
+                }
                 pass = s.pass;
                 localStorage.removeItem("confirmMessage");
             } else {
+                let msg = d1.message || "";
                 let cStore = {
                     needed: d1.needed,
                     result: d1.result,
+                    message: msg,
                     pass: d2
                 }
                 localStorage.setItem("confirmMessage", JSON.stringify(cStore));
@@ -2686,6 +2693,9 @@ function feeValidateV2(data) {
         if (d1 != "confirmedMessage") {
             needed = d1.needed;
             result = d1.result;
+            if (typeof d1.message != "undefined") {
+                message = d1.message;
+            }
             pass = d2;
         }
 
@@ -2696,8 +2706,8 @@ function feeValidateV2(data) {
             pa(pass, true);
             return true;
         } else if (result == "fail") {
-            if (a.message != "")
-                popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. " + a.message);
+            if (message != "")
+                popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. " + message);
             else
                 popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Not Enough Funds.");
         } else if (result == "confirm") {

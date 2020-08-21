@@ -6,7 +6,7 @@ Imports System.Web.Script.Serialization
 
 Public Class siteProfiles
     Public Shared exicon1 As String = "<svg class=\'icon-carnival-mask-black-rounded-shape svg-18 mr-1 mt--1\' style=\'-webkit-text-stroke-width: 30px;-webkit-text-stroke-color: black;stroke: black;stroke-width: 30px; fill:white;-webkit-text-fill-color: white;\' data-tooltip=\'Anonymous Transfer (Semi)\'><use xlink:href=\'/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape\'></use></svg>"
-    Public shared exicon2 As String = "<svg class=\'icon-carnival-mask-black-rounded-shape svg-18 mr-1 mt--1\' data-tooltip=\'Anonymous Transfer (Full)\'><use xlink:href=\'/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape\'></use></svg>"
+    Public Shared exicon2 As String = "<svg class=\'icon-carnival-mask-black-rounded-shape svg-18 mr-1 mt--1\' data-tooltip=\'Anonymous Transfer (Full)\'><use xlink:href=\'/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape\'></use></svg>"
 
     Public Shared Function Edit(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
@@ -239,7 +239,7 @@ Public Class siteProfiles
                                     " & addr & "
                                 </div>
                             </div>")
-        html.append("</div></div>")
+        html.Append("</div></div>")
 
         If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Recipient:</label><div class='col-sm-9'><select id='cboPublicAddress' name='cboPublicAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>" & If(ID = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False, "<option value='new'>< NEW ></option>", ""))
@@ -592,6 +592,8 @@ Public Class siteProfiles
 
         Dim address As String = ""
 
+        Dim isMobile = Web.HttpContext.Current.Request.Browser.IsMobileDevice
+
         If R("addressID").ToString <> "" Then
             Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & R("addressID"))
             If rows.Count > 0 Then
@@ -600,7 +602,11 @@ Public Class siteProfiles
                 If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
                     tag = " (private)"
                 End If
-                address = "<span class='recipientTooltip' data-tooltip=""<span style='font-size:12px;'><strong class='d-block'>" & ar.Item("name") & tag & ":</strong>" & ar.Item("company").ToString & "<br/>" & ar.Item("address1").ToString & "<br/>" & ar.Item("city").ToString & "</span>"">" & If(tag <> "", "Private", "Recipient") & "</span>"
+                If isMobile Then
+                    address = "<span><span style='font-size:12px;'><strong class='d-block'>" & ar.Item("name") & tag & ":</strong>" & ar.Item("company").ToString & "<br/>" & ar.Item("address1").ToString & "<br/>" & ar.Item("city").ToString & "</span></span>"
+                Else
+                    address = "<span class='recipientTooltip' data-tooltip=""<span style='font-size:12px;'><strong class='d-block'>" & ar.Item("name") & tag & ":</strong>" & ar.Item("company").ToString & "<br/>" & ar.Item("address1").ToString & "<br/>" & ar.Item("city").ToString & "</span>"">" & If(tag <> "", "Private", "Recipient") & "</span>"
+                End If
             End If
         End If
         If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
@@ -608,7 +614,11 @@ Public Class siteProfiles
                 Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & R("publicAddressID"))
                 If rows.Count > 0 Then
                     Dim ar As DataRow = rows(0)
-                    address &= "<span class='recipientTooltip' data-tooltip=""<span style='font-size:12px;'><strong class='d-block'>" & ar.Item("name") & " (public):</strong>" & ar.Item("company").ToString & "<br/>" & ar.Item("address1").ToString & "<br/>" & ar.Item("city").ToString & "</span>"">Public</span>"
+                    If isMobile Then
+                        address &= "<span><span style='font-size:12px;'><strong class='d-block'>" & ar.Item("name") & " (public):</strong>" & ar.Item("company").ToString & "<br/>" & ar.Item("address1").ToString & "<br/>" & ar.Item("city").ToString & "</span></span>"
+                    Else
+                        address &= "<span class='recipientTooltip' data-tooltip=""<span style='font-size:12px;'><strong class='d-block'>" & ar.Item("name") & " (public):</strong>" & ar.Item("company").ToString & "<br/>" & ar.Item("address1").ToString & "<br/>" & ar.Item("city").ToString & "</span>"">Public</span>"
+                    End If
                 End If
             End If
         End If
@@ -753,7 +763,7 @@ Public Class siteProfiles
             If String.IsNullOrEmpty(TypeID) Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
             If String.IsNullOrEmpty(Name) Then
                 errors.Add(New DataItem With {.ID = "txtName", .Value = "Payee Name is required"})
-            ElseIf Len(name) < 2 Then
+            ElseIf Len(Name) < 2 Then
                 errors.Add(New DataItem With {.ID = "txtName", .Value = "Payee Name must be aleast 2 characters"})
             End If
             If String.IsNullOrEmpty(AddressID) Then errors.Add(New DataItem With {.ID = "cboAddress", .Value = "Recipient is required"})
@@ -842,7 +852,7 @@ Public Class siteProfiles
         End If
 
 
-            If errors.Count = 0 Then
+        If errors.Count = 0 Then
             'If String.IsNullOrEmpty(SecretKey) = False Then
             '    Dim vault As New DataManager(Nothing) With {
             '            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),

@@ -660,8 +660,8 @@ Public Class siteAccounts
             wallet = Left(R("bankID"), 5) & " ... " & Right(R("bankID"), 5)
             walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("bankID") & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
         ElseIf R("bankID").ToString = "" Then
-            walletButton = "<button id='butPrivateToken' data-tooltip='Create a New Wallet' type='button' onclick='markNewWallet(this)' class='btn btn-secondary ml-1'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> New</button>" &
-                "<button id='butPrivateToken' data-tooltip='Import Existing Wallet' type='button' onclick='markExistingWallet(this)' class='btn btn-secondary ml-1'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg> Import</button>"
+            walletButton = "<button id='butPrivateToken' data-tooltip='Create a New Wallet' type='button' onclick='markNewWallet(this)' class='btn btn-secondary ml-1 btn-xs'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> New</button>" &
+                "<button id='butPrivateToken' data-tooltip='Import Existing Wallet' type='button' onclick='markExistingWallet(this)' class='btn btn-secondary ml-1 btn-xs'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg> Import</button>"
         End If
         Dim primaryAccount As Boolean = R("id") = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.AppID
 
@@ -681,11 +681,11 @@ Public Class siteAccounts
 
         If Not primaryAccount Then
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>" &
-            "<div class='d-flex'>" &
+            "<div class='d-flex mdb'>" &
             If(wallet.Contains("..."), "<div class='input_extrabtn'>", "") &
             If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & R("bankID") & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") &
-            "<input type='text' id='cboBank' name='cboBank' placeholder='Wallet Address...' class='form-control mr-1" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("..."), " readonly='readonly' ", "") & "/>" &
-            If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
+            "<input type='text' id='cboBank' name='cboBank' placeholder='Wallet Address...' class='form-control mr-1" & If(wallet.Contains("..."), " mr-1", "") & " mmb-1' value='" & wallet & "' " & If(wallet.Contains("..."), " readonly='readonly' ", "") & "/>" &
+            If(wallet.Contains("..."), "</div>", "") & "<div class='nowrap text-right'>" & walletButton & "</div>" & "</div></div></div>")
 
 
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' autocomplete='off' class='form-control' value='' " & If(ID = -1, "readonly='readonly'", "") & " " & If(R("secretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /> <small class='muted'>*Wallet without a private key will be imported as read-only wallet.</small> </div></div>")
@@ -832,11 +832,11 @@ Public Class siteAccounts
         html.Append("</select>")
 
         If mode = "accountW" Then
-            html.Append("<a href='javascript:void(0)' onclick='accountsNew(""wallet-1"")' class='btn btn-secondary ml-2'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> Add New</a>")
+            html.Append("<a href='javascript:void(0)' onclick='accountsNew(""wallet-1"")' class='btn btn-secondary ml-2'><svg class='icon-add-plus mr-0'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg></a>")
         ElseIf mode = "accountC" Then
-            html.Append("<a href='javascript:void(0)' onclick='accountsNew(""app-1"")' class='btn btn-secondary ml-2'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> Add New</a>")
+            html.Append("<a href='javascript:void(0)' onclick='accountsNew(""app-1"")' class='btn btn-secondary ml-2'><svg class='icon-add-plus mr-0'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg></a>")
         ElseIf mode = "accountD" Then
-            html.Append("<a href='javascript:void(0)' onclick='accountsNew(""debit-1"")' class='btn btn-secondary ml-2'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> Add New</a>")
+            html.Append("<a href='javascript:void(0)' onclick='accountsNew(""debit-1"")' class='btn btn-secondary ml-2'><svg class='icon-add-plus mr-0'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg></a>")
 
         End If
 
@@ -865,9 +865,9 @@ Public Class siteAccounts
             html.Append("<input type='hidden' id='chkBalance' name='chkBalance' value='1'/>")
         End If
         If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Pin on Dashbard:</label>")
-            html.Append("<div class='col-sm-9'>")
-            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkPinned' name='chkPinned' value='1'" & If(W.Favorite, " checked='checked' ", "") & "/><label for='chkPinned'></label></div>")
+            html.Append("<div class='form-group row'><Label Class='col-3 col-form-label'>Pin on Dashbard:</label>")
+            html.Append("<div class='col-9 modCheckBoxesWrp'>")
+            html.Append("   <div class='modCheckBox fl cn mfr'><input type='checkbox' id='chkPinned' name='chkPinned' value='1'" & If(W.Favorite, " checked='checked' ", "") & "/><label for='chkPinned'></label></div>")
             html.Append("</div></div>")
         End If
         If W.Type = eAccountType.Exchange OrElse W.Type = eAccountType.Bank Then

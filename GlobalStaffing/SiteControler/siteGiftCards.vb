@@ -504,7 +504,7 @@ Public Class siteGiftCards
             "            <th>Name</th>" &
             "            <th Class=""d-none d-sm-table-cell"">Description</th>" &
             "            <th Class=""text-center d-none d-lg-table-cell"">To Coin</th>" &
-            "            <th>Limit</th>" &
+            "            <th Class=""text-center d-none d-lg-table-cell"">Limit</th>" &
             "            <th style='display:none'>Wallet</th>" &
             "            <th Class=""action""></th>" &
             "        </thead>" &
@@ -656,7 +656,7 @@ Public Class siteGiftCards
                             Dim num As String = match.Groups("num").Value
                             Dim pin As String = match.Groups("pin").Value
 
-                            status &= "<a style='display:inline-block; margin-right:5px' href='" & redeemURL & "' class='btn btn-success btn-sm round wire svg t-6' target='_blank'>Redeem <svg class='icon-angle-double-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-double-down'></use></svg></a>"
+                            status &= "<a style='display:inline-block; margin-right:5px' href='" & redeemURL & "' class='btn btn-success btn-sm round wire svg t-6 mbtn-xs' target='_blank'>Redeem <svg class='icon-angle-double-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-double-down'></use></svg></a>"
 
                             status &= "<div style='display:inline-block' class='usrGC_code'><div class='d-flex'>"
                             status &= "<input class='form-control mr-0' value='" & num & "' readonly />"
@@ -664,7 +664,7 @@ Public Class siteGiftCards
                             status &= "<span class='usrGC_pin'>Pin: " & pin & "</span>"
                             status &= "</div>    </div>"
                         ElseIf card.redeemUrl <> "" Then
-                            status &= "<a href='" & card.redeemUrl & R("exchangeData").ToString & "' class='btn btn-success btn-sm round wire svg t-6' target='_blank'>Redeem <svg class='icon-angle-double-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-double-down'></use></svg></a>"
+                            status &= "<a href='" & card.redeemUrl & R("exchangeData").ToString & "' class='btn btn-success btn-sm round wire svg t-6 mbtn-xs' target='_blank'>Redeem <svg class='icon-angle-double-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-double-down'></use></svg></a>"
                         Else
                             If R("exchangeData").ToString.IndexOf("Pin:") > -1 Then
                                 status &= "<div class='usrGC_code'><div class='d-flex'>"

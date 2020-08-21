@@ -291,7 +291,7 @@ svg.svg-40 { width: 40px !important; height: 40px !important; }
 .disabled { user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; touch-action: none; pointer-events: none; filter: grayscale(1); opacity: 0.6; }
 
 /* BTN BOOTSTRAP ALTER*/
-.btn {font-size:0.9rem; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; white-space:nowrap;}
+.btn {font-size:0.9rem; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; white-space:nowrap; min-width:45px;}
 .btn-xs, .btn-group-xs > .btn { padding: 0.15rem 0.4rem; font-size: 0.8rem; line-height: 1.4; }
 .btn-xxs, .btn-group-xxs > .btn { padding: 4px 9px; font-size: 0.8rem; line-height: 1.4; }
 .btn-xxxs, .btn-group-xxxs > .btn { padding: 3px 10px; font-size: 12px; line-height: 15px; }
@@ -1706,7 +1706,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .avFeeFnd .dsh_coin img { height: 20px; top:-3px;}
 
 .infoEditRowTxt { font-size: 12px; font-style: italic; color: #13171e; }
-.w_editAutoInvest.infoEditRowTxt {display:inline-block; margin:9px 0 0 12px;}
+.w_editAutoInvest.infoEditRowTxt {display:inline-block; margin:9px 0 3px 0;}
 
 .w_earnTrmsAction {display:table; margin: 20px auto; text-align:center; clear:both;}
 .w_earnTrmsAction .btn {margin:0 2px;}
@@ -1976,7 +1976,12 @@ body .growl-notification__image { min-width: 28px;}
     .form-control.small-text { height: 36px;}
 
     .btn { height:42px; line-height:1.88;}
-    .btn-xxxs, .btn.btn-xxs, .btn-xs, .btn-sm, .btn-lg { height:auto;}
+    .btn-xxxs, .btn.btn-xxs, .btn-xs, .btn-sm, .btn-lg, .mbtn-xxxs, .mbtn-xxs, .mbtn-xxs, .mbtn-xs { height: auto; }
+
+    .mbtn-sm, .mbtn-group-sm > .btn { padding: 0.25rem 0.5rem; font-size: 0.875rem; line-height: 1.88; border-radius: 0.2rem; }
+    .mbtn-xs, .mbtn-group-xs > .btn { padding: 0.15rem 0.4rem; font-size: 0.8rem; line-height: 1.88; }
+    .mbtn-xxs, .mbtn-group-xxs > .btn { padding: 4px 9px; font-size: 0.8rem; line-height: 1.4; }
+    .mbtn-xxxs, .mbtn-group-xxxs > .btn { padding: 3px 10px; font-size: 12px; line-height: 15px; }
 
     .gsContextMenu:after { background: url("/Content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; }
 
@@ -2037,7 +2042,8 @@ body .growl-notification__image { min-width: 28px;}
     .OverlayBoxWrapper { transform: scale(0.8); }
     .OverlayBoxWrapper.iZoom { padding: 0 !important; }
     .OverlayBoxWrapper.popupSearchModule { padding: 0; }
-    .OverlayBoxWrapper .OverlayBoxClose { top: 10px !important; right: 10px !important; border-radius: 50%; }
+    /*.OverlayBoxWrapper .OverlayBoxClose { top: 10px !important; right: 10px !important; border-radius: 50%; }
+    .OverlayBoxClose svg { color: black; }*/
     .OverlayBoxWrapper.mobileSearchFilters .OverlayBoxClose { top: 15px !important; }
     .OverlayBoxWrapper.popupSearchModule .OverlayBoxClose { top: 26px !important; right: 30px !important; }
     .OverlayBoxWrapper .swiper-container { border: none; }
@@ -2061,8 +2067,6 @@ body .growl-notification__image { min-width: 28px;}
     .OverlayBoxWrapper.mobileSearchFilters .sortFilters { padding: 15px 15px 100px 15px; }
     .mobileSearchFilters .sortFilters span.h3, .mobileSearchFilters .mobSelectedVehicleWrp span.h3, .mobileSearchFilters .JFilters span.h3 { margin: 0 0 15px 0; padding: 0; font-size: 17px; line-height: 17px; font-weight: 600; }
 
-    .OverlayBoxClose svg { color: black; }
-
     .OverlayBoxWrapper.mobileSearchFilters { background: #fff !important; }
     .OverlayBoxWrapper.mobileSearchFilters .OverlayBoxWrapperInner { overflow: auto; overflow-x: hidden !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .OverlayBoxWrapper.mobileSearchFilters .overlayBoxTitle span.h2 { padding: 0 15px; }
@@ -2070,6 +2074,8 @@ body .growl-notification__image { min-width: 28px;}
     .mobSortView { padding: 30px 15px; }
     .mobSortView a { text-align: center; color: #0654ba; padding: 13px 0; }
     .mobSortView a.active { font-weight: bold; }
+
+    .OverlayBoxWrapper.gridEdit .modCheckBoxesWrp, .s2fa_box.widget-form .modCheckBoxesWrp { text-align: right; }
 
     /* mobile sleek */
     body.mobileSleek .OverlayBoxWrapper { width: 96% !important; height: auto !important; left: 2% !important; }
@@ -2162,8 +2168,15 @@ body .growl-notification__image { min-width: 28px;}
     .divCards.tabular .gcBox .payee-desc { width:45%;}
     .divCards.tabular .gcBox .gcamount { display: none !important; }
 
+    /* GIFT CARDS */
+    .usrGCInnr > img { max-width: 60px;}
+    .usrGCInnr { padding-left:70px;}
+    .usrGCContent .usrGCCol { display:block; vertical-align:top;}
+    .usrGCContent .usrGCCol.col1, .usrGCContent .usrGCCol.col2 { width: 100%; margin-bottom: 10px; zoom: 0.85; }
+    .usrGCContent .usrGCCol.col3 { width:100%; zoom:0.9;}
+    .usrGCBox .gsContextMenu { top: 0; }
     /* SETTINGS MOBILE VERSION */
-    .Settings_wrp { position:relative; display:table; width:100%; background:none; box-shadow:none;}
+    .Settings_wrp { position: relative; display: table; width: 100%; background: none; box-shadow: none; }
     .Settings_sideMenu { width:100%; padding-top:0; float:left; clear:both; margin-bottom:30px;}
     .Settings_sideMenu > a.mob_pg_mainActBtn { margin-left:10px;}
     .Settings_content { float: left; clear: both; width: 100%; display: block; box-shadow: none; }
@@ -2545,6 +2558,11 @@ body .growl-notification__image { min-width: 28px;}
     .tpa { position: absolute; }
     .tpr { position: relative; }
     .tpf { position: fixed; }
+
+    .tbtn-sm, .tbtn-group-sm > .btn { padding: 0.25rem 0.5rem; font-size: 0.875rem; line-height: 1.5; border-radius: 0.2rem; }
+    .tbtn-xs, .tbtn-group-xs > .btn { padding: 0.15rem 0.4rem; font-size: 0.8rem; line-height: 1.4; }
+    .tbtn-xxs, .tbtn-group-xxs > .btn { padding: 4px 9px; font-size: 0.8rem; line-height: 1.4; }
+    .tbtn-xxxs, .tbtn-group-xxxs > .btn { padding: 3px 10px; font-size: 12px; line-height: 15px; }
 }
 /* ==========================================================================
    END TABLET ONLY
