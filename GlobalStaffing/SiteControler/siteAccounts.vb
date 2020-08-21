@@ -19,7 +19,6 @@ Public Class siteAccounts
                         "            <th>Type</th>" &
                         "            <th Class=""d-none d-lg-table-cell"">Transfers</th>" &
                         "            <th Class=""d-none d-lg-table-cell"">Balances</th>" &
-                        "            <th Class=""d-none d-lg-table-cell text-center"" style='width:80px;'>Pinned</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -178,7 +177,6 @@ Public Class siteAccounts
             "                <td class='nowrap'>" & A.TypeName & "</td>" &
             "                <td class='nowrap d-none d-lg-table-cell'>" & If(A.IsTransferAllowed, "allowed", "restricted") & "</td>" &
             "                <td class='nowrap d-none d-lg-table-cell'>" & balances & "</td>" &
-            "                <td class='nowrap text-center d-none d-lg-table-cell'>" & If(A.Favorite OrElse A.Type = eAccountType.IncomeWallet OrElse A.Type = eAccountType.InterestWalet, "<b>X</b>", "") & "</td>" &
             "                <td Class=""action"">" &
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>

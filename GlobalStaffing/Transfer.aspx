@@ -321,6 +321,228 @@
     <script>
         var loading = document.querySelector(".loadingAnimation");
 
+        function invoiceRemoveItem(x) {
+    var closest = x.closest(".tra_invoice");
+    head.ready(["jquery"], function () {
+        var parent = $(x).closest(".tra_invoice_body");
+        parent.find(".tra_invoice_fields").each(function (index) {
+            var lineNew = $(this);
+            lineNew.find(".tra_invoice_item input").attr("id", lineNew.find(".tra_invoice_item input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_item input").attr("id"));
+            lineNew.find(".tra_invoice_price input").attr("id", lineNew.find(".tra_invoice_price input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_price input").attr("id"));
+            lineNew.find(".tra_invoice_qty input").attr("id", lineNew.find(".tra_invoice_qty input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_qty input").attr("id"));
+            lineNew.find(".tra_invoice_desc").attr("id", lineNew.find(".tra_invoice_desc").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_desc").attr("id"));
+        });
+        x.closest(".tra_invoice_fields").remove();
+        traInvoiceAmountCalc("all");
+    });
+    hRowCount(closest);
+    if (x0(".OverlayBoxWrapper")) {
+        overlayBox.setsize();
+    }
+}
+
+var amCalcTmr;
+function traInvoiceAmountCalc(x) {
+    clearTimeout(amCalcTmr);
+    amCalcTmr = setTimeout(function () {
+        if (x == "all") {
+            var parent = document.querySelectorAll(".tra_invoice_body");
+            parent.forEach((el) => {
+                var invoiceItems = el.querySelectorAll(".tra_invoice_fields");
+                var subTotal = 0;
+                var exFeeInUSD = el.querySelector(".exFeeInUSD");
+                var netFeeInputBox = el.querySelector(".tra_invoice_netfee");
+                invoiceItems.forEach(inner => {
+                    var amount = parseFloat(inner.querySelector(".tra_invoice_price input").value).toFixed(2);
+                    var qty = parseFloat(inner.querySelector(".tra_invoice_qty input").value).toFixed(2) || 1;
+                    var boxAmount = inner.querySelector(".tra_invoice_fields_right span");
+                    var itemCalc = amount * qty;
+                    itemCalc = itemCalc || 0;
+                    subTotal += itemCalc;
+                    boxAmount.innerHTML = formatter.format(itemCalc);
+
+                    /* convert btc */
+                    var hBTCPr = document.getElementById("hToPrice");
+                    var hBTCc = document.getElementById("hToCoin");
+                    if (hBTCPr) {
+                        var bv = hBTCPr.value;
+                        if (bv != "") {
+                            var place = (".tra_invoice_fields_right");
+                            var fmtr = new Intl.NumberFormat('us-us', {
+                                style: 'decimal',
+                                useGrouping: false,
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 5
+                            });
+                            var result = fmtr.format(itemCalc / parseFloat(bv).toFixed(2));
+                            inner.querySelector(".tra_invoice_fields_right .tra_item_conv").innerHTML = hBTCc.value + " " + result;
+                        }
+                    }
+                });
+
+                var discount = parseFloat(el.querySelector(".tra_invoice_discount").value) || 0;
+                var shipping = parseFloat(el.querySelector(".tra_invoice_shipping").value) || 0;
+                var tax = el.querySelector(".tra_invoice_tax").value || 0;
+
+                var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
+                var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
+                var minFee = parseFloat(document.getElementById("hMinFee").value) || 0;
+                var exFeeValue = Math.floor((parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee) / 100;
+                //exFeeValue = Math.round(exFeeValue * 100) / 100;
+                exFeeValue = Math.floor(Math.fixRounding(exFeeValue * 100,2)) / 100;
+
+                if (exFeeValue + netFee < minFee) {//anton needs for fees
+                    netFee = minFee; //netFee + minFee - exFeeValue;
+                }
+                netFeeInputBox.value = netFee;
+                exFeeInUSD.innerHTML = formatter.format(exFeeValue);
+                var fees = exFeeValue + parseFloat(netFee);
+
+                //var subWFee = subTotal + fees;
+                //var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
+                var subWFeePlus = (subTotal + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) + fees;
+                var total = subWFeePlus.toFixed(2);
+                el.querySelector(".tra_invoice_total").innerHTML = formatter.format(total);
+                el.querySelector(".tra_invoice_subtotal").value = formatter.format(subTotal);
+                el.querySelector(".tra_invoice_subtotal").setAttribute("data-sub", subTotal);
+            });
+        } else {
+            var parent = x.closest(".tra_invoice_body");
+            var invoiceItems = parent.querySelectorAll(".tra_invoice_fields");
+            var exFeeInUSD = parent.querySelector(".exFeeInUSD");
+            var netFeeInputBox = parent.querySelector(".tra_invoice_netfee");
+            var subTotal = 0;
+            invoiceItems.forEach(el => {
+                var amount = parseFloat(el.querySelector(".tra_invoice_price input").value).toFixed(2);
+                var qty = parseFloat(el.querySelector(".tra_invoice_qty input").value).toFixed(2) || 1;
+                var boxAmount = el.querySelector(".tra_invoice_fields_right span");
+                var itemCalc = amount * qty;
+                itemCalc = itemCalc || 0;
+                subTotal += itemCalc;
+                boxAmount.innerHTML = formatter.format(itemCalc);
+
+                /* convert btc */
+                var hBTCPr = document.getElementById("hToPrice");
+                var hBTCc = document.getElementById("hToCoin");
+                if (hBTCPr) {
+                    var bv = hBTCPr.value;
+                    if (bv != "") {
+                        var place = (".tra_invoice_fields_right");
+                        var fmtr = new Intl.NumberFormat('us-us', {
+                            style: 'decimal',
+                            useGrouping: false,
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 5
+                        });
+                        var result = fmtr.format(itemCalc / parseFloat(bv).toFixed(2));
+                        el.querySelector(".tra_invoice_fields_right .tra_item_conv").innerHTML = hBTCc.value + " " + result;
+                    }
+                }
+            });
+
+            var discount = parseFloat(parent.querySelector(".tra_invoice_discount").value) || 0;
+            var shipping = parseFloat(parent.querySelector(".tra_invoice_shipping").value) || 0;
+            var tax = parent.querySelector(".tra_invoice_tax").value || 0;
+
+            var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
+            var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
+            var minFee = parseFloat(document.getElementById("hMinFee").value) || 0; 
+            var exFeeValue = Math.floor((parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee) / 100;
+            //exFeeValue = Math.round(exFeeValue * 100) / 100;
+            exFeeValue = Math.floor(Math.fixRounding(exFeeValue * 100,2)) / 100;
+
+            if (exFeeValue + netFee < minFee) { //anton needs for fees
+                netFee = minFee;//netFee + minFee - exFeeValue;
+            }
+            netFeeInputBox.value = netFee;
+            exFeeInUSD.innerHTML = formatter.format(exFeeValue);
+            var fees = exFeeValue + parseFloat(netFee);
+
+            //var subWFee = subTotal + fees;
+            //var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
+            var subWFeePlus = (subTotal + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) + fees;
+            var total = subWFeePlus.toFixed(2);
+            parent.querySelector(".tra_invoice_total").innerHTML = formatter.format(total);
+            parent.querySelector(".tra_invoice_subtotal").value = formatter.format(subTotal);
+            parent.querySelector(".tra_invoice_subtotal").setAttribute("data-sub", subTotal);
+
+        }
+    }, 250);
+}
+
+function invoiceResetItems(x) {
+    event.stopPropagation();
+    var parent = x.closest(".tra_invoice");
+    var fBody = x.closest(".tra_invoice").querySelector(".tra_invoice_body");
+    var c = 0;
+    fBody.querySelectorAll(".tra_invoice_fields").forEach((el) => {
+        if (c > 0) {
+            el.remove();
+        } else {
+            el.querySelector(".tra_invoice_item input").value = "";
+            el.querySelector(".tra_invoice_price input").value = "";
+            el.querySelector(".tra_invoice_qty input").value = "";
+            el.querySelector(".tra_invoice_desc").value = "";
+        }
+        c += 1;
+    });
+    hRowCount(parent);
+    parent.classList.add("active");
+    traInvoiceAmountCalc("all");
+    if (x0(".OverlayBoxWrapper")) {
+        overlayBox.setsize();
+    }
+}
+
+function invoiceCopyLastPaid(x) {
+    event.stopPropagation();
+    var lblDate = x0(".lblLastPaidDate");
+    if (lblDate && lblDate.innerHTML != "n/a" && lblDate.innerHTML != "") {
+        var id = x0(".cboProfile").value;
+        head.ready(["jquery"], function () {
+            $.ajax({
+                type: "POST",
+                url: "/api/Site/transferRenderLastInvoice?" + "profileID=" + id,
+                data: "",
+                success: function (data) {
+                    var privateInvoice = document.getElementById("traInvoice1");
+                    if (privateInvoice) {
+                        $(privateInvoice).replaceWith(data);
+                        var privateInvoice = document.getElementById("traInvoice1");
+                        privateInvoice.classList.add("active");
+                        privateInvoice.querySelector(".copyLastPaid").classList.remove("d-none");
+                        traInvoiceAmountCalc("all");
+                    }
+                },
+                error: function (data) {
+                    var errorBox = document.querySelector(".divError");
+                    var errorData = data;
+                    if (errorBox) {
+                        var text = "";
+                        for (let i = 0; i < errorData.length; i++) {
+                            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                            var eID = errorData[i].ID;
+                            if (eID != null && eID != "critical") {
+                                document.getElementsByName(eID)[0].classList.add("error");
+                            }
+                        }
+                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                        errorBox.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            });
+        });
+    } else {
+        var errorBox = document.querySelector(".divError");
+        if (errorBox) {
+            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>Please select a profile with existing previous invoice.</div>";
+            errorBox.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+}
+
+
+
         function assignDateFields() {
             var dateFields = document.querySelectorAll(".tinydatepicker-init");
             dateFields.forEach(function (field) {
@@ -545,63 +767,6 @@
             saveTransfer();
         }
 
-        function run2fa() {
-            var hash = Date.now() + Math.random();
-            show2faPopup.setup({
-                type: "<%=securityType%>",
-                    script: "initiateTransfer(~token~)",
-                    hash: hash.toString()
-                });
-        }
-
-        function invoiceFeeValidate(a) {
-
-            if ((typeof a.confirmMessage != "undefined" && a.confirmMessage != "") || a == "confirmedMessage") {
-                if (a == "confirmedMessage") { /* after confirmed recipient continue fee confirmation */
-                        let s = JSON.parse(localStorage.getItem("confirmMessage"));
-                        needed = s.needed;
-                        result = s.result;
-                        localStorage.removeItem("confirmMessage");
-                } else {
-                    let cStore = {
-                        needed: a.needed,
-                        result: a.result
-                    }
-                    localStorage.setItem("confirmMessage", JSON.stringify(cStore));
-                    
-                    popIt("form", "single", 440, "Recipient Confirmation", {
-                        icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
-                        text: "<span class='db text-center'>" + a.confirmMessage +"</span>",
-                        footlink: [{ name: "Confirm", onclick: "invoiceFeeValidate(\"confirmedMessage\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
-                    }, "", true);
-
-                    return false;
-                }
-            }
-
-            if (a != "confirmedMessage") {
-                needed = a.needed;
-                result = a.result;
-            }
-
-            let hFeeReplenish = document.querySelectorAll("#hFeeReplenish");
-            hFeeReplenish.forEach(function (el) {
-                el = needed;
-            });
-
-            if (result == "success") {
-                run2fa();
-            } else if (result == "fail") {
-                popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Not Enough Funds.");
-            } else if (result == "confirm") {
-                popIt("form", "single", 440, "Fee Charge Confirmation", {
-                    icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
-                    text: "<span class='db text-center'>Please confirm a charge of <b>" + formatter.format(needed) + "</b> to replenish your Fee Account and complete this transaction.</span>",
-                    footlink: [{ name: "Confirm", onclick: "run2fa()" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
-                    type: 1,
-                });
-            }           
-        }
 
         function saveTransfer() {
             if (document.getElementById("hWalletAddress").value == '') {

@@ -3,6 +3,12 @@
     return Math.round(value * power) / power;
 }
 
+const formatter = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2
+});
+
 function removeParams(sParam) {
     var url = window.location.href.split('?')[0] + '?';
     var sPageURL = decodeURIComponent(window.location.search.substring(1)),
@@ -648,9 +654,6 @@ function profilesEditXtra(x) {
     overlayBox.setsize();
 }
 
-
-
-
 function depositsTo(x) {
     var cboTo = document.getElementById("cboTo");
     var txtWallet = document.getElementById("txtWallet");
@@ -681,28 +684,6 @@ function depositsTo(x) {
         });
     }
 }
-
-
-//function gridAddRow(id, x) {
-//    //populate fields variable with ajax
-//    let fields = "<div class='form-group row'><label class='col-sm-2 col-form-label'>Company:</label><div class='col-sm-10'><input type='text' value='' class='form-control' /></div></div>" +
-//        "<div class='form-group row'><label class='col-sm-2 col-form-label'>Coin:</label><div class='col-sm-10'><select class='form-control'><option>BTC</option><option>BCD</option><option>LCT</option></select></div></div>" +
-//        "<div class='form-group row'><label class='col-sm-2'>Payroll:</label><div class='col-sm-10'><div class='form-check'><input type='checkbox' checked class='form-check-input' /></div></div></div>";
-
-//    let content = "<div class='editModuleBody'>" + fields + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridAddSave(this)' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
-
-
-//    var title = "Add";
-//    if (x.getAttribute("data-title") != null || x.getAttribute("data-title") != "") {
-//        title = x.getAttribute("data-title");
-//    }
-//    overlayBox.setup({
-//        content: content,
-//        width: 600,
-//        customclass: "editModule gridAdd",
-//        title: title
-//    });
-//}
 
 function gridToggleRow(x) {
     if (isMobile || isTablet) {
@@ -1037,270 +1018,6 @@ function hRowCount(x) {
     var hrow = x.querySelector(".hrows");
     var fields = x.querySelectorAll(".tra_invoice_fields").length;
     hrow.value = fields;
-}
-
-function invoiceRemoveItem(x) {
-    var closest = x.closest(".tra_invoice");
-    head.ready(["jquery"], function () {
-        var parent = $(x).closest(".tra_invoice_body");
-        parent.find(".tra_invoice_fields").each(function (index) {
-            var lineNew = $(this);
-            lineNew.find(".tra_invoice_item input").attr("id", lineNew.find(".tra_invoice_item input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_item input").attr("id"));
-            lineNew.find(".tra_invoice_price input").attr("id", lineNew.find(".tra_invoice_price input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_price input").attr("id"));
-            lineNew.find(".tra_invoice_qty input").attr("id", lineNew.find(".tra_invoice_qty input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_qty input").attr("id"));
-            lineNew.find(".tra_invoice_desc").attr("id", lineNew.find(".tra_invoice_desc").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_desc").attr("id"));
-        });
-        x.closest(".tra_invoice_fields").remove();
-        traInvoiceAmountCalc("all");
-    });
-    hRowCount(closest);
-    if (x0(".OverlayBoxWrapper")) {
-        overlayBox.setsize();
-    }
-}
-
-const formatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2
-});
-
-var amCalcTmr;
-function traInvoiceAmountCalc(x) {
-    clearTimeout(amCalcTmr);
-    amCalcTmr = setTimeout(function () {
-        if (x == "all") {
-            var parent = document.querySelectorAll(".tra_invoice_body");
-            parent.forEach((el) => {
-                var invoiceItems = el.querySelectorAll(".tra_invoice_fields");
-                var subTotal = 0;
-                var exFeeInUSD = el.querySelector(".exFeeInUSD");
-                var netFeeInputBox = el.querySelector(".tra_invoice_netfee");
-                invoiceItems.forEach(inner => {
-                    var amount = parseFloat(inner.querySelector(".tra_invoice_price input").value).toFixed(2);
-                    var qty = parseFloat(inner.querySelector(".tra_invoice_qty input").value).toFixed(2) || 1;
-                    var boxAmount = inner.querySelector(".tra_invoice_fields_right span");
-                    var itemCalc = amount * qty;
-                    itemCalc = itemCalc || 0;
-                    subTotal += itemCalc;
-                    boxAmount.innerHTML = formatter.format(itemCalc);
-
-                    /* convert btc */
-                    var hBTCPr = document.getElementById("hToPrice");
-                    var hBTCc = document.getElementById("hToCoin");
-                    if (hBTCPr) {
-                        var bv = hBTCPr.value;
-                        if (bv != "") {
-                            var place = (".tra_invoice_fields_right");
-                            var fmtr = new Intl.NumberFormat('us-us', {
-                                style: 'decimal',
-                                useGrouping: false,
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 5
-                            });
-                            var result = fmtr.format(itemCalc / parseFloat(bv).toFixed(2));
-                            inner.querySelector(".tra_invoice_fields_right .tra_item_conv").innerHTML = hBTCc.value + " " + result;
-                        }
-                    }
-                });
-
-                var discount = parseFloat(el.querySelector(".tra_invoice_discount").value) || 0;
-                var shipping = parseFloat(el.querySelector(".tra_invoice_shipping").value) || 0;
-                var tax = el.querySelector(".tra_invoice_tax").value || 0;
-
-                var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
-                var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
-                var minFee = parseFloat(document.getElementById("hMinFee").value) || 0;
-                var exFeeValue = Math.floor((parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee) / 100;
-                //exFeeValue = Math.round(exFeeValue * 100) / 100;
-                exFeeValue = Math.floor(Math.fixRounding(exFeeValue * 100,2)) / 100;
-
-                if (exFeeValue + netFee < minFee) {//anton needs for fees
-                    netFee = minFee; //netFee + minFee - exFeeValue;
-                }
-                netFeeInputBox.value = netFee;
-                exFeeInUSD.innerHTML = formatter.format(exFeeValue);
-                var fees = exFeeValue + parseFloat(netFee);
-
-                //var subWFee = subTotal + fees;
-                //var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
-                var subWFeePlus = (subTotal + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) + fees;
-                var total = subWFeePlus.toFixed(2);
-                el.querySelector(".tra_invoice_total").innerHTML = formatter.format(total);
-                el.querySelector(".tra_invoice_subtotal").value = formatter.format(subTotal);
-                el.querySelector(".tra_invoice_subtotal").setAttribute("data-sub", subTotal);
-            });
-        } else {
-            var parent = x.closest(".tra_invoice_body");
-            var invoiceItems = parent.querySelectorAll(".tra_invoice_fields");
-            var exFeeInUSD = parent.querySelector(".exFeeInUSD");
-            var netFeeInputBox = parent.querySelector(".tra_invoice_netfee");
-            var subTotal = 0;
-            invoiceItems.forEach(el => {
-                var amount = parseFloat(el.querySelector(".tra_invoice_price input").value).toFixed(2);
-                var qty = parseFloat(el.querySelector(".tra_invoice_qty input").value).toFixed(2) || 1;
-                var boxAmount = el.querySelector(".tra_invoice_fields_right span");
-                var itemCalc = amount * qty;
-                itemCalc = itemCalc || 0;
-                subTotal += itemCalc;
-                boxAmount.innerHTML = formatter.format(itemCalc);
-
-                /* convert btc */
-                var hBTCPr = document.getElementById("hToPrice");
-                var hBTCc = document.getElementById("hToCoin");
-                if (hBTCPr) {
-                    var bv = hBTCPr.value;
-                    if (bv != "") {
-                        var place = (".tra_invoice_fields_right");
-                        var fmtr = new Intl.NumberFormat('us-us', {
-                            style: 'decimal',
-                            useGrouping: false,
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 5
-                        });
-                        var result = fmtr.format(itemCalc / parseFloat(bv).toFixed(2));
-                        el.querySelector(".tra_invoice_fields_right .tra_item_conv").innerHTML = hBTCc.value + " " + result;
-                    }
-                }
-            });
-
-            var discount = parseFloat(parent.querySelector(".tra_invoice_discount").value) || 0;
-            var shipping = parseFloat(parent.querySelector(".tra_invoice_shipping").value) || 0;
-            var tax = parent.querySelector(".tra_invoice_tax").value || 0;
-
-            var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
-            var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
-            var minFee = parseFloat(document.getElementById("hMinFee").value) || 0; 
-            var exFeeValue = Math.floor((parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee) / 100;
-            //exFeeValue = Math.round(exFeeValue * 100) / 100;
-            exFeeValue = Math.floor(Math.fixRounding(exFeeValue * 100,2)) / 100;
-
-            if (exFeeValue + netFee < minFee) { //anton needs for fees
-                netFee = minFee;//netFee + minFee - exFeeValue;
-            }
-            netFeeInputBox.value = netFee;
-            exFeeInUSD.innerHTML = formatter.format(exFeeValue);
-            var fees = exFeeValue + parseFloat(netFee);
-
-            //var subWFee = subTotal + fees;
-            //var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
-            var subWFeePlus = (subTotal + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) + fees;
-            var total = subWFeePlus.toFixed(2);
-            parent.querySelector(".tra_invoice_total").innerHTML = formatter.format(total);
-            parent.querySelector(".tra_invoice_subtotal").value = formatter.format(subTotal);
-            parent.querySelector(".tra_invoice_subtotal").setAttribute("data-sub", subTotal);
-
-        }
-    }, 250);
-}
-
-function invoiceResetItems(x) {
-    event.stopPropagation();
-    var parent = x.closest(".tra_invoice");
-    var fBody = x.closest(".tra_invoice").querySelector(".tra_invoice_body");
-    var c = 0;
-    fBody.querySelectorAll(".tra_invoice_fields").forEach((el) => {
-        if (c > 0) {
-            el.remove();
-        } else {
-            el.querySelector(".tra_invoice_item input").value = "";
-            el.querySelector(".tra_invoice_price input").value = "";
-            el.querySelector(".tra_invoice_qty input").value = "";
-            el.querySelector(".tra_invoice_desc").value = "";
-        }
-        c += 1;
-    });
-    hRowCount(parent);
-    parent.classList.add("active");
-    traInvoiceAmountCalc("all");
-    if (x0(".OverlayBoxWrapper")) {
-        overlayBox.setsize();
-    }
-}
-
-
-//function invoiceClonePrivate(x) {
-
-//    event.stopPropagation();
-//    var parent = x.closest(".tra_invoice");
-//    head.ready(["jquery"], function () {
-//        var fBody = $(x.closest(".tra_invoice").querySelector(".tra_invoice_body"));
-//        var privateBody = $(document.getElementById("traInvoice1").querySelector(".tra_invoice_body"));
-//        fBody.html("");
-//        privateBody.clone().appendTo(fBody);
-//        var did = parent.getAttribute("data-id");
-
-//        fBody.find(".tra_invoice_fields").each(function() {
-//            var f = $(this);
-//            f.find("input, textarea").each(function () {
-//                var fi = $(this);
-//                // always cloning 1=private so split("1") can be hardcoded...
-//                var fiD = fi.attr("id").split(".")[0].split("1")[0] + did + "." + fi.attr("id").split(".")[1];
-//                fi.attr("id", fiD).attr("name", fiD);
-//            });
-//        });
-
-//        var tMemoID = "txtMemo" + did;
-//        fBody.find(".tra_memo textarea").attr("id", tMemoID).attr("name", tMemoID);
-
-//        fBody.find(".tra_invoiceSummary input").each(function () {
-//            var a = $(this);
-//            var id = a.attr("id").split("1")[0] + did;
-//            a.attr("id", id).attr("name", id);
-//        });
-
-//    });
-//    hRowCount(parent);
-//    if (x0(".OverlayBoxWrapper")) {
-//        overlayBox.setsize();
-//    }
-//}
-
-function invoiceCopyLastPaid(x) {
-    event.stopPropagation();
-    var lblDate = x0(".lblLastPaidDate");
-    if (lblDate && lblDate.innerHTML != "n/a" && lblDate.innerHTML != "") {
-        var id = x0(".cboProfile").value;
-        head.ready(["jquery"], function () {
-            $.ajax({
-                type: "POST",
-                url: "/api/Site/transferRenderLastInvoice?" + "profileID=" + id,
-                data: "",
-                success: function (data) {
-                    var privateInvoice = document.getElementById("traInvoice1");
-                    if (privateInvoice) {
-                        $(privateInvoice).replaceWith(data);
-                        var privateInvoice = document.getElementById("traInvoice1");
-                        privateInvoice.classList.add("active");
-                        privateInvoice.querySelector(".copyLastPaid").classList.remove("d-none");
-                        traInvoiceAmountCalc("all");
-                    }
-                },
-                error: function (data) {
-                    var errorBox = document.querySelector(".divError");
-                    var errorData = data;
-                    if (errorBox) {
-                        var text = "";
-                        for (let i = 0; i < errorData.length; i++) {
-                            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                            var eID = errorData[i].ID;
-                            if (eID != null && eID != "critical") {
-                                document.getElementsByName(eID)[0].classList.add("error");
-                            }
-                        }
-                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
-                        errorBox.scrollIntoView({ behavior: 'smooth' });
-                    }
-                }
-            });
-        });
-    } else {
-        var errorBox = document.querySelector(".divError");
-        if (errorBox) {
-            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>Please select a profile with existing previous invoice.</div>";
-            errorBox.scrollIntoView({ behavior: 'smooth' });
-        }
-    }
 }
 
 function getQBLookup(x) {
@@ -2102,16 +1819,6 @@ var hamHandleClick = function (e2) {
         ham();
     }
 };
-//var hamScrollHandle = function (ev) {
-//    var target = ev.target;
-
-//    if (target.closest(".hamburgerMenu") ) {
-//    } else {
-//        ev.preventDefault();
-//    }
-//    //document.body.removeEventListener('touchmove', hamScrollHandle, false);
-//};
-
 
 
 function redirectStorage(url, key, val) {
@@ -2121,7 +1828,6 @@ function redirectStorage(url, key, val) {
 
 
 function refreshHeadAmount() {
-    //&nbsp;&nbsp;<span class='hdr_ttlcsh'>($9,999.99)
     if (document.getElementById("WelcomeName")) {
         $.ajax({
             type: "POST",
@@ -2259,62 +1965,12 @@ function tableCollapseRow(element, command) {
     }
 }
 
-//var acTmr;
-//function searchAutoComplete(element, url) {
-//    clearTimeout(acTmr);
-//    acTmr = setTimeout(function () {
-//    if (element == null || (element != null && element.value == "")) {
-//        $(".ac_popupWrap").remove();
-//        $(".ac_wrap_tmp").contents().unwrap();
-//        document.body.removeEventListener('click', searchAcOpened);
-//        element.focus();
-//        return false;
-//    }
-//        if (typeof jQuery == "function") {
-//            let t = element.offsetTop;
-//            let l = element.offsetLeft;
-//            let parent = element.parentElement;
-//            if (!parent.classList.contains("ac_wrap_tmp")) {
-//                let jEl = $(element);
-//                jEl.wrap("<div class='ac_wrap_tmp'></div>");
-//                jEl.focus();
-//                $(".ac_wrap_tmp").append("<div class='ac_popupWrap'><div id='ac_popBox' class='ac_popupInr'><div class='inlineLoader-small'></div></div></div>");
-//            }
-//            setTimeout(function () {
-//                document.body.addEventListener('click', searchAcOpened);
-//            }, 50);
-
-//            $.ajax({
-//                type: "POST",
-//                url: url,
-//                data: { text: element.value },
-//                success: function (data) {
-//                    $(".ac_popupInr").html(data);
-//                },
-//                error: function (data) {
-//                    ajaxErrorMulti(data, true);
-//                }
-//            });
-//        }
-//    }, 500);
-//}
-
-//var searchAcOpened = function (e2) {
-//    var t = $(e2.target);
-//    if (t && (t.hasClass("ac_wrap_tmp") || t.closest(".ac_wrap_tmp").length > 0)) {
-//    } else {
-//        document.body.removeEventListener('click', searchAcOpened);
-//        searchAutoComplete();
-//    }
-//};
-
 document.addEventListener('click', function (e) {
 
     /* close BS alerts (removed bs scripts, extending this manually) */
     if (event.target && (event.target.matches(Selector.DISMISS) || event.target.closest(Selector.DISMISS))) {
         event.target.closest(".alert").remove();
     }
-
 
     /* SWITCH TABS */
     let OverlayBox = x0(".OverlayBox");
@@ -3124,607 +2780,6 @@ function paErrorResponse(data, ajax) {
 }
 
 
-/* AUTHENTIFICATION */
-var s2fatmr;
-function show2fa(x, feeCheck) {
-    clearTimeout(s2fatmr);
-    s2fatmr = setTimeout(function () {
-        head.ready(["jquery"], function () {
-
-            var hash = Date.now() + Math.random();
-            var el = "";
-            let type = "none";
-            let script = "";
-            let validate = "";
-            let validateBefore = "";
-
-            feeChk = false;
-            if (feeCheck != undefined && feeCheck != null) {
-                feeChk = feeCheck;
-            }
-
-            if (x == "popItPassObject" && typeof popItPassObject != "undefined") {
-                type = popItPassObject["2fa"] || "none";
-                script = popItPassObject["2farun"] || "";
-                validate = ""; // hardcoded to "" blank because it's a second run, validation should already be done
-                validateBefore = "";
-                delete popItPassObject;
-            } else {
-                
-                if (typeof x == "object") {
-                    el = x;
-                } else {
-                    el = $("*[onclick^='show2fa']:visible")[0];
-                }
-                if (typeof el != "undefined") {
-                    type = el.getAttribute("data-2fa");
-                    script = el.getAttribute("data-2farun");
-                }
-
-                if (feeCheck != "success") {
-                    validate = el.getAttribute("data-validate") || "";
-                    validateBefore = el.getAttribute("data-validateBefore") || "";
-                }
-            }
-            
-            if (validateBefore != "") {
-                let frm = $("#" + validateBefore);
-                if (frm.length <= 0) {
-                    frm = $("." + validateBefore);
-                }
-                if (frm.length > 0) {
-                    let frmFields = frm.find(".req");
-                    let pass = true;
-                    frmFields.each(function () {
-                        let f = $(this);
-                        if (f.val() == "") {
-                            f.addClass("error");
-                            pass = false;
-                        }
-                    });
-
-                    let estm1 = document.querySelector(".transferFunds_estimate");
-                    let estm2 = document.querySelector(".feeTermEst");
-                    if (estm1 && estm1.innerHTML == "$0.00") { pass = false; }
-                    if (estm2 && estm2.innerHTML == "") { pass = false; }
-                    if (!pass) {
-                        return false;
-                    }
-                }
-            }
-            
-            if (validate != "" && feeChk != "success") {
-                loading ? loading.classList.add("visible") : void 0;
-                var validateO = "";
-                var valData = "";
-                if (validate.indexOf(",") > -1) {
-                    console.log("missing multi lo");
-                } else {
-                    validateO = $("#" + validate);
-                    if (validateO.length <= 0) {
-                        validateO = $("." + validate);
-                    }
-                    if (validateO) {
-                        if (validateO[0].tagName == "FORM") {
-                            valData = validateO.serialize();
-                        }
-                    }
-                }
-                let estm1 = document.querySelector(".transferFunds_estimate");
-                if (estm1 && estm1.innerHTML == "$0.00") { loading ? loading.classList.remove("visible") : void 0; return false; }
-
-                $.ajax({
-                    type: "POST",
-                    url: "/api/Site/walletStartTransferValidate",
-                    data: valData,
-                    success: function () {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        
-                        /* RUN FEE CHECK BEFORE RUNNING 2FA FUNCTION AGAIN */
-                        //if (feeChk && feeChk != "success") { // LEAVE IT LIKE THIS
-                        if (feeChk == true) {
-                            const fee = document.getElementById("hFee").value || "";
-                            const amount = document.getElementById("hTransactionAmount").value || "";
-                            const fromID = document.getElementById("fromID").value || "";
-                            const toID = document.getElementById("toID").value || "";
-                            const CoinFrom = document.getElementById("CoinFrom").value || "";
-                            const CoinTo = document.getElementById("CoinTo").value || "";
-                            const CoinCurrency = document.getElementById("CoinCurrency").value || "";
-                            let hProfileID = document.getElementById("hProfileID");
-                            let profID = "";
-                            if (hProfileID) {
-                                profID = hProfileID.value;
-                            }
-
-                            if (fee != "0") {
-                                executePost({
-                                    send: [{ action: "availableFee" }],
-                                    data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency + "&hProfileID=" + profID,
-                                    success: [{ "feeValidate": "data" }]
-                                });
-                            } else {
-                                if (type == "none") {
-                                    show2faPopup.setup({
-                                        type: type
-                                    });
-                                } else {
-                                    show2faPopup.setup({
-                                        type: type,
-                                        script: script,
-                                        hash: hash.toString()
-                                    });
-                                }
-                            }
-                        } else {
-                            if (type == "none") {
-                                show2faPopup.setup({
-                                    type: type
-                                });
-                            } else {
-                                show2faPopup.setup({
-                                    type: type,
-                                    script: script,
-                                    hash: hash.toString()
-                                });
-                            }
-                        }
-
-
-                    },
-                    error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        ajaxErrorMulti(data, true);
-                        return false;
-                    }
-                });
-            } else {
-                /* RUN FEE CHECK BEFORE RUNNING 2FA FUNCTION AGAIN */
-                if (feeChk && feeChk != "success") { // LEAVE IT LIKE THIS
-                    const fee = document.getElementById("hFee").value || "";
-                    const amount = document.getElementById("hTransactionAmount").value || "";
-                    const fromID = document.getElementById("fromID").value || "";
-                    const toID = document.getElementById("toID").value || "";
-                    const CoinFrom = document.getElementById("CoinFrom").value || "";
-                    const CoinTo = document.getElementById("CoinTo").value || "";
-                    const CoinCurrency = document.getElementById("CoinCurrency").value || "";
-                    let hProfileID = document.getElementById("hProfileID");
-                    let profID = "";
-                    if (hProfileID) {
-                        profID = hProfileID.value;
-                    }
-
-                    if (fee != "0") {
-                        executePost({
-                            send: [{ action: "availableFee" }],
-                            data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency + "&hProfileID=" + profID,
-                            success: [{ "feeValidate": "data" }]
-                        });
-                    } else {
-                        if (type == "none") {
-                            show2faPopup.setup({
-                                type: type,
-                                script: script,
-                                hash: hash.toString()
-                            });
-                        } else {
-                            show2faPopup.setup({
-                                type: type,
-                                script: script,
-                                hash: hash.toString()
-                            });
-                        }
-                    }
-                } else {
-                    if (type == "none") {
-                        show2faPopup.setup({
-                            type: type,
-                            script: script,
-                            hash: hash.toString()
-                        });
-                    } else {
-                        show2faPopup.setup({
-                            type: type,
-                            script: script,
-                            hash: hash.toString()
-                        });
-                    }
-                }
-            }
-        });
-    }, 100);
-}
-
-var show2faPopup = {
-    resize: function () {
-        WW = $(window).width();
-        WH = $(window).height();
-
-        if (typeof contentHeight == "undefined") {
-            contentHeight = $('.s2fa_boxinr').height();
-        }
-        $('.s2fa_box').css({ "top": (WH / 2) - (contentHeight / 2) + $(window).scrollTop(), "left": (WW / 2) - ($('.s2fa_box').width() / 2) });
-
-        $(window).bind("resize.s2faResizing", function () {
-            WW = $(window).width();
-            WH = $(window).height();
-            show2faPopup.setsize();
-        });
-
-
-    },
-    setup: function (options) {
-        head.ready(["jquery"], function () {
-            set2fa = $.extend({
-                header: "",
-                fields: "",
-                passObject: null,
-                execute: "",
-                executeArg: "",
-                type: null,
-                content: "",
-                customclass: "",
-                script: null,
-                hash: '',
-                data: null,
-                width: 420,
-                onOpen: null,
-                onClose: function (run) {
-                    loading ? loading.classList.add("visible") : void 0;
-                    if (run && $.isFunction(show2faPopup.run)) {
-                        show2faPopup.run.call(this);
-                    } else if (!run && $.isFunction(show2faPopup.norun)) {
-                        show2faPopup.norun.call(this);
-                    }
-                },
-            }, options);
-
-            if (set2fa.fields != "") {
-
-                var text = set2fa.header;
-                var form = set2fa.fields;
-                //var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
-
-                $(".s2fa_bg").remove();
-                $(".s2fa_box").remove();
-                /* hide overlaybox */
-                $(".OverlayBoxBG").addClass("d-none");
-                $(".OverlayBoxWrapper").addClass("d-none");
-
-                var ob = "<div class='s2fa_bg'></div>";
-                var obc = "<div class='s2fa_box animated zoomIn animated-fast  " + set2fa.customclass + "'>" +
-                    "<div class='s2fa_boxinr'>" +
-                    "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
-                        "<div class='s2fa_content text-center'>" +
-                        text +
-                        "<form name='frm2fa' id='frm2fa' autocomplete='off'>" +
-                        form +
-                        "</form>" +
-                        "</div>" +
-                        "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>"+
-                    "</div>";
-                "</div>";
-                $("body").append(ob + obc);
-
-                if ($.isFunction(set2fa.onOpen)) {
-                    set2fa.onOpen.call(this);
-                }
-
-                setTimeout(function () {
-                    show2faPopup.resize();
-                    show2faPopup.setsize();
-                    show2faPopup.resize();
-                    show2faPopup.setsize();
-                }, 0);
-
-                $("#frm2fa").find("input").first().focus();
-
-                catchEnterKey(true);
-                qTipLoad();
-                fancyScroll();
-                formatCurrency();
-                activeLoad();
-            } else {
-                const type = set2fa.type || "";
-                const sendAmount = localStorage.getItem('sendAmount') || "";
-                let saCnfrm = "";
-                if (sendAmount != "") {
-                    saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + formatter.format(sendAmount) + "</b></span>"
-                }
-
-                if (type != "none") {
-                    var text = "<h2>Two-Factor Authentication</h2>" + saCnfrm +"<p>Please enter a 2FA token key</p>";
-                    var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value='' autocomplete='off'/>";
-                    var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
-
-                    $(".s2fa_bg").remove();
-                    $(".s2fa_box").remove();
-
-                    /* hide overlaybox */
-                    $(".OverlayBoxBG").addClass("d-none");
-                    $(".OverlayBoxWrapper").addClass("d-none");
-
-                    if (set2fa.content == "") {
-                        if (type == "password") {
-                            text = "<h2>Password Required</h2>" + saCnfrm + "<p>Please enter your password</p>";
-                            form = "<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>";
-                        } else if (type == "pin") {
-                            text = "<h2>Pin Required</h2>" + saCnfrm + "<p>Please enter your PIN code</p>";
-                            form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
-                        } else if (type == "2fa-pin") {
-                            text = "<h2>Authentication Needed</h2>" + saCnfrm + "<p>Please enter your two-Factor authentication token and your PIN code</p>";
-                            form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
-                        } else if (type == "resetQuestions") {
-                            set2fa.width = 420;
-                            let hkyc = x0("#hkyc");
-                            let kycID = 1;
-                            if (hkyc) {
-                                kycID = hkyc.value;
-                            }
-
-                            text = "<h2>Security Questions Reset</h2><p>To continue, please enter the codes sent to you by SMS and Email, and provide our 2FA token.</p>";
-                            form = "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                 "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                "<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
-                        } else if (type == "accountsExport") {
-
-                            icon = "";
-                            set2fa.width = 450;
-
-                            text = "<h2>Wallet Export</h2><p>To continue, please answer security questions, enter the codes sent to you by SMS and Email, and provide your 2FA token.</p>";
-                            form = "";
-                            if (localStorage.getItem("qFields")) {
-                                let qFields = JSON.parse(localStorage.getItem("qFields"));
-                                form += "<hr><div class='qFields mt-4 dt w100 mb-4'>"
-                                qFields.forEach(function (q, index) {
-                                    form += "<label class='fs90 t-6'>" + q + "</label>";
-                                    form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy tiny req mb-3' autocomplete='new-password' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
-                                });
-                                form += "</div><hr class='mb-4 mt--1 p-r'>";
-                                localStorage.removeItem("qFields");
-                            }
-                            form += "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                "<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
-                        } else if (type == "reset2fa") {
-
-                            icon = "";
-                            set2fa.width = 450;
-
-                            text = "<h2>2FA Reset</h2><p>To continue, please answer security questions and enter the codes sent to you by SMS and Email.</p>";
-                            if (localStorage.getItem("qFields")) {
-                                let qFields = JSON.parse(localStorage.getItem("qFields"));
-                                form = "<hr><div class='qFields mt-4 dt w100 mb-4'>"
-                                qFields.forEach(function (q, index) {
-                                    form += "<label class='fs90 t-6'>" + q + "</label>";
-                                    form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy tiny req mb-3' placeholder='Answer " + (parseInt(index) + 1) +"' value='' style='margin-bottom:10px;' autocomplete='off'/>";
-                                });
-                                form += "</div><hr class='mb-4 mt--1 p-r'>";
-                                localStorage.removeItem("qFields");
-                            } 
-                            form += "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' placeholder='Email Code' value='' autocomplete='off'/>";
-                        }
-                        content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
-                            "<div class='s2fa_content text-center'>" +
-                            icon +
-                            text +
-                            "<form name='frm2fa' id='frm2fa' autocomplete='off'>" +
-                            form +
-                            "</form>" +
-                            "</div>" +
-                            "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
-                    } else {
-                        content = set2fa.content;
-                    }
-
-
-                    var ob = "<div class='s2fa_bg'></div>";
-                    var obc = "<div class='s2fa_box animated zoomIn animated-fast  " + set2fa.customclass +"'>" +
-                        "<div class='s2fa_boxinr'>" +
-                        content +
-                        "</div>";
-                    "</div>";
-                    $("body").append(ob + obc);
-
-                    if ($.isFunction(set2fa.onOpen)) {
-                        set2fa.onOpen.call(this);
-                    }
-
-                    setTimeout(function () {
-                        show2faPopup.resize();
-                        show2faPopup.setsize();
-                        show2faPopup.resize();
-                        show2faPopup.setsize();
-                    }, 0);
-
-
-                    catchEnterKey(true);
-                    qTipLoad();
-                    fancyScroll();
-                    formatCurrency();
-                    activeLoad();
-                } else {
-                    close2fa(true);
-                }
-            }
-
-
-        });
-    }, setsize: function () {
-        contentHeight = $('.s2fa_box').outerHeight();
-        contentWidth = set2fa.width;
-        setWidth = set2fa.width;
-
-        if (WW < contentWidth || WW < setWidth) {
-            contentWidth = WW - 60;
-            setWidth = WW - 60;
-        }
-
-        $('.s2fa_box').css({ "width": contentWidth, "height": "auto" });
-        if (WH > (contentHeight + 50)) {
-            $('body, html').addClass('hideScrollBar');
-            $('.s2fa_box').width(setWidth);
-            $('.s2fa_box').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2) + 10, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
-        } else {
-            /* popup bigger than screen */
-            if ($(".OverlayBoxWrapper").length == 0) {
-                $('body, html').removeClass('hideScrollBar');
-            }
-            $('.s2fa_box').width(setWidth);
-            $('.s2fa_box').css({ "position": "absolute", "top": $(window).scrollTop() + 40, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
-            if (WW <= 767) {
-                $('.s2fa_box').css({ "marginBottom": "40px" });
-            }
-            var scrollTop = $(window).scrollTop();
-            $(window).bind("scroll.s2faScroll", function () {
-                if ($(window).scrollTop() < scrollTop) {
-                    $(window).scrollTop(scrollTop);
-                }
-            });
-        }
-        catchEnterKey(true);
-    }, run: function () {
-        if ($(".OverlayBoxWrapper").length == 0) {
-            $('body, html').removeClass('hideScrollBar');
-        }
-        $("#popupProfileEditError").html("");
-        $("#popupProfileEditError").hide();
-
-        if (set2fa.fields != "") {
-            if (set2fa.passObject != null) {
-                let originalUrl = set2fa.passObject.url || "";
-                let originalData = set2fa.passObject.data || "";
-                let frm2fa = document.forms["frm2fa"];
-                let newData = "";
-                let sendData = originalData;
-                if (frm2fa) {
-                    newData = $(frm2fa).serialize();
-                }
-
-                if (sendData != "" && newData != "") {
-                    sendData += "&" + newData;
-                }
-
-                $.ajax({
-                    type: "POST",
-                    url: originalUrl,
-                    data: sendData,
-                    success: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-
-                    /* run execute scripts if there */
-                        if (set2fa.execute != "") {
-                            let arg = "";
-                            if (set2fa.executeArg == "data") {
-                                arg = data;
-                            } else if (set2fa.executeArg != "") {
-                                arg = set2fa.executeArg;
-                            }
-                            execute({
-                                dataF: set2fa.execute,
-                                dataP: arg
-                            });
-                        }
-
-                        /* close 2fa box */
-                        $(".OverlayBoxBG").removeClass("d-none");
-                        $(".OverlayBoxWrapper").removeClass("d-none");
-                        if ($(".OverlayBox").length > 0) {
-                            overlayBox.setsize();
-                        }
-                        $(".s2fa_bg").remove();
-                        $(".s2fa_box").remove();
-
-                        $(window).unbind("resize.s2faResizing");
-                        $(window).unbind("scroll.s2faScroll");
-                        catchEnterKey($(".OverlayBox").length > 0);
-
-                    },
-                    error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        /* parse data just like pa function did on error // to validate or show critical error, etc */
-                        paErrorResponse(data);
-                        return false;
-                    }
-                });
-            }
-        } else {
-            executePost({
-                send: [{ action: "2fa", type: set2fa.type, h: set2fa.hash.toString().replace(/'/g, '') }],
-                data: $(document.forms['frm2fa']).serialize(),
-                success: [{ "set2faSuccess": "" + set2fa.type + "," + set2fa.script + "," + set2fa.hash.toString().replace(/'/g, '') + "" }]
-            });
-        }
-    }, norun: function () {
-        if ($(".OverlayBoxWrapper").length == 0) {
-            $('body, html').removeClass('hideScrollBar');
-            localStorage.removeItem('sendAmount');
-        }
-        loading ? loading.classList.remove("visible") : void 0;
-        $(".OverlayBoxBG").removeClass("d-none");
-        $(".OverlayBoxWrapper").removeClass("d-none");
-        if ($(".OverlayBox").length > 0) {
-            overlayBox.setsize();
-        }
-        $(".s2fa_bg").remove();
-        $(".s2fa_box").remove();
-
-        $(window).unbind("resize.s2faResizing");
-        $(window).unbind("scroll.s2faScroll");
-        catchEnterKey($(".OverlayBox").length > 0);
-
-        return false;
-    }
-}
-
-function set2faSuccess(type, script, hash) {
-    if (type != "none") {
-        var script = script.replace(/~token~/g, "" + hash + "");
-        if (script != "") {
-            execute({
-                dataF: script
-            });
-        }
-        $(".OverlayBoxBG").removeClass("d-none");
-        $(".OverlayBoxWrapper").removeClass("d-none");
-        if ($(".OverlayBox").length > 0) {
-            overlayBox.setsize();
-        }
-        $(".s2fa_bg").remove();
-        $(".s2fa_box").remove();
-
-        $(window).unbind("resize.s2faResizing");
-        $(window).unbind("scroll.s2faScroll");
-        catchEnterKey($(".OverlayBox").length > 0);
-
-    } else {
-        var script = script.replace(/~token~/g, "" + hash + "");
-        if (script != "") {
-            execute({
-                dataF: script
-            });
-        }
-    }
-
-}
-
-function close2fa(run) {
-    let r = false;
-    if (run == true) { r = true; }
-    if ($.isFunction(set2fa.onClose)) {
-        set2fa.onClose.call(this, r);
-    }
-    //if ($(".OverlayBoxWrapper").length == 0) {
-    //    $('body, html').removeClass('hideScrollBar');
-    //    localStorage.removeItem('sendAmount');
-    //}
-    //$(window).unbind("resize.s2faResizing");
-    //$(window).unbind("scroll.s2faScroll");
-    //catchEnterKey($(".OverlayBox").length > 0);
-
-}
-
 function genericReturn(data) {
     let d = data || "";
     if (d != "") {
@@ -4214,7 +3269,8 @@ var Selector = {
 };
 
 function activeLoad() {
-    /* triggers on load, postback end and popup open */
+    /* triggers on any page load, postback end and popup open */
+
     let df = x(Selector.DATAFLY);
     let du = x(Selector.DATAUPDATE);
 
@@ -4238,21 +3294,6 @@ function activeLoad() {
             }
         });
     }
-
-    if (df.length > 0) {
-        //df.forEach(function (datafly, index) {
-        //    let k = datafly.getAttribute("data-fly");
-        //    switch (k) {
-        //        case "ntoc":
-        //            let clone = datafly.cloneNode(true);
-        //            clone.id = "ntoc" + index;
-        //            clone.name = "ntoc" + index;
-        //            datafly.after(clone);
-        //            break;
-        //    }
-        //});
-    }
-
 }
 
 function pinCustomer(id, pin, element, popupView) {
@@ -4370,6 +3411,178 @@ function cSwitchClearRecent() {
         $(".hdr_companyList_mod.recent, .hdr_c_l_ttl").remove();
     }, 100);
 }
+
+let centrTmr;
+function catchEnterKey(f) {
+    clearTimeout(centrTmr);
+    centrTmr = setTimeout(function () {
+        const flag = f || false;
+        if (f) {
+            $(document).unbind("keypress.catch").bind("keypress.catch", function (e) {
+                if (typeof e.target != "undefined" && typeof e.target.tagName != "undefined") {
+                    if (e.keyCode == 13 && e.target.tagName.toLowerCase() != "textarea") {
+                        if (!document.body.classList.contains("pc")) {
+                            $(".OverlayBox, .s2fa_box, .innerPopup").find(".btn-primary:visible").click();
+                        }
+                        return false;
+                    }
+                }
+            });
+        } else {
+            $(document).unbind("keypress.catch");
+        }
+    }, 300);
+}
+
+/* DOCUMENT READY */
+head.ready(["jquery"], function () {
+    $(document).ready(function () {
+
+        qTipLoad();
+
+        /* TRANSFER SCREEN - LOAD A PROFILE IF URL CARRIES ID */
+        if (window.location.pathname === "/Pay/Bill") {
+            var wq = window.location.search;
+            if (wq != null) {
+                if (wq.indexOf("pid=") > -1) {
+                    var pid = wq.split("pid=")[1];
+                    $('.cboProfile option[value="' + pid + '"]').prop('selected', true);
+                    //profileChange(document.querySelector(".cboProfile"))
+                    $(".cboProfile").change();
+                    $(".cboProfile").click();
+                }
+            }
+        }
+
+        if (!head.touch && isDesktop) {
+            head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+                var Scrollbar = window.Scrollbar;
+                Scrollbar.init(document.querySelector('.hamMid'));
+                
+            });
+        }
+
+        fancyScroll();
+        formatCurrency();
+        activeLoad();
+
+        $(document).on("wheel", "input[type=number]", function (e) {
+            $(this).blur();
+        });
+        $(document).on("keydown", "input[type=number]", function (e) {
+            var key = e.charCode || e.keyCode;
+            // Disable Up and Down Arrows on Keyboard
+            if (key == 38 || key == 40) {
+                e.preventDefault();
+            } else {
+                return;
+            }
+        });
+
+        document.body.classList.remove("notReady");
+
+        /* SWITCH TABS - TRY RUNNING ONCLICK TO LOAD TAB CONTENT IF TAB ACTIVE  */
+        if ($(".switch_tab.active").length > 0) {
+            let clickScript = $(".switch_tab.active").attr("onclick") || "";
+            if (clickScript != "") {
+                execute({ dataF: clickScript });
+            }
+        }
+
+    });
+
+    var headAmountTmr = setInterval(function () {
+        refreshHeadAmount();
+    }, 30 * 1000);
+
+    hoverContextMenus();
+
+});
+/* Document Ready End */
+
+/* POSTBACK END REQUEST */
+var prm = Sys.WebForms.PageRequestManager.getInstance();
+prm.add_endRequest(function (s, e) {
+    if (localStorage.switchTabsClick) {
+        let tab = document.querySelector("[data-id='" + localStorage.switchTabsClick + "']");
+        if (tab && !tab.classList.contains("active")) {
+            switchTabsClick(localStorage.switchTabsClick)
+        }
+    }
+
+    fancyScroll();
+    formatCurrency();
+    activeLoad();
+});
+
+function fancyScroll() {
+    head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+        var Scrollbar = window.Scrollbar;
+        let fScroll = document.querySelectorAll(".f_scroll");
+        if (fScroll) {
+            fScroll.forEach(function (f) {
+                Scrollbar.init(f, {
+                    alwaysShowTracks:true
+                });
+            });
+        }
+    });
+}
+
+function hoverContextMenus() {
+    $("*[data-hover]").hover(function (event) {
+        let t = $(this);
+        if (!t.hasClass("active")) {
+            let a = t.attr("data-hover");
+            execute({ dataF: a, dataP: [t, event] });
+        }
+    });
+}
+
+function getStates() {
+    let cboCountry = x0(".cboCountry");
+    if (cboCountry.value != "") {
+        executePost({
+            send: [{ action: "kycCountryStates" }],
+            data: "code=" + cboCountry.value,
+            success: [{ "renderStates": "data" }]
+        });
+    }
+}
+function renderStates(data) {
+    let states = data || "";
+    let cboState = document.getElementById("cboState");
+    cboState.innerHTML = "";
+
+    if (states != "") {
+        if (typeof states.ID != "undefined") {
+            var opt = document.createElement('option');
+            opt.value = states.ID;
+            opt.innerHTML = states.Value;
+            cboState.appendChild(opt);
+            cboState.setAttribute("readonly", "readonly");
+        } else {
+            var opt = document.createElement('option');
+            opt.value = "";
+            opt.innerHTML = "Choose a state";
+            cboState.appendChild(opt);
+            cboState.removeAttribute("readonly");
+            for (var i = 0; i < states.length; i++) {
+                if (states[i].Value != "") {
+                    var opt = document.createElement('option');
+                    opt.value = states[i].ID;
+                    opt.innerHTML = states[i].Value;
+                    cboState.appendChild(opt);
+                }
+            }
+        }
+
+    }
+}
+
+
+
+
 
 
 function collectFingerprint() {
@@ -4645,181 +3858,604 @@ function trackEvents() {
     }
 }
 
-let centrTmr;
-function catchEnterKey(f) {
-    clearTimeout(centrTmr);
-    centrTmr = setTimeout(function () {
-        const flag = f || false;
-        if (f) {
-            $(document).unbind("keypress.catch").bind("keypress.catch", function (e) {
-                if (typeof e.target != "undefined" && typeof e.target.tagName != "undefined") {
-                    if (e.keyCode == 13 && e.target.tagName.toLowerCase() != "textarea") {
-                        if (!document.body.classList.contains("pc")) {
-                            $(".OverlayBox, .s2fa_box, .innerPopup").find(".btn-primary:visible").click();
+
+/* AUTHENTIFICATION OLD // REMOVE AFTER LOGIN PAGE 2FA UPDATED */
+var s2fatmr;
+function show2fa(x, feeCheck) {
+    clearTimeout(s2fatmr);
+    s2fatmr = setTimeout(function () {
+        head.ready(["jquery"], function () {
+
+            var hash = Date.now() + Math.random();
+            var el = "";
+            let type = "none";
+            let script = "";
+            let validate = "";
+            let validateBefore = "";
+
+            feeChk = false;
+            if (feeCheck != undefined && feeCheck != null) {
+                feeChk = feeCheck;
+            }
+
+            if (x == "popItPassObject" && typeof popItPassObject != "undefined") {
+                type = popItPassObject["2fa"] || "none";
+                script = popItPassObject["2farun"] || "";
+                validate = ""; // hardcoded to "" blank because it's a second run, validation should already be done
+                validateBefore = "";
+                delete popItPassObject;
+            } else {
+
+                if (typeof x == "object") {
+                    el = x;
+                } else {
+                    el = $("*[onclick^='show2fa']:visible")[0];
+                }
+                if (typeof el != "undefined") {
+                    type = el.getAttribute("data-2fa");
+                    script = el.getAttribute("data-2farun");
+                }
+
+                if (feeCheck != "success") {
+                    validate = el.getAttribute("data-validate") || "";
+                    validateBefore = el.getAttribute("data-validateBefore") || "";
+                }
+            }
+
+            if (validateBefore != "") {
+                let frm = $("#" + validateBefore);
+                if (frm.length <= 0) {
+                    frm = $("." + validateBefore);
+                }
+                if (frm.length > 0) {
+                    let frmFields = frm.find(".req");
+                    let pass = true;
+                    frmFields.each(function () {
+                        let f = $(this);
+                        if (f.val() == "") {
+                            f.addClass("error");
+                            pass = false;
                         }
+                    });
+
+                    let estm1 = document.querySelector(".transferFunds_estimate");
+                    let estm2 = document.querySelector(".feeTermEst");
+                    if (estm1 && estm1.innerHTML == "$0.00") { pass = false; }
+                    if (estm2 && estm2.innerHTML == "") { pass = false; }
+                    if (!pass) {
                         return false;
                     }
                 }
-            });
-        } else {
-            $(document).unbind("keypress.catch");
-        }
-    }, 300);
-}
+            }
 
-/* DOCUMENT READY */
-head.ready(["jquery"], function () {
-    $(document).ready(function () {
-
-        qTipLoad();
-
-        /* TRANSFER SCREEN - LOAD A PROFILE IF URL CARRIES ID */
-        if (window.location.pathname === "/Pay/Bill") {
-            var wq = window.location.search;
-            if (wq != null) {
-                if (wq.indexOf("pid=") > -1) {
-                    var pid = wq.split("pid=")[1];
-                    $('.cboProfile option[value="' + pid + '"]').prop('selected', true);
-                    //profileChange(document.querySelector(".cboProfile"))
-                    $(".cboProfile").change();
-                    $(".cboProfile").click();
+            if (validate != "" && feeChk != "success") {
+                loading ? loading.classList.add("visible") : void 0;
+                var validateO = "";
+                var valData = "";
+                if (validate.indexOf(",") > -1) {
+                    console.log("missing multi lo");
+                } else {
+                    validateO = $("#" + validate);
+                    if (validateO.length <= 0) {
+                        validateO = $("." + validate);
+                    }
+                    if (validateO) {
+                        if (validateO[0].tagName == "FORM") {
+                            valData = validateO.serialize();
+                        }
+                    }
                 }
-            }
-        }
+                let estm1 = document.querySelector(".transferFunds_estimate");
+                if (estm1 && estm1.innerHTML == "$0.00") { loading ? loading.classList.remove("visible") : void 0; return false; }
 
-        /* REDIRECT LOCAL STORAGE TAB SWITCH */
-        //if (localStorage.length > 0) {
-        //    if (localStorage.switchTabsClick) {
-        //        switchTabsClick(localStorage.switchTabsClick)
-        //        //localStorage.removeItem("switchTabsClick");
-        //        window.onbeforeunload = function () {
-        //            //localStorage.removeItem("switchTabsClick");
-        //        };
-        //    }
-        //}
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/walletStartTransferValidate",
+                    data: valData,
+                    success: function () {
+                        loading ? loading.classList.remove("visible") : void 0;
 
-        if (!head.touch && isDesktop) {
-            head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
-                var Scrollbar = window.Scrollbar;
-                Scrollbar.init(document.querySelector('.hamMid'));
-                
-            });
-        }
+                        /* RUN FEE CHECK BEFORE RUNNING 2FA FUNCTION AGAIN */
+                        //if (feeChk && feeChk != "success") { // LEAVE IT LIKE THIS
+                        if (feeChk == true) {
+                            const fee = document.getElementById("hFee").value || "";
+                            const amount = document.getElementById("hTransactionAmount").value || "";
+                            const fromID = document.getElementById("fromID").value || "";
+                            const toID = document.getElementById("toID").value || "";
+                            const CoinFrom = document.getElementById("CoinFrom").value || "";
+                            const CoinTo = document.getElementById("CoinTo").value || "";
+                            const CoinCurrency = document.getElementById("CoinCurrency").value || "";
+                            let hProfileID = document.getElementById("hProfileID");
+                            let profID = "";
+                            if (hProfileID) {
+                                profID = hProfileID.value;
+                            }
 
-        fancyScroll();
-        formatCurrency();
-        activeLoad();
+                            if (fee != "0") {
+                                executePost({
+                                    send: [{ action: "availableFee" }],
+                                    data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency + "&hProfileID=" + profID,
+                                    success: [{ "feeValidate": "data" }]
+                                });
+                            } else {
+                                if (type == "none") {
+                                    show2faPopup.setup({
+                                        type: type
+                                    });
+                                } else {
+                                    show2faPopup.setup({
+                                        type: type,
+                                        script: script,
+                                        hash: hash.toString()
+                                    });
+                                }
+                            }
+                        } else {
+                            if (type == "none") {
+                                show2faPopup.setup({
+                                    type: type
+                                });
+                            } else {
+                                show2faPopup.setup({
+                                    type: type,
+                                    script: script,
+                                    hash: hash.toString()
+                                });
+                            }
+                        }
 
-        $(document).on("wheel", "input[type=number]", function (e) {
-            $(this).blur();
-        });
-        $(document).on("keydown", "input[type=number]", function (e) {
-            var key = e.charCode || e.keyCode;
-            // Disable Up and Down Arrows on Keyboard
-            if (key == 38 || key == 40) {
-                e.preventDefault();
-            } else {
-                return;
-            }
-        });
 
-        document.body.classList.remove("notReady");
-
-        /* SWITCH TABS - TRY RUNNING ONCLICK TO LOAD TAB CONTENT IF TAB ACTIVE  */
-        if ($(".switch_tab.active").length > 0) {
-            let clickScript = $(".switch_tab.active").attr("onclick") || "";
-            if (clickScript != "") {
-                execute({ dataF: clickScript });
-            }
-        }
-
-    });
-
-    var headAmountTmr = setInterval(function () {
-        refreshHeadAmount();
-    }, 30 * 1000);
-
-    hoverContextMenus();
-
-});
-/* Document Ready End */
-
-/* POSTBACK END REQUEST */
-var prm = Sys.WebForms.PageRequestManager.getInstance();
-prm.add_endRequest(function (s, e) {
-    if (localStorage.switchTabsClick) {
-        let tab = document.querySelector("[data-id='" + localStorage.switchTabsClick + "']");
-        if (tab && !tab.classList.contains("active")) {
-            switchTabsClick(localStorage.switchTabsClick)
-        }
-    }
-
-    fancyScroll();
-    formatCurrency();
-    activeLoad();
-});
-
-function fancyScroll() {
-    head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
-        var Scrollbar = window.Scrollbar;
-        let fScroll = document.querySelectorAll(".f_scroll");
-        if (fScroll) {
-            fScroll.forEach(function (f) {
-                Scrollbar.init(f, {
-                    alwaysShowTracks:true
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                        return false;
+                    }
                 });
-            });
-        }
-    });
-}
+            } else {
+                /* RUN FEE CHECK BEFORE RUNNING 2FA FUNCTION AGAIN */
+                if (feeChk && feeChk != "success") { // LEAVE IT LIKE THIS
+                    const fee = document.getElementById("hFee").value || "";
+                    const amount = document.getElementById("hTransactionAmount").value || "";
+                    const fromID = document.getElementById("fromID").value || "";
+                    const toID = document.getElementById("toID").value || "";
+                    const CoinFrom = document.getElementById("CoinFrom").value || "";
+                    const CoinTo = document.getElementById("CoinTo").value || "";
+                    const CoinCurrency = document.getElementById("CoinCurrency").value || "";
+                    let hProfileID = document.getElementById("hProfileID");
+                    let profID = "";
+                    if (hProfileID) {
+                        profID = hProfileID.value;
+                    }
 
-function hoverContextMenus() {
-    $("*[data-hover]").hover(function (event) {
-        let t = $(this);
-        if (!t.hasClass("active")) {
-            let a = t.attr("data-hover");
-            execute({ dataF: a, dataP: [t, event] });
-        }
-    });
-}
-
-function getStates() {
-    let cboCountry = x0(".cboCountry");
-    if (cboCountry.value != "") {
-        executePost({
-            send: [{ action: "kycCountryStates" }],
-            data: "code=" + cboCountry.value,
-            success: [{ "renderStates": "data" }]
-        });
-    }
-}
-function renderStates(data) {
-    let states = data || "";
-    let cboState = document.getElementById("cboState");
-    cboState.innerHTML = "";
-
-    if (states != "") {
-        if (typeof states.ID != "undefined") {
-            var opt = document.createElement('option');
-            opt.value = states.ID;
-            opt.innerHTML = states.Value;
-            cboState.appendChild(opt);
-            cboState.setAttribute("readonly", "readonly");
-        } else {
-            var opt = document.createElement('option');
-            opt.value = "";
-            opt.innerHTML = "Choose a state";
-            cboState.appendChild(opt);
-            cboState.removeAttribute("readonly");
-            for (var i = 0; i < states.length; i++) {
-                if (states[i].Value != "") {
-                    var opt = document.createElement('option');
-                    opt.value = states[i].ID;
-                    opt.innerHTML = states[i].Value;
-                    cboState.appendChild(opt);
+                    if (fee != "0") {
+                        executePost({
+                            send: [{ action: "availableFee" }],
+                            data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency + "&hProfileID=" + profID,
+                            success: [{ "feeValidate": "data" }]
+                        });
+                    } else {
+                        if (type == "none") {
+                            show2faPopup.setup({
+                                type: type,
+                                script: script,
+                                hash: hash.toString()
+                            });
+                        } else {
+                            show2faPopup.setup({
+                                type: type,
+                                script: script,
+                                hash: hash.toString()
+                            });
+                        }
+                    }
+                } else {
+                    if (type == "none") {
+                        show2faPopup.setup({
+                            type: type,
+                            script: script,
+                            hash: hash.toString()
+                        });
+                    } else {
+                        show2faPopup.setup({
+                            type: type,
+                            script: script,
+                            hash: hash.toString()
+                        });
+                    }
                 }
             }
+        });
+    }, 100);
+}
+
+var show2faPopup = {
+    resize: function () {
+        WW = $(window).width();
+        WH = $(window).height();
+
+        if (typeof contentHeight == "undefined") {
+            contentHeight = $('.s2fa_boxinr').height();
+        }
+        $('.s2fa_box').css({ "top": (WH / 2) - (contentHeight / 2) + $(window).scrollTop(), "left": (WW / 2) - ($('.s2fa_box').width() / 2) });
+
+        $(window).bind("resize.s2faResizing", function () {
+            WW = $(window).width();
+            WH = $(window).height();
+            show2faPopup.setsize();
+        });
+
+
+    },
+    setup: function (options) {
+        head.ready(["jquery"], function () {
+            set2fa = $.extend({
+                header: "",
+                fields: "",
+                passObject: null,
+                execute: "",
+                executeArg: "",
+                type: null,
+                content: "",
+                customclass: "",
+                script: null,
+                hash: '',
+                data: null,
+                width: 420,
+                onOpen: null,
+                onClose: function (run) {
+                    loading ? loading.classList.add("visible") : void 0;
+                    if (run && $.isFunction(show2faPopup.run)) {
+                        show2faPopup.run.call(this);
+                    } else if (!run && $.isFunction(show2faPopup.norun)) {
+                        show2faPopup.norun.call(this);
+                    }
+                },
+            }, options);
+
+            if (set2fa.fields != "") {
+
+                var text = set2fa.header;
+                var form = set2fa.fields;
+                //var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
+
+                $(".s2fa_bg").remove();
+                $(".s2fa_box").remove();
+                /* hide overlaybox */
+                $(".OverlayBoxBG").addClass("d-none");
+                $(".OverlayBoxWrapper").addClass("d-none");
+
+                var ob = "<div class='s2fa_bg'></div>";
+                var obc = "<div class='s2fa_box animated zoomIn animated-fast  " + set2fa.customclass + "'>" +
+                    "<div class='s2fa_boxinr'>" +
+                    "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                    "<div class='s2fa_content text-center'>" +
+                    text +
+                    "<form name='frm2fa' id='frm2fa' autocomplete='off'>" +
+                    form +
+                    "</form>" +
+                    "</div>" +
+                    "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>" +
+                    "</div>";
+                "</div>";
+                $("body").append(ob + obc);
+
+                if ($.isFunction(set2fa.onOpen)) {
+                    set2fa.onOpen.call(this);
+                }
+
+                setTimeout(function () {
+                    show2faPopup.resize();
+                    show2faPopup.setsize();
+                    show2faPopup.resize();
+                    show2faPopup.setsize();
+                }, 0);
+
+                $("#frm2fa").find("input").first().focus();
+
+                catchEnterKey(true);
+                qTipLoad();
+                fancyScroll();
+                formatCurrency();
+                activeLoad();
+            } else {
+                const type = set2fa.type || "";
+                const sendAmount = localStorage.getItem('sendAmount') || "";
+                let saCnfrm = "";
+                if (sendAmount != "") {
+                    saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + formatter.format(sendAmount) + "</b></span>"
+                }
+
+                if (type != "none") {
+                    var text = "<h2>Two-Factor Authentication</h2>" + saCnfrm + "<p>Please enter a 2FA token key</p>";
+                    var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value='' autocomplete='off'/>";
+                    var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
+
+                    $(".s2fa_bg").remove();
+                    $(".s2fa_box").remove();
+
+                    /* hide overlaybox */
+                    $(".OverlayBoxBG").addClass("d-none");
+                    $(".OverlayBoxWrapper").addClass("d-none");
+
+                    if (set2fa.content == "") {
+                        if (type == "password") {
+                            text = "<h2>Password Required</h2>" + saCnfrm + "<p>Please enter your password</p>";
+                            form = "<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>";
+                        } else if (type == "pin") {
+                            text = "<h2>Pin Required</h2>" + saCnfrm + "<p>Please enter your PIN code</p>";
+                            form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
+                        } else if (type == "2fa-pin") {
+                            text = "<h2>Authentication Needed</h2>" + saCnfrm + "<p>Please enter your two-Factor authentication token and your PIN code</p>";
+                            form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                                "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
+                        } else if (type == "resetQuestions") {
+                            set2fa.width = 420;
+                            let hkyc = x0("#hkyc");
+                            let kycID = 1;
+                            if (hkyc) {
+                                kycID = hkyc.value;
+                            }
+
+                            text = "<h2>Security Questions Reset</h2><p>To continue, please enter the codes sent to you by SMS and Email, and provide our 2FA token.</p>";
+                            form = "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                                "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                                "<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
+                        } else if (type == "accountsExport") {
+
+                            icon = "";
+                            set2fa.width = 450;
+
+                            text = "<h2>Wallet Export</h2><p>To continue, please answer security questions, enter the codes sent to you by SMS and Email, and provide your 2FA token.</p>";
+                            form = "";
+                            if (localStorage.getItem("qFields")) {
+                                let qFields = JSON.parse(localStorage.getItem("qFields"));
+                                form += "<hr><div class='qFields mt-4 dt w100 mb-4'>"
+                                qFields.forEach(function (q, index) {
+                                    form += "<label class='fs90 t-6'>" + q + "</label>";
+                                    form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy tiny req mb-3' autocomplete='new-password' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
+                                });
+                                form += "</div><hr class='mb-4 mt--1 p-r'>";
+                                localStorage.removeItem("qFields");
+                            }
+                            form += "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                                "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                                "<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
+                        } else if (type == "reset2fa") {
+
+                            icon = "";
+                            set2fa.width = 450;
+
+                            text = "<h2>2FA Reset</h2><p>To continue, please answer security questions and enter the codes sent to you by SMS and Email.</p>";
+                            if (localStorage.getItem("qFields")) {
+                                let qFields = JSON.parse(localStorage.getItem("qFields"));
+                                form = "<hr><div class='qFields mt-4 dt w100 mb-4'>"
+                                qFields.forEach(function (q, index) {
+                                    form += "<label class='fs90 t-6'>" + q + "</label>";
+                                    form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round fancy tiny req mb-3' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
+                                });
+                                form += "</div><hr class='mb-4 mt--1 p-r'>";
+                                localStorage.removeItem("qFields");
+                            }
+                            form += "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                                "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' placeholder='Email Code' value='' autocomplete='off'/>";
+                        }
+                        content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                            "<div class='s2fa_content text-center'>" +
+                            icon +
+                            text +
+                            "<form name='frm2fa' id='frm2fa' autocomplete='off'>" +
+                            form +
+                            "</form>" +
+                            "</div>" +
+                            "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
+                    } else {
+                        content = set2fa.content;
+                    }
+
+
+                    var ob = "<div class='s2fa_bg'></div>";
+                    var obc = "<div class='s2fa_box animated zoomIn animated-fast  " + set2fa.customclass + "'>" +
+                        "<div class='s2fa_boxinr'>" +
+                        content +
+                        "</div>";
+                    "</div>";
+                    $("body").append(ob + obc);
+
+                    if ($.isFunction(set2fa.onOpen)) {
+                        set2fa.onOpen.call(this);
+                    }
+
+                    setTimeout(function () {
+                        show2faPopup.resize();
+                        show2faPopup.setsize();
+                        show2faPopup.resize();
+                        show2faPopup.setsize();
+                    }, 0);
+
+
+                    catchEnterKey(true);
+                    qTipLoad();
+                    fancyScroll();
+                    formatCurrency();
+                    activeLoad();
+                } else {
+                    close2fa(true);
+                }
+            }
+
+
+        });
+    }, setsize: function () {
+        contentHeight = $('.s2fa_box').outerHeight();
+        contentWidth = set2fa.width;
+        setWidth = set2fa.width;
+
+        if (WW < contentWidth || WW < setWidth) {
+            contentWidth = WW - 60;
+            setWidth = WW - 60;
         }
 
+        $('.s2fa_box').css({ "width": contentWidth, "height": "auto" });
+        if (WH > (contentHeight + 50)) {
+            $('body, html').addClass('hideScrollBar');
+            $('.s2fa_box').width(setWidth);
+            $('.s2fa_box').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2) + 10, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
+        } else {
+            /* popup bigger than screen */
+            if ($(".OverlayBoxWrapper").length == 0) {
+                $('body, html').removeClass('hideScrollBar');
+            }
+            $('.s2fa_box').width(setWidth);
+            $('.s2fa_box').css({ "position": "absolute", "top": $(window).scrollTop() + 40, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
+            if (WW <= 767) {
+                $('.s2fa_box').css({ "marginBottom": "40px" });
+            }
+            var scrollTop = $(window).scrollTop();
+            $(window).bind("scroll.s2faScroll", function () {
+                if ($(window).scrollTop() < scrollTop) {
+                    $(window).scrollTop(scrollTop);
+                }
+            });
+        }
+        catchEnterKey(true);
+    }, run: function () {
+        if ($(".OverlayBoxWrapper").length == 0) {
+            $('body, html').removeClass('hideScrollBar');
+        }
+        $("#popupProfileEditError").html("");
+        $("#popupProfileEditError").hide();
+
+        if (set2fa.fields != "") {
+            if (set2fa.passObject != null) {
+                let originalUrl = set2fa.passObject.url || "";
+                let originalData = set2fa.passObject.data || "";
+                let frm2fa = document.forms["frm2fa"];
+                let newData = "";
+                let sendData = originalData;
+                if (frm2fa) {
+                    newData = $(frm2fa).serialize();
+                }
+
+                if (sendData != "" && newData != "") {
+                    sendData += "&" + newData;
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: originalUrl,
+                    data: sendData,
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+
+                        /* run execute scripts if there */
+                        if (set2fa.execute != "") {
+                            let arg = "";
+                            if (set2fa.executeArg == "data") {
+                                arg = data;
+                            } else if (set2fa.executeArg != "") {
+                                arg = set2fa.executeArg;
+                            }
+                            execute({
+                                dataF: set2fa.execute,
+                                dataP: arg
+                            });
+                        }
+
+                        /* close 2fa box */
+                        $(".OverlayBoxBG").removeClass("d-none");
+                        $(".OverlayBoxWrapper").removeClass("d-none");
+                        if ($(".OverlayBox").length > 0) {
+                            overlayBox.setsize();
+                        }
+                        $(".s2fa_bg").remove();
+                        $(".s2fa_box").remove();
+
+                        $(window).unbind("resize.s2faResizing");
+                        $(window).unbind("scroll.s2faScroll");
+                        catchEnterKey($(".OverlayBox").length > 0);
+
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        /* parse data just like pa function did on error // to validate or show critical error, etc */
+                        paErrorResponse(data);
+                        return false;
+                    }
+                });
+            }
+        } else {
+            executePost({
+                send: [{ action: "2fa", type: set2fa.type, h: set2fa.hash.toString().replace(/'/g, '') }],
+                data: $(document.forms['frm2fa']).serialize(),
+                success: [{ "set2faSuccess": "" + set2fa.type + "," + set2fa.script + "," + set2fa.hash.toString().replace(/'/g, '') + "" }]
+            });
+        }
+    }, norun: function () {
+        if ($(".OverlayBoxWrapper").length == 0) {
+            $('body, html').removeClass('hideScrollBar');
+            localStorage.removeItem('sendAmount');
+        }
+        loading ? loading.classList.remove("visible") : void 0;
+        $(".OverlayBoxBG").removeClass("d-none");
+        $(".OverlayBoxWrapper").removeClass("d-none");
+        if ($(".OverlayBox").length > 0) {
+            overlayBox.setsize();
+        }
+        $(".s2fa_bg").remove();
+        $(".s2fa_box").remove();
+
+        $(window).unbind("resize.s2faResizing");
+        $(window).unbind("scroll.s2faScroll");
+        catchEnterKey($(".OverlayBox").length > 0);
+
+        return false;
     }
+}
+
+function set2faSuccess(type, script, hash) {
+    if (type != "none") {
+        var script = script.replace(/~token~/g, "" + hash + "");
+        if (script != "") {
+            execute({
+                dataF: script
+            });
+        }
+        $(".OverlayBoxBG").removeClass("d-none");
+        $(".OverlayBoxWrapper").removeClass("d-none");
+        if ($(".OverlayBox").length > 0) {
+            overlayBox.setsize();
+        }
+        $(".s2fa_bg").remove();
+        $(".s2fa_box").remove();
+
+        $(window).unbind("resize.s2faResizing");
+        $(window).unbind("scroll.s2faScroll");
+        catchEnterKey($(".OverlayBox").length > 0);
+
+    } else {
+        var script = script.replace(/~token~/g, "" + hash + "");
+        if (script != "") {
+            execute({
+                dataF: script
+            });
+        }
+    }
+
+}
+
+function close2fa(run) {
+    let r = false;
+    if (run == true) { r = true; }
+    if ($.isFunction(set2fa.onClose)) {
+        set2fa.onClose.call(this, r);
+    }
+    //if ($(".OverlayBoxWrapper").length == 0) {
+    //    $('body, html').removeClass('hideScrollBar');
+    //    localStorage.removeItem('sendAmount');
+    //}
+    //$(window).unbind("resize.s2faResizing");
+    //$(window).unbind("scroll.s2faScroll");
+    //catchEnterKey($(".OverlayBox").length > 0);
+
 }
