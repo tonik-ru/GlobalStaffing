@@ -617,12 +617,6 @@ Public Class siteWallets
             End If
 
 
-            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "fundTransfer", usdcAmount, "Authentication Needed")
-            If errorResponse IsNot Nothing Then
-                Return errorResponse
-            End If
-
-
             'If SessionBasket.AvailableFunds(WalletFrom.Address, WalletFrom.CoinCode) < amount Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount is required"})
 
             If usdcAmount < 12 Then
@@ -666,6 +660,13 @@ Public Class siteWallets
 
                 If tierDT.Rows(0).Item(0).ToString <> "" Then
                     errors.Add(New DataItem With {.ID = "critical", .Value = "Account Tier Error - " & tierDT.Rows(0).Item(0).ToString})
+                End If
+            End If
+
+            If errors.Count = 0 Then
+                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "fundTransfer", usdcAmount, "Authentication Needed")
+                If errorResponse IsNot Nothing Then
+                    Return errorResponse
                 End If
             End If
         End If

@@ -66,6 +66,7 @@ Public Class SmsController
                         SessionBasket.CurrentTheme(url).SendSMS(from, "Please call Customer Service Department for further assistance")
                     End If
                 End If
+                IO.File.AppendAllText("c:\log\smsProcess.txt", Now & " from: " & from & " body:" & Body & "  request:" & request & vbCrLf)
             Else
                 IO.File.AppendAllText("c:\log\smsError.txt", Now & " from: " & from & " body:" & Body & " -> SMSRequest wasn't found" & vbCrLf)
             End If

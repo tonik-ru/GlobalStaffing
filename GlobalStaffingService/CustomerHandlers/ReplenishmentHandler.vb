@@ -106,7 +106,7 @@ Public Class ReplenishmentHandler
         Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(TargetAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
         Dim fiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethBalance).ConfigureAwait(False)
 
-        If fiatAmount < 50 Then
+        If fiatAmount < 100 Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
             Dim DT As DataTable
@@ -122,7 +122,7 @@ Public Class ReplenishmentHandler
                 Return True
             End If
 
-            fiatAmount = 400
+            fiatAmount = 600
             'ethBalance = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, fiatAmount)
 
             Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)

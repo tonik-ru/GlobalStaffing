@@ -1229,6 +1229,10 @@ Public Class PendingTransactionHandler
                                 .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
                                 .Proxy = If(String.IsNullOrEmpty(P.withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = P.withdrawProxy})
                             }
+
+                            If withdrawExchangeID = ExchangeService.Exchange.BinanceJE Then
+                                taskDestination = ExchangeService.TaskDestination.Exchange2
+                            End If
                         End If
 
                         withdrawToBankExchangeInfo = New ExchangeService.WithdrawToBankInfo With {
@@ -1260,9 +1264,9 @@ Public Class PendingTransactionHandler
 
                     If ExchangeInfo1 Is Nothing Then 'OrElse P.Anonymous <> eAnonymousType.None
                         ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                    .Exchange = ExchangeService.Exchange.Binance,
-                    .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
-                }
+                            .Exchange = ExchangeService.Exchange.Binance,
+                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                        }
                     End If
 
                     If P.Anonymous = eAnonymousType.Monero AndAlso Not String.IsNullOrEmpty(ExchangeApiKeyA) Then

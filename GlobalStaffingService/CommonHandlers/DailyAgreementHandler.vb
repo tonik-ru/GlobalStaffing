@@ -10,9 +10,12 @@ Public Class DailyAgreementHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             Dim ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactionsForAgreement", New SqlClient.SqlParameter() {}).ConfigureAwait(False)
+            ds.Tables(0).TableName = "Transactions"
+            ds.Tables(1).TableName = "Agreements"
+
             Dim Transactions = Enumerable.Repeat(New With {.T = New Transaction, .customerID = 0, .dt = Now, .agreementTriggerID = 0, .url = "", .rightSignatureAPI = "", .signerName = "", .SignerEmail = "", .agreementAmount = 0D, .Ratio = 0D}, 0).ToList()
             Dim Agreements = Enumerable.Repeat(New With {.triggerID = 0, .agreementID = 0, .Sum = 0D, .Amount = 0D}, 0).ToList()
-            For Each R As DataRow In ds.Tables(1).Rows
+            For Each R As DataRow In ds.Tables("Transactions").Rows
                 Transactions.Add(New With {.T = New Transaction(CN, R),
                                  .customerID = GlobalStaffing.Common.ConvertInteger(R("customerID")),
                                  .dt = GlobalStaffing.Common.ConvertDate(R("createDate")),
@@ -24,7 +27,7 @@ Public Class DailyAgreementHandler
                                  .agreementAmount = GlobalStaffing.Common.ConvertDecimal(R("agreementAmount")),
                                  .Ratio = GlobalStaffing.Common.ConvertDecimal(R("ratio"))})
             Next
-            For Each R As DataRow In ds.Tables(2).Rows
+            For Each R As DataRow In ds.Tables("Agreements").Rows
                 Agreements.Add(New With {.triggerID = GlobalStaffing.Common.ConvertInteger(R("triggerID")),
                             .agreementID = GlobalStaffing.Common.ConvertInteger(R("agreementID")),
                             .Sum = GlobalStaffing.Common.ConvertDecimal(R("s")),
