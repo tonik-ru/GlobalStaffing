@@ -14,9 +14,9 @@ Public Class siteWallets
 
         Try
             With SessionBasket.CurrentVisitor.ActiveCustomer
-                Dim list As List(Of Account) = .Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet _
-                                                                            OrElse x.Type = eAccountType.InterestWalet _
-                                                                            OrElse x.Favorite).ToList
+                Dim list As List(Of Account) = .Accounts.ToList '.Where(Function(x) x.Type = eAccountType.IncomeWallet _
+                '            OrElse x.Type = eAccountType.InterestWalet _
+                '            OrElse x.Favorite).ToList
                 For counter As Integer = 0 To idOrder.Count - 1
                     Dim W As Account = list(counter)
                     If W.ID <> idOrder(counter) Then

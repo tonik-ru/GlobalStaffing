@@ -343,6 +343,9 @@ Public Class Wallets
         html.Append("</div>")
         html.Append("</div>") 'end gsContextMenu
 
+        If activityURL <> "" Then
+            html.Append("                   <a href='" & activityURL & "' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Activity</a>")
+        End If
         If balance = 0 AndAlso W.Type <> eAccountType.DebitCard Then
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
                 If W.Type = eAccountType.StorageWallet OrElse W.Type = eAccountType.IncomeWallet Then
@@ -350,9 +353,6 @@ Public Class Wallets
                 End If
             End If
         Else
-            If activityURL <> "" Then
-                html.Append("                   <a href='" & activityURL & "' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Activity</a>")
-            End If
             If W.Type = eAccountType.IncomeWallet Then
                 If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
                     html.Append("                   <a href='/Pay/Bill' class='w_tr_lnk db fr cn " & transferLock & "'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Pay Bills</a>")
