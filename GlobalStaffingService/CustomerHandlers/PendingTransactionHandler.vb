@@ -217,8 +217,17 @@ Public Class PendingTransactionHandler
                 Dim feeFailed As Boolean = False
                 Select Case cf("result")
                     Case "fail"
-                        pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount."))
-                        feeFailed = True
+                        Dim Wfrom = FindWallet(T.fromAddress)
+                        Dim Wto = FindWallet(T.toAddress)
+                        If Wto IsNot Nothing AndAlso Wfrom IsNot Nothing AndAlso
+                            Wto.typeID = eAccountType.IncomeWallet AndAlso
+                            (Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) Then
+
+                            'let it go negaive if funding primary account
+                        Else
+                            pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount."))
+                            feeFailed = True
+                        End If
                     Case "confirm", "success"
                         If CDec(cf("needed")) > 0 Then
                             Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
