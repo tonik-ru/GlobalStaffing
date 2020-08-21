@@ -583,18 +583,6 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 
 .grid_regular table tr.deactive, table.styled tr.deactive { color: #ababab; }
 
-.grid_regular table.tiny, table.styled.tiny { font-size: 13px; }
-.grid_regular table.tiny th, table.styled.tiny th { padding: 8px 5px; }
-.grid_regular table.tiny th:first-of-type, table.styled.tiny th:first-of-type { padding-left: 20px; }
-.grid_regular table.tiny th:last-of-type, table.styled.tiny th:last-of-type { padding-right: 20px; width: 60px; }
-.grid_regular table.tiny.noAction th:first-of-type, table.styled.tiny.noAction th:first-of-type { padding-left: 5px; width:auto; }
-.grid_regular table.tiny.noAction th:last-of-type, table.styled.tiny.noAction th:last-of-type { padding-right: 5px; width: auto; }
-.grid_regular table.tiny tr td, table.styled.tiny tr td { padding: 8px 8px; font-size: 13px; line-height: 14px; }
-.grid_regular table.tiny tr td > input.form-control, table.styled.tiny tr td > input.form-control { font-size: 12px; line-height: 12px; padding: 7px; height: 32px; }
-.grid_regular table.tiny tr td:first-of-type, table.styled.tiny tr td:first-of-type { padding-left: 20px; }
-.grid_regular table.tiny tr td:last-of-type, table.styled.tiny tr td:last-of-type { padding-right: 20px; }
-.grid_regular table.tiny.noAction tr td:first-of-type, table.styled.tiny.noAction tr td:first-of-type { padding-left: 5px; }
-.grid_regular table.tiny.noAction tr td:last-of-type, table.styled.tiny.noAction tr td:last-of-type { padding-right: 5px; }
 
 .grid_regular table.pl0 tr td:first-of-type, table.pl0 tr td:first-of-type, .grid_regular table.pl0 th:first-of-type, table.pl0 th:first-of-type { padding-left: 0; }
 .grid_regular table.pr0 tr td:last-of-type, table.pr0 tr td:last-of-type, .grid_regular table.pr0 th:last-of-type, table.pr0 th:last-of-type { padding-right: 0; }
@@ -2016,6 +2004,9 @@ body .growl-notification__image { min-width: 28px;}
     .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(n+5) { -webkit-animation-name: a; animation-name: a; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
     #mobTabsDDClose { width: 50px; height: 50px; position: fixed; top: 20px; right: 20px; z-index: 201; background: url(/Content/icons/close.svg) center center no-repeat; background-size: 20px 20px; }
 
+    /* sub menus on mobile display as collapisables not tabs*/
+    .switch_tabs_component.sub .switch_tab_box { display:table; width:100%;}
+
     @-webkit-keyframes a { from { -webkit-transform: scale(0.5); transform: scale(0.5); opacity:0;}
         to { -webkit-transform: scale(1); transform: scale(1); opacity:1;}
     }
@@ -2279,6 +2270,21 @@ body .growl-notification__image { min-width: 28px;}
     .hamM .hdr_user { margin: 10px 20px; }
 
     .gsContextMenu:after {background: url("/Content/icons/close.svg") center center no-repeat; background-size:12px 12px;}
+
+    /* DATA GRIDS */
+    .grid_regular table.tiny, table.styled.tiny { font-size: 13px; }
+    .grid_regular table.tiny th, table.styled.tiny th { padding: 8px 5px; }
+    .grid_regular table.tiny th:first-of-type, table.styled.tiny th:first-of-type { padding-left: 20px; }
+    .grid_regular table.tiny th:last-of-type, table.styled.tiny th:last-of-type { padding-right: 20px; width: 60px; }
+    .grid_regular table.tiny.noAction th:first-of-type, table.styled.tiny.noAction th:first-of-type { padding-left: 5px; width: auto; }
+    .grid_regular table.tiny.noAction th:last-of-type, table.styled.tiny.noAction th:last-of-type { padding-right: 5px; width: auto; }
+    .grid_regular table.tiny tr td, table.styled.tiny tr td { padding: 8px 8px; font-size: 13px; line-height: 14px; }
+    .grid_regular table.tiny tr td > input.form-control, table.styled.tiny tr td > input.form-control { font-size: 12px; line-height: 12px; padding: 7px; height: 32px; }
+    .grid_regular table.tiny tr td:first-of-type, table.styled.tiny tr td:first-of-type { padding-left: 20px; }
+    .grid_regular table.tiny tr td:last-of-type, table.styled.tiny tr td:last-of-type { padding-right: 20px; }
+    .grid_regular table.tiny.noAction tr td:first-of-type, table.styled.tiny.noAction tr td:first-of-type { padding-left: 5px; }
+    .grid_regular table.tiny.noAction tr td:last-of-type, table.styled.tiny.noAction tr td:last-of-type { padding-right: 5px; }
+
 
     /* page */
     .page_top_wTabs { background: White; padding-top: 30px; box-shadow: 0 14px 26px rgba(11, 37, 76, 0.07); }

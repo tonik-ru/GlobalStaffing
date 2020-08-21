@@ -126,7 +126,7 @@
                     <div class="switch_tabs_component">
                         <div class="switch_tabs_content dt w100 m0 bg-white">
                             <div id="security" class="switch_tab_box">
-                                <h4 class="t-6 p30 m0">Security</h4>
+                                <h4 class="t-6 p30 m0 mdn">Security</h4>
 
                                 <div class="switch_tabs w100 sub">
                                     <!-- data-id variation of a sub menu > parent:sub -->
@@ -139,7 +139,7 @@
 
                                 <div class="switch_tabs_component sub">
                                     <div id="access" class="switch_tab_box active">
-                                        <div id="rstPass" class="form_regular fl cb mb0">
+                                        <div id="rstPass" class="form_regular fl cb mb0 mp0">
                                             <h5 class="mb-4">Password</h5>
                                             <div class="form-group">
                                                 <label for="txtPassOld">Old Password</label>
@@ -159,7 +159,7 @@
 
                                         <hr class="fl cb dt w100 p0 m0">
                                         
-                                        <div id="rstPin"  class="form_regular fl cb mb0">
+                                        <div id="rstPin"  class="form_regular fl cb mb0 mp0">
                                             <h5 class="mb-4">PIN code</h5>
                                             <div class="form-group" id="oldPINF" runat="server">
                                                 <label for="txtPinOld">Old PIN</label>
@@ -179,14 +179,14 @@
 
                                         <hr class="fl cb dt w100 p0 m0">
 
-                                        <div class="form_regular fl cb mb0">
+                                        <div class="form_regular fl cb mb0 mp0">
                                             <h5 class="mb-4">Two Factor Authentication</h5>
                                             <p>Once reset, you will be prompted to relogin.</p>
                                             <input id="but2fa" type="button" value="Reset Code" onclick="pa('reset2fa')" class="btn btn-primary btn-wide fl cl" />
                                         </div>
                                     </div>
                                     <div id="verify" class="switch_tab_box">
-                                        <div id="security-verify" class="form_regular fl cb mb0">
+                                        <div id="security-verify" class="form_regular fl cb mb0 mp0">
                                             <h5 class="mb-4">Verification</h5>
                                             <p>Below information will be used to verify your identity in case you need to regain access to your account.</p>
                                             <div class="form-group">
@@ -243,7 +243,7 @@
                                         </div>
                                     </div>
                                     <div id="history" class="switch_tab_box">
-                                        <div class="form_regular fl cb mb0">
+                                        <div class="form_regular fl cb mb0 mp0">
                                             <h5 class="mb-4">Self-Destructing History</h5>
                                             <p>Specify how long you would like to keep history of your payment transactions</p>
                                             <asp:DropDownList ID="cboHistory" runat="server" CssClass="form-control" AutoPostBack="True">
@@ -257,14 +257,14 @@
                                         </div>
                                     </div>
                                     <div id="devices" class="switch_tab_box">
-                                        <div class="p30 dt w100">
+                                        <div class="p30 dt w100 mp0">
                                             <h5 class="mb-4">Devices</h5>
                                             <p>Review devices where you have signed in.</p>
                                             <asp:PlaceHolder ID="phDevices" runat="server" ></asp:PlaceHolder>
                                         </div>
                                     </div>
                                     <div id="eventlog" class="switch_tab_box">
-                                        <div class="p30 dt w100">
+                                        <div class="p30 dt w100 mp0">
                                             <h5 class="mb-4">Recent Activity</h5>
                                             <asp:PlaceHolder ID="phEventLog" runat="server" ></asp:PlaceHolder>
                                         </div>
@@ -273,7 +273,7 @@
                             </div>
 
                             <div id="accounting" class="switch_tab_box">
-                                <h4 class="t-6 p30 m0">Accounting Information</h4>
+                                <h4 class="t-6 p30 m0 mdn">Accounting Information</h4>
 
                                 <div class="switch_tabs w100 sub">
                                     <!-- data-id variation of a sub menu > parent:sub -->
@@ -283,7 +283,7 @@
 
                                 <div class="switch_tabs_component">
                                         <div id="billing" class="switch_tab_box active">
-                                            <div class="form_regular fl cb mb0">
+                                            <div class="form_regular fl cb mb0 mp0">
                                                 <h5 class="mb-4">Billing Information</h5>
                                                 <div class="form-group">
                                                     <label for="txtBillToHTML">Invoice bill to block (<small>Name / Address</small>):</label>
@@ -295,7 +295,7 @@
                                         </div>
 
                                         <div id="quickbooks" class="switch_tab_box">
-                                            <div class="form_regular fl cb mb0">     
+                                            <div class="form_regular fl cb mb0 mp0">     
                                                 <h5 class="mb-4">Quickbooks Information</h5>
                                                <%If HasPublicInvoice Then %>
                                                 <div class="form-group">
@@ -334,7 +334,7 @@
 
                             </div>
                             <div id="notify" class="switch_tab_box">
-                                <h4 class="t-6 p30 m0">Notifications</h4>
+                                <h4 class="t-6 p30 m0 mdn">Notifications</h4>
                                 <div id="divNotify" runat="server" class="divNotify w100">
                                     <div class="p30 pt0">        
                                         <p>Below information will be used for security alerts and notifications regarding your account.</p>
@@ -426,7 +426,7 @@
                             <div id="cus" class="switch_tab_box">
                                 <div id="divCustomer" runat="server" class="w100">
 
-                                    <h4 class="t-6 p30 m0">Customer Information</h4>
+                                    <h4 class="t-6 p30 m0 mdn">Customer Information</h4>
 
                                     <div class="switch_tabs w100 sub">
                                         <!-- data-id variation of a sub menu > parent:sub -->
@@ -437,7 +437,7 @@
                                     <div class="switch_tabs_component">
                                     
                                         <div id="customer" class="switch_tab_box active">
-                                            <div class="form_regular fl cb mb0">
+                                            <div class="form_regular fl cb mb0 mp0">
 
                                                 <h5 class="db mb-4">Customer Information</h5>
 
@@ -562,7 +562,7 @@
 
                                         <div id="divSettingsFees" runat="server">
                                             <div id="fee" class="switch_tab_box" >
-                                                <div class="form_regular fl cb mb0">
+                                                <div class="form_regular fl cb mb0 mp0">
 
                                                     <div class="form-group">
                                                         <label for="cboWalletType">Base Transaction Fee %</label>
@@ -581,7 +581,7 @@
 
                                                 <hr class="fl cb w100 dt p0 m0">
 
-                                                <div class="form_regular fl cb mb0">
+                                                <div class="form_regular fl cb mb0 mp0">
                                                     <div class="form-group">
                                                         <label for="cboWalletType" class="db mb-3 h6">Wallet</label>
                                                         <div class="form-group row">
@@ -614,7 +614,7 @@
 
                                                 <hr class="fl cb w100 dt p0 m0">
 
-                                                <div class="form_regular fl cb mb0">
+                                                <div class="form_regular fl cb mb0 mp0">
                                                     <div class="form-group">
                                                         <label for="cboExType" class="db mb-3 h6">Exchange</label>
                                                         <div class="form-group row">
@@ -646,7 +646,7 @@
 
                                                 <hr class="fl cb w100 dt p0 m0">
 
-                                                <div class="form_regular fl cb mb0">
+                                                <div class="form_regular fl cb mb0 mp0">
                                                     <div class="form-group">
                                                         <label for="cboAnonymous" class="db mb-3 h6">Anonymous</label>
                                                         <div class="form-group row">
@@ -678,7 +678,7 @@
 
                                                 <hr class="fl cb w100 dt p0 m0">
 
-                                                <div class="form_regular fl cb mb0">
+                                                <div class="form_regular fl cb mb0 mp0">
                                                     <div class="form-group">
                                                         <label for="cboWithdrawCoinbase" class="db mb-3 h6">Coinbase Withdrawal</label>
                                                         <div class="form-group row">
@@ -710,7 +710,7 @@
 
                                                 <hr class="fl cb w100 dt p0 m0">
 
-                                                <div class="form_regular fl cb mb0">
+                                                <div class="form_regular fl cb mb0 mp0">
                                                     <div class="form-group">
                                                         <label for="cboWithdrawCoinbase" class="db mb-3 h6">Sendwyre Withdrawal USDC</label>
                                                         <div class="form-group row">
@@ -742,7 +742,7 @@
 
                                                 <hr class="fl cb w100 dt p0 m0">
 
-                                                <div class="form_regular fl cb mb0">
+                                                <div class="form_regular fl cb mb0 mp0">
                                                     <div class="form-group">
                                                         <label for="cboWithdrawSWoth" class="db mb-3 h6">Sendwyre Withdrawal Other</label>
                                                         <div class="form-group row">
@@ -774,7 +774,7 @@
 
                                                 <hr class="fl cb w100 dt p0 m0">
 
-                                                <div class="form_regular fl cb mb0">
+                                                <div class="form_regular fl cb mb0 mp0">
                                                     <div class="form-group">
                                                         <label for="cboCard" class="db mb-3 h6">Card</label>
                                                         <div class="form-group row">

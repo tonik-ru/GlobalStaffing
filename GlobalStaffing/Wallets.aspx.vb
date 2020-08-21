@@ -204,6 +204,11 @@ Public Class Wallets
             wIconClass = "rewardsaccount"
         ElseIf W.PrivateKeyID = "" Then
             interest = "n/a"
+
+            If W.Type = eAccountType.StorageWallet Then
+                walletIcon = "<svg class='icon-saving'><use xlink:href='/content/icons/icons.svg#icon-saving'></use></svg>"
+                wIconClass = "saving"
+            End If
         Else
             interest = "0%"
             earned = "n/a"

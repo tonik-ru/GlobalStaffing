@@ -1522,7 +1522,7 @@ function gsContextMenu(element, event) {
                                         if (search) {
                                             context.prepend('<div class="recSearchWrp w100">' +
                                                 '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
-                                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeypress="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
+                                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
                                                 '</div>');
                                         }
 
@@ -1565,20 +1565,20 @@ function gsContextMenu(element, event) {
                     }, 150);
 
                     var cMoutTmr;
-                    context.unbind("mouseout").bind("mouseout", function () {
+                    context.unbind("mouseout").bind("mouseout", function (event) {
                         clearTimeout(cMoutTmr);
                         cMoutTmr = setTimeout(function () {
                             gsContextMenuClose();
-                        }, 300);
+                        }, 400);
                     });
                     context.unbind("mouseover").bind("mouseover", function () {
                         clearTimeout(cMoutTmr);
                     });
-                    cb.unbind("mouseout").bind("mouseout", function () {
+                    cb.unbind("mouseout").bind("mouseout", function (event) {
                         clearTimeout(cMoutTmr);
                         cMoutTmr = setTimeout(function () {
                             gsContextMenuClose();
-                        }, 300);
+                        }, 400);
                     });
                     cb.unbind("mouseover").bind("mouseover", function () {
                         clearTimeout(cMoutTmr);

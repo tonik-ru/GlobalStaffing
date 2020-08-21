@@ -631,9 +631,9 @@ Public Class Settings
                         <th>Date</th>
                         <th>Customer</th>
                         <th>User</th>
-                        <th>Type</th>
-                        <th>Detail</th>
-                        <th>Score</th>
+                        <th Class=""d-none d-lg-table-cell"">Type</th>
+                        <th Class=""d-none d-lg-table-cell"">Detail</th>
+                        <th Class=""d-none d-lg-table-cell"">Score</th>
                     </tr>
                    ")
         Dim count As Integer = 0
@@ -650,13 +650,13 @@ Public Class Settings
                         score &= "<span data-tooltip='" & Join(SessionBasket.CurrentVisitor.DangerMgr.DangerScoreCodes(R("dangerScoreReason").ToString), "</br>") & "'><svg class='icon-help-circled svg-16 muted  p-r ml-1 db'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></span>"
                     End If
                 End If
-                html.Append("<tr>
+                html.Append("<tr onclick=""gridToggleRow(this)"">
                         <td>" & R("dt") & "</td>
                         <td>" & R("name") & "</td>
                         <td>" & R("createdBy").ToString & "</td>
-                        <td>" & R("type") & "</td>
-                        <td>" & R("detail") & "</td>
-                        <td>" & score & "</td>
+                        <td Class=""d-none d-lg-table-cell"">" & R("type") & "</td>
+                        <td Class=""d-none d-lg-table-cell"">" & R("detail") & "</td>
+                        <td Class=""d-none d-lg-table-cell"">" & score & "</td>
                     </tr>")
             Next
         End If
