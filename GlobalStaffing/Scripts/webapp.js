@@ -1,4 +1,6 @@
-﻿Math.fixRounding = function fixRounding(value, precision) {
+﻿var isMouseDown = false;
+
+Math.fixRounding = function fixRounding(value, precision) {
     var power = Math.pow(10, precision || 0);
     return Math.round(value * power) / power;
 }
@@ -1565,14 +1567,25 @@ function gsContextMenu(element, event) {
                     }, 150);
 
                     var cMoutTmr;
-                    context.unbind("mouseout").bind("mouseout", function (event) {
+                    context.unbind("mouseleave").bind("mouseleave", function (event) {
                         clearTimeout(cMoutTmr);
                         cMoutTmr = setTimeout(function () {
                             gsContextMenuClose();
                         }, 400);
+                        if (isMouseDown) {
+                            $(document).off("mouseup").on('mouseup', function (e) {
+                                if ($(e.target).closest('.ac_wrap_tmp.contextHover').length === 0) {
+                                    isMouseDown = false;
+                                    gsContextMenuClose();
+                                    $(document).off("mouseup");
+                                }
+                            })
+                        }
+                        
                     });
                     context.unbind("mouseover").bind("mouseover", function () {
                         clearTimeout(cMoutTmr);
+                        this.addEventListener('mousedown', function () { isMouseDown = true; });
                     });
                     cb.unbind("mouseout").bind("mouseout", function (event) {
                         clearTimeout(cMoutTmr);
@@ -1765,7 +1778,7 @@ function gsContextMenuClose() {
     if ($(".OverlayBoxWrapper").length == 0) {
         $("body, html").removeClass("hideScrollBar contextOpen");
     }
-    if ($(".ac_wrap_tmp.contextHover").length > 0) {
+    if ($(".ac_wrap_tmp.contextHover").length > 0 && !isMouseDown) {
         $(".ac_wrap_tmp.contextHover .gs_cmw ").remove();
         $(".ac_wrap_tmp.contextHover").contents().unwrap();
     }
@@ -3549,6 +3562,7 @@ function getStates() {
         });
     }
 }
+
 function renderStates(data) {
     let states = data || "";
     let cboState = document.getElementById("cboState");
