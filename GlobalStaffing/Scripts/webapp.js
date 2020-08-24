@@ -1996,13 +1996,30 @@ document.addEventListener('click', function (e) {
         }
     } else {
         /* mobile switch tabs dropdown style */
-        if (e.target.classList.contains("switch_tab") || e.target.classList.contains("switch_tabs") || (e.target.id && e.target.id == "mobTabsDDClose")) {
+        if (e.target.classList.contains("switch_tab") || e.target.classList.contains("switch_tabs") || (e.target.id && e.target.id == "mobTabsDDClose") || e.target.classList.contains("switch_tab_sub_mobTitle")) {
             let tabs = "";
             let target = e.target;
             if (target.classList.contains("switch_tab")) {
                 tabs = target.closest(".switch_tabs");
             } else if (target.classList.contains("switch_tabs")) {
                 tabs = target;
+            } else if (target.classList.contains("switch_tab_sub_mobTitle")) {
+                let subID = target.closest(".switch_tab_box").id || "";
+                let a = target.closest(".switch_tab_box");
+                let parentID = a.parentNode.closest(".switch_tab_box").id || "";
+                if (parentID != "" && subID != "") {
+                    let tabTarget = x0("#" + parentID).querySelector(".switch_tabs a[data-id='" + parentID + ":" + subID + "']");
+                    if (tabTarget.classList.contains("active")) {
+                        /* mobile display of subs is in accordion style, this allows active toggle on click show/hide and is an exception */
+                        tabTarget.classList.remove("active");
+                        x0("#" + subID).classList.remove("active");
+                        return false;
+                    } else {
+                        switchTabsClick(tabTarget, "", true);
+                        return false;
+                    }
+                }
+                
             }
             head.ready(["jquery"], function () {
                 jtabs = $(tabs);
@@ -2123,10 +2140,11 @@ document.addEventListener("DOMContentLoaded", function (event) {
     }
 });
 
-function switchTabsClick(a,parent) {
+function switchTabsClick(a,parent, scroll) {
     var tab = "";
     let switchRun = "";
     let p = parent || "";
+    let scr = scroll || "";
     var pTab = "";
     localStorage.removeItem("switchTabsClick");
     if (typeof a != "string") {
@@ -2225,7 +2243,17 @@ function switchTabsClick(a,parent) {
                 }
             });
 
-            component.querySelector("#" + tabBox).classList.add("active");
+            let cTab = component.querySelector("#" + tabBox);
+            cTab.classList.add("active");
+
+
+            //if (p != "" && cTab.classList.contains("active") && isMobile) {
+            //    /* mobile sub menu is displayed as accordion, this will allow to toggle it show/hide */
+            //    cTab.classList.remove("active");
+            //} else {
+            //}
+
+
             if (p != "") {
                 component.closest(".switch_tabs_component").querySelector("#" + p).classList.add("active");
             }
@@ -2275,6 +2303,17 @@ function switchTabsClick(a,parent) {
             document.getElementById(anchor).scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     }, 300);
+
+    if (scr == true) {
+        if (sub != "") {
+            let elP = document.getElementById(sub).offsetTop;
+            let headerH = x0(".main_hdr").offsetHeight || 0;
+            window.scrollTo({
+                top: elP + headerH - 35,
+                behavior: "instant"
+            });
+        }
+    }
 }
 
 function showAddressQR(address, url, displayname) {
