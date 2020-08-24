@@ -44,7 +44,7 @@ Public Class CommissionHandler
                         dt = Await DB.ExecuteDTAsync(CN, "spSaveProfile", params.ToArray).ConfigureAwait(False)
                     End If
 
-                    Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, Account.Address, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Account.CoinCode, "").ConfigureAwait(False)
+                    Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, EthReplenishment, Account.Address, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Account.CoinCode, "").ConfigureAwait(False)
 
                     Dim pList As New List(Of SqlParameter)
                     pList.Add(New SqlParameter("@id", -1))

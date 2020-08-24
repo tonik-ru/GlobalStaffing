@@ -100,11 +100,11 @@ Public Class IntermediateBalanceHandler
             ElseIf Coin.CoinCode.ToLower = "btc" Then
                 transferCoins -= Bitcoin.RecommendedFeeRate("fast") * GasMgr.GasMultipier(Coin.CoinCode)
             Else
-                Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, P.entryWallet, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Coin.CoinCode, "").ConfigureAwait(False)
+                Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, IntermediateReplenishment, P.entryWallet, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Coin.CoinCode, "").ConfigureAwait(False)
             End If
             If transferCoins > 0 Then
                 Debug.Print("From: " & If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet) & " To: " & W.address & " Amount:" & transferCoins)
-                Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet), If(Coin.isBtcBlockchain, P.privateKeyBTC, P.privateKey), Nothing, W.address, Coin, transferCoins * CDec(Math.Pow(10, Coin.Decimals)), Nothing, Nothing).ConfigureAwait(False)
+                Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet), If(Coin.isBtcBlockchain, P.privateKeyBTC, P.privateKey), Nothing, W.address, Coin, transferCoins * CDec(Math.Pow(10, Coin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                     Logger.Log("IntermediateBalanceHandler.SendETHFunds", "Error in SendAsync From: " & If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet) & " To: " & W.address & " Amount:" & transferCoins & " " & te?.LastError.ToString())
                 End If

@@ -63,7 +63,9 @@
             inv.Load(CN, externalPrivateInvoiceID, 0)
         End If
 
+        Details = R.GetChildRows("Details").Select(Function(x) New TransactionDetail(x)).ToList
     End Sub
+
     Public Property id As Integer
     Public Property ScheduleID As Integer
     Public Property ParentTxID As Integer
@@ -110,6 +112,7 @@
     Public Property lostTxID As String
     Public Property ActiveTransactions As Integer
     Public Property sendTxDate As Date
+    Public Property Details As List(Of TransactionDetail)
 
     Public Overrides Function ToString() As String
         Return id.ToString & " " & fromAmount

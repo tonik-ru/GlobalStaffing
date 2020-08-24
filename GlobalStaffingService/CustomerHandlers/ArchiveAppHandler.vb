@@ -59,7 +59,7 @@ Public Class ArchiveAppHandler
                                             End If
 
                                             If toApp.bankName.ToLower = "eth" Then
-                                                Dim TE = Await GlobalStaffingCrypto.Crypto.SendAsync(App.bankID, App.SecretKey, App.SignerKey, toApp.bankID, PendingTransactionHandler.ethcoin, ethBalance * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals)), "fast", Nothing).ConfigureAwait(False)
+                                                Dim TE = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, App.bankID, App.SecretKey, App.SignerKey, toApp.bankID, PendingTransactionHandler.ethcoin, ethBalance * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals)), "fast", Nothing, False).ConfigureAwait(False)
                                                 If TE.LastError IsNot Nothing OrElse String.IsNullOrEmpty(TE.TxID) Then
                                                     Throw New Exception("Error transfering from archive " & App.bankID & " to " & toApp.bankID, TE.LastError)
                                                 End If
@@ -67,7 +67,7 @@ Public Class ArchiveAppHandler
                                                 gasUsedFiat += CDec(Eth.RecommendedGasPrice("fast")) * GasMgr.GasMultipier(coin.CoinCode)
                                                 transfered(coin.CoinCode) = fiatBalance
                                             Else 'give back to replenishment
-                                                Await GlobalStaffingCrypto.Crypto.SendAsync(App.bankID, App.SecretKey, App.SignerKey, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.ethcoin, ethBalance * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals)), "fast", Nothing).ConfigureAwait(False)
+                                                Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, App.bankID, App.SecretKey, App.SignerKey, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.ethcoin, ethBalance * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals)), "fast", Nothing, True).ConfigureAwait(False)
                                             End If
 
                                             If params.Count = 0 Then
@@ -88,14 +88,15 @@ Public Class ArchiveAppHandler
                                             Throw New AddressChangeAttackException($"AppID={App.ID.ToString()}")
                                         End If
                                         gasUsedFiat += CDec(Eth.RecommendedGasPrice("fast")) * GasMgr.GasMultipier(coin.CoinCode)
-                                        Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, App.bankID, FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
+                                        Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, PendingTransactionHandler.EthReplenishment, App.bankID, FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
                                     End If
 
                                     If Eth.GetWalletAddress(toApp.SecretKey).HexToByteArray().ToHex(False) <> toApp.bankID.HexToByteArray().ToHex(False) Then
                                         Throw New AddressChangeAttackException($"AppID={toApp.ID.ToString()}")
                                     End If
                                     gasUsedFiat += CDec(Eth.RecommendedGasPrice("fast")) * GasMgr.GasMultipier(coin.CoinCode)
-                                    Dim TE = Await GlobalStaffingCrypto.Crypto.SendAsync(App.bankID, App.SecretKey, App.SignerKey, toApp.bankID, coin, Balance, "fast", Nothing).ConfigureAwait(False)
+                                    Dim T As New Transaction With {.id = 0}
+                                    Dim TE = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, App.bankID, App.SecretKey, App.SignerKey, toApp.bankID, coin, Balance, "fast", Nothing, False).ConfigureAwait(False)
                                     If TE.LastError IsNot Nothing OrElse String.IsNullOrEmpty(TE.TxID) Then
                                         Throw New Exception("Error transfering from archive " & App.bankID & " to " & toApp.bankID, TE.LastError)
                                     End If
@@ -105,7 +106,7 @@ Public Class ArchiveAppHandler
                                     End If
                                     transfered(coin.CoinCode) = fiatBalance
 
-                                    Dim success = Await GlobalStaffingCrypto.Crypto.WaitReceipt(coin, App.SecretKey, txID).ConfigureAwait(False)
+                                    Dim success = Await PendingTransactionHandler.WaitReceipt(CN, T, 0, 0, App.bankID, App.SecretKey, App.SignerKey, toApp.bankID, coin, Balance, False).ConfigureAwait(False)
                                 End If
 
                                 'record transaction and fees

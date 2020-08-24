@@ -99,7 +99,7 @@ Public Class Eth
         Return result
     End Function
 
-    Friend Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
+    Public Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
         If coin.CoinCode.ToLower = "btc" Then Return 0
         If String.IsNullOrEmpty(txID) Then Return 0
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
@@ -159,13 +159,11 @@ Public Class Eth
         End Try
     End Function
 
-    Public Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing) As Task(Of String)
+    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing) As Task(Of TransferEvent)
         Dim needRestart = False
         Dim throwEx As Exception = Nothing
 
         Await Log("SendAsync").ConfigureAwait(False)
-
-        Dim txID As String
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
@@ -200,8 +198,8 @@ Public Class Eth
                 ti.From = fromAddress
             End If
             If ti IsNot Nothing Then
-                txID = Await SignAndSendTransaction(web3, ti).ConfigureAwait(False)
-                Return txID
+                Dim res = Await SignTransaction(web3, ti, coin).ConfigureAwait(False)
+                Return res
             End If
         Catch ex As LostTransactionException
             ex.fromAddress = fromAddress
@@ -219,15 +217,25 @@ Public Class Eth
             NodeAccessLimit.Release(1)
         End Try
         If needRestart Then
-            Return Await SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, tryCount - 1)
+            Return Await PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, tryCount - 1)
         End If
 
         If throwEx IsNot Nothing Then Throw throwEx
         Return Nothing
     End Function
 
-    Protected Shared Async Function SignAndSendTransaction(Web3 As Web3, ti As TransactionInput) As Task(Of String)
+    Public Shared Async Function SendTransaction(privateKey As String, TE As TransferEvent) As Task(Of TransferEvent)
+        Dim account As New Account(privateKey)
+        Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
+
+        Dim txID = Await web3.Eth.Transactions.SendRawTransaction.SendRequestAsync(TE.RawTx).ConfigureAwait(False)
+        TE.TxID = txID
+        Return TE
+    End Function
+
+    Protected Shared Async Function SignTransaction(Web3 As Web3, ti As TransactionInput, Coin As CryptoCoin) As Task(Of TransferEvent)
         Dim txID As String = Nothing
+        Dim rawtx As String = Nothing
         Dim logNonce As String = "Nonce included: " & ti.Nonce?.ToString
         Dim lastException As Exception = Nothing
         Dim logGas As String = ""
@@ -244,10 +252,11 @@ Public Class Eth
                 ti.Gas = estGas
                 logGas = "Gas limit estimated"
             End If
-            Dim rawtx = Await Web3.TransactionManager.SignTransactionAsync(ti).ConfigureAwait(False)
+            rawtx = Await Web3.TransactionManager.SignTransactionAsync(ti).ConfigureAwait(False)
 
             txHash = Nethereum.Util.Sha3Keccack.Current.CalculateHash(rawtx.HexToByteArray()).ToHex(True)
-            txID = Await Web3.Eth.Transactions.SendRawTransaction.SendRequestAsync(rawtx).ConfigureAwait(False)
+            txID = txHash
+            'txID = Await Web3.Eth.Transactions.SendRawTransaction.SendRequestAsync(rawtx).ConfigureAwait(False)
         Catch ex As Exception
             lastException = ex
             If ex.ToString.IndexOf("timeout") < 0 Then Throw
@@ -259,7 +268,12 @@ Public Class Eth
             For i As Integer = 1 To 10
                 Dim trx = Await Web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txHash).ConfigureAwait(False)
                 If trx IsNot Nothing Then
-                    Return txHash
+                    Return New TransferEvent(Coin, txHash) With {.GasLimit = trx.Gas.Value,
+                                                        .GasPrice = trx.GasPrice.Value,
+                                                        .Nonce = trx.Nonce.Value,
+                                                        .From = ti.From,
+                                                        .To = ti.To,
+                                                        .Amount = CDec(ti.Value.Value)}
                 End If
                 Await Task.Delay(5000).ConfigureAwait(False)
             Next
@@ -268,7 +282,14 @@ Public Class Eth
         If lastException IsNot Nothing Then
             Throw New Exception("Error on sending transaction. Possibly lost transaction: " & txHash, lastException)
         End If
-        Return txID
+
+        Return New TransferEvent(Coin, txID) With {.RawTx = rawtx,
+                                                        .GasLimit = ti.Gas.Value,
+                                                        .GasPrice = ti.GasPrice.Value,
+                                                        .Nonce = ti.Nonce.Value,
+                                                        .From = ti.From,
+                                                        .To = ti.To,
+                                                        .Amount = CDec(ti.Value.Value)}
     End Function
 
 
@@ -1027,7 +1048,7 @@ Public Class Eth
         Return wallet
     End Function
 
-    Public Shared Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of TransactionDetails)
+    Public Shared Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail)
         If coin.CoinCode.ToLower = "btc" Then Return Nothing
         If String.IsNullOrEmpty(txID) Then Throw New ArgumentException("Empty txID", "txID")
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
@@ -1044,7 +1065,7 @@ Public Class Eth
         End Try
 
         If T IsNot Nothing Then
-            Dim ret As New TransactionDetails
+            Dim ret As New BlockchainDetail
             Dim tr As TransactionReceipt
 
             Await Eth.Log("GetTransactionDetailsAsync").ConfigureAwait(False)
@@ -1120,29 +1141,48 @@ Public Class Eth
         Return Nothing
     End Function
 
-    Public Shared Async Function AdjustGasPriceAsync(txID As String, privateKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing) As Task(Of String)
-        Return txID
+    Public Shared Async Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing) As Task(Of TransferEvent)
+        Return New TransferEvent(coin, TE.TxID)
 
-        Dim details = Await GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
-        If details Is Nothing OrElse details.Nonce = 0 OrElse details.blockNum > 0 Then Return txID
+
+
+        Dim details = Await GetTransactionDetailsAsync(TE.TxID, coin).ConfigureAwait(False)
+        If details IsNot Nothing AndAlso details.Nonce <> 0 AndAlso details.blockNum <> 0 Then
+            TE = New TransferEvent(coin, details.txID) With {.Amount = details.amount,
+                                                    .From = details.From,
+                                                    .GasLimit = details.gasLimit,
+                                                    .GasPrice = details.gasPrice,
+                                                    .Nonce = details.Nonce,
+                                                    .[To] = details.To,
+                                                    .TxID = details.txID}
+        End If
+
 
         Dim newGasSpeed As String = Nothing
-        If _RecommendedGasPrice.Keys.Contains("Adjust" + txID) Then
-            _RecommendedGasPrice.Remove("Adjust" + txID)
+        If _RecommendedGasPrice.Keys.Contains("Adjust" + details.txID) Then
+            _RecommendedGasPrice.Remove("Adjust" + details.txID)
         End If
         Dim maxGasPrice = If(String.IsNullOrEmpty(maxGasSpeed), 0, RecommendedGasPrice(maxGasSpeed))
         Dim levels = _RecommendedGasPrice.Where(Function(x) x.Value > details.gasPrice AndAlso Not x.Key.StartsWith("Adjust") AndAlso (maxGasPrice = 0 OrElse x.Value <= maxGasPrice)).OrderBy(Function(y) y.Value)
         If levels.Count() = 0 Then
             If details.gasPrice < maxGasPrice OrElse (maxGasPrice = 0 AndAlso details.gasPrice < 200000000000) Then
-                newGasSpeed = "Adjust" + txID
+                newGasSpeed = "Adjust" + details.txID
                 _RecommendedGasPrice(newGasSpeed) = details.gasPrice + 2 * Math.Pow(10, 9) ' add +2 GWei, Wei to GWei conversion is multiply by 1e9
             Else
-                Return txID
+                Return New TransferEvent(coin, details.txID)
             End If
         Else
             newGasSpeed = levels.First.Key
         End If
-        Return (Await SendAsync(details.From, privateKey, details.To, coin, CDec(details.amount), newGasSpeed, 3, details.Nonce).ConfigureAwait(False))
+
+        If String.IsNullOrEmpty(signerKey) Then
+            TE = Await PrepareSendAsync(TE.From, privateKey, TE.To, TE.Coin, TE.Amount, newGasSpeed, 3, TE.Nonce).ConfigureAwait(False)
+        Else
+            TE = Await EthMultiSig.SendMultisigAsync(TE.From, privateKey, signerKey, TE.To, TE.Coin, TE.Amount, newGasSpeed, 3, TE.Nonce).ConfigureAwait(False)
+        End If
+
+        Return (Await SendTransaction(privateKey, TE).ConfigureAwait(False))
+        'Return (Await SendAsync(details.From, privateKey, details.To, coin, CDec(details.amount), newGasSpeed, 3, details.Nonce).ConfigureAwait(False))
     End Function
 
     Public Shared Async Function LoadBlock(number As BigInteger) As Task(Of BlockWithTransactions)

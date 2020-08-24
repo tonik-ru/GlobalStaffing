@@ -26,31 +26,40 @@ Public Class siteReserves
 
         Dim keyID = DT.Rows(0).Item("privateKeyId").ToString
         Dim coinAmount As Decimal
+        Dim coin As CryptoCoin = Nothing
         Dim pK = Common.GetVaultStringAsync(keyID).GetAwaiter().GetResult()
         Dim from = Eth.GetWalletAddress(pK)
         Dim result As TransferEvent = Nothing
         Select Case coinCode
             Case "USDT"
                 coinAmount = amount * CDec(Math.Pow(10, 6))
-                result = Crypto.SendAsync(from, pK, Nothing, toAddress,
-                                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+                coin = New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6}
+                result = Crypto.PrepareSendAsync(from, pK, Nothing, toAddress,
+                                                     coin,' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
                                                       coinAmount, "average", Nothing).GetAwaiter.GetResult
             Case "USDC"
                 coinAmount = amount * CDec(Math.Pow(10, 6))
-                result = Crypto.SendAsync(from, pK, Nothing, toAddress,
-                                              New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+                coin = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6}
+                result = Crypto.PrepareSendAsync(from, pK, Nothing, toAddress,
+                                            coin,' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
                                               coinAmount, "average", Nothing).GetAwaiter.GetResult
             Case "ETH"
                 coinAmount = amount * CDec(Math.Pow(10, 18))
-                result = Crypto.SendAsync(from, pK, Nothing, toAddress,
-                                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+                coin = New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18}
+                result = Crypto.PrepareSendAsync(from, pK, Nothing, toAddress,
+                                                      coin,
                                                       coinAmount, "average", Nothing).GetAwaiter.GetResult
             Case "BTC"
                 coinAmount = amount * CDec(Math.Pow(10, 8))
-                result = Crypto.SendAsync(from, pK, Nothing, toAddress,
-                                                      New CryptoCoin With {.CoinCode = "BTC", .ContractAddress = "", .Decimals = 8},
+                coin = New CryptoCoin With {.CoinCode = "BTC", .ContractAddress = "", .Decimals = 8}
+                result = Crypto.PrepareSendAsync(from, pK, Nothing, toAddress,
+                                                       coin,
                                                       coinAmount, "average", Nothing).GetAwaiter.GetResult
         End Select
+
+        If result IsNot Nothing Then
+            Crypto.SendTransaction(coin, pK, result).GetAwaiter.GetResult()
+        End If
 
         If result IsNot Nothing AndAlso result.TxID <> "" Then
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

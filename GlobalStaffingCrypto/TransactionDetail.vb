@@ -1,6 +1,6 @@
 ﻿Imports System.Numerics
 
-Public Class TransactionDetails
+Public Class BlockchainDetail
     Public Sub New()
 
     End Sub

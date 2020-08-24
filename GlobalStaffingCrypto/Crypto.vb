@@ -28,11 +28,18 @@ Public Class Crypto
         Return Await Eth.GetActiveWalletsAsync(incomingAddresses, startBlock, endBlock).ConfigureAwait(False)
     End Function
 
-    Public Shared Async Function SendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String) As Task(Of TransferEvent)
-        Dim txID As String
+    Public Shared Async Function SendTransaction(coin As CryptoCoin, privateKey As String, TE As TransferEvent) As Task(Of TransferEvent)
+        If coin.CoinCode.ToLower = "btc" Then
+            Return Nothing
+        Else
+            Return Await Eth.SendTransaction(privateKey, TE).ConfigureAwait(False)
+        End If
+    End Function
+
+    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String) As Task(Of TransferEvent)
         If coin.CoinCode.ToLower = "btc" Then
             Try
-                txID = Await Bitcoin.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
+                Dim txID = Await Bitcoin.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
                 Dim te = New TransferEvent(coin, txID)
                 te.From = fromAddress
                 te.To = toAddress
@@ -54,15 +61,12 @@ Public Class Crypto
                     Return te1
                 End If
             End If
+            Dim te As TransferEvent
             If Not String.IsNullOrEmpty(signerKey) Then
-                txID = Await EthMultiSig.SendMultisigAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
+                te = Await EthMultiSig.SendMultisigAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
             Else
-                txID = Await Eth.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
+                te = Await Eth.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
             End If
-            Dim te = New TransferEvent(coin, txID)
-            te.From = fromAddress
-            te.To = toAddress
-            te.Amount = amount
             Return te
         Catch ex As Exception
             Return New TransferEvent(ex)
@@ -228,20 +232,20 @@ Public Class Crypto
         Return ret
     End Function
 
-    Public Shared Async Function WaitReceipt(coin As CryptoCoin, privateKey As String, txID As String, Optional maxGasSpeed As String = Nothing) As Task(Of Boolean)
-        Dim start = Now
-        Dim receipt = Await Eth.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)
-        While receipt = 4
-            If (Now - start).TotalMinutes < 2 Then
-                Await Task.Delay(2000).ConfigureAwait(False)
-            Else
-                txID = Await Eth.AdjustGasPriceAsync(txID, privateKey, coin, maxGasSpeed).ConfigureAwait(False)
-                start = Now
-            End If
-            receipt = Await Eth.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)
-        End While
-        Return (receipt = 2)
-    End Function
+    'Public Shared Async Function WaitReceipt(coin As CryptoCoin, privateKey As String, txID As String, Optional maxGasSpeed As String = Nothing) As Task(Of Boolean)
+    '    Dim start = Now
+    '    Dim receipt = Await Eth.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)
+    '    While receipt = 4
+    '        If (Now - start).TotalMinutes < 2 Then
+    '            Await Task.Delay(2000).ConfigureAwait(False)
+    '        Else
+    '            txID = Await Eth.AdjustGasPriceAsync(txID, privateKey, coin, maxGasSpeed).ConfigureAwait(False)
+    '            start = Now
+    '        End If
+    '        receipt = Await Eth.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)
+    '    End While
+    '    Return (receipt = 2)
+    'End Function
 
     Public Shared Async Function GetTransactionReceiptAsync(coin As CryptoCoin, txID As String) As Task(Of Boolean?)
         Dim receipt = Await Eth.GetTransactionReceiptAsync(coin, txID).ConfigureAwait(False)
@@ -416,7 +420,7 @@ Public Class Crypto
         Return ret
     End Function
 
-    Public Shared Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of TransactionDetails)
+    Public Shared Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail)
         If coin.CoinCode.ToLower = "btc" Then
             Return Await Bitcoin.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
         Else

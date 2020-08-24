@@ -1,0 +1,39 @@
+﻿Imports System.Numerics
+
+Public Class TransactionDetail
+    Public Property id As Integer
+    Public Property transactionID As Integer
+    Public Property intermediateID As Integer
+    Public Property reserveID As Integer
+    Public Property dt As DateTime
+    Public Property txID As String
+    Public Property rawTx As String
+    Public Property fromWallet As String
+    Public Property toWallet As String
+    Public Property fromCoinCode As String
+    Public Property fromAmount As Decimal
+    Public Property gasLimit As BigInteger
+    Public Property gasPrice As BigInteger
+    Public Property nonce As BigInteger
+    Public Property isGas As Boolean
+
+    Public Sub New()
+    End Sub
+    Public Sub New(R As DataRow)
+        id = R("id")
+        transactionID = CInt(R("transactionID"))
+        intermediateID = Val(R("intermediateID"))
+        reserveID = Val(R("reserveID"))
+        dt = R("dt")
+        txID = R("txID")
+        rawTx = R("rawTx").ToString
+        fromWallet = R("fromWallet")
+        toWallet = R("toWallet")
+        fromCoinCode = R("fromCoinCode")
+        fromAmount = R("fromAmount")
+        gasLimit = R("gasLimit")
+        gasPrice = R("gasPrice")
+        nonce = R("nonce")
+        isGas = Common.ConvertBoolean(R("isGas"))
+    End Sub
+End Class

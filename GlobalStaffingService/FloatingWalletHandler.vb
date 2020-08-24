@@ -52,7 +52,7 @@ Public Class FloatingWalletHandler
                                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray()).ConfigureAwait(False)
                                         Dim fromAddress As String = GlobalStaffingCrypto.Crypto.GetWalletAddress(Wal.PrivateKey, coin)
                                         Dim balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, coin).ConfigureAwait(False)
-                                        Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(fromAddress, Wal.PrivateKey, Nothing, contract, coin, balance, Nothing, Nothing)
+                                        Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, fromAddress, Wal.PrivateKey, Nothing, contract, coin, balance, Nothing, Nothing, False)
                                         If te.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te.TxID) Then
                                             Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Failed to send coins to Multisig. Customer: " + CustomerID.ToString() + ", appID: " + Wal.App.ID.ToString(), te.LastError))
                                         End If
@@ -168,12 +168,12 @@ Public Class FloatingWalletHandler
                                     balance -= CDec(Eth.RecommendedGasPrice("fastest") * GasMgr.GasMultipier(coin.CoinCode))
                                     gasUsedFiat += CDec(Eth.RecommendedGasPrice("fastest")) * GasMgr.GasMultipier(coin.CoinCode)
                                 ElseIf coin.CoinCode.ToLower <> "btc" Then
-                                    Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
+                                    Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
                                     gasUsedFiat += CDec(Eth.RecommendedGasPrice("fastest")) * GasMgr.GasMultipier(coin.CoinCode)
                                 Else
                                     gasUsedFiat += CDec(Bitcoin.RecommendedFeeRate("fastest")) * GasMgr.GasMultipier(coin.CoinCode)
                                 End If
-                                Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, W.SignerKey, newApp.bankID, coin, balance, "fastest", Nothing).ConfigureAwait(False)
+                                Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, W.address, W.PrivateKey, W.SignerKey, newApp.bankID, coin, balance, "fastest", Nothing, False).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                     Logger.Log("FloatingWalletHandler.RunAsync funds wallet: " & W.address, New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError))
                                     Continue For
@@ -203,15 +203,18 @@ Public Class FloatingWalletHandler
                                 DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                                 Dim transactionID As Integer = DT.Rows(0)("id")
 
-                                If coin.CoinCode.ToLower <> "eth" AndAlso coin.CoinCode.ToLower <> "btc" Then
+                                Dim T As New Transaction With {.id = transactionID, .Details = New List(Of TransactionDetail)}
+
+
+                                If coin.CoinCode.ToLower <> "eth" AndAlso coin.CoinCode.ToLower <> "btc" Then  'take gas
                                     coin = PendingTransactionHandler.ethcoin
                                     balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - Eth.RecommendedGasPrice("average") * GasMgr.GasMultipier(coin.CoinCode)
                                     If balance > 0 Then
-                                        te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, W.SignerKey, newApp.bankID, coin, balance, "average", Nothing).ConfigureAwait(False)
+                                        te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, W.address, W.PrivateKey, W.SignerKey, newApp.bankID, coin, balance, "average", Nothing, True).ConfigureAwait(False)
                                         If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                             If te.LastError.ToString.Contains("insufficient funds for gas") Then
                                                 balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - Eth.RecommendedGasPrice("average") * GasMgr.GasMultipier(coin.CoinCode)
-                                                te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, W.SignerKey, newApp.bankID, coin, balance, "average", Nothing).ConfigureAwait(False)
+                                                te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, W.address, W.PrivateKey, W.SignerKey, newApp.bankID, coin, balance, "average", Nothing, True).ConfigureAwait(False)
                                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                                     Logger.Log("FloatingWalletHandler.RunAsync eth wallet: " & W.address & " / amount: " & balance, New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError))
                                                 End If

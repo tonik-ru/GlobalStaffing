@@ -56,9 +56,9 @@ Public Class TransferEvent
 
     End Sub
 
-    Public Sub New(coin As CryptoCoin, txID As String)
+    Public Sub New(coin As CryptoCoin, TxID As String)
         Me.Coin = coin
-        Me.TxID = txID
+        Me.TxID = TxID
     End Sub
 
     Public Property Coin As CryptoCoin
@@ -68,5 +68,10 @@ Public Class TransferEvent
     Public Property BlockNumber As BigInteger
     Public Property BlockDate As Date
     Public Property TxID As String
+    Public Property RawTx As String
     Public Property LastError As Exception
+
+    Public Property GasLimit As BigInteger
+    Public Property GasPrice As BigInteger
+    Public Property Nonce As BigInteger
 End Class

@@ -112,7 +112,7 @@ Public Class ReserveHandler
         Dim rows As DataRow() = DT.Select("id=" & ProfileID)
         Dim Profile = New DestinationProfile(rows(0))
 
-        Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, Account.Address, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Account.CoinCode, "").ConfigureAwait(False)
+        Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, EthReplenishment, Account.Address, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Account.CoinCode, "").ConfigureAwait(False)
 
         Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = Account.CoinCode.ToLower)
         Dim pList As New List(Of SqlParameter)

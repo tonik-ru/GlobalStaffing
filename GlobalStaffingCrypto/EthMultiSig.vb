@@ -39,7 +39,9 @@ Public Class EthMultiSig
             Dim allowedSigners As Object = {signer1, signer2}
             Dim builder = New DeployContractTransactionBuilder()
             Dim tx = builder.BuildTransaction(Abi, byteCode, signer1, New HexBigInteger(1500000), New HexBigInteger(_RecommendedGasPrice(gasSpeed)), New HexBigInteger(""), allowedSigners)
-            txID = Await SignAndSendTransaction(web3, tx).ConfigureAwait(False)
+            Dim te = Await SignTransaction(web3, tx, Nothing).ConfigureAwait(False)
+            Dim res = Await SendTransaction(privateKey, te).ConfigureAwait(False) 'Await SignAndSendTransaction(web3, tx, Nothing).ConfigureAwait(False)
+            txID = res.txID
             txID.ToString()
         Catch ex As Exception
             ex.ToString()
@@ -69,7 +71,7 @@ Public Class EthMultiSig
         End If
     End Function
 
-    Public Shared Async Function SendMultisigAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3) As Task(Of String)
+    Public Shared Async Function SendMultisigAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing) As Task(Of TransferEvent)
         Dim needRestart = False
         Dim throwEx As Exception = Nothing
 
@@ -128,7 +130,10 @@ Public Class EthMultiSig
                 ti = sendFunc.CreateTransactionInput(account.Address, New HexBigInteger(120000), New HexBigInteger(RecommendedGasPrice(gasSpeed)), New HexBigInteger(0),
                                                 toAddress, amount, coin.ContractAddress, expireTime, seqID, sg)
             End If
-            Return Await SignAndSendTransaction(web3, ti)
+            If Nonce > 0 Then
+                ti.Nonce = New HexBigInteger(Nonce)
+            End If
+            Return Await SignTransaction(web3, ti, coin)
         Catch ex As Exception
             If ex.Message.IndexOf("nonce too low") >= 0 AndAlso tryCount > 1 Then
                 needRestart = True
