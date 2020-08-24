@@ -6,7 +6,7 @@
         <div class="container">
             <div class="content_title wBtn">
                 <h2><%: Title %></h2>
-                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 800)" data-title="Add a Receiptant" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Add Recipient</span></a>
+                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 800)" data-title="Add a Recipient" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn" data-load="autocompleteActions"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Add Recipient</span></a>
             </div>
 
             <div class="switch_tabs">

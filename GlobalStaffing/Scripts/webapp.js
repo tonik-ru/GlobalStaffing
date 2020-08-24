@@ -1576,8 +1576,11 @@ function gsContextMenu(element, event) {
                             $(document).off("mouseup").on('mouseup', function (e) {
                                 if ($(e.target).closest('.ac_wrap_tmp.contextHover').length === 0) {
                                     isMouseDown = false;
-                                    gsContextMenuClose();
                                     $(document).off("mouseup");
+                                    clearTimeout(cMoutTmr);
+                                    cMoutTmr = setTimeout(function () {
+                                        gsContextMenuClose();
+                                    }, 400);
                                 }
                             })
                         }
@@ -1585,7 +1588,12 @@ function gsContextMenu(element, event) {
                     });
                     context.unbind("mouseover").bind("mouseover", function () {
                         clearTimeout(cMoutTmr);
-                        this.addEventListener('mousedown', function () { isMouseDown = true; });
+                        this.addEventListener('mousedown', function () {
+                            isMouseDown = true;
+                            this.addEventListener('mouseup', function () {
+                                isMouseDown = false;
+                            })
+                        });
                     });
                     cb.unbind("mouseout").bind("mouseout", function (event) {
                         clearTimeout(cMoutTmr);
@@ -1671,8 +1679,11 @@ function gsContextMenu(element, event) {
                         $("body, html").removeClass("hideScrollBar contextOpen");
                     }
                     if (cb.closest(".ac_wrap_tmp").length > 0) {
-                        $(".ac_wrap_tmp .gs_cmw ").remove();
-                        $(".ac_wrap_tmp").contents().unwrap();
+                        clearTimeout(cMoutTmr);
+                        cMoutTmr = setTimeout(function () {
+                            $(".ac_wrap_tmp .gs_cmw ").remove();
+                            $(".ac_wrap_tmp").contents().unwrap();
+                        }, 400);
                     }
                     cb.addClass("c_c_ac_tmp");
                     setTimeout(function () { cb.removeClass("c_c_ac_tmp") }, 70); 
@@ -3599,6 +3610,7 @@ function getStates() {
             data: "code=" + cboCountry.value,
             success: [{ "renderStates": "data" }]
         });
+        autocompleteActions();
     }
 }
 
@@ -4512,3 +4524,155 @@ function close2fa(run) {
     //catchEnterKey($(".OverlayBox").length > 0);
 
 }
+
+function autocompleteActions() {
+    try {
+        if (!document.getElementById("gacScript")) {
+            var script = document.createElement('script');
+            script.type = 'text/javascript';
+            script.id = 'gacScript';
+            script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyBgz_aGUM6ptM2A4Rhejg-XnvrVhPDDtlw&libraries=places';
+            document.body.appendChild(script);
+        } else {
+            initAutocomplete();
+        }
+        var componentForm = {
+            street_number: 'long_name',
+            route: 'long_name',
+            locality: 'long_name',
+            sublocality_level_1: 'long_name',
+            administrative_area_level_1: 'long_name',
+            country: 'long_name',
+            postal_code: 'short_name'
+        };
+
+        function initAutocomplete() {
+
+            var country = document.getElementById('cboCountry');
+
+            if (country) {
+                var countryVal = country[country.selectedIndex].value;
+
+                if (countryVal == "" || countryVal == undefined) { countryVal = ""; }
+
+                var options = {
+                    types: ['geocode'],
+                    componentRestrictions: { country: countryVal }
+                };
+
+                var AddressFiller = document.getElementById('txtAddress1');
+
+                if (typeof AddressFiller != "undefined" && AddressFiller.getAttribute("readonly") != "readonly" && typeof google != "undefined") {
+                    autocomplete = new google.maps.places.Autocomplete(AddressFiller, options);
+                    autocomplete.addListener('place_changed', fillInAddress);
+                }
+            }
+        }
+
+        function fillInAddress() {
+
+            try {
+                var country = document.getElementById('cboCountry');
+                var address = document.getElementById('txtAddress1');
+                var city = document.getElementById('txtCity');
+                var zip = document.getElementById('txtZip');
+                var state = document.getElementById('cboState');
+
+                $(address).keypress(function (e) {
+                    if (e.which === 13) {
+                        return false;
+                    }
+                });
+
+                var place = autocomplete.getPlace();
+                var getAddress = address.value.split(",")[0];
+                address.value = getAddress
+
+                for (var i = 0; i < place.address_components.length; i++) {
+                    var addressType = place.address_components[i].types[0];
+                    if (componentForm[addressType]) {
+                        var val = place.address_components[i][componentForm[addressType]];
+                        if (typeof val == undefined) {
+                            val = "";
+                        }
+
+                        var cSelText = country.options[country.selectedIndex].text;
+
+                        if (cSelText == "United States") {
+                            if (addressType == "sublocality_level_1") {
+                                city.value = val;
+                            }
+                            if (addressType == "locality") {
+                                city.value = val;
+                            }
+                        } else {
+                            if (addressType == "locality") {
+                                city.value = val;
+                            }
+                        }
+
+                        if (addressType == "postal_code") {
+                            zip.value = val;
+                        }
+
+                        if (addressType == "administrative_area_level_1") {
+
+                            var short = place.address_components[i].short_name;
+                            if (cSelText == "United States") {
+                                state.querySelector('option[value=' + short + ']').selected = 'selected';
+                                //$(state)
+                                //    .find('option')
+                                //    .filter(function () {
+                                //        return this.value == short;
+                                //    })
+                                //    .prop('selected', true);
+                            } else {
+                                state.querySelector('option[value=' + short + ']').selected = 'selected';
+                            }
+
+                            var sSelText = state.options[state.selectedIndex].text;
+                            if (sSelText != val) {
+                                city.value = val;
+                            }
+                        }
+
+                    }
+                }
+            } catch (ex) { console.log("Problems with Google fillInAddress function: " + ex) }
+
+        }
+
+
+        function geolocate() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function (position) {
+                    var geolocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    var circle = new google.maps.Circle({
+                        center: geolocation,
+                        radius: position.coords.accuracy
+                    });
+                    autocomplete.setBounds(circle.getBounds());
+                });
+            }
+        }
+
+        function updateAutocomplete(countryCode) {
+            var options = {
+                componentRestrictions: { country: countryCode }
+            };
+            autocomplete.setOptions(options);
+        }
+
+        document.addEventListener("DOMContentLoaded", function (event) {
+            var grab = document.querySelector(".pac-item, .pac-item span");
+            if (grab) {
+                grab.classList.add("needsclick");
+            }
+        });
+
+    } catch (ex) { console.log(ex) }
+}
+

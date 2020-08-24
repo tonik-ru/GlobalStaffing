@@ -1793,6 +1793,8 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
 body .growl-notification__image { min-width: 28px;}
 .select2-container { width:100% !important; }
 
+div.pac-container { z-index: 1001;} 
+
 
 
 
@@ -2019,7 +2021,8 @@ body .growl-notification__image { min-width: 28px;}
     /* sub menus on mobile display as collapisables not tabs*/
     .switch_tabs_component.sub .switch_tab_box { display:table; width:100%;}
 
-    @-webkit-keyframes a { from { -webkit-transform: scale(0.5); transform: scale(0.5); opacity:0;}
+    @-webkit-keyframes a {
+        from { -webkit-transform: scale(0.5); transform: scale(0.5); opacity:0;}
         to { -webkit-transform: scale(1); transform: scale(1); opacity:1;}
     }
 
@@ -2329,6 +2332,8 @@ body .growl-notification__image { min-width: 28px;}
     .editModuleBody .input-group-text {background:white;}
     .editModuleFooter { background: #f3f3f3; padding: 20px 40px; display: block; float: left; clear: both; width: 100%; border-bottom-left-radius:5px; border-bottom-right-radius:5px; }
     .editModuleFooter.widget { padding:30px 40px;}
+    .switch_tabs_component.edit_recipient { width: 100%; }
+
 }
 /* ==========================================================================
    END DESKTOP AND TABLETS ONLY

@@ -3,6 +3,81 @@ Imports System.Net.Http
 Imports System.Web.Script.Serialization
 
 Public Class siteRecipients
+
+    Shared Function GetHtmlContent(Id As String, R As DataRow, categoryHTML As StringBuilder, triggerHTML As StringBuilder, venderHTML As StringBuilder) As StringBuilder
+        Dim html As New StringBuilder
+        If Id = "sw_company" Then
+            html.Append("<div id='" & Id & "' class='col-lg-6 col-sm-12 switch_tab_box active'>")
+            If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+                html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' onChange='getQBLookup(this)' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">Private</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Public</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Internal</option></select></div></div>")
+            Else
+                html.Append("<input type='hidden' id='cboType' name='cboType' value='1'/>")
+            End If
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Email:</label><div class='col-sm-9'><input type='text' id='txtEmail' name='txtEmail' class='form-control' value='" & R("emailAddress").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label twoline'>Company /<br>Full Name:</label><div class='col-sm-9'><input type='text' id='txtCompany' name='txtCompany' class='form-control' value='" & R("company").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><select id='cboCountry' name='cboCountry' class='form-control select2-country cboCountry' onchange='getStates()'>")
+            html.Append("<option value=''>Choose country</Option>")
+            Dim DS As DataSet = SessionBasket.Countries
+            Dim selectedCountry As DataRow = Nothing
+            For Each cR As DataRow In DS.Tables(0).Rows
+                If cR("countryCode").ToString = R("country").ToString Then
+                    selectedCountry = cR
+                End If
+                html.Append("<option value='" & cR("countryCode") & "'" & If(cR("countryCode").ToString = R("country").ToString, " selected", "") & ">" & cR("CountryName") & "</Option>")
+            Next
+            html.Append("</select></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Address 1:</label><div class='col-sm-9'><input type='text' id='txtAddress1' name='txtAddress1' class='form-control' AutoCompleteType='HomeStreetAddress' value='" & R("address1").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Address 2:</label><div class='col-sm-9'><input type='text' id='txtAddress2' name='txtAddress2' class='form-control' value='" & R("address2").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>City:</label><div class='col-sm-9'><input type='text' id='txtCity' name='txtCity' class='form-control' AutoCompleteType='HomeCity' value='" & R("city").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>State:</label><div class='col-sm-9'><select id='cboState' name='cboState' class='form-control'>")
+            If selectedCountry IsNot Nothing Then
+                For Each cR As DataRow In selectedCountry.GetChildRows("States")
+                    html.Append("<option value='" & cR("abbr").ToString.Replace("XX", "") & "'" & If(cR("abbr") = R("state").ToString, " selected", "") & ">" & If(cR("state").ToString = "", cR("abbr").ToString, cR("state").ToString.Replace("XX", "None")) & "</Option>")
+                Next
+            Else
+                html.Append("<option value='' selected>None</Option>")
+            End If
+            html.Append("</select></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Zip:</label><div class='col-sm-9'><input type='text' id='txtZip' name='txtZip' class='form-control' AutoCompleteType='HomeZipCode' value='" & R("zip").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtPhone' name='txtPhone' class='form-control' value='" & R("phone").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>EIN:</label><div class='col-sm-9'><input type='text' id='txtEIN' name='txtEIN' class='form-control' value='" & R("ein").ToString & "'/></div></div>")
+
+            html.Append("</div>") 'end switch_tab_box
+        ElseIf Id = "sw_quickbooks" Then
+            html.Append("<div id='" & Id & "' class='col-lg-6 col-sm-12 switch_tab_box'>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Vendor:</label><div class='col-sm-8'><select id='cboVendor' name='cboVendor' class='form-control' onChange='checkNewVendor(this,""" & Left(R("name").ToString, 16) & """)'>" & venderHTML.ToString & "</select></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Category:</label><div class='col-sm-8'><select id='cboCategory' name='cboCategory' class='form-control' onChange='checkNewCat(this)'>" & categoryHTML.ToString & "</select></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Agreement:</label><div class='col-sm-8'><select id='cboTrigger' name='cboTrigger' class='form-control'" & If(SessionBasket.CurrentVisitor?.ActiveCustomer?.OutgoingAgreements = False, "disabled='disabled'", "") & " >" & triggerHTML.ToString & "</select></div></div>")
+            html.Append("</div>") 'end switch_tab_box
+        ElseIf Id = "sw_bank" Then
+            html.Append("<div id='" & Id & "' class='col-lg-6 col-sm-12 switch_tab_box'>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Wire Type:</label><div class='col-sm-8'><select id='cboBankCompanyType' name='cboBankCompanyType' class='form-control'>")
+            html.Append("<option value='0'" & If(Val(R("bankCompanyType").ToString) = 0, " selected", "") & ">Individual</Option>")
+            html.Append("<option value='1'" & If(Val(R("bankCompanyType").ToString) = 1, " selected", "") & ">Corporate</Option>")
+            html.Append("</select></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Type:</label><div class='col-sm-8'><select id='cboBankAccountType' name='cboBankAccountType' class='form-control'>")
+            html.Append("<option value='0'" & If(Val(R("bankAccountType").ToString) = 0, " selected", "") & ">Checking</Option>")
+            html.Append("<option value='1'" & If(Val(R("bankAccountType").ToString) = 1, " selected", "") & ">Saving</Option>")
+            html.Append("</select></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Currency:</label><div class='col-sm-8'><select id='cboBankCurrency' name='cboBankCurrency' class='form-control'>")
+            html.Append("<option value=''>Choose One</Option>")
+            html.Append("<option value='EUR'" & If(R("bankCurrency").ToString = "EUR", " selected", "") & ">EUR</Option>")
+            html.Append("<option value='USD'" & If(R("bankCurrency").ToString = "USD", " selected", "") & ">USD</Option>")
+            html.Append("</select></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Country:</label><div class='col-sm-8'><select id='cboBankCountry' name='cboBankCountry' class='form-control'>")
+            html.Append(Join(SessionBasket.SendWyreCountries.Select(Function(x) "<option value='" & x.ID & "'" & If(R("bankCountry").ToString = x.ID, " selected", "") & ">" & x.Value & "</Option>").ToArray, " "))
+            html.Append("</select></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtBankFirstName' name='txtBankFirstName' class='form-control' value='" & R("bankFirstName").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtBankLastName' name='txtBankLastName' class='form-control' value='" & R("bankLastName").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Num:</label><div class='col-sm-8'><input type='text' id='txtBankAccountNum' name='txtBankAccountNum' class='form-control' value='" & R("bankAccountNum").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Routing Num:</label><div class='col-sm-8'><input type='text' id='txtBankRoutingNum' name='txtBankRoutingNum' class='form-control' value='" & R("bankRoutingNum").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>SWIFT:</label><div class='col-sm-8'><input type='text' id='txtBankSwiftBic' name='txtBankSwiftBic' class='form-control' value='" & R("bankSwiftBic").ToString & "'/></div></div>")
+            html.Append("</div>") 'end switch_tab_box
+        End If
+        Return html
+    End Function
+
     Public Shared Function Edit(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
@@ -10,7 +85,7 @@ Public Class siteRecipients
         Dim R As DataRow = Nothing
         If ReqParams("id") <> "-1" AndAlso ReqParams("id") <> "" Then
             R = DT.Select("id=" & ReqParams("id"))(0)
-        ElseIf Val(reqParams("clonefromid")) > 0 Then
+        ElseIf Val(ReqParams("clonefromid")) > 0 Then
             R = DT.Select("id=" & ReqParams("clonefromid"))(0)
         End If
 
@@ -56,77 +131,15 @@ Public Class siteRecipients
 
         html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         html.Append("<div class='row gEditPopMainRow'>")
-        html.Append("<div class='col-lg-6 col-sm-12'>")
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>Company</span></div>")
-        If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' onChange='getQBLookup(this)' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">Private</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Public</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Internal</option></select></div></div>")
-        Else
-            html.Append("<input type='hidden' id='cboType' name='cboType' value='1'/>")
-        End If
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Email:</label><div class='col-sm-9'><input type='text' id='txtEmail' name='txtEmail' class='form-control' value='" & R("emailAddress").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label twoline'>Company /<br>Full Name:</label><div class='col-sm-9'><input type='text' id='txtCompany' name='txtCompany' class='form-control' value='" & R("company").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><select id='cboCountry' name='cboCountry' class='form-control select2-country cboCountry' onchange='getStates()'>")
-        html.Append("<option value=''>Choose country</Option>")
-        Dim DS As DataSet = SessionBasket.Countries
-        Dim selectedCountry As DataRow = Nothing
-        For Each cR As DataRow In DS.Tables(0).Rows
-            If cR("countryCode").ToString = R("country").ToString Then
-                selectedCountry = cR
-            End If
-            html.Append("<option value='" & cR("countryCode") & "'" & If(cR("countryCode").ToString = R("country").ToString, " selected", "") & ">" & cR("CountryName") & "</Option>")
-        Next
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Address 1:</label><div class='col-sm-9'><input type='text' id='txtAddress1' name='txtAddress1' class='form-control' value='" & R("address1").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Address 2:</label><div class='col-sm-9'><input type='text' id='txtAddress2' name='txtAddress2' class='form-control' value='" & R("address2").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>City:</label><div class='col-sm-9'><input type='text' id='txtCity' name='txtCity' class='form-control' value='" & R("city").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>State:</label><div class='col-sm-9'><select id='cboState' name='cboState' class='form-control'>")
-        If selectedCountry IsNot Nothing Then
-            For Each cR As DataRow In selectedCountry.GetChildRows("States")
-                html.Append("<option value='" & cR("abbr").ToString.Replace("XX", "") & "'" & If(cR("abbr") = R("state").ToString, " selected", "") & ">" & If(cR("state").ToString = "", cR("abbr").ToString, cR("state").ToString.Replace("XX", "None")) & "</Option>")
-            Next
-        Else
-            html.Append("<option value='' selected>None</Option>")
-        End If
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Zip:</label><div class='col-sm-9'><input type='text' id='txtZip' name='txtZip' class='form-control' value='" & R("zip").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtPhone' name='txtPhone' class='form-control' value='" & R("phone").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>EIN:</label><div class='col-sm-9'><input type='text' id='txtEIN' name='txtEIN' class='form-control' value='" & R("ein").ToString & "'/></div></div>")
+        html.Append("<div class='switch_tabs'><a class='switch_tab active' data-id='sw_company'>Company</a><a class='switch_tab' data-id='sw_bank'>Banking</a><a class='switch_tab' data-id='sw_quickbooks'>Accounting</a></div>")
+        html.Append("<div class='switch_tabs_component edit_recipient'>")
+        html.Append("<div class='switch_tabs_content'>")
+        html.Append(GetHtmlContent("sw_company", R, categoryHTML, triggerHTML, venderHTML))
+        html.Append(GetHtmlContent("sw_quickbooks", R, categoryHTML, triggerHTML, venderHTML))
+        html.Append(GetHtmlContent("sw_bank", R, categoryHTML, triggerHTML, venderHTML))
 
-        html.Append("</div>") 'end col-lg-6 col-sm-12
-        html.Append("<div class='col-lg-6 col-sm-12'>")
-
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>Quickbooks</span></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Vendor:</label><div class='col-sm-8'><select id='cboVendor' name='cboVendor' class='form-control' onChange='checkNewVendor(this,""" & Left(R("name").ToString, 16) & """)'>" & venderHTML.ToString & "</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Category:</label><div class='col-sm-8'><select id='cboCategory' name='cboCategory' class='form-control' onChange='checkNewCat(this)'>" & categoryHTML.ToString & "</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Agreement:</label><div class='col-sm-8'><select id='cboTrigger' name='cboTrigger' class='form-control'" & If(SessionBasket.CurrentVisitor?.ActiveCustomer?.OutgoingAgreements = False, "disabled='disabled'", "") & " >" & triggerHTML.ToString & "</select></div></div>")
-
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Wire</span></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Wire Type:</label><div class='col-sm-8'><select id='cboBankCompanyType' name='cboBankCompanyType' class='form-control'>")
-        html.Append("<option value='0'" & If(Val(R("bankCompanyType").ToString) = 0, " selected", "") & ">Individual</Option>")
-        html.Append("<option value='1'" & If(Val(R("bankCompanyType").ToString) = 1, " selected", "") & ">Corporate</Option>")
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Type:</label><div class='col-sm-8'><select id='cboBankAccountType' name='cboBankAccountType' class='form-control'>")
-        html.Append("<option value='0'" & If(Val(R("bankAccountType").ToString) = 0, " selected", "") & ">Checking</Option>")
-        html.Append("<option value='1'" & If(Val(R("bankAccountType").ToString) = 1, " selected", "") & ">Saving</Option>")
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Currency:</label><div class='col-sm-8'><select id='cboBankCurrency' name='cboBankCurrency' class='form-control'>")
-        html.Append("<option value=''>Choose One</Option>")
-        html.Append("<option value='EUR'" & If(R("bankCurrency").ToString = "EUR", " selected", "") & ">EUR</Option>")
-        html.Append("<option value='USD'" & If(R("bankCurrency").ToString = "USD", " selected", "") & ">USD</Option>")
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Country:</label><div class='col-sm-8'><select id='cboBankCountry' name='cboBankCountry' class='form-control'>")
-        html.Append(Join(SessionBasket.SendWyreCountries.Select(Function(x) "<option value='" & x.ID & "'" & If(R("bankCountry").ToString = x.ID, " selected", "") & ">" & x.Value & "</Option>").ToArray, " "))
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtBankFirstName' name='txtBankFirstName' class='form-control' value='" & R("bankFirstName").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtBankLastName' name='txtBankLastName' class='form-control' value='" & R("bankLastName").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Num:</label><div class='col-sm-8'><input type='text' id='txtBankAccountNum' name='txtBankAccountNum' class='form-control' value='" & R("bankAccountNum").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Routing Num:</label><div class='col-sm-8'><input type='text' id='txtBankRoutingNum' name='txtBankRoutingNum' class='form-control' value='" & R("bankRoutingNum").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>SWIFT:</label><div class='col-sm-8'><input type='text' id='txtBankSwiftBic' name='txtBankSwiftBic' class='form-control' value='" & R("bankSwiftBic").ToString & "'/></div></div>")
-
-
-
-        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end switch_tabs_content
+        html.Append("</div>") 'end switch_tabs_component
         html.Append("</div>") 'end gEditPopMainRow
 
         html.Append("<input type='hidden' id='hCategory' name='hCategory' value=''/>")
@@ -381,7 +394,7 @@ Public Class siteRecipients
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                        <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0,800)"">Edit</a>
+                                        <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0,800)"" data-load='autocompleteActions'>Edit</a>
                                         <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, -1 , " & R("id") & ", 800,'','Add Recipient')"">Clone</a>" &
             If(Common.ConvertBoolean(R("locked")), "", "<a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ")"">Remove</a>") &
             "                       </div>" &
