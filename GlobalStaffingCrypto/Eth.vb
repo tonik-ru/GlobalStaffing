@@ -227,10 +227,18 @@ Public Class Eth
     Public Shared Async Function SendTransaction(privateKey As String, TE As TransferEvent) As Task(Of TransferEvent)
         Dim account As New Account(privateKey)
         Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
+        Await Log("SendTransaction").ConfigureAwait(False)
 
-        Dim txID = Await web3.Eth.Transactions.SendRawTransaction.SendRequestAsync(TE.RawTx).ConfigureAwait(False)
-        TE.TxID = txID
-        Return TE
+        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            Dim txID = Await web3.Eth.Transactions.SendRawTransaction.SendRequestAsync(TE.RawTx).ConfigureAwait(False)
+            TE.TxID = txID
+            Return TE
+        Catch ex As Exception
+            Throw New Exception("Error in SendTransaction", ex)
+        Finally
+            NodeAccessLimit.Release(1)
+        End Try
     End Function
 
     Protected Shared Async Function SignTransaction(Web3 As Web3, ti As TransactionInput, Coin As CryptoCoin) As Task(Of TransferEvent)

@@ -22,8 +22,8 @@ Public Class TransactionDetail
     Public Sub New(R As DataRow)
         id = R("id")
         transactionID = CInt(R("transactionID"))
-        intermediateID = Val(R("intermediateID"))
-        reserveID = Val(R("reserveID"))
+        intermediateID = Val(R("intermediateID").ToString())
+        reserveID = Val(R("reserveID").ToString())
         dt = R("dt")
         txID = R("txID")
         rawTx = R("rawTx").ToString
@@ -31,9 +31,9 @@ Public Class TransactionDetail
         toWallet = R("toWallet")
         fromCoinCode = R("fromCoinCode")
         fromAmount = R("fromAmount")
-        gasLimit = R("gasLimit")
-        gasPrice = R("gasPrice")
-        nonce = R("nonce")
+        gasLimit = CDec(R("gasLimit"))
+        gasPrice = CDec(R("gasPrice"))
+        nonce = CDec(R("nonce"))
         isGas = Common.ConvertBoolean(R("isGas"))
     End Sub
 End Class
