@@ -479,6 +479,10 @@ Public Class PendingTransactionHandler
                         'Send coins to destination wallet
                     ElseIf Wfrom.typeID = eAccountType.Exchange OrElse (P.Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) Then
                         newConfirmStatus = eTransactionStatus.Step6
+                        pList.Add(New SqlParameter("@fromAmount", amount))
+                        pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+                        pList.Add(New SqlParameter("@toAmount", T.toAmount))
+                        pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
 
                     ElseIf T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
                         'Prepare intermediate wallet
@@ -1339,15 +1343,18 @@ Public Class PendingTransactionHandler
                         If dtip.Rows.Count > 0 Then
                             ip = New IntermediateProfile(dtip.Rows(0))
                         End If
-                        reserveWallets = New List(Of WalletAccount)
-                        Dim wa As New WalletAccount With {
-                        .address = If(toCoin.CoinCode.ToLower = "btc", ip.entryWalletBTC, ip.entryWallet),
-                        .amount = T.reserveAmount,
-                        .coin = toCoin,
-                        .privateKey = If(toCoin.CoinCode.ToLower = "btc", ip.privateKeyBTC, ip.privateKey),
-                        .Tag = "reserve " & ip.ID.ToString
-                        }
-                        reserveWallets.Add(wa)
+                        If ip IsNot Nothing Then
+
+                            reserveWallets = New List(Of WalletAccount)
+                            Dim wa As New WalletAccount With {
+                                .address = If(toCoin.CoinCode.ToLower = "btc", ip.entryWalletBTC, ip.entryWallet),
+                                .amount = T.reserveAmount,
+                                .coin = toCoin,
+                                .privateKey = If(toCoin.CoinCode.ToLower = "btc", ip.privateKeyBTC, ip.privateKey),
+                                .Tag = "reserve " & ip.ID.ToString
+                                }
+                            reserveWallets.Add(wa)
+                        End If
                     End If
                     Dim taskDestination As ExchangeService.TaskDestination = ExchangeService.TaskDestination.Auto
                     If wFrom IsNot Nothing AndAlso wFrom.typeID = eAccountType.Exchange Then
@@ -1472,7 +1479,7 @@ Public Class PendingTransactionHandler
                         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
                         Await Refund(T, coin, info.ip).ConfigureAwait(False)
                         Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
-                        Await SendChangeToReserve(reserveWallets).ConfigureAwait(False)
+                        If reserveWallets IsNot Nothing Then Await SendChangeToReserve(reserveWallets).ConfigureAwait(False)
                         newConfirmStatus = eTransactionStatus.Cancelled
                     Else
                         Dim res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(fromWallet, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
