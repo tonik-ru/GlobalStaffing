@@ -687,7 +687,7 @@ Public Class siteGiftCards
                             markCard &= "<a href = ""javascript:void(0)"" class=""gs_cm_item"" onclick='markCard(" & R("ID") & ",1, this)'><svg class='icon-cross-mark text-danger'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg> Mark Used</a>"
                         End If
 
-                        markCard &= "<hr> <a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card.name & """)' class=""gs_cm_item"">More Information</a>"
+                        markCard &= "<hr> <a href='javascript:void(0)' onclick='gcPopupMoreInfo(""" & card.name & """)' class=""gs_cm_item"">More Information</a>"
                     Else
                         status = "<span class='usrGC_stat confirmed'>Complete</span>"
                     End If

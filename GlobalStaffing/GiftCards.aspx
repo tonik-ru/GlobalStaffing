@@ -94,12 +94,36 @@
         }, 250);
     }
 
-    function gcPopupMoreInfo() {
+    function gcPopupMoreInfo(lookup) {
+        if (lookup != "") {
+             $.ajax({
+                type: "POST",
+                url: "/api/Site/giftCardGetCard",
+                data: "hCard=" + lookup,
+                success: function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    var div = document.createElement('div');
+                    div.innerHTML = data;
+                    if (div.querySelector(".gc-info-close")) {
+                        div.querySelector(".gc-info-close").remove();
+                    }
+                    let instructions = div.querySelector(".cardInstructonsBox").innerHTML.toString();
+                    delete div;
 
-        let cardInstBox = $(".cardInstructonsBox");
-        let ghtml = $(".gcInstructions").html();
-        cardInstBox.html(ghtml)
-        cardInstBox.addClass("d-block");
+                    //cardInstructonsBox
+                    popIt("message","",500, "", instructions)
+                },
+                error: function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    ajaxErrorMulti(data, true);
+                }
+            });
+        } else {
+            let cardInstBox = $(".cardInstructonsBox");
+            let ghtml = $(".gcInstructions").html();
+            cardInstBox.html(ghtml)
+            cardInstBox.addClass("d-block");
+        }
     }
 
     function gcInfoClose() {

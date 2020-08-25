@@ -166,8 +166,7 @@
         x = ex => (document.querySelectorAll(ex));
         x0 = ex => (document.querySelector(ex) || 0);        
 
-        head.load({ jquery: "https://code.jquery.com/jquery-2.2.4.min.js" }, { qtip: "https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.js" }, function () { });
-        //head.load({ jquery: "https://code.jquery.com/jquery-2.2.4.min.js" }, { bootstrap: "/Scripts/bootstrap.min.js" }, { qtip: "https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.js" }, function () { });
+        head.load({ jquery: "/Scripts/jquery-2.2.4.min.js" }, { qtip: "/Scripts/jquery.qtip.min.js" }, function () { });
 
     </script>
     
@@ -178,6 +177,7 @@
     <div id="altStyleBG" class="altStyle_bg" runat="server"></div>
     <script>
         body = x0("body");
+        appVersion = <%=version %>;
         if (body.classList.contains("altStyle")) {
             document.documentElement.classList.add("altStyle");
         } else {
@@ -451,9 +451,16 @@
         function EndRequest(sender, args) {
             moveErrorBox();
         }
+
+        if ('serviceWorker' in navigator && location.host != "www.globaltest.com") {
+            navigator.serviceWorker.register('/sw.js').then(function(reg) {
+                console.log('SW Loaded', reg);
+            }).catch(function(err) {
+                console.warn('SW Problem', err);
+            });
+        }
     </script>
 
-<%--    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>--%>
     <script src="/Scripts/overlaybox.js?ver=<%=version %>"></script>
     <script src="/Scripts/webapp.js?ver=<%=version %>"></script>
 

@@ -19,9 +19,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -491,6 +494,8 @@
     <Content Include="ContentTheme\5\favicon\manifest.json" />
     <None Include="Scripts\growl\index.html" />
     <Content Include="Scripts\growl\light-theme.min.css" />
+    <Content Include="Scripts\jquery-2.2.4.min.js" />
+    <Content Include="Scripts\jquery.qtip.min.js" />
     <Content Include="Scripts\nouiSlider\nouislider.min.css" />
     <Content Include="Scripts\nouiSlider\nouislider.min.js" />
     <Content Include="Scripts\overlaybox.js" />
@@ -502,6 +507,7 @@
     <Content Include="Scripts\textMask\createNumberMask.js" />
     <Content Include="Scripts\textMask\vanillaTextMask.js" />
     <Content Include="Settings.aspx" />
+    <Content Include="sw.js" />
     <Content Include="Terms.aspx" />
     <Content Include="test.aspx" />
     <Content Include="Transactions.aspx" />
@@ -905,6 +911,7 @@
     </None>
     <Content Include="Scripts\jquery-3.3.1.slim.min.map" />
     <Content Include="Scripts\jquery-3.3.1.min.map" />
+    <Content Include="Scripts\jquery.qtip.min.map" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
