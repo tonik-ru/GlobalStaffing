@@ -3174,7 +3174,7 @@ function popIt(type, style, size, title, content, extra, inner) {
         overlayBox.setup({
             content: output,
             width: pSize,
-            customclass: "editModule popIt " + cc,
+            customclass: "editModule popIt text-center " + cc,
             modal: modal,
             mobileSleek: true,
             onOpen: function () {
