@@ -6,37 +6,22 @@ Public Class siteSchedule
     Public Shared Function Edit(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
+        Dim type As String = If(ReqParams("id").StartsWith("s"), "schedule", "transaction")
+        Dim id As Integer = ReqParams("id").Replace("s", "").Replace("t", "")
+
         Dim DT As DataTable = SessionBasket.Schedules
         Dim R As DataRow = Nothing
-        If ReqParams("id") <> "-1" AndAlso ReqParams("id") <> "" Then R = DT.Select("id=" & ReqParams("id"))(0)
+        If ReqParams("id") <> "-1" AndAlso ReqParams("id") <> "" Then R = DT.Select("id=" & id)(0)
         If R Is Nothing Then
             R = DT.NewRow
         End If
         Dim html As New StringBuilder
 
+        Dim stopDate As String = If(R("endDate").ToString <> "", CDate(R("endDate").ToString).ToShortDateString, "")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Transaction:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control'><option value=''>Select One</option>")
-        For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) SessionBasket.publicTransactionTypeIDs.Contains(x.Key)).ToList
-            html.Append("<option value='" & type.Key & "' " & If(R("type").ToString = type.Key.ToString, " selected='selected' ", "") & ">" & type.Value & "</Option>")
-        Next
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Profile:</label><div class='col-sm-9'><select id='cboProfile' name='cboProfile' class='form-control'><option value=''>Select One</option>")
-        For Each rowA As DataRow In SessionBasket.Profiles.Rows
-            html.Append("<option value='" & rowA("id") & "' " & If(rowA("id").ToString = R("destinationProfileID").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>")
-        Next
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Start Date:</label><div class='col-sm-9'><input type='text' id='txtStartDate' name='txtStartDate' class='form-control' value='" & R("startDate").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Frequency:</label><div class='col-sm-9'><select id='cboInterval' name='cboInterval' class='form-control'><option value=''>Select One</option>")
-        For Each type As KeyValuePair(Of Integer, String) In SessionBasket.Intervals
-            html.Append("<option value='" & type.Key & "' " & If(R("interval").ToString = type.Key.ToString, " selected='selected' ", "") & ">" & type.Value & "</Option>")
-        Next
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Amount:</label><div class='col-sm-9'><input type='text' id='txtAmount' name='txtAmount' class='form-control' value='" & R("amount").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' class='form-control'><option value=''>Select One</option>")
-        For Each type As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-            html.Append("<option value='" & type.Key & "' " & If(R("coinCode").ToString = type.Key.ToString, " selected='selected' ", "") & ">" & type.Key & "</Option>")
-        Next
-        html.Append("</select></div></div>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Start Date:</label><div class='col-sm-9'><input type='text' id='txtStartDate' name='txtStartDate' class='dlhistfld form-control' value='" & CDate(R("startDate")).ToShortDateString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Stop Date:</label><div class='col-sm-9'><input type='text' id='txtStopDate' name='txtStopDate' class='dlhistfld form-control' placeholder='none' value='" & stopDate & "'/></div></div>")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent("<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>")
@@ -49,22 +34,26 @@ Public Class siteSchedule
         Dim type As String = If(ReqParams("id").StartsWith("s"), "schedule", "transaction")
 
         Dim id As Integer = ReqParams("id").Replace("s", "").Replace("t", ""),
-            Profile As Integer = Val(ReqParams("cboProfile")),
             StartDate As DateTime = Common.ConvertDate(ReqParams("txtStartDate")),
-            Interval As Integer = Common.ConvertInteger(ReqParams("cboInterval")),
-            FromCoinCode As String = ReqParams("cboCoin"),
-            Amount As Decimal = Common.ConvertDecimal(ReqParams("txtAmount"))
+            EndDate As DateTime = Common.ConvertDate(ReqParams("txtStopDate"))
 
 
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = id = -1
 
-        If Not Delete AndAlso Profile <> "-1" AndAlso type = "schedule" Then
-            If String.IsNullOrEmpty(Profile) Then errors.Add(New DataItem With {.ID = "cboProfile", .Value = "Profile is required"})
-            If String.IsNullOrEmpty(Amount) OrElse Val(Amount) <= 0 Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount is required"})
+        If Not Delete AndAlso type = "schedule" Then
             If String.IsNullOrEmpty(StartDate) OrElse DateTime.TryParse(StartDate, New DateTime) = False Then errors.Add(New DataItem With {.ID = "txtStartDate", .Value = "Start Date is required"})
-            If Interval < 1 Then errors.Add(New DataItem With {.ID = "cboInterval", .Value = "Interval is required"})
-            If String.IsNullOrEmpty(FromCoinCode) Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "From Coin is required"})
+            If String.IsNullOrEmpty(EndDate) = False Then
+                If DateTime.TryParse(EndDate, New DateTime) = False Then
+                    errors.Add(New DataItem With {.ID = "txtStopDate", .Value = "Stop Date is required"})
+                Else
+                    If EndDate > DateTime.MinValue AndAlso StartDate > EndDate Then
+                        errors.Add(New DataItem With {.ID = "txtStopDate", .Value = "Stop Date must be greater than Start Date"})
+                    ElseIf EndDate > DateTime.MinValue AndAlso Today >= EndDate Then
+                        errors.Add(New DataItem With {.ID = "txtStopDate", .Value = "Stop Date must be greater than Today"})
+                    End If
+                End If
+            End If
         ElseIf type = "transaction" Then
             If StartDate <= Today Then
                 errors.Add(New DataItem With {.ID = "txtStartDate", .Value = "Payment Date must be in the future"})
@@ -79,11 +68,8 @@ Public Class siteSchedule
                 params.Add(New SqlParameter("@id", id))
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-                params.Add(New SqlParameter("@destinationProfileID", If(Delete, -1, Profile)))
-                If StartDate > DateTime.MinValue Then params.Add(New SqlParameter("@startDate", StartDate))
-                params.Add(New SqlParameter("@interval", Interval))
-                params.Add(New SqlParameter("@coinCode", FromCoinCode))
-                params.Add(New SqlParameter("@amount", Amount))
+                params.Add(New SqlParameter("@startDate", StartDate))
+                If EndDate > DateTime.MinValue Then params.Add(New SqlParameter("@endDate", EndDate)) Else params.Add(New SqlParameter("@endDate", DBNull.Value))
                 params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
                 params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
@@ -106,6 +92,10 @@ Public Class siteSchedule
 
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            If Not Delete Then
+                Dim R As DataRow = SessionBasket.Schedules.Select("id=" & id)(0)
+                res.Content = New StringContent(BuildGridRow(R, True))
+            End If
             Return res
         Else
             Dim js As New Script.Serialization.JavaScriptSerializer()
@@ -137,6 +127,61 @@ Public Class siteSchedule
         Else
             Throw New Exception("type is not resolved")
         End If
+
+    End Function
+
+    Public Shared Function BuildGridRow(R As DataRow, IncludeRow As Boolean) As String
+        Dim profile As String = "-- missing --"
+        Dim rows As DataRow() = SessionBasket.Profiles.Select("id = " & R("destinationProfileID"))
+        If rows.Count > 0 Then
+            profile = rows(0)("name")
+        End If
+
+        Dim interval As String
+        If R("interval") = 0 Then
+            interval = "one-time"
+        Else
+            interval = SessionBasket.Intervals.FirstOrDefault(Function(x) x.Key = R("interval")).Value
+        End If
+
+        Dim lastTransaction As String
+        If R("lastTransaction").ToString = "" OrElse R("lastTransaction") > Now Then
+            lastTransaction = "--"
+        Else
+            lastTransaction = CDate(R("lastTransaction")).ToShortDateString
+        End If
+
+        Dim endDate As String = "--"
+        If R("endDate").ToString <> "" Then
+            If CDate(R("enddate")) > Today Then
+                endDate = CDate(R("endDate")).ToShortDateString
+            Else
+                endDate = "<strong>" & CDate(R("endDate")).ToShortDateString & "</strong>"
+            End If
+        End If
+
+        Return _
+            If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            "                <td>" & SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value & "</td>" &
+            "                <td>" & profile & "</td>" &
+            "                <td>" & CDate(R("startDate")).ToShortDateString & "</td>" &
+            "                <td>" & endDate & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & interval & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("amount").ToString & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("coinCode").ToString & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & lastTransaction & "</td>" &
+            "                <td Class=""action"">" &
+            "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                    <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
+                                        <span class='gs_cm_title'>ID: " & R("id") & "</span>" &
+            If(R("interval") = 0, "     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""reschedulePayment(this, '" & R("transactionID") & "')"">Reschedule</a>", "") &
+            If(R("interval") > 0, "     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, 's" & R("id") & "', 0, 400)"" data-title='Schedule' data-load='loadCal()'>Edit</a>", "") &
+            "                           <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & If(R("interval") = 0, "t" & R("transactionID"), "s" & R("id")) & "',undefined,undefined,'Schedule Removal')"">Remove</a>
+                                    </div>
+                                 </div>" &
+            "                </td>" &
+            If(IncludeRow, "</tr>", "")
+        '            "                   <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ")"">Edit</a>" &
 
     End Function
 End Class

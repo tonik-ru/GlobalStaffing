@@ -108,7 +108,10 @@ Public Class DailyAgreementHandler
                     docBuilder.AddFieldByName("number", counterID)
                     docBuilder.AddFieldByName("usd", usd)
                     docBuilder.AddFieldByName("usdc", CoinAmount)
-                    docBuilder.AddFieldByName("dt1", dtUA)
+                    Try
+                        docBuilder.AddFieldByName("dt1", dtUA)
+                    Catch
+                    End Try
                     docBuilder.AddFieldByName("dt2", dtUS)
 
                     Try

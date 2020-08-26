@@ -99,6 +99,17 @@ Public Class Eth
         Return result
     End Function
 
+    Public Shared Async Function GetTransactionByHash(txID As String) As Task(Of Transaction)
+        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            Dim T = Await web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txID).ConfigureAwait(False)
+            Return T
+        Finally
+            NodeAccessLimit.Release(1)
+        End Try
+    End Function
+
     Public Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
         If coin.CoinCode.ToLower = "btc" Then Return 0
         If String.IsNullOrEmpty(txID) Then Return 0
@@ -272,7 +283,7 @@ Public Class Eth
             Dim rec As New SendTxLogRecord With {.tx = ti, .txID = txHash, .err = lastException?.ToString, .gasDetails = logGas, .nonceDetails = logNonce}
             LogTx("SendAsync: " & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(rec, Newtonsoft.Json.Formatting.Indented))
         End Try
-        If lastException?.ToString.IndexOf("timeout") >= 0 Then
+        If lastException?.ToString.IndexOf("timeout") >= 0 AndAlso String.IsNullOrEmpty(txHash) = False Then
             For i As Integer = 1 To 10
                 Dim trx = Await Web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txHash).ConfigureAwait(False)
                 If trx IsNot Nothing Then

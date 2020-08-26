@@ -9,6 +9,18 @@ Public Class Crypto
         End If
         Return Nothing
     End Function
+    Public Shared Async Function GetTransactionByHash(coin As CryptoCoin, txID As String) As Task(Of TransferEvent)
+        If coin.CoinCode.ToLower = "btc" Then
+            Return Nothing
+        Else
+            Dim T = Await Eth.GetTransactionByHash(txID).ConfigureAwait(False)
+            If T IsNot Nothing Then
+                Return New TransferEvent(coin, T)
+            Else
+                Return Nothing
+            End If
+        End If
+    End Function
     Public Shared Async Function GetNewTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
         If coins.Exists(Function(x) x.CoinCode.ToLower = "btc") Then
             Return Await Bitcoin.GetNewTransactionsAsync(incomingAddress, coins, startDate, startBlock).ConfigureAwait(False)

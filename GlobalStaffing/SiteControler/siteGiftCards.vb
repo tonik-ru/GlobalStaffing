@@ -604,7 +604,7 @@ Public Class siteGiftCards
         End If
 
         For Each R As DataRow In DT.Rows
-            If Common.ConvertInteger(R("confirmStatus")) = 3 AndAlso CDate(R("createDate")).AddDays(14) < Today Then 'ignore old cancelled cards
+            If Common.ConvertInteger(R("confirmStatus")) = eTransactionStatus.Cancelled AndAlso CDate(R("createDate")).AddDays(14) < Today Then 'ignore old cancelled cards
                 Continue For
             End If
 
@@ -628,10 +628,10 @@ Public Class siteGiftCards
                 status = "<span Class='usrGC_stat pending'>Scheduled</span>"
                 mrk &= "<span class='gs_cm_ni'>Card is pending</span>"
                 inputNeeded = True
-            ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 _
-                        OrElse Common.ConvertInteger(R("confirmStatus")) = 5 _
-                        OrElse Common.ConvertInteger(R("confirmStatus")) = 6 _
-                        OrElse Common.ConvertInteger(R("confirmStatus")) = 7
+            ElseIf (Common.ConvertInteger(R("confirmStatus")) = eTransactionStatus.Processing _
+                        OrElse Common.ConvertInteger(R("confirmStatus")) = eTransactionStatus.ProcessingInt _
+                        OrElse Common.ConvertInteger(R("confirmStatus")) = eTransactionStatus.Step6 _
+                        OrElse Common.ConvertInteger(R("confirmStatus")) = eTransactionStatus.Step7
                         ) AndAlso R("exchangeState").ToString <> "" Then 'processing
                 status = "<span class='usrGC_stat pending'>" & SessionBasket.ProcessingState(R("id"), Val(R("exchangeState").ToString), True) & "</span>"
                 mrk &= "<span class='gs_cm_ni'>Card is pending</span>"
@@ -640,11 +640,11 @@ Public Class siteGiftCards
                 mrk &= "<span class='gs_cm_ni'>Card is pending</span>"
             End If
 
-            If Common.ConvertInteger(R("confirmStatus")) <> 2 Then 'complete
+            If Common.ConvertInteger(R("confirmStatus")) <> eTransactionStatus.Complete Then
                 markCard &= mrk
             End If
 
-            If Common.ConvertInteger(R("confirmStatus")) = 2 Then 'complete
+            If Common.ConvertInteger(R("confirmStatus")) = eTransactionStatus.Complete Then 'complete
                 status = ""
                 cardStatus = "confirmed"
 
@@ -676,7 +676,7 @@ Public Class siteGiftCards
                                 status &= "<input class='form-control mr-0' value='" & R("exchangeData").ToString & "' readonly />"
                                 status &= "<a href='javascript:void(0)' class='btn btn-default' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></a>"
                             End If
-                            status &= "</div><a href='javascript:void(0)' onclick='popIt(""message"",""success"",500,""" & If(card.redeemUrl <> "", "Redeem at: " & card.redeemUrl, card.redeemInstructions.Replace(vbCr, "").Replace(vbLf, "<br>")) & """)' class='usrGC_code_inst'>Redeem Instructions</a></div>"
+                            status &= "</div><a href='javascript:void(0)' onclick='popIt(""message"",""success"",500,"",""" & If(card.redeemUrl <> "", "Redeem at: " & card.redeemUrl, card.redeemInstructions.Replace(vbCr, "").Replace(vbLf, "<br>")) & """)' class='usrGC_code_inst'>Redeem Instructions</a></div>"
                         End If
 
                         If R("archiveDate").ToString <> "" Then
@@ -692,7 +692,7 @@ Public Class siteGiftCards
                         status = "<span class='usrGC_stat confirmed'>Complete</span>"
                     End If
                 End If
-            ElseIf Common.ConvertInteger(R("confirmStatus")) = 3 Then 'cancelled
+            ElseIf Common.ConvertInteger(R("confirmStatus")) = eTransactionStatus.Cancelled Then 'cancelled
                 status = "<span class='usrGC_stat archived'>Cancelled</span>"
                 archived = "archived"
             End If

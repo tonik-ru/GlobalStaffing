@@ -78,13 +78,13 @@ Public Class ReplenishmentHandler
                 T = New GlobalStaffing.Transaction With {.id = 0}
             End If
 
-            Dim result = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, replenishment.FromAddress, replenishment.PrivateKey, Nothing, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), Nothing, Nothing, True).ConfigureAwait(False)
+            Dim result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), Nothing, Nothing, True).ConfigureAwait(False)
             If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
                 Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
             End If
 
 
-            Dim receipt = Await PendingTransactionHandler.WaitReceipt(CN, T, 0, 0, replenishment.FromAddress, replenishment.PrivateKey, Nothing, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), True).ConfigureAwait(False)
+            Dim receipt = Await PendingTransactionHandler.WaitReceipt(CN, T, tiID, trID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), True).ConfigureAwait(False)
             'Dim receipt = Await GlobalStaffingCrypto.Crypto.WaitReceipt(ethcoin, replenishment.PrivateKey, result.TxID).ConfigureAwait(False)
             If receipt Then Return result.TxID
         End If

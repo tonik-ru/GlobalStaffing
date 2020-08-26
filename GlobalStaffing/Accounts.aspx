@@ -806,7 +806,7 @@
         function addBitPayCard(x) {
             popIt('form', 'single', 450, 'Link a Debit Card', {
                 icon: "<svg class='icon-credit-card' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>",
-                text: "Please enter a BitPay Card URL to add your card.",
+                text: "Please enter a BitPay Card URL to add your card. <a href='https://chrome.google.com/webstore/search/sce%20card%20qr%20generator?hl=en'>Chrome Extension</a>",
                 input: [{ id: "bcCardUrl", class: "form-control AlignCenter w100 required ", placeholder: "BitPay Card URL...", fancy: true }],
                 footlink: [{ name: "OK", onclick: "BPCardCreate()" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
