@@ -68,8 +68,9 @@ Public Class siteSchedule
                 params.Add(New SqlParameter("@id", id))
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-                params.Add(New SqlParameter("@startDate", StartDate))
+                If StartDate > DateTime.MinValue Then params.Add(New SqlParameter("@startDate", StartDate))
                 If EndDate > DateTime.MinValue Then params.Add(New SqlParameter("@endDate", EndDate)) Else params.Add(New SqlParameter("@endDate", DBNull.Value))
+                If Delete Then params.Add(New SqlParameter("@destinationProfileID", -1))
                 params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
                 params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 

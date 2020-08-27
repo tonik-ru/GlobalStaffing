@@ -2095,7 +2095,7 @@ Public Class PendingTransactionHandler
                 Return False
             End If
 
-            fT = New Transaction With {.id = tID, .Details = Nothing}
+            fT = New Transaction With {.id = tID, .Details = New List(Of TransactionDetail)}
             Dim te = Await SendAsync(CN, fT, 0, 0, 0, IncomingAddress, PrivateKey, SignerKey, FeeServiceWallet, coin, amount * CDec(Math.Pow(10, coin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                 pList.Clear()
