@@ -303,6 +303,7 @@
     <Content Include="ContentTheme\2\favicon\ms-icon-150x150.png" />
     <Content Include="ContentTheme\2\favicon\ms-icon-310x310.png" />
     <Content Include="ContentTheme\2\favicon\ms-icon-70x70.png" />
+    <Content Include="ContentTheme\2\header.txt" />
     <Content Include="ContentTheme\2\logo-alt.png" />
     <Content Include="ContentTheme\2\logo.png" />
     <Content Include="ContentTheme\2\privacy.htm" />
