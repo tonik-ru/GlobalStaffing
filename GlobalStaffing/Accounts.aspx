@@ -274,6 +274,10 @@
             }
         }
 
+        function testPlaid() {
+
+        }
+
         function newPlaidAccount(chainFunctionCall) {
           var handler = Plaid.create({
                 clientName: 'Plaid Quickstart',
@@ -282,7 +286,7 @@
                 product: ['auth'],
                 // Optional – use webhooks to get transaction and error updates
                 //webhook: 'https://requestb.in',
-                onLoad: function() {
+                onLoad: function () {
                   // Optional, called when Link loads
                 },
                 onSuccess: function(public_token, metadata) {
