@@ -12,6 +12,8 @@ Public Class DB
                     Return X.ParameterName & "= '" & Common.ConvertString(X.Value) & "'"
                 Case DbType.Binary
                     Return X.ParameterName & "= <binary>"
+                Case DbType.Decimal
+                    Return X.ParameterName & "= " & CDec(X.Value).ToString
                 Case Else
                     Return X.ParameterName & "= " & Val(X.Value).ToString
             End Select

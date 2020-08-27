@@ -5,6 +5,7 @@ Public Class TransactionDetail
     Public Property transactionID As Integer
     Public Property intermediateID As Integer
     Public Property reserveID As Integer
+    Public Property investID As Integer
     Public Property dt As DateTime
     Public Property txID As String
     Public Property rawTx As String
@@ -16,14 +17,16 @@ Public Class TransactionDetail
     Public Property gasPrice As BigInteger
     Public Property nonce As BigInteger
     Public Property isGas As Boolean
+    Public Property groupID As String
 
     Public Sub New()
     End Sub
     Public Sub New(R As DataRow)
         id = R("id")
         transactionID = CInt(R("transactionID"))
-        intermediateID = Val(R("intermediateID").ToString())
-        reserveID = Val(R("reserveID").ToString())
+        intermediateID = Val(R("intermediateID").ToString)
+        reserveID = Val(R("reserveID").ToString)
+        investID = Val(R("investID").ToString)
         dt = R("dt")
         txID = R("txID")
         rawTx = R("rawTx").ToString
@@ -35,5 +38,6 @@ Public Class TransactionDetail
         gasPrice = CDec(R("gasPrice"))
         nonce = CDec(R("nonce"))
         isGas = Common.ConvertBoolean(R("isGas"))
+        groupID = R("groupID").ToString
     End Sub
 End Class

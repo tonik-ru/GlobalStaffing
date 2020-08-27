@@ -20,7 +20,7 @@ Public Class ReplenishmentHandler
                     Dim ethamount As Decimal = 0
                     Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(ethcoin, 1, App.bankID)
                     If replenishAmount > 0 Then
-                        Await ReplenishGasIfNeeded(Nothing, 0, 0, PendingTransactionHandler.IntermediateReplenishment, App.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), "", "").ConfigureAwait(False)
+                        Await ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.IntermediateReplenishment, App.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), "", "", True).ConfigureAwait(False)
                     End If
                 Next
 
@@ -56,7 +56,7 @@ Public Class ReplenishmentHandler
         End Get
     End Property
 
-    Public Shared Async Function ReplenishGasIfNeeded(T As GlobalStaffing.Transaction, tiID As Integer, trID As Integer, replenishment As EthReplenishment, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coinCode As String, originalToAddress As String) As Task(Of String)
+    Public Shared Async Function ReplenishGasIfNeeded(T As GlobalStaffing.Transaction, tiID As Integer, trID As Integer, iID As Integer, replenishment As EthReplenishment, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coinCode As String, originalToAddress As String, Optional WaitComplete As Boolean = False) As Task(Of String)
         If coinCode.ToLower = "btc" Then Return Nothing
         Dim fiatAmount As Decimal = 0
         If replenishment.LowLimit > 0 Then
@@ -78,17 +78,25 @@ Public Class ReplenishmentHandler
                 T = New GlobalStaffing.Transaction With {.id = 0}
             End If
 
-            Dim result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), Nothing, Nothing, True).ConfigureAwait(False)
+            Dim result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, 0, replenishment.FromAddress, replenishment.PrivateKey, Nothing, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), If(T Is Nothing, "fast", Nothing), Nothing, True).ConfigureAwait(False)
             If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
                 Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
             End If
 
+            Dim start = Now
+            Do
+                Dim receipt = Await PendingTransactionHandler.WaitReceipt(CN, result.TxID, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), True, "").ConfigureAwait(False)
+                If receipt = GlobalStaffing.eTransactionStatus.Complete Then
+                    Return result.TxID
+                ElseIf receipt = GlobalStaffing.eTransactionStatus.Cancelled Then
+                    Return Nothing
+                End If
+            Loop While WaitComplete AndAlso start.AddMinutes(10) > Now
 
-            Dim receipt = Await PendingTransactionHandler.WaitReceipt(CN, T, tiID, trID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), True).ConfigureAwait(False)
-            'Dim receipt = Await GlobalStaffingCrypto.Crypto.WaitReceipt(ethcoin, replenishment.PrivateKey, result.TxID).ConfigureAwait(False)
-            If receipt Then Return result.TxID
+            Return Nothing
+        Else
+            Return "skip"
         End If
-        Return Nothing
     End Function
 
     Private Async Function CheckGasWallet(TargetAddress As String, SourceProfileID As Integer) As Task(Of Boolean)

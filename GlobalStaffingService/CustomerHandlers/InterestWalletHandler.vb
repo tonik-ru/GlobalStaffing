@@ -167,9 +167,12 @@ Public Class InterestWalletHandler
                 If coin.CoinCode.ToLower = "eth" Then
                     reserve = T.amount
                 End If
-                Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin.CoinCode, "").ConfigureAwait(False)
+                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin.CoinCode, "", True).ConfigureAwait(False)
+                If String.IsNullOrEmpty(id) Then
+                    Return
+                End If
             End If
-            Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, W.address, W.PrivateKey, W.SignerKey, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing, T.lostTxID, False).ConfigureAwait(False)
+            Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, T.id, W.address, W.PrivateKey, W.SignerKey, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing, T.lostTxID, False, False, "invest" & T.id).ConfigureAwait(False)
             If te.LastError IsNot Nothing AndAlso TypeOf te.LastError Is LostTransactionException Then
                 Dim ex = DirectCast(te.LastError, LostTransactionException)
                 Dim pList As New List(Of SqlParameter)

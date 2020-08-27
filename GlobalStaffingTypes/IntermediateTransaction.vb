@@ -1,4 +1,7 @@
 ﻿Public Class IntermediateTransaction
+    Public Sub New()
+
+    End Sub
     Public Sub New(R As DataRow)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         customerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))

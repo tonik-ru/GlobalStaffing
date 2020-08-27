@@ -90,7 +90,13 @@ Public Class DailyAgreementHandler
 
                     Dim client = New RightSignatureApi.ApiClient(Convert.ToBase64String(System.Text.Encoding.Default.GetBytes(g.Key.rightSignatureAPI)))
                     Dim r3 = Await client.GetReusableTemplates()
-                    Dim tempTemplate = r3.ReusableTemplates.Where(Function(x) x.Name = g.Key.url).First()
+                    Dim tempTemplate
+                    Try
+                        tempTemplate = r3.ReusableTemplates.Where(Function(x) x.Name.Trim = g.Key.url).First()
+                    Catch ex As Exception
+                        Throw New Exception("Error retriving template " & g.Key.url, ex)
+                    End Try
+
                     Dim r4 = Await client.GetReusableTemplate(tempTemplate.Id)
                     Dim Template = r4.ReusableTemplate
 

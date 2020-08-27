@@ -162,15 +162,32 @@ Public Class GasMgr
         Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
         Dim json As String
         Using wc As New WebClient
-            json = Await wc.DownloadStringTaskAsync("https://bitcoinfees.earn.com/api/v1/fees/recommended").ConfigureAwait(False)
+            Try
+                json = Await wc.DownloadStringTaskAsync("https://bitcoinfees.earn.com/api/v1/fees/recommended").ConfigureAwait(False)
+            Catch ex As Exception
+                Dim output As New Dictionary(Of String, BigInteger)
+                output.Add("safeLowBTC", 120)
+                output.Add("fastBTC", 180)
+                output.Add("fastestBTC", 200)
+                output.Add("averageBTC", 160)
+
+                output.Add("safeLowBTCUSDC", 3)
+                output.Add("fastBTCUSDC", 4)
+                output.Add("fastestBTCUSDC", 5)
+                output.Add("averageBTCUSDC", 3)
+                output.Add("recommendedBTCUSDC", 3)
+
+                Return output
+            End Try
         End Using
+
         Dim obj = ser.DeserializeObject(json)
         If TypeOf obj Is Dictionary(Of String, Object) Then
             Dim d = CType(obj, Dictionary(Of String, Object))
 
             Dim defaultSpeed As String = ""
             Try
-                defaultSpeed = ConfigurationManager.AppSettings.Item("EthSelectGasPrice")
+                defaultSpeed = ConfigurationManager.AppSettings.Item("BtcSelectFeeRate")
             Catch
             End Try
             If String.IsNullOrEmpty(defaultSpeed) Then defaultSpeed = "average"

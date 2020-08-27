@@ -1161,12 +1161,14 @@ Public Class Eth
     End Function
 
     Public Shared Async Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing) As Task(Of TransferEvent)
-        Return New TransferEvent(coin, TE.TxID)
+        'Return New TransferEvent(coin, TE.TxID)
 
 
 
         Dim details = Await GetTransactionDetailsAsync(TE.TxID, coin).ConfigureAwait(False)
-        If details IsNot Nothing AndAlso details.Nonce <> 0 AndAlso details.blockNum <> 0 Then
+        If details IsNot Nothing AndAlso details?.blockNum <> 0 Then
+            Return New TransferEvent(coin, TE.TxID)
+        ElseIf details IsNot Nothing AndAlso details.Nonce <> 0 Then
             TE = New TransferEvent(coin, details.txID) With {.Amount = details.amount,
                                                     .From = details.From,
                                                     .GasLimit = details.gasLimit,
@@ -1174,25 +1176,36 @@ Public Class Eth
                                                     .Nonce = details.Nonce,
                                                     .[To] = details.To,
                                                     .TxID = details.txID}
+        ElseIf String.IsNullOrEmpty(TE.From) Then
+            Return New TransferEvent(coin, TE.TxID)
+
         End If
 
 
         Dim newGasSpeed As String = Nothing
-        If _RecommendedGasPrice.Keys.Contains("Adjust" + details.txID) Then
-            _RecommendedGasPrice.Remove("Adjust" + details.txID)
+        If _RecommendedGasPrice.Keys.Contains("Adjust" + TE.TxID) Then
+            _RecommendedGasPrice.Remove("Adjust" + TE.TxID)
         End If
         Dim maxGasPrice = If(String.IsNullOrEmpty(maxGasSpeed), 0, RecommendedGasPrice(maxGasSpeed))
-        Dim levels = _RecommendedGasPrice.Where(Function(x) x.Value > details.gasPrice AndAlso Not x.Key.StartsWith("Adjust") AndAlso (maxGasPrice = 0 OrElse x.Value <= maxGasPrice)).OrderBy(Function(y) y.Value)
-        If levels.Count() = 0 Then
-            If details.gasPrice < maxGasPrice OrElse (maxGasPrice = 0 AndAlso details.gasPrice < 200000000000) Then
-                newGasSpeed = "Adjust" + details.txID
-                _RecommendedGasPrice(newGasSpeed) = details.gasPrice + 2 * Math.Pow(10, 9) ' add +2 GWei, Wei to GWei conversion is multiply by 1e9
+        If TE.GasPrice < maxGasPrice OrElse (maxGasPrice = 0 AndAlso TE.GasPrice < 200000000000) Then
+            newGasSpeed = "Adjust" + TE.TxID
+
+            If maxGasPrice = 0 OrElse CDec(maxGasPrice) >= CDec(TE.GasPrice) * 1.1D Then
+                _RecommendedGasPrice(newGasSpeed) = CDec(TE.GasPrice) * 1.1D
             Else
-                Return New TransferEvent(coin, details.txID)
+                Return New TransferEvent(coin, TE.TxID)
             End If
+
+            '_RecommendedGasPrice(newGasSpeed) = details.gasPrice + 2 * Math.Pow(10, 9) ' add +2 GWei, Wei to GWei conversion is multiply by 1e9
         Else
-            newGasSpeed = levels.First.Key
+            Return New TransferEvent(coin, TE.TxID)
         End If
+        'Dim levels = _RecommendedGasPrice.Where(Function(x) x.Value > details.gasPrice AndAlso Not x.Key.StartsWith("Adjust") AndAlso (maxGasPrice = 0 OrElse x.Value <= maxGasPrice)).OrderBy(Function(y) y.Value)
+        'If levels.Count() = 0 Then
+
+        'Else
+        '    newGasSpeed = levels.First.Key
+        'End If
 
         If String.IsNullOrEmpty(signerKey) Then
             TE = Await PrepareSendAsync(TE.From, privateKey, TE.To, TE.Coin, TE.Amount, newGasSpeed, 3, TE.Nonce).ConfigureAwait(False)
