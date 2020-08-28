@@ -825,8 +825,6 @@ Public Class PendingTransactionHandler
         'check wallet/wallet completion
         Dim pList As New List(Of SqlParameter)
 
-        Dim retValue As Boolean = True
-
         Dim resetCache As Boolean = False
         Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
@@ -836,7 +834,6 @@ Public Class PendingTransactionHandler
             Dim newTxID = Await AdjustGasPriceAsync(CN, T.txID, T, 0, 0, 0, Wfrom.address, Wfrom.PrivateKey, Wfrom.SignerKey, T.toAddress, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), False, Nothing).ConfigureAwait(False)
             If newTxID.ToLower <> T.txID.ToLower Then
                 pList.Add(New SqlParameter("@txID", newTxID))
-                retValue = False
             End If
             pList.Add(New SqlParameter("@sendTxDate", Now))
         End If
@@ -906,7 +903,7 @@ Public Class PendingTransactionHandler
             End If
         End If
 
-        Return retValue
+        Return (newConfirmStatus = eTransactionStatus.Complete)
     End Function
 
     Private Async Function GetIntermediateTransaction(transactionID As Integer) As Task(Of DataTable)
@@ -919,7 +916,6 @@ Public Class PendingTransactionHandler
 
     Private Async Function ProcessStep5(T As Transaction) As Task(Of Boolean)
         'intermidiate ready.  start collecting reserves
-        Dim retValue As Boolean = True
         Dim resetCache As Boolean = False
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
         Dim pList As New List(Of SqlParameter)
@@ -932,7 +928,6 @@ Public Class PendingTransactionHandler
             Dim newTxID = Await AdjustGasPriceAsync(CN, T.txID, T, info.it.ID, 0, 0, Wfrom.address, Wfrom.PrivateKey, Wfrom.SignerKey, info.ip.entryWallet, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), False, Nothing)
             If newTxID.ToLower <> T.txID.ToLower Then
                 pList.Add(New SqlParameter("@txID", newTxID))
-                retValue = False
             End If
             pList.Add(New SqlParameter("@sendTxDate", Now))
         End If
@@ -1141,7 +1136,7 @@ Public Class PendingTransactionHandler
                 GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
             End If
         End If
-        Return retValue
+        Return (newConfirmStatus = eTransactionStatus.Step6)
     End Function
 
 
@@ -1322,7 +1317,6 @@ Public Class PendingTransactionHandler
 
     Private Async Function ProcessStep6(T As Transaction) As Task(Of Boolean)
         'collect all reserves. need to send to exchange
-        Dim retValue As Boolean = True
         Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Step6
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -1688,7 +1682,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@confirmDate", Now))
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
         End If
-        Return retValue
+        Return (newConfirmStatus = eTransactionStatus.Step7)
     End Function
 
     Private Async Function ProcessStep7(T As Transaction) As Task
