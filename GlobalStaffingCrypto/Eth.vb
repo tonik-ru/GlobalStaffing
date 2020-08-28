@@ -1260,7 +1260,7 @@ Public Class Eth
 
         Dim sigma = Math.Sqrt(bwt.Transactions.Select(Function(x) Math.Pow(avg - CDec(x.GasPrice.Value), 2)).Average)
 
-        ret.Add("safeLow", CDec(Math.Round(prices.Min / 125000000.0) * 100000000.0))
+        ret.Add("safeLow", CDec(Math.Round(prices.Min / 115000000.0) * 100000000.0))
         ret.Add("average", CDec(Math.Round((median2 + prices.Min) / 200000000.0) * 100000000.0))
         ret.Add("fast", CDec(Math.Round(median2 / 100000000.0) * 100000000.0))
         ret.Add("fastest", CDec(Math.Round((median + median2) / 200000000.0) * 100000000.0))
