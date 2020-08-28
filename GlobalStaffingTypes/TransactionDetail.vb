@@ -23,16 +23,16 @@ Public Class TransactionDetail
     End Sub
     Public Sub New(R As DataRow)
         id = R("id")
-        transactionID = CInt(R("transactionID"))
+        transactionID = Val(R("transactionID").ToString)
         intermediateID = Val(R("intermediateID").ToString)
         reserveID = Val(R("reserveID").ToString)
         investID = Val(R("investID").ToString)
         dt = R("dt")
-        txID = R("txID")
+        txID = R("txID").ToString
         rawTx = R("rawTx").ToString
-        fromWallet = R("fromWallet")
-        toWallet = R("toWallet")
-        fromCoinCode = R("fromCoinCode")
+        fromWallet = R("fromWallet").ToString
+        toWallet = R("toWallet").ToString
+        fromCoinCode = R("fromCoinCode").ToString
         fromAmount = R("fromAmount")
         gasLimit = CDec(R("gasLimit"))
         gasPrice = CDec(R("gasPrice"))

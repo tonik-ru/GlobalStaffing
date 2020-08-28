@@ -71,7 +71,7 @@ Public Class EthMultiSig
         End If
     End Function
 
-    Public Shared Async Function SendMultisigAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing) As Task(Of TransferEvent)
+    Public Shared Async Function SendMultisigAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing) As Task(Of TransferEvent)
         Dim needRestart = False
         Dim throwEx As Exception = Nothing
 
@@ -130,8 +130,8 @@ Public Class EthMultiSig
                 ti = sendFunc.CreateTransactionInput(account.Address, New HexBigInteger(120000), New HexBigInteger(RecommendedGasPrice(gasSpeed)), New HexBigInteger(0),
                                                 toAddress, amount, coin.ContractAddress, expireTime, seqID, sg)
             End If
-            If Nonce > 0 Then
-                ti.Nonce = New HexBigInteger(Nonce)
+            If Nonce IsNot Nothing Then
+                ti.Nonce = Nonce
             End If
             Return Await SignTransaction(web3, ti, coin)
         Catch ex As Exception

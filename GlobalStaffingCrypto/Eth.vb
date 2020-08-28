@@ -170,7 +170,7 @@ Public Class Eth
         End Try
     End Function
 
-    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing) As Task(Of TransferEvent)
+    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing) As Task(Of TransferEvent)
         Dim needRestart = False
         Dim throwEx As Exception = Nothing
 
@@ -192,7 +192,7 @@ Public Class Eth
                     .Value = New HexBigInteger(BigInteger.Parse(Math.Floor(amount).ToString()))
                     }
 
-                If Nonce > 0 Then
+                If Nonce IsNot Nothing Then
                     ti.Nonce = New HexBigInteger(Nonce)
                 End If
             Else
@@ -204,7 +204,7 @@ Public Class Eth
                         .GasPrice = RecommendedGasPrice(gasSpeed),
                         .Gas = New HexBigInteger(60000)
                     }
-                If Nonce > 0 Then func.Nonce = Nonce
+                If Nonce IsNot Nothing Then func.Nonce = Nonce.Value
                 ti = svc.CreateTransactionInput(func)
                 ti.From = fromAddress
             End If
@@ -1168,7 +1168,7 @@ Public Class Eth
         Dim details = Await GetTransactionDetailsAsync(TE.TxID, coin).ConfigureAwait(False)
         If details IsNot Nothing AndAlso details?.blockNum <> 0 Then
             Return New TransferEvent(coin, TE.TxID)
-        ElseIf details IsNot Nothing AndAlso details.Nonce <> 0 Then
+        ElseIf details IsNot Nothing Then
             TE = New TransferEvent(coin, details.txID) With {.Amount = details.amount,
                                                     .From = details.From,
                                                     .GasLimit = details.gasLimit,
@@ -1208,9 +1208,9 @@ Public Class Eth
         'End If
 
         If String.IsNullOrEmpty(signerKey) Then
-            TE = Await PrepareSendAsync(TE.From, privateKey, TE.To, TE.Coin, TE.Amount, newGasSpeed, 3, TE.Nonce).ConfigureAwait(False)
+            TE = Await PrepareSendAsync(TE.From, privateKey, TE.To, TE.Coin, TE.Amount, newGasSpeed, 3, New HexBigInteger(TE.Nonce)).ConfigureAwait(False)
         Else
-            TE = Await EthMultiSig.SendMultisigAsync(TE.From, privateKey, signerKey, TE.To, TE.Coin, TE.Amount, newGasSpeed, 3, TE.Nonce).ConfigureAwait(False)
+            TE = Await EthMultiSig.SendMultisigAsync(TE.From, privateKey, signerKey, TE.To, TE.Coin, TE.Amount, newGasSpeed, 3, New HexBigInteger(TE.Nonce)).ConfigureAwait(False)
         End If
 
         Return (Await SendTransaction(privateKey, TE).ConfigureAwait(False))

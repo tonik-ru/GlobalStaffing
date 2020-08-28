@@ -50,7 +50,7 @@ Public Class WalletPoolMgr
 
             Dim result As ICollection = cache.Query(querySpec)
             Dim cacheCount As Integer = result.Count
-            If cacheCount = 0 Then
+            If cacheCount < minWallets / 2 Then
                 Dim dt = Await DB.ExecuteDTAsync(CN, "spGetWalletLog", New SqlParameter() {New SqlParameter("@coin", CoinCode)}).ConfigureAwait(False)
                 For Each R As DataRow In dt.Rows
                     Dim basket As New WalletBasket With {.CreateDate = R("createDate"), .Wallet = New NewWallet}

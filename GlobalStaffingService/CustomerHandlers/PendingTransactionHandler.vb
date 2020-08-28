@@ -31,7 +31,7 @@ Public Class PendingTransactionHandler
     End Sub
 
     Const ReplenishmentReserve As Decimal = 0.0015
-    Const useIntermediateThreshold As Decimal = 10000
+    Const useIntermediateThreshold As Decimal = 0
 
     Shared Property Rnd As Random
 
@@ -68,7 +68,7 @@ Public Class PendingTransactionHandler
             Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.SentToDestination)}).ConfigureAwait(False)
             DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
             If DS.Tables(0).Rows.Count > 0 Then
-                For Each R As DataRow In DS.Tables(0).Rows
+                For Each R As DataRow In DS.Tables(0).Select("", "id")
                     If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
@@ -81,7 +81,7 @@ Public Class PendingTransactionHandler
             DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.Step7)}).ConfigureAwait(False)
             DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
             If DS.Tables(0).Rows.Count > 0 Then
-                For Each R As DataRow In DS.Tables(0).Rows
+                For Each R As DataRow In DS.Tables(0).Select("", "id")
                     If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
@@ -94,7 +94,7 @@ Public Class PendingTransactionHandler
             DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.Step6)}).ConfigureAwait(False)
             DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
             If DS.Tables(0).Rows.Count > 0 Then
-                For Each R As DataRow In DS.Tables(0).Rows
+                For Each R As DataRow In DS.Tables(0).Select("", "id")
                     If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
@@ -107,7 +107,7 @@ Public Class PendingTransactionHandler
             DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.ProcessingInt)}).ConfigureAwait(False)
             DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
             If DS.Tables(0).Rows.Count > 0 Then
-                For Each R As DataRow In DS.Tables(0).Rows
+                For Each R As DataRow In DS.Tables(0).Select("", "id")
                     If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
@@ -120,11 +120,14 @@ Public Class PendingTransactionHandler
             DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.Processing)}).ConfigureAwait(False)
             DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
             If DS.Tables(0).Rows.Count > 0 Then
-                For Each R As DataRow In DS.Tables(0).Rows
+                For Each R As DataRow In DS.Tables(0).Select("", "id")
                     If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
-                        Await ProcessStep4(currentTransaction).ConfigureAwait(False)
+                        Dim result = Await ProcessStep4(currentTransaction).ConfigureAwait(False)
+                        If result = False Then
+                            Return
+                        End If
                     End If
                 Next
                 currentTransaction = Nothing
@@ -134,7 +137,7 @@ Public Class PendingTransactionHandler
             DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
             If DS.Tables(0).Rows.Count > 0 Then
                 Dim reserve As Decimal = 0
-                Dim transactions = DS.Tables(0).Select("type<>8 and createDate < '" & Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & "'").Select(Function(x) New Transaction(CN, x))
+                Dim transactions = DS.Tables(0).Select("type<>8 and createDate < '" & Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & "'", "id").Select(Function(x) New Transaction(CN, x))
 
                 For Each T As Transaction In transactions
                     If Service1.isPaused(CustomerID) Then Return
@@ -372,8 +375,8 @@ Public Class PendingTransactionHandler
                 If T.Details Is Nothing Then T.Details = New List(Of TransactionDetail)
                 T.Details.Add(New TransactionDetail(dtDetails.Rows(0)))
             Else
-                If T IsNot Nothing Then
-                    T = New Transaction With {.id = 0}
+                If T Is Nothing Then
+                    T = New Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail)}
                 End If
                 If T.Details Is Nothing Then T.Details = New List(Of TransactionDetail)
 
@@ -812,9 +815,11 @@ Public Class PendingTransactionHandler
     End Function
 
 
-    Private Async Function ProcessStep4(T As Transaction) As Task
+    Private Async Function ProcessStep4(T As Transaction) As Task(Of Boolean)
         'check wallet/wallet completion
         Dim pList As New List(Of SqlParameter)
+
+        Dim retValue As Boolean = True
 
         Dim resetCache As Boolean = False
         Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
@@ -825,6 +830,7 @@ Public Class PendingTransactionHandler
             Dim newTxID = Await AdjustGasPriceAsync(CN, T.txID, T, 0, 0, 0, Wfrom.address, Wfrom.PrivateKey, Wfrom.SignerKey, T.toAddress, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), False, Nothing).ConfigureAwait(False)
             If newTxID.ToLower <> T.txID.ToLower Then
                 pList.Add(New SqlParameter("@txID", newTxID))
+                retValue = False
             End If
             pList.Add(New SqlParameter("@sendTxDate", Now))
         End If
@@ -894,6 +900,7 @@ Public Class PendingTransactionHandler
             End If
         End If
 
+        Return retValue
     End Function
 
     Private Async Function GetIntermediateTransaction(transactionID As Integer) As Task(Of DataTable)
@@ -1077,7 +1084,7 @@ Public Class PendingTransactionHandler
                                     Catch ex As Exception
                                         Throw New Exception("Error replinishing intermediate wallet : " & toAddress, ex)
                                     End Try
-                                    Dim te = Await SendAsync(CN, T, 0, 0, rt.id, W.address, W.PrivateKey, W.SignerKey, toAddress, toCoin, rt.amount * CDec(Math.Pow(10, toCoin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
+                                    Dim te = Await SendAsync(CN, T, 0, rt.id, 0, W.address, W.PrivateKey, W.SignerKey, toAddress, toCoin, rt.amount * CDec(Math.Pow(10, toCoin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
                                     If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync", te?.LastError)
                                     rt.txID = te.TxID
                                     rt.fromWallet = W.address

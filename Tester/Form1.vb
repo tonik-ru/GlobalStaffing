@@ -7,6 +7,7 @@ Imports System.Security.Cryptography
 Imports System.Net
 Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Linq
+Imports Nethereum.Hex.HexTypes
 
 Public Class Form1
     Private mainThread As Thread
@@ -121,13 +122,15 @@ Public Class Form1
 
 
         '**** replace transaction
-        'Dim amount As Decimal = 0.01
-        'Dim nonce As Numerics.BigInteger = 6
-        'Dim pK = Await Common.GetVaultStringAsync("d7a/J8/RUQdEyKbsewGNuqkQuW6R9IA3PvnjVejf+pgZkfH+ERT+U7StG3DOXamLRh3ru58cR4kGUmyIeMtFt/SNAtgTnqTPfv3GkWhyQbSQW11xufBp77bQj8ZOtFNG3dmXiQK5FvcU0FuLL2yZ6Fuzzts32r1pmfA/Dc5s3hecTLLm++zUIlrY/xCwrwve").ConfigureAwait(False)
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
+        'Dim amount As Decimal = 0
+        'Dim nonce As New HexBigInteger(309)
+        'Dim pK = Await Common.GetVaultStringAsync("e6BxmNq68YQqH2IPM78a5WrkUSuF7ZMi6i83AZFm/AE58mVzxDgecULTEbqQdpuf04aK0806C5OVKpReA1HOke1abPRPMy6iGaGTeA66G/0ZF+uKFMON/Ldtm8RM9X5V/IvQ9JT2VNgN2Q3OEyvAu/dqNBVUz3V1VycSt2I1esE=").ConfigureAwait(False)
         'Dim from = Eth.GetWalletAddress(pK)
-        'Dim result = Await GlobalStaffingCrypto.Eth.SendAsync(from, pK, from,
+        'Dim te = Await GlobalStaffingCrypto.Eth.PrepareSendAsync(from, pK, from,
         '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
-        '                                      amount * Math.Pow(10, 6), "fastest", 3, nonce).ConfigureAwait(False)
+        '                                      amount * Math.Pow(10, 6), "fast", 3, nonce).ConfigureAwait(False)
+        'Dim result = Await GlobalStaffingCrypto.Eth.SendTransaction(pK, te).ConfigureAwait(False)
         'result.ToString()
 
 
@@ -166,10 +169,11 @@ Public Class Form1
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 45)
         'wait GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 54)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 2)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 61)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 60)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 3)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 55)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 55)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
