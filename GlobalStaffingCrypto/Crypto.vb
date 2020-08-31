@@ -1,6 +1,7 @@
 ﻿Imports System.Numerics
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.ExchangeService
+Imports Nethereum.Hex.HexTypes
 
 Public Class Crypto
     Public Shared Async Function GetTransactionHistoryAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, endDate As Date) As Task(Of List(Of TransferEvent))
@@ -48,7 +49,7 @@ Public Class Crypto
         End If
     End Function
 
-    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String) As Task(Of TransferEvent)
+    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As HexBigInteger = Nothing) As Task(Of TransferEvent)
         If coin.CoinCode.ToLower = "btc" Then
             Try
                 Dim txID = Await Bitcoin.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
@@ -75,9 +76,9 @@ Public Class Crypto
             End If
             Dim te As TransferEvent
             If Not String.IsNullOrEmpty(signerKey) Then
-                te = Await EthMultiSig.SendMultisigAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
+                te = Await EthMultiSig.SendMultisigAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, Nonce:=Nonce).ConfigureAwait(False)
             Else
-                te = Await Eth.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
+                te = Await Eth.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, Nonce:=Nonce).ConfigureAwait(False)
             End If
             Return te
         Catch ex As Exception
