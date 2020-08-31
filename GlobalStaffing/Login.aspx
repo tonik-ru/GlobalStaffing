@@ -677,27 +677,29 @@ function searchUsers() {
 
 
     window.onload = function () {
-        var box = document.getElementById('<%=hFinger.ClientID%>');
-        if (box) {
-            window.setTimeout(box.value = collectFingerprint(), 10);
-        }
-        setTimeout(function () {
-            let recSearch = document.getElementById("recSearch");
-            if (recSearch) {
-                recSearch.click();
-                recSearch.focus();
+        head.ready(["jquery"], function () {
+            var box = document.getElementById('<%=hFinger.ClientID%>');
+            if (box) {
+                window.setTimeout(box.value = collectFingerprint(), 10);
             }
-        }, 100);
+            setTimeout(function () {
+                let recSearch = document.getElementById("recSearch");
+                if (recSearch) {
+                    recSearch.click();
+                    recSearch.focus();
+                }
+            }, 100);
 
-        let urlpass = window.location.search || "";
-        if (urlpass != "" && urlpass == "?newp=1") {
-            popIt("message", "success", 500, "Password Changed Successfully", {
-                text: "Your can now login using your new password.",
-                footlink: [{ name: "Login", onclick: "overlayBoxClose()", class: "btn btn-primary" }],
-            });
+            let urlpass = window.location.search || "";
+            if (urlpass != "" && urlpass == "?newp=1") {
+                popIt("message", "success", 500, "Password Changed Successfully", {
+                    text: "Your can now login using your new password.",
+                    footlink: [{ name: "Login", onclick: "overlayBoxClose()", class: "btn btn-primary" }],
+                });
 
-            window.history.pushState({}, document.title, removeParams("newp"));
-        }
+                window.history.pushState({}, document.title, removeParams("newp"));
+            }
+        });
     };
 </script>
 

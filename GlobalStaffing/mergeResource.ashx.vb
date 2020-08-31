@@ -1,0 +1,234 @@
+﻿Imports System.Web
+Imports System.Web.Services
+
+Public Class mergeResource
+    Implements System.Web.IHttpHandler
+
+    Public Const Delimiter As String = ","
+    Public Const EnableHttpCompression As Boolean = True
+    Public cacheDuration As TimeSpan = TimeSpan.FromDays(7)
+
+    Public Enum ResourceType
+        None = 0
+        TopCSS = 1
+        BottomCSS = 2
+        TopJS = 3
+        BottomJS = 4
+    End Enum
+
+    Public Enum ContnetType
+        None = 0
+        CSS = 1
+        JS = 2
+    End Enum
+
+    Public Class ContentTypes
+        Public Const Css As String = "text/css"
+        Public Const Js As String = "application/x-javascript"
+        Public Const Err As String = "text/plain"
+    End Class
+
+
+
+
+    Sub ProcessRequest(ByVal context As HttpContext) Implements IHttpHandler.ProcessRequest
+        Dim Theme As Theme = SessionBasket.CurrentTheme("")
+        If Theme Is Nothing Then
+            context.Response.ContentType = ContentTypes.Err
+            context.Response.StatusCode = 500
+            Exit Sub
+        End If
+
+
+        context.Response.ContentEncoding = Encoding.Default
+
+        context.Response.Cache.SetExpires(DateTime.Now.Add(cacheDuration))
+        context.Response.Cache.SetMaxAge(cacheDuration)
+        context.Response.Cache.SetCacheability(HttpCacheability.Public) 'HttpCacheRevalidation.AllCaches )
+        context.Response.Cache.VaryByHeaders("Accept-Encoding") = True
+
+        Dim subjects As New List(Of String)
+        Dim type As ContnetType = ContnetType.None
+        Dim version As Integer
+        Try
+            Select Case CType(context.Request.QueryString("type"), ResourceType)
+                Case ResourceType.BottomCSS
+                    type = ContnetType.CSS
+                    context.Response.ContentType = ContentTypes.Css
+                    subjects.Add(context.Server.MapPath("~\Content\webapp_low.css"))
+                    subjects.Add(context.Server.MapPath("~\ContentTheme\" & Theme.ID & "\webapp_low-theme.css"))
+                    subjects.Add(context.Server.MapPath("~\Content\webapp_low.css"))
+                Case ResourceType.BottomJS
+                    type = ContnetType.JS
+                    context.Response.ContentType = ContentTypes.Js
+                    subjects.Add(context.Server.MapPath("~\Scripts\overlaybox.js"))
+                    subjects.Add(context.Server.MapPath("~\Scripts\webapp.js"))
+
+                Case ResourceType.TopCSS
+                    type = ContnetType.CSS
+                    context.Response.ContentType = ContentTypes.Css
+                    subjects.Add(context.Server.MapPath("~\Content\bootstrap.css"))
+                    subjects.Add(context.Server.MapPath("~\Content\Site.css"))
+                    subjects.Add(context.Server.MapPath("~\Content\webapp.css"))
+                    subjects.Add(context.Server.MapPath("~\ContentTheme\" & Theme.ID & "\webapp-theme.css"))
+
+                Case ResourceType.TopJS
+                    type = ContnetType.JS
+                    context.Response.ContentType = ContentTypes.Js
+            End Select
+            version = CInt(context.Request.QueryString("v"))
+        Catch ex As Exception
+            context.Response.ContentType = ContentTypes.Err
+            context.Response.StatusCode = 500
+            Exit Sub
+        End Try
+
+        If type = ContnetType.None OrElse version = 0 Then
+            context.Response.ContentType = ContentTypes.Err
+            context.Response.StatusCode = 500
+            Exit Sub
+        End If
+
+        Dim output As StringBuilder = Nothing
+        Dim cacheKey As String = "resouce" & Theme.ID & "-" & context.Request.QueryString("type") & "-v" & version
+
+        output = context.Application.Item(cacheKey)
+        If output Is Nothing Then
+            output = New StringBuilder
+            For Each file As String In subjects
+                If IO.File.Exists(file) Then
+                    If WriteCompressedFile(context, file, output) = False Then
+                        context.Response.ContentType = ContentTypes.Err
+                        context.Response.StatusCode = 500
+                        Exit Sub
+                    End If
+                End If
+            Next
+            context.Application.Item(cacheKey) = output
+        End If
+
+
+
+
+        Dim incomingEtag As String = context.Request.Headers("If-None-Match")
+
+        Dim etag As String = "\" & output.GetHashCode.ToString() & "\"
+
+        context.Response.Cache.SetETag(etag)
+
+        If String.Compare(incomingEtag, etag) = 0 Then
+            context.Response.Clear()
+            context.Response.StatusCode = System.Net.HttpStatusCode.NotModified
+            context.Response.SuppressContent = True
+        Else
+            context.Response.Write(output)
+        End If
+
+
+        ' compress output if enabled
+        If EnableHttpCompression Then
+            Dim encodingsAccepted As String = context.Request.Headers("Accept-Encoding")
+            If Not (String.IsNullOrEmpty(encodingsAccepted)) Then
+                encodingsAccepted = encodingsAccepted.ToLowerInvariant()
+                If (encodingsAccepted.Contains("deflate")) Then
+                    context.Response.AppendHeader("Content-Encoding", "deflate")
+                    context.Response.Filter = New System.IO.Compression.DeflateStream(context.Response.Filter, System.IO.Compression.CompressionMode.Compress)
+                ElseIf (encodingsAccepted.Contains("gzip")) Then
+                    context.Response.AppendHeader("Content-Encoding", "gzip")
+                    context.Response.Filter = New System.IO.Compression.GZipStream(context.Response.Filter, System.IO.Compression.CompressionMode.Compress)
+                End If
+            End If
+        End If
+
+    End Sub
+
+    ReadOnly Property IsReusable() As Boolean Implements IHttpHandler.IsReusable
+        Get
+            Return False
+        End Get
+    End Property
+
+
+    Sub LogError(text As String)
+        IO.File.AppendAllText("C:\log\mergeResourcError.txt", Now & " - " & text & vbCrLf)
+    End Sub
+
+    Public Function WriteCompressedFile(ByVal context As HttpContext, ByVal fileName As String, output As StringBuilder) As Boolean
+
+        '  string path = HttpContext.Current.Server.MapPath(file);
+        Try
+            Dim folder As String = IO.Path.GetDirectoryName(fileName)
+            Dim file As String = IO.Path.GetFileName(fileName)
+            Using reader As IO.StreamReader = New IO.StreamReader(fileName)
+                If context.Response.ContentType = ContentTypes.Css Then ' AndAlso fileName.Contains("_min") = False Then
+                    output.Append(StripWhitespace(reader.ReadToEnd, folder, file) & vbCrLf)
+                ElseIf context.Response.ContentType = ContentTypes.Js Then
+                    Dim minifier = New Microsoft.Ajax.Utilities.Minifier
+                    Dim s As New Microsoft.Ajax.Utilities.CodeSettings
+                    s.MinifyCode = True
+                    s.TermSemicolons = True
+                    Dim js As String = reader.ReadToEnd
+                    output.Append(minifier.MinifyJavaScript(js, s))
+                Else
+                    output.Append(reader.ReadToEnd)
+                End If
+            End Using
+
+            Return True
+        Catch ex As Exception
+            context.Response.Clear()
+            context.Response.ContentType = ContentTypes.Err
+            context.Response.StatusCode = 500
+            context.Response.Write(ex.Message)
+            LogError(fileName & ex.Message)
+
+            Return False
+        End Try
+
+    End Function
+
+
+    Private Function StripWhitespace(body As String, folder As String, file As String) As String
+        body = Regex.Replace(body, "[a-zA-Z]+#", "#")
+        body = Regex.Replace(body, "[\n\r]+\s*", String.Empty)
+        body = Regex.Replace(body, "\s+", " ")
+        body = Regex.Replace(body, "\s?([:,;{}])\s?", "$1")
+        body = body.Replace(";}", "}")
+        body = Regex.Replace(body, "([\s:]0)(px|pt|%|em)", "$1")
+
+        ' Remove comments from CSS
+        body = Regex.Replace(body, "/\*[\d\D]*?\*/", String.Empty)
+
+        body = body.Replace("  ", String.Empty)
+        body = body.Replace(Environment.NewLine, String.Empty)
+        body = body.Replace(vbTab, String.Empty)
+
+        'If file.EndsWith("user2.css") Then
+        '    'skip url with http, ", '
+        '    body = Regex.Replace(body, "url\(((?!http)(?!\/)(?!\"")(?!\'))", "url(/portals/" & folder & "/$1")
+        'End If
+        'If file.EndsWith("m-style.css") Then
+        '    body = Regex.Replace(body, "url\(([m]\-)", "url(/portals/" & folder & "/../mobile/$1")
+        'End If
+        'body = Regex.Replace(body, "url\(([hbfsg]\-)", "url(/portals/" & folder & "/$1")
+
+
+        'body = body.Replace(" {", "{")
+        'body = body.Replace(" :", ":")
+        'body = body.Replace(": ", ":")
+        'body = body.Replace(", ", ",")
+        'body = body.Replace("; ", ";")
+        'body = body.Replace(";}", "}")
+
+        'sometimes found when retrieving CSS remotely
+        'body = body.Replace("?", String.Empty)
+
+        'body = Regex.Replace(body, "(?<=[>])\s{2,}(?=[<])|(?<=[>])\s{2,}(?=&nbsp;)|(?<=&ndsp;)\s{2,}(?=[<])", String.Empty)
+
+        'Remove comments from CSS
+        'body = Regex.Replace(body, "/\*[\d\D]*?\*/", String.Empty)
+
+        Return body
+
+    End Function
+End Class

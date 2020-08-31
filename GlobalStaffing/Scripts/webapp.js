@@ -3647,9 +3647,6 @@ function renderStates(data) {
 
 
 
-
-
-
 function collectFingerprint() {
     //plugin list
     var x = navigator.plugins.length;

@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -494,6 +491,7 @@
     <Content Include="ContentTheme\3\favicon\manifest.json" />
     <Content Include="ContentTheme\4\favicon\manifest.json" />
     <Content Include="ContentTheme\5\favicon\manifest.json" />
+    <Content Include="mergeResource.ashx" />
     <None Include="Scripts\growl\index.html" />
     <Content Include="Scripts\growl\light-theme.min.css" />
     <Content Include="Scripts\jquery-2.2.4.min.js" />
@@ -653,6 +651,9 @@
     <Compile Include="kyc.aspx.vb">
       <DependentUpon>kyc.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="mergeResource.ashx.vb">
+      <DependentUpon>mergeResource.ashx</DependentUpon>
     </Compile>
     <Compile Include="ReportAdhoc.aspx.designer.vb">
       <DependentUpon>ReportAdhoc.aspx</DependentUpon>
