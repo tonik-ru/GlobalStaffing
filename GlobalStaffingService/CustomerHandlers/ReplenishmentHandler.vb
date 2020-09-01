@@ -95,6 +95,14 @@ Public Class ReplenishmentHandler
 
             Return Nothing
         Else
+            Dim detail = T.Details?.LastOrDefault(Function(x) x.id = T.id AndAlso x.intermediateID = tiID AndAlso x.reserveID = trID AndAlso x.investID = iID AndAlso x.isGas)
+            If detail IsNot Nothing Then
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                Dim pDetail As New List(Of SqlParameter)
+                pDetail.Add(New SqlParameter("@id", detail.id))
+                pDetail.Add(New SqlParameter("@status", 2))
+                Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
+            End If
             Return "skip"
         End If
     End Function
@@ -241,7 +249,7 @@ Public Class ReplenishmentHandler
         Dim dsProfiles As DataSet = Nothing
         Dim Profile As GlobalStaffing.DestinationProfile = Nothing
 
-        Dim fiatAmount As Decimal = 400
+        Dim fiatAmount As Decimal = 1000
 
         Dim client As New ExchangeService.TokensExchangeServiceClient
         Dim accounts As ExchangeService.BalanceAccountInfo() = client.ListBinanceBalances(True).Accounts

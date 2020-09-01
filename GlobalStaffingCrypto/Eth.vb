@@ -249,7 +249,11 @@ Public Class Eth
                 Return TE
             Catch ex As Exception
                 lastException = ex
-                Throw New Exception("Error in SendTransaction", ex)
+                If ex.ToString.IndexOf("already known") > 0 Then
+                    Return TE
+                Else
+                    Throw New Exception("Error in SendTransaction", ex)
+                End If
             Finally
                 Dim rec As New SendTxLogRecord With {.txID = TE.TxID, .err = lastException?.ToString}
                 LogTx("SendTransaction: " & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(rec, Newtonsoft.Json.Formatting.Indented))
@@ -1194,7 +1198,7 @@ Public Class Eth
             _RecommendedGasPrice.Remove("Adjust" + TE.TxID)
         End If
         Dim maxGasPrice = If(String.IsNullOrEmpty(maxGasSpeed), 0, RecommendedGasPrice(maxGasSpeed))
-        If TE.GasPrice < maxGasPrice OrElse (maxGasPrice = 0 AndAlso TE.GasPrice < 200000000000) Then
+        If TE.GasPrice < maxGasPrice OrElse (maxGasPrice = 0 AndAlso TE.GasPrice < 500000000000) Then
             newGasSpeed = "Adjust" + TE.TxID
 
             If maxGasPrice = 0 OrElse CDec(maxGasPrice) >= CDec(TE.GasPrice) * 1.1D Then
@@ -1221,6 +1225,8 @@ Public Class Eth
         End If
 
         Return (Await SendTransaction(privateKey, TE).ConfigureAwait(False))
+
+
         'Return (Await SendAsync(details.From, privateKey, details.To, coin, CDec(details.amount), newGasSpeed, 3, details.Nonce).ConfigureAwait(False))
     End Function
 
