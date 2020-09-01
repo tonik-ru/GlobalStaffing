@@ -168,7 +168,7 @@ Public Class siteSchedule
             "                <td>" & CDate(R("startDate")).ToShortDateString & "</td>" &
             "                <td>" & endDate & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & interval & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("amount").ToString & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & R("amount").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("coinCode").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & lastTransaction & "</td>" &
             "                <td Class=""action"">" &

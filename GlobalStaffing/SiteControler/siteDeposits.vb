@@ -57,7 +57,7 @@ Public Class siteDeposits
             html.Append("<tr Class="" gridRow"" onclick="" gridToggleRow(this)"">" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & " " & CDate(R("createDate")).ToShortTimeString & "</td>" &
                     "                <td Class="" text-center d-none d-lg-table-cell"">" & status & "</td>" &
-                    "                <td Class="" text-center d-none d-lg-table-cell"">" & FormatCurrency(R("amount")) & "</td>" &
+                    "                <td Class="" text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(R("amount")) & "</td>" &
                     "                <td Class="" text-center d-none d-lg-table-cell nowrap"">" & If(R("source") = 1 OrElse R("source") = 2, "Coinbase", "Wallet") & "</td>" &
                     "           </tr>")
 

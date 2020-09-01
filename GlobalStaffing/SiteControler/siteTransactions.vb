@@ -420,7 +420,7 @@ Public Class siteTransactions
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & x.Description(0) & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & x.Merchant.Name & "<br/><span class='muted'>" & x.Merchant.City & " " & x.Merchant.State & "</span></td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"" style='font-weight:600'>" & amount & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"" style='font-weight:600'>" & amount & "</td>" &
                     "           </tr>")
             Next
             html.Append(
@@ -481,7 +481,7 @@ Public Class siteTransactions
                     "                <td>" & dt.ToShortDateString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & x.Name & "<br/><span class='muted'>" & Join(x.Category.ToArray, " / ") & "</span></td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & amount & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & amount & "</td>" &
                     "           </tr>")
             Next
 

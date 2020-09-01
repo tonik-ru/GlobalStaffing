@@ -140,7 +140,7 @@ Public Class siteDepositSchedule
                 "                <td class='nowrap'>USDC</td>" &
                 "                <td class=""text-center d-none d-sm-table-cell"">" & If(R("lastRun").ToString <> "", CDate(R("lastRun")).ToShortDateString, "--") & "</td>" &
                 "                <td class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Common.ConvertDecimal(R("minBalance"))) & "</td>" &
-                "                <td class=""text-center d-none d-lg-table-cell"">" & If(R("transferAmount").ToString <> "", FormatCurrency(R("transferAmount")), "any") & "</td>" &
+                "                <td class=""text-center d-none d-lg-table-cell nowrap"">" & If(R("transferAmount").ToString <> "", FormatCurrency(R("transferAmount")), "any") & "</td>" &
                 "                <td Class=""text-center d-none d-lg-table-cell"">" & R("frequency") & " days</td>" &
                 "                <td Class=""text-center d-none d-sm-table-cell"">" & lastCheck & "</td>" &
                 "                <td Class=""action"">" &

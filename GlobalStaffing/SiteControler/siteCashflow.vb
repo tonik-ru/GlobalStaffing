@@ -103,9 +103,9 @@ Public Class siteCashflow
                         For Each r2 As DataRow In R.GetChildRows("Details")
                             html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
                                         <td>" & CDate(r2("createDate")).ToShortDateString & "</td>
-                                        <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(r2("transactionAmount")) & "</td>
+                                        <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(r2("transactionAmount")) & "</td>
                                         <td Class=""text-center d-none d-lg-table-cell"">" & r2("name").ToString & "</td>
-                                        <td Class=""text-center d-none d-lg-table-cell"">" & r2("amount") & "</td>
+                                        <td Class=""text-center d-none d-lg-table-cell nowrap"">" & r2("amount") & "</td>
                                    </tr>")
                         Next
 
@@ -176,9 +176,9 @@ Public Class siteCashflow
                         summary(R("Name")).Value2 += CDec(R("transactionAmount"))
                         details(R("name")).Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
                                         <td>" & CDate(R("dt")).ToShortDateString & "</td>
-                                        <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("amount") * -1) & "</td>
+                                        <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(R("amount") * -1) & "</td>
                                         <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("spent") * -1) & "</td>
-                                        <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency((R("amount") - R("spent")) * -1) & "</td>
+                                        <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency((R("amount") - R("spent")) * -1) & "</td>
                                    </tr>")
                     Next
 

@@ -310,7 +310,7 @@ svg.svg-40 { width: 40px !important; height: 40px !important; }
 
 .btn-secondary:focus, .btn-secondary.focus { box-shadow: none !important; }
 
-.form-control { border-color: #e7e9ea; }
+.form-control { border-color: #d1d4d6; }
 
 span.smaller, p.smaller { font-size: 12px; }
 span.smaller > a { font-size: 12px; }
@@ -523,7 +523,7 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .gsContextMenu .gs_cmw > hr { margin:6px 0;}
 /* context custom dropdown mode */
 .gsContextMenu[data-dropdown] { width: 100%; position: relative; height: auto; }
-.gsContextMenu[data-dropdown] > span { display: block; padding: 10px 35px 10px 25px; border: 1px solid #e7e9ea; width: 100%; background: white; border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position: relative; z-index: 5; font-size: 14px; line-height: 23px; height: 45px; }
+.gsContextMenu[data-dropdown] > span { display: block; padding: 10px 35px 10px 25px; border: 1px solid #d1d4d6; width: 100%; background: white; border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position: relative; z-index: 5; font-size: 14px; line-height: 23px; height: 45px; }
 .gsContextMenu.active[data-dropdown] > span, .gsContextMenu.active[data-dropdown] > span:hover { }
 .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15px rgba(7, 17, 51, 0.10); }
 .gsContextMenu[data-dropdown] > span:after { position: absolute; display: block; content: ""; top: 0; right: 0; width: 26px; height: 100%; background: white; z-index: 1; }
@@ -635,7 +635,7 @@ table.collapsible > tbody > tr:not([onclick]).active > td table tr td { border-b
 
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary { white-space: nowrap; background: #57688e; border-color: #57688e; }
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary:hover, .s2fa_box.widget-form btn.btn-secondary:hover { background: #1d3263; border-color: #1d3263; }
-.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #e7e9ea; margin-left: 2px; }
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #d1d4d6; margin-left: 2px; }
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default svg, .s2fa_box.widget-form .btn.btn-default svg { width: 14px; height: 14px; color: black; top: -1px; }
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default:hover, .s2fa_box.widget-form .btn.btn-default:hover { background: #f1f1f1; }
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default.wire, .s2fa_box.widget-form .btn.btn-default.wire { border: 1px solid black; line-height: 21px; }
@@ -2279,7 +2279,7 @@ div.pac-container { z-index: 1001;}
     .gs-logo-login { margin-bottom: 30px; }
 
     .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary { font-size: 13px; height: 36px; line-height: 21px; }
-    .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #e7e9ea; }
+    .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #d1d4d6; }
 
     /* hamburger */
     .hamM .hdr_user { margin: 10px 20px; }
