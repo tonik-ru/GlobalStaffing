@@ -1479,6 +1479,9 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private DepositAddressField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private EstimatedFinishDateField As Date
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1491,6 +1494,19 @@ Namespace ExchangeService
             End Get
             Set
                 Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property DepositAddress() As String
+            Get
+                Return Me.DepositAddressField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.DepositAddressField, value) <> true) Then
+                    Me.DepositAddressField = value
+                    Me.RaisePropertyChanged("DepositAddress")
+                End If
             End Set
         End Property
         
@@ -1555,6 +1571,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ExternalTaskIdField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private FundsSourceField As ExchangeService.FundsSource
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private InputField As ExchangeService.AssetAmount
@@ -1672,6 +1691,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.ExternalTaskIdField, value) <> true) Then
                     Me.ExternalTaskIdField = value
                     Me.RaisePropertyChanged("ExternalTaskId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property FundsSource() As ExchangeService.FundsSource
+            Get
+                Return Me.FundsSourceField
+            End Get
+            Set
+                If (Me.FundsSourceField.Equals(value) <> true) Then
+                    Me.FundsSourceField = value
+                    Me.RaisePropertyChanged("FundsSource")
                 End If
             End Set
         End Property
@@ -2181,6 +2213,26 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="FundsSource", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum FundsSource As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        None = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Wallet = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Bank = 2
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ExchangeFunds = 3
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitDeposit = 4
+    End Enum
+    
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
      System.Runtime.Serialization.DataContractAttribute(Name:="WalletAssetAmount", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
@@ -2389,6 +2441,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TransactionsField() As ExchangeService.TransactionInfo
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private USDCAmountUserWillReceiveField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WalletTxIdField As String
@@ -2603,6 +2658,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.TransactionsField, value) <> true) Then
                     Me.TransactionsField = value
                     Me.RaisePropertyChanged("Transactions")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property USDCAmountUserWillReceive() As Decimal
+            Get
+                Return Me.USDCAmountUserWillReceiveField
+            End Get
+            Set
+                If (Me.USDCAmountUserWillReceiveField.Equals(value) <> true) Then
+                    Me.USDCAmountUserWillReceiveField = value
+                    Me.RaisePropertyChanged("USDCAmountUserWillReceive")
                 End If
             End Set
         End Property
@@ -5949,6 +6017,69 @@ Namespace ExchangeService
         Terminated = 2
     End Enum
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ExchangeTaskDepositDetails", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class ExchangeTaskDepositDetails
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeTaskIdField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TxIdField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeTaskId() As Integer
+            Get
+                Return Me.ExchangeTaskIdField
+            End Get
+            Set
+                If (Me.ExchangeTaskIdField.Equals(value) <> true) Then
+                    Me.ExchangeTaskIdField = value
+                    Me.RaisePropertyChanged("ExchangeTaskId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property TxId() As String
+            Get
+                Return Me.TxIdField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.TxIdField, value) <> true) Then
+                    Me.TxIdField = value
+                    Me.RaisePropertyChanged("TxId")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
@@ -6092,6 +6223,12 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetServiceState", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetServiceStateResponse")>  _
         Function GetServiceStateAsync() As System.Threading.Tasks.Task(Of ExchangeService.ServiceState)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDepositDetails", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDepositDetailsResponse")>  _
+        Sub SetExchangeTaskDepositDetails(ByVal req As ExchangeService.ExchangeTaskDepositDetails)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDepositDetails", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDepositDetailsResponse")>  _
+        Function SetExchangeTaskDepositDetailsAsync(ByVal req As ExchangeService.ExchangeTaskDepositDetails) As System.Threading.Tasks.Task
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -6307,6 +6444,14 @@ Namespace ExchangeService
         
         Public Function GetServiceStateAsync() As System.Threading.Tasks.Task(Of ExchangeService.ServiceState) Implements ExchangeService.ITokensExchangeService.GetServiceStateAsync
             Return MyBase.Channel.GetServiceStateAsync
+        End Function
+        
+        Public Sub SetExchangeTaskDepositDetails(ByVal req As ExchangeService.ExchangeTaskDepositDetails) Implements ExchangeService.ITokensExchangeService.SetExchangeTaskDepositDetails
+            MyBase.Channel.SetExchangeTaskDepositDetails(req)
+        End Sub
+        
+        Public Function SetExchangeTaskDepositDetailsAsync(ByVal req As ExchangeService.ExchangeTaskDepositDetails) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.SetExchangeTaskDepositDetailsAsync
+            Return MyBase.Channel.SetExchangeTaskDepositDetailsAsync(req)
         End Function
     End Class
 End Namespace

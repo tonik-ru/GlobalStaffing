@@ -48,6 +48,8 @@
     Public Property Fees As ExchangeService.Fee()
     Public Property PurchasedGiftCard As String
     Public Property SentToDestination As Boolean
+    Public Property DepositAddress As String
+
 
     Public Class WithdrawalInfo
         Public Property AddressTag As String

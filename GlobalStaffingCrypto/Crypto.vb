@@ -498,6 +498,7 @@ Public Class Crypto
                 Addresses.Add(New AddressInfo With {.Address = rw.address, .Tag = rw.Tag})
             Next
         End If
+        Dim FundsSource As FundsSource = FundsSource.None
         Dim source As ExchangeService.WalletAccount
         If fromWallet IsNot Nothing Then
             source = New ExchangeService.WalletAccount With {
@@ -505,7 +506,9 @@ Public Class Crypto
             .PrivateKey = fromWallet.privateKey
             }
             Addresses.Add(New AddressInfo With {.Address = fromWallet.address, .Tag = fromWallet.Tag})
+            FundsSource = FundsSource.Wallet
         Else
+            FundsSource = FundsSource.AwaitDeposit
             source = Nothing
         End If
 
@@ -532,7 +535,8 @@ Public Class Crypto
             .SecondExchangeInfo = secondExchange,
             .WithdrawToBankExchangeInfo = If(withdrawToBank, withdrawToBankExchangeInfo, Nothing),
             .RefundAddress = RefundAddress,
-            .RefundAmount = RefundAmount
+            .RefundAmount = RefundAmount,
+            .FundsSource = FundsSource
         }
         'Newtonsoft.Json.JsonConvert.SerializeObject(req,Newtonsoft.Json.Formatting.Indented)
         Dim res = Await client.CreateExchangeTaskV2Async(req).ConfigureAwait(False)
@@ -540,7 +544,17 @@ Public Class Crypto
         ret.TaskID = res.ExchangeTaskId
         ret.EstimatedFinishDate = res.EstimatedFinishDate
         ret.State = ExchangeTaskState.New
+        ret.DepositAddress = res.DepositAddress
         Return ret
+    End Function
+
+    Public Shared Async Function SetExchangeTaskDepositDetails(ticketID As Integer, txID As String) As Task
+        Dim client As New ExchangeService.TokensExchangeServiceClient()
+        Dim req As New ExchangeTaskDepositDetails() With {
+            .ExchangeTaskId = ticketID,
+            .TxId = txID
+            }
+        Await client.SetExchangeTaskDepositDetailsAsync(req).ConfigureAwait(False)
     End Function
 
     Private Shared Function CreateAssetInfo(coin As CryptoCoin) As AssetInfo

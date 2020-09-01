@@ -214,6 +214,7 @@
   <xs:element name="ExchangeUrgency" nillable="true" type="tns:ExchangeUrgency" />
   <xs:complexType name="CreateExchangeTaskResult">
     <xs:sequence>
+      <xs:element minOccurs="0" name="DepositAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="EstimatedFinishDate" type="xs:dateTime" />
       <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
     </xs:sequence>
@@ -226,6 +227,7 @@
       <xs:element minOccurs="0" name="ClientId" nillable="true" type="xs:int" />
       <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="ExternalTaskId" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="FundsSource" type="tns:FundsSource" />
       <xs:element minOccurs="0" name="Input" nillable="true" type="tns:AssetAmount" />
       <xs:element minOccurs="0" name="IntermediateWallets" nillable="true" type="tns:ArrayOfWalletAccount" />
       <xs:element minOccurs="0" name="Output" nillable="true" type="tns:AssetOutput" />
@@ -253,6 +255,16 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ExchangeAccountAuth" nillable="true" type="tns:ExchangeAccountAuth" />
+  <xs:simpleType name="FundsSource">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="None" />
+      <xs:enumeration value="Wallet" />
+      <xs:enumeration value="Bank" />
+      <xs:enumeration value="ExchangeFunds" />
+      <xs:enumeration value="AwaitDeposit" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="FundsSource" nillable="true" type="tns:FundsSource" />
   <xs:complexType name="AssetAmount">
     <xs:sequence>
       <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
@@ -332,6 +344,7 @@
       <xs:element minOccurs="0" name="SentAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="State" type="tns:ExchangeTaskState" />
       <xs:element minOccurs="0" name="Transactions" nillable="true" type="tns:ArrayOfTransactionInfo" />
+      <xs:element minOccurs="0" name="USDCAmountUserWillReceive" type="xs:decimal" />
       <xs:element minOccurs="0" name="WalletTxId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Withdrawal" nillable="true" type="tns:WithdrawInfo" />
       <xs:element minOccurs="0" name="WithdrawalToBank" nillable="true" type="tns:WithdrawInfo" />
@@ -875,4 +888,11 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="ServiceState" nillable="true" type="tns:ServiceState" />
+  <xs:complexType name="ExchangeTaskDepositDetails">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
+      <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ExchangeTaskDepositDetails" nillable="true" type="tns:ExchangeTaskDepositDetails" />
 </xs:schema>
