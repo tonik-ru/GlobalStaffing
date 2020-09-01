@@ -239,14 +239,21 @@ Public Class Eth
         Dim account As New Account(privateKey)
         Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
         Await Log("SendTransaction").ConfigureAwait(False)
+        Dim lastException As Exception = Nothing
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
-            Dim txID = Await web3.Eth.Transactions.SendRawTransaction.SendRequestAsync(TE.RawTx).ConfigureAwait(False)
-            TE.TxID = txID
-            Return TE
-        Catch ex As Exception
-            Throw New Exception("Error in SendTransaction", ex)
+            Try
+                Dim txID = Await web3.Eth.Transactions.SendRawTransaction.SendRequestAsync(TE.RawTx).ConfigureAwait(False)
+                TE.TxID = txID
+                Return TE
+            Catch ex As Exception
+                lastException = ex
+                Throw New Exception("Error in SendTransaction", ex)
+            Finally
+                Dim rec As New SendTxLogRecord With {.txID = TE.TxID, .err = lastException?.ToString}
+                LogTx("SendTransaction: " & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(rec, Newtonsoft.Json.Formatting.Indented))
+            End Try
         Finally
             NodeAccessLimit.Release(1)
         End Try
@@ -281,25 +288,25 @@ Public Class Eth
             If ex.ToString.IndexOf("timeout") < 0 Then Throw
         Finally
             Dim rec As New SendTxLogRecord With {.tx = ti, .txID = txHash, .err = lastException?.ToString, .gasDetails = logGas, .nonceDetails = logNonce}
-            LogTx("SendAsync: " & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(rec, Newtonsoft.Json.Formatting.Indented))
+            LogTx("PrepareSendAsync: " & vbCrLf & Newtonsoft.Json.JsonConvert.SerializeObject(rec, Newtonsoft.Json.Formatting.Indented))
         End Try
         If lastException?.ToString.IndexOf("timeout") >= 0 AndAlso String.IsNullOrEmpty(txHash) = False Then
-            For i As Integer = 1 To 10
-                Dim trx = Await Web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txHash).ConfigureAwait(False)
-                If trx IsNot Nothing Then
-                    Return New TransferEvent(Coin, txHash) With {.GasLimit = trx.Gas.Value,
-                                                        .GasPrice = trx.GasPrice.Value,
-                                                        .Nonce = trx.Nonce.Value,
-                                                        .From = ti.From,
-                                                        .To = ti.To,
-                                                        .Amount = CDec(ti.Value.Value)}
-                End If
-                Await Task.Delay(5000).ConfigureAwait(False)
-            Next
-            Throw New LostTransactionException("Failed to recover from timeout", txHash, ti.From, ti.To, Nothing, ti.Value, Nothing, ti)
+            'For i As Integer = 1 To 10
+            '    Dim trx = Await Web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txHash).ConfigureAwait(False)
+            '    If trx IsNot Nothing Then
+            '        Return New TransferEvent(Coin, txHash) With {.GasLimit = trx.Gas.Value,
+            '                                            .GasPrice = trx.GasPrice.Value,
+            '                                            .Nonce = trx.Nonce.Value,
+            '                                            .From = ti.From,
+            '                                            .To = ti.To,
+            '                                            .Amount = CDec(ti.Value.Value)}
+            '    End If
+            '    Await Task.Delay(5000).ConfigureAwait(False)
+            'Next
+            'Throw New LostTransactionException("Failed to recover from timeout", txHash, ti.From, ti.To, Nothing, ti.Value, Nothing, ti)
         End If
         If lastException IsNot Nothing Then
-            Throw New Exception("Error on sending transaction. Possibly lost transaction: " & txHash, lastException)
+            Throw New Exception("Error on preparing transaction. ", lastException)
         End If
 
         Return New TransferEvent(Coin, txID) With {.RawTx = rawtx,

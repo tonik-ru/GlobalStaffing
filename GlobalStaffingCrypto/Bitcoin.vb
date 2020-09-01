@@ -99,7 +99,7 @@ Public Class Bitcoin
         End If
     End Function
 
-    Public Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, feeRate As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing) As Task(Of String)
+    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, feeRate As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing) As Task(Of TransferEvent)
         If coin.CoinCode.ToLower <> "btc" Then Return Nothing
         Dim key As New BitcoinSecret(privateKey)
         If String.IsNullOrEmpty(feeRate) Then feeRate = "average"
@@ -134,16 +134,19 @@ Public Class Bitcoin
             x.Sequence = UInteger.MaxValue - 100
         Next
         builder.SignTransactionInPlace(t)
+        Return New TransferEvent(btccoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = amount, .From = fromAddress, .[To] = toAddress}
+    End Function
 
+    Public Shared Async Function SendTransaction(TE As TransferEvent) As Task(Of TransferEvent)
         Dim uri As New Uri(NodeUrl)
         Dim ep As New IPEndPoint(IPAddress.Parse(uri.Host), uri.Port)
         Using n = Await Node.ConnectAsync(Network.Main, ep).ConfigureAwait(False)
             n.VersionHandshake()
-            Await n.SendMessageAsync(New InvPayload(InventoryType.MSG_TX, t.GetHash())).ConfigureAwait(False)
-            Await n.SendMessageAsync(New TxPayload(t)).ConfigureAwait(False)
+            Await n.SendMessageAsync(New InvPayload(InventoryType.MSG_TX, TE.RawBtcTx.GetHash())).ConfigureAwait(False)
+            Await n.SendMessageAsync(New TxPayload(TE.RawBtcTx)).ConfigureAwait(False)
             Await Task.Delay(500).ConfigureAwait(False)
         End Using
-        Return t.GetHash.ToString()
+        Return TE
     End Function
 
     Friend Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
@@ -386,5 +389,26 @@ Public Class Bitcoin
     Public Shared Function GetWalletAddress(pk As String) As String
         Dim key As New BitcoinSecret(pk)
         Return key.GetAddress(ScriptPubKeyType.Legacy).ToString
+    End Function
+
+    Public Shared Async Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger))
+        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
+        Dim height = Await client.GetBlockCountAsync().ConfigureAwait(False)
+        Dim response = Await client.SendCommandAsync("getblockstats", height).ConfigureAwait(False)
+        Dim p0 = CDec(response.Result("feerate_percentiles")(0))
+        Dim p1 = CDec(response.Result("feerate_percentiles")(1))
+        Dim p3 = CDec(response.Result("feerate_percentiles")(3))
+
+        Dim output As New Dictionary(Of String, BigInteger)
+        output.Add("safeLow", New BigInteger(CULng(Math.Floor(p0 * 0.8))))
+        output.Add("average", New BigInteger(CULng(Math.Floor((p0 + p1) / 2))))
+        output.Add("fast", New BigInteger(CULng(p1)))
+        output.Add("fastest", New BigInteger(CULng(p3)))
+
+        Return output
+
+
+        response.ToString()
+        Return Nothing
     End Function
 End Class

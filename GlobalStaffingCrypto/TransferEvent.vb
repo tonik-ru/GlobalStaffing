@@ -69,6 +69,7 @@ Public Class TransferEvent
     Public Property BlockDate As Date
     Public Property TxID As String
     Public Property RawTx As String
+    Public Property RawBtcTx As NBitcoin.Transaction
     Public Property LastError As Exception
 
     Public Property GasLimit As BigInteger

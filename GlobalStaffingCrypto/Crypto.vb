@@ -43,7 +43,7 @@ Public Class Crypto
 
     Public Shared Async Function SendTransaction(coin As CryptoCoin, privateKey As String, TE As TransferEvent) As Task(Of TransferEvent)
         If coin.CoinCode.ToLower = "btc" Then
-            Return Nothing
+            Return Await Bitcoin.SendTransaction(TE).ConfigureAwait(False)
         Else
             Return Await Eth.SendTransaction(privateKey, TE).ConfigureAwait(False)
         End If
@@ -52,11 +52,7 @@ Public Class Crypto
     Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As HexBigInteger = Nothing) As Task(Of TransferEvent)
         If coin.CoinCode.ToLower = "btc" Then
             Try
-                Dim txID = Await Bitcoin.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
-                Dim te = New TransferEvent(coin, txID)
-                te.From = fromAddress
-                te.To = toAddress
-                te.Amount = amount
+                Dim te = Await Bitcoin.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
                 Return te
             Catch ex As Exception
                 Return New TransferEvent(ex)
