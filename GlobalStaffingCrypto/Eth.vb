@@ -1198,7 +1198,7 @@ Public Class Eth
             _RecommendedGasPrice.Remove("Adjust" + TE.TxID)
         End If
         Dim maxGasPrice = If(String.IsNullOrEmpty(maxGasSpeed), 0, RecommendedGasPrice(maxGasSpeed))
-        If TE.GasPrice < maxGasPrice OrElse (maxGasPrice = 0 AndAlso TE.GasPrice < 500000000000) Then
+        If TE.GasPrice < maxGasPrice OrElse (maxGasPrice = 0 AndAlso TE.GasPrice < 550000000000) Then
             newGasSpeed = "Adjust" + TE.TxID
 
             If maxGasPrice = 0 OrElse CDec(maxGasPrice) >= CDec(TE.GasPrice) * 1.1D Then
