@@ -710,11 +710,18 @@ Public Class Settings
                     deviceIcon = "android.svg"
                 End If
 
+                Dim deviceName As String = "Unrecognized Device"
+                If (R("name").ToString <> "") Then
+                    deviceName = R("name")
+                ElseIf (R("fpOs").ToString <> "") Then
+                    deviceName = R("fpOs") & " " & R("fpOsVersion")
+                End If
+
                 Dim invalidated As String = ""
 
                 html.Append("<div class='dataCard " & invalidated & "' data-id=''>")
                 html.Append("   <div class='dc-content'>")
-                html.Append("       <div class='devices_img'><img src='/Content/icons/app/devices/" & deviceIcon & "'/> <span class='devices_n'>" & If(R("name").ToString <> "", R("name"), R("fpOs") & " " & R("fpOsVersion")) & "</span> </div>")
+                html.Append("       <div class='devices_img'><img src='/Content/icons/app/devices/" & deviceIcon & "'/> <span class='devices_n'>" & deviceName & "</span> </div>")
                 html.Append("       <div class='devices_info'>")
                 html.Append("           <div class='row'>")
                 html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
