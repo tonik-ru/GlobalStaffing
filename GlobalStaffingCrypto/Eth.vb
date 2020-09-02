@@ -1201,7 +1201,7 @@ Public Class Eth
         If TE.GasPrice < maxGasPrice OrElse (maxGasPrice = 0 AndAlso TE.GasPrice < 550000000000) Then
             newGasSpeed = "Adjust" + TE.TxID
 
-            If maxGasPrice = 0 OrElse CDec(maxGasPrice) >= CDec(TE.GasPrice) * 1.1D Then
+            If maxGasPrice = 0 OrElse CDec(maxGasPrice) >= CDec(TE.GasPrice) Then
                 _RecommendedGasPrice(newGasSpeed) = CDec(TE.GasPrice) * 1.1D
             Else
                 Return New TransferEvent(coin, TE.TxID)
