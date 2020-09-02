@@ -124,9 +124,9 @@ Public Class Form1
         '**** replace transaction
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
         'Dim amount As Decimal = 0
-        'Dim nonce As New HexBigInteger(3138)
+        'Dim nonce As New HexBigInteger(874)
         ''Dim pK = Await Common.GetVaultStringAsync("e6BxmNq68YQqH2IPM78a5WrkUSuF7ZMi6i83AZFm/AE58mVzxDgecULTEbqQdpuf04aK0806C5OVKpReA1HOke1abPRPMy6iGaGTeA66G/0ZF+uKFMON/Ldtm8RM9X5V/IvQ9JT2VNgN2Q3OEyvAu/dqNBVUz3V1VycSt2I1esE=").ConfigureAwait(False)
-        'Dim pK = "48EF64896F3515BF844990F87933EECFFBBC1B4F63F7A407A00B159E300928CE"
+        'Dim pK = "52F5FA0A45A4FDF5AB45D0E26D70E97C517371002B6DDBED16D97A71CDBFC14E"
         'Dim from = Eth.GetWalletAddress(pK)
         'Dim te = Await GlobalStaffingCrypto.Eth.PrepareSendAsync(from, pK, from,
         '                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
@@ -172,11 +172,11 @@ Public Class Form1
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 45)
-        'wait GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 15)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 61)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 15)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 104)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 60)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 71)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 55)
         Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 69)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
@@ -240,26 +240,27 @@ Public Class Form1
 
             'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
 
-            'Dim keyID = "d7a/J8/RUQdEyKbsewGNuqkQuW6R9IA3PvnjVejf+pgZkfH+ERT+U7StG3DOXamLRh3ru58cR4kGUmyIeMtFt/SNAtgTnqTPfv3GkWhyQbSQW11xufBp77bQj8ZOtFNG3dmXiQK5FvcU0FuLL2yZ6Fuzzts32r1pmfA/Dc5s3hecTLLm++zUIlrY/xCwrwve"
+            'Dim keyID = "GFnfg7fc8PK1qcna6tQeYBKL1KwRz7zlu6o+/404+/o381QwVbScB6IKCXMFtDE8rn+btbGFr+9GkqhX2uXMNkHjdeHQz6Umtxs5kPWmADsYTKSPV37uBufDxQiIBAYoRz652t6cgGjQlnD6en729aVmhr0awFqsUANKHstzZUnHj7O9voIv9/13FXaqqOsF"
             'Dim signerKeyID = "FUl4EuKP1vUu1B5ZSyj1foftSXKaJLIxd2d6H2KdiwGRlvKRWCmxfihfbdcBJ5kIbPqpLrL3qPX3EKtl8OTqCxnzk+rDjeXAJQJhsbE3QfX75RbbqD/mfzDIYsTRZCf4CMEQggO5R8e2q1OrKbSOML9BKbr1M/1hB38ss2IapjxO8gGAuQj8AcZTwwptIFIr"
-            'Dim toAddress = "0x300A055E6a8e75893FE67de339fD4160e49696De"
-            'Dim amount = 5D
-            'Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
+            'Dim toAddress = "0xD62897AbcBC39d0d90c8CD400396365D67166004"
+            'Dim amount = 1D
+            'Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 18))
             'Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
-            'Dim sK = Await Common.GetVaultStringAsync(signerKeyID).ConfigureAwait(False)
+            ''Dim sK = Await Common.GetVaultStringAsync(signerKeyID).ConfigureAwait(False)
             ''Dim pK = "52F5FA0A45A4FDF5AB45D0E26D70E97C517371002B6DDBED16D97A71CDBFC14E"
-            ''Dim sK As String = Nothing
+            'Dim sK As String = Nothing
             ''Dim from = Eth.GetWalletAddress(pK)
-            'Dim from = "0xd4b34f88d94c98b8efc692b4c484e8e2d5f523d6"
+            'Dim from = "0x8Da7E4397c10715e6DcbF702832Bfc615d2606D7"
             ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
             ''                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
             ''                                      coinAmount, "average",nothing).ConfigureAwait(False)
-            'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, sK, toAddress,
-            '                                  New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-            '                                  coinAmount, Nothing, Nothing).ConfigureAwait(False)
-            ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-            ''                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-            ''                                      coinAmount, "fast",nothing).ConfigureAwait(False)
+            ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, sK, toAddress,
+            ''                                  New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+            ''                                  coinAmount, Nothing, Nothing).ConfigureAwait(False)
+            'Dim te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(from, pK, sK, toAddress,
+            '                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+            '                                      coinAmount, "fast", Nothing).ConfigureAwait(False)
+            'Dim result = Await GlobalStaffingCrypto.Crypto.SendTransaction(New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18}, pK, te).ConfigureAwait(False)
             'result.ToString()
         Catch ex As Exception
             ex.ToString()
