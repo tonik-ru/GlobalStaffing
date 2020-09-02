@@ -242,6 +242,8 @@ Public Class ReplenishmentHandler
     End Function
 
     Private Async Function CheckExchangeReserve(SourceProfileID As Integer) As Task(Of Boolean)
+        Return True
+
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         Dim DT As DataTable

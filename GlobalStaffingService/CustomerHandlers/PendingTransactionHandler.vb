@@ -31,7 +31,7 @@ Public Class PendingTransactionHandler
     End Sub
 
     Const ReplenishmentReserve As Decimal = 0.0015
-    Const useIntermediateThreshold As Decimal = 15000
+    Const useIntermediateThreshold As Decimal = 0
 
     Shared Property Rnd As Random
 

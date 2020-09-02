@@ -122,20 +122,20 @@ Public Class Form1
 
 
         '**** replace transaction
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
-        'Dim amount As Decimal = 0
-        'Dim nonce As New HexBigInteger(874)
-        ''Dim pK = Await Common.GetVaultStringAsync("e6BxmNq68YQqH2IPM78a5WrkUSuF7ZMi6i83AZFm/AE58mVzxDgecULTEbqQdpuf04aK0806C5OVKpReA1HOke1abPRPMy6iGaGTeA66G/0ZF+uKFMON/Ldtm8RM9X5V/IvQ9JT2VNgN2Q3OEyvAu/dqNBVUz3V1VycSt2I1esE=").ConfigureAwait(False)
-        'Dim pK = "52F5FA0A45A4FDF5AB45D0E26D70E97C517371002B6DDBED16D97A71CDBFC14E"
-        'Dim from = Eth.GetWalletAddress(pK)
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
+        Dim amount As Decimal = 2.84D
+        Dim nonce 'As New HexBigInteger(886)
+        'Dim pK = Await Common.GetVaultStringAsync("FvSB18EatDOT9E2DbF7TZKYw7BBVS91wHarPSPChPfdxJa4BsnisfB6Oi0zdGQZGPgxAkGcR71iAhOVPE8coEyiOODoWiac3MXE9WVVCmGzEZCGFSplsT21N7WBNrdE+6Jm91NOxGZLlVjKcp7bzhQ==").ConfigureAwait(False)
+        Dim pK = "52F5FA0A45A4FDF5AB45D0E26D70E97C517371002B6DDBED16D97A71CDBFC14E"
+        Dim from = Eth.GetWalletAddress(pK)
+        Dim te = Await GlobalStaffingCrypto.Eth.PrepareSendAsync(from, pK, "0xc4B43133D0C8C2d068e0002C16AfFBa0bf4CC301",
+                                              New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+                                              amount * Math.Pow(10, 18), "fast", 3, nonce).ConfigureAwait(False)
         'Dim te = Await GlobalStaffingCrypto.Eth.PrepareSendAsync(from, pK, from,
-        '                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-        '                                      amount * Math.Pow(10, 18), "fast", 3, nonce).ConfigureAwait(False)
-        ''Dim te = Await GlobalStaffingCrypto.Eth.PrepareSendAsync(from, pK, from,
-        ''                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
-        ''                                      amount * Math.Pow(10, 6), "fast", 3, nonce).ConfigureAwait(False)
-        'Dim result = Await GlobalStaffingCrypto.Eth.SendTransaction(pK, te).ConfigureAwait(False)
-        'result.ToString()
+        '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
+        '                                      amount * Math.Pow(10, 6), "fast", 3, nonce).ConfigureAwait(False)
+        Dim result = Await GlobalStaffingCrypto.Eth.SendTransaction(pK, te).ConfigureAwait(False)
+        result.ToString()
 
 
         'Dim api As New CoinLoanApi.ApiClient("25ccadf387c0a0f47af56905f271b262", "623f37e4827f79ccece6abd9acf6915315041f048c664387197ac4b1ad111cda", "coinloan", "fH33avstOkRzhp8Qc8")
@@ -176,8 +176,8 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 15)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 104)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 60)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 3)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 69)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 32)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
