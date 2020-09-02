@@ -211,14 +211,14 @@ Public Class siteTransactions
                         End Select
 
                         If CDate(R("createDate")) > Now Then
-                            status = "Scheduled - " & Common.DateText(CDate(R("createDate")), 2) &
+                            status = "<span class='mt-1 mb-1 dib'>Scheduled - " & Common.DateText(CDate(R("createDate")), 2) & "</span>" &
                                     "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a>"
                             inputNeeded = False
                             cancelAllowed = False
                         ElseIf inputNeeded Then
                             status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & "," & R("exchangeTicketID") & ")' style=""display:block;"">Enter Bitpay URL</a>"
                         ElseIf cancelling Then
-                            status = "Cancelling ..."
+                            status = "<span class='mt-1 mb-1 dib'>Cancelling ...</span>"
                         ElseIf (confirmStatus = eTransactionStatus.Processing _
                                     OrElse confirmStatus = eTransactionStatus.ProcessingInt _
                                      OrElse confirmStatus = eTransactionStatus.Step6 _
@@ -226,12 +226,12 @@ Public Class siteTransactions
                                       OrElse confirmStatus = eTransactionStatus.SentToDestination) AndAlso R("exchangeState").ToString <> "" Then 'processing
                             status = SessionBasket.ProcessingState(R("id"), Val(R("exchangeState").ToString), True)
                         ElseIf confirmStatus = eTransactionStatus.AdminConfirmation Then
-                            status = "Waiting Admin Confirmation" &
+                            status = "<span class='mt-1 mb-1 dib'>Waiting Admin Confirmation</span>" &
                                     "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a>"
                             inputNeeded = False
                             cancelAllowed = False
                         Else
-                            status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value
+                            status = "<span class='mt-1 mb-1 dib'>" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value & "</span>"
                         End If
                         If inputNeeded OrElse inputResetNeeded Then
                             status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")' style=""display:block;"">Cancel Invoice</a>"
