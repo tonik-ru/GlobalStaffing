@@ -1741,17 +1741,25 @@ Public Class PendingTransactionHandler
                         If reserveWallets IsNot Nothing Then Await SendChangeToReserve(reserveWallets).ConfigureAwait(False)
                         newConfirmStatus = eTransactionStatus.Cancelled
                     Else
-                        Dim res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(Nothing, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
+                        Dim wa As WalletAccount = Nothing
+                        If P.Type = eDestinationProfileType.BitPay Then
+                            wa = fromWallet
+                        End If
+                        Dim res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
                                     ExchangeInfo1, "T" + T.id.ToString(), P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
                                     eTransferSpeed.Safe, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, RefundWallet, T.fromAmount).ConfigureAwait(False)
                         toAddress = res.DepositAddress
-                        Dim te = Await SendAsync(CN, T, 0, 0, 0, fromWallet.address, fromWallet.privateKey, fromWallet.signerKey, toAddress, fromWallet.coin, fromAmount * CDec(Math.Pow(10, fromWallet.coin.Decimals)), Nothing, Nothing, False, False, "fundbinance").ConfigureAwait(False)
-                        If te Is Nothing OrElse te.LastError IsNot Nothing Then
-                            pList.Add(New SqlParameter("@lastError", te.LastError?.ToString()))
+                        If wa Is Nothing AndAlso Not String.IsNullOrEmpty(toAddress) Then
+                            Dim te = Await SendAsync(CN, T, 0, 0, 0, fromWallet.address, fromWallet.privateKey, fromWallet.signerKey, toAddress, fromWallet.coin, fromAmount * CDec(Math.Pow(10, fromWallet.coin.Decimals)), Nothing, Nothing, False, False, "fundbinance").ConfigureAwait(False)
+                            If te Is Nothing OrElse te.LastError IsNot Nothing Then
+                                pList.Add(New SqlParameter("@lastError", te.LastError?.ToString()))
+                            Else
+                                newConfirmStatus = eTransactionStatus.Step7
+                                pList.Add(New SqlParameter("@txID", te.TxID))
+                            End If
                         Else
                             newConfirmStatus = eTransactionStatus.Step7
                         End If
-                        pList.Add(New SqlParameter("@txID", te.TxID))
                         pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
                         If T.toAmountFixed = False Then
                             pList.Add(New SqlParameter("@toAmount", outputAmount))
@@ -1792,7 +1800,7 @@ Public Class PendingTransactionHandler
             Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
             Dim Wfrom = FindWallet(T.fromAddress)
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Step7
-            If Wfrom.typeID <> eAccountType.Exchange Then
+            If Wfrom.typeID <> eAccountType.Exchange AndAlso P.Type <> eDestinationProfileType.BitPay Then
                 newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
                 If newConfirmStatus = eTransactionStatus.Processing AndAlso Not coin.isBtcBlockchain AndAlso (Now - T.sendTxDate).TotalMinutes > 2 Then
                     Dim fromAddress As String, PK As String, SK As String
