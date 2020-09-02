@@ -138,7 +138,7 @@ Public Class RefundWalletHandler
             End If
 
         Catch ex As Exception
-            Logger.Log("RefundWalletHandler.RunAsync", ex)
+            Logger.Log("RefundWalletHandler.RunAsync. CustomerID:" & CustomerID, ex)
             lastException = ex
         End Try
         If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
@@ -150,7 +150,7 @@ Public Class RefundWalletHandler
                 pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
                 Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             Catch ex As Exception
-                Logger.Log("RefundWalletHandler.RunAsync.ExceptionHandler", ex)
+                Logger.Log("RefundWalletHandler.RunAsync.ExceptionHandler. CustomerID:" & CustomerID, ex)
             End Try
         End If
     End Function

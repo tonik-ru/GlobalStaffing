@@ -242,8 +242,6 @@ Public Class ReplenishmentHandler
     End Function
 
     Private Async Function CheckExchangeReserve(SourceProfileID As Integer) As Task(Of Boolean)
-        Return True
-
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         Dim DT As DataTable
@@ -268,7 +266,7 @@ Public Class ReplenishmentHandler
         Dim dsProfiles As DataSet = Nothing
         Dim Profile As GlobalStaffing.DestinationProfile = Nothing
 
-        Dim fiatAmount As Decimal = 1000
+        Dim fiatAmount As Decimal = 500
 
         Dim client As New ExchangeService.TokensExchangeServiceClient
         Dim accounts As ExchangeService.BalanceAccountInfo() = client.ListBinanceBalances(True).Accounts
