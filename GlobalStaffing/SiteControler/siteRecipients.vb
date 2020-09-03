@@ -55,7 +55,8 @@ Public Class siteRecipients
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Agreement:</label><div class='col-sm-8'><select id='cboTrigger' name='cboTrigger' class='form-control'" & If(SessionBasket.CurrentVisitor?.ActiveCustomer?.OutgoingAgreements = False, "disabled='disabled'", "") & " >" & triggerHTML.ToString & "</select></div></div>")
             html.Append("</div>") 'end switch_tab_box
         ElseIf Id = "sw_bank" Then
-            html.Append("<div id='" & Id & "' class='col-lg-6 col-sm-12 switch_tab_box'>")
+            html.Append("<div id='" & Id & "' class='row switch_tab_box'>")
+            html.Append("<div class='col-lg-6 col-sm-12'>")
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Wire Type:</label><div class='col-sm-8'><select id='cboBankCompanyType' name='cboBankCompanyType' class='form-control'>")
             html.Append("<option value='0'" & If(Val(R("bankCompanyType").ToString) = 0, " selected", "") & ">Individual</Option>")
             html.Append("<option value='1'" & If(Val(R("bankCompanyType").ToString) = 1, " selected", "") & ">Corporate</Option>")
@@ -74,9 +75,12 @@ Public Class siteRecipients
             html.Append("</select></div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtBankFirstName' name='txtBankFirstName' class='form-control' value='" & R("bankFirstName").ToString & "'/></div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtBankLastName' name='txtBankLastName' class='form-control' value='" & R("bankLastName").ToString & "'/></div></div>")
+            html.Append("</div>") 'end first col
+            html.Append("<div class='col-lg-6 col-sm-12'>")
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Num:</label><div class='col-sm-8'><input type='text' id='txtBankAccountNum' name='txtBankAccountNum' class='form-control' value='" & R("bankAccountNum").ToString & "'/></div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Routing Num:</label><div class='col-sm-8'><input type='text' id='txtBankRoutingNum' name='txtBankRoutingNum' class='form-control' value='" & R("bankRoutingNum").ToString & "'/></div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>SWIFT:</label><div class='col-sm-8'><input type='text' id='txtBankSwiftBic' name='txtBankSwiftBic' class='form-control' value='" & R("bankSwiftBic").ToString & "'/></div></div>")
+            html.Append("</div>") 'end second col
             html.Append("</div>") 'end switch_tab_box
         End If
         Return html
