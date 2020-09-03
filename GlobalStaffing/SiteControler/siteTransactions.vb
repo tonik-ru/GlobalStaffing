@@ -52,13 +52,13 @@ Public Class siteTransactions
 
 
         html.AppendLine("<div class='trans_resultsHead'>")
-        html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span> ~totalTransactions~</span></div>")
+        html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span><span class='trans_res_value'>~totalTransactions~</span></span></div>")
         Select Case ReqParams("type")
             Case 1 'schedule 
-                html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span> ~totalMoney~</span></div>")
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span><span class='trans_res_value'>~totalMoney~</span></span></div>")
             Case 2 'transactions
-                html.Append("<div class='trans_resLine left'><span><span class='muted'>Credits</span> ~totalCredits~</span></div><div class='trans_resLine left'><span><span class='muted'>Debits</span> ~totalDebits~</span><span></div>")
-                html.Append("<div class='trans_resLine left'><span><span class='muted'>Pending Refund</span>" & FormatCurrency(pendingRefund) & "</span></div>")
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>Credits</span><span class='trans_res_value'>~totalCredits~</span></span></div><div class='trans_resLine left'><span><span class='muted'>Debits</span><span class='trans_res_value'>~totalDebits~</span></span><span></div>")
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>Pending Refund</span><span class='trans_res_value'>" & FormatCurrency(pendingRefund) & "</span></span></div>")
         End Select
         html.Append("<div class='trans_resLine right'><a href=""javascript:void(download('" & ReqParams("type") & "'))"" class='btn btn-secondary btn-sm black wire downloadCSV'>Download</a></div>")
         html.AppendLine("</div>")

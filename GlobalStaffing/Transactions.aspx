@@ -28,7 +28,7 @@
                     <span class="wModWrp"><span class="addTtl">Available:</span><b><%=availableFunds.ToString.Replace("(", "").Replace(")", "") %></b> <%If walletFunds <> "" Then %>(<%=walletFunds %>)<%end if%> <a id="lnkMissingRecords" runat="server" href="javascript:void(0)" class="badge small" onclick="missingTransactions()">Missing Records</a></span>
 
                 </div>
-                <div class="switch_tabs">
+                <div class="switch_tabs w100">
                 <%If String.IsNullOrEmpty(Request.QueryString("aid")) Then %>
                     <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_debit">Credit/Debits</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "Schedule", "active", "")%>" data-id="sw_schedule">Scheduled</a>

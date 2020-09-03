@@ -312,7 +312,7 @@ svg.svg-40 { width: 40px !important; height: 40px !important; }
 
 .form-control { border-color: #d1d4d6; }
 
-span.smaller, p.smaller { font-size: 12px; }
+span.smaller, p.smaller, label.smaller { font-size: 12px; }
 span.smaller > a { font-size: 12px; }
 td > span.muted.smaller { display: inline-block; padding: 0.25em 0.4em; font-size: 80%; font-weight: 600; line-height: 1; text-align: center; white-space: nowrap; vertical-align: baseline; border-radius: 0.25rem; }
 
@@ -1978,6 +1978,9 @@ div.pac-container { z-index: 1001;}
 
     .mbg-none { background-color: none !important; background: none !important; }
 
+    span.msmaller, p.msmaller, label.msmaller { font-size: 12px; }
+    span.msmaller > a { font-size: 12px; }
+
     /* header */
     .hdr_logo img { max-height: 31px; }
 
@@ -2182,7 +2185,7 @@ div.pac-container { z-index: 1001;}
     .usrGCContent .usrGCCol.col3 { width:100%; zoom:0.9;}
     .usrGCBox .gsContextMenu { top: 0; }
     /* SETTINGS MOBILE VERSION */
-    .Settings_wrp { position: relative; display: table; width: 100%; background: none; box-shadow: none; }
+    .Settings_wrp { position: relative; display: block; width: 100%; background: none; box-shadow: none; }
     .Settings_sideMenu { width:100%; padding-top:0; float:left; clear:both; margin-bottom:30px;}
     .Settings_sideMenu > a.mob_pg_mainActBtn { margin-left:10px;}
     .Settings_content { float: left; clear: both; width: 100%; display: block; box-shadow: none; }
@@ -2195,6 +2198,9 @@ div.pac-container { z-index: 1001;}
     .editModuleFooter { margin-top: 20px; }
     footer { margin-top: 20px; color: black; font-size: 12px; }
     .foot-termLinks a { color: #b0b4b9; }
+    .scheduleBoxWrp { display: block; }
+    #divResultDebit .trans_resLine.left { display: inline-block; width: 50%; margin-right: 0; }
+    .trans_res_value { font-size: 16px !important; }
 }
 /* ==========================================================================
    END MOBILE ONLY

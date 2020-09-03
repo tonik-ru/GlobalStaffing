@@ -11,7 +11,7 @@
                 <div class="content_title wBtn">
                     <h2><%: Title %></h2>
                 </div>
-                <div class="switch_tabs">
+                <div class="switch_tabs w100">
                     <a class="switch_tab <%=If(hTabActive.Value = "Transfers", "active", "")%>" data-id="sw_Transfers" href="javascript:void(search(2))">Activity</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "Deposits", "active", "")%>" data-id="sw_Deposits" href="javascript:void(search(1))">Deposits</a>
                 </div>
