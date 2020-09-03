@@ -159,69 +159,28 @@ Public Class GasMgr
     End Function
 
     Public Shared Async Function RecommendedFeeRateAsync() As Task(Of Dictionary(Of String, BigInteger))
-        Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
-        Dim json As String
-        Using wc As New WebClient
-            Try
-                json = Await wc.DownloadStringTaskAsync("https://bitcoinfees.earn.com/api/v1/fees/recommended").ConfigureAwait(False)
-            Catch ex As Exception
-                Dim output As New Dictionary(Of String, BigInteger)
-                output.Add("safeLowBTC", 120)
-                output.Add("fastBTC", 180)
-                output.Add("fastestBTC", 200)
-                output.Add("averageBTC", 160)
+        Dim prices = Await Bitcoin.GetFeeRates.ConfigureAwait(False)
+        Dim defaultSpeed As String = ""
+        Try
+            defaultSpeed = ConfigurationManager.AppSettings.Item("BtcSelectFeeRate")
+        Catch
+        End Try
+        If String.IsNullOrEmpty(defaultSpeed) Then defaultSpeed = "average"
 
-                output.Add("safeLowBTCUSDC", 3)
-                output.Add("fastBTCUSDC", 4)
-                output.Add("fastestBTCUSDC", 5)
-                output.Add("averageBTCUSDC", 3)
-                output.Add("recommendedBTCUSDC", 3)
+        Dim output As New Dictionary(Of String, BigInteger)
+        For Each pair In prices
+            output.Add(pair.Key, pair.Value)
 
-                Return output
-            End Try
-        End Using
+            Dim Amount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("BTC", "USDC", CDec(pair.Value)).ConfigureAwait(False))
 
-        Dim obj = ser.DeserializeObject(json)
-        If TypeOf obj Is Dictionary(Of String, Object) Then
-            Dim d = CType(obj, Dictionary(Of String, Object))
+            output.Add(pair.Key & "USDC", Amount)
 
-            Dim defaultSpeed As String = ""
-            Try
-                defaultSpeed = ConfigurationManager.AppSettings.Item("BtcSelectFeeRate")
-            Catch
-            End Try
-            If String.IsNullOrEmpty(defaultSpeed) Then defaultSpeed = "average"
+            If pair.Key = defaultSpeed Then
+                output.Add("recommendedBTCUSDC", Amount)
+            End If
+        Next
 
+        Return output
 
-            Dim keys As String() = {"hourFee", "halfHourFee", "fastestFee"}
-            Dim output As New Dictionary(Of String, BigInteger)
-            For Each Key In keys
-                Dim v As Object = Nothing
-                If d.TryGetValue(Key, v) Then
-                    Dim btcKey As String = Nothing
-                    Select Case Key
-                        Case "hourFee"
-                            btcKey = "safeLowBTC"
-                        Case "halfHourFee"
-                            btcKey = "fastBTC"
-                        Case "fastestFee"
-                            btcKey = "fastestBTC"
-                    End Select
-                    output(btcKey) = New BigInteger(Convert.ToDecimal(v))
-
-                    Dim usdAmount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("BTC", "USDC", Convert.ToDecimal(v)).ConfigureAwait(False))
-                    output.Add(btcKey & "USDC", usdAmount)
-                End If
-            Next
-
-            output("averageBTC") = (output("safeLowBTC") + output("fastBTC")) / 2
-            output("averageBTCUSDC") = (output("safeLowBTCUSDC") + output("fastBTCUSDC")) / 2
-
-            output.Add("recommendedBTCUSDC", output(defaultSpeed & "BTCUSDC"))
-
-            Return output
-        Else
-            Throw New Exception("Couldn't retrieve fee rate from bitcoinfees.earn.com")
-        End If
     End Function
 End Class

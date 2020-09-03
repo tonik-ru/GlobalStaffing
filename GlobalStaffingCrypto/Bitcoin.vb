@@ -400,10 +400,10 @@ Public Class Bitcoin
         Dim p3 = CDec(response.Result("feerate_percentiles")(3))
 
         Dim output As New Dictionary(Of String, BigInteger)
-        output.Add("safeLow", New BigInteger(CULng(Math.Floor(p0 * 0.8))))
-        output.Add("average", New BigInteger(CULng(Math.Floor((p0 + p1) / 2))))
-        output.Add("fast", New BigInteger(CULng(p1)))
-        output.Add("fastest", New BigInteger(CULng(p3)))
+        output.Add("safeLowBTC", New BigInteger(CULng(Math.Floor(p0 * 0.8))))
+        output.Add("averageBTC", New BigInteger(CULng(Math.Floor((p0 + p1) / 2))))
+        output.Add("fastBTC", New BigInteger(CULng(p1)))
+        output.Add("fastestBTC", New BigInteger(CULng(p3)))
 
         Return output
 
