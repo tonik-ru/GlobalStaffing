@@ -2401,6 +2401,9 @@ Namespace ExchangeService
         Private AmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AmountUserWillReceiveField As ExchangeService.TaskResultAmount
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private CoinsSentToDestinationField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -2443,9 +2446,6 @@ Namespace ExchangeService
         Private TransactionsField() As ExchangeService.TransactionInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private USDCAmountUserWillReceiveField As Decimal
-        
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WalletTxIdField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -2476,6 +2476,19 @@ Namespace ExchangeService
                 If (Me.AmountField.Equals(value) <> true) Then
                     Me.AmountField = value
                     Me.RaisePropertyChanged("Amount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property AmountUserWillReceive() As ExchangeService.TaskResultAmount
+            Get
+                Return Me.AmountUserWillReceiveField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AmountUserWillReceiveField, value) <> true) Then
+                    Me.AmountUserWillReceiveField = value
+                    Me.RaisePropertyChanged("AmountUserWillReceive")
                 End If
             End Set
         End Property
@@ -2663,19 +2676,6 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property USDCAmountUserWillReceive() As Decimal
-            Get
-                Return Me.USDCAmountUserWillReceiveField
-            End Get
-            Set
-                If (Me.USDCAmountUserWillReceiveField.Equals(value) <> true) Then
-                    Me.USDCAmountUserWillReceiveField = value
-                    Me.RaisePropertyChanged("USDCAmountUserWillReceive")
-                End If
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property WalletTxId() As String
             Get
                 Return Me.WalletTxIdField
@@ -2723,6 +2723,85 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.WithdrawalsField, value) <> true) Then
                     Me.WithdrawalsField = value
                     Me.RaisePropertyChanged("Withdrawals")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="TaskResultAmount", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class TaskResultAmount
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AmountUSDCField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AssetField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Amount() As Decimal
+            Get
+                Return Me.AmountField
+            End Get
+            Set
+                If (Me.AmountField.Equals(value) <> true) Then
+                    Me.AmountField = value
+                    Me.RaisePropertyChanged("Amount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property AmountUSDC() As Decimal
+            Get
+                Return Me.AmountUSDCField
+            End Get
+            Set
+                If (Me.AmountUSDCField.Equals(value) <> true) Then
+                    Me.AmountUSDCField = value
+                    Me.RaisePropertyChanged("AmountUSDC")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Asset() As String
+            Get
+                Return Me.AssetField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AssetField, value) <> true) Then
+                    Me.AssetField = value
+                    Me.RaisePropertyChanged("Asset")
                 End If
             End Set
         End Property

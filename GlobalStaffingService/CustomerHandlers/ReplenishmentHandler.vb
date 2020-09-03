@@ -268,7 +268,7 @@ Public Class ReplenishmentHandler
         Dim dsProfiles As DataSet = Nothing
         Dim Profile As GlobalStaffing.DestinationProfile = Nothing
 
-        Dim fiatAmount As Decimal = 500
+        Dim fiatAmount As Decimal = 2000
 
         Dim client As New ExchangeService.TokensExchangeServiceClient
         Dim accounts As ExchangeService.BalanceAccountInfo() = client.ListBinanceBalances(True).Accounts
@@ -276,8 +276,8 @@ Public Class ReplenishmentHandler
             Dim affected As Boolean = False
             For Each B In A.Balances
                 Select Case B.Asset
-                    Case "USDC", "USDT", "ETH", "BTC"
-                        If B.BalanceUSD < fiatAmount Then
+                    Case "USDC" ', "USDT", "ETH", "BTC"
+                        If subjects.ContainsKey(A.ApiKey) = False AndAlso B.BalanceUSD < fiatAmount Then
                             subjects.Add(A.ApiKey, B)
                             affected = True
                         End If
@@ -305,8 +305,8 @@ Public Class ReplenishmentHandler
                     Dim affected As Boolean = False
                     For Each B In res.Balances
                         Select Case B.Asset
-                            Case "USDC", "USDT", "ETH", "BTC"
-                                If B.BalanceUSD < fiatAmount Then
+                            Case "USDC" ', "USDT", "ETH", "BTC"
+                                If subjects.ContainsKey(R("apiKey")) = False AndAlso B.BalanceUSD < fiatAmount Then
                                     subjects.Add(R("apiKey"), B)
                                     affected = True
                                 End If

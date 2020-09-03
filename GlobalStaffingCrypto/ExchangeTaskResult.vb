@@ -50,6 +50,9 @@
     Public Property SentToDestination As Boolean
     Public Property DepositAddress As String
 
+    Public Property OutputAmountUSDC As Decimal
+    Public Property OutputAmount As Decimal
+    Public Property OutputCoin As String
 
     Public Class WithdrawalInfo
         Public Property AddressTag As String

@@ -49,7 +49,14 @@ Public Class CoinRates
                             ToCurrency = "USDT"
                         End If
 
-                        Dim url As String = "https://www.binance.com/api/v3/avgPrice?symbol=" & FromCurrency.ToUpper & ToCurrency.ToUpper
+                        Dim url As String
+                        Select Case ToCurrency
+                            Case "EUR", "GBP"
+                                url = "https://www.binance.je/api/v3/avgPrice?symbol=" & FromCurrency.ToUpper & ToCurrency.ToUpper
+                            Case Else
+                                url = "https://www.binance.com/api/v3/avgPrice?symbol=" & FromCurrency.ToUpper & ToCurrency.ToUpper
+                        End Select
+
                         Dim strResp = client.DownloadString(url)
                         Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(strResp)
                         If jo IsNot Nothing AndAlso Not String.IsNullOrEmpty(jo("price").ToString()) Then

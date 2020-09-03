@@ -330,6 +330,7 @@
   <xs:complexType name="ExchangeTaskStatus">
     <xs:sequence>
       <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="AmountUserWillReceive" nillable="true" type="tns:TaskResultAmount" />
       <xs:element minOccurs="0" name="CoinsSentToDestination" type="xs:boolean" />
       <xs:element minOccurs="0" name="DonePercent" type="xs:double" />
       <xs:element minOccurs="0" name="EstimatedFinishDate" type="xs:dateTime" />
@@ -344,7 +345,6 @@
       <xs:element minOccurs="0" name="SentAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="State" type="tns:ExchangeTaskState" />
       <xs:element minOccurs="0" name="Transactions" nillable="true" type="tns:ArrayOfTransactionInfo" />
-      <xs:element minOccurs="0" name="USDCAmountUserWillReceive" type="xs:decimal" />
       <xs:element minOccurs="0" name="WalletTxId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Withdrawal" nillable="true" type="tns:WithdrawInfo" />
       <xs:element minOccurs="0" name="WithdrawalToBank" nillable="true" type="tns:WithdrawInfo" />
@@ -352,6 +352,14 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ExchangeTaskStatus" nillable="true" type="tns:ExchangeTaskStatus" />
+  <xs:complexType name="TaskResultAmount">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="AmountUSDC" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Asset" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="TaskResultAmount" nillable="true" type="tns:TaskResultAmount" />
   <xs:complexType name="ArrayOfFee">
     <xs:sequence>
       <xs:element minOccurs="0" maxOccurs="unbounded" name="Fee" nillable="true" type="tns:Fee" />

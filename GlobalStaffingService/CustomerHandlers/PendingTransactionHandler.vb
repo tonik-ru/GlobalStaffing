@@ -1650,6 +1650,7 @@ Public Class PendingTransactionHandler
 
                             If withdrawExchangeID = ExchangeService.Exchange.BinanceJE Then
                                 taskDestination = ExchangeService.TaskDestination.Exchange2
+                                useSecondExchange = True
                             End If
                         End If
 
@@ -1671,7 +1672,7 @@ Public Class PendingTransactionHandler
                         }
                     End If
 
-                    If P.Type = eDestinationProfileType.Withdraw Then
+                    If P.Type = eDestinationProfileType.Withdraw AndAlso withdrawExchangeID <> ExchangeService.Exchange.BinanceJE Then
                         ExchangeInfo1 = ExchangeInfo2
                         ExchangeInfo2 = Nothing
                     ElseIf P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None Then
@@ -2082,8 +2083,12 @@ Public Class PendingTransactionHandler
                     End If
                 ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
                     newConfirmStatus = eTransactionStatus.Complete
-                    If result.ExchangeAmount > 0 Then
-                        T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
+                    If result.OutputAmount > 0 Then
+                        T.toAmountFiat = Math.Floor(result.OutputAmount * 100) / 100
+                        pList.Add(New SqlParameter("@toAmount", T.toAmountFiat))
+                        pList.Add(New SqlParameter("@toAmountFiat", Math.Floor(result.OutputAmountUSDC * 100) / 100))
+                    ElseIf result.ExchangeAmount > 0 Then
+                        T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(result.WithdrawCurrency, T.toCoinCode, result.ExchangeAmount).ConfigureAwait(False)
                         pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
                         pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                     End If

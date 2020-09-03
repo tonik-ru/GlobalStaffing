@@ -286,6 +286,12 @@ Public Class Crypto
         ret.PurchasedGiftCard = status.PurchasedGiftCard
         ret.SentToDestination = status.CoinsSentToDestination
 
+        If status.AmountUserWillReceive IsNot Nothing Then
+            ret.OutputAmountUSDC = status.AmountUserWillReceive.AmountUSDC
+            ret.OutputCoin = status.AmountUserWillReceive.Asset
+            ret.OutputAmount = status.AmountUserWillReceive.Amount
+        End If
+
         If status.Withdrawals?.Count > 0 Then
             ret.Withdrawals = New List(Of ExchangeTaskResult.WithdrawalInfo)
             For Each W In status.Withdrawals
