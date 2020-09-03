@@ -7,7 +7,8 @@ Public Class siteRecipients
     Shared Function GetHtmlContent(Id As String, R As DataRow, categoryHTML As StringBuilder, triggerHTML As StringBuilder, venderHTML As StringBuilder) As StringBuilder
         Dim html As New StringBuilder
         If Id = "sw_company" Then
-            html.Append("<div id='" & Id & "' class='col-lg-6 col-sm-12 switch_tab_box active'>")
+            html.Append("<div id='" & Id & "' class='row switch_tab_box active'>")
+            html.Append("<div class='col-lg-6 col-sm-12'>")
             If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
                 html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' onChange='getQBLookup(this)' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">Private</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Public</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Internal</option></select></div></div>")
             Else
@@ -16,6 +17,11 @@ Public Class siteRecipients
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Email:</label><div class='col-sm-9'><input type='text' id='txtEmail' name='txtEmail' class='form-control' value='" & R("emailAddress").ToString & "'/></div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label twoline'>Company /<br>Full Name:</label><div class='col-sm-9'><input type='text' id='txtCompany' name='txtCompany' class='form-control' value='" & R("company").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtPhone' name='txtPhone' class='form-control' value='" & R("phone").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>EIN:</label><div class='col-sm-9'><input type='text' id='txtEIN' name='txtEIN' class='form-control' value='" & R("ein").ToString & "'/></div></div>")
+
+            html.Append("</div>") 'end first col
+            html.Append("<div class='col-lg-6 col-sm-12'>")
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><select id='cboCountry' name='cboCountry' class='form-control select2-country cboCountry' onchange='getStates()'>")
             html.Append("<option value=''>Choose country</Option>")
             Dim DS As DataSet = SessionBasket.Countries
@@ -40,10 +46,8 @@ Public Class siteRecipients
             End If
             html.Append("</select></div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Zip:</label><div class='col-sm-9'><input type='text' id='txtZip' name='txtZip' class='form-control' AutoCompleteType='HomeZipCode' value='" & R("zip").ToString & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtPhone' name='txtPhone' class='form-control' value='" & R("phone").ToString & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>EIN:</label><div class='col-sm-9'><input type='text' id='txtEIN' name='txtEIN' class='form-control' value='" & R("ein").ToString & "'/></div></div>")
-
-            html.Append("</div>") 'end switch_tab_box
+            html.Append("</div>") 'end second col
+            html.Append("</div>") 'end row switch_tab_box
         ElseIf Id = "sw_quickbooks" Then
             html.Append("<div id='" & Id & "' class='col-lg-6 col-sm-12 switch_tab_box'>")
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Vendor:</label><div class='col-sm-8'><select id='cboVendor' name='cboVendor' class='form-control' onChange='checkNewVendor(this,""" & Left(R("name").ToString, 16) & """)'>" & venderHTML.ToString & "</select></div></div>")

@@ -2641,7 +2641,7 @@ div.pac-container { z-index: 1001;}
 
     /* pay bill */
     .divCards .gcBox:hover .gcBoxOptions { opacity: 1; }
-
+    #sw_company.active { display: flex; }
 }
 /* ==========================================================================
    END DESKTOPS ONLY - NO TABLET
