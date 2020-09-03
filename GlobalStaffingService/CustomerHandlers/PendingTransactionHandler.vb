@@ -214,7 +214,7 @@ Public Class PendingTransactionHandler
 
         If receipt = eTransactionStatus.Cancelled Then
             detail = T.Details.FirstOrDefault(Function(x) String.Compare(x.txID, txID, True) = 0)
-            If detail IsNot Nothing Then
+            If detail IsNot Nothing AndAlso detail.id > 0 Then
                 Dim pDetail As New List(Of SqlParameter)
                 pDetail.Add(New SqlParameter("@id", detail.id))
                 pDetail.Add(New SqlParameter("@status", 1))
@@ -224,7 +224,7 @@ Public Class PendingTransactionHandler
             End If
         ElseIf receipt = eTransactionStatus.Complete Then
             detail = T.Details.FirstOrDefault(Function(x) String.Compare(x.txID, txID, True) = 0)
-            If detail IsNot Nothing Then
+            If detail IsNot Nothing AndAlso detail.id > 0 Then
                 Dim pDetail As New List(Of SqlParameter)
                 pDetail.Add(New SqlParameter("@id", detail.id))
                 pDetail.Add(New SqlParameter("@status", 2))
@@ -236,6 +236,10 @@ Public Class PendingTransactionHandler
     End Function
 
     Public Shared Async Function AdjustGasPriceAsync(CN As SqlConnection, txID As String, T As Transaction, tiID As Integer, trID As Integer, iID As String, fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, isGas As Boolean, groupID As String) As Task(Of String)
+        If coin.CoinCode.ToLower = "btc" Then
+            Return txID
+        End If
+
         Dim GasSpeed As String
         Select Case T.transactionSpeed
             Case eTransferSpeed.Safe
@@ -397,7 +401,11 @@ Public Class PendingTransactionHandler
                     If trID > 0 Then pDetail.Add(New SqlParameter("@reserveID", trID))
                     If iID > 0 Then pDetail.Add(New SqlParameter("@investID", iID))
                     pDetail.Add(New SqlParameter("@txID", te.TxID))
-                    pDetail.Add(New SqlParameter("@rawTx", te.RawTx))
+                    If String.IsNullOrEmpty(te.RawTx) = False Then
+                        pDetail.Add(New SqlParameter("@rawTx", te.RawTx))
+                    ElseIf te.RawBtcTx IsNot Nothing Then
+                        pDetail.Add(New SqlParameter("@rawTx", ""))
+                    End If
                     pDetail.Add(New SqlParameter("@fromWallet", te.From))
                     pDetail.Add(New SqlParameter("@toWallet", te.To))
                     pDetail.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
@@ -427,7 +435,11 @@ Public Class PendingTransactionHandler
                 If trID > 0 Then pDetail.Add(New SqlParameter("@reserveID", trID))
                 If iID > 0 Then pDetail.Add(New SqlParameter("@investID", iID))
                 pDetail.Add(New SqlParameter("@txID", te.TxID))
-                pDetail.Add(New SqlParameter("@rawTx", te.RawTx))
+                If String.IsNullOrEmpty(te.RawTx) = False Then
+                    pDetail.Add(New SqlParameter("@rawTx", te.RawTx))
+                ElseIf te.RawBtcTx IsNot Nothing Then
+                    pDetail.Add(New SqlParameter("@rawTx", "n/a"))
+                End If
                 pDetail.Add(New SqlParameter("@fromWallet", fromAddress))
                 pDetail.Add(New SqlParameter("@toWallet", toAddress))
                 pDetail.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
@@ -455,7 +467,11 @@ Public Class PendingTransactionHandler
                     If trID > 0 Then pDetail.Add(New SqlParameter("@reserveID", trID))
                     If iID > 0 Then pDetail.Add(New SqlParameter("@investID", iID))
                     pDetail.Add(New SqlParameter("@txID", te.TxID))
-                    pDetail.Add(New SqlParameter("@rawTx", te.RawTx))
+                    If String.IsNullOrEmpty(te.RawTx) = False Then
+                        pDetail.Add(New SqlParameter("@rawTx", te.RawTx))
+                    ElseIf te.RawBtcTx IsNot Nothing Then
+                        pDetail.Add(New SqlParameter("@rawTx", ""))
+                    End If
                     pDetail.Add(New SqlParameter("@fromWallet", fromAddress))
                     pDetail.Add(New SqlParameter("@toWallet", toAddress))
                     pDetail.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
@@ -2088,7 +2104,7 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@toAmount", T.toAmountFiat))
                         pList.Add(New SqlParameter("@toAmountFiat", Math.Floor(result.OutputAmountUSDC * 100) / 100))
                     ElseIf result.ExchangeAmount > 0 Then
-                        T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(result.WithdrawCurrency, T.toCoinCode, result.ExchangeAmount).ConfigureAwait(False)
+                        T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(result.WithdrawCurrency, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
                         pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
                         pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                     End If
