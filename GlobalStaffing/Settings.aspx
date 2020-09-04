@@ -362,7 +362,7 @@
 
                                         <hr>
                                         <div class='form-group row'>
-                                            <Label Class='col-3 col-form-label'>Outgoing Payment:</label>
+                                            <Label Class='col-12 col-form-label'>Outgoing Payment:</label>
                                             <div class='col-9 modCheckBoxesWrp'>
                                                 <div class='modCheckBox'>
                                                     <asp:CheckBox runat="server" ID="chkNotifyPaymentSMS" ClientIDMode="Static" />
@@ -375,7 +375,7 @@
                                             </div>
                                         </div>
                                         <div class='form-group row'>
-                                            <Label Class='col-3 col-form-label'>Outgoing Payment Complete:</label>
+                                            <Label Class='col-12 col-form-label'>Outgoing Payment Complete:</label>
                                             <div class='col-9 modCheckBoxesWrp'>
                                                 <div class='modCheckBox'>
                                                     <asp:CheckBox runat="server" ID="chkNotifyPaymentCompleteSMS" ClientIDMode="Static" />
@@ -388,7 +388,7 @@
                                             </div>
                                         </div>
                                         <div class='form-group row'>
-                                            <Label Class='col-3 col-form-label'>Incoming Payment:</label>
+                                            <Label Class='col-12 col-form-label'>Incoming Payment:</label>
                                             <div class='col-9 modCheckBoxesWrp'>
                                                 <div class='modCheckBox'>
                                                     <asp:CheckBox runat="server" ID="chkNotifyIncomeSMS" ClientIDMode="Static" />
@@ -401,7 +401,7 @@
                                             </div>
                                         </div>
                                         <div class='form-group row'>
-                                            <Label Class='col-3 col-form-label'>New Entity Created (Payee, Wallet, App, etc) :</label>
+                                            <Label Class='col-12 col-form-label'>New Entity Created (Payee, Wallet, App, etc):</label>
                                             <div class='col-9 modCheckBoxesWrp'>
                                                 <div class='modCheckBox'>
                                                     <asp:CheckBox runat="server" ID="chkNotifyNewPayeeSMS" ClientIDMode="Static" />
@@ -416,7 +416,7 @@
 
                                         <div id="divAdminNotify" runat="server">
                                             <div class='form-group row'>
-                                                <Label Class='col-3 col-form-label'>User Sign-in:</label>
+                                                <Label Class='col-12 col-form-label'>User Sign-in:</label>
                                                 <div class='col-9 modCheckBoxesWrp'>
                                                     <div class='modCheckBox'>
                                                         <asp:CheckBox runat="server" ID="chkSigninAlertSMS" ClientIDMode="Static" />

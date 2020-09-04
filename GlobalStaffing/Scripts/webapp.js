@@ -1315,6 +1315,7 @@ function gsContextMenu(element, event) {
                 $("body").unbind("click.toggleActiveFunction");
                 $("body").unbind("resize.contextmenu");
                 $(document).unbind("keydown.gscontext");
+                context.append("<div id='gs_mob_close' style='top:-40px;'></div>");
                 cb.addClass("active");
             }
             if (!isMobile && !isDropDown && !isSearch && !isHover) {
@@ -1609,10 +1610,6 @@ function gsContextMenu(element, event) {
                     // is not search or hover
                     if (isMobile && window.screen.width < 768) {
                         $("body, html").addClass("hideScrollBar contextOpen");
-                        setTimeout(function () {
-                            let ct = context.position().top - 40;
-                            context.before("<div id='gs_mob_close' style='top:" + ct+"px;'></div>");
-                        }, 300);
                     } else {
                         if (isDropDown) {
                             const position = cb.attr("data-open-pos") || "";

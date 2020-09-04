@@ -234,12 +234,12 @@ Public Class siteTransactions
                             status = "<span class='mt-1 mb-1 dib'>" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value & "</span>"
                         End If
                         If inputNeeded OrElse inputResetNeeded Then
-                            status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")' style=""display:block;"">Cancel Invoice</a>"
+                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>Cancel Invoice <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
                         ElseIf cancelAllowed Then
-                            status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")' style=""display:block;"">Cancel</a>"
+                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>Cancel <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
                         End If
-                        If inputResetNeeded Then '
-                            status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusReset(" & R("id") & ")' style=""display:block;"">Reset Invoice</a>"
+                        If inputResetNeeded Then
+                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 mb-1 btn btn-default btn-xxxs round' onclick='transStatusReset(" & R("id") & ")'>Reset Invoice <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-ccw'></use></svg></a></div>"
                         End If
                         If R("lastError").ToString <> "" Then
                             status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
@@ -282,13 +282,13 @@ Public Class siteTransactions
                                         Dim d As DateTime = CDate(R("createDate")).Add(span)
                                         span = d.Subtract(Now)
                                         If span.TotalDays >= 1 Then
-                                            status &= "<br/>ETA:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours"
+                                            status &= "ETA:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours"
                                         ElseIf span.TotalHours >= 1 Then
-                                            status &= "<br/>ETA:" & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes"
+                                            status &= "ETA:" & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes"
                                         ElseIf span.TotalMinutes >= 0 Then
-                                            status &= "<br/>ETA:" & Math.Floor(span.TotalMinutes) & " minutes"
+                                            status &= "ETA:" & Math.Floor(span.TotalMinutes) & " minutes"
                                         Else
-                                            status &= "<br/>ETA: EXPIRED"
+                                            status &= "ETA: EXPIRED"
                                         End If
                                     End If
 
