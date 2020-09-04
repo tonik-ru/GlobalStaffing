@@ -115,6 +115,8 @@ Public Class CoinRates
         If Amount = 0 Then Return 0
 
         If coinCode.ToLower = "usdc" AndAlso fiatCode.ToLower = "usd" Then Return Amount
+        If coinCode.ToLower = "usd" AndAlso fiatCode.ToLower = "usd" Then Return Amount
+
         If fiatCode.ToLower = "usd" Then fiatCode = "USDC"
         Dim rate As Decimal = Await GetRateCoinMarketCapAsync(coinCode, fiatCode).ConfigureAwait(False)
         Return Math.Floor(Amount * rate * 100) / 100
