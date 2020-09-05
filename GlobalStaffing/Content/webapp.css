@@ -1717,9 +1717,8 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .dashSort.active{ background: #d3d6e0; }
 .dashSort svg { width: 16px; height: 16px; top: calc(50% - 8px); left: calc(50% - 8px); fill: black; position: absolute; }
 
-.dashAccountsList { position: relative; }
 .dashAccountsList.anim .dashAcc * { transition: all 0.2s ease; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
-.dashAccountsList.reodering .dashAcc { position:relative; cursor:move; cursor:-webkit-grab;}
+.dashAccountsList.reodering .dashAcc { position:relative; cursor:move; cursor:-webkit-grab; width: 100%; }
 .dashAccountsList.reodering .dashAcc .wallet-content { display: none; }
 .dashAccountsList.reodering .dashAcc .walletBox { margin-bottom:0;}
 .dashAccountsList.reodering .w_top_right { display:none; }

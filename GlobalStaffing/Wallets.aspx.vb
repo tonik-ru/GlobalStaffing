@@ -259,7 +259,7 @@ Public Class Wallets
                 aID = "accountB" & W.ID
         End Select
 
-        html.Append("    <div Class='dashAcc w100 " & display & " " & wIconClass & " " & pin & "' data-id='" & W.ID & "'>")
+        html.Append("    <div Class='dashAcc " & display & " " & wIconClass & " " & pin & "' data-id='" & W.ID & "'>")
         html.Append("        <div Class='walletBox " & wIconClass & "'>")
         html.Append("            <div Class='title-bar dt w100'>")
         html.Append("                <div class='dtc text-left align-vm'>")
