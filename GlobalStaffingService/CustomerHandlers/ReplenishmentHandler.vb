@@ -79,7 +79,7 @@ Public Class ReplenishmentHandler
                 T = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail)}
             End If
 
-            Dim result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), If(T Is Nothing, "fast", Nothing), Nothing, True).ConfigureAwait(False)
+            Dim result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, replenishment.PrivateKeyID, Nothing, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), If(T Is Nothing, "fast", Nothing), Nothing, True).ConfigureAwait(False)
             If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
                 Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
             End If

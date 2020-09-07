@@ -1,152 +1,88 @@
-﻿
-/* To prevent any potential data loss issues, you should review this script in detail before running it outside the context of the database designer.*/
-BEGIN TRANSACTION
-SET QUOTED_IDENTIFIER ON
-SET ARITHABORT ON
-SET NUMERIC_ROUNDABORT OFF
-SET CONCAT_NULL_YIELDS_NULL ON
-SET ANSI_NULLS ON
-SET ANSI_PADDING ON
-SET ANSI_WARNINGS ON
-COMMIT
-BEGIN TRANSACTION
+﻿if exists (select top 1 1 from sys.procedures where name='spGetTransactionDetails')
+	drop proc spGetTransactionDetails
 GO
-ALTER TABLE dbo.transactionDetails
-	DROP CONSTRAINT FK_transactionDetails_reserveTransactions
-GO
-ALTER TABLE dbo.reserveTransactions SET (LOCK_ESCALATION = TABLE)
-GO
-COMMIT
-BEGIN TRANSACTION
-GO
-ALTER TABLE dbo.transactionDetails
-	DROP CONSTRAINT FK_transactionDetails_intermediateTransaction
-GO
-ALTER TABLE dbo.intermediateTransaction SET (LOCK_ESCALATION = TABLE)
-GO
-COMMIT
-BEGIN TRANSACTION
-GO
-ALTER TABLE dbo.transactionDetails
-	DROP CONSTRAINT FK_transactionDetails_transactions
-GO
-ALTER TABLE dbo.transactions SET (LOCK_ESCALATION = TABLE)
-GO
-COMMIT
-BEGIN TRANSACTION
-GO
-CREATE TABLE dbo.Tmp_transactionDetails
-	(
-	id int NOT NULL IDENTITY (1, 1),
-	transactionID int NULL,
-	intermediateID int NULL,
-	reserveID int NULL,
-	dt datetime NULL,
-	txID nvarchar(300) NULL,
-	rawTx nvarchar(MAX) NULL,
-	fromWallet nvarchar(50) NULL,
-	toWallet nvarchar(50) NULL,
-	fromCoinCode nvarchar(20) NULL,
-	fromAmount decimal(38, 18) NULL,
-	gasLimit decimal(38, 0) NULL,
-	gasPrice decimal(38, 0) NULL,
-	nonce decimal(38, 0) NULL,
-	isGas bit NULL
-	)  ON [PRIMARY]
-	 TEXTIMAGE_ON [PRIMARY]
-GO
-ALTER TABLE dbo.Tmp_transactionDetails SET (LOCK_ESCALATION = TABLE)
-GO
-SET IDENTITY_INSERT dbo.Tmp_transactionDetails ON
-GO
-IF EXISTS(SELECT * FROM dbo.transactionDetails)
-	 EXEC('INSERT INTO dbo.Tmp_transactionDetails (id, transactionID, intermediateID, reserveID, dt, txID, rawTx, fromWallet, toWallet, fromCoinCode, fromAmount, gasLimit, gasPrice, nonce, isGas)
-		SELECT id, transactionID, intermediateID, reserveID, dt, txID, rawTx, fromWallet, toWallet, fromCoinCode, fromAmount, CONVERT(decimal(38, 0), gasLimit), CONVERT(decimal(38, 0), gasPrice), CONVERT(decimal(38, 0), nonce), isGas FROM dbo.transactionDetails WITH (HOLDLOCK TABLOCKX)')
-GO
-SET IDENTITY_INSERT dbo.Tmp_transactionDetails OFF
-GO
-DROP TABLE dbo.transactionDetails
-GO
-EXECUTE sp_rename N'dbo.Tmp_transactionDetails', N'transactionDetails', 'OBJECT' 
-GO
-ALTER TABLE dbo.transactionDetails ADD CONSTRAINT
-	PK_transactionDetails PRIMARY KEY CLUSTERED 
-	(
-	id
-	) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
-
-GO
-CREATE NONCLUSTERED INDEX IX_transactionTransactionID ON dbo.transactionDetails
-	(
-	transactionID
-	) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
-GO
-ALTER TABLE dbo.transactionDetails ADD CONSTRAINT
-	FK_transactionDetails_transactions FOREIGN KEY
-	(
-	transactionID
-	) REFERENCES dbo.transactions
-	(
-	id
-	) ON UPDATE  NO ACTION 
-	 ON DELETE  NO ACTION 
-	
-GO
-ALTER TABLE dbo.transactionDetails ADD CONSTRAINT
-	FK_transactionDetails_intermediateTransaction FOREIGN KEY
-	(
-	intermediateID
-	) REFERENCES dbo.intermediateTransaction
-	(
-	id
-	) ON UPDATE  NO ACTION 
-	 ON DELETE  NO ACTION 
-	
-GO
-ALTER TABLE dbo.transactionDetails ADD CONSTRAINT
-	FK_transactionDetails_reserveTransactions FOREIGN KEY
-	(
-	reserveID
-	) REFERENCES dbo.reserveTransactions
-	(
-	id
-	) ON UPDATE  NO ACTION 
-	 ON DELETE  NO ACTION 
-	
-GO
-COMMIT
-GO
+create proc spGetTransactionDetails
+	@transactionID int=null,
+	@status int=-1
+as
+	select d.*, t.customerID, t.transactionSpeeed 
+	from transactionDetails d
+	left join transactions t on d.transactionID = t.id
+	where @transactionID is null or @transactionID = transactionID
+		and dateadd(dd,3,dt)>getdate()
+		and ((@status is null and status is null) or @status = status or @status=-1)
+go
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transactionDetails') and name = 'pkID')
+	ALTER TABLE transactionDetails ADD pkID nvarchar(500) null, skID nvarchar(500) null
+go
 ALTER proc [dbo].[spSaveTransactionDetail]	
-@transactionID int,
-@intermediateID int=NULL,
-@reserveID int=NULL,
-@txID nvarchar(300),
-@rawTx nvarchar(max),
-@fromWallet nvarchar(50),
-@toWallet nvarchar(50),
-@fromCoinCode nvarchar(20),
-@fromAmount decimal(38,18),
-@gasLimit decimal(38,0),
-@gasPrice decimal(38,0),
-@nonce decimal(38,0),
-@isGas bit = NULL
+@id int = null,
+@transactionID int = null,
+@intermediateID int = NULL,
+@reserveID int = NULL,
+@investID int = NULL,
+@txID nvarchar(300) = NULL,
+@rawTx nvarchar(max) = NULL,
+@fromWallet nvarchar(50) = NULL,
+@toWallet nvarchar(50) = NULL,
+@fromCoinCode nvarchar(20) = NULL,
+@fromAmount decimal(38,0) = NULL,
+@gasLimit decimal(38, 0) = NULL,
+@gasPrice decimal(38, 0) = NULL,
+@nonce decimal(38, 0) = NULL,
+@isGas bit = NULL,
+@status int = null,
+@groupID nvarchar(50) = null,
+@pkID nvarchar(500) = null,
+@skID nvarchar(500) = null
 as
 
-insert into transactionDetails (dt,transactionID,intermediateID,reserveID,txID,rawTx,fromWallet,toWallet,fromCoinCode,fromAmount,gasLimit,gasPrice,nonce,isGas)
-select getdate(),
-	@transactionID,
-	@intermediateID,
-	@reserveID,
-	@txID,
-	@rawTx, 
-	@fromWallet,
-	@toWallet,
-	@fromCoinCode,
-	@fromAmount,
-	@gasLimit,
-	@gasPrice,
-	@nonce,
-	@isGas     
+if isnull(@id,0) <= 0
+begin
+	if @rawTx is null
+		THROW 50000,'RawTx must exis',1
 
-select * from transactionDetails where id = SCOPE_IDENTITY()
-GO
+	insert into transactionDetails (dt,transactionID,intermediateID,reserveID,investID,txID,rawTx,fromWallet,toWallet,fromCoinCode,fromAmount,gasLimit,gasPrice,nonce,isGas,groupID,pkID,skID)
+	select getdate(),
+		@transactionID,
+		@intermediateID,
+		@reserveID,
+		@investID,
+		@txID,
+		@rawTx, 
+		@fromWallet,
+		@toWallet,
+		@fromCoinCode,
+		@fromAmount,
+		@gasLimit,
+		@gasPrice,
+		@nonce,
+		@isGas,
+		@groupID,
+		@pkID,
+		@skID
+
+	set @id = SCOPE_IDENTITY()
+
+	update transactionDetails set
+		status = 1 --cancel 
+	from transactionDetails
+	where fromWallet = @fromWallet and nonce = @nonce and status is null and id < @id
+end
+else
+	update transactionDetails set 
+		status = @status
+	where id = @id
+
+
+if @status is not null
+begin
+	update transactionDetails set
+		status = @status 
+	from transactionDetails d inner join (select fromwallet,nonce 
+											from transactionDetails 
+											where id = @id) as data on d.fromWallet = data.fromWallet and d.nonce = data.nonce 
+	where d.status is null
+end
+
+select * from transactionDetails where id = @id

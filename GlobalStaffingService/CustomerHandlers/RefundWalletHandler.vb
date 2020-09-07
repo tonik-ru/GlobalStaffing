@@ -163,7 +163,7 @@ Public Class RefundWalletHandler
                 Return
             End If
         End If
-        Dim te = Await PendingTransactionHandler.SendAsync(CN, tx, 0, 0, 0, RefundWallet, RefundWalletPrivateKey, Nothing, IncomingAddress, Coin, tx.fromAmount * CDec(Math.Pow(10, Coin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
+        Dim te = Await PendingTransactionHandler.SendAsync(CN, tx, 0, 0, 0, RefundWallet, RefundWalletPrivateKey, Nothing, refundWalletPrivateKeyID, Nothing, IncomingAddress, Coin, tx.fromAmount * CDec(Math.Pow(10, Coin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
         If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on Refund Step 1 in SendAsync", te?.LastError)
         If Not String.IsNullOrEmpty(te.TxID) Then
             Dim pList As New List(Of SqlParameter)
@@ -192,7 +192,7 @@ Public Class RefundWalletHandler
                 End If
 
 
-                Await PendingTransactionHandler.SendGasToReserve(PendingTransactionHandler.RefundReplenishment, RefundWallet, RefundWalletPrivateKey, Nothing, Coin.CoinCode, CustomerID, CN).ConfigureAwait(False)
+                Await PendingTransactionHandler.SendGasToReserve(PendingTransactionHandler.RefundReplenishment, RefundWallet, RefundWalletPrivateKey, Nothing, refundWalletPrivateKeyID, Nothing, Coin.CoinCode, CustomerID, CN).ConfigureAwait(False)
                 Dim newInvoice As New GlobalStaffing.Invoice() With {
                     .ID = -1,
                     .Items = New List(Of GlobalStaffing.InvoiceItem),
@@ -227,19 +227,19 @@ Public Class RefundWalletHandler
             pList.Add(New SqlParameter("@confirmDate", Now))
             pList.Add(New SqlParameter("@toWallet", IncomingAddress))
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-        ElseIf (Now - Tx.sendTxDate).TotalMinutes > 2 Then
-            Dim newTxID = Await PendingTransactionHandler.AdjustGasPriceAsync(CN, tx.refundTxID, tx, 0, 0, 0, RefundWallet, RefundWalletPrivateKey, Nothing, IncomingAddress, Coin, tx.fromAmount * CDec(Math.Pow(10, Coin.Decimals)), False, Nothing).ConfigureAwait(False)
+            'ElseIf (Now - Tx.sendTxDate).TotalMinutes > 2 Then
+            '    Dim newTxID = Await PendingTransactionHandler.AdjustGasPriceAsync(CN, tx.refundTxID, tx, 0, 0, 0, RefundWallet, RefundWalletPrivateKey, Nothing, IncomingAddress, Coin, tx.fromAmount * CDec(Math.Pow(10, Coin.Decimals)), False, Nothing).ConfigureAwait(False)
 
-            Dim pList As New List(Of SqlParameter)
-            pList.Add(New SqlParameter("@id", tx.id))
-            pList.Add(New SqlParameter("@customerID", CustomerID))
-            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+            '    Dim pList As New List(Of SqlParameter)
+            '    pList.Add(New SqlParameter("@id", tx.id))
+            '    pList.Add(New SqlParameter("@customerID", CustomerID))
+            '    pList.Add(New SqlParameter("@createBy", DBNull.Value))
 
-            If newTxID.ToLower <> tx.refundTxID.ToLower Then
-                pList.Add(New SqlParameter("@refundTxID", newTxID))
-            End If
-            pList.Add(New SqlParameter("@sendTxDate", Now))
-            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+            '    If newTxID.ToLower <> tx.refundTxID.ToLower Then
+            '        pList.Add(New SqlParameter("@refundTxID", newTxID))
+            '    End If
+            '    pList.Add(New SqlParameter("@sendTxDate", Now))
+            '    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
         End If
     End Function
 End Class

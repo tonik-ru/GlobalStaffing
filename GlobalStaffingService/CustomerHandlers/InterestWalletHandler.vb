@@ -172,7 +172,7 @@ Public Class InterestWalletHandler
                     Return
                 End If
             End If
-            Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, T.id, W.address, W.PrivateKey, W.SignerKey, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing, T.lostTxID, False, False, "invest" & T.id).ConfigureAwait(False)
+            Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, T.id, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing, T.lostTxID, False, False, "invest" & T.id).ConfigureAwait(False)
             If te.LastError IsNot Nothing AndAlso TypeOf te.LastError Is LostTransactionException Then
                 Dim ex = DirectCast(te.LastError, LostTransactionException)
                 Dim pList As New List(Of SqlParameter)

@@ -47,7 +47,7 @@ Public Class TempWalletHandler
                             End If
 
                             Dim TT As New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail)}
-                            Dim Tr = Await PendingTransactionHandler.SendAsync(CN, TT, 0, 0, 0, TempWallet, TempWalletPrivateKey, Nothing, IncomingAddress, T.Coin, CoinAmount * CDec(Math.Pow(10, T.Coin.Decimals)), Nothing, Nothing, False, True, "tw-" & T.TxID).ConfigureAwait(False)
+                            Dim Tr = Await PendingTransactionHandler.SendAsync(CN, TT, 0, 0, 0, TempWallet, TempWalletPrivateKey, Nothing, tempWalletPrivateKeyID, Nothing, IncomingAddress, T.Coin, CoinAmount * CDec(Math.Pow(10, T.Coin.Decimals)), Nothing, Nothing, False, True, "tw-" & T.TxID).ConfigureAwait(False)
                             If Tr Is Nothing OrElse Tr.LastError IsNot Nothing OrElse String.IsNullOrEmpty(Tr.TxID) Then
                                 Logger.Log("TempWalletHandler.RunAsync", "Failed to transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " tBlock:" & TempWalletLastBlock & " lblock:" & lastBlockRead & " " & Tr?.LastError?.ToString())
                             Else
@@ -85,7 +85,7 @@ Public Class TempWalletHandler
                                 Return
                             End If
                             Dim TT As New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail)}
-                            Dim tr = Await PendingTransactionHandler.SendAsync(CN, TT, 0, 0, 0, TempWallet, TempWalletPrivateKey, Nothing, IncomingAddress, T.Coin, T.Amount, Nothing, Nothing, False, True).ConfigureAwait(False)
+                            Dim tr = Await PendingTransactionHandler.SendAsync(CN, TT, 0, 0, 0, TempWallet, TempWalletPrivateKey, Nothing, tempWalletPrivateKeyID, Nothing, IncomingAddress, T.Coin, T.Amount, Nothing, Nothing, False, True).ConfigureAwait(False)
                             If tr Is Nothing OrElse tr.LastError IsNot Nothing OrElse String.IsNullOrEmpty(tr.TxID) Then
                                 Throw New Exception("Failed to transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " tBlock:" & TempWalletLastBlock & " lblock:" & lastBlockRead & " " & " / txID:" & T.TxID & " " & tr?.LastError?.ToString)
                                 'lastError = "Failed to transfer from entry wallet"

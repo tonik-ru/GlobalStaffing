@@ -1171,14 +1171,11 @@ Public Class Eth
         Return Nothing
     End Function
 
-    Public Shared Async Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing) As Task(Of TransferEvent)
-        'Return New TransferEvent(coin, TE.TxID)
-
-
+    Public Shared Async Function AdjustGasPriceFixedAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, newGasPrice As Decimal) As Task(Of TransferEvent)
 
         Dim details = Await GetTransactionDetailsAsync(TE.TxID, coin).ConfigureAwait(False)
         If details IsNot Nothing AndAlso details?.blockNum <> 0 Then
-            Return New TransferEvent(coin, TE.TxID)
+            Return TE
         ElseIf details IsNot Nothing Then
             TE = New TransferEvent(coin, details.txID) With {.Amount = details.amount,
                                                     .From = details.From,
@@ -1188,7 +1185,44 @@ Public Class Eth
                                                     .[To] = details.To,
                                                     .TxID = details.txID}
         ElseIf String.IsNullOrEmpty(TE.From) Then
-            Return New TransferEvent(coin, TE.TxID)
+            Return TE
+
+        End If
+
+        If _RecommendedGasPrice.Keys.Contains("Adjust" + TE.TxID) Then
+            _RecommendedGasPrice.Remove("Adjust" + TE.TxID)
+        End If
+        Dim newGasSpeed = "Adjust" + TE.TxID
+
+        _RecommendedGasPrice(newGasSpeed) = newGasPrice
+
+
+        If String.IsNullOrEmpty(signerKey) Then
+            TE = Await PrepareSendAsync(TE.From, privateKey, TE.To, TE.Coin, TE.Amount, newGasSpeed, 3, New HexBigInteger(TE.Nonce)).ConfigureAwait(False)
+        Else
+            TE = Await EthMultiSig.SendMultisigAsync(TE.From, privateKey, signerKey, TE.To, TE.Coin, TE.Amount, newGasSpeed, 3, New HexBigInteger(TE.Nonce)).ConfigureAwait(False)
+        End If
+
+        Return (Await SendTransaction(privateKey, TE).ConfigureAwait(False))
+    End Function
+    Public Shared Async Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing) As Task(Of TransferEvent)
+        'Return New TransferEvent(coin, TE.TxID)
+
+
+
+        Dim details = Await GetTransactionDetailsAsync(TE.TxID, coin).ConfigureAwait(False)
+        If details IsNot Nothing AndAlso details?.blockNum <> 0 Then
+            Return TE
+        ElseIf details IsNot Nothing Then
+            TE = New TransferEvent(coin, details.txID) With {.Amount = details.amount,
+                                                    .From = details.From,
+                                                    .GasLimit = details.gasLimit,
+                                                    .GasPrice = details.gasPrice,
+                                                    .Nonce = details.Nonce,
+                                                    .[To] = details.To,
+                                                    .TxID = details.txID}
+        ElseIf String.IsNullOrEmpty(TE.From) Then
+            Return TE
 
         End If
 

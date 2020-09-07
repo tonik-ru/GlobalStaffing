@@ -53,7 +53,7 @@ Public Class FloatingWalletHandler
                                         Dim fromAddress As String = GlobalStaffingCrypto.Crypto.GetWalletAddress(Wal.PrivateKey, coin)
                                         Dim balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, coin).ConfigureAwait(False)
 
-                                        Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, 0, fromAddress, Wal.PrivateKey, Nothing, contract, coin, balance, Nothing, Nothing, False, True, "float" & Wal.App.ID & coin.CoinCode)
+                                        Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, 0, fromAddress, Wal.PrivateKey, Nothing, Wal.PrivateKeyID, Nothing, contract, coin, balance, Nothing, Nothing, False, True, "float" & Wal.App.ID & coin.CoinCode)
                                         If te.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te.TxID) Then
                                             Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Failed to send coins to Multisig. Customer: " + CustomerID.ToString() + ", appID: " + Wal.App.ID.ToString(), te.LastError))
                                         End If
@@ -177,7 +177,7 @@ Public Class FloatingWalletHandler
                                 Else
                                     gasUsedFiat += CDec(Bitcoin.RecommendedFeeRate("fastest")) * GasMgr.GasMultipier(coin.CoinCode)
                                 End If
-                                Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, 0, W.address, W.PrivateKey, W.SignerKey, newApp.bankID, coin, balance, "fastest", Nothing, False, True, "float" & newApp.ID).ConfigureAwait(False)
+                                Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, 0, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, newApp.bankID, coin, balance, "fastest", Nothing, False, True, "float" & newApp.ID).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                     Logger.Log("FloatingWalletHandler.RunAsync funds wallet: " & W.address, New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError))
                                     Continue For
@@ -214,11 +214,11 @@ Public Class FloatingWalletHandler
                                     coin = PendingTransactionHandler.ethcoin
                                     balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - Eth.RecommendedGasPrice("average") * GasMgr.GasMultipier(coin.CoinCode)
                                     If balance > 0 Then
-                                        te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, W.address, W.PrivateKey, W.SignerKey, newApp.bankID, coin, balance, "average", Nothing, True, True).ConfigureAwait(False)
+                                        te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, newApp.bankID, coin, balance, "average", Nothing, True, True).ConfigureAwait(False)
                                         If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                             If te.LastError.ToString.Contains("insufficient funds for gas") Then
                                                 balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - Eth.RecommendedGasPrice("average") * GasMgr.GasMultipier(coin.CoinCode)
-                                                te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, W.address, W.PrivateKey, W.SignerKey, newApp.bankID, coin, balance, "average", Nothing, True, True).ConfigureAwait(False)
+                                                te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, newApp.bankID, coin, balance, "average", Nothing, True, True).ConfigureAwait(False)
                                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                                     Logger.Log("FloatingWalletHandler.RunAsync eth wallet: " & W.address & " / amount: " & balance, New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError))
                                                 End If

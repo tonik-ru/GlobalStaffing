@@ -71,6 +71,18 @@ Public Class CustomerAccount
         End Get
     End Property
 
+    Public ReadOnly Property PrivateKeyID As String
+        Get
+            Return App?.secretKeyID
+        End Get
+    End Property
+
+    Public ReadOnly Property SignerKeyID As String
+        Get
+            Return App?.signerKeyID
+        End Get
+    End Property
+
     Public Overrides Function ToString() As String
         Return ID & ": " & name
     End Function

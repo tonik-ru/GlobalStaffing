@@ -205,17 +205,6 @@ Public MustInherit Class HandlerBase
     ReadOnly Property PrivateKey As String
         Get
             Return CheckingWallet?.PrivateKey
-            'If String.IsNullOrEmpty(_PrivateKey) Then
-            '    Try
-            '        _PrivateKey = Service1.GetVaultString(PrivateKeyID)
-            '    Catch ex As Security.Cryptography.CryptographicException
-            '        If ex.Message.IndexOf("Key does not exist") >= 0 Then
-            '            Throw New Exception("Wrong data in privateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
-            '        End If
-            '        Throw New Exception("Unexpected error.", ex)
-            '    End Try
-            'End If
-            'Return _PrivateKey
         End Get
     End Property
     ReadOnly Property SignerKey As String
@@ -223,12 +212,22 @@ Public MustInherit Class HandlerBase
             Return CheckingWallet?.SignerKey
         End Get
     End Property
+    ReadOnly Property PrivateKeyID As String
+        Get
+            Return CheckingWallet?.PrivateKeyID
+        End Get
+    End Property
+    ReadOnly Property SignerKeyID As String
+        Get
+            Return CheckingWallet?.SignerKeyID
+        End Get
+    End Property
 
     Property TempWallet As String
     Property TempWalletAgreementHook As String
     Property TempWalletRightSignatureAPI As String
 
-    Private tempWalletPrivateKeyID As String
+    Protected tempWalletPrivateKeyID As String
     Private _TempWalletPrivateKey As String
     ReadOnly Property TempWalletPrivateKey As String
         Get
@@ -325,7 +324,7 @@ Public MustInherit Class HandlerBase
     Property ExchangeProxyA As String
 
     Property RefundWallet As String
-    Private refundWalletPrivateKeyID As String
+    Protected refundWalletPrivateKeyID As String
     Private _RefundWalletPrivateKey As String
     ReadOnly Property RefundWalletPrivateKey As String
         Get

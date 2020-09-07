@@ -18,6 +18,11 @@ Public Class TransactionDetail
     Public Property nonce As BigInteger
     Public Property isGas As Boolean
     Public Property groupID As String
+    Public Property customerID As Integer
+    Public Property transactionSpeed As Integer
+    Public Property privateKeyID As String
+    Public Property signerKeyID As String
+    Public Property Status As Boolean?
 
     Public Sub New()
     End Sub
@@ -39,5 +44,12 @@ Public Class TransactionDetail
         nonce = CDec(R("nonce"))
         isGas = Common.ConvertBoolean(R("isGas"))
         groupID = R("groupID").ToString
+        customerID = Common.ConvertInteger(R("customerID"))
+        transactionSpeed = Common.ConvertInteger(R("transactionSpeeed"))
+        privateKeyID = Common.ConvertString(R("privateKeyID"))
+        signerKeyID = Common.ConvertString(R("signerKeyID"))
+        If Not R.IsNull("status") Then
+            Status = (Common.ConvertInteger("status") = 2)
+        End If
     End Sub
 End Class
