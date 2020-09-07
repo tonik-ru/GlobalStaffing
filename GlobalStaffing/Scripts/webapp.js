@@ -1859,19 +1859,20 @@ function refreshHeadAmount() {
                 if (data.match(/data-amount="(\d+)/)) {
                     newAmount = data.match(/data-amount="(\d+)/)[1];
                 }
-
+                
                 var prevAmount = 0;
                 var extData = document.querySelector(".span_hdr_funds");
                 if (extData != undefined && extData.innerHTML.match(/data-amount="(\d+)/)) {
                     prevAmount = extData.innerHTML.match(/data-amount="(\d+)/)[1];
                 }
 
+                document.querySelectorAll(".span_hdr_funds").forEach(function (el) { el.innerHTML = data });
+
                 if (parseFloat(prevAmount) > 0 && parseFloat(newAmount) > parseFloat(prevAmount)) {
-                    var newB = document.querySelector(".hdr_funds").innerHTML;
                     head.load({ gs: "/Scripts/growl/growl-notification.min.js" }, { gc: "/Scripts/growl/light-theme.min.css" }, function () {
                         GrowlNotification.notify({
                             title: 'Balance Updated.',
-                            description: 'Your account balance: <b>' + newB + "</b>.",
+                            description: 'Your new account balance: <b>' + formatter.format(newAmount) + "</b>.<br/><span class='smaller'>Your old account balance: " + formatter.format(prevAmount) + "</span>",
                             type: 'alert',
                             image: {
                                 visible: true,
@@ -1887,9 +1888,7 @@ function refreshHeadAmount() {
                     });
 
                 }
-                prevAmount = newAmount
-
-                document.querySelectorAll(".span_hdr_funds").forEach(function (el) { el.innerHTML = data });
+                //prevAmount = newAmount
 
             },
             error: function (data) {
