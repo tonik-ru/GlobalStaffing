@@ -667,7 +667,11 @@ Public Class Settings
     End Sub
     Private Sub PopulateDevices()
 
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUserDevice", New SqlParameter() {New SqlParameter("userid", SessionBasket.CurrentVisitor.User.ID)})
+        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetUserDevice", New SqlParameter() {New SqlParameter("userid", SessionBasket.CurrentVisitor.User.ID)})
+        DS.Tables(0).TableName = "Device"
+        DS.Tables(1).TableName = "Location"
+        DS.Relations.Add(New DataRelation("Location", DS.Tables("Device").Columns("id"), DS.Tables("Location").Columns("id")))
+
         Dim html As New StringBuilder
         'html.Append("<table class='w100 cell-valignMiddle noAction'>
         '            <tr>
@@ -682,13 +686,21 @@ Public Class Settings
         html.Append("<div class='dataCards dc-2 mdc-1 dc-context'>")
 
         Dim count As Integer = 0
-        If DT.Rows.Count = 0 Then
+        If DS.Tables("Device").Rows.Count = 0 Then
             html.Append("<div class='p15 db text-center t-6'>No Records found</td></div>")
         Else
-            For Each R As DataRow In DT.Rows
+            For Each R As DataRow In DS.Tables("Device").Rows
                 count += 1
 
-                Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(R("ipAddress"))
+                Dim ipAddress As String = ""
+                Try
+                    Dim lR As DataRow = R.GetChildRows("Location").First
+                    ipAddress = lR("ipAddress")
+                Catch
+                    ipAddress = "unknown"
+                End Try
+
+                Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(ipAddress)
                 Dim location As String
                 If ipLocation.City <> "" AndAlso ipLocation.StateName <> "" Then
                     location = ipLocation.City & ", " & ipLocation.StateCode & ", " & ipLocation.CountryCode
@@ -698,7 +710,7 @@ Public Class Settings
                     location = ipLocation.CountryName
                 End If
 
-                Dim ids As String = Join(Split(R("ids").ToString, ",").Distinct.ToArray, ",")
+                'Dim ids As String = Join(Split(R("id").ToString, ",").Distinct.ToArray, ",")
 
                 Dim deviceIcon As String = "unknown.svg"
                 Dim OS As String = R("fpOs").ToString.ToLower
@@ -734,11 +746,11 @@ Public Class Settings
                 html.Append("           </div>")
                 html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
                 html.Append("               <label class='small muted'>Browser</label>")
-                html.Append("               <span class='db'>" & R("fpBrowser") & " " & R("fpBrowserVersion") & "</span>")
+                html.Append("               <span class='db'>" & R("fpBrowser") & " " & R("fpBrowserVersions") & "</span>")
                 html.Append("           </div>")
                 html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
                 html.Append("               <label class='small muted'>IP Address</label>")
-                html.Append("               <span class='db'>" & R("ipAddress") & "</span>")
+                html.Append("               <span class='db'>" & ipAddress & "</span>")
                 html.Append("           </div>")
                 html.Append("           <div class='col-12'>")
                 html.Append("               <label class='small muted'>Location</label>")
@@ -751,8 +763,8 @@ Public Class Settings
                 html.Append("   <div class='dc-cntx'>")
                 html.Append("<div class='gsContextMenu' onclick='gsContextMenu(this,event)'>
                                 <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""renameDevice(this, '" & ids & "')"">Rename</a>
-                                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""removeDevice(this, '" & ids & "')"">Invalidate</a>
+                                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""renameDevice(this, '" & R("id") & "')"">Rename</a>
+                                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""removeDevice(this, '" & R("id") & "')"">Invalidate</a>
                                 </div>
                             </div>")
                 html.Append("   </div>") 'end dc-context
