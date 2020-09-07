@@ -9,7 +9,7 @@ Public Class AdjustTransactionHandler
         Try
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactionDetails", New SqlParameter() {}).ConfigureAwait(False)
             Dim details = DT.Select().Select(Function(x) New TransactionDetail(x)).ToList
-            For Each D In details.Where(Function(x) x.dt.AddMinutes(2) < Now AndAlso x.customerID > 0 AndAlso Not x.Status.HasValue).OrderBy(Function(x) x.dt)
+            For Each D In details.Where(Function(x) x.dt.AddMinutes(2) < Now AndAlso x.customerID > 0 AndAlso Not x.Status.HasValue AndAlso String.IsNullOrEmpty(x.privateKeyID) = False).OrderBy(Function(x) x.dt)
                 If D.fromCoinCode.ToLower <> "btc" Then
                     Await CheckTx(D, details).ConfigureAwait(False)
                 End If
@@ -103,7 +103,7 @@ Public Class AdjustTransactionHandler
                 End If
             Else
                 'транзакция не найдена на блокчейне
-                If D.dt.AddDays(7) < Now Then
+                If D.dt.AddDays(3) < Now Then
                     ' Транзакция висит уже неделю - отменяем
                     Await SetStatus(D.id, 1).ConfigureAwait(False)
                 End If

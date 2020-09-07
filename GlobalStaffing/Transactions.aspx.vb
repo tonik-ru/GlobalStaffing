@@ -149,7 +149,7 @@ Public Class Transactions
                 Dim qbPrivate As List(Of DataItem) = SessionBasket.QBcategories(1)
                 Dim qbPublic As List(Of DataItem) = SessionBasket.QBcategories(2)
 
-                output.AppendLine("Date,Type,Invoice,PO,Receipient,Status,From,To,Coin,Note,QB Public Sync,QB Public,QB Private Sync,QB Private,TxID")
+                output.AppendLine("Date,Type,Invoice,PO,Receipient,Agreement,Status,From,To,Coin,Note,QB Public Sync,QB Public,QB Private Sync,QB Private,TxID")
                 For Each R As DataRow In DT.Rows
                     Dim publicCat As String = ""
                     Dim privateCat As String = ""
@@ -165,6 +165,7 @@ Public Class Transactions
                                 CSVReady(R("invoice").ToString) & "," &
                                 CSVReady(R("PO").ToString) & "," &
                                 CSVReady(R("name").ToString) & "," &
+                                CSVReady(R("agreement").ToString) & "," &
                                 CSVReady(SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value) & "," &
                                 CSVReady(Val(R("fromAmountFiat").ToString)) & "," &
                                 CSVReady(Val(R("toAmountFiat").ToString)) & "," &

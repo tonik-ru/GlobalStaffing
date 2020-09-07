@@ -302,13 +302,18 @@ Public Class siteTransactions
                             TypeName &= "<br/>( " & Right(R("toWallet"), 4) & " )"
                         End If
 
+                        Dim agreement As String = ""
+                        If R("agreement").ToString <> "" Then
+                            agreement = "<br/><span class='muted smaller'>" & R("agreement").ToString & "</span>"
+                        End If
+
                         Dim HasPublicInvoice As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice
                         html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                         "                <td>" & CDate(R("createDate")).ToShortDateString & "<br/>" & CDate(R("createDate")).ToShortTimeString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & typeName & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & R("invoice").ToString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & R("PO").ToString & "</td>" &
-                        "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & agreement & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &

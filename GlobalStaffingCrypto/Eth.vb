@@ -210,6 +210,9 @@ Public Class Eth
             End If
             If ti IsNot Nothing Then
                 Dim res = Await SignTransaction(web3, ti, coin).ConfigureAwait(False)
+                If coin.CoinCode.ToLower <> "eth" Then
+                    res.Amount = amount
+                End If
                 Return res
             End If
         Catch ex As LostTransactionException

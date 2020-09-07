@@ -63,7 +63,7 @@
             inv.Load(CN, externalPrivateInvoiceID, 0)
         End If
 
-        Details = R.GetChildRows("Details").Select(Function(x) New TransactionDetail(x)).ToList
+        Details = R.GetChildRows("Details").Select(Function(x) New TransactionDetail(R("customerID"), Me.transactionSpeed, x)).ToList
     End Sub
 
     Public Property id As Integer

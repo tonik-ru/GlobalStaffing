@@ -604,7 +604,7 @@ Public Class PendingTransactionHandler
                         Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
                         Dim fromAddress As String = GlobalStaffingCrypto.Crypto.GetWalletAddress(Wfrom.PrivateKey, fromCoin)
                         Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode, T.toAddress).ConfigureAwait(False)
-                        If String.IsNullOrEmpty(id) Then
+                        If fromCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                             Return
                         End If
                     End If
@@ -1190,7 +1190,7 @@ Public Class PendingTransactionHandler
                                     End If
                                     Try
                                         Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, rt.id, 0, IntermediateReplenishment, W.address, FiatCode, 0, toCoin.CoinCode, toAddress).ConfigureAwait(False)
-                                        If String.IsNullOrEmpty(id) Then
+                                        If toCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                             Return False
                                         End If
                                     Catch ex As Exception
@@ -1543,7 +1543,7 @@ Public Class PendingTransactionHandler
                         }
                         Dim reserve As Decimal = If(T.fromCoinCode.ToLower = "eth", T.fromAmount, 0)
                         Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, T.fromAddress, FiatCode, reserve, fromCoin.CoinCode, T.toAddress).ConfigureAwait(False)
-                        If String.IsNullOrEmpty(id) Then
+                        If fromCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                             Return False
                         End If
                     Else
@@ -1559,7 +1559,7 @@ Public Class PendingTransactionHandler
                         }
                         Dim reserve As Decimal = If(T.fromCoinCode.ToLower = "eth", T.fromAmount, 0)
                         Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, IntermediateReplenishment, fromWallet.address, FiatCode, reserve, fromCoin.CoinCode, T.toAddress).ConfigureAwait(False)
-                        If String.IsNullOrEmpty(id) Then
+                        If fromCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                             Return False
                         End If
                     End If
@@ -1865,7 +1865,7 @@ Public Class PendingTransactionHandler
                         Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
                         If info.ip IsNot Nothing Then
                             Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, info?.it?.ID, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
-                            If String.IsNullOrEmpty(id) Then
+                            If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                 Return
                             End If
 
@@ -1878,7 +1878,7 @@ Public Class PendingTransactionHandler
                                 info.ip = New IntermediateProfile(dtip.Rows(0))
                                 Dim reserveCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
                                 Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
-                                If String.IsNullOrEmpty(id) Then
+                                If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                     Return
                                 End If
                                 Await SendChangeToReserve(info.ip, reserveCoin).ConfigureAwait(False)
@@ -1944,7 +1944,7 @@ Public Class PendingTransactionHandler
                             Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
                             If info.ip IsNot Nothing Then
                                 Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, info?.it?.ID, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
-                                If String.IsNullOrEmpty(id) Then
+                                If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                     Return
                                 End If
 
@@ -1957,7 +1957,7 @@ Public Class PendingTransactionHandler
                                     info.ip = New IntermediateProfile(dtip.Rows(0))
                                     Dim reserveCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
                                     Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
-                                    If String.IsNullOrEmpty(id) Then
+                                    If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                         Return
                                     End If
                                     Await SendChangeToReserve(info.ip, reserveCoin).ConfigureAwait(False)
@@ -2224,7 +2224,7 @@ Public Class PendingTransactionHandler
         ElseIf coin.CoinCode.ToLower <> "btc" AndAlso balance > 0 Then
             Try
                 Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), FiatCode, 0, coin.CoinCode, "", True).ConfigureAwait(False)
-                If String.IsNullOrEmpty(id) Then
+                If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                     Return
                 End If
             Catch ex As Exception
@@ -2312,7 +2312,7 @@ Public Class PendingTransactionHandler
         Dim fT As Transaction
         If txID = "" Then
             Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, IncomingAddress, FiatCode, 0, CheckingWallet.CoinCode, T.toAddress).ConfigureAwait(False)
-            If String.IsNullOrEmpty(id) Then
+            If CheckingWallet.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                 Return False
             End If
 

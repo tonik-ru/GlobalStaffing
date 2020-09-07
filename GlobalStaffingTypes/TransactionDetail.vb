@@ -26,6 +26,11 @@ Public Class TransactionDetail
 
     Public Sub New()
     End Sub
+    Public Sub New(CustomerID As Integer, transactionSpeed As eTransferSpeed, R As DataRow)
+        Me.New(R)
+        Me.customerID = CustomerID
+        Me.transactionSpeed = transactionSpeed
+    End Sub
     Public Sub New(R As DataRow)
         id = R("id")
         transactionID = Val(R("transactionID").ToString)
@@ -44,10 +49,12 @@ Public Class TransactionDetail
         nonce = CDec(R("nonce"))
         isGas = Common.ConvertBoolean(R("isGas"))
         groupID = R("groupID").ToString
-        customerID = Common.ConvertInteger(R("customerID"))
-        transactionSpeed = Common.ConvertInteger(R("transactionSpeeed"))
-        privateKeyID = Common.ConvertString(R("privateKeyID"))
-        signerKeyID = Common.ConvertString(R("signerKeyID"))
+        If R.Table.Columns.Contains("customerID") Then
+            customerID = Common.ConvertInteger(R("customerID"))
+            transactionSpeed = Common.ConvertInteger(R("transactionSpeeed"))
+        End If
+        privateKeyID = Common.ConvertString(R("pkID"))
+        signerKeyID = Common.ConvertString(R("skID"))
         If Not R.IsNull("status") Then
             Status = (Common.ConvertInteger("status") = 2)
         End If

@@ -8,7 +8,7 @@ Imports GlobalStaffingCrypto
 Public Class IntermediateBalanceHandler
     Inherits CommonHandlerBase
 
-    Private Shared sync As New SemaphoreSlim(1, 100)
+    Private Shared sync As New SemaphoreSlim(1, 1)
     Public Shared ReservePools As List(Of GlobalStaffing.ReservePool) = Nothing
     Private Shared _InterEthReplenishment As EthReplenishment
 
