@@ -2017,6 +2017,8 @@ Public Class PendingTransactionHandler
             Dim newConfirmStatus = eTransactionStatus.SentToDestination
             Dim pList As New List(Of SqlParameter)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+            Dim Wto = FindWallet(T.toAddress)
+
             If result.Status = ExchangeTaskStatus.StatusInProgress Then
                 If T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id) Then
                     Await GlobalStaffingCrypto.Crypto.CancelTask(T.exchangeTicketID).ConfigureAwait(False)
@@ -2113,11 +2115,16 @@ Public Class PendingTransactionHandler
                         pList.Clear()
                         resetCache = True
                     End If
-                ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
+
+                ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso (Wto.typeID = eAccountType.Exchange OrElse Not String.IsNullOrEmpty(result.txID)) Then
                     newConfirmStatus = eTransactionStatus.Complete
                     If result.OutputAmount > 0 Then
-                        T.toAmountFiat = Math.Floor(result.OutputAmount * 100) / 100
-                        pList.Add(New SqlParameter("@toAmount", T.toAmountFiat))
+                        If coin.isStableCoin Then
+                            T.toAmount = Math.Floor(result.OutputAmount * 100) / 100
+                        Else
+                            T.toAmount = result.OutputAmount
+                        End If
+                        pList.Add(New SqlParameter("@toAmount", T.toAmount))
                         pList.Add(New SqlParameter("@toAmountFiat", Math.Floor(result.OutputAmountUSDC * 100) / 100))
                     ElseIf result.ExchangeAmount > 0 Then
                         T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(result.WithdrawCurrency, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
