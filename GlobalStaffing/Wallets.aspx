@@ -705,6 +705,43 @@
             });
         }
 
+        var editBtn, link;
+        function renameWallet(wId, wName, elem) {
+            editBtn = elem;
+            link = elem.parentNode.querySelector('a')
+            popIt('form', 'single', 450, 'Wallet Name', {
+                text: "Please enter a name for this wallet.",
+                input: [{ id: "txtWalletName", class: "form-control AlignCenter w100 required", placeholder: "Name...", fancy: true, value: wName}],
+                footlink: [{ name: "Confirm", onclick: "saveWallet(\"" + wId + "\")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+            });
+        }
+
+        function saveWallet(id) {
+            const el = document.getElementById("txtWalletName");
+            loading ? loading.classList.add("visible") : void 0;
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/accountsSave?id=dash_" + id,
+                    data: "txtWalletName=" + el.value,
+                    success: function (data) {
+                        const t = document.createElement('table');
+                        t.innerHTML = data;
+                        const dataEl = t.querySelector('td:first-child');
+                        const newName = dataEl.innerText;
+                        link.innerText = newName;
+                        editBtn.setAttribute('onclick', "renameWallet(\""+ id + "\", \"" + dataEl.dataset.name + "\", this)");
+                        loading ? loading.classList.remove("visible") : void 0;
+                        overlayBoxClose();
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    }
+                });
+            });
+        }
+
         /* ON DOC READY */
         document.addEventListener('DOMContentLoaded', (event) => {
             head.ready(["jquery"], function () {
@@ -712,6 +749,10 @@
                     prepareTransfer("", 1);
                 }
             });
+            //var editBtns = document.querySelectorAll(".edit-wallet-name-icon");
+            //editBtns.forEach(function (btn) {
+            //    btn.addEventListener('click', renameWallet, true);
+            //});
         });
 
     </script>

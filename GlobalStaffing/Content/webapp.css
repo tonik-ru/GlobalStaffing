@@ -53,6 +53,7 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .align-vm {vertical-align:middle;}
 .align-vb {vertical-align:bottom;}
 .flex-vm { align-items: center; justify-content: center; }
+.flex-aic { align-items: center; }
 
 .wa {width:auto !important;}
 .w100 { width: 100% !important; }
@@ -1638,14 +1639,15 @@ a.usrGC_stat:before {left:5px;}
 .walletBox .title-bar > div > div { padding-top: 3px; }
 .w_currency { display: block; font-size: 12px; color: #7b7e8a; margin-bottom: 1px; position:relative;}
 .w_type { display: block; font-weight: 600; font-size: 14px; color: #214ee2 ;}
-.w_type svg {width:16px; height:16px;}
+.w_type svg, .edit-wallet-name-icon {width:16px; height:16px;}
+.edit-wallet-name-icon { margin-right: 5px; cursor: pointer; display: none; }
 
-.rewardsaccount .w_type { color: #953fe4; }
-.saving .w_type { color: #3dab22; }
-.col-12:nth-child(even) .saving .w_type { color: #296d18; }
-.bank .w_type { color: #40b5d8; }
-.connector .w_type { color: #f79632; }
-.debitcard .w_type { color: black; }
+.rewardsaccount .w_type, .rewardsaccount .edit-wallet-name-icon { color: #953fe4; }
+.saving .w_type, .saving .edit-wallet-name-icon { color: #3dab22; }
+.col-12:nth-child(even) .saving .w_type, .col-12:nth-child(even) .saving .edit-wallet-name-icon { color: #296d18; }
+.bank .w_type, .bank .edit-wallet-name-icon { color: #40b5d8; }
+.connector .w_type, .connector .edit-wallet-name-icon { color: #f79632; }
+.debitcard .w_type, .debitcard .edit-wallet-name-icon { color: black; }
 
 /*readonly wallet*/
 .w_rdonly { display: block; width: 26px; height: 26px; float: right; clear: none; border-radius: 50%; padding: 4px 0 0 0; margin: 7px; text-align: center; background: #ffffff; border: 1px solid #ccd1dc; }
@@ -1726,6 +1728,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .dashAccountsList.reodering .w_top_right { display:none; }
 .dashAccountsList.reodering .walletBox .title-bar { padding:10px; min-height:61px;}
 .dashAccountsList.reodering .dashAcc:after { content: "::"; font-size: 28px; line-height: 30px; color: #92a0b1; display: block; width: 20px; height: 35px; position: absolute; top: calc(50% - 20px); right: 15px; font-family: Georgia, serif; z-index: 10; text-align: center; letter-spacing: 0px; }
+.dashAccountsList.reodering .edit-wallet-name-icon { display: block; }
 
 .dashAccPin { display: none; position: absolute; top: calc(50% - 10px); right: 53px; color: #92a0b1; transition: none !important; }
 .dashAccPin svg { transition: none !important; }

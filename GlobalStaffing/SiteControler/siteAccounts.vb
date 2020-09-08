@@ -173,7 +173,7 @@ Public Class siteAccounts
         End Select
         Return _
             If(IncludeRow, "<tr data-rowid=""" & A.ID & """ Class=""gridRow"" data-id='" & A.ID & "'  onclick=""gridToggleRow(this)"">", "") &
-            "                <td class='wrap'>" & A.DisplayName & "</td>" &
+            "                <td class='wrap' data-name='" & A.Name & "'>" & A.DisplayName & "</td>" &
             "                <td class='nowrap'>" & A.TypeName & "</td>" &
             "                <td class='nowrap d-none d-lg-table-cell'>" & If(A.IsTransferAllowed, "allowed", "restricted") & "</td>" &
             "                <td class='nowrap d-none d-lg-table-cell'>" & balances & "</td>" &
