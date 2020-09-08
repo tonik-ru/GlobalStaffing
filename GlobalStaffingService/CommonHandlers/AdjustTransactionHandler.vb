@@ -119,14 +119,6 @@ Public Class AdjustTransactionHandler
             Dim T = Await GlobalStaffingCrypto.Eth.GetTransactionByHash(det.txID).ConfigureAwait(False)
             If T IsNot Nothing AndAlso T.BlockNumber?.Value > 0 Then
                 Await SetStatus(det.id, 2).ConfigureAwait(False)
-                If det.intermediateID = 0 AndAlso det.investID = 0 AndAlso det.reserveID = 0 AndAlso Not det.isGas AndAlso det.transactionID > 0 AndAlso det.customerID > 0 Then
-                    Dim pList As New List(Of SqlParameter)
-                    pList.Add(New SqlParameter("@id", det.transactionID))
-                    pList.Add(New SqlParameter("@customerID", det.customerID))
-                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    pList.Add(New SqlParameter("@txID", det.txID))
-                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                End If
                 Return
             End If
         Next
