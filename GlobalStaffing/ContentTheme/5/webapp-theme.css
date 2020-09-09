@@ -89,9 +89,6 @@ header a.wnuserslnk:hover { background: #282830; }
 .hdr_userName > a.userHdr_switch:hover, .hdr_userName > a.userHdr_logout:hover { background: #282830; color: white; }
 .hdr_userName > a.userHdr_logout:hover { background: #FFD527; color: #282830; }
 
-
-a.hamTgl { background: #161524; }
-a.hamTgl:hover { background: #FFD527; color: #191727; }
 .hamTgl > span { background: white; }
 .hamTgl:hover > span { background: #191727; }
 .hamOverlay { background: #00000033; }
@@ -117,7 +114,6 @@ a.hamTgl_v2:hover { background: #FFD527; }
 
 .quickAccess .h5 { color: white;}
 .quickAccess a { color: white; }
-.quickAccess a span { border: 2px solid white;}
 .quickAccess a:hover span { background: white; color: black; }
 
 .custom-checkbox input:checked + label::before { color: #191727; border-color: #FFD527; background-color: #FFD527; }
@@ -201,6 +197,10 @@ body.notReady .switch_tabs > a { border-color: transparent !important; color: #1
 @media (min-width: 768px) {
     /* login */
     .gs-logo-login img { width:100%; max-width: 160px; }
+
+    a.hamTgl { background: #161524; }
+    a.hamTgl:hover { background: #FFD527; color: #191727; }
+
 }
 
 

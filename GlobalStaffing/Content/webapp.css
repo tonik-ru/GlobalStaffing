@@ -782,14 +782,14 @@ a.hamTgl { width: 49px; height: 49px; padding: 0; position: relative; z-index: 2
 .hamM .divAvailableFunds a.hdr_depo_icn { background: none; border-radius: 50%; width: 18px; height: 18px; margin-left: 5px; display: inline-block; text-align: center; position: relative; top: -1px; }
 .hamM .divAvailableFunds a.hdr_depo_icn svg { padding-top:1px;}
 .hm_mP { display: block; overflow: hidden; }
-.hm_mP a { display: block; font-size: 16px; line-height: 18px; color: white; padding: 14px 20px; text-decoration: none !important; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; position: relative; z-index: 5; }
+.hm_mP a { display: block; font-size: 15px; line-height: 18px; font-weight:600; color: white; padding: 14px 20px; text-decoration: none !important; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; position: relative; z-index: 5; }
 .hm_mP a[onclick]:after {content:""; display:block; width:16px; height:16px; position:absolute; top:calc(50% - 8px); right:25px; background:url("/Content/icons/arrow-down-white.svg") center center no-repeat; background-size:cover; transition:all 0.2s ease;}
 .hm_mP a.fn_arw:after { display:none !important;}
 .hm_mP a.force_nosub:after { display: none !important; }
 .hm_mP.active a[onclick]:after { transform: rotate(180deg); }
 .hm_mP label { font-size: 14px; line-height: 18px; width: 100%; padding: 10px 40px; display: block; margin: 0; font-weight: 600; }
 .hm_mC { display: none; }
-.hm_mC a { padding-left: 40px; }
+.hm_mC a { padding-left: 40px; font-size:14px;}
 .hm_mP.active .hm_mC {display:block;}
 
 .hm_mAdd { margin-top: 20px; }
@@ -797,11 +797,11 @@ a.hamTgl { width: 49px; height: 49px; padding: 0; position: relative; z-index: 2
 .hm_mP .hm_mAdd a:last-of-type { margin-bottom:60px;}
 .hm_mP .hm_mAdd a:hover { background: none; font-weight: 600; }
 
-.quickAccess { display: table; width: 100%; padding: 20px; }
+.quickAccess { display: table; width: 100%; padding: 10px 20px; }
 .quickAccess .h5 { display:block; font-size:14px; line-height:14px; font-weight:600;}
 .quickAccess a { display: block; width: 33%; float: left; clear: none; padding: 3px; text-decoration: none !important; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
-.quickAccess a span { display: block;border-radius: 5px; padding: 10px 5px; text-align: center; transition: all 0.2s ease; font-size:13px; line-height:15px; }
-.quickAccess a span svg { display: table; max-height: 21px; height: 21px; width: 21px; margin:5px auto 10px auto;}
+.quickAccess a span { display: block; border-radius: 5px; padding: 8px 5px; text-align: center; transition: all 0.2s ease; font-size: 12px; line-height: 15px; background: #ffffff14; }
+.quickAccess a span svg { display: table; max-height: 21px; height: 16px; width: 17px; margin: 5px auto 10px auto; }
 .qacinr { margin-left:-5px; margin-right:-5px; position:relative;}
 
 .hamM .scrollbar-track-y { background:none;}
@@ -1381,7 +1381,7 @@ svg.mSleek_appIcon { width: 45px; height: 45px; text-align: center; float: none;
 body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 
 /* POPIT OVERLAYBOX*/
-.OverlayBoxWrapper.popIt .editModuleBody > p { margin-bottom:0;}
+/*.OverlayBoxWrapper.popIt .editModuleBody > p { margin-bottom:0;}*/
 .OverlayBoxWrapper.popIt .editModuleBody p.popIt_text { font-size:16px; }
 .OverlayBoxWrapper.popIt.type-form .editModuleBody > h3 { margin-bottom: 20px; }
 .OverlayBoxWrapper.popIt.type-form .popIt_form { display: table; width: 100%; margin: 20px 0 10px; }
