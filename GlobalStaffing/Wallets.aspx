@@ -708,7 +708,7 @@
         var editBtn, link;
         function renameWallet(wId, wName, elem) {
             editBtn = elem;
-            link = elem.parentNode.querySelector('a')
+            link = elem.parentNode.querySelector('.w_type')
             popIt('form', 'single', 450, 'Wallet Name', {
                 text: "Please enter a name for this wallet.",
                 input: [{ id: "txtWalletName", class: "form-control AlignCenter w100 required", placeholder: "Name...", fancy: true, value: wName}],
