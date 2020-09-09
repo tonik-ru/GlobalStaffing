@@ -59,12 +59,15 @@ Public Class IntermediateBalanceHandler
                     sync.Release()
                 End Try
 
-                Dim usdBalance As Decimal = Await CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", bal).ConfigureAwait(False)
+                If coin.CoinCode.ToLower = "eth" Then
 
-                If coin.CoinCode.ToLower <> "btc" AndAlso usdBalance > 1 AndAlso ip.lastTransaction.AddDays(2) < Now Then
-                    Await SendFunds(ip, bal, coin).ConfigureAwait(False)
-                ElseIf coin.CoinCode.ToLower = "btc" AndAlso usdBalance > 5 AndAlso ip.lastTransaction.AddDays(2) < Now Then
-                    Await SendFunds(ip, bal, coin).ConfigureAwait(False)
+                    Dim usdBalance As Decimal = Await CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", bal).ConfigureAwait(False)
+
+                    If coin.CoinCode.ToLower <> "btc" AndAlso usdBalance > 1 AndAlso ip.lastTransaction.AddDays(2) < Now Then
+                        Await SendFunds(ip, bal, coin).ConfigureAwait(False)
+                    ElseIf coin.CoinCode.ToLower = "btc" AndAlso usdBalance > 5 AndAlso ip.lastTransaction.AddDays(2) < Now Then
+                        Await SendFunds(ip, bal, coin).ConfigureAwait(False)
+                    End If
                 End If
             Catch ex As Exception
                 Logger.Log("IntermediateBalanceHandler.GetBalances", New Exception("coin: " & coin.CoinCode & " / walletETH: " & ip.entryWallet & " / wallet BTC:" & ip.entryWalletBTC, ex))
@@ -90,31 +93,31 @@ Public Class IntermediateBalanceHandler
         'If ReservePools Is Nothing Then
         '    ReservePools = Await GlobalStaffing.ReservePoolMgr.LoadAsync.ConfigureAwait(False)
         'End If
-        Dim PP = ReservePools.FirstOrDefault(Function(X) X.ID = 1)
-        Dim W As ReserveWallet = PP.Wallets.Where(Function(x) x.coinCode = Coin.CoinCode).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault()
-        If W IsNot Nothing Then
+        'Dim PP = ReservePools.FirstOrDefault(Function(X) X.ID = 1)
+        'Dim W As ReserveWallet = PP.Wallets.Where(Function(x) x.coinCode = Coin.CoinCode).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault()
+        'If W IsNot Nothing Then
 
-            Dim transferCoins As Decimal = Amount
-            If Coin.CoinCode = "ETH" Then
-                transferCoins -= CDec(Eth.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier(Coin.CoinCode) / CDec(Math.Pow(10, Coin.Decimals))
-            ElseIf Coin.CoinCode.ToLower = "btc" Then
-                transferCoins -= Bitcoin.RecommendedFeeRate("fast") * GasMgr.GasMultipier(Coin.CoinCode)
-            Else
-                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, IntermediateReplenishment, P.entryWallet, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Coin.CoinCode, "", True).ConfigureAwait(False)
-                If String.IsNullOrEmpty(id) Then
-                    Return
-                End If
-            End If
-            If transferCoins > 0 Then
-                Debug.Print("From: " & If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet) & " To: " & W.address & " Amount:" & transferCoins)
-                Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, 0, If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet), If(Coin.isBtcBlockchain, P.privateKeyBTC, P.privateKey), Nothing, If(Coin.isBtcBlockchain, P.privateKeyIDBTC, P.privateKeyID), Nothing, W.address, Coin, transferCoins * CDec(Math.Pow(10, Coin.Decimals)), Nothing, Nothing, False, False, "gasBack" & P.ID).ConfigureAwait(False)
-                If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                    Logger.Log("IntermediateBalanceHandler.SendETHFunds", "Error in SendAsync From: " & If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet) & " To: " & W.address & " Amount:" & transferCoins & " " & te?.LastError.ToString())
-                End If
-            End If
+        Dim transferCoins As Decimal = Amount
+        If Coin.CoinCode = "ETH" Then
+            transferCoins -= CDec(Eth.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier(Coin.CoinCode) / CDec(Math.Pow(10, Coin.Decimals))
+        ElseIf Coin.CoinCode.ToLower = "btc" Then
+            transferCoins -= Bitcoin.RecommendedFeeRate("fast") * GasMgr.GasMultipier(Coin.CoinCode)
         Else
-            Logger.Log("IntermediateBalanceHandler.SendETHFunds", "Reserve wallet for " & Coin.CoinCode & " is not found")
+            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, IntermediateReplenishment, P.entryWallet, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Coin.CoinCode, "", True).ConfigureAwait(False)
+            If String.IsNullOrEmpty(id) Then
+                Return
+            End If
         End If
+        If transferCoins > 0 Then
+            Debug.Print("From: " & If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet) & " To: " & IntermediateReplenishment.FromAddress & " Amount:" & transferCoins)
+            Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, 0, If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet), If(Coin.isBtcBlockchain, P.privateKeyBTC, P.privateKey), Nothing, If(Coin.isBtcBlockchain, P.privateKeyIDBTC, P.privateKeyID), Nothing, IntermediateReplenishment.FromAddress, Coin, transferCoins * CDec(Math.Pow(10, Coin.Decimals)), Nothing, Nothing, False, False, "gasBack" & P.ID).ConfigureAwait(False)
+            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                Logger.Log("IntermediateBalanceHandler.SendETHFunds", "Error in SendAsync From: " & If(Coin.isBtcBlockchain, P.entryWalletBTC, P.entryWallet) & " To: " & IntermediateReplenishment.FromAddress & " Amount:" & transferCoins & " " & te?.LastError.ToString())
+            End If
+        End If
+        'Else
+        '    Logger.Log("IntermediateBalanceHandler.SendETHFunds", "Reserve wallet for " & Coin.CoinCode & " is not found")
+        'End If
 
     End Function
 End Class

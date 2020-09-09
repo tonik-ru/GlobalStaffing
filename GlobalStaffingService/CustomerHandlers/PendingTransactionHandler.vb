@@ -693,7 +693,7 @@ Public Class PendingTransactionHandler
                             newConfirmStatus = eTransactionStatus.Processing
                         End If
                         'Send coins to destination wallet
-                    ElseIf Wfrom.typeID = eAccountType.Exchange OrElse (P.Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < sessionbasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) Then
+                    ElseIf Wfrom.typeID = eAccountType.Exchange OrElse (P.Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) Then
                         newConfirmStatus = eTransactionStatus.Step6
                         pList.Add(New SqlParameter("@fromAmount", amount))
                         pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
@@ -1541,7 +1541,7 @@ Public Class PendingTransactionHandler
                     If wFrom IsNot Nothing AndAlso wFrom.typeID = eAccountType.Exchange Then
                         fromWallet = Nothing
                         fromAmount = 0
-                    ElseIf (P.Anonymous = eAnonymousType.None AndAlso wFrom.App.useIntermediate = eChoice.No) OrElse (wFrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < sessionbasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) Then
+                    ElseIf (P.Anonymous = eAnonymousType.None AndAlso wFrom.App.useIntermediate = eChoice.No) OrElse (wFrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) Then
                         fromWallet = New WalletAccount With {
                         .address = T.fromAddress,
                         .coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower),

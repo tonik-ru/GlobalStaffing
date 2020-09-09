@@ -332,7 +332,8 @@ Public Class ReplenishmentHandler
             End If
         Next
 
-        Dim availableBalance = GlobalStaffing.SessionBasket.AvailableFunds(CheckingWallet.address, CheckingWallet.CoinCode)
+        Dim availableBalance = GlobalStaffing.SessionBasket.AvailableFunds(CustomerID, CheckingWallet.address, CheckingWallet.CoinCode).availableFiat
+
         For Each pair In subjects
             If pair.Value Is Nothing Then
                 Continue For
