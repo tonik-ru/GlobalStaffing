@@ -53,7 +53,7 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .align-vm {vertical-align:middle;}
 .align-vb {vertical-align:bottom;}
 .flex-vm { align-items: center; justify-content: center; }
-.flex-aic { align-items: center; }
+.flex-aifs { align-items: flex-start; }
 
 .wa {width:auto !important;}
 .w100 { width: 100% !important; }
