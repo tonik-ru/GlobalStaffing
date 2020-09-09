@@ -380,25 +380,6 @@ function searchUsers() {
     }, 250);
 }
 
-    function filterGroup(x) {
-        let group = x.value.toString().toLowerCase();
-        let li = document.querySelectorAll(".loginCompanyList li");
-        let recSearch = document.getElementById("recSearch");
-        recSearch.value = "";
-        if (group != 0 && group != "") {
-            li.forEach(function (ele) {
-                ele.style.display = "none";
-                if (ele.querySelector(".log_cmpt_comp") && ele.querySelector(".log_cmpt_comp").innerText.toString().toLowerCase() == group) {
-                    ele.style.display = "";
-                }
-            });
-        } else {
-            li.forEach(function (ele) {
-                ele.style.display = "";
-            });
-        }
-    }
-
     var companySelect = x0(".loginCompanyList");
     var companySelectPinned = x0(".loginCompanyListPinned")
     if (companySelect) {
@@ -508,14 +489,20 @@ function searchUsers() {
         });
     }
 
-
-
-
-
+    function handleTokenKeyup(e) {
+        if (e.target.value.length === 6) {
+            document.getElementById('<%=butauthenticate.ClientID%>').click();
+        }
+    }
 
     head.ready(["jquery"], function () {
         $(document).ready(function () {
             loadSelect2(false);
+
+            const tokenField = document.getElementById('<%=txtToken.ClientID%>');
+            if (tokenField) {
+                tokenField && tokenField.addEventListener('keyup', handleTokenKeyup);
+            }
         });
     });
 

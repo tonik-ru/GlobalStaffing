@@ -1471,6 +1471,7 @@ function gsContextMenu(element, event) {
                                         let p1 = data.pinned || "";
                                         let p2 = data.unpinned || "";
                                         let recent = [];
+                                        let groups = [];
                                         let h = "<div class='hdr_companyList_mod'> " +
                                             "<ul class='hdr_c_l_pin m0 p0 db text-left'>" +
                                             p1 +
@@ -1478,10 +1479,13 @@ function gsContextMenu(element, event) {
                                             "<ul class='hdr_c_l_unpin m0 p0 db text-left'>" +
                                             p2 +
                                             "</ul>" +
-                                            "</div >";
+                                            "</div >"; 
                                         contextPh.html(h);
-
-
+                                        contextPh[0].querySelectorAll('.log_cmpt_comp').forEach(function (group) {
+                                            if (groups.findIndex(function (el) { return el.indexOf(group.innerText) > -1 }) === -1) {
+                                                groups.push('<option value=\"' + group.innerText + '\">' + group.innerText + '</option>');
+                                            }
+                                        });
                                         
                                         let lr1 = p1.split("<li") || "";
                                         let lr2 = p2.split("<li") || "";
@@ -1523,10 +1527,25 @@ function gsContextMenu(element, event) {
                                         }
 
                                         if (search) {
-                                            context.prepend('<div class="recSearchWrp w100">' +
-                                                '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
-                                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
-                                                '</div>');
+                                            if (groups.length > 0) {
+                                                context.prepend('<div class="p-a df" style="top: 32px; z-index: 6;">' +
+                                                    '<div class="p10 w50" style="box - shadow: 0 14px 11px rgba(10, 18, 74, 0.04); background: white;">' +
+                                                    '<select class="groupsDropdown form-control small-text" onchange="filterGroup(this)">' +
+                                                    '<option disabled selected>Filter Group</option>' +
+                                                    '<option value="0">All</option>' +
+                                                       groups.join("") +
+                                                    '</select></div>' +
+                                                    '<div class="recSearchWrp p-r w50" style="top: 0;">' +
+                                                    '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
+                                                    '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
+                                                    '</div>' +
+                                                    '</div>');
+                                            } else {
+                                                context.prepend('<div class="recSearchWrp w100">' +
+                                                    '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
+                                                    '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
+                                                    '</div>');
+                                            }
                                         }
 
                                         context.prepend("<div class='dt w100 hdr_companyList_ttl'><span class='h4 fl cl db m0 p0'>Switch Accounts</span>" +
@@ -1569,10 +1588,12 @@ function gsContextMenu(element, event) {
 
                     var cMoutTmr;
                     context.unbind("mouseleave").bind("mouseleave", function (event) {
-                        clearTimeout(cMoutTmr);
-                        cMoutTmr = setTimeout(function () {
-                            gsContextMenuClose();
-                        }, 400);
+                        if (!event.target.classList.contains('groupsDropdown')) {
+                            clearTimeout(cMoutTmr);
+                            cMoutTmr = setTimeout(function () {
+                                gsContextMenuClose();
+                            }, 400);
+                        }
                         if (isMouseDown) {
                             $(document).off("mouseup").on('mouseup', function (e) {
                                 if ($(e.target).closest('.ac_wrap_tmp.contextHover').length === 0) {
@@ -1776,6 +1797,25 @@ function gsContextMenu(element, event) {
         }, 0);
     });
     }, 50);
+}
+
+function filterGroup(x) {
+    let group = x.value.toString().toLowerCase();
+    let li = document.querySelectorAll(".hdr_companyList_mod li, .loginCompanyList li");
+    let recSearch = document.getElementById("recSearch");
+    recSearch.value = "";
+    if (group != 0 && group != "") {
+        li.forEach(function (ele) {
+            ele.style.display = "none";
+            if (ele.querySelector(".log_cmpt_comp") && ele.querySelector(".log_cmpt_comp").innerText.toString().toLowerCase() == group) {
+                ele.style.display = "";
+            }
+        });
+    } else {
+        li.forEach(function (ele) {
+            ele.style.display = "";
+        });
+    }
 }
 
 function gsContextMenuClose() {
