@@ -288,23 +288,23 @@ Public Class BalanceTrackingHandler
             Throw New Exception("Account Tier Error - " & tierDT.Rows(0).Item(0).ToString)
         End If
 
-        Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(Amount,
-                                                                                    Customer.fiatCode,
-                                                                                     fees,
-                                                                                     eDestinationProfileType.BitPay,
-                                                                                     eTransactionType.Vendor,
-                                                                                     Profile.toAddress,
-                                                                                     "USDC",
-                                                                                     Profile.toCoinCode,
-                                                                                     Profile.Anonymous,
-                                                                                     0)
-        If reserveAmount.Value > 0 Then
-            Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
+        'Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(Amount,
+        '                                                                            Customer.fiatCode,
+        '                                                                             fees,
+        '                                                                             eDestinationProfileType.BitPay,
+        '                                                                             eTransactionType.Vendor,
+        '                                                                             Profile.toAddress,
+        '                                                                             "USDC",
+        '                                                                             Profile.toCoinCode,
+        '                                                                             Profile.Anonymous,
+        '                                                                             0)
+        'If reserveAmount.Value > 0 Then
+        '    Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
 
-            If ress Is Nothing Then
-                Throw New Exception("Not enough reserve to cover full invoice balance")
-            End If
-        End If
+        '    If ress Is Nothing Then
+        '        Throw New Exception("Not enough reserve to cover full invoice balance")
+        '    End If
+        'End If
 
 
         Dim DT As DataTable
@@ -340,7 +340,7 @@ Public Class BalanceTrackingHandler
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", 0))
         params.Add(New SqlParameter("@customerID", Customer.ID))
-        params.Add(New SqlParameter("@type", 5))
+        params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor))
         params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
         params.Add(New SqlParameter("@fromWallet", Customer.EntryWallet.Address))
         params.Add(New SqlParameter("@toWallet", Profile.toAddress))
@@ -360,11 +360,11 @@ Public Class BalanceTrackingHandler
         DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
         Dim transactionID As Integer = DT.Rows(0).Item("id")
 
-        Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(Customer.ID, Customer.ReserveID)
-        If reserves IsNot Nothing Then
-            ReservePoolMgr.SaveReserveLock(transactionID, reserves)
-            ReservePoolMgr.ReserveLock(Customer.ID, 0) = Nothing
-        End If
+        'Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(Customer.ID, Customer.ReserveID)
+        'If reserves IsNot Nothing Then
+        '    ReservePoolMgr.SaveReserveLock(transactionID, reserves)
+        '    ReservePoolMgr.ReserveLock(Customer.ID, 0) = Nothing
+        'End If
 
         PrivateInvoice.Save(CN, 1, transactionID, Customer.ID)
         PublicInvoice.Save(CN, 2, transactionID, Customer.ID)

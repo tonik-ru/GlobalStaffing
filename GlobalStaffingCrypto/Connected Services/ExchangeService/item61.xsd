@@ -699,6 +699,14 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="BalanceAccountInfo" nillable="true" type="tns:BalanceAccountInfo" />
+  <xs:complexType name="ListBalancesRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="IncludeCarousel" type="xs:boolean" />
+      <xs:element minOccurs="0" name="IncludeRegular" type="xs:boolean" />
+      <xs:element minOccurs="0" name="ResolveDepositAddress" type="xs:boolean" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ListBalancesRequest" nillable="true" type="tns:ListBalancesRequest" />
   <xs:complexType name="CreatePaymentMethodRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="ExchangeAccount" nillable="true" type="tns:ExchangeApi" />

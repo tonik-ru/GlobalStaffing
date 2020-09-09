@@ -276,23 +276,23 @@ Public Class siteWallets
         If errors.Count = 0 Then
             Profile = GetProfile()
 
-            Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(totalAmount,
-                                                                                     SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
-                                                                                     Val(Web.HttpContext.Current.Request.Params("hFee")),
-                                                                                     eDestinationProfileType.BitPay,
-                                                                                     eTransactionType.Vendor,
-                                                                                     Profile.toAddress,
-                                                                                     "USDC",
-                                                                                     Profile.toCoinCode,
-                                                                                     Profile.Anonymous,
-                                                                                     0)
-            If reserveAmount.Value > 0 Then
-                Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
+            'Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(totalAmount,
+            '                                                                         SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
+            '                                                                         Val(Web.HttpContext.Current.Request.Params("hFee")),
+            '                                                                         eDestinationProfileType.BitPay,
+            '                                                                         eTransactionType.Vendor,
+            '                                                                         Profile.toAddress,
+            '                                                                         "USDC",
+            '                                                                         Profile.toCoinCode,
+            '                                                                         Profile.Anonymous,
+            '                                                                         0)
+            'If reserveAmount.Value > 0 Then
+            '    Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
 
-                If ress Is Nothing Then
-                    errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough reserve to cover full invoice balance"})
-                End If
-            End If
+            '    If ress Is Nothing Then
+            '        errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough reserve to cover full invoice balance"})
+            '    End If
+            'End If
         End If
 
         If errors.Count = 0 Then
@@ -342,7 +342,7 @@ Public Class siteWallets
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-            params.Add(New SqlParameter("@type", 5))
+            params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor))
             params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
             params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
             params.Add(New SqlParameter("@toWallet", Profile.toAddress))
@@ -362,12 +362,12 @@ Public Class siteWallets
             DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
 
-            Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
-            If reserves IsNot Nothing Then
-                ReservePoolMgr.SaveReserveLock(transactionID, reserves)
-                ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0) = Nothing
-                'ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
-            End If
+            'Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+            'If reserves IsNot Nothing Then
+            '    ReservePoolMgr.SaveReserveLock(transactionID, reserves)
+            '    ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0) = Nothing
+            '    'ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+            'End If
 
             PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
             PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
@@ -731,39 +731,39 @@ Public Class siteWallets
                 usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", amount)).GetAwaiter.GetResult())
             End If
 
-            Select Case WalletFrom.Type
-                Case eAccountType.IncomeWallet, eAccountType.StorageWallet
-                    Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(usdcAmount,
-                                                                                     SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
-                                                                                     Val(ReqParams("hFee")),
-                                                                                     If(fromCoin = toCoin, eDestinationProfileType.Wallet, eDestinationProfileType.Exchange),
-                                                                                     eTransactionType.Transfer,
-                                                                                     toAddress,
-                                                                                     fromCoin,
-                                                                                     toCoin,
-                                                                                     False,
-                                                                                     0)
+            'Select Case WalletFrom.Type
+            '    Case eAccountType.IncomeWallet, eAccountType.StorageWallet
+            '        Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(usdcAmount,
+            '                                                                         SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
+            '                                                                         Val(ReqParams("hFee")),
+            '                                                                         If(fromCoin = toCoin, eDestinationProfileType.Wallet, eDestinationProfileType.Exchange),
+            '                                                                         eTransactionType.Transfer,
+            '                                                                         toAddress,
+            '                                                                         fromCoin,
+            '                                                                         toCoin,
+            '                                                                         False,
+            '                                                                         0)
 
-                    If reserveAmount.Value > 0 Then
-                        Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
+            '        If reserveAmount.Value > 0 Then
+            '            Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
 
-                        If ress Is Nothing Then
-                            Dim errors As New List(Of DataItem)
-                            errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough reserve to cover full invoice balance"})
+            '            If ress Is Nothing Then
+            '                Dim errors As New List(Of DataItem)
+            '                errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough reserve to cover full invoice balance"})
 
-                            Dim js As New Script.Serialization.JavaScriptSerializer()
-                            js.RecursionLimit = 500
-                            Dim resEr As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-                            resEr.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
-                            Return resEr
-                        End If
-                    End If
-            End Select
+            '                Dim js As New Script.Serialization.JavaScriptSerializer()
+            '                js.RecursionLimit = 500
+            '                Dim resEr As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            '                resEr.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            '                Return resEr
+            '            End If
+            '        End If
+            'End Select
 
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-            params.Add(New SqlParameter("@type", 9))
+            params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
             params.Add(New SqlParameter("@destinationProfileID", Profile("id")))
             params.Add(New SqlParameter("@fromWallet", fromAddress))
             params.Add(New SqlParameter("@toWallet", toAddress))
@@ -799,12 +799,12 @@ Public Class siteWallets
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
 
-            Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
-            If reserves IsNot Nothing Then
-                ReservePoolMgr.SaveReserveLock(transactionID, reserves)
-                ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0) = Nothing
-                'ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
-            End If
+            'Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+            'If reserves IsNot Nothing Then
+            '    ReservePoolMgr.SaveReserveLock(transactionID, reserves)
+            '    ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0) = Nothing
+            '    'ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+            'End If
 
             SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
         End If

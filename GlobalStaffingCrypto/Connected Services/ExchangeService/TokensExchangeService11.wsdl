@@ -77,6 +77,12 @@
   <wsdl:message name="ITokensExchangeService_ListBinanceBalances_OutputMessage">
     <wsdl:part name="parameters" element="tns:ListBinanceBalancesResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_ListBinanceBalancesV2_InputMessage">
+    <wsdl:part name="parameters" element="tns:ListBinanceBalancesV2" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_ListBinanceBalancesV2_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ListBinanceBalancesV2Response" />
+  </wsdl:message>
   <wsdl:message name="ITokensExchangeService_CreateSendWyrePaymentMethod_InputMessage">
     <wsdl:part name="parameters" element="tns:CreateSendWyrePaymentMethod" />
   </wsdl:message>
@@ -208,6 +214,10 @@
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/ListBinanceBalances" message="tns:ITokensExchangeService_ListBinanceBalances_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesResponse" message="tns:ITokensExchangeService_ListBinanceBalances_OutputMessage" />
     </wsdl:operation>
+    <wsdl:operation name="ListBinanceBalancesV2">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesV2" message="tns:ITokensExchangeService_ListBinanceBalancesV2_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesV2Response" message="tns:ITokensExchangeService_ListBinanceBalancesV2_OutputMessage" />
+    </wsdl:operation>
     <wsdl:operation name="CreateSendWyrePaymentMethod">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethod" message="tns:ITokensExchangeService_CreateSendWyrePaymentMethod_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethodResponse" message="tns:ITokensExchangeService_CreateSendWyrePaymentMethod_OutputMessage" />
@@ -336,6 +346,15 @@
     </wsdl:operation>
     <wsdl:operation name="ListBinanceBalances">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/ListBinanceBalances" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListBinanceBalancesV2">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesV2" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

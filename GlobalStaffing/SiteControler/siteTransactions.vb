@@ -797,7 +797,7 @@ Public Class siteTransactions
                 plist.Add(New SqlParameter("@fromAmountFiat", parts(1)))
                 plist.Add(New SqlParameter("@toAmountFiat", parts(1)))
                 plist.Add(New SqlParameter("@txID", parts(0)))
-                plist.Add(New SqlParameter("@type", 5))
+                plist.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor))
                 plist.Add(New SqlParameter("@confirmStatus", 2))
                 plist.Add(New SqlParameter("@confirmDate", Now))
                 plist.Add(New SqlParameter("@destinationProfileID", ReqParams(key)))

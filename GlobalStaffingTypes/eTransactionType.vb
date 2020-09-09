@@ -9,4 +9,5 @@
     NonTaxable = 7
     Refund = 8
     Transfer = 9
+    ServiceReplenish = 10
 End Enum

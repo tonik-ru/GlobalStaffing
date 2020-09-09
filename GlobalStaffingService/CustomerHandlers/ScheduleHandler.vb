@@ -45,16 +45,16 @@ Public Class ScheduleHandler
 
                     If P.Type > eDestinationProfileType.Wallet OrElse balance >= S.Amount Then
                         Dim estimatedFee As Decimal = Math.Max(10, S.Amount * 0.01)
-                        Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(S.Amount,
-                                                                                     FiatCode,
-                                                                                     estimatedFee,
-                                                                                     P.Type,
-                                                                                     eTransactionType.Vendor,
-                                                                                     P.toAddress,
-                                                                                     S.CoinCode,
-                                                                                     P.toCoinCode,
-                                                                                     True, 'make sure input reserve will be used
-                                                                                     P.withdrawExchangeID)
+                        'Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(S.Amount,
+                        '                                                             FiatCode,
+                        '                                                             estimatedFee,
+                        '                                                             P.Type,
+                        '                                                             eTransactionType.Vendor,
+                        '                                                             P.toAddress,
+                        '                                                             S.CoinCode,
+                        '                                                             P.toCoinCode,
+                        '                                                             True, 'make sure input reserve will be used
+                        '                                                             P.withdrawExchangeID)
 
 
 
@@ -69,7 +69,7 @@ Public Class ScheduleHandler
                         pList.Add(New SqlParameter("@fromCoinCode", S.CoinCode))
                         pList.Add(New SqlParameter("@toCoinCode", P.toCoinCode))
                         pList.Add(New SqlParameter("@fromAmountFiat", S.Amount))
-                        pList.Add(New SqlParameter("@type", 5))
+                        pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor))
                         pList.Add(New SqlParameter("@scheduleID", S.ScheduleID))
                         pList.Add(New SqlParameter("@confirmStatus", 0))
                         pList.Add(New SqlParameter("@confirmDate", Now))
@@ -81,14 +81,14 @@ Public Class ScheduleHandler
                         Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                         Dim txID As Integer = dt.Rows(0)("id")
 
-                        If reserveAmount.Value > 0 Then
-                            Dim ress As List(Of GlobalStaffing.ReserveAmount) = Await ReservePoolMgr.GetReserve(CustomerID, reserveID, reserveAmount.ID, reserveAmount.Value, reserveAmount.Value, True, txID).ConfigureAwait(False)
+                        'If reserveAmount.Value > 0 Then
+                        '    Dim ress As List(Of GlobalStaffing.ReserveAmount) = Await ReservePoolMgr.GetReserve(CustomerID, reserveID, reserveAmount.ID, reserveAmount.Value, reserveAmount.Value, True, txID).ConfigureAwait(False)
 
-                            If ress Is Nothing Then
-                                Throw New Exception("Not enough reserve to cover full invoice balance")
-                            End If
-                            'ReservePoolMgr.ResetPool(reserveID)
-                        End If
+                        '    If ress Is Nothing Then
+                        '        Throw New Exception("Not enough reserve to cover full invoice balance")
+                        '    End If
+                        '    'ReservePoolMgr.ResetPool(reserveID)
+                        'End If
 
                         pList.Clear()
                         pList.Add(New SqlParameter("@id", txID))

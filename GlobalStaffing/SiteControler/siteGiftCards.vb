@@ -311,23 +311,23 @@ Public Class siteGiftCards
         If errors.Count = 0 Then
             Profile = GetProfile()
 
-            Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(ReqParams("txtAmount"),
-                                                                                     SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
-                                                                                      Val(ReqParams("hFee")),
-                                                                                     eDestinationProfileType.BitPay,
-                                                                                     eTransactionType.Vendor,
-                                                                                     Profile.toAddress,
-                                                                                     "USDC",
-                                                                                     Profile.toCoinCode,
-                                                                                     Profile.Anonymous,
-                                                                                     0)
-            If reserveAmount.Value > 0 Then
-                Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
+            'Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(ReqParams("txtAmount"),
+            '                                                                         SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
+            '                                                                          Val(ReqParams("hFee")),
+            '                                                                         eDestinationProfileType.BitPay,
+            '                                                                         eTransactionType.Vendor,
+            '                                                                         Profile.toAddress,
+            '                                                                         "USDC",
+            '                                                                         Profile.toCoinCode,
+            '                                                                         Profile.Anonymous,
+            '                                                                         0)
+            'If reserveAmount.Value > 0 Then
+            '    Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
 
-                If ress Is Nothing Then
-                    errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough reserve to cover full invoice balance"})
-                End If
-            End If
+            '    If ress Is Nothing Then
+            '        errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough reserve to cover full invoice balance"})
+            '    End If
+            'End If
         End If
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -424,7 +424,7 @@ Public Class siteGiftCards
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", 0))
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-        params.Add(New SqlParameter("@type", 5))
+        params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor))
         params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
         params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
         params.Add(New SqlParameter("@toWallet", Profile.toAddress))
@@ -456,12 +456,12 @@ Public Class siteGiftCards
         DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
         Dim transactionID As Integer = DT.Rows(0).Item("id")
 
-        Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
-        If reserves IsNot Nothing Then
-            ReservePoolMgr.SaveReserveLock(transactionID, reserves)
-            ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0) = Nothing
-            'ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
-        End If
+        'Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+        'If reserves IsNot Nothing Then
+        '    ReservePoolMgr.SaveReserveLock(transactionID, reserves)
+        '    ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0) = Nothing
+        '    'ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+        'End If
 
         PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
         If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then

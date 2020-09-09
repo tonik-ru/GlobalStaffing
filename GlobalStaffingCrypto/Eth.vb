@@ -212,6 +212,7 @@ Public Class Eth
                 Dim res = Await SignTransaction(web3, ti, coin).ConfigureAwait(False)
                 If coin.CoinCode.ToLower <> "eth" Then
                     res.Amount = amount
+                    res.To = toAddress
                 End If
                 Return res
             End If

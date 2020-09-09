@@ -9,6 +9,7 @@ Imports System.Numerics
 Public Class SessionBasket
     Public Const CacheName As String = "globalStaffing"
     Const visitorCacheHours As Integer = 1
+    Public Const useIntermediateThreshold As Decimal = 15000
 
     Public Shared ReadOnly Property CN As SqlConnection
         Get
@@ -2147,6 +2148,15 @@ Public Class SessionBasket
         Dim taskDestination As ExchangeService.TaskDestination = 0
         Dim cardFill As Boolean = False
         Dim withdrawExchange As ExchangeService.Exchange = ExchangeService.Exchange.None
+        Dim transfers As Integer = 1
+        Dim fromApp As DataRow = Apps.Select("id = " & FromAccount.AppID)(0)
+        If CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Auto AndAlso usdcAmount >= useIntermediateThreshold OrElse CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Yes Then
+            transfers += 2
+        End If
+        If CType(Val(fromApp("clearGas").ToString), eChoice) = eChoice.Yes Then
+            transfers += 1
+        End If
+
 
         If ProfileID > 0 Then
             Dim Profile As DestinationProfile
@@ -2295,6 +2305,7 @@ Public Class SessionBasket
         End If
 
 
+
         If RequestRequired Then
             If ExchangeInfo1 Is Nothing Then
                 ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
@@ -2362,17 +2373,19 @@ Public Class SessionBasket
             }
 
             Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
+            Dim gas = GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed) * transfers
             If IncludeProfit Then
-                output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed)
+                output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + gas
             Else
-                output = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed)
+                output = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + gas
             End If
 
         Else
+            Dim gas = GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed) * transfers
             If IncludeProfit Then
-                output = Customer.TotalFee(Customer.eFee.Wallet, GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed), usdcAmount)
+                output = Customer.TotalFee(Customer.eFee.Wallet, gas, usdcAmount)
             Else
-                output = GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed)
+                output = gas
             End If
         End If
 
@@ -2453,6 +2466,12 @@ Public Class SessionBasket
                 need = Customer.feeReplenishAmount
             End If
         End If
+
+        Dim gasPrice As Decimal = GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)
+        If need < gasPrice * 2 Then
+            need = gasPrice * 2
+        End If
+
         If need <= Customer.feeReplenishAmount Then
             output.Add("result", "success")
             output.Add("message", "")

@@ -3946,6 +3946,85 @@ Namespace ExchangeService
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ListBalancesRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class ListBalancesRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IncludeCarouselField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IncludeRegularField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ResolveDepositAddressField As Boolean
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IncludeCarousel() As Boolean
+            Get
+                Return Me.IncludeCarouselField
+            End Get
+            Set
+                If (Me.IncludeCarouselField.Equals(value) <> true) Then
+                    Me.IncludeCarouselField = value
+                    Me.RaisePropertyChanged("IncludeCarousel")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IncludeRegular() As Boolean
+            Get
+                Return Me.IncludeRegularField
+            End Get
+            Set
+                If (Me.IncludeRegularField.Equals(value) <> true) Then
+                    Me.IncludeRegularField = value
+                    Me.RaisePropertyChanged("IncludeRegular")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ResolveDepositAddress() As Boolean
+            Get
+                Return Me.ResolveDepositAddressField
+            End Get
+            Set
+                If (Me.ResolveDepositAddressField.Equals(value) <> true) Then
+                    Me.ResolveDepositAddressField = value
+                    Me.RaisePropertyChanged("ResolveDepositAddress")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
      System.Runtime.Serialization.DataContractAttribute(Name:="CreatePaymentMethodRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
      System.SerializableAttribute()>  _
     Partial Public Class CreatePaymentMethodRequest
@@ -6205,6 +6284,12 @@ Namespace ExchangeService
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListBinanceBalances", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesResponse")>  _
         Function ListBinanceBalancesAsync(ByVal resolveDepositAddress As Boolean) As System.Threading.Tasks.Task(Of ExchangeService.ListBalancesResult)
         
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesV2", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesV2Response")>  _
+        Function ListBinanceBalancesV2(ByVal req As ExchangeService.ListBalancesRequest) As ExchangeService.ListBalancesResult
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesV2", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesV2Response")>  _
+        Function ListBinanceBalancesV2Async(ByVal req As ExchangeService.ListBalancesRequest) As System.Threading.Tasks.Task(Of ExchangeService.ListBalancesResult)
+        
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethod", ReplyAction:="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethodResponse")>  _
         Function CreateSendWyrePaymentMethod(ByVal req As ExchangeService.CreatePaymentMethodRequest) As ExchangeService.BankAccount
         
@@ -6395,6 +6480,14 @@ Namespace ExchangeService
         
         Public Function ListBinanceBalancesAsync(ByVal resolveDepositAddress As Boolean) As System.Threading.Tasks.Task(Of ExchangeService.ListBalancesResult) Implements ExchangeService.ITokensExchangeService.ListBinanceBalancesAsync
             Return MyBase.Channel.ListBinanceBalancesAsync(resolveDepositAddress)
+        End Function
+        
+        Public Function ListBinanceBalancesV2(ByVal req As ExchangeService.ListBalancesRequest) As ExchangeService.ListBalancesResult Implements ExchangeService.ITokensExchangeService.ListBinanceBalancesV2
+            Return MyBase.Channel.ListBinanceBalancesV2(req)
+        End Function
+        
+        Public Function ListBinanceBalancesV2Async(ByVal req As ExchangeService.ListBalancesRequest) As System.Threading.Tasks.Task(Of ExchangeService.ListBalancesResult) Implements ExchangeService.ITokensExchangeService.ListBinanceBalancesV2Async
+            Return MyBase.Channel.ListBinanceBalancesV2Async(req)
         End Function
         
         Public Function CreateSendWyrePaymentMethod(ByVal req As ExchangeService.CreatePaymentMethodRequest) As ExchangeService.BankAccount Implements ExchangeService.ITokensExchangeService.CreateSendWyrePaymentMethod

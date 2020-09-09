@@ -24,7 +24,7 @@ Public Class Exchanges
             End If
 
 
-            Dim client As New ExchangeService.TokensExchangeServiceClient
+            Dim client As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
 
 
 
@@ -97,7 +97,10 @@ Public Class Exchanges
             End If
 
 
-            Dim accounts As ExchangeService.BalanceAccountInfo() = client.ListBinanceBalances(False).Accounts
+            Dim req2 As New ExchangeService.ListBalancesRequest
+            req2.IncludeCarousel = True
+            req2.IncludeRegular = True
+            Dim accounts As ExchangeService.BalanceAccountInfo() = client.ListBinanceBalancesV2(req2).Accounts
             For Each A As ExchangeService.BalanceAccountInfo In accounts
                 If A.Balances IsNot Nothing AndAlso A.Balances.FirstOrDefault(Function(x) x.BalanceUSD > 0) IsNot Nothing _
                     AndAlso (cboAsset.SelectedValue = "" OrElse A.Balances.FirstOrDefault(Function(x) x.Asset = cboAsset.SelectedValue AndAlso x.BalanceUSD > 0) IsNot Nothing) _

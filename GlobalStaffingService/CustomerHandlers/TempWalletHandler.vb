@@ -62,7 +62,7 @@ Public Class TempWalletHandler
                         Dim usd As Decimal = Math.Ceiling(CoinAmount * 0.01 * 100) / 100
                         pList.Add(New SqlParameter("@amount", CoinAmount))
                         pList.Add(New SqlParameter("@source", 3))
-                        pList.Add(New SqlParameter("@type", 2))
+                        pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ServiceFee))
                         pList.Add(New SqlParameter("@customerID", CustomerID))
                         pList.Add(New SqlParameter("@tempWalletTxID", T.TxID))
                         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spCreateAgreement", pList.ToArray()).ConfigureAwait(False)

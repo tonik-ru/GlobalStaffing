@@ -87,9 +87,9 @@ Public Class IntermediateBalanceHandler
     End Property
 
     Private Async Function SendFunds(P As IntermediateProfile, Amount As Decimal, Coin As CryptoCoin) As Task
-        If ReservePools Is Nothing Then
-            ReservePools = Await GlobalStaffing.ReservePoolMgr.LoadAsync.ConfigureAwait(False)
-        End If
+        'If ReservePools Is Nothing Then
+        '    ReservePools = Await GlobalStaffing.ReservePoolMgr.LoadAsync.ConfigureAwait(False)
+        'End If
         Dim PP = ReservePools.FirstOrDefault(Function(X) X.ID = 1)
         Dim W As ReserveWallet = PP.Wallets.Where(Function(x) x.coinCode = Coin.CoinCode).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault()
         If W IsNot Nothing Then

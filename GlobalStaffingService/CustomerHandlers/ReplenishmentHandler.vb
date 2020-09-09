@@ -10,6 +10,8 @@ Public Class ReplenishmentHandler
 
     Shared Property ethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = ""}
 
+    Dim exchangeReplenishTime As DateTime = DateTime.MinValue
+
     Protected Overrides Async Function RunAsync() As Task
         If Not GasPriceHandler.GasPriceReady Then Return
         Try
@@ -127,6 +129,9 @@ Public Class ReplenishmentHandler
     End Function
 
     Private Async Function CheckGasWallet(TargetAddress As String, SourceProfileID As Integer) As Task(Of Boolean)
+        If exchangeReplenishTime > DateTime.MinValue AndAlso exchangeReplenishTime.AddMinutes(20) > Now Then
+            Return False
+        End If
 
         Dim reader = New AppSettingsReader()
 
@@ -168,31 +173,31 @@ Public Class ReplenishmentHandler
 
 
 
-            Dim reserveAmount As GlobalStaffing.DataItem = GlobalStaffing.ReservePoolMgr.CalculateReserveAmount(fiatAmount,
-                                                                                     "USD",
-                                                                                     estimatedFee,
-                                                                                     Profile.Type,
-                                                                                     GlobalStaffing.eTransactionType.Vendor,
-                                                                                     Profile.toAddress,
-                                                                                     CheckingWallet.CoinCode,
-                                                                                     "ETH",
-                                                                                     Profile.Anonymous,
-                                                                                     Profile.withdrawExchangeID)
+            'Dim reserveAmount As GlobalStaffing.DataItem = GlobalStaffing.ReservePoolMgr.CalculateReserveAmount(fiatAmount,
+            '                                                                         "USD",
+            '                                                                         estimatedFee,
+            '                                                                         Profile.Type,
+            '                                                                         GlobalStaffing.eTransactionType.Vendor,
+            '                                                                         Profile.toAddress,
+            '                                                                         CheckingWallet.CoinCode,
+            '                                                                         "ETH",
+            '                                                                         Profile.Anonymous,
+            '                                                                         Profile.withdrawExchangeID)
 
-            If reserveAmount.Value > 0 Then
-                Dim ress As List(Of GlobalStaffing.ReserveAmount) = Await GlobalStaffing.ReservePoolMgr.GetReserve(CustomerID, reserveID, reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0).ConfigureAwait(False)
+            'If reserveAmount.Value > 0 Then
+            '    Dim ress As List(Of GlobalStaffing.ReserveAmount) = Await GlobalStaffing.ReservePoolMgr.GetReserve(CustomerID, reserveID, reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0).ConfigureAwait(False)
 
-                If ress Is Nothing Then
-                    Throw New Exception("Not enough reserve to replenish gas wallet.")
-                End If
-            End If
+            '    If ress Is Nothing Then
+            '        Throw New Exception("Not enough reserve to replenish gas wallet.")
+            '    End If
+            'End If
 
 
             params.Clear()
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
             params.Add(New SqlParameter("@customerID", CustomerID))
-            params.Add(New SqlParameter("@type", 5)) 'vendor
+            params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor)) 'vendor
             params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
             params.Add(New SqlParameter("@fromWallet", CheckingWallet.address))
             params.Add(New SqlParameter("@toWallet", Profile.toAddress))
@@ -216,11 +221,11 @@ Public Class ReplenishmentHandler
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
 
-            Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GlobalStaffing.ReservePoolMgr.ReserveLock(CustomerID, reserveID)
-            If reserves IsNot Nothing Then
-                Await GlobalStaffing.ReservePoolMgr.SaveReserveLock(CustomerID, transactionID, reserves).ConfigureAwait(False)
-                GlobalStaffing.ReservePoolMgr.ReserveLock(CustomerID, 0) = Nothing
-            End If
+            'Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GlobalStaffing.ReservePoolMgr.ReserveLock(CustomerID, reserveID)
+            'If reserves IsNot Nothing Then
+            '    Await GlobalStaffing.ReservePoolMgr.SaveReserveLock(CustomerID, transactionID, reserves).ConfigureAwait(False)
+            '    GlobalStaffing.ReservePoolMgr.ReserveLock(CustomerID, 0) = Nothing
+            'End If
 
 
             Dim PrivateInvoice = New GlobalStaffing.Invoice With {.Items = New List(Of GlobalStaffing.InvoiceItem)}
@@ -236,13 +241,14 @@ Public Class ReplenishmentHandler
             PrivateInvoice.Items.Add(newItem)
 
             PrivateInvoice.Save(CN, 1, transactionID, CustomerID)
+
+            exchangeReplenishTime = Now
         End If
 
         Return True
     End Function
 
     Private Async Function CheckExchangeReserve(SourceProfileID As Integer) As Task(Of Boolean)
-        Return True
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -257,7 +263,12 @@ Public Class ReplenishmentHandler
         If DT.Select("confirmStatus in (1,4,5,6,7,8)").Count > 0 Then
             'another replenish transaction already in progress
             Return True
+        ElseIf DT.Select("confirmStatus = 2 and createDate > '" & Now.AddMinutes(-30) & "'").Count > 0 Then
+            'another replenishment finished but binance might not reflect the new balance yet
+            Return True
         End If
+
+        Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = CheckingWallet.CoinCode)
 
 
         params.Clear()
@@ -293,7 +304,7 @@ Public Class ReplenishmentHandler
                 Dim res As ExchangeService.GetBalancesResult
 
                 Try
-                    Dim secretKey As String = GlobalStaffing.Common.GetVaultStringAsync(R("secretKey")).GetAwaiter().GetResult()
+                    Dim secretKey As String = GlobalStaffing.Common.GetVaultStringAsync(R("secretKeyID")).GetAwaiter().GetResult()
 
                     res = client.GetBalances(New ExchangeService.GetBalancesRequest _
                                         With {.Exchange = ExchangeService.Exchange.Binance,
@@ -321,6 +332,7 @@ Public Class ReplenishmentHandler
             End If
         Next
 
+        Dim availableBalance = GlobalStaffing.SessionBasket.AvailableFunds(CheckingWallet.address, CheckingWallet.CoinCode)
         For Each pair In subjects
             If pair.Value Is Nothing Then
                 Continue For
@@ -331,11 +343,18 @@ Public Class ReplenishmentHandler
                 Profile = dsProfiles.Tables(0).Select("id = " & SourceProfileID).Select(Function(x) New GlobalStaffing.DestinationProfile(x)).First
             End If
 
+            availableBalance = -fiatAmount
+
+            If availableBalance < 1 Then
+                Logger.Log("ReplenishmentHandler.CheckExchangeReserve", "Failed to to replenish Exchange - " & pair.Value.Account & ". wallet: " & pair.Value.DepositAddress)
+                Exit For
+            End If
+
             params.Clear()
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
             params.Add(New SqlParameter("@customerID", CustomerID))
-            params.Add(New SqlParameter("@type", 5)) 'vendor
+            params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor)) 'vendor
             params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
             params.Add(New SqlParameter("@fromWallet", CheckingWallet.address))
             params.Add(New SqlParameter("@toWallet", pair.Value.DepositAddress))

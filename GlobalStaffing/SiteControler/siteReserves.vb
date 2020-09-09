@@ -58,7 +58,25 @@ Public Class siteReserves
         End Select
 
         If result IsNot Nothing Then
-            Crypto.SendTransaction(coin, pK, result).GetAwaiter.GetResult()
+            Dim teNew = Crypto.SendTransaction(coin, pK, result).GetAwaiter.GetResult()
+
+            Dim plist As New List(Of SqlParameter)
+            plist.Add(New SqlParameter("@transactionID", DBNull.Value))
+            pList.Add(New SqlParameter("@txID", teNew.TxID))
+            pList.Add(New SqlParameter("@rawTx", teNew.RawTx))
+            pList.Add(New SqlParameter("@fromWallet", teNew.From))
+            pList.Add(New SqlParameter("@toWallet", teNew.To))
+            pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
+            pList.Add(New SqlParameter("@fromAmount", teNew.Amount))
+            pList.Add(New SqlParameter("@gasLimit", CDec(teNew.GasLimit)))
+            pList.Add(New SqlParameter("@gasPrice", CDec(teNew.GasPrice)))
+            pList.Add(New SqlParameter("@nonce", CDec(teNew.Nonce)))
+            plist.Add(New SqlParameter("@isGas", 0))
+            plist.Add(New SqlParameter("@pkID", keyID))
+            plist.Add(New SqlParameter("@skID", Nothing))
+            plist.Add(New SqlParameter("@groupID", "rb:" & teNew.TxID))
+
+            GlobalStaffing.DB.ExecuteDT(CN, "spSaveTransactionDetail", plist.ToArray)
         End If
 
         If result IsNot Nothing AndAlso result.TxID <> "" Then

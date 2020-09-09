@@ -16,7 +16,7 @@ Public Class ReservePoolMgr
         End Get
     End Property
 
-
+    <Obsolete("no more reserves", True)>
     Public Shared Async Function LoadAsync() As Threading.Tasks.Task(Of List(Of GlobalStaffing.ReservePool))
         Dim output As List(Of GlobalStaffing.ReservePool) = Nothing
 
@@ -27,6 +27,7 @@ Public Class ReservePoolMgr
         Return output
     End Function
 
+    <Obsolete("no more reserves", True)>
     Public Shared Async Function ReservePoolAsync(ID As Integer, CoinCode As String) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
         Dim output As GlobalStaffing.ReservePool = Nothing
 
@@ -123,6 +124,7 @@ Public Class ReservePoolMgr
 
     End Function
 
+    <Obsolete("no more reserves", True)>
     Public Shared Function GetReserve(CoinCode As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As List(Of ReserveAmount)
         Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GetReserve(SessionBasket.CurrentVisitor.ActiveCustomer.ID,
                                                                                     SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID, CoinCode, Amount, MinAmount, True, 0).GetAwaiter.GetResult
@@ -130,6 +132,7 @@ Public Class ReservePoolMgr
         Return reserves
     End Function
 
+    <Obsolete("no more reserves", True)>
     Public Shared Async Function GetReserve(CustomerID As Integer, PoolID As Integer, CoinCode As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As Threading.Tasks.Task(Of List(Of ReserveAmount))
         Dim pool As ReservePool = Await ReservePoolAsync(PoolID, CoinCode).ConfigureAwait(False)
         Dim output As New List(Of ReserveAmount)
@@ -254,6 +257,9 @@ Public Class ReservePoolMgr
     End Enum
     Public Shared ReadOnly Property ReserveType(ProfileType As eDestinationProfileType, TransactionType As eTransactionType, ToAddress As String, FromCoinCode As String, ToCoinCode As String, Anonymous As eAnonymousType, WithdrawExchangeID As Integer) As eReserveType
         Get
+            Return eReserveType.None
+
+
             Dim isSkipReserve As Boolean = (ProfileType = eDestinationProfileType.Wallet OrElse ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) _
                                             AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 _
                                             AndAlso Anonymous = eAnonymousType.None
@@ -275,6 +281,7 @@ Public Class ReservePoolMgr
         End Get
     End Property
 
+    <Obsolete("no more reserves", True)>
     Public Shared Function CalculateReserveAmount(FiatAmount As Decimal, FiatCode As String, Fees As Decimal, ProfileType As eDestinationProfileType, TransactionType As eTransactionType, ToAddress As String, FromCoinCode As String, ToCoinCode As String, Anonymous As eAnonymousType, WithdrawExchangeID As Integer) As DataItem
 
         'Dim isSkipReserve As Boolean = (ProfileType = eDestinationProfileType.BitPay OrElse ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Not Anonymous
@@ -336,12 +343,14 @@ Public Class ReservePoolMgr
         End Select
     End Function
 
+    <Obsolete("no more reserves", True)>
     Public Shared Function SaveReserveLock(ParentTransactionID As Integer, Amounts As List(Of ReserveAmount)) As List(Of ReserveAmount)
         Return SaveReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID,
                                 ParentTransactionID,
                                 Amounts).GetAwaiter.GetResult
     End Function
 
+    <Obsolete("no more reserves", True)>
     Public Shared Async Function SaveReserveLock(CustomerID As Integer, ParentTransactionID As Integer, Amounts As List(Of ReserveAmount)) As Threading.Tasks.Task(Of List(Of ReserveAmount))
         For Each A As ReserveAmount In Amounts
             Dim rt As New ReserveTransaction
@@ -360,7 +369,7 @@ Public Class ReservePoolMgr
         Return Amounts
     End Function
 
-
+    <Obsolete("no more reserves", True)>
     Public Shared Property ReserveLock(CustomerID As Integer, PoolID As Integer) As List(Of ReserveAmount)
         Get
             Dim key As String = "ReservePoolsLock" & CustomerID

@@ -111,7 +111,7 @@ Public Class RefundWalletHandler
                         pList.Add(New SqlParameter("@fromAmountFiat", AmountFiat))
                         pList.Add(New SqlParameter("@toAmountFiat", AmountFiat))
                         pList.Add(New SqlParameter("@txID", T.TxID))
-                        pList.Add(New SqlParameter("@type", 8))
+                        pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Refund))
                         pList.Add(New SqlParameter("@confirmStatus", 1))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
