@@ -198,7 +198,8 @@
         });
 
     </script>
-     <div class="loadingAnimation"></div>
+    <div class="loadingAnimation"></div>
+    <div class="progress-line"></div>
     <form runat="server">
         <script>
             tabletClass();
@@ -214,7 +215,7 @@
             </Scripts>
         </asp:ScriptManager>
 
-        <div class="pageWrap">
+        <div class="pageWrap" data-barba="wrapper">
             <div class="topNotice">
                 <%=topAnnoncement%>
             </div>
@@ -323,7 +324,7 @@
                 </div>
             </div>
             <%End If %>
-            <div class="w100 body-content">
+            <div id="contentFrame" class="w100 body-content" data-barba="container">
                 <asp:UpdatePanel runat="server">
                     <ContentTemplate>
                         <div class="container errorboxCont">
@@ -428,6 +429,49 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.css" />
 
     <script>
+
+        let pbar = x0(".progress-line");
+        window.onbeforeunload = function(){
+            pbar.style.display = "flex";
+        };
+
+        window.addEventListener('load', function () {
+            pbar.style.display = "none";
+        })
+
+    </script>
+    <style>
+        .progress-line, .progress-line:before {
+          height: 3px;
+          width: 100%;
+          margin: 0;
+          position:fixed; z-index:9999; top:0; left:0;
+        }
+        .progress-line {
+            background-color: transparent;
+        }
+        .progress-line:before {
+          background-color: #2f70f7;
+          content: '';
+          -webkit-animation: running-progress 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+          animation: running-progress 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        @-webkit-keyframes running-progress {
+          0% { margin-left: 0%; margin-right: 100%; left:-200%; }
+          20% { margin-left: 0%; margin-right: 100%; left:-100%; }
+          50% { margin-left: 50%; margin-right: 0%; }
+          100% { margin-left: 100%; margin-right: 0%; left:0;}
+        }
+        @keyframes running-progress {
+          0% { margin-left: 0%; margin-right: 100%; left:-200%; }
+          20% { margin-left: 0%; margin-right: 100%; left:-100%; }
+          50% { margin-left: 50%; margin-right: 0%; }
+          100% { margin-left: 100%; margin-right: 0%; left:0;}
+        }
+
+    </style>
+
+    <script>
         function moveErrorBox() {
             var eb = x0(".errorboxCont");
             var pc = x0(".container.page_main");
@@ -436,7 +480,7 @@
                 pc.parentNode.insertBefore(eb, pc);
             }
         }
-            moveErrorBox();
+        moveErrorBox();
 
         var prm = Sys.WebForms.PageRequestManager.getInstance();
         prm.add_endRequest(EndRequest);

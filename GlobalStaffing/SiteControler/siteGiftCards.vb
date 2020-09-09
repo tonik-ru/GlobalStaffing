@@ -61,7 +61,7 @@ Public Class siteGiftCards
         profileSettings &= "<div class='d-flex flex-vm gc_anonymdd " & If(profileExists, "mt-4_5", "mt-3") & " mb-4'>
 
                             <Label Class='dt w100 text-left muted'>Transfer Speed:
-                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='Faster transaction will require more fee<br><br><b>Slow</b> - up to 12 hours<br><b>Average</b> - up to 6 hours<br><b>Fast</b> - up to 2 hour<br><b>Fastest</b> - up to 30 min' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='Faster transaction will require more fee.<table class=""w100 styled tiny pl0 pr0 mt-2 mb-2""><tr><td><b>Slow</b></td><td>up to 12 hours</td></tr><tr><td><b>Average</b></td><td>up to 6 hours</td></tr><tr><td><b>Fast</b></td><td>up to 2 hour</td></tr><tr><td><b>Fastest</b></td><td>up to 30 min</td></tr></table>' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                             </label>
                             <div id='sliderSpeed' class='dt cb'></div>
 

@@ -33,7 +33,7 @@ a:hover { color: #0056b3;}
 .btn-success.wire { color: #28a745; background: none; border: 2px solid #28a745; }
 .btn-success.wire:hover { color: white; background: #28a745; border: 2px solid #28a745; }
 .btn-primary.wire { color: #1c60d6; background: none; border: 2px solid #1c60d6; }
-.btn-primary.wire:hover { color: white; background: #1335a2; border: 2px solid #1335a2; }
+.btn-primary.wire:hover { color: white; background: #1c407b; border: 2px solid #1c407b; }
 .btn.white.white { color: white; border: 2px solid white; background: none; }
 .btn.white.wire:hover { background: white; border-color: white; color: black; }
 
@@ -45,7 +45,7 @@ a:hover { color: #0056b3;}
 
 .btn-primary { color: #fff; background-color: #1c60d6; border-color: #1c60d6; }
 .btn-primary:not(:disabled):not(.disabled):active, .btn-primary:not(:disabled):not(.disabled).active, .show > .btn-primary.dropdown-toggle { color: #fff; background-color: #1c60d6; border-color: #1c60d6; }
-.btn-primary:hover { color: #fff; background-color: #1335a2; border-color: #1335a2; }
+.btn-primary:hover { color: #fff; background-color: #1c407b; border-color: #1c407b; }
 .btn-primary:focus, .btn-primary.focus, .btn-primary:not(:disabled):not(.disabled):active:focus, .btn-primary:not(:disabled):not(.disabled).active:focus, .show > .btn-primary.dropdown-toggle:focus { box-shadow: 0 0 0 0.2rem rgba(38, 143, 255, 0.5); }
 
 .muted { color: #767c8c; }
@@ -54,6 +54,7 @@ a:hover { color: #0056b3;}
 /* states */
 .h-primary:hover, .h-primary.active { background: #1c60d6 !important; color: white !important; }
 .switch_tabs.mobDDActive .h-primary:hover, .switch_tabs.mobDDActive .h-primary.active {background: none !important;}
+.h-primary-fill:hover {fill:#1c60d6 !important; color:#1c60d6 !important;}
 
 svg.text-danger { fill: #dc3545 !important; }
 svg.text-success { fill: #28a745 !important; }
@@ -168,9 +169,9 @@ body.notReady .switch_tabs > a { border-color: transparent !important; color: #1
 /* overlaybox 2fabox overlay popups */
 .editModuleFooter a.btn { background: none; color: #13171E; border: 2px solid black !important; }
 .editModuleFooter a.btn-primary { border-color: #1c60d6 !important; color: #1c60d6; }
-.editModuleFooter a.btn-primary:hover { background: #1335a2; color: white; }
+.editModuleFooter a.btn-primary:hover { background: #1c407b; color: white; }
 .editModuleFooter.widget a.btn-primary { background: #1c60d6; color: white; }
-.editModuleFooter.widget a.btn-primary:hover { background: #1335a2; }
+.editModuleFooter.widget a.btn-primary:hover { background: #1c407b; }
 .editModuleFooter a.btn-danger { color: black; }
 .editModuleFooter a.btn-danger:hover, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled):active, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled).active { color: white; background: black; }
 .editModuleFooter a.btn-danger.danger { background: #dc3545; color: white; border-color: #dc3545 !important; }

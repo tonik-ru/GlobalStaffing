@@ -765,7 +765,7 @@ a.hamTgl { width: 49px; height: 49px; padding: 0; position: relative; z-index: 2
 .hamTop { flex-direction: column; justify-content: center; overflow: visible;}
 .hamMid { flex-direction: column; justify-content: center; flex: 1; overflow-y: auto; -webkit-overflow-scrolling:auto; }
 .hamBtm { flex-direction: column; justify-content: center; overflow: visible; position: relative; z-index: 10; }
-.hamTgl_v2 { width: 70px; height: 71px; padding: 20px; position: relative; display: block; float: right; clear: none; }
+.hamTgl_v2 { width: 70px; height: 68px; padding: 20px; position: relative; display: block; float: right; clear: none; }
 
 .hamTgl_v2 > span { display: block; width: 23px; height: 3px; position: absolute; left: calc(50% - 12px); border-radius: 5px; transition: all 0.2s ease; }
 .hamTgl_v2 > span:nth-child(1) { transform: rotate(45deg); top: calc(50% - 2px); }
@@ -1640,8 +1640,8 @@ a.usrGC_stat:before {left:5px;}
 .w_currency { display: block; font-size: 12px; color: #7b7e8a; margin-bottom: 1px; position:relative;}
 .w_type { display: block; font-weight: 600; font-size: 14px; color: #214ee2 ;}
 .w_type svg, .edit-wallet-name-icon svg {width:16px; height:16px;}
-.edit-wallet-name-icon { margin-right: 5px; display: none; }
-.edit-wallet-name-icon, .edit-wallet-name-icon:hover {color: #000;}
+.edit-wallet-name-icon { margin-right: 5px; display: none; color: #000; transition: none !important; }
+.edit-wallet-name-icon svg {transition:none !important;}
 
 .rewardsaccount .w_type { color: #953fe4; }
 .saving .w_type { color: #3dab22; }
@@ -2313,6 +2313,8 @@ div.pac-container { z-index: 1001;}
     .grid_regular table.tiny.noAction tr td:first-of-type, table.styled.tiny.noAction tr td:first-of-type { padding-left: 5px; }
     .grid_regular table.tiny.noAction tr td:last-of-type, table.styled.tiny.noAction tr td:last-of-type { padding-right: 5px; }
 
+    .grid_regular table.tiny.pl0 tr td:first-of-type, table.tiny.pl0 tr td:first-of-type, .grid_regular table.tiny.pl0 th:first-of-type, table.tiny.pl0 th:first-of-type { padding-left: 0; }
+    .grid_regular table.tiny.pr0 tr td:last-of-type, table.tiny.pr0 tr td:last-of-type, .grid_regular table.tiny.pr0 th:last-of-type, table.tiny.pr0 th:last-of-type { padding-right: 0; }
 
     /* page */
     .page_top_wTabs { background: White; padding-top: 30px; box-shadow: 0 14px 26px rgba(11, 37, 76, 0.07); }
@@ -2414,7 +2416,7 @@ div.pac-container { z-index: 1001;}
     .hamM { width: 89%; -webkit-transition: transform 200ms !important; }
     .quickAccess { padding:10px 20px 8px 20px;}
     .quickAccess a {text-align:center; padding:2px;}
-    .quickAccess a span { font-size: 11px; border: 1px solid white; display:block; }
+    .quickAccess a span { font-size: 11px; display:block; }
     .quickAccess a span svg { max-height: 16px; height: 16px; width: 100%; margin: 2px auto 6px auto;display:table;}
 
 

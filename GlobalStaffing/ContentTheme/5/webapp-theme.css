@@ -54,6 +54,7 @@ a:hover { color: #191727; }
 /* states */
 .h-primary:hover, .h-primary.active  { background: #FFD527 !important; color: #191727 !important; }
 .switch_tabs.mobDDActive .h-primary:hover, .switch_tabs.mobDDActive .h-primary.active {background: none !important;}
+.h-primary-fill:hover {fill:#FFD527 !important; color:#FFD527 !important;}
 
 svg.text-danger { fill: #dc3545 !important; }
 svg.text-success { fill: #28a745 !important; }
