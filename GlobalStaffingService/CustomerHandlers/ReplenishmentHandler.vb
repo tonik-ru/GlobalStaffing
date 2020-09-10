@@ -279,7 +279,7 @@ Public Class ReplenishmentHandler
         Dim dsProfiles As DataSet = Nothing
         Dim Profile As GlobalStaffing.DestinationProfile = Nothing
 
-        Dim fiatAmount As Decimal = 2000
+        Dim fiatAmount As Decimal = 1500
 
         Dim client As New ExchangeService.TokensExchangeServiceClient
         Dim accounts As ExchangeService.BalanceAccountInfo() = client.ListBinanceBalances(True).Accounts
@@ -341,10 +341,10 @@ Public Class ReplenishmentHandler
 
             If dsProfiles Is Nothing Then
                 dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
-                Profile = dsProfiles.Tables(0).Select("id = " & SourceProfileID).Select(Function(x) New GlobalStaffing.DestinationProfile(x)).First
+                Profile = dsProfiles.Tables(0).Select("id = " & SourceProfileID).Select(Function(x) New GlobalStaffing.DestinationProfile(x)).FirstOrDefault
             End If
 
-            availableBalance = -fiatAmount
+            availableBalance -= fiatAmount
 
             If availableBalance < 1 Then
                 Logger.Log("ReplenishmentHandler.CheckExchangeReserve", "Failed to to replenish Exchange - " & pair.Value.Account & ". wallet: " & pair.Value.DepositAddress)

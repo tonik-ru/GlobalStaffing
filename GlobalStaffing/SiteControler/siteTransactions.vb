@@ -161,6 +161,7 @@ Public Class siteTransactions
                                 </tbody>
                             </table>")
                 Else
+                    '"            <th Class=""text-center d-none d-lg-table-cell"">Fees</th>" &
                     html.Append(
                         "    <Table Class=""cell-valignMiddle"">" &
                         "        <thead>" &
@@ -172,7 +173,6 @@ Public Class siteTransactions
                         "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
                         "            <th Class=""text-center"">Sent</th>" &
                         "            <th Class=""text-center"">Received</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Fees</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Balance</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Note</th>" &
@@ -307,6 +307,8 @@ Public Class siteTransactions
                             agreement = "<br/><span class='muted smaller'>" & R("agreement").ToString & "</span>"
                         End If
 
+                        '"                <td Class=""d-none d-lg-table-cell nowrap"">T: " & FormatCurrency(Val(R("networkFee").ToString)) & "<br/>E: " & FormatCurrency(Math.Floor(Val(R("exchangeFee").ToString) / 100 * Val(R("subTotal").ToString) * 100) / 100) & "</td>" &
+
                         Dim HasPublicInvoice As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice
                         html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                         "                <td>" & CDate(R("createDate")).ToShortDateString & "<br/>" & CDate(R("createDate")).ToShortTimeString & "</td>" &
@@ -317,7 +319,6 @@ Public Class siteTransactions
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
                         "                <td Class=""text-center nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
                         "                <td Class=""text-center nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &
-                        "                <td Class=""d-none d-lg-table-cell nowrap"">T: " & FormatCurrency(Val(R("networkFee").ToString)) & "<br/>E: " & FormatCurrency(Math.Floor(Val(R("exchangeFee").ToString) / 100 * Val(R("subTotal").ToString) * 100) / 100) & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & Math.Floor(Val(R("toAmount").ToString) * 10000) / 10000 & " " & R("toCoinCode").ToString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell tdTransBalance"">" & FormatCurrency(Val(R("runningBalance").ToString)) & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell tdTransNote"">" & R("notes").ToString & "</td>" &

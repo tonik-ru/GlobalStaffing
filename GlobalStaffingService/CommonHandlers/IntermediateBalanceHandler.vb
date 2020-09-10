@@ -32,6 +32,8 @@ Public Class IntermediateBalanceHandler
     End Function
 
     Private Async Function GetBalances(ip As IntermediateProfile) As Task
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
         For Each coin In CoinList.SkipWhile(Function(x) x.CoinCode.ToLower = "btc").OrderByDescending(Function(x) x.CoinCode)
             Try
                 Dim wallet As String
@@ -52,11 +54,11 @@ Public Class IntermediateBalanceHandler
                 pList.Add(New SqlParameter("@profileID", ip.ID))
                 pList.Add(New SqlParameter("@coinCode", coin.CoinCode))
                 pList.Add(New SqlParameter("@balance", bal))
-                Await sync.WaitAsync()
+                'Await sync.WaitAsync()
                 Try
                     Await DB.ExecuteDTAsync(CN, "spSaveIntermediateBalance", pList.ToArray()).ConfigureAwait(False)
                 Finally
-                    sync.Release()
+                    'sync.Release()
                 End Try
 
                 If coin.CoinCode.ToLower = "eth" Then
@@ -64,9 +66,9 @@ Public Class IntermediateBalanceHandler
                     Dim usdBalance As Decimal = Await CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", bal).ConfigureAwait(False)
 
                     If coin.CoinCode.ToLower <> "btc" AndAlso usdBalance > 1 AndAlso ip.lastTransaction.AddDays(2) < Now Then
-                        Await SendFunds(ip, bal, coin).ConfigureAwait(False)
+                        Await SendFunds(CN, ip, bal, coin).ConfigureAwait(False)
                     ElseIf coin.CoinCode.ToLower = "btc" AndAlso usdBalance > 5 AndAlso ip.lastTransaction.AddDays(2) < Now Then
-                        Await SendFunds(ip, bal, coin).ConfigureAwait(False)
+                        Await SendFunds(CN, ip, bal, coin).ConfigureAwait(False)
                     End If
                 End If
             Catch ex As Exception
@@ -89,7 +91,7 @@ Public Class IntermediateBalanceHandler
         End Get
     End Property
 
-    Private Async Function SendFunds(P As IntermediateProfile, Amount As Decimal, Coin As CryptoCoin) As Task
+    Private Async Function SendFunds(CN As SqlConnection, P As IntermediateProfile, Amount As Decimal, Coin As CryptoCoin) As Task
         'If ReservePools Is Nothing Then
         '    ReservePools = Await GlobalStaffing.ReservePoolMgr.LoadAsync.ConfigureAwait(False)
         'End If

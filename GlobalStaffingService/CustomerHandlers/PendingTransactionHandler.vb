@@ -740,6 +740,13 @@ Public Class PendingTransactionHandler
                             pList.Add(New SqlParameter("@fromAmount", amount / CDec(Math.Pow(10, fromCoin.Decimals))))
                             pList.Add(New SqlParameter("@txID", T.txID))
                             pList.Add(New SqlParameter("@sendTxDate", Now))
+
+
+                            Dim params As New List(Of SqlParameter)
+                            params.Add(New SqlParameter("@customerID", CustomerID))
+                            params.Add(New SqlParameter("@txID", T.txID))
+                            params.Add(New SqlParameter("@id", info.it.ID))
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", params.ToArray).ConfigureAwait(False)
                         End If
                     End If
                 End If
@@ -1027,9 +1034,10 @@ Public Class PendingTransactionHandler
         Dim resetCache As Boolean = False
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
         Dim pList As New List(Of SqlParameter)
-        Dim newConfirmStatus As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
-        Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
         Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
+
+        Dim newConfirmStatus As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(info.it.txID, coin, 2).ConfigureAwait(False)
+        Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
 
         'If newConfirmStatus = eTransactionStatus.Processing AndAlso Not coin.isBtcBlockchain AndAlso (Now - T.sendTxDate).TotalMinutes > 2 Then
         '    Dim Wfrom = FindWallet(T.fromAddress)
@@ -1040,7 +1048,7 @@ Public Class PendingTransactionHandler
         '    pList.Add(New SqlParameter("@sendTxDate", Now))
         'End If
         If newConfirmStatus <> eTransactionStatus.Processing Then
-            Dim detail = T.Details.LastOrDefault(Function(x) String.Compare(x.txID, T.txID, True) = 0)
+            Dim detail = T.Details.LastOrDefault(Function(x) String.Compare(x.txID, info.it.txID, True) = 0)
             If detail IsNot Nothing Then
                 Dim pDetail As New List(Of SqlParameter)
                 pDetail.Add(New SqlParameter("@id", detail.id))
@@ -1058,14 +1066,14 @@ Public Class PendingTransactionHandler
             'fake refund will be done later
         ElseIf newConfirmStatus = eTransactionStatus.Complete Then
             resetCache = True
-            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
+            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(info.it.txID, coin).ConfigureAwait(False)
             Dim gasUsedFiat As Decimal
             If T.fromCoinCode.ToLower <> "btc" Then
                 gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
             Else
                 gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("btc", FiatCode, details.gasUsedBtc).ConfigureAwait(False)
             End If
-            Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat * 2, -gasUsedFiat * 2, 1, T.txID, 0).ConfigureAwait(False)
+            Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat * 2, -gasUsedFiat * 2, 1, info.it.txID, 0).ConfigureAwait(False)
 
             If (T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id)) AndAlso info IsNot Nothing Then
                 Await Refund(T, coin, info.ip).ConfigureAwait(False)
@@ -1078,7 +1086,7 @@ Public Class PendingTransactionHandler
                     pLst.Add(New SqlParameter("@customerID", CustomerID))
                     pLst.Add(New SqlParameter("@id", info.it.ID))
                     pLst.Add(New SqlParameter("@confirmStatus", 2))
-                    pLst.Add(New SqlParameter("@txID", T.txID))  'exchange txIDs
+                    ' pLst.Add(New SqlParameter("@txID", T.txID))  'exchange txIDs
                     Dim dtsave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
 
                     Dim withdrawToBank As Boolean = False

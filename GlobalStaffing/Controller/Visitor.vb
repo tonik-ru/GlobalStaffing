@@ -523,6 +523,12 @@ Public Class Visitor
                    }
                 User.ProfileRestrictions.AddRange(DS.Tables("Profiles").Select().Select(Function(x) CInt(x.Item("profileID"))))
 
+                If Val(uR.Item("lastCustomerID").ToString) > 0 Then
+                    Dim C = Customers.FirstOrDefault(Function(x) x.ID = Val(uR.Item("lastCustomerID")))
+                    If C IsNot Nothing Then
+                        ActiveCustomer = C
+                    End If
+                End If
         End Select
 
         Return errorOut

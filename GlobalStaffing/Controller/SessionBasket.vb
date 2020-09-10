@@ -2215,6 +2215,10 @@ Public Class SessionBasket
                             .ApiSecret = Profile.withdrawSecretKey
                             }
                     }
+
+                    If Profile.withdrawExchangeID = ExchangeService.Exchange.BinanceJE Then
+                        taskDestination = ExchangeService.TaskDestination.Exchange2
+                    End If
                 End If
 
                 Dim BankPaymentMethodInfo As ExchangeService.BankPaymentMethodInfo = Nothing
@@ -2244,10 +2248,10 @@ Public Class SessionBasket
                 BankInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(withdrawBankID <> "", withdrawBankID, Nothing),
                                                                                           .SendWyreBankPaymentMethod = BankPaymentMethodInfo}
             ElseIf taskDestination <> ExchangeService.TaskDestination.BitpayInvoice AndAlso taskDestination <> ExchangeService.TaskDestination.DebitCard Then
-                ReserveExists = True
+                ReserveExists = False
             End If
 
-            If Profile.Type = eDestinationProfileType.Withdraw Then
+            If Profile.Type = eDestinationProfileType.Withdraw AndAlso Profile.withdrawExchangeID <> ExchangeService.Exchange.BinanceJE Then
                 ExchangeInfo1 = ExchangeInfo2
                 ExchangeInfo2 = Nothing
             ElseIf Profile.Type = eDestinationProfileType.BitPay AndAlso InputCoin.CoinCode.ToLower = OutputCoin.CoinCode.ToLower AndAlso Profile.Anonymous = eAnonymousType.None Then
@@ -2262,6 +2266,19 @@ Public Class SessionBasket
                                                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
                                                         }
 
+            End If
+
+            If Profile.withdrawExchangeID = ExchangeService.Exchange.BinanceJE Then
+                ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
+                            .Credentials = New ExchangeService.ExchangeApi With {
+                                .ApiKey = Profile.withdrawApiKey,
+                                .ApiSecret = Profile.withdrawSecretKey
+                                },
+                            .Exchange = Profile.withdrawExchangeID,
+                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                            .Proxy = If(Not String.IsNullOrEmpty(Profile.withdrawProxy), New ExchangeService.ProxyAccount With {.RawData = Profile.withdrawProxy}, Nothing)
+                        }
+                taskDestination = ExchangeService.TaskDestination.Exchange2
             End If
         Else
             If InputCoin.CoinCode <> OutputAmountCurrency.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
@@ -2468,7 +2485,7 @@ Public Class SessionBasket
         End If
 
         Dim gasPrice As Decimal = GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)
-        If need < gasPrice * 2 Then
+        If need > 0 AndAlso need < gasPrice * 2 Then
             need = gasPrice * 2
         End If
 

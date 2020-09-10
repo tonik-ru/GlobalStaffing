@@ -236,7 +236,7 @@ Public Class FloatingWalletHandler
                                 Dim gasUsedFiatWithProfit = Math.Ceiling((1 + (gasUsedFiat * 1.5)) * 100) / 100
                                 Await PendingTransactionHandler.InsertTransactionFeeAsync(W.App.customerID, transactionID, 0, -gasUsedFiat, -gasUsedFiatWithProfit, 1, txID, 0, W.appGroupID).ConfigureAwait(False)
 
-                                If W.typeID <> eAccountType.IncomeWallet Then
+                                If W.typeID <> eAccountType.IncomeWallet Then 'keep status as 0 so it will not be counted toward available balance
                                     pList.Clear()
                                     pList.Add(New SqlParameter("@id", transactionID))
                                     pList.Add(New SqlParameter("@customerID", CustomerID))
