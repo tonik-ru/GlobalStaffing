@@ -1784,8 +1784,12 @@ Public Class PendingTransactionHandler
 
                     If SessionBasket.TransactionCancelPending(T.id) Then
                         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
-                        Await Refund(T, coin, info.ip).ConfigureAwait(False)
-                        Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                        If info?.ip IsNot Nothing Then
+                            Await Refund(T, coin, info.ip).ConfigureAwait(False)
+                            Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                        Else
+                            Await FakeRefund(T).ConfigureAwait(False)
+                        End If
                         If reserveWallets IsNot Nothing Then Await SendChangeToReserve(reserveWallets).ConfigureAwait(False)
                         newConfirmStatus = eTransactionStatus.Cancelled
                     Else
