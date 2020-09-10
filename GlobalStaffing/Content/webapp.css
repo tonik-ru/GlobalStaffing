@@ -1703,7 +1703,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .w_earnTrmsAction {display:table; margin: 20px auto; text-align:center; clear:both;}
 .w_earnTrmsAction .btn {margin:0 2px;}
 
-.wallets_topbar { margin-bottom:10px;}
+.wallets_topbar { margin-bottom:10px; }
 .btn.walletsAddBtn { padding: 5px 8px 5px 5px; font-size: 13px; line-height: 13px; height: 25px; position: relative; top: -3px; margin-left: 15px; }
 .btn.walletsAddBtn svg {width:15px; height:15px; margin-right:3px;}
 .w_totalAccBln span:first-of-type { font-size: 15px; line-height: 15px; font-weight: 600; }
@@ -1737,6 +1737,18 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .unpinned .dashAccPin { color: #d6dbe2; }
 
 .feeRep_blcbox { padding: 20px; }
+
+.dashAcc:nth-child(1), .scaleInSlight { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.2s; animation-timing-function: ease; -webkit-animation-duration: 0.2s; -webkit-animation-timing-function: ease; }
+.dashAcc:nth-child(2), .scaleInSlight_2 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.4s; animation-timing-function: ease; -webkit-animation-duration: 0.4s; -webkit-animation-timing-function: ease; }
+.dashAcc:nth-child(3), .scaleInSlight_3 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.6s; animation-timing-function: ease; -webkit-animation-duration: 0.6s; -webkit-animation-timing-function: ease; }
+.dashAcc:nth-child(4), .scaleInSlight_4 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.8s; animation-timing-function: ease; -webkit-animation-duration: 0.8s; -webkit-animation-timing-function: ease; }
+.dashAcc:nth-child(5), .scaleInSlight_5 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
+.dashAcc:nth-child(n+5), .scaleInSlight_6 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
+
+@-webkit-keyframes dashload {
+    from { -webkit-transform: scale(1.05); transform: scale(1.05); }
+    to { -webkit-transform: scale(1); transform: scale(1); }
+}
 
 /* recent transactions*/
 .grid_regular.w_recenttbl { background: none; }

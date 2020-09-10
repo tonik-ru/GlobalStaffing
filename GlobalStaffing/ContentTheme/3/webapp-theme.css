@@ -151,7 +151,7 @@ table.modv2 > thead > tr > th { border-top: 1px solid #dfe2ef; border-bottom: 1p
 
 /* SWITCH TABS */
 .switch_tabs > a, .switch_tab_sub_mobTitle { color: #515b6c !important; }
-body.notReady .switch_tabs > a { border-color: transparent !important; color: #13171E !important; }
+body.notReady .switch_tabs:not(.side) > a  { border-color: transparent !important; color: #13171E !important; }
 .switch_tabs > a:hover, .switch_tabs > a.active, .OverlayBox .switch_tabs > a:hover, .OverlayBox .switch_tabs > a.active { border-color: #214ee2; color: #214ee2; }
 .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab { color: #13171E !important; }
 .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab.active, .switch_tab_box.active > .switch_tab_sub_mobTitle { color: #214ee2 !important; }

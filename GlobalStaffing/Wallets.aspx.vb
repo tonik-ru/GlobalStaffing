@@ -23,7 +23,7 @@ Public Class Wallets
                 html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-7'>")
                 Dim total As Decimal
                 html.Append("<div class='w100 dt mpr'>")
-                html.Append("   <div class='dt w100 wallets_topbar'>")
+                html.Append("   <div class='dt w100 wallets_topbar scaleInSlight'>")
                 html.Append("       <div class='wallets_twrp fl cl mfn mAlignCenter mdn'>")
                 html.Append("           <span class='h5 t-6 fl cl mmb-0'>My Accounts</span>")
                 'html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""nw"", 1)' id='butAddNew' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1 mmr-0'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg><span class='mdn'>Add Account</span></a>")
@@ -69,7 +69,7 @@ Public Class Wallets
 
                 If SessionBasket.CurrentTheme("").ProfitShareFriendAmount > 0 OrElse SessionBasket.CurrentTheme("").ProfitShareCustomerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
                     Dim stats As DataItem = SessionBasket.ReferralStats
-                    html.Append("<div class='referralBox shadow_m borderRadius bg-white'>")
+                    html.Append("<div class='referralBox shadow_m borderRadius bg-white scaleInSlight_3'>")
                     html.Append("   <div class='ref_box_hdr p15 dt w100 shadow_s bg-white borderRadius bbl0 bbr0'>")
                     html.Append("       <span class='p-r db fl cl' style='padding-left:38px;'><img src='/Content/icons/app/gift.svg' class='p-a l-l' width='31' style='top:2px;' /><span class='h6 t-6 db p0 m0'>Referral Payouts</span><span class='db' style='line-height:14px;'>Invite a friend and you'll earn <b>" & SessionBasket.CurrentTheme("").ProfitShareFriendAmount & "%</b> <a class='muted' style='font-size: 11px;' href='javascript:void(0)' onclick='referHelp()'>more info</a></span></span>")
                     html.Append("       <a href='#' class='btn btn-primary fr cr mdn'>Invite</a>")
@@ -103,8 +103,8 @@ Public Class Wallets
         params.Add(New SqlParameter("@recCount", 13))
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
-        html.Append("<span class='h6 t-6 mb-3 db mh5 mAlignCenter'>Recent Transactions</span>")
-        html.Append("<div class='grid_regular w_recenttbl shadow-normal'>")
+        html.Append("<span class='h6 t-6 mb-3 db mh5 mAlignCenter scaleInSlight'>Recent Transactions</span>")
+        html.Append("<div class='grid_regular w_recenttbl shadow-normal scaleInSlight_2'>")
         html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
