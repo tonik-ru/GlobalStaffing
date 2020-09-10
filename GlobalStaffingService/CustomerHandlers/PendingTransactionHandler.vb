@@ -1501,8 +1501,10 @@ Public Class PendingTransactionHandler
                     Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
                     Await Refund(T, coin, info.ip).ConfigureAwait(False)
                     Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
-                    newConfirmStatus = eTransactionStatus.Cancelled
+                Else
+                    Await FakeRefund(T).ConfigureAwait(False)
                 End If
+                newConfirmStatus = eTransactionStatus.Cancelled
             Else
                 If needReserve Then
                     If txList.Where(Function(x) x.confirmStatus = eTransactionStatus.Cancelled).Count > 4 Then
@@ -1512,6 +1514,8 @@ Public Class PendingTransactionHandler
                             Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
                             Await Refund(T, coin, info.ip).ConfigureAwait(False)
                             Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                        Else
+                            Await FakeRefund(T).ConfigureAwait(False)
                         End If
                     Else
                         'step back since some of reserve transactions were cancelled
@@ -1792,17 +1796,23 @@ Public Class PendingTransactionHandler
                         Dim res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
                                     ExchangeInfo1, "T" + T.id.ToString(), P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
                                     eTransferSpeed.Safe, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, RefundWallet, T.fromAmount).ConfigureAwait(False)
-                        toAddress = res.DepositAddress
-                        If wa Is Nothing AndAlso Not String.IsNullOrEmpty(toAddress) Then
-                            Dim te = Await SendAsync(CN, T, 0, 0, 0, fromWallet.address, fromWallet.privateKey, fromWallet.signerKey, fromWallet.privateKeyID, fromWallet.signerKeyID, toAddress, fromWallet.coin, fromAmount * CDec(Math.Pow(10, fromWallet.coin.Decimals)), Nothing, Nothing, False, False, "fundbinance").ConfigureAwait(False)
-                            If te Is Nothing OrElse te.LastError IsNot Nothing Then
-                                pList.Add(New SqlParameter("@lastError", te.LastError?.ToString()))
+                        If res.Status = ExchangeTaskStatus.StatusCancelled Then
+                            Await FakeRefund(T).ConfigureAwait(False)
+                            pList.Add(New SqlParameter("@lastError", res.LastError))
+                            newConfirmStatus = eTransactionStatus.Cancelled
+                        Else
+                            toAddress = res.DepositAddress
+                            If wa Is Nothing AndAlso Not String.IsNullOrEmpty(toAddress) Then
+                                Dim te = Await SendAsync(CN, T, 0, 0, 0, fromWallet.address, fromWallet.privateKey, fromWallet.signerKey, fromWallet.privateKeyID, fromWallet.signerKeyID, toAddress, fromWallet.coin, fromAmount * CDec(Math.Pow(10, fromWallet.coin.Decimals)), Nothing, Nothing, False, False, "fundbinance").ConfigureAwait(False)
+                                If te Is Nothing OrElse te.LastError IsNot Nothing Then
+                                    pList.Add(New SqlParameter("@lastError", te.LastError?.ToString()))
+                                Else
+                                    newConfirmStatus = eTransactionStatus.Step7
+                                    pList.Add(New SqlParameter("@txID", te.TxID))
+                                End If
                             Else
                                 newConfirmStatus = eTransactionStatus.Step7
-                                pList.Add(New SqlParameter("@txID", te.TxID))
                             End If
-                        Else
-                            newConfirmStatus = eTransactionStatus.Step7
                         End If
                         pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
                         If T.toAmountFixed = False Then
