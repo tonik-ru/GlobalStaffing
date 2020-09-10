@@ -164,14 +164,14 @@ Public Class siteTransactions
                     html.Append(
                         "    <Table Class=""cell-valignMiddle"">" &
                         "        <thead>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
+                        "            <th>Date</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Invoice</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">PO</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Recipient</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Sent</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Received</th>" &
+                        "            <th Class=""text-center"">Sent</th>" &
+                        "            <th Class=""text-center"">Received</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Fees</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Balance</th>" &
@@ -315,8 +315,8 @@ Public Class siteTransactions
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & R("PO").ToString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & agreement & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
-                        "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
-                        "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &
+                        "                <td Class=""text-center nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
+                        "                <td Class=""text-center nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &
                         "                <td Class=""d-none d-lg-table-cell nowrap"">T: " & FormatCurrency(Val(R("networkFee").ToString)) & "<br/>E: " & FormatCurrency(Math.Floor(Val(R("exchangeFee").ToString) / 100 * Val(R("subTotal").ToString) * 100) / 100) & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & Math.Floor(Val(R("toAmount").ToString) * 10000) / 10000 & " " & R("toCoinCode").ToString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell tdTransBalance"">" & FormatCurrency(Val(R("runningBalance").ToString)) & "</td>" &

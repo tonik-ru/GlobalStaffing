@@ -54,10 +54,10 @@
                 html.Append("<table class='cell-valignMiddle noAction'>
                     <tr>
                         <th>Date</td>
-                        <th>ID</td>
-                        <th>Type</td>
-                        <th>Recipient</td>
-                        <th>Transaction Amount</td>
+                        <th Class=""d-none d-lg-table-cell"">ID</td>
+                        <th Class=""d-none d-lg-table-cell"">Type</td>
+                        <th Class=""d-none d-lg-table-cell"">Recipient</td>
+                        <th>Amount</td>
                         <th>Fee</td>
                    ")
                 Dim count As Integer = 0
@@ -97,9 +97,9 @@
 
                         html.Append("<tr>
                         <td>" & CDate(R("createDate")).ToShortDateString & "</td>
-                        <td>" & R("transactionID") & "</td>
-                        <td>" & type & "</td>
-                        <td>" & name & "</td>
+                        <td Class=""d-none d-lg-table-cell"">" & R("transactionID") & "</td>
+                        <td Class=""d-none d-lg-table-cell"">" & type & "</td>
+                        <td Class=""d-none d-lg-table-cell"">" & name & "</td>
                         <td>" & transactionAmount & "</td>
                         <td>" & amount & "</td>
                     </tr>")

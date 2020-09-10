@@ -62,9 +62,9 @@
                                     
                                     <div Class="form_regular w100 maxw100 borderRadius shadow-normal mb-0">
                                         <div style="float:right">
-                                            <button type="button" value="Download" onclick="historySelect()" class="btn btn-default btn-xxs round mt-2">Download</button>
+                                            <button type="button" value="Download" onclick="historySelect()" class="btn btn-default btn-xxs round mt-2 mmt-0">Download</button>
                                         </div>
-                                        <h3 class="mb-0">Transaction History</h3>
+                                        <h3 class="mb-0 mh5 mfl mmt-1">Transaction History</h3>
                                     </div>
                                     <div class="grid_regular">
                                         <asp:PlaceHolder ID="phTransactions" runat="server"></asp:PlaceHolder>   

@@ -858,9 +858,9 @@
             head.ready(["jquery"], function () {
                 var accSelect = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                     "<div class='newAccTypeBox'>" +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 660,\'\',\'New Saving Account / Wallet\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Saving Account / Wallet</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 660,\'\',\'New Wallet\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Wallet</a>' +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 660,\'\',\'New Bank Link\')"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 660,\'\',\'New Connector\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Connect</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 660,\'\',\'New App\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Apps</a>' +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountD-1\', 0, 660,\'\',\'New Debit Card\')"><svg class="icon-credit-card"><use xlink:href="/content/icons/icons.svg#icon-credit-card"></use></svg>Debit Card</a>' +
                     "</div>";
                 content = "<div class='editModuleBody widget text-center'><h2 class='mSleek_title'>Select Account Type</h2>" + accSelect + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";

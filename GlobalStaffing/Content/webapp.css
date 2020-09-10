@@ -515,7 +515,7 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .gs_cm_item > a { text-decoration: none !important; }
 .gs_cm_item.active { font-weight: 600; }
 .gs_cm_item.disabled { opacity: 0.3; pointer-events: none; touch-action: none; }
-.gs_cm_item:hover { font-weight: 600; }
+.gs_cm_item:hover { font-weight: 600; letter-spacing:-0.3px; }
 .gs_cm_item.focus { outline-offset: -2px; }
 .gs_cm_item > svg { width: 17px; height: 17px; position: relative; top: -1px; }
 .gs_cm_ni {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; cursor:default;}
@@ -1738,12 +1738,12 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 
 .feeRep_blcbox { padding: 20px; }
 
-.dashAcc:nth-child(1), .scaleInSlight { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.2s; animation-timing-function: ease; -webkit-animation-duration: 0.2s; -webkit-animation-timing-function: ease; }
-.dashAcc:nth-child(2), .scaleInSlight_2 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.4s; animation-timing-function: ease; -webkit-animation-duration: 0.4s; -webkit-animation-timing-function: ease; }
-.dashAcc:nth-child(3), .scaleInSlight_3 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.6s; animation-timing-function: ease; -webkit-animation-duration: 0.6s; -webkit-animation-timing-function: ease; }
-.dashAcc:nth-child(4), .scaleInSlight_4 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.8s; animation-timing-function: ease; -webkit-animation-duration: 0.8s; -webkit-animation-timing-function: ease; }
-.dashAcc:nth-child(5), .scaleInSlight_5 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
-.dashAcc:nth-child(n+5), .scaleInSlight_6 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
+.dashAccountsList:not(.reodering) .dashAcc:nth-child(1), .scaleInSlight { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.2s; animation-timing-function: ease; -webkit-animation-duration: 0.2s; -webkit-animation-timing-function: ease; }
+.dashAccountsList:not(.reodering) .dashAcc:nth-child(2), .scaleInSlight_2 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.4s; animation-timing-function: ease; -webkit-animation-duration: 0.4s; -webkit-animation-timing-function: ease; }
+.dashAccountsList:not(.reodering) .dashAcc:nth-child(3), .scaleInSlight_3 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.6s; animation-timing-function: ease; -webkit-animation-duration: 0.6s; -webkit-animation-timing-function: ease; }
+.dashAccountsList:not(.reodering) .dashAcc:nth-child(4), .scaleInSlight_4 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.8s; animation-timing-function: ease; -webkit-animation-duration: 0.8s; -webkit-animation-timing-function: ease; }
+.dashAccountsList:not(.reodering) .dashAcc:nth-child(5), .scaleInSlight_5 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
+.dashAccountsList:not(.reodering) .dashAcc:nth-child(n+5), .scaleInSlight_6 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
 
 @-webkit-keyframes dashload {
     from { -webkit-transform: scale(1.05); transform: scale(1.05); }
@@ -2202,7 +2202,7 @@ div.pac-container { z-index: 1001;}
     .usrGCContent .usrGCCol { display:block; vertical-align:top;}
     .usrGCContent .usrGCCol.col1, .usrGCContent .usrGCCol.col2 { width: 100%; margin-bottom: 10px; zoom: 0.85; }
     .usrGCContent .usrGCCol.col3 { width:100%; zoom:0.9;}
-    .usrGCBox .gsContextMenu { top: 0; }
+    .usrGCBox .gsContextMenu { top: 0; zoom:1.1; }
     /* SETTINGS MOBILE VERSION */
     .Settings_wrp { position: relative; display: block; width: 100%; background: none; box-shadow: none; }
     .Settings_sideMenu { width:100%; padding-top:0; float:left; clear:both; margin-bottom:30px;}
