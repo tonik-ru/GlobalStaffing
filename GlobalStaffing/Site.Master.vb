@@ -193,7 +193,6 @@ Public Class SiteMaster
 
                 phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/webapp_low.css'/>"))
                 phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp_low-theme.css'/>"))
-                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/webapp_low.css'/>"))
 
                 phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/overlaybox.js'></script>"))
                 phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/webapp.js'></script>"))
