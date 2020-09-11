@@ -374,7 +374,10 @@
 
                         clearTimeout(searchTmr);
                         if (document.getElementsByClassName('progress-bar').length > 0) {
-                            searchTmr = setTimeout(function () {search(type,0)}, 30000);
+                            searchTmr = setTimeout(function () {
+                                //search(type, 0)
+                                refreshTransactions();
+                            }, 30000);
                         }
                     },
                     error: function (data) {
@@ -383,6 +386,30 @@
                     }
                 });
             });
+        }
+
+        function refreshTransactions() {
+            let table = x0("#transactionsView");
+            if (table) {
+                let rowIDs = [];
+                table.querySelectorAll("tr[data-id]").forEach(function (tr) {
+                    rowIDs.push(tr.getAttribute("data-id"));
+                });
+                if (rowIDs.length > 0) {
+                    $.ajax({
+                        type: "POST",
+                        url: "/api/Site/transactionsTransactionState",
+                        data: "ids=" + rowIDs.join(","),
+                        success: function (data) {
+                            console.log(data)
+                        },
+                        error: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            ajaxErrorMulti(data, true);
+                        }
+                    });
+                }
+            }
         }
 
         function popupSaveInvoice() {

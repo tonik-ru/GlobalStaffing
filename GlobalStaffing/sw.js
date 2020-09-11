@@ -19,6 +19,7 @@ self.addEventListener('install', function(e) {
                 './Scripts/select2/select2.min.css',
                 './Scripts/textMask/vanillaTextMask.js',
                 './Scripts/textMask/createNumberMask.js',
+                './Content/animate.css',
             ]).then(function() {
                 self.skipWaiting();
             });
