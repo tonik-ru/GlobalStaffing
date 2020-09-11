@@ -439,6 +439,7 @@
     <Content Include="Content\icons\crypto\usdc.svg" />
     <Content Include="Content\icons\crypto\usdt.svg" />
     <Content Include="Content\icons\crypto\xrp.svg" />
+    <Content Include="Content\icons\filter.svg" />
     <Content Include="Content\icons\login.svg" />
     <Content Include="Content\icons\menu-dots.svg" />
     <Content Include="Content\icons\sort-down.svg" />

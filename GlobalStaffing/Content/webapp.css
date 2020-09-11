@@ -2668,6 +2668,10 @@ div.pac-container { z-index: 1001;}
     header .userSettingsPopup a.logoff { color: #c74949; }
     header .wnusersspn:hover .userSettingsPopup { display: block; }
 
+    header select.groupsDropdown { background: url('/Content/icons/filter.svg') center center no-repeat; color:transparent !important; background-size: 16px 16px; width: 44px; padding-left: 5px; padding-right: 5px; font-size: 0px; line-height: 21px; height: 33px; appearance: none; -moz-appearance: none; -webkit-appearance: none; }
+    header select.groupsDropdown option { color:black !important; min-width:100px; width:100px;}
+    header .hdr_sw_filterwrp { width: 60px; margin-right: 0px; padding-right: 0px; }
+
     /* CONTEXT MENU */
     .gsContextMenu:hover { background-color: #d3d6e0; }
     .dashSort:hover, .dashPin:hover{ background: #d3d6e0; }

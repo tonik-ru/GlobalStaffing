@@ -187,7 +187,7 @@ body.notReady .switch_tabs:not(.side) > a { border-color: transparent !important
 /* FOOT */
 
 /* EXTRAS */
-
+.dp:before {background:#1c60d6;}
 
 
 

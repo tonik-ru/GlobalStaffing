@@ -1520,7 +1520,7 @@ function gsContextMenu(element, event) {
                                                 });       
 
                                                 if (recent.length > 0) {
-                                                    $(".hdr_companyList_mod").prepend("<span class='hdr_c_l_ttl dt w100 text-default text-left'>All Accounts</span>");
+                                                    $(".hdr_companyList_mod").prepend("<span id='cSwitchListTtl' class='hdr_c_l_ttl dt w100 text-default text-left'>All Accounts</span>");
                                                     contextPh.prepend("<div class='dt w100 hdr_companyList_mod recent'><span class='hdr_c_l_ttl fl cl text-default'>Recently Logged in</span><a href='javascript:void(0)' onclick='cSwitchClearRecent()' class='cSwitchClear'>Clear All</a> <ul id='hdrCompRcnt' class='hdr_c_l_recent m0 p0 dt w100 text-left'></ul> </div>");
                                                     recent.forEach(function (rar) {
                                                         $("#hdrCompRcnt").append(rar);
@@ -1531,14 +1531,14 @@ function gsContextMenu(element, event) {
 
                                         if (search) {
                                             if (groups.length > 0) {
-                                                context.prepend('<div class="p-a df" style="top: 32px; z-index: 6;">' +
-                                                    '<div class="p10 w50" style="box - shadow: 0 14px 11px rgba(10, 18, 74, 0.04); background: white;">' +
+                                                context.prepend('<div class="p-a df w100" style="top: 32px; z-index: 6; box-shadow: 0 14px 11px rgba(10, 18, 74, 0.04); background: white;">' +
+                                                    '<div class="p10 pr0 hdr_sw_filterwrp">' +
                                                     '<select class="groupsDropdown form-control small-text" onchange="filterGroup(this)">' +
                                                     '<option disabled selected>Filter Group</option>' +
                                                     '<option value="0">All</option>' +
                                                        groups.join("") +
                                                     '</select></div>' +
-                                                    '<div class="recSearchWrp p-r w50" style="top: 0;">' +
+                                                    '<div class="recSearchWrp p-r w100" style="top: 0;">' +
                                                     '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
                                                     '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
                                                     '</div>' +
@@ -1806,8 +1806,13 @@ function filterGroup(x) {
     let group = x.value.toString().toLowerCase();
     let li = document.querySelectorAll(".hdr_companyList_mod li, .loginCompanyList li");
     let recSearch = document.getElementById("recSearch");
+    let recent = x0(".hdr_companyList_mod.recent");
+    let listTitle = x0("#cSwitchListTtl");
     recSearch.value = "";
+
     if (group != 0 && group != "") {
+        recent.style.display = "none";
+        listTitle.innerText = "\"" + group.toUpperCase() + "\" Accounts";
         li.forEach(function (ele) {
             ele.style.display = "none";
             if (ele.querySelector(".log_cmpt_comp") && ele.querySelector(".log_cmpt_comp").innerText.toString().toLowerCase() == group) {
@@ -1815,6 +1820,8 @@ function filterGroup(x) {
             }
         });
     } else {
+        recent.style.display = "";
+        listTitle.innerText = "All Accounts";
         li.forEach(function (ele) {
             ele.style.display = "";
         });
