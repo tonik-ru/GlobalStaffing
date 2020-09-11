@@ -574,7 +574,6 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .grid_regular table th a, table.styled th a { display: block; position: relative; text-decoration: none !important; }
 .grid_regular table th a:after, table.styled th a:after { width: 16px; height: 16px; background: url(/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }
 .grid_regular table th a:hover:after, table.styled th a:hover:after { opacity: 1; }
-.grid_regular table tbody tr:hover, table.styled tbody tr:hover { box-shadow: 0px 0px 10px rgba(5, 38, 95, 0.05); }
 .grid_regular table tr td, table.styled tr td { vertical-align: top; padding: 17px 10px; border-bottom: 1px solid #eaecef; font-size: 13px; line-height: 15px; }
 .grid_regular table tr td:first-of-type, table.styled tr td:first-of-type { padding-left: 20px; }
 .grid_regular table tr td:last-of-type, table.styled tr td:last-of-type { padding-right: 20px; }
@@ -1126,6 +1125,10 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .trans_resLine.right { float: right; clear: none; }
 
 td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center; font-size: 12px; height: 28px; }
+
+.tStatus .progress { max-width:80px; margin:0px auto 5px auto;}
+.t_status_eta { font-size:12px; margin-top:3px; display:block;}
+.trans_statusLnk { margin-top:3px;}
 
 .OverlayBoxWrapper.invoicePopup .overlayBoxTitle { display: none; }
 .OverlayBoxWrapper.invoicePopup .editModuleBody { padding: 40px; }
@@ -1780,7 +1783,8 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .Settings_content { float: left; clear: right; width: calc(100% - 250px); box-shadow: -20px 20px 40px rgba(29, 38, 99, 0.08); min-height:400px;}
 
 /* footer */
-footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40px; color: #828992; visibility:hidden !important; /* REMOVE LATER */ }
+.cont_footer footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40px; color: #828992; }
+.cont_footer { visibility: hidden !important; /* REMOVE LATER */ }
 .foot-termLinks a { color: #828992; margin-left: 10px; display: inline-block; }
 
 /* UNIVERSAL LOADER LOADING ANIMATION*/
@@ -2218,8 +2222,19 @@ div.pac-container { z-index: 1001;}
     footer { margin-top: 20px; color: black; font-size: 12px; }
     .foot-termLinks a { color: #b0b4b9; }
     .scheduleBoxWrp { display: block; }
-    #divResultDebit .trans_resLine.left { display: inline-block; width: 50%; margin-right: 0; }
-    .trans_res_value { font-size: 16px !important; }
+
+    /* data grids */
+    #divResultDebit .trans_resLine.left { display: inline-block; width: 50%; margin-right: 0; margin-bottom:10px;}
+    #divResultDebit .trans_resLine.left:nth-child(3n), #divResultDebit .trans_resLine.left:nth-child(4n) { margin-bottom:0;}
+    .trans_resLine.left span span.muted { font-size: 11px; line-height: 14px; }
+    .trans_res_value { font-size: 18px !important; }
+    .trans_resLine.right { display:none;}
+
+    .tStatus .progress { margin-left:0;}
+
+    tr.gridRowToggled, .tempTR { background: white; }
+    .tbl_row_focused > tbody > tr { opacity:0.5; transition:opacity 0.2s ease;}
+    .tbl_row_focused tr.gridRowToggled, .tbl_row_focused tr.tempTR { opacity: 1; }
 }
 /* ==========================================================================
    END MOBILE ONLY
@@ -2659,6 +2674,9 @@ div.pac-container { z-index: 1001;}
 
     /* accounts */
     .newAccountType span.h2 { margin: 20px auto 10px !important; font-size: 23px; }
+
+    /* data grids*/
+    .grid_regular table tbody tr:hover, table.styled tbody tr:hover { box-shadow: 0px 0px 10px rgba(5, 38, 95, 0.05); }
 
     /* pay bill */
     .divCards .gcBox:hover .gcBoxOptions { opacity: 1; }

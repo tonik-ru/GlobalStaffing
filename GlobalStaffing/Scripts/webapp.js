@@ -690,9 +690,11 @@ function depositsTo(x) {
 function gridToggleRow(x) {
     if (isMobile || isTablet) {
         head.ready(["jquery"], function () {
-            var row = $(x);
+            let row = $(x);
+            let tbl = row.closest("table");
             if (row.hasClass("gridRowToggled")) {
                 row.removeClass("gridRowToggled");
+                tbl.removeClass("tbl_row_focused");
                 $("tr.tempTR").remove();
             } else {
                 var mTable = row.closest("table");
@@ -700,6 +702,7 @@ function gridToggleRow(x) {
                 mTable.find("tr").removeClass("gridRowToggled");
                 $("tr.tempTR").remove();
                 row.addClass("gridRowToggled");
+                tbl.addClass("tbl_row_focused");
                 let con = "<table class='grid_extraFieldsWrap w100'>";
                 let hid = row.parents("table").find("th");
                 let act = row.find("td.action");

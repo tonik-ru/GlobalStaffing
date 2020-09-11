@@ -237,10 +237,10 @@ Public Class siteTransactions
                             If R("publicInvoiceStatus").ToString = "error" OrElse R("salesInvoiceStatus").ToString = "error" OrElse R("privateInvoiceStatus").ToString = "error" Then
                                 status &= "<span class='gridErrorSymb' data-tooltip='QBO Sync Error'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
                             ElseIf R("withdrawBankName").ToString <> "" AndAlso R("type") <> 8 Then
-                                status &= "<span class='icon-exclamation-triangle' style='height:13px' data-tooltip='" & R("withdrawBankName").ToString & "'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></span>"
+                                status &= "<span class='btn btn-default btn-xxxs round' data-tooltip='" & R("withdrawBankName").ToString & "'>Details <span class='icon-exclamation-triangle' style='height: 13px;width: 13px;top: 1px;position: relative;'><svg class='icon-exclamation-triangle' style='height:13px;width: 13px;' ><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></span> </span>"
                             ElseIf R("profileType") = 4 Then 'wallet / bitpay
                                 If R("exchangeData").ToString <> "" Then
-                                    status &= "<a href='javascript:void(0)' class='copyClipSmall' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg>Card To Clipoard</a>"
+                                    status &= "<a href='javascript:void(0)' class='copyClipSmall mb-1 btn btn-default btn-xxxs round' style='display: inline-block;' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg>Card To Clipoard</a>"
                                 End If
                             End If
                         End If
@@ -269,13 +269,13 @@ Public Class siteTransactions
                                         Dim d As DateTime = CDate(R("createDate")).Add(span)
                                         span = d.Subtract(Now)
                                         If span.TotalDays >= 1 Then
-                                            status &= "<span class='t_status_eta'>ETA:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours</span>"
+                                            status &= "<span class='t_status_eta muted'>ETA:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours</span>"
                                         ElseIf span.TotalHours >= 1 Then
-                                            status &= "<span class='t_status_eta'>ETA:" & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes</span>"
+                                            status &= "<span class='t_status_eta muted'>ETA:" & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes</span>"
                                         ElseIf span.TotalMinutes >= 0 Then
-                                            status &= "<span class='t_status_eta'>ETA:" & Math.Floor(span.TotalMinutes) & " minutes</span>"
+                                            status &= "<span class='t_status_eta muted'>ETA:" & Math.Floor(span.TotalMinutes) & " minutes</span>"
                                         Else
-                                            status &= "<span class='t_status_eta'>ETA: EXPIRED</span>"
+                                            status &= "<span class='t_status_eta muted'>ETA: EXPIRED</span>"
                                         End If
                                     End If
 

@@ -373,12 +373,10 @@
                         qTipLoad();
 
                         clearTimeout(searchTmr);
-                        if (document.getElementsByClassName('progress-bar').length > 0) {
-                            searchTmr = setTimeout(function () {
-                                //search(type, 0)
-                                refreshTransactions();
-                            }, 30000);
-                        }
+                        searchTmr = setTimeout(function () {
+                            //search(type, 0)
+                            refreshTransactions();
+                        }, 30000);
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -401,10 +399,42 @@
                         url: "/api/Site/transactionsTransactionState",
                         data: "ids=" + rowIDs.join(","),
                         success: function (data) {
-                            console.log(data)
+                            if (data.length > 0) {
+                                let loadLine = x0(".progress-line");
+                                loadLine.style.display = "flex";
+                                for (let i = 0; i < data.length; i++) {
+                                    let tid = data[i].ID || "";
+                                    let tv1 = data[i].Value || "";
+                                    let tv2 = data[i].Value2 || "";
+                                    if (tid != "") {
+                                        let trow = table.querySelector("tr[data-id='" + tid + "']");
+                                        if (trow) {
+                                            let tstat = trow.querySelector(".tStatus");
+                                            if (tstat) {
+                                                tstat.innerHTML = tv2;
+                                            }
+                                        }
+                                    }
+                                }
+                                setTimeout(function () {
+                                    loadLine.style.display = "none";
+                                }, 2000);
+                            }
+                            clearTimeout(searchTmr);
+                            searchTmr = setTimeout(function () {
+                                //search(type, 0)
+                                refreshTransactions();
+                            }, 30000);
                         },
                         error: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;
+
+                            clearTimeout(searchTmr);
+                            searchTmr = setTimeout(function () {
+                                //search(type, 0)
+                                refreshTransactions();
+                            }, 30000);
+
                             ajaxErrorMulti(data, true);
                         }
                     });
@@ -530,7 +560,11 @@
         function assignDateFields() {
             var dateFields = document.querySelectorAll(".tinydatepicker-init");
             dateFields.forEach(function (field) {
-                TinyDatePicker(field, { mode: 'dp-below' });
+                let mode = 'dp-below';
+                if (isMobile) {
+                    mode = 'dp-modal';
+                }
+                TinyDatePicker(field, { mode: mode });
             });
         }
 
