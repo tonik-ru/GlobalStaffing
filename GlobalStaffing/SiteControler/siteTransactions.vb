@@ -349,6 +349,112 @@ Public Class siteTransactions
                 Return "<div Class='grid_regular borderRadius shadow-normal'>" &
                 html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalCredits~", FormatCurrency(totalMoney)).Replace("~totalDebits~", FormatCurrency(totalMoney2)) &
                 "</div>"
+
+            Case 3
+                Dim params As New List(Of SqlParameter)
+                Dim status As InvoiceBase.eApproveStatus = ReqParams(FindKey("cboQBStatus"))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@approveStatus", status))
+
+                Dim DS As DataSet = InvoiceBase.LoadData(CN, SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0, status).GetAwaiter.GetResult
+                totalTransactions = 0
+
+                If DS Is Nothing Then
+                    html.Append(
+                        "    <Table Class=""cell-valignMiddle"">
+                                <thead>
+                                <tbody>
+                                    <th>No records were found</th>
+                                </tbody>
+                            </table>")
+                Else
+                    html.Append(
+                        "    <Table id='transactionsView' Class=""cell-valignMiddle"">" &
+                        "        <thead>" &
+                        "            <th>Date</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Description</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Recipient</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Vendor</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Category</th>" &
+                        "            <th>Synced</th>" &
+                        "            <th Class=""text-center"">Amount</th>" &
+                        "            <th Class=""action""></th>" &
+                        "        </thead>" &
+                        "        <tbody>")
+
+                    Dim vendors As New Dictionary(Of Integer, List(Of DataItem))
+                    Dim categories As New Dictionary(Of Integer, List(Of DataItem))
+
+                    For Each R As DataRow In DS.Tables("Order").Select("", "id desc")
+                        Dim rows As DataRow() = R.GetChildRows("Items")
+                        Dim addressR As DataRow = R.GetParentRow("Addresses")
+                        Dim description As String = Join(rows.Select(Function(x) x("description").ToString).ToArray, ", ")
+
+                        Dim vendor As String
+                        Dim category As String
+
+                        Try
+                            Dim qbVendor As List(Of DataItem) = Nothing
+                            If vendors.ContainsKey(addressR("type")) = False Then
+                                qbVendor = SessionBasket.QBvendors(addressR("type"))
+                                vendors.Add(addressR("type"), qbVendor)
+                            Else
+                                qbVendor = vendors(addressR("type"))
+                            End If
+                            vendor = qbVendor.FirstOrDefault(Function(x) x.ID = addressR("accountingVendor"))?.Value
+                        Catch ex As Exception
+                            vendor = "missing"
+                            If vendors.ContainsKey(addressR("type")) = False Then
+                                vendors.Add(addressR("type"), Nothing)
+                            End If
+                        End Try
+                        Try
+                            Dim qbCategory As List(Of DataItem) = Nothing
+                            If categories.ContainsKey(addressR("type")) = False Then
+                                qbCategory = SessionBasket.QBvendors(addressR("type"))
+                                categories.Add(addressR("type"), qbCategory)
+                            Else
+                                qbCategory = vendors(addressR("type"))
+                            End If
+                            category = qbCategory.FirstOrDefault(Function(x) x.ID = addressR("accountingCategory"))?.Value
+                        Catch ex As Exception
+                            category = "missing"
+                            If categories.ContainsKey(addressR("type")) = False Then
+                                categories.Add(addressR("type"), Nothing)
+                            End If
+                        End Try
+
+                        Dim total As Decimal = R.GetChildRows("Items").Sum(Function(x) CDec(x("amount")))
+                        total += R("Tax") + R("Shipping") - R("Discount")
+                        total += Math.Floor((R("ExchangeFee") / 100D * total) * 100D) / 100D + R("NetworkFee")
+
+
+                        html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+                        "                <td><input type='checkbox' name='i" & R("id") & "' id='i" & R("id") & "'/> " & CDate(R("invoiceDate")).ToShortDateString & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell"">" & CType(R("transactionType"), eTransactionType).ToString & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell"">" & description & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell nowrap""><a href='javascript:void(editRecipient(" & addressR("id") & "))'>" & addressR("name") & "</a></td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell"">" & vendor & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell"">" & category & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell"">" & If(R("accountingSyncDate").ToString <> "", CDate(R("accountingSyncDate")).ToShortDateString, "") & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(total) & "</td>" &
+                        "                <td Class=""action"">" &
+                        "                    " & If(status = InvoiceBase.eApproveStatus.Pending, "<a href='javascript:void(approveSync(" & R("id") & ")'>Approve</a>", "") &
+                        "                </td>" &
+                        "           </tr>")
+                    Next
+                    html.Append(
+                            "        </tbody>" &
+                            "    </table>")
+
+                    totalTransactions = DS.Tables("Order").Rows.Count
+                End If
+
+                Return "<div Class='grid_regular borderRadius shadow-normal'>" &
+                    html.ToString.Replace("~totalTransactions~", totalTransactions) &
+                    "</div>"
+
             Case Else
                 Return ""
         End Select
@@ -493,7 +599,7 @@ Public Class siteTransactions
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Dim DS As DataSet = Invoice.LoadData(CN, SessionBasket.CurrentVisitor?.ActiveCustomer?.ID, ReqParams("id")).GetAwaiter().GetResult()
+        Dim DS As DataSet = Invoice.LoadData(CN, SessionBasket.CurrentVisitor?.ActiveCustomer?.ID, ReqParams("id"), InvoiceBase.eApproveStatus.None).GetAwaiter().GetResult()
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         If DS IsNot Nothing Then

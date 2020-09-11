@@ -32,6 +32,7 @@
                 <%If String.IsNullOrEmpty(Request.QueryString("aid")) Then %>
                     <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_debit">Credit/Debits</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "Schedule", "active", "")%>" data-id="sw_schedule">Scheduled</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "QB", "active", "")%>" data-id="sw_qb">Quickbooks</a>
                 <%else %>
                     &nbsp;
                 <%End If%>
@@ -67,6 +68,20 @@
 
                         <button type="button" value="Search" onclick="search(1);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
                         <div id="divResultScheduled" class="trans_results"></div>
+                    </div>
+
+                    <div id="sw_qb" class="switch_tab_box <%=If(hTabActive.Value = "QB", "active", "")%>">
+                        <div class="row tight scheduleBoxWrp">
+                            <div class="col col-sm-3">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">Status:</label>
+                                    <asp:DropDownList ID="cboQBStatus" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" value="Search" onclick="search(3);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
+                        <div id="divResultQB" class="trans_results"></div>
                     </div>
 
                     <div id="sw_debit" class="switch_tab_box <%=If(hTabActive.Value = "Debit", "active", "")%>">
@@ -369,6 +384,9 @@
                         } else if (type == 2) {
                             document.getElementById("divResultDebit").innerHTML = data;
                             document.getElementById("divResultDebit").scrollIntoView({ behavior: 'smooth' });
+                        } else if (type == 3) {
+                            document.getElementById("divResultQB").innerHTML = data;
+                            document.getElementById("divResultQB").scrollIntoView({ behavior: 'smooth' });
                         }
                         qTipLoad();
 

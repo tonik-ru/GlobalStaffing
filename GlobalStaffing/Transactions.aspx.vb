@@ -72,6 +72,11 @@ Public Class Transactions
                     cboStatus.Items.Add(New ListItem(type.Value, type.Key))
                 Next
 
+
+                cboQBStatus.Items.Add(New ListItem("Pending", "0"))
+                cboQBStatus.Items.Add(New ListItem("Approved", "1"))
+                cboQBStatus.Items.Add(New ListItem("Synced", "2"))
+
                 cboInvoice.Items.Add(New ListItem("< any >", ""))
                 cboInvoice.Items.Add(New ListItem("Attached All", "1"))
                 cboInvoice.Items.Add(New ListItem("Attached Internal", "2"))

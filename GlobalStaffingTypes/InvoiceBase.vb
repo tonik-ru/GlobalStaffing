@@ -145,10 +145,15 @@ Public Class InvoiceBase
         Return True
     End Function
 
-    Public Shared Async Function LoadData(CN As SqlConnection, CustomerID As Integer, InvoiceID As Integer) As Threading.Tasks.Task(Of DataSet)
+    Public Shared Async Function LoadData(CN As SqlConnection, CustomerID As Integer, InvoiceID As Integer, ApproveStatus As eApproveStatus) As Threading.Tasks.Task(Of DataSet)
         Dim DS As DataSet
         Try
-            DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetInvoiceToSync", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@id", InvoiceID)}).ConfigureAwait(False)
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@customerID", CustomerID))
+            If InvoiceID > 0 Then params.Add(New SqlParameter("@id", InvoiceID))
+            If ApproveStatus <> eApproveStatus.None Then params.Add(New SqlParameter("@approveStatus", ApproveStatus))
+
+            DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetInvoiceToSync", params.ToArray).ConfigureAwait(False)
         Catch ex As Exception
             Throw New Exception("Error Executing spGetInvoiceToSync " & CustomerID, ex)
         End Try
@@ -168,8 +173,16 @@ Public Class InvoiceBase
         DS.Relations.Add(New DataRelation("AddressesPu", DS.Tables("Address").Columns("id"), DS.Tables("Profile").Columns("publicAddressID")))
         DS.Relations.Add(New DataRelation("AddressesPr", DS.Tables("Address").Columns("id"), DS.Tables("Profile").Columns("addressID")))
         DS.Relations.Add(New DataRelation("Customers", DS.Tables("Customer").Columns("id"), DS.Tables("Order").Columns("customerID")))
+        DS.Relations.Add(New DataRelation("Addresses", DS.Tables("Address").Columns("id"), DS.Tables("Order").Columns("addressID")))
 
         Return DS
     End Function
 
+
+    Public Enum eApproveStatus
+        None = -1
+        Pending = 0
+        Approved = 1
+        Synced = 2
+    End Enum
 End Class

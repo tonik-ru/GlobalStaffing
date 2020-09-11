@@ -7,7 +7,7 @@ Public Class QbTransactionHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim ds As DataSet = Await GlobalStaffing.Invoice.LoadData(CN, CustomerID, 0).ConfigureAwait(False)
+            Dim ds As DataSet = Await GlobalStaffing.Invoice.LoadData(CN, CustomerID, 0, GlobalStaffing.InvoiceBase.eApproveStatus.Approved).ConfigureAwait(False)
 
             If ds Is Nothing OrElse ds.Tables(0).Rows.Count = 0 Then
                 Return
