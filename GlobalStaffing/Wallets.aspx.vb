@@ -69,7 +69,7 @@ Public Class Wallets
 
                 If SessionBasket.CurrentTheme("").ProfitShareFriendAmount > 0 OrElse SessionBasket.CurrentTheme("").ProfitShareCustomerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
                     Dim stats As DataItem = SessionBasket.ReferralStats
-                    html.Append("<div class='referralBox shadow_m borderRadius bg-white scaleInSlight_3'>")
+                    html.Append("<div class='referralBox shadow-normal borderRadius bg-white scaleInSlight_3'>")
                     html.Append("   <div class='ref_box_hdr p15 dt w100 shadow_s bg-white borderRadius bbl0 bbr0'>")
                     html.Append("       <span class='p-r db fl cl' style='padding-left:38px;'><img src='/Content/icons/app/gift.svg' class='p-a l-l' width='31' style='top:2px;' /><span class='h6 t-6 db p0 m0'>Referral Payouts</span><span class='db' style='line-height:14px;'>Invite a friend and you'll earn <b>" & SessionBasket.CurrentTheme("").ProfitShareFriendAmount & "%</b> <a class='muted' style='font-size: 11px;' href='javascript:void(0)' onclick='referHelp()'>more info</a></span></span>")
                     html.Append("       <a href='#' class='btn btn-primary fr cr mdn'>Invite</a>")
