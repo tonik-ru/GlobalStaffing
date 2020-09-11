@@ -211,28 +211,15 @@ Public Class siteTransactions
                         End Select
 
                         If CDate(R("createDate")) > Now Then
-                            status = "<span class='mt-1 mb-1 dib t_status_label'>Scheduled - " & Common.DateText(CDate(R("createDate")), 2) & "</span>" &
-                                    "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a>"
                             inputNeeded = False
                             cancelAllowed = False
-                        ElseIf inputNeeded Then
-                            status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & "," & R("exchangeTicketID") & ")' style=""display:block;"">Enter Bitpay URL</a>"
-                        ElseIf cancelling Then
-                            status = "<span class='mt-1 mb-1 dib t_status_label'>Cancelling ...</span>"
-                        ElseIf (confirmStatus = eTransactionStatus.Processing _
-                                    OrElse confirmStatus = eTransactionStatus.ProcessingInt _
-                                     OrElse confirmStatus = eTransactionStatus.Step6 _
-                                      OrElse confirmStatus = eTransactionStatus.Step7 _
-                                      OrElse confirmStatus = eTransactionStatus.SentToDestination) AndAlso R("exchangeState").ToString <> "" Then 'processing
-                            status = SessionBasket.ProcessingState(R("id"), Val(R("exchangeState").ToString), True)
                         ElseIf confirmStatus = eTransactionStatus.AdminConfirmation Then
-                            status = "<span class='mt-1 mb-1 dib t_status_label'>Waiting Admin Confirmation</span>" &
-                                    "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a>"
                             inputNeeded = False
                             cancelAllowed = False
-                        Else
-                            status = "<span class='mt-1 mb-1 dib t_status_label'>" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value & "</span>"
                         End If
+
+                        status = SessionBasket.ProcessingState(R, True)
+
                         If inputNeeded OrElse inputResetNeeded Then
                             status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>Cancel Invoice <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
                         ElseIf cancelAllowed Then
@@ -298,8 +285,8 @@ Public Class siteTransactions
                             End Select
                         End If
 
-                        If Type <> eTransactionType.Transfer AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
-                            TypeName &= "<br/>( " & Right(R("toWallet"), 4) & " )"
+                        If type <> eTransactionType.Transfer AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
+                            typeName &= "<br/>( " & Right(R("toWallet"), 4) & " )"
                         End If
 
                         Dim agreement As String = ""
@@ -849,7 +836,7 @@ Public Class siteTransactions
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
         Dim output As New List(Of DataItem)
         For Each R As DataRow In DT.Rows
-            output.Add(SessionBasket.ProcessingState(R("id"), Val(R("exchangeState").ToString), False))
+            output.Add(SessionBasket.ProcessingState(R, False))
         Next
 
         Dim js As New Script.Serialization.JavaScriptSerializer()

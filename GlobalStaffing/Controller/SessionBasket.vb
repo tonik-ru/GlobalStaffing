@@ -2616,45 +2616,87 @@ Public Class SessionBasket
         End If
     End Function
 
-    Public Shared Function ProcessingState(ID As Integer, State As GlobalStaffingCrypto.ExchangeTaskState, OutputText As Boolean) As Object
-        Dim output As DataItem
-        Select Case State
-            Case GlobalStaffingCrypto.ExchangeTaskState.New
-                output = New DataItem With {.ID = ID, .Value = "5", .Value2 = "Transfer Started"}
-            Case GlobalStaffingCrypto.ExchangeTaskState.PreparingIntermediate
-                output = New DataItem With {.ID = ID, .Value = "10", .Value2 = "Preparing Wallet"}
-            Case GlobalStaffingCrypto.ExchangeTaskState.PreparingDone
-                output = New DataItem With {.ID = ID, .Value = "15", .Value2 = "Preparing Transfer"}
-            Case GlobalStaffingCrypto.ExchangeTaskState.ReadyForWalletTransfer
-                output = New DataItem With {.ID = ID, .Value = "20", .Value2 = "Transferring to Wallet"}
-            Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWallet
-                output = New DataItem With {.ID = ID, .Value = "30", .Value2 = "Confirming Transfer"}
-            Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWalletNetConfirmed
-                output = New DataItem With {.ID = ID, .Value = "40", .Value2 = "Transferring to Exchange"}
-            Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToExchange
-                output = New DataItem With {.ID = ID, .Value = "50", .Value2 = "Exchanging"}
-            Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDone
-                output = New DataItem With {.ID = ID, .Value = "60", .Value2 = "Withdrawing from Exchange"}
-            Case GlobalStaffingCrypto.ExchangeTaskState.WitdrawnFromExchange, GlobalStaffingCrypto.ExchangeTaskState.AwaitingConsolidation, GlobalStaffingCrypto.ExchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange
-                output = New DataItem With {.ID = ID, .Value = "70", .Value2 = "Withdrawing from Exchange"}
-            Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
-                output = New DataItem With {.ID = ID, .Value = "80", .Value2 = "Waiting to Withdraw to Bank"}
-            Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange, GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
-                output = New DataItem With {.ID = ID, .Value = "90", .Value2 = "Withdrawing to Bank"}
-            Case GlobalStaffingCrypto.ExchangeTaskState.Complete
-                output = New DataItem With {.ID = ID, .Value = "95", .Value2 = "Completing Transfer"}
-            Case GlobalStaffingCrypto.ExchangeTaskState.FinalSendingFromImmediate
-                output = New DataItem With {.ID = ID, .Value = "95", .Value2 = "Completing Transfer"}
-            Case GlobalStaffingCrypto.ExchangeTaskState.Cancelled
-                output = New DataItem With {.ID = ID, .Value = "0", .Value2 = "Cancelled"}
-            Case Else
-                output = New DataItem With {.ID = ID, .Value = "0", .Value2 = "unknown"}
+    Public Shared Function ProcessingState(R As DataRow, OutputText As Boolean) As Object
+        Dim ID As Integer = R("id")
+        Dim State As GlobalStaffingCrypto.ExchangeTaskState = Val(R("exchangeState").ToString)
+        Dim confirmStatus As eTransactionStatus = Common.ConvertInteger(R("confirmStatus"))
+        Dim finished As Boolean = False
+
+        Select Case confirmStatus
+            Case 2, 3, 8  'cancelled , complete
+                finished = True
         End Select
 
-        If OutputText Then
-            Return "<div Class='progress thin'><div Class='progress-bar' data-id='" & ID & "' style='width:" & output.Value & "%;'>&nbsp;</div></div> <span class='stat_prog_txt mt-1 mb-1' style='font-size: 11px;display: block;line-height: 12px;'>" & output.Value2 & "</span>"
+        If CDate(R("createDate")) > Now Then
+            If OutputText Then
+                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Scheduled - " & Common.DateText(CDate(R("createDate")), 2) & "</span><a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a></div>"
+            Else
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Scheduled - " & Common.DateText(CDate(R("createDate")), 2) & "</span><a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a></div>"}
+            End If
+        ElseIf Common.ConvertInteger(R("cancelBy")) > 0 AndAlso Not finished Then
+            If OutputText Then
+                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Cancelling ...</span></div>"
+            Else
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Cancelling ...</span></div>"}
+            End If
+        ElseIf (confirmStatus = eTransactionStatus.Processing _
+                                    OrElse confirmStatus = eTransactionStatus.ProcessingInt _
+                                     OrElse confirmStatus = eTransactionStatus.Step6 _
+                                      OrElse confirmStatus = eTransactionStatus.Step7 _
+                                      OrElse confirmStatus = eTransactionStatus.SentToDestination) AndAlso R("exchangeState").ToString <> "" Then 'processing
+            Dim output As DataItem
+
+            Select Case State
+                Case GlobalStaffingCrypto.ExchangeTaskState.New
+                    output = New DataItem With {.ID = ID, .Value = "5", .Value2 = "Transfer Started"}
+                Case GlobalStaffingCrypto.ExchangeTaskState.PreparingIntermediate
+                    output = New DataItem With {.ID = ID, .Value = "10", .Value2 = "Preparing Wallet"}
+                Case GlobalStaffingCrypto.ExchangeTaskState.PreparingDone
+                    output = New DataItem With {.ID = ID, .Value = "15", .Value2 = "Preparing Transfer"}
+                Case GlobalStaffingCrypto.ExchangeTaskState.ReadyForWalletTransfer
+                    output = New DataItem With {.ID = ID, .Value = "20", .Value2 = "Transferring to Wallet"}
+                Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWallet
+                    output = New DataItem With {.ID = ID, .Value = "30", .Value2 = "Confirming Transfer"}
+                Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWalletNetConfirmed
+                    output = New DataItem With {.ID = ID, .Value = "40", .Value2 = "Transferring to Exchange"}
+                Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToExchange
+                    output = New DataItem With {.ID = ID, .Value = "50", .Value2 = "Exchanging"}
+                Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDone
+                    output = New DataItem With {.ID = ID, .Value = "60", .Value2 = "Withdrawing from Exchange"}
+                Case GlobalStaffingCrypto.ExchangeTaskState.WitdrawnFromExchange, GlobalStaffingCrypto.ExchangeTaskState.AwaitingConsolidation, GlobalStaffingCrypto.ExchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange
+                    output = New DataItem With {.ID = ID, .Value = "70", .Value2 = "Withdrawing from Exchange"}
+                Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
+                    output = New DataItem With {.ID = ID, .Value = "80", .Value2 = "Waiting to Withdraw to Bank"}
+                Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange, GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
+                    output = New DataItem With {.ID = ID, .Value = "90", .Value2 = "Withdrawing to Bank"}
+                Case GlobalStaffingCrypto.ExchangeTaskState.Complete
+                    output = New DataItem With {.ID = ID, .Value = "95", .Value2 = "Completing Transfer"}
+                Case GlobalStaffingCrypto.ExchangeTaskState.FinalSendingFromImmediate
+                    output = New DataItem With {.ID = ID, .Value = "95", .Value2 = "Completing Transfer"}
+                Case GlobalStaffingCrypto.ExchangeTaskState.Cancelled
+                    output = New DataItem With {.ID = ID, .Value = "0", .Value2 = "Cancelled"}
+                Case Else
+                    output = New DataItem With {.ID = ID, .Value = "0", .Value2 = "unknown"}
+            End Select
+
+            If OutputText Then
+                Return "<div class='tStatus'><div Class='progress thin'><div Class='progress-bar' data-id='" & ID & "' style='width:" & output.Value & "%;'>&nbsp;</div></div> <span class='stat_prog_txt mt-1 mb-1' style='font-size: 11px;display: block;line-height: 12px;'>" & output.Value2 & "</span></div>"
+            Else
+                output.Value2 = "<div class='tStatus'><div Class='progress thin'><div Class='progress-bar' data-id='" & ID & "' style='width:" & output.Value & "%;'>&nbsp;</div></div> <span class='stat_prog_txt mt-1 mb-1' style='font-size: 11px;display: block;line-height: 12px;'>" & output.Value2 & "</span></div>"
+                Return output
+            End If
+        ElseIf confirmStatus = eTransactionStatus.AdminConfirmation Then
+            If OutputText Then
+                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Waiting Admin Confirmation</span><a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a></div>"
+            Else
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Waiting Admin Confirmation</span><a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a></div>"}
+            End If
         Else
-            Return output
+            If OutputText Then
+                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value & "</span></div>"
+            Else
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value & "</span></div>"}
+            End If
         End If
     End Function
 
