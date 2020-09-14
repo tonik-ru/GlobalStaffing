@@ -952,4 +952,24 @@ Public Class siteTransactions
         res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+    Public Shared Function SaveQBStatus(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim status As String = ReqParams("status")
+        For Each id As String In Split(ReqParams("ids"), ",")
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", id))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@approveBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@approveStatus", status))
+            params.Add(New SqlParameter("@approveDate", Now))
+
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
+        Next
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
 End Class

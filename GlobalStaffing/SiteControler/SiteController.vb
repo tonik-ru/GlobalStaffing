@@ -385,6 +385,10 @@ Public Class SiteController
         Return SafeFunction(Function() siteTransactions.TransactionState(Request))
     End Function
 
+    <HttpPost> <ActionName("transactionsSaveQBStatus")>
+    Public Function TransactionsSaveQBStatus() As HttpResponseMessage
+        Return SafeFunction(Function() siteTransactions.SaveQBStatus(Request))
+    End Function
 #End Region
 
 #Region "Transfer"

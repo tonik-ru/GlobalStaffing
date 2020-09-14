@@ -9,6 +9,7 @@ Public Class Transactions
     Public walletFunds As String = ""
     Public targetWalletAddress As String = ""
     Public targetWallet As Account
+    Public qbExists As Boolean = False
 
 
     Private Sub Transactions_Load(sender As Object, e As EventArgs) Handles Me.Load
@@ -51,6 +52,9 @@ Public Class Transactions
             End If
             Master.ClearErrors()
 
+            If SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPrivate <> "" OrElse SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPublic <> "" Then
+                qbExists = True
+            End If
 
             Dim DT As DataTable = Nothing
 

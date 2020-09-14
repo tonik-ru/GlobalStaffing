@@ -32,7 +32,7 @@
                 <%If String.IsNullOrEmpty(Request.QueryString("aid")) Then %>
                     <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_debit">Credit/Debits</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "Schedule", "active", "")%>" data-id="sw_schedule">Scheduled</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "QB", "active", "")%>" data-id="sw_qb">Quickbooks</a>
+                    <%If qbExists Then%><a class="switch_tab <%=If(hTabActive.Value = "QB", "active", "")%>" data-id="sw_qb">Quickbooks</a><%end If%>
                 <%else %>
                     &nbsp;
                 <%End If%>
