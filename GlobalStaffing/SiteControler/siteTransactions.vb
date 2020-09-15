@@ -439,7 +439,7 @@ Public Class siteTransactions
 
 
                         html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-                        "                <td class='tdchkbx'><input type='checkbox' class='trans_db_check' onclick='trackDBCheckbox(this)' name='i" & R("id") & "' id='i" & R("id") & "'/></td>" &
+                        "                <td class='tdchkbx'><input type='checkbox' class='trans_db_check' onclick='trackDBCheckbox(this)' name='qbCheck' id='qbCheck' value='" & R("id") & "'/></td>" &
                         "                <td>" & CDate(R("invoiceDate")).ToShortDateString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & CType(R("transactionType"), eTransactionType).ToString & "</td>" &
                         "                <td Class=""d-none d-lg-table-cell"">" & description & "</td>" &
