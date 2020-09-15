@@ -139,7 +139,7 @@ Public Class siteRecipients
 
         html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         html.Append("<div class='row gEditPopMainRow'>")
-        html.Append("<div class='switch_tabs'><a class='switch_tab active' data-id='sw_company'>Company</a><a class='switch_tab' data-id='sw_bank'>Banking</a><a class='switch_tab' data-id='sw_quickbooks'>Accounting</a></div>")
+        html.Append("<div class='switch_tabs'><a class='switch_tab active' data-id='sw_company'>Contact</a><a class='switch_tab' data-id='sw_bank'>Banking</a><a class='switch_tab' data-id='sw_quickbooks'>Accounting</a></div>")
         html.Append("<div class='switch_tabs_component edit_recipient'>")
         html.Append("<div class='switch_tabs_content'>")
         html.Append(GetHtmlContent("sw_company", R, categoryHTML, triggerHTML, venderHTML))

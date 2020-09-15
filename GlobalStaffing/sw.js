@@ -20,6 +20,7 @@ self.addEventListener('install', function(e) {
                 './Scripts/textMask/vanillaTextMask.js',
                 './Scripts/textMask/createNumberMask.js',
                 './Content/animate.css',
+                './Content/icons/icons.svg',
             ]).then(function() {
                 self.skipWaiting();
             });

@@ -2,13 +2,15 @@
 
 <div class="Settings_sideMenu mdf mw100">
     <div class="switch_tabs w100 side">
-        <a class="switch_tab h-primary" id="lnkSecurity" data-id="security" runat="server">Security</a>
-        <a class="switch_tab h-primary" id="lnkCustomer" data-id="cus" runat="server">Customer Information</a>
-        <a class="switch_tab h-primary" id="lnkUsers" href="/Users" runat="server">Users</a>
-        <a class="switch_tab h-primary" id="lnkNotify" data-id="notify" runat="server">Notifications</a>
-        <a class="switch_tab h-primary" id="lnkBilling" href="/Billing" runat="server" data-id="billing">Billing</a>
-        <a class="switch_tab h-primary" id="lnkAccounting" data-id="accounting" runat="server">Accounting</a>
-        <a class="switch_tab h-primary" id="lnkKYC" runat="server" href="/Verify/Personal">Account Verification</a>
+        <span class="switch_tab_s_title">User Settings</span>
+        <a class="switch_tab h-primary" id="lnkSecurity" data-id="security" runat="server"><svg class="icon-shield svg-20 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-shield"></use></svg>Security</a>
+        <a class="switch_tab h-primary" id="lnkCustomer" data-id="cus" runat="server"><svg class="icon-customer svg-22 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-customer"></use></svg>Customer Information</a>
+        <a class="switch_tab h-primary" id="lnkUsers" href="/Users" runat="server"><svg class="icon-payees svg-18 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-payees"></use></svg>Users</a>
+        <a class="switch_tab h-primary" id="lnkNotify" data-id="notify" runat="server"><svg class="icon-commenting-o svg-20 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-commenting-o"></use></svg>Notifications</a>
+        <span class="switch_tab_s_title">Account Settings</span>
+        <a class="switch_tab h-primary" id="lnkBilling" href="/Billing" runat="server" data-id="billing"><svg class="icon-invest svg-18 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-invest"></use></svg>Billing</a>
+        <a class="switch_tab h-primary" id="lnkAccounting" data-id="accounting" runat="server"><svg class="icon-table svg-20 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-table"></use></svg>Accounting</a>
+        <a class="switch_tab h-primary" id="lnkKYC" runat="server" href="/Verify/Personal"><svg class="icon-check svg-20 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg>Account Verification</a>
     </div>
 
     <%If isMobile AndAlso lnkUsers.Attributes("class").Contains("active") Then %>

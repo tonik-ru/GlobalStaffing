@@ -579,7 +579,7 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .grid_regular table th:first-of-type, table.styled th:first-of-type { padding-left: 20px; }
 .grid_regular table th:last-of-type, table.styled th:last-of-type { padding-right: 20px; width: 60px; }
 .grid_regular table.noAction th:last-of-type, table.styled.noAction th:last-of-type { width: auto; }
-.grid_regular table th a, table.styled th a { display: block; position: relative; text-decoration: none !important; }
+.grid_regular table th a, table.styled th a { display: block; position: relative; text-decoration: none !important; padding-right:20px; }
 .grid_regular table th a:after, table.styled th a:after { width: 16px; height: 16px; background: url(/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }
 .grid_regular table th a:hover:after, table.styled th a:hover:after { opacity: 1; }
 .grid_regular table tr td, table.styled tr td { vertical-align: top; padding: 17px 10px; border-bottom: 1px solid #eaecef; font-size: 13px; line-height: 15px; }
@@ -1183,7 +1183,10 @@ body.notReady .switch_tabs_content .form_regular button { opacity: 0 !important;
     100% { background-position: 468px 0 }
 }
 
-body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:""; display:block; animation-duration: 1s; animation-fill-mode: forwards; animation-iteration-count: infinite; animation-name: placeHolderShimmer; animation-timing-function: linear; background: #f6f7f8; background: linear-gradient(to right, #eeeeee 8%, #dddddd 18%, #eeeeee 33%); background-size: cover; height: 10px; width:100%; border-radius:50px; position: relative; overflow: hidden; }
+.switch_tab_s_title { display:block; font-weight:600; font-size:16px; margin-bottom:10px; }
+.switch_tab_s_title:not(:first-child) { margin-top:30px;}
+
+body.notReady .switch_tabs_content .form_regular > *:before { opacity: 1; content: ""; display: block; animation-duration: 1s; animation-fill-mode: forwards; animation-iteration-count: infinite; animation-name: placeHolderShimmer; animation-timing-function: linear; background: #f6f7f8; background: linear-gradient(to right, #eeeeee 8%, #dddddd 18%, #eeeeee 33%); background-size: cover; height: 10px; width: 100%; border-radius: 50px; position: relative; overflow: hidden; }
 
 /* login */
 .login_box_wrp { display: table; width: 100%; max-width: 400px; margin: 0 auto; }
@@ -1790,8 +1793,8 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .manReplOptions label > span.manReplDscnt { font-size:14px; font-weight:400;}
 
 /* settings */
-.Settings_wrp { display: table; width: 100%; background: #FCFCFC; box-shadow: 0px 0px 31px -6px rgba(9, 24, 56, 0.05); }
-.Settings_sideMenu {float:left;clear:left; width:250px; padding-top:30px;}
+.Settings_wrp { display: table; width: 100%;}
+.Settings_sideMenu {float:left;clear:left; width:250px;}
 .Settings_content { float: left; clear: right; width: calc(100% - 250px); box-shadow: -20px 20px 40px rgba(29, 38, 99, 0.08); min-height:400px;}
 
 /* footer */
@@ -2366,7 +2369,10 @@ div.pac-container { z-index: 1001; }
 
 
     /*side switch tabs */
-    .switch_tabs.side > a { display: block; width: 100%; float: none; clear: both; border: none; font-size: 14px; }
+    .switch_tabs.side { padding-right:25px;}
+    .switch_tabs.side > a { display: block; position: relative; width: 100%; float: none; padding-left:35px; clear: both; border: none; font-size: 14px; border-radius: 5px; background: white; margin-bottom: 10px; box-shadow: 0px 3px 7px -3px rgb(8 21 64 / 12%); }
+    .switch_tabs.side > a.active:after { left: 100%; top: 50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color:none; border-width: 8px; margin-top: -8px; }
+    .switch_tabs.side > a svg { position:absolute; top:50%; left:10px; transform:translate(0,-50%);}
     .switch_tabs.sub { background: #F4F4F7; }
 
 
