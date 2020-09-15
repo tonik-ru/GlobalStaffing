@@ -1259,7 +1259,7 @@ function gsContextMenu(element, event) {
         }
 
         /* closes search autocomplete popup, because it interferes with hover menu */
-        $(".ac_wrap_tmp .gs_cmw ").remove();
+        $(".ac_wrap_tmp .gs_cmw, .gs_sub_cmw").remove();
         $(".ac_wrap_tmp").contents().unwrap();
         $("body").unbind("click.toggleActiveFunction");
 
@@ -1389,7 +1389,7 @@ function gsContextMenu(element, event) {
                             if (url != "") {
                                 let val = cb.val();
                                 if (val == "") {
-                                    $(".ac_wrap_tmp .gs_cmw ").remove();
+                                    $(".ac_wrap_tmp .gs_cmw, .gs_sub_cmw").remove();
                                     $(".ac_wrap_tmp").contents().unwrap();
                                     $("body").unbind("click.toggleActiveFunction");
                                     if (runUpdate) {
@@ -1419,7 +1419,7 @@ function gsContextMenu(element, event) {
                                                     ddi.addClass("focus");
                                                 }
                                             } else {
-                                                $(".ac_wrap_tmp .gs_cmw ").remove();
+                                                $(".ac_wrap_tmp .gs_cmw, .gs_sub_cmw").remove();
                                                 $(".ac_wrap_tmp").contents().unwrap();
                                                 $("body").unbind("click.toggleActiveFunction");
                                                 cb.focus();
@@ -1436,7 +1436,7 @@ function gsContextMenu(element, event) {
                             if (fetch != "") {
                                 let val = cb.val();
                                 if (val == "") {
-                                    $(".ac_wrap_tmp .gs_cmw ").remove();
+                                    $(".ac_wrap_tmp .gs_cmw, .gs_sub_cmw").remove();
                                     $(".ac_wrap_tmp").contents().unwrap();
                                     $("body").unbind("click.toggleActiveFunction");
                                     cb.focus();
@@ -1486,10 +1486,10 @@ function gsContextMenu(element, event) {
                                         contextPh.html(h);
                                         contextPh[0].querySelectorAll('.log_cmpt_comp').forEach(function (group) {
                                             if (groups.findIndex(function (el) { return el.indexOf(group.innerText) > -1 }) === -1) {
-                                                groups.push('<option value=\"' + group.innerText + '\">' + group.innerText + '</option>');
+                                                groups.push('<div class="gsSubMenuItem"  onclick="filterGroup(this)"  data-group="' + group.innerText + '">' + group.innerText + '</div>');
                                             }
                                         });
-                                        
+                                                                                
                                         let lr1 = p1.split("<li") || "";
                                         let lr2 = p2.split("<li") || "";
                                         let c = 0;
@@ -1510,12 +1510,12 @@ function gsContextMenu(element, event) {
                                                     if (p1.indexOf("value='" + ar + "'") > -1) {
                                                         let a = new RegExp("<li data-id='"+ ar +"'+[\\s\\S]+value='" + ar + "'[\\s\\S]*?<\\/li>", "igm");
                                                         let t = p1.match(a)[0];
-                                                        recent.push(t)
+                                                        recent.push(t);
                                                     }
                                                     if (p2.indexOf("value='" + ar + "'") > -1) {
                                                         let a = new RegExp("<li data-id='" + ar + "'+[\\s\\S]+value='" + ar + "'[\\s\\S]*?<\\/li>", "igm");
                                                         let t = p2.match(a)[0];
-                                                        recent.push(t)
+                                                        recent.push(t);
                                                     }
                                                 });       
 
@@ -1530,19 +1530,27 @@ function gsContextMenu(element, event) {
                                         }
 
                                         if (search) {
-                                            if (groups.length > 0) {
-                                                context.prepend('<div class="p-a df w100" style="top: 32px; z-index: 6; box-shadow: 0 14px 11px rgba(10, 18, 74, 0.04); background: white;">' +
-                                                    '<div class="p10 pr0 hdr_sw_filterwrp">' +
-                                                    '<select class="groupsDropdown form-control small-text" onchange="filterGroup(this)">' +
-                                                    '<option disabled selected>Filter Group</option>' +
-                                                    '<option value="0">All</option>' +
-                                                       groups.join("") +
-                                                    '</select></div>' +
-                                                    '<div class="recSearchWrp p-r w100" style="top: 0;">' +
-                                                    '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
-                                                    '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
-                                                    '</div>' +
-                                                    '</div>');
+                                            if (groups.length > 1) {
+                                                context.prepend('<div class="p-a df  w100" style="top: 32px;">' +
+                                                '<div class="recGroupWrp p10 w40">' +
+                                                '<div class="gsSubMenu p5 w100" onclick="toggleSubMenu(this)">' +
+                                                '<span><svg class=\'icon-filter\'><use xlink:href=\'/content/icons/icons.svg#icon-filter\'></use></svg>Group</span>' +
+                                                '</div>'+
+                                                '</div>'+
+                                                
+                                                '<div class="recSearchWrp p-r w60" style="top: 0;">' +
+                                                '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
+                                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
+                                                '</div>' +
+                                                '</div>');
+
+                                                context.parent().append('<div class="gs_sub_cmw animated fadeIn animated-fast">'+ groups.join("") + '</div>');
+
+                                                context.parent().find('.gs_sub_cmw').unbind('mouseover').bind('mouseover', function() {
+                                                    clearTimeout(cMoutTmr);  
+                                                });
+                            
+                                                
                                             } else {
                                                 context.prepend('<div class="recSearchWrp w100">' +
                                                     '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
@@ -1591,12 +1599,10 @@ function gsContextMenu(element, event) {
 
                     var cMoutTmr;
                     context.unbind("mouseleave").bind("mouseleave", function (event) {
-                        if (!event.target.classList.contains('groupsDropdown')) {
-                            clearTimeout(cMoutTmr);
-                            cMoutTmr = setTimeout(function () {
-                                gsContextMenuClose();
-                            }, 400);
-                        }
+                        clearTimeout(cMoutTmr);
+                        cMoutTmr = setTimeout(function () {
+                            gsContextMenuClose();
+                        }, 400);
                         if (isMouseDown) {
                             $(document).off("mouseup").on('mouseup', function (e) {
                                 if ($(e.target).closest('.ac_wrap_tmp.contextHover').length === 0) {
@@ -1702,7 +1708,7 @@ function gsContextMenu(element, event) {
                     if (cb.closest(".ac_wrap_tmp").length > 0) {
                         clearTimeout(cMoutTmr);
                         cMoutTmr = setTimeout(function () {
-                            $(".ac_wrap_tmp .gs_cmw ").remove();
+                            $(".ac_wrap_tmp .gs_cmw, .gs_sub_cmw ").remove();
                             $(".ac_wrap_tmp").contents().unwrap();
                         }, 400);
                     }
@@ -1802,8 +1808,18 @@ function gsContextMenu(element, event) {
     }, 50);
 }
 
+function showMoreRecentTransactions(btn) {
+    const tBodyEl = x0('.grid_regular.w_recenttbl table tbody');
+    delete tBodyEl.dataset.showAll;
+    btn.parentNode.remove();
+}
+
+function toggleSubMenu() {
+    document.querySelector('.gs_sub_cmw').classList.toggle("active");
+}
+
 function filterGroup(x) {
-    let group = x.value.toString().toLowerCase();
+    let group = (x.value || x.dataset.group).toString().toLocaleLowerCase();
     let li = document.querySelectorAll(".hdr_companyList_mod li, .loginCompanyList li");
     let recSearch = document.getElementById("recSearch");
     let recent = x0(".hdr_companyList_mod.recent");
@@ -1826,6 +1842,15 @@ function filterGroup(x) {
             ele.style.display = "";
         });
     }
+
+    if (typeof contextScrollbar !== 'undefined') { 
+        contextScrollbar.scrollTop = 0;
+    }
+    var menu = x0('.gsSubMenu'); 
+    if(!!menu) {
+        menu.querySelector('span').childNodes[1].nodeValue = x.innerText;
+        toggleSubMenu();
+    }
 }
 
 function gsContextMenuClose() {
@@ -1837,7 +1862,7 @@ function gsContextMenuClose() {
         $("body, html").removeClass("hideScrollBar contextOpen");
     }
     if ($(".ac_wrap_tmp.contextHover").length > 0 && !isMouseDown) {
-        $(".ac_wrap_tmp.contextHover .gs_cmw ").remove();
+        $(".ac_wrap_tmp.contextHover .gs_cmw, .gs_sub_cmw").remove();
         $(".ac_wrap_tmp.contextHover").contents().unwrap();
     }
     $("*[data-hover].active").removeClass("active");

@@ -501,21 +501,21 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .gsContextMenu[data-customicon]:after {display:none !important;}
 .gsContextMenu:after { content: ""; width: 40px; height: 40px;  background-size: 12px 12px; position: absolute; top: 0px; left: 0; display: none; }
 .gsContextMenu.active {background-color:#d3d6e0; z-index:5;}
-.gs_cmw {display:none; position:absolute; z-index:99; padding:15px 0; right:40px; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:white; overflow:visible !important; }
+.gs_cmw, .gs_sub_cmw {display:none; position:absolute; z-index:99; padding:15px 0; right:40px; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:white; overflow:visible !important; }
 .gs_cmw[data-scrollbar] { position:absolute; display:none;}
 .gs_cmw.wScroll { padding: 0; }
 .gs_cmw.wScroll .scroll-content { padding:15px 0;}
 .gsContextMenu.hasTitle .gs_cmw { padding-top: 0; }
 .gsContextMenu.active:before {display:none;}
 .gsContextMenu.active:after {display:block;}
-.gsContextMenu.active .gs_cmw {display:block;}
+.gsContextMenu.active .gs_cmw, .gs_sub_cmw.active {display:block;}
 .gs_cmw.right {right:auto; left:40px;}
 .gs_cmw.top {top:auto; bottom:40px;}
-.gs_cm_item { display: block; width: 100%; padding: 10px 15px; font-size: 14px; line-height: 14px; text-decoration: none !important; background: white; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
+.gs_cm_item, .gsSubMenuItem { display: block; width: 100%; padding: 10px 15px; font-size: 14px; line-height: 14px; text-decoration: none !important; background: white; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
 .gs_cm_item > a { text-decoration: none !important; }
 .gs_cm_item.active { font-weight: 600; }
 .gs_cm_item.disabled { opacity: 0.3; pointer-events: none; touch-action: none; }
-.gs_cm_item:hover { font-weight: 600; letter-spacing:-0.3px; }
+.gs_cm_item:hover, .gsSubMenuItem:hover { font-weight: 600; letter-spacing:-0.3px; }
 .gs_cm_item.focus { outline-offset: -2px; }
 .gs_cm_item > svg { width: 17px; height: 17px; position: relative; top: -1px; }
 .gs_cm_ni {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; cursor:default;}
@@ -550,17 +550,24 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .grid_regular .gsContextMenu:after, td.action .gsContextMenu:after { width: 40px; height: 30px; }
 .grid_regular .gs_cmw { text-align:left; width:180px;}
 
-/* auto complete search context*/
+/* auto complete search context */
 .ac_wrap_tmp { position: relative; }
 .ac_wrap_tmp .gs_cmw { display:block; top:100%; left:0; z-index:999; width:400px; max-height:400px; overflow-y:hidden !important;}
 .ac_wrap_tmp .gs_cmw .gs_cm_item { cursor: pointer; }
 .OverlayBox .ac_wrap_tmp .gs_cmw { width:100%; min-width:200px;}
 .ac_wrap_tmp .cf_usr_src_line { padding-top: 8px; padding-bottom: 8px; }
 .ac_popupWrap { position: absolute; top: 100%; left: 0; width: 400px; min-height: 100px; background: white; border-radius: 5px; box-shadow: 0px 0px 10px rgba(0,0,0,0.2); }
-.cf_usr_src_t { display: inline-block; background: #ececec; padding: 4px 6px; border-radius: 5px; font-size: 11px; line-height: 12px; margin-left:5px;}
+.cf_usr_src_t { display: inline-block; background: #ececec; padding: 4px 6px; border-radius: 5px; font-size: 11px; line-height: 12px; margin-left:5px; }
 
 /* hover context menus */
 .contextHover .gs_cmw.right { left: auto; right: 0; }
+
+/* context sub menu inside context menu */
+.gs_sub_cmw { width: 200px; text-align: left; left: -240px; top: 105px; z-index: 1000; color: #000; cursor: pointer; }
+.gsSubMenu { cursor: pointer; border-radius: 5px; }
+.gsSubMenu span { white-space: nowrap; overflow: hidden; display: block; text-align: left;}
+.gsSubMenu span svg { width: 17px; margin-right: 4px; }
+.gsSubMenu:hover { background-color: #d3d6e0; }
 
 /* data styles */
 /*grid*/
@@ -1144,6 +1151,8 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .recSearchWrp.partofTblStyl > span { top: 31px; }
 .recSearchWrp > span svg { width: 16px; height: 16px; fill: #b9b9b9; position: relative; margin-top: -10px; }
 .recSearchWrp > input { padding-left: 35px; }
+
+.recGroupWrp { top: 32px; z-index: 6; padding-bottom: 15px !important; box-shadow: 0 14px 11px rgba(10, 18, 74, 0.04); background-color: white; color: #000; display: flex; align-items: center; justify-content: center; }
 
 /* SWITCH TABS */
 .switch_tab_box { display: none; }
@@ -1758,20 +1767,22 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .grid_regular.w_recenttbl table { margin-bottom: 0; }
 .grid_regular.w_recenttbl table th { font-size: 12px; padding: 10px 4px; }
 .grid_regular.w_recenttbl table th:first-of-type { padding-left: 13px; border-top-left-radius:5px; }
-.grid_regular.w_recenttbl table th:last-of-type { padding-right: 13px;  border-top-right-radius:5px;}
+.grid_regular.w_recenttbl table th:last-of-type { padding-right: 13px;  border-top-right-radius:5px; }
 .grid_regular.w_recenttbl table tr td { font-size: 12px; padding: 10px 4px; }
 .grid_regular.w_recenttbl table tr td:first-of-type { padding-left: 13px; }
 .grid_regular.w_recenttbl table tr td:last-of-type { padding-right: 13px; font-weight: 600; }
 .grid_regular.w_recenttbl table tr:last-of-type td { border-bottom: none; }
-.grid_regular.w_recenttbl table tr:last-of-type td:first-of-type { border-bottom-left-radius:5px;}
+.grid_regular.w_recenttbl table tr:last-of-type td:first-of-type { border-bottom-left-radius:5px; }
 .grid_regular.w_recenttbl table tr:last-of-type td:last-of-type { border-bottom-right-radius: 5px; }
 
-.w_recenttbl .gridRow td {background:White; }
-.w_recenttbl .gridRow.pending td { background:none;}
-.w_recenttbl .gridRow.pending td { position:relative;}
+.w_recenttbl .gridRow td { background:White; }
+.w_recenttbl .gridRow.pending td { background:none; }
+.w_recenttbl .gridRow.pending td { position:relative; }
 .w_recenttbl .gridRow.pending td:last-child:before { content: "Pending"; background: #e1e1e8; font-size: 10px; line-height:10px; font-weight: 600; padding: 3px 5px;white-space: nowrap; float:right; clear:both; display:block; border-radius:5px; text-align:center;}
-.w_recenttbl .gridRow.pending td:last-child span { float:right; clear:both; text-align:right;}
+.w_recenttbl .gridRow.pending td:last-child span { float:right; clear:both; text-align:right; }
 .w_recenttbl table th { background: #ececec; }
+.w_recenttbl tbody[data-show-all="0"] tr { display: none; }
+.w_recenttbl tbody[data-show-all="0"] tr:nth-child(-n + 13) { display: table-row; }
 
 /* billing page - replenish fee page */
 .manReplOptions label > span { font-size:18px; font-weight:600; }
@@ -1812,10 +1823,10 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 }
 
 /* MISC */
-body .growl-notification__image { min-width: 28px;}
+body .growl-notification__image { min-width: 28px; }
 .select2-container { width:100% !important; }
 
-div.pac-container { z-index: 1001;} 
+div.pac-container { z-index: 1001; } 
 
 
 

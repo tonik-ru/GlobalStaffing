@@ -100,7 +100,7 @@ Public Class Wallets
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
         params.Add(New SqlParameter("@type", -1))
-        params.Add(New SqlParameter("@recCount", 13))
+        params.Add(New SqlParameter("@recCount", 30))
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
         html.Append("<span class='h6 t-6 mb-3 db mh5 mAlignCenter scaleInSlight'>Recent Transactions</span>")
@@ -113,7 +113,7 @@ Public Class Wallets
                     "            <th >Recipient</th>" &
                     "            <th Class=""text-right"">Amount</th>" &
                     "        </thead>" &
-                    "        <tbody>")
+                    "        <tbody data-show-all=""0"">")
         Dim pending As Boolean = False
 
         If DT.Rows.Count = 0 Then
@@ -168,9 +168,12 @@ Public Class Wallets
         html.Append(
                       "        </tbody>" &
                       "    </table>")
+        If DT.Rows.Count > 15 Then
+            html.Append("<div class=""AlignCenter p10 rcntTrBtn""><a href=""javascript:void(0)"" class=""btn btn-primary"" onclick=""showMoreRecentTransactions(this)"">See more</a>")
+        End If
         html.Append("</div>") 'end grid_regular
 
-        Return html.ToString
+            Return html.ToString
     End Function
 
     Private Function WalletBox(W As Account) As String
