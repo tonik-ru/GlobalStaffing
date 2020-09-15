@@ -404,6 +404,70 @@
             });
         }
 
+        var dbChecked = 0;
+        function trackDBCheckbox(checkbox) {
+            let cb = checkbox;
+            let dbFloatHdr = x0(".trans_db_floatHdr");
+            let dbCkhCntr = x0("#dbCkhCntr");
+            dbChecked = x(".trans_db_check:checked").length;
+
+            if (dbChecked > 0) {
+                dbFloatHdr.classList.remove("d-none");
+                if (dbCkhCntr) {
+                    let s = "";
+                    if (dbChecked > 1) { s = "s"; }
+                    dbCkhCntr.innerText = dbChecked + " item" + s +" selected";
+                }
+                window.addEventListener('scroll', dbBoxScrolling, false);
+            } else {
+                dbFloatHdr.classList.add("d-none");
+                window.removeEventListener('scroll', dbBoxScrolling, false);
+            }
+        }
+
+        function dbBoxScrolling() {
+            let dbTblHdr = x0(".trans_resultsHead");
+            let dbFloatHdr = x0(".trans_db_floatHdr");
+            let ebTopN = 0;
+            if (dbFloatHdr) {
+                ebTopN = getElementOffset(dbTblHdr).top;
+                if (window.pageYOffset < ebTopN) {
+                    dbFloatHdr.classList.remove("floating");
+                    dbFloatHdr.style.width = "";
+                } else {
+                    dbFloatHdr.classList.add("floating");
+                    dbFloatHdr.style.width = dbTblHdr.clientWidth + "px";
+                }
+            }
+        }
+
+        function dbListApprove(type) {
+            if (type == "list") {
+                let rowIDs = [];
+                let status = 1; // approve;
+                /*None = -1
+                Pending = 0
+                Approved = 1
+                Synced = 2*/
+                x(".trans_db_check:checked").forEach(function (tr) {
+                    rowIDs.push(tr.getAttribute("id"));
+                });
+
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/transactionsSaveQBStatus",
+                    data: "status="+ status +"&ids=" + rowIDs.join(","),
+                    success: function (data) {
+                        search(3);
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    }
+                });
+            }
+        }
+
         function refreshTransactions() {
             let table = x0("#transactionsView");
             if (table) {

@@ -2976,6 +2976,15 @@ function copyTextToClipboard(obj, text) {
     });
 }
 
+function getElementOffset(el) {
+    const geoffsetElement = el.getBoundingClientRect();
+
+    return {
+        top: geoffsetElement.top + window.pageYOffset,
+        left: geoffsetElement.left + window.pageXOffset,
+    };
+}
+
 function isElementInViewport(el) {
     if (typeof jQuery === "function" && el instanceof jQuery) {
         el = el[0];

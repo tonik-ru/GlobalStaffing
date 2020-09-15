@@ -51,6 +51,13 @@ Public Class siteTransactions
         End Try
 
 
+        Select Case ReqParams("type")
+            Case 3
+                html.AppendLine("<div class='trans_db_floatHdr borderRadius d-none'>
+                    <span id='dbCkhCntr' class='fl cl fs120 mt-2'></span>
+                    <a href='javascript:void(0)' onclick='dbListApprove(""list"")' class='dbApproveList btn btn-primary wire round white t-6 fr cr'>Approve Selected</a>
+                </div>")
+        End Select
         html.AppendLine("<div class='trans_resultsHead'>")
         html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span><span class='trans_res_value'>~totalTransactions~</span></span></div>")
         Select Case ReqParams("type")
@@ -371,12 +378,13 @@ Public Class siteTransactions
                     html.Append(
                         "    <Table id='transactionsView' Class=""cell-valignMiddle"">" &
                         "        <thead>" &
+                        "           <th></th>" &
                         "            <th>Date</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Description</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Recipient</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">Description</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">Recipient</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Vendor</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Category</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">Category</th>" &
                         "            <th>Synced</th>" &
                         "            <th Class=""text-center"">Amount</th>" &
                         "            <th Class=""action""></th>" &
@@ -431,12 +439,13 @@ Public Class siteTransactions
 
 
                         html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-                        "                <td><input type='checkbox' name='i" & R("id") & "' id='" & R("id") & "'/> " & CDate(R("invoiceDate")).ToShortDateString & "</td>" &
+                        "                <td class='tdchkbx'><input type='checkbox' class='trans_db_check' onclick='trackDBCheckbox(this)' name='i" & R("id") & "' id='i" & R("id") & "'/></td>" &
+                        "                <td>" & CDate(R("invoiceDate")).ToShortDateString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & CType(R("transactionType"), eTransactionType).ToString & "</td>" &
-                        "                <td Class=""text-center d-none d-lg-table-cell"">" & description & "</td>" &
-                        "                <td Class=""text-center d-none d-lg-table-cell nowrap""><a href='javascript:void(editRecipient(" & addressR("id") & "))'>" & addressR("name") & "</a></td>" &
+                        "                <td Class=""d-none d-lg-table-cell"">" & description & "</td>" &
+                        "                <td Class=""d-none d-lg-table-cell nowrap""><a href='javascript:void(editRecipient(" & addressR("id") & "))'>" & addressR("name") & "</a></td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & vendor & "</td>" &
-                        "                <td Class=""text-center d-none d-lg-table-cell"">" & category & "</td>" &
+                        "                <td Class=""d-none d-lg-table-cell"">" & category & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & If(R("accountingSyncDate").ToString <> "", CDate(R("accountingSyncDate")).ToShortDateString, "") & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(total) & "</td>" &
                         "                <td Class=""action"">" &
@@ -451,7 +460,7 @@ Public Class siteTransactions
                     totalTransactions = DS.Tables("Order").Rows.Count
                 End If
 
-                Return "<div Class='grid_regular borderRadius shadow-normal'>" &
+                Return "<div Class='grid_regular borderRadius shadow-normal p-r'>" &
                     html.ToString.Replace("~totalTransactions~", totalTransactions) &
                     "</div>"
 
