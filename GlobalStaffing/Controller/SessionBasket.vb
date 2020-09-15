@@ -305,20 +305,28 @@ Public Class SessionBasket
 
     Public Shared Property Apps() As DataTable
         Get
-            Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_Apps"), DataTable)
-            If DT IsNot Nothing Then
-                Return DT
+            Dim DT As DataTable = Nothing
+            If Web.HttpContext.Current IsNot Nothing Then
+                DT = CType(Web.HttpContext.Current.Items("_Apps"), DataTable)
+                If DT IsNot Nothing Then
+                    Return DT
+                End If
             End If
 
             DT = Apps(CurrentVisitor.ActiveCustomer.ID)
 
-            Web.HttpContext.Current.Items("_Apps") = DT
+            If Web.HttpContext.Current IsNot Nothing Then
+                Web.HttpContext.Current.Items("_Apps") = DT
+            End If
+
             Return DT
         End Get
         Set(value As DataTable)
             If value Is Nothing Then
                 Apps(CurrentVisitor.ActiveCustomer.ID) = Nothing
-                Web.HttpContext.Current.Items("_Apps") = Nothing
+                If Web.HttpContext.Current IsNot Nothing Then
+                    Web.HttpContext.Current.Items("_Apps") = Nothing
+                End If
             End If
         End Set
     End Property
@@ -2149,7 +2157,13 @@ Public Class SessionBasket
         Dim cardFill As Boolean = False
         Dim withdrawExchange As ExchangeService.Exchange = ExchangeService.Exchange.None
         Dim transfers As Integer = 1
-        Dim fromApp As DataRow = Apps.Select("id = " & FromAccount.AppID)(0)
+        Dim fromApp As DataRow = Nothing
+        Try
+            fromApp = Apps(Customer.ID).Select("id = " & FromAccount.AppID)(0)
+        Catch ex As Exception
+            Throw New Exception("custoemr:" & Customer.ID & " / appID:" & FromAccount.AppID, ex)
+        End Try
+
         If CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Auto AndAlso usdcAmount >= useIntermediateThreshold OrElse CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Yes Then
             transfers += 2
         End If
@@ -2472,8 +2486,12 @@ Public Class SessionBasket
     Public Shared Function CheckFeeFunds(Customer As Customer, EstimateFees As Decimal, TransactionAmount As Decimal, FromAccountID As Integer) As Dictionary(Of String, String)
         Dim available As Decimal = SessionBasket.AvailableFeeFunds(Customer.ID).Value
         Dim output As New Dictionary(Of String, String)
-        Dim fromWallet As Account = Customer.Accounts.FirstOrDefault(Function(x) x.ID = FromAccountID)
+        Dim fromWallet As Account = Customer.EntryWallet ' Customer.Accounts.FirstOrDefault(Function(x) x.ID = FromAccountID)
         Dim fees As Decimal = Math.Floor(EstimateFees * 1.15 * 100) / 100
+
+        If FromAccountID <> fromWallet.ID Then
+            TransactionAmount = 0 'only check if enough fee in primary, if fromAccount is not primary
+        End If
 
         Dim need As Decimal = 0
         If available - fees < Customer.feeReplenishMin Then
@@ -2492,7 +2510,8 @@ Public Class SessionBasket
         If need <= Customer.feeReplenishAmount Then
             output.Add("result", "success")
             output.Add("message", "")
-        ElseIf fromWallet?.Type = 1 AndAlso need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat Then
+            'ElseIf fromWallet?.Type = 1 AndAlso need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat Then
+        ElseIf need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat Then
             output.Add("result", "fail")
             output.Add("message", "Not Enough Funds")
         ElseIf need > 0 AndAlso Customer.feeReplenishAmount <= 0 Then

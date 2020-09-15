@@ -411,6 +411,7 @@ Public Class siteTransactions
                                 qbVendor = vendors(addressR("type"))
                             End If
                             vendor = qbVendor.FirstOrDefault(Function(x) x.ID = addressR("accountingVendor"))?.Value
+                            If vendor Is Nothing Then vendor = "missing"
                         Catch ex As Exception
                             vendor = "missing"
                             If vendors.ContainsKey(addressR("type")) = False Then
@@ -426,6 +427,7 @@ Public Class siteTransactions
                                 qbCategory = vendors(addressR("type"))
                             End If
                             category = qbCategory.FirstOrDefault(Function(x) x.ID = addressR("accountingCategory"))?.Value
+                            If category Is Nothing Then category = "missing"
                         Catch ex As Exception
                             category = "missing"
                             If categories.ContainsKey(addressR("type")) = False Then
