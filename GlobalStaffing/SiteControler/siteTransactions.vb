@@ -431,7 +431,7 @@ Public Class siteTransactions
 
 
                         html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-                        "                <td><input type='checkbox' name='i" & R("id") & "' id='i" & R("id") & "'/> " & CDate(R("invoiceDate")).ToShortDateString & "</td>" &
+                        "                <td><input type='checkbox' name='i" & R("id") & "' id='" & R("id") & "'/> " & CDate(R("invoiceDate")).ToShortDateString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & CType(R("transactionType"), eTransactionType).ToString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & description & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell nowrap""><a href='javascript:void(editRecipient(" & addressR("id") & "))'>" & addressR("name") & "</a></td>" &
