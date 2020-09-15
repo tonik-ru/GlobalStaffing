@@ -378,7 +378,7 @@ Public Class siteTransactions
                     html.Append(
                         "    <Table id='transactionsView' Class=""cell-valignMiddle"">" &
                         "        <thead>" &
-                        "           <th></th>" &
+                        If(status = InvoiceBase.eApproveStatus.Pending, "<th></th>", "") &
                         "            <th>Date</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
                         "            <th Class=""d-none d-lg-table-cell"">Description</th>" &
@@ -387,7 +387,7 @@ Public Class siteTransactions
                         "            <th Class=""d-none d-lg-table-cell"">Category</th>" &
                         "            <th>Synced</th>" &
                         "            <th Class=""text-center"">Amount</th>" &
-                        "            <th Class=""action""></th>" &
+                        If(status = InvoiceBase.eApproveStatus.Pending, "<th Class=""action""></th>", "") &
                         "        </thead>" &
                         "        <tbody>")
 
@@ -439,7 +439,7 @@ Public Class siteTransactions
 
 
                         html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-                        "                <td class='tdchkbx'><input type='checkbox' class='trans_db_check' onclick='trackDBCheckbox(this)' name='qbCheck' id='qbCheck' value='" & R("id") & "'/></td>" &
+                        If(status = InvoiceBase.eApproveStatus.Pending, "<td class='tdchkbx'><input type='checkbox' class='trans_db_check' onclick='trackDBCheckbox(this)' name='qbCheck' id='qbCheck' value='" & R("id") & "'/></td>", "") &
                         "                <td>" & CDate(R("invoiceDate")).ToShortDateString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & CType(R("transactionType"), eTransactionType).ToString & "</td>" &
                         "                <td Class=""d-none d-lg-table-cell"">" & description & "</td>" &
@@ -448,9 +448,7 @@ Public Class siteTransactions
                         "                <td Class=""d-none d-lg-table-cell"">" & category & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & If(R("accountingSyncDate").ToString <> "", CDate(R("accountingSyncDate")).ToShortDateString, "") & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(total) & "</td>" &
-                        "                <td Class=""action"">" &
-                        "                    " & If(status = InvoiceBase.eApproveStatus.Pending, "<a href='javascript:void(approveSync(" & R("id") & ")'>Approve</a>", "") &
-                        "                </td>" &
+                        If(status = InvoiceBase.eApproveStatus.Pending, "<td Class=""action""><a href='javascript:void(approveSync(" & R("id") & ")' class='btn btn-xs btn-primary'>Approve</a></td>", "") &
                         "           </tr>")
                     Next
                     html.Append(
