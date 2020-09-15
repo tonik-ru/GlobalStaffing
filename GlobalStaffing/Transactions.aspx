@@ -450,7 +450,7 @@
                 Approved = 1
                 Synced = 2*/
                 x(".trans_db_check:checked").forEach(function (tr) {
-                    rowIDs.push(tr.getAttribute("id"));
+                    rowIDs.push(tr.getAttribute("value"));
                 });
 
                 $.ajax({
