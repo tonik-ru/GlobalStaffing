@@ -145,20 +145,22 @@ Public Class PendingTransactionHandler
                 currentTransaction = Nothing
             End If
 
-            DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 1)}).ConfigureAwait(False)
-            DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
-            If DS.Tables(0).Rows.Count > 0 Then
-                Dim reserve As Decimal = 0
-                Dim transactions = DS.Tables(0).Select("type<>8 and createDate < '" & Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & "'", "id").Select(Function(x) New Transaction(CN, x))
+            DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 10), New SqlParameter("@status", -1)}).ConfigureAwait(False)
+            If DS.Tables(0).Rows.Count = 0 Then
+                DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 1)}).ConfigureAwait(False)
+                DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+                If DS.Tables(0).Rows.Count > 0 Then
+                    Dim reserve As Decimal = 0
+                    Dim transactions = DS.Tables(0).Select("type<>8 and createDate < '" & Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & "'", "id").Select(Function(x) New Transaction(CN, x))
 
-                For Each T As Transaction In transactions
-                    If Service1.isPaused(CustomerID) Then Return
-                    currentTransaction = T
-                    Await ProcessStep1(T).ConfigureAwait(False)
-                Next
-                currentTransaction = Nothing
+                    For Each T As Transaction In transactions
+                        If Service1.isPaused(CustomerID) Then Return
+                        currentTransaction = T
+                        Await ProcessStep1(T).ConfigureAwait(False)
+                    Next
+                    currentTransaction = Nothing
+                End If
             End If
-
         Catch ex As Exception
             If ex.ToString.Contains("There was no endpoint listening at") Then
                 Logger.Log("PendingTransactionHandler.RunAsync", ex)
@@ -588,10 +590,18 @@ Public Class PendingTransactionHandler
                         End If
                     Case "confirm", "success"
                         If CDec(cf("needed")) > 0 Then
+                            'Dim Wto = FindWallet(T.toAddress)
+                            'Dim bal As Decimal = cf("needed")
+                            'If Wto IsNot Nothing AndAlso Wto.typeID = eAccountType.IncomeWallet Then
+                            '    Dim IncomingCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower)
+                            '    bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, IncomingCoin).ConfigureAwait(False)
+                            'End If
+                            'if bal>=cf("needed")
                             Dim res = Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
                             If res = False Then
                                 Return
                             End If
+                            'End If
                         End If
                 End Select
                 If Not feeFailed Then
@@ -997,6 +1007,15 @@ Public Class PendingTransactionHandler
                 resetCache = True
                 pList.Clear()
                 Await FakeRefund(T).ConfigureAwait(False)
+                If T.ParentTxID > 0 AndAlso T.type = 10 Then
+                    pList.Add(New SqlParameter("@id", T.ParentTxID))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    pList.Add(New SqlParameter("@lastError", "Fee replenishment transaction failed"))
+                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                    Await FakeRefund(T.ParentTxID).ConfigureAwait(False)
+                End If
             End If
         Else
             pList.Add(New SqlParameter("@id", T.id))
@@ -1371,35 +1390,41 @@ Public Class PendingTransactionHandler
         GlobalStaffing.SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
     End Function
 
-    Private Async Function FakeRefund(T As Transaction) As Task
+    Private Async Function FakeRefund(parentID As Integer) As Task
         Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@id", -1))
-        pList.Add(New SqlParameter("@customerID", CustomerID))
-        pList.Add(New SqlParameter("@createBy", DBNull.Value))
-        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
-        pList.Add(New SqlParameter("@confirmDate", Now))
-        pList.Add(New SqlParameter("@fromWallet", T.toAddress))
-        pList.Add(New SqlParameter("@toWallet", T.fromAddress))
-        pList.Add(New SqlParameter("@fromCoinCode", T.fromCoinCode))
-        pList.Add(New SqlParameter("@toCoinCode", T.fromCoinCode))
-        pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-        pList.Add(New SqlParameter("@toAmount", T.fromAmount))
-        pList.Add(New SqlParameter("@txID", "N/A"))
-        pList.Add(New SqlParameter("@type", eTransactionType.Refund))
-        pList.Add(New SqlParameter("@parentTransactionID", T.id))
-        If T.ProfileType = eDestinationProfileType.Withdraw Then
-            pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmount))
-            pList.Add(New SqlParameter("@toAmountFiat", T.fromAmount))
-            If T.NetworkTransactionID > 0 Then
-                'TODO find transaction fee and discard it
-                'Await Refund(T, T.inv.NetworkFee).ConfigureAwait(False)
-            End If
-        Else
-            pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
-            pList.Add(New SqlParameter("@toAmountFiat", T.fromAmountFiat))
-        End If
+        pList.Add(New SqlParameter("@parentTransactionID", parentID))
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveFakeRefund", pList.ToArray).ConfigureAwait(False)
+    End Function
+    Private Async Function FakeRefund(T As Transaction) As Task
+        Await FakeRefund(T.id).ConfigureAwait(False)
+        'Dim pList As New List(Of SqlParameter)
+        'pList.Add(New SqlParameter("@id", -1))
+        'pList.Add(New SqlParameter("@customerID", CustomerID))
+        'pList.Add(New SqlParameter("@createBy", DBNull.Value))
+        'pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+        'pList.Add(New SqlParameter("@confirmDate", Now))
+        'pList.Add(New SqlParameter("@fromWallet", T.toAddress))
+        'pList.Add(New SqlParameter("@toWallet", T.fromAddress))
+        'pList.Add(New SqlParameter("@fromCoinCode", T.fromCoinCode))
+        'pList.Add(New SqlParameter("@toCoinCode", T.fromCoinCode))
+        'pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+        'pList.Add(New SqlParameter("@toAmount", T.fromAmount))
+        'pList.Add(New SqlParameter("@txID", "N/A"))
+        'pList.Add(New SqlParameter("@type", eTransactionType.Refund))
+        'pList.Add(New SqlParameter("@parentTransactionID", T.id))
+        'If T.ProfileType = eDestinationProfileType.Withdraw Then
+        '    pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmount))
+        '    pList.Add(New SqlParameter("@toAmountFiat", T.fromAmount))
+        '    If T.NetworkTransactionID > 0 Then
+        '        'TODO find transaction fee and discard it
+        '        'Await Refund(T, T.inv.NetworkFee).ConfigureAwait(False)
+        '    End If
+        'Else
+        '    pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+        '    pList.Add(New SqlParameter("@toAmountFiat", T.fromAmountFiat))
+        'End If
 
-        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+        'Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
     End Function
 
     'Private Function SelectReserveWallets(fromCoinCode As String, reserveAmount As Decimal, transactionID As Integer) As IEnumerable(Of ReserveWallet)
