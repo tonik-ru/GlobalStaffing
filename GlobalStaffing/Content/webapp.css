@@ -564,10 +564,10 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .contextHover .gs_cmw.right { left: auto; right: 0; }
 
 /* context sub menu inside context menu */
-.gs_sub_cmw { width: 200px; text-align: left; left: -240px; top: 105px; z-index: 1000; color: #000; cursor: pointer; }
-.gsSubMenu { cursor: pointer; border-radius: 5px; }
-.gsSubMenu span { white-space: nowrap; overflow: hidden; display: block; text-align: left;}
-.gsSubMenu span svg { width: 17px; margin-right: 4px; }
+.gs_sub_cmw { width: 200px; text-align: left; right: 90px; top: 105px; z-index: 1000; color: #000; cursor: pointer; }
+.gsSubMenu { cursor: pointer; border-radius: 5px; border: 1px solid #d1d4d6; padding-bottom: 3px !important; }
+.gsSubMenu span { white-space: nowrap; overflow: hidden; display: block; text-align: center;}
+.gsSubMenu span svg { width: 17px; }
 .gsSubMenu:hover { background-color: #d3d6e0; }
 
 /* data styles */
@@ -1153,7 +1153,7 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .recSearchWrp > span svg { width: 16px; height: 16px; fill: #b9b9b9; position: relative; margin-top: -10px; }
 .recSearchWrp > input { padding-left: 35px; }
 
-.recGroupWrp { top: 32px; z-index: 6; padding-bottom: 15px !important; box-shadow: 0 14px 11px rgba(10, 18, 74, 0.04); background-color: white; color: #000; display: flex; align-items: center; justify-content: center; }
+.recGroupWrp { top: 32px; z-index: 6; padding-bottom: 15px !important; padding-right: 5px !important; box-shadow: 0 14px 11px rgba(10, 18, 74, 0.04); background-color: white; color: #000; display: flex; align-items: center; justify-content: center; }
 
 /* SWITCH TABS */
 .switch_tab_box { display: none; }

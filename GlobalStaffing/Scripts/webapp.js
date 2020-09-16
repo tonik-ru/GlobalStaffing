@@ -1531,24 +1531,37 @@ function gsContextMenu(element, event) {
 
                                         if (search) {
                                             if (groups.length > 1) {
+                                                groups.unshift('<div class="gsSubMenuItem"  onclick="filterGroup(this)"  data-group="">All</div>');
                                                 context.prepend('<div class="p-a df  w100" style="top: 32px;">' +
-                                                '<div class="recGroupWrp p10 w40">' +
+                                                '<div class="recGroupWrp p10 w20">' +
                                                 '<div class="gsSubMenu p5 w100" onclick="toggleSubMenu(this)">' +
-                                                '<span><svg class=\'icon-filter\'><use xlink:href=\'/content/icons/icons.svg#icon-filter\'></use></svg>Group</span>' +
+                                                '<span><svg class=\'icon-filter\'><use xlink:href=\'/content/icons/icons.svg#icon-filter\'></use></svg></span>' +
                                                 '</div>'+
                                                 '</div>'+
                                                 
-                                                '<div class="recSearchWrp p-r w60" style="top: 0;">' +
+                                                '<div class="recSearchWrp p-r w80" style="top: 0;">' +
                                                 '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
                                                 '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
                                                 '</div>' +
                                                 '</div>');
 
                                                 context.parent().append('<div class="gs_sub_cmw animated fadeIn animated-fast">'+ groups.join("") + '</div>');
-
+                                                var cSubTmr
                                                 context.parent().find('.gs_sub_cmw').unbind('mouseover').bind('mouseover', function() {
-                                                    clearTimeout(cMoutTmr);  
+                                                    clearTimeout(cMoutTmr); 
+                                                    clearTimeout(cSubTmr); 
                                                 });
+                                                
+                                                context.parent().find('.gs_sub_cmw, .gsSubMenu').unbind('mouseleave').bind('mouseleave', function() {
+                                                    if($('.gs_sub_cmw').is('.active')) {
+                                                        var el = this;
+                                                        clearTimeout(cSubTmr);
+                                                        cSubTmr = setTimeout(function() {
+                                                            toggleSubMenu();
+                                                        }, 400)    
+                                                    }
+                                                });
+
                             
                                                 
                                             } else {
@@ -1848,7 +1861,6 @@ function filterGroup(x) {
     }
     var menu = x0('.gsSubMenu'); 
     if(!!menu) {
-        menu.querySelector('span').childNodes[1].nodeValue = x.innerText;
         toggleSubMenu();
     }
 }
