@@ -2073,7 +2073,6 @@ function tableCollapseRow(element, command) {
 }
 
 document.addEventListener('click', function (e) {
-
     /* close BS alerts (removed bs scripts, extending this manually) */
     if (event.target && (event.target.matches(Selector.DISMISS) || event.target.closest(Selector.DISMISS))) {
         event.target.closest(".alert").remove();
@@ -2083,14 +2082,21 @@ document.addEventListener('click', function (e) {
     let OverlayBox = x0(".OverlayBox");
     if (!isMobile || (isMobile && OverlayBox)) {
         if (e.target.classList.contains("switch_tab")) {
-            if (e.target.getAttribute("onclick")) {
-                if (e.target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
+            if (e.target.getAttribute("onclick") || (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0)) {
+                if (e.target.getAttribute("onclick") && e.target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
+                if (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0) { return false; }
             }
             switchTabsClick(e.target);
         }
     } else {
         /* mobile switch tabs dropdown style */
         if (e.target.classList.contains("switch_tab") || e.target.classList.contains("switch_tabs") || (e.target.id && e.target.id == "mobTabsDDClose") || e.target.classList.contains("switch_tab_sub_mobTitle")) {
+
+            if (e.target.getAttribute("onclick") || (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0)) {
+                if (e.target.getAttribute("onclick") && e.target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
+                if (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0) { return false; }
+            }
+
             let tabs = "";
             let target = e.target;
             if (target.classList.contains("switch_tab")) {
@@ -2120,14 +2126,15 @@ document.addEventListener('click', function (e) {
                 if (jtabs.hasClass("mobDDActive") || target.id == "mobTabsDDClose") {
 
                     if (target.nodeName == "A") {
-                        if (target.getAttribute("onclick")) {
+                        if (target.getAttribute("onclick") || (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0)) {
                             if (target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
+                            if (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0) { return false; }
                         }
 
-                        let jTarget = $(target)
+                        let jTarget = $(target);
                         let tabIndex = jTarget.index() - 1;
 
-                        switchTabsClick(jTarget.closest(".switch_tabs").children("a:eq(" + tabIndex +")")[0]);
+                        switchTabsClick(jTarget.closest(".switch_tabs").children("*:eq(" + tabIndex +")")[0]);
                     }
 
                     setTimeout(function () {
@@ -2234,7 +2241,8 @@ document.addEventListener("DOMContentLoaded", function (event) {
     }
 });
 
-function switchTabsClick(a,parent, scroll) {
+function switchTabsClick(a, parent, scroll) {
+    console.log("switchTab " + a + " " + parent);
     var tab = "";
     let switchRun = "";
     let p = parent || "";
@@ -2304,7 +2312,9 @@ function switchTabsClick(a,parent, scroll) {
                 var component = tabs.closest(".switch_tabs_component");
                 if (!component) {
                     var tbc = document.getElementById(a);
-                    component = tbc.closest(".switch_tabs_content");
+                    if (tbc) {
+                        component = tbc.closest(".switch_tabs_content");
+                    }
                     if (!component) { return false; }
                 }
             } else { return false; }
@@ -2332,7 +2342,7 @@ function switchTabsClick(a,parent, scroll) {
                 if ($(el).parents(".switch_tab_box").length <= 0) {
                     el.classList.remove("active");
                 }
-                if (sub != "") {
+                if (typeof sub != "undefined" && sub != "") {
                     el.classList.remove("active");
                 }
             });
@@ -2353,7 +2363,7 @@ function switchTabsClick(a,parent, scroll) {
             }
 
             /* sub components */
-            if (sub != "") {
+            if (typeof sub != "undefined" && sub != "") {
                 let inComp = component.querySelector(".switch_tab_box.active").querySelector(".switch_tabs_component");
                 if (inComp) {
                     inComp.querySelectorAll(".switch_tab_box").forEach((el) => {
@@ -2363,7 +2373,7 @@ function switchTabsClick(a,parent, scroll) {
             }
 
             /* activate first sub tab component if blank */
-            if (sub == "") {
+            if (typeof sub != "undefined" && sub == "") {
                 let tboxes = $(component).find(".switch_tab_box.active .switch_tabs_component");
                 if (tboxes.length > 0) {
                     let tb = tboxes.find(".switch_tab_box");
@@ -2387,8 +2397,8 @@ function switchTabsClick(a,parent, scroll) {
         }
     });
 
-    if (sub != "") {
-        switchTabsClick(sub, tabBox);
+    if (typeof sub != "undefined" && sub != "") {
+        switchTabsClick(sub, tabBox, "test");
     }
 
     setTimeout(function () {
@@ -2399,7 +2409,7 @@ function switchTabsClick(a,parent, scroll) {
     }, 300);
 
     if (scr == true) {
-        if (sub != "") {
+        if (typeof sub != "undefined" && sub != "") {
             let elP = document.getElementById(sub).offsetTop;
             let headerH = x0(".main_hdr").offsetHeight || 0;
             window.scrollTo({

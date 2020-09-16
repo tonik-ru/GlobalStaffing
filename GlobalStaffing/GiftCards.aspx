@@ -3,7 +3,7 @@
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <div class="page_top_wTabs">
         <div class="container">
-            <div class="content_title">
+            <div class="content_title mdn">
                 <h2><%: Title %></h2>
             </div>
             <div class="switch_tabs w100">

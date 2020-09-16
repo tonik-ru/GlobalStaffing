@@ -1,7 +1,7 @@
 ﻿<%@ Control Language="vb" AutoEventWireup="false" CodeBehind="SettingsSideMenu.ascx.vb" Inherits="GlobalStaffing.SettingsSideMenu" %>
 
 <div class="Settings_sideMenu mdf mw100">
-    <div class="switch_tabs w100 side">
+    <div class="switch_tabs side">
         <span class="switch_tab_s_title">User Settings</span>
         <a class="switch_tab h-primary" id="lnkSecurity" data-id="security" runat="server"><svg class="icon-shield svg-20 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-shield"></use></svg>Security</a>
         <a class="switch_tab h-primary" id="lnkCustomer" data-id="cus" runat="server"><svg class="icon-customer svg-22 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-customer"></use></svg>Customer Information</a>
