@@ -489,20 +489,20 @@ function searchUsers() {
         });
     }
 
-    function handleTokenKeyup(e) {
+    <%--function handleTokenKeyup(e) {
         if (e.target.value.length === 6) {
             document.getElementById('<%=butauthenticate.ClientID%>').click();
         }
-    }
+    }--%>
 
     head.ready(["jquery"], function () {
         $(document).ready(function () {
             loadSelect2(false);
 
-            const tokenField = document.getElementById('<%=txtToken.ClientID%>');
+            <%--const tokenField = document.getElementById('<%=txtToken.ClientID%>');
             if (tokenField) {
                 tokenField && tokenField.addEventListener('keyup', handleTokenKeyup);
-            }
+            }--%>
         });
     });
 
