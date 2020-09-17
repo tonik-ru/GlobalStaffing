@@ -169,7 +169,7 @@ Public Class Wallets
                       "        </tbody>" &
                       "    </table>")
         If DT.Rows.Count > 15 Then
-            html.Append("<div class=""AlignCenter p10 rcntTrBtn""><a href=""javascript:void(0)"" class=""btn btn-primary"" onclick=""showMoreRecentTransactions(this)"">See more</a>")
+            html.Append("<div class=""AlignCenter p10 rcntTrBtn""><a href=""javascript:void(0)"" class=""btn btn-info btn-xxs round t-6"" onclick=""showMoreRecentTransactions(this)"">See more</a></div>")
         End If
         html.Append("</div>") 'end grid_regular
 
