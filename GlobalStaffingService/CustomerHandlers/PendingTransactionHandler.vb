@@ -1832,9 +1832,18 @@ Public Class PendingTransactionHandler
                         If P.Type = eDestinationProfileType.BitPay Then
                             wa = fromWallet
                         End If
-                        Dim res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
+                        Dim res As ExchangeTaskResult = Nothing
+                        Try
+                            res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
                                     ExchangeInfo1, "T" + T.id.ToString(), P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
                                     eTransferSpeed.Safe, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, RefundWallet, T.fromAmount).ConfigureAwait(False)
+                        Catch ex As Exception
+                            If ex.ToString.IndexOf("Timestamp for this request is outside of the recvWindow") > 0 Then
+                                'need to retry
+                                Return False
+                            End If
+                        End Try
+
                         If res.Status = ExchangeTaskStatus.StatusCancelled Then
                             Await FakeRefund(T).ConfigureAwait(False)
                             pList.Add(New SqlParameter("@lastError", res.LastError))

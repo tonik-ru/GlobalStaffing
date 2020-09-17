@@ -256,7 +256,7 @@ Public Class Eth
                 If ex.ToString.IndexOf("already known") > 0 Then
                     Return TE
                 Else
-                    Throw New Exception("Error in SendTransaction", ex)
+                    Throw New Exception("SendTransaction Error - " & ex.Message, ex)
                 End If
             Finally
                 Dim rec As New SendTxLogRecord With {.txID = TE.TxID, .err = lastException?.ToString}

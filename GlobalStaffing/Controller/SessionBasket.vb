@@ -2507,13 +2507,13 @@ Public Class SessionBasket
             need = gasPrice * 2
         End If
 
-        If need <= Customer.feeReplenishAmount Then
+        'ElseIf fromWallet?.Type = 1 AndAlso need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat Then
+        If need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat Then
+            output.Add("result", "fail")
+            output.Add("message", "Not Enough Funds to replenish Fee Account")
+        ElseIf need <= Customer.feeReplenishAmount Then
             output.Add("result", "success")
             output.Add("message", "")
-            'ElseIf fromWallet?.Type = 1 AndAlso need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat Then
-        ElseIf need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat Then
-            output.Add("result", "fail")
-            output.Add("message", "Not Enough Funds")
         ElseIf need > 0 AndAlso Customer.feeReplenishAmount <= 0 Then
             output.Add("result", "fail")
             output.Add("message", "Not Enough Funds in Fee Account. Auto-Replenishment is OFF")
