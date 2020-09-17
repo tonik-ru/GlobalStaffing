@@ -437,7 +437,9 @@ Public Class PendingTransactionHandler
 
         Else
             te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID).ConfigureAwait(False)
-
+            If te.LastError IsNot Nothing Then
+                Return te
+            End If
             If T IsNot Nothing AndAlso T.id > 0 Then
                 Dim pDetail As New List(Of SqlParameter)
                 pDetail.Add(New SqlParameter("@transactionID", T.id))
@@ -1842,6 +1844,8 @@ Public Class PendingTransactionHandler
                             If wa Is Nothing AndAlso Not String.IsNullOrEmpty(toAddress) Then
                                 Dim te = Await SendAsync(CN, T, 0, 0, 0, fromWallet.address, fromWallet.privateKey, fromWallet.signerKey, fromWallet.privateKeyID, fromWallet.signerKeyID, toAddress, fromWallet.coin, fromAmount * CDec(Math.Pow(10, fromWallet.coin.Decimals)), Nothing, Nothing, False, False, "fundbinance").ConfigureAwait(False)
                                 If te Is Nothing OrElse te.LastError IsNot Nothing Then
+                                    Await FakeRefund(T).ConfigureAwait(False)
+                                    newConfirmStatus = eTransactionStatus.Cancelled
                                     pList.Add(New SqlParameter("@lastError", te.LastError?.ToString()))
                                 Else
                                     newConfirmStatus = eTransactionStatus.Step7

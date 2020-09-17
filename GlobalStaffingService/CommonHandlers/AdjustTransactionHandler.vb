@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports GlobalStaffing
+Imports Nethereum.Hex.HexTypes
 
 <WorkingPeriod(60)>
 Public Class AdjustTransactionHandler
@@ -38,7 +39,7 @@ Public Class AdjustTransactionHandler
                 Else
                     Dim pk As String = Nothing, sk As String = Nothing
                     If Not String.IsNullOrEmpty(D.privateKeyID) Then pk = Await Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
-                    If Not String.IsNullOrEmpty(D.signerKeyID) Then pk = Await Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
+                    If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
                     If Not String.IsNullOrEmpty(pk) Then
                         Dim maxGasSpeed As String
                         Select Case D.transactionSpeed
@@ -64,16 +65,20 @@ Public Class AdjustTransactionHandler
                         }
                         Dim teNew As GlobalStaffingCrypto.TransferEvent = Nothing
                         Dim nonceToLow As Boolean = False
+                        Dim lastError As Exception = Nothing
                         Try
                             teNew = Await GlobalStaffingCrypto.Eth.AdjustGasPriceAsync(te, pk, sk, coin, maxGasSpeed).ConfigureAwait(False)
                         Catch ex As Exception
                             If ex.ToString.IndexOf("nonce too low") > -1 Then
                                 nonceToLow = True
                             Else
-                                Throw
+                                lastError = ex
                             End If
                         End Try
-                        If nonceToLow Then
+                        If lastError IsNot Nothing Then
+                            Await SetError(D.id, "Gas not adjusted. " & lastError.Message).ConfigureAwait(False)
+                            Throw lastError
+                        ElseIf nonceToLow Then
                             Await FindExecutedTransaction(D, details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce)).ConfigureAwait(False)
                             Return
                         End If
@@ -97,15 +102,73 @@ Public Class AdjustTransactionHandler
                             If String.IsNullOrEmpty(D.groupID) = False Then pList.Add(New SqlParameter("@groupID", D.groupID))
 
                             Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pList.ToArray).ConfigureAwait(False)
-
+                        Else
+                            Await SetError(D.id, "Gas not adjusted. Possibly max allowed gas reached").ConfigureAwait(False)
                         End If
                     End If
                 End If
             Else
-                'транзакция не найдена на блокчейне
-                If D.dt.AddDays(3) < Now Then
-                    ' Транзакция висит уже неделю - отменяем
-                    Await SetStatus(D.id, 1).ConfigureAwait(False)
+                Dim te As New GlobalStaffingCrypto.TransferEvent(coin, D.txID) With {
+                        .Amount = D.fromAmount,
+                        .From = D.fromWallet,
+                        .GasLimit = D.gasLimit,
+                        .GasPrice = D.gasPrice,
+                        .Nonce = D.nonce,
+                        .[To] = D.toWallet
+                        }
+
+                Dim pk As String = Nothing, sk As String = Nothing
+
+                If Not String.IsNullOrEmpty(D.privateKeyID) Then pk = Await Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
+
+                If D.dt.AddMinutes(10) > Now AndAlso String.IsNullOrEmpty(D.rawTx) = False Then 'up to 10 min
+                    te.RawTx = D.rawTx
+                    Dim lastError As Exception = Nothing
+                    Try
+                        Await GlobalStaffingCrypto.Eth.SendTransaction(pk, te).ConfigureAwait(False)
+                    Catch ex As Exception
+                        lastError = ex
+                    End Try
+                    If lastError IsNot Nothing Then
+                        Await SetError(D.id, "Gas not adjusted. " & lastError.Message).ConfigureAwait(False)
+                    End If
+                ElseIf D.dt.AddDays(3) > Now Then 'up to 3 days
+                    If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
+                    Dim teNew = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, pk, sk, te.To, te.Coin, te.Amount, "safeLow", D.txID, New HexBigInteger(te.Nonce)).ConfigureAwait(False)
+                    Await GlobalStaffingCrypto.Eth.SendTransaction(pk, teNew).ConfigureAwait(False)
+
+                    If teNew.TxID <> te.TxID Then
+                        pList.Add(New SqlParameter("@transactionID", If(D.transactionID > 0, D.transactionID, DBNull.Value)))
+                        If D.intermediateID > 0 Then pList.Add(New SqlParameter("@intermediateID", D.intermediateID))
+                        If D.reserveID > 0 Then pList.Add(New SqlParameter("@reserveID", D.reserveID))
+                        If D.investID > 0 Then pList.Add(New SqlParameter("@investID", D.investID))
+                        pList.Add(New SqlParameter("@txID", teNew.TxID))
+                        pList.Add(New SqlParameter("@rawTx", teNew.RawTx))
+                        pList.Add(New SqlParameter("@fromWallet", teNew.From))
+                        pList.Add(New SqlParameter("@toWallet", teNew.To))
+                        pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
+                        pList.Add(New SqlParameter("@fromAmount", teNew.Amount))
+                        pList.Add(New SqlParameter("@gasLimit", CDec(teNew.GasLimit)))
+                        pList.Add(New SqlParameter("@gasPrice", CDec(teNew.GasPrice)))
+                        pList.Add(New SqlParameter("@nonce", CDec(teNew.Nonce)))
+                        pList.Add(New SqlParameter("@isGas", If(D.isGas, 1, 0)))
+                        pList.Add(New SqlParameter("@pkID", D.privateKeyID))
+                        pList.Add(New SqlParameter("@skID", D.signerKeyID))
+                        If String.IsNullOrEmpty(D.groupID) = False Then pList.Add(New SqlParameter("@groupID", D.groupID))
+
+                        Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pList.ToArray).ConfigureAwait(False)
+                    Else
+                        Await SetError(D.id, "Gas not adjusted. Possibly max allowed gas reached").ConfigureAwait(False)
+                    End If
+                End If
+                If String.IsNullOrEmpty(D.rawTx) Then
+                    'транзакция не найдена на блокчейне
+                    If D.dt.AddDays(3) < Now Then
+                        ' Транзакция висит уже неделю - отменяем
+                        Await SetStatus(D.id, 1).ConfigureAwait(False)
+                    End If
+                Else
+
                 End If
             End If
         Catch ex As Exception
@@ -129,6 +192,13 @@ Public Class AdjustTransactionHandler
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@id", ID))
         pList.Add(New SqlParameter("@status", status))
+        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pList.ToArray).ConfigureAwait(False)
+    End Function
+
+    Private Async Function SetError(ID As Integer, text As Integer) As Task
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@id", ID))
+        pList.Add(New SqlParameter("@lastError", text))
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pList.ToArray).ConfigureAwait(False)
     End Function
 End Class
