@@ -172,7 +172,7 @@ Public Class AdjustTransactionHandler
                 End If
             End If
         Catch ex As Exception
-            Logger.Log("AdjustTransactionHandler.CheckTx id:" & D.id, ex)
+            Logger.Log("AdjustTransactionHandler.CheckTx id:" & D.id & " / tID:" & D.transactionID, ex)
         End Try
 
     End Function
@@ -195,7 +195,7 @@ Public Class AdjustTransactionHandler
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pList.ToArray).ConfigureAwait(False)
     End Function
 
-    Private Async Function SetError(ID As Integer, text As Integer) As Task
+    Private Async Function SetError(ID As Integer, text As String) As Task
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@id", ID))
         pList.Add(New SqlParameter("@lastError", text))

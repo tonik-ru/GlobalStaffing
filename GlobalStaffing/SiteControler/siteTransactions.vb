@@ -237,6 +237,8 @@ Public Class siteTransactions
                         End If
                         If R("lastError").ToString <> "" Then
                             status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+                        ElseIf R("detailError").ToString <> "" Then
+                            status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("detailError").ToString, 200) & "'><svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
                         End If
 
 

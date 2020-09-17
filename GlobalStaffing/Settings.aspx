@@ -480,6 +480,10 @@
                                                         <label for="txtGroup">Group:</label>
                                                         <asp:TextBox ID="txtGroup" runat="server" CssClass="form-control"></asp:TextBox>
                                                     </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGroup">Max ETH Transaction Cost $:</label>
+                                                        <asp:TextBox ID="txtMaxEthGasPrice" runat="server" CssClass="form-control" placeholder='none' data-tooltip='Maximum dollar amount allowed to pay for each ETH blockchain transaction.  Each transfer may consist of multiple blockchain transations.  Transfer will be on-hold if maximum amount is not sufficient'></asp:TextBox>
+                                                    </div>
 
 
 

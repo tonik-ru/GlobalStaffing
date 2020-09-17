@@ -462,6 +462,7 @@ Public Class Settings
 
         txtName.Text = C.Name
         txtGroup.Text = C.Tag
+        If C.MaxEthGasPrice > 0 Then txtMaxEthGasPrice.Text = C.MaxEthGasPrice Else txtMaxEthGasPrice.Text = ""
         txtWallet.Text = C.EntryWallet.Address
         txtPrivateKey.Text = ""
         If C.EntryWallet.PrivateKeyID <> "" Then
@@ -851,6 +852,7 @@ Public Class Settings
         params.Add(New SqlParameter("@name", txtName.Text))
         params.Add(New SqlParameter("@tag", txtGroup.Text))
         If Val(cboTier.SelectedValue) > 0 Then params.Add(New SqlParameter("@tierID", Val(cboTier.SelectedValue)))
+        params.Add(New SqlParameter("@maxEthGasPrice", Val(txtMaxEthGasPrice.Text)))
         'If chkConfirmOutgoing.Enabled Then params.Add(New SqlParameter("@confirmPaymentSMS", chkConfirmOutgoing.Checked))
         'If chkSigninAlertSMS.Enabled Then params.Add(New SqlParameter("@signinAlertSMS", chkSigninAlertSMS.Checked))
         params.Add(New SqlParameter("@entryWallet", txtWallet.Text.Trim))  'TODO: validate wallet type
@@ -922,6 +924,7 @@ Public Class Settings
 
         C.Name = txtName.Text
         C.Tag = txtGroup.Text
+        C.MaxEthGasPrice = Val(txtMaxEthGasPrice.Text)
         C.TierID = Val(cboTier.SelectedValue)
         C.EntryWallet.Address = txtWallet.Text
         C.TempWallet = txtTempWallet.Text

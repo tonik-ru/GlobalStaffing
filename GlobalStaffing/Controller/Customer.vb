@@ -45,6 +45,7 @@ Public Class Customer
     Public Property SigninAlertSMS As Boolean
     Public Property BackupWalletETH As String
     Public Property BackupWalletBTC As String
+    Public Property MaxEthGasPrice As Decimal
 
     Public Property Permission As UserPermission
     Public Property PreferedCustomer As Boolean
@@ -168,6 +169,7 @@ Public Class Customer
             .SigninAlertSMS = Common.ConvertBoolean(R("signinAlertSMS"))
             .BackupWalletETH = R("backupWalletETH").ToString
             .BackupWalletBTC = R("backupWalletBTC").ToString
+            .maxEthGasPrice = Common.ConvertDecimal(R("maxEthGasPrice"))
 
             If R.Table.Columns.Contains("PreferedCustomer") Then
                 .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer"))
