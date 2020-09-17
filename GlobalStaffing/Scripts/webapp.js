@@ -1211,6 +1211,7 @@ function toggleActive(el, parnt, closeonblur, run, slidetoview) {
 /* CONTEXT MENU */
 var acTmr;
 var gsCTmr;
+var cMoutTmr;
 function gsContextMenu(element, event) {
     // prevents page refresh on input enter key in some cases, will unbind after context menu is closed
     $(document).bind("keydown.gscontext", "form", function (event) {
@@ -1561,9 +1562,6 @@ function gsContextMenu(element, event) {
                                                         }, 400)    
                                                     }
                                                 });
-
-                            
-                                                
                                             } else {
                                                 context.prepend('<div class="recSearchWrp w100">' +
                                                     '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
@@ -1589,7 +1587,6 @@ function gsContextMenu(element, event) {
                                         $(".contextHover #recSearch").click();
                                         $(".contextHover #recSearch").focus();
                                     }, 150);
-
                                 }
                             },
                             error: function (data) {
@@ -1610,7 +1607,6 @@ function gsContextMenu(element, event) {
                         $(".contextHover #recSearch").focus();
                     }, 150);
 
-                    var cMoutTmr;
                     context.unbind("mouseleave").bind("mouseleave", function (event) {
                         clearTimeout(cMoutTmr);
                         cMoutTmr = setTimeout(function () {
@@ -1644,11 +1640,10 @@ function gsContextMenu(element, event) {
                         cMoutTmr = setTimeout(function () {
                             gsContextMenuClose();
                         }, 400);
-                    });
+                    });                    
                     cb.unbind("mouseover").bind("mouseover", function () {
                         clearTimeout(cMoutTmr);
                     });
-
                 } else {
                     // is not search or hover
                     if (isMobile && window.screen.width < 768) {
@@ -1707,7 +1702,7 @@ function gsContextMenu(element, event) {
                     (selectclose && target.hasClass("gs_cm_item")) ||
                     (selectclose && (!target.hasClass("gs_cm_item") && target.closest(".gs_cm_item").length > 0)) ||
                     (selectclose && (!target.hasClass("gs_cmw") && target.closest(".gs_cmw").length <= 0)) ||
-                    (!selectclose && (!target.hasClass("gs_cmw") && target.closest(".gs_cmw").length <= 0))
+                    (!selectclose && (!target.hasClass("gs_cmw") && target.closest(".gs_cmw").length <= 0 && !target.hasClass("gsSubMenuItem")))
                 )) {
                     cb.removeClass("active");
                     $("#gs_mob_close").remove();
@@ -1832,6 +1827,7 @@ function toggleSubMenu() {
 }
 
 function filterGroup(x) {
+    clearTimeout(cMoutTmr);
     let group = (x.value || x.dataset.group).toString().toLocaleLowerCase();
     let li = document.querySelectorAll(".hdr_companyList_mod li, .loginCompanyList li");
     let recSearch = document.getElementById("recSearch");
