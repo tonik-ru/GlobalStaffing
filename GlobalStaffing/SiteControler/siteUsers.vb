@@ -656,7 +656,12 @@ Public Class siteUsers
             verificationNeeded = (chkNotifyPaymentSMS = False)
             saveUserNotification = True
         End If
-
+        If chkNotifyPaymentCompleteEmail <> SessionBasket.NotificationActivated(eNotificationType.PaymentComplete, eNotificationMethod.SMS) Then
+            saveUserNotification = True
+        End If
+        If chkNotifyIncomeEmail <> SessionBasket.NotificationActivated(eNotificationType.Income, eNotificationMethod.SMS) Then
+            saveUserNotification = True
+        End If
         If chkConfirmOutgoing <> C.ConfirmPaymentSMS Then
             verificationNeeded = (chkConfirmOutgoing = False)
             saveCustomerNotification = True

@@ -145,8 +145,18 @@ Public Class PendingTransactionHandler
                 currentTransaction = Nothing
             End If
 
+            Dim allowProceed As Boolean = True
             DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 10), New SqlParameter("@status", -1)}).ConfigureAwait(False)
-            If DS.Tables(0).Rows.Count = 0 Then
+            If DS.Tables(0).Rows.Count > 0 Then
+                DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+                For Each R As DataRow In DS.Tables(0).Rows
+                    If R.GetChildRows("Details").Count > 0 Then
+                        allowProceed = False
+                        Exit For
+                    End If
+                Next
+            End If
+            If allowProceed Then
                 DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 1)}).ConfigureAwait(False)
                 DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
                 If DS.Tables(0).Rows.Count > 0 Then
@@ -385,7 +395,7 @@ Public Class PendingTransactionHandler
                                                                           (x.isGas = isGas OrElse x.fromAmount = amount)
                                                                    End Function)
 
-        Dim te As TransferEvent
+        Dim te As TransferEvent = Nothing
         Dim nonceToLow As Boolean = False
 
         If detail IsNot Nothing Then

@@ -12,6 +12,8 @@ Public Class ReplenishmentHandler
 
     Dim exchangeReplenishTime As DateTime = DateTime.MinValue
 
+    Shared sendLock As New Threading.SemaphoreSlim(1, 1)
+
     Protected Overrides Async Function RunAsync() As Task
         If Not GasPriceHandler.GasPriceReady Then Return
         Try
@@ -81,10 +83,16 @@ Public Class ReplenishmentHandler
                 T = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail)}
             End If
 
-            Dim result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, replenishment.PrivateKeyID, Nothing, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), If(T Is Nothing, "fast", Nothing), Nothing, True).ConfigureAwait(False)
-            If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
-                Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
-            End If
+            Dim result As TransferEvent = Nothing
+            Await sendLock.WaitAsync.ConfigureAwait(False)
+            Try
+                result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, replenishment.PrivateKeyID, Nothing, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), If(T Is Nothing, "fast", Nothing), Nothing, True).ConfigureAwait(False)
+                If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
+                    Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
+                End If
+            Finally
+                sendLock.Release()
+            End Try
 
             Dim start = Now
             Do
