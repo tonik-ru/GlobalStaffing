@@ -3702,6 +3702,10 @@ function hoverContextMenus() {
 
 function getStates() {
     let cboCountry = x0(".cboCountry");
+    x0("#txtAddress1").value = '';
+    x0("#txtCity").value = '';
+    x0("#txtZip").value = '';
+
     if (cboCountry.value != "") {
         executePost({
             send: [{ action: "kycCountryStates" }],
