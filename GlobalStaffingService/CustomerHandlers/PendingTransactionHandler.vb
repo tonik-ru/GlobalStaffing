@@ -386,6 +386,8 @@ Public Class PendingTransactionHandler
                                                                    End Function)
 
         Dim te As TransferEvent
+        Dim nonceToLow As Boolean = False
+
         If detail IsNot Nothing Then
             te = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, detail.txID).ConfigureAwait(False)
 
@@ -431,11 +433,19 @@ Public Class PendingTransactionHandler
                     T.Details.Add(New TransactionDetail(dtDetails.Rows(0)))
                 End If
 
-                te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te).ConfigureAwait(False)
-
+                Try
+                    te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te).ConfigureAwait(False)
+                Catch ex As Exception
+                    If ex.ToString.IndexOf("nonce too low") > -1 Then
+                        nonceToLow = True
+                    Else
+                        Throw
+                    End If
+                End Try
             End If
+        End If
 
-        Else
+        If detail Is Nothing OrElse nonceToLow Then
             te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID).ConfigureAwait(False)
             If te.LastError IsNot Nothing Then
                 Return te

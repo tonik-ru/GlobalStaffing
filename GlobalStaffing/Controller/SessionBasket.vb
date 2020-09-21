@@ -2484,7 +2484,7 @@ Public Class SessionBasket
         End Set
     End Property
     Public Shared Function CheckFeeFunds(Customer As Customer, EstimateFees As Decimal, TransactionAmount As Decimal, FromAccountID As Integer) As Dictionary(Of String, String)
-        Dim available As Decimal = SessionBasket.AvailableFeeFunds(Customer.ID).Value
+        Dim availableForFee As Decimal = SessionBasket.AvailableFeeFunds(Customer.ID).Value
         Dim output As New Dictionary(Of String, String)
         Dim fromWallet As Account = Customer.EntryWallet ' Customer.Accounts.FirstOrDefault(Function(x) x.ID = FromAccountID)
         Dim fees As Decimal = Math.Floor(EstimateFees * 1.15 * 100) / 100
@@ -2494,9 +2494,9 @@ Public Class SessionBasket
         End If
 
         Dim need As Decimal = 0
-        If available - fees < Customer.feeReplenishMin Then
-            If fees - available >= Customer.feeReplenishAmount Then
-                need = Math.Ceiling((fees - available) * 100) / 100
+        If availableForFee - fees < Customer.feeReplenishMin Then
+            If fees - availableForFee >= Customer.feeReplenishAmount Then
+                need = Math.Ceiling((fees - availableForFee) * 100) / 100
             Else
                 need = Customer.feeReplenishAmount
             End If
@@ -2507,10 +2507,15 @@ Public Class SessionBasket
             need = gasPrice * 2
         End If
 
+        Dim availableWallet As Decimal = SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat
         'ElseIf fromWallet?.Type = 1 AndAlso need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat Then
-        If need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat Then
+        If need + TransactionAmount > availableWallet Then
             output.Add("result", "fail")
-            output.Add("message", "Not Enough Funds to replenish Fee Account")
+            If TransactionAmount > availableWallet Then
+                output.Add("message", "Not Enough Available Funds")
+            Else
+                output.Add("message", "Not Enough Funds to replenish Fee Account")
+            End If
         ElseIf need <= Customer.feeReplenishAmount Then
             output.Add("result", "success")
             output.Add("message", "")
