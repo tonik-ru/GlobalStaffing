@@ -2012,6 +2012,7 @@ div.pac-container { z-index: 1001; }
     .mbtn-xxxs, .mbtn-group-xxxs > .btn { padding: 3px 10px; font-size: 12px; line-height: 15px; }
 
     .gsContextMenu:after { background: url("/Content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; }
+    .OverlayBox .gsContextMenu:after { background: url("/Content/icons/close.svg") center center no-repeat; background-size: 12px 12px; }
 
     .mbg-none { background-color: none !important; background: none !important; }
 
@@ -2161,8 +2162,8 @@ div.pac-container { z-index: 1001; }
     .gsContextMenu.active:before, .grid_regular .gsContextMenu.active:before, td.action .gsContextMenu.active:before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: 100; background: black; opacity: 0.3; display: block; }
     .gs_cmw { z-index: 200; }
     .gs_cmw:not([data-type="search"]), .gsContextMenu[data-dropdown] .gs_cmw, body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw { position: fixed !important; min-height: 35vh !important; max-height: 75vh !important; top: auto !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: 100% !important; max-width: 85vh !important; max-height: auto !important; -webkit-overflow-scrolling: touch !important; border-radius: 0 !important; overflow: auto !important; overflow-x: hidden !important; }
-    .gs_cmw:not([data-type="search"]) { overflow: visible !important; }
-    .gs_cmw, .gs_cmw:not([data-type="search"]) { max-width: 100% !important; border-top-left-radius: 10px !important; border-top-right-radius: 10px !important; }
+    .gs_cmw:not([data-type="search"]), body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw:not([data-type="search"]) { overflow: visible !important; }
+    .gs_cmw, .gs_cmw:not([data-type="search"]), body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw:not([data-type="search"]) { max-width: 100% !important; border-top-left-radius: 10px !important; border-top-right-radius: 10px !important; }
     html.landscape .gs_cmw, html.landscape .gs_cmw:not([data-type="search"]) { max-height: 66vh !important; }
     .gs_cmw:before { display: none; }
     #gs_mob_close { width: 50px; height: 30px; position: fixed; top: -40px; right: 10px; z-index:201; background: url("/Content/icons/close-white.svg") center center no-repeat; background-size: 20px 20px; }
@@ -2248,11 +2249,14 @@ div.pac-container { z-index: 1001; }
     .trans_res_value { font-size: 18px !important; }
     .trans_resLine.right { display:none;}
 
-    .tStatus .progress { margin-left:0;}
+    .tStatus .progress { margin-left:0; }
 
     tr.gridRowToggled, .tempTR { background: white; }
     .tbl_row_focused > tbody > tr { opacity:0.5; transition:opacity 0.2s ease;}
     .tbl_row_focused tr.gridRowToggled, .tbl_row_focused tr.tempTR { opacity: 1; }
+
+    .gc_anonymdd { flex-direction: column; }
+    .gc_anonymdd label { text-align: center !important; margin-bottom: 12px; }
 }
 /* ==========================================================================
    END MOBILE ONLY
