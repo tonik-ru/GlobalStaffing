@@ -65,7 +65,7 @@ td > span.muted.smaller { background: #efefef; color: #525252; }
 input.match_context_dd, input.form-control.match_context_dd { border: 1px solid #ced4da; background: white; }
 
 /* HEADER */
-.main_hdr { background: #001E69; }
+.main_hdr {color:White; background: #001E69; }
 .main_nav_wrp { background: #114DB6; }
 .nav_item > a { color: white; }
 .nav_item:hover > a { background: #013080; color:white; }

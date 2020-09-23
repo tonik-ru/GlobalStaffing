@@ -65,7 +65,7 @@ td > span.muted.smaller { background: #efefef; color: #525252; }
 input.match_context_dd, input.form-control.match_context_dd { border: 1px solid #ced4da; background: white; }
 
 /* HEADER */
-.main_hdr { background: rgb(12,36,76); background: -moz-linear-gradient(133deg, rgba(12,36,76,1) 0%, rgba(15,33,88,1) 100%); background: -webkit-linear-gradient(133deg, rgba(12,36,76,1) 0%, rgba(15,33,88,1) 100%); background: linear-gradient(133deg, rgba(12,36,76,1) 0%, rgba(15,33,88,1) 100%); filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#0c244c",endColorstr="#0f2158",GradientType=1);} 
+.main_hdr {color:White; background: rgb(12,36,76); background: -moz-linear-gradient(133deg, rgba(12,36,76,1) 0%, rgba(15,33,88,1) 100%); background: -webkit-linear-gradient(133deg, rgba(12,36,76,1) 0%, rgba(15,33,88,1) 100%); background: linear-gradient(133deg, rgba(12,36,76,1) 0%, rgba(15,33,88,1) 100%); filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#0c244c",endColorstr="#0f2158",GradientType=1);} 
 .main_nav_wrp { background: #1E4B99; }
 .nav_item > a { color: white; }
 .nav_item:hover > a { background: #153872; color:white; }

@@ -2068,6 +2068,62 @@ function tableCollapseRow(element, command) {
     }
 }
 
+function mobileHeaderPopulate(element) {
+    let hdr = x0(".main_hdr");
+    if (hdr.classList.contains("dynamic")) {
+        //hdr.classList.add("dynamic_closing");
+        //hdr.classList.remove("dynamic");
+        //document.body.classList.add("m_tabsSide_closing");
+        //document.body.classList.remove("m_tabsSide_open");
+    } else {
+        document.body.classList.add("m_tabsSide_open");
+        if (element != null) {
+            let dHdr = x(".hdr_dynamic");
+            if (dHdr) {
+                dHdr.forEach(function (dh) { dh.remove(); });
+            }
+            let node = document.createElement("DIV");
+            node.className = "hdr_dynamic";
+            node.innerHTML = '<svg class="icon-angle-down hdr_dynamic_back r90"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg>' + element.innerHTML;
+            hdr.appendChild(node);
+            node.addEventListener('click', mobileHeaderDynamicClose);
+        }
+        setTimeout(function () {
+            hdr.classList.add("dynamic");
+        }, 50);
+    }
+}
+
+function mobileHeaderDynamicClose(event) {
+    event.preventDefault();
+    let hdr = x0(".main_hdr");
+    let dHdr = x0(".hdr_dynamic");
+    hdr.classList.add("dynamic_closing");
+    hdr.classList.remove("dynamic");
+    document.body.classList.add("m_tabsSide_closing");
+    document.body.classList.remove("m_tabsSide_open");
+
+    window.scrollTo({
+        top: 0,
+        behavior: "instant"
+    });
+
+    /* close switchtab */
+    let swTabActive = x(".switch_tab.active");
+    let swTabActiveBox = x(".switch_tab_box.active");
+    swTabActive.forEach(function (tb) { tb.classList.remove("active") });
+    localStorage.removeItem("switchTabsClick");
+
+    setTimeout(function () {
+        document.body.classList.remove("m_tabsSide_closing");
+        hdr.classList.remove("dynamic_closing");
+        dHdr.remove();
+        swTabActiveBox.forEach(function (tbox) { tbox.classList.remove("active") });
+    }, 700);
+
+    dHdr.removeEventListener('click', mobileHeaderDynamicClose);
+}
+
 document.addEventListener('click', function (e) {
     /* close BS alerts (removed bs scripts, extending this manually) */
     if (event.target && (event.target.matches(Selector.DISMISS) || event.target.closest(Selector.DISMISS))) {
@@ -2094,12 +2150,14 @@ document.addEventListener('click', function (e) {
             }
 
             let tabs = "";
+            var isSide = false;
             let target = e.target;
             if (target.classList.contains("switch_tab")) {
                 tabs = target.closest(".switch_tabs");
             } else if (target.classList.contains("switch_tabs")) {
                 tabs = target;
             } else if (target.classList.contains("switch_tab_sub_mobTitle")) {
+                /* mobile accordion sub menus */
                 let subID = target.closest(".switch_tab_box").id || "";
                 let a = target.closest(".switch_tab_box");
                 let parentID = a.parentNode.closest(".switch_tab_box").id || "";
@@ -2109,6 +2167,10 @@ document.addEventListener('click', function (e) {
                         /* mobile display of subs is in accordion style, this allows active toggle on click show/hide and is an exception */
                         tabTarget.classList.remove("active");
                         x0("#" + subID).classList.remove("active");
+                        window.scrollTo({
+                            top: 0,
+                            behavior: "instant"
+                        });
                         return false;
                     } else {
                         switchTabsClick(tabTarget, "", true);
@@ -2118,38 +2180,81 @@ document.addEventListener('click', function (e) {
                 
             }
             head.ready(["jquery"], function () {
-                jtabs = $(tabs);
-                if (jtabs.hasClass("mobDDActive") || target.id == "mobTabsDDClose") {
+                if (tabs) {
+                    if (tabs.classList.contains("side")) {
+                        isSide = true;
+                    }
+                }
 
-                    if (target.nodeName == "A") {
-                        if (target.getAttribute("onclick") || (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0)) {
-                            if (target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
-                            if (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0) { return false; }
+                jtabs = $(tabs);
+                /* show mobile dropdown popover if not side (side is used for settings, etc) */
+                if (!isSide) {
+                    if (jtabs.hasClass("mobDDActive") || target.id == "mobTabsDDClose") {
+
+                        if (target.nodeName == "A") {
+                            if (target.getAttribute("onclick") || (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0)) {
+                                if (target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
+                                if (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0) { return false; }
+                            }
+
+                            let jTarget = $(target);
+                            let tabIndex = jTarget.index() - 1;
+
+                            switchTabsClick(jTarget.closest(".switch_tabs").children("*:eq(" + tabIndex + ")")[0]);
                         }
 
-                        let jTarget = $(target);
-                        let tabIndex = jTarget.index() - 1;
+                        setTimeout(function () {
+                            $(window).unbind("scroll.mobTabsDD");
+                            $("#swTabsMobile_dd").remove();
+                            $(".mobDDActive").removeClass("mobDDActive");
 
-                        switchTabsClick(jTarget.closest(".switch_tabs").children("*:eq(" + tabIndex +")")[0]);
-                    }
-
-                    setTimeout(function () {
-                        $(window).unbind("scroll.mobTabsDD");
-                        $("#swTabsMobile_dd").remove();
-                        $(".mobDDActive").removeClass("mobDDActive");
-                    
-                    }, 100);
-                } else {
-                    e.preventDefault();
-                    $(window).bind("scroll.mobTabsDD", function () {
+                        }, 100);
+                    } else {
+                        e.preventDefault();
+                        $(window).bind("scroll.mobTabsDD", function () {
+                            $("#swTabsMobile_dd").height(window.innerHeight);
+                        });
+                        jtabs.addClass("mobDDActive");
+                        let tc = jtabs.html();
+                        jtabs.append("<div id='swTabsMobile_dd' class='animated fadeIn animated-medium'><div id='swTabsMobile_dd_i' class='animated animated-fast zoomIn'></div></div>");
+                        $("#swTabsMobile_dd_i").html("<div id='mobTabsDDClose'></div>" + tc);
+                        $("#swTabsMobile_dd_i").find(".switch_tab").addClass("animated fadeIn zoomIn animated-fast");
                         $("#swTabsMobile_dd").height(window.innerHeight);
-                    });
-                    jtabs.addClass("mobDDActive");
-                    let tc = jtabs.html();
-                    jtabs.append("<div id='swTabsMobile_dd' class='animated fadeIn animated-medium'><div id='swTabsMobile_dd_i' class='animated animated-fast zoomIn'></div></div>");
-                    $("#swTabsMobile_dd_i").html("<div id='mobTabsDDClose'></div>" + tc);
-                    $("#swTabsMobile_dd_i").find(".switch_tab").addClass("animated fadeIn zoomIn animated-fast");
-                    $("#swTabsMobile_dd").height(window.innerHeight);
+                    }
+                } else {
+
+                    if (e.target.classList.contains("switch_tab")) {
+                        if (e.target.getAttribute("onclick") || (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0)) {
+                            if (e.target.getAttribute("onclick") && e.target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
+                            if (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0) { return false; }
+                        }
+                        /* case where fake tab (direct link) and fake tab button has void 0 on href which will trigger nothing, but tab wasnt triggered correctly to add active class and side animation didn't run*/
+                        if (isMobile && isSide && !e.target.getAttribute("onclick") && (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(0") > -1)) {
+                            let tabBtn = e.target;
+                            if (tabBtn.classList.contains("switch_tab") && !tabBtn.classList.contains("active")) {
+                                mobileHeaderPopulate(tabBtn);
+
+                                /* open first tab if non are open (can happen if server sending void 0 on tab link that on desktop prevents page reloading on same tab button click) */
+                                let tabBox = x(".switch_tab_box");
+                                if (tabBox) {
+                                    let isActive = false;
+                                    for (var i = 0; i < tabBox.length; ++i) {
+                                        if (!tabBox[i].parentElement.closest(".switch_tab_box") && tabBox[i].classList.contains("active")) {
+                                            isActive = true;
+                                            break;
+                                        }
+                                    }
+                                    if (!isActive) {
+                                        x(".switch_tab_box")[0].classList.add("active");
+                                    }
+                                }
+
+                            }
+                        }
+                        if (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") <= 0) { } else {
+                            switchTabsClick(e.target);
+                        }
+                    }
                 }
             });
         }
@@ -2211,8 +2316,17 @@ document.addEventListener("DOMContentLoaded", function (event) {
         }
     }
 
+    /* isSide mode check for linked pages that load as a fake tab (switchtab function doesnt run active class is hardcoded for those pages) */
+    let swTabSide = x0(".switch_tabs.side");
+    if (isMobile && swTabSide) {
+        let aParentTab = swTabSide.querySelector(".switch_tab.active");
+        if (aParentTab) {
+            mobileHeaderPopulate(aParentTab);
+        }
+    } 
+
     /* try opening a first tab box if non open (issue happens on browser back or if there is nothing in storage)*/
-    if (!localStorage.switchTabsClick) {
+    if (!localStorage.switchTabsClick && (!isMobile && !swTabSide)) {
         let comp = x0(".switch_tabs_component");
         if (!comp) { return false; }
         let tabBox = comp.querySelectorAll(".switch_tab_box");
@@ -2235,6 +2349,7 @@ document.addEventListener("DOMContentLoaded", function (event) {
             }
         }
     }
+
 });
 
 function switchTabsClick(a, parent, scroll) {
@@ -2244,7 +2359,10 @@ function switchTabsClick(a, parent, scroll) {
     let p = parent || "";
     let scr = scroll || "";
     var pTab = "";
+    var isSide = false;
+    var isInSide = false; // if sub menu in active side. If true it prevents mobile side menu from reanimation opening
     localStorage.removeItem("switchTabsClick");
+
     if (typeof a != "string") {
         if (a) {
             var tabBox = a.getAttribute("data-id");
@@ -2264,7 +2382,10 @@ function switchTabsClick(a, parent, scroll) {
                     if (tbc) {
                         component = tbc.closest(".switch_tabs_content");
                     }
-                    if (!component) { return false; }
+                    if (!component) {
+                        let isSideCheck = "";
+                        return false;
+                    }
                 }
                 tab = a;
                 if (tab == null) {
@@ -2324,6 +2445,9 @@ function switchTabsClick(a, parent, scroll) {
     }
 
     if (tabs) {
+        if (tabs.classList.contains("side")) {
+            isSide = true;
+        }
         tabs.querySelectorAll(".switch_tab").forEach((el) => { el.classList.remove("active") });
     }
     if (typeof pTab == "object") {
@@ -2332,8 +2456,16 @@ function switchTabsClick(a, parent, scroll) {
     if (tab) {
         tab.classList.add("active");
     }
+
+
     head.ready(["jquery"], function () {
         if (component) {
+
+            //document.body.classList.remove("m_tabsSide_open");
+            let cTab = component.querySelector("#" + tabBox);
+            //let cTabID = cTab.ID;
+            //debugger
+
             component.querySelectorAll(".switch_tab_box").forEach((el) => {
                 if ($(el).parents(".switch_tab_box").length <= 0) {
                     el.classList.remove("active");
@@ -2343,9 +2475,12 @@ function switchTabsClick(a, parent, scroll) {
                 }
             });
 
-            let cTab = component.querySelector("#" + tabBox);
             cTab.classList.add("active");
-
+            
+            if (isSide && isMobile) {
+                let parentTab = x0("[data-id='" + tabBox + "']");
+                mobileHeaderPopulate(parentTab);
+            }
 
             //if (p != "" && cTab.classList.contains("active") && isMobile) {
             //    /* mobile sub menu is displayed as accordion, this will allow to toggle it show/hide */
@@ -2409,7 +2544,7 @@ function switchTabsClick(a, parent, scroll) {
             let elP = document.getElementById(sub).offsetTop;
             let headerH = x0(".main_hdr").offsetHeight || 0;
             window.scrollTo({
-                top: elP + headerH - 35,
+                top: elP + headerH - 76,
                 behavior: "instant"
             });
         }

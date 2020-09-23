@@ -13,9 +13,9 @@
         <a class="switch_tab h-primary" id="lnkKYC" runat="server" href="/Verify/Personal"><svg class="icon-check svg-20 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg>Account Verification</a>
     </div>
 
-    <%If isMobile AndAlso lnkUsers.Attributes("class").Contains("active") Then %>
+    <%--<%If isMobile AndAlso lnkUsers.Attributes("class").Contains("active") Then %>
     <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow mob_pg_mainActBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Invite User</span></a>
-    <% End If %>
+    <% End If %>--%>
 
 </div>
 

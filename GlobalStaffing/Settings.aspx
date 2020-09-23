@@ -123,7 +123,7 @@
                 <uc1:SettingsSideMenu runat="server" id="SettingsSideMenu" />
 
                 <div class="Settings_content borderRadius">
-                    <div class="switch_tabs_component">
+                    <div class="switch_tabs_component side">
                         <div class="switch_tabs_content dt w100 m0 bg-white mbg-none">
                             <div id="security" class="switch_tab_box">
                                 <h4 class="t-6 p30 m0 mdn">Security</h4>
