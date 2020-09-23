@@ -2109,6 +2109,7 @@ div.pac-container { z-index: 1001; }
 
     /* gift cards */
     .divCards .gcBox { margin-bottom: 15px; zoom: 0.85; padding:14px 17px; min-height:105px; }
+    .divCards .gcBox .gsContextMenu { zoom:1.15;}
 
     .OverlayBoxWrapper { transform: scale(0.8); }
     .OverlayBoxWrapper.iZoom { padding: 0 !important; }
