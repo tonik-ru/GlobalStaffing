@@ -2084,7 +2084,8 @@ div.pac-container { z-index: 1001; }
 
     /* sub navigation for settings special mode // try for all SIDE mode, change to settings only if needed later */
     .pageWrap .switch_tabs.side { height: auto; width: 100%; overflow: visible; background: none; border: none; box-shadow: none; }
-    .pageWrap .switch_tabs.side a { position: relative; display: block; margin-bottom:10px; background: white; border: 1px solid #ececec; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); }
+    .pageWrap .switch_tabs.side a { position: relative; display: block; margin-bottom:10px; padding-left:43px; background: white; border: 1px solid #ececec; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); }
+    .switch_tabs.side > a svg { position: absolute; top: 50%; left: 15px; transform: translate(0,-50%); }
 
     @-webkit-keyframes a { from { -webkit-transform: scale(0.5); transform: scale(0.5); opacity:0;}
         to { -webkit-transform: scale(1); transform: scale(1); opacity:1;}
