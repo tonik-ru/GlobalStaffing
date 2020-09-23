@@ -1,11 +1,24 @@
-// use a cacheName for cache versioning
-var cacheName = 'v1.34:static';
+var cachePriorityHigh = 'v1.334:static'; // this version MUST match versions in site.master.vb and in this file under cachePriorityHigh mergeresources list
+var cachePriorityLow = 'v9.01:static';
 
 // during the install phase you usually want to cache static assets
 self.addEventListener('install', function(e) {
     // once the SW is installed, go ahead and fetch the resources to make this work offline
     e.waitUntil(
-        caches.open(cacheName).then(function(cache) {
+        caches.open(cachePriorityHigh).then(function(cache) {
+            return cache.addAll([
+                './mergeResource.ashx?type=1&v=1.334',
+                './mergeResource.ashx?type=2&v=1.334',
+                './mergeResource.ashx?type=3&v=1.334',
+                './mergeResource.ashx?type=4&v=1.334',
+                './Content/icons/icons.svg',
+            ]).then(function() {
+                self.skipWaiting();
+            });
+        })
+    );
+    e.waitUntil(
+        caches.open(cachePriorityLow).then(function (cache) {
             return cache.addAll([
                 './Scripts/head.min.js',
                 './Scripts/jquery-2.2.4.min.js',
@@ -20,8 +33,7 @@ self.addEventListener('install', function(e) {
                 './Scripts/textMask/vanillaTextMask.js',
                 './Scripts/textMask/createNumberMask.js',
                 './Content/animate.css',
-                './Content/icons/icons.svg',
-            ]).then(function() {
+            ]).then(function () {
                 self.skipWaiting();
             });
         })
@@ -29,7 +41,7 @@ self.addEventListener('install', function(e) {
 });
 
 self.addEventListener('activate', event => {
-    var cacheKeeplist = [cacheName];
+    var cacheKeeplist = [cachePriorityLow, cachePriorityHigh];;
     event.waitUntil(
         caches.keys().then(keyList => {
             return Promise.all(keyList.map(key => {
