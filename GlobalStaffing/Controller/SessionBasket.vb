@@ -1371,7 +1371,7 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared publicTransactionTypeIDs As Integer() = {5, 6, 7}
+    Public Shared publicTransactionTypeIDs As Integer() = {5, 6, 7, 9}
 
     Public Shared Function TransactionTypes() As List(Of KeyValuePair(Of Integer, String))
         Dim types As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("TransactionTypes"), List(Of KeyValuePair(Of Integer, String)))

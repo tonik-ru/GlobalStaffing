@@ -725,7 +725,10 @@ Public Class PendingTransactionHandler
                             newConfirmStatus = eTransactionStatus.Processing
                         End If
                         'Send coins to destination wallet
-                    ElseIf Wfrom.typeID = eAccountType.Exchange OrElse (P.Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) Then
+                    ElseIf Wfrom.typeID = eAccountType.Exchange OrElse
+                            (P.Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
+                            (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) OrElse
+                            Wfrom.typeID <> eAccountType.IncomeWallet Then
                         newConfirmStatus = eTransactionStatus.Step6
                         pList.Add(New SqlParameter("@fromAmount", amount))
                         pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
@@ -764,7 +767,22 @@ Public Class PendingTransactionHandler
                                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                                     Await FakeRefund(T).ConfigureAwait(False)
                                     GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
-
+                                Else
+                                    If fromCoin.CoinCode.ToLower = "btc" AndAlso te?.LastError.ToString.IndexOf("Not enough funds to cover") >= 0 AndAlso T.createDate.AddHours(1) > Now Then
+                                        Dim match = Text.RegularExpressions.Regex.Match(te.LastError.ToString, "amount (?<amount>[\d\.]+)")
+                                        pList.Clear()
+                                        pList.Add(New SqlParameter("@id", T.id))
+                                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                        pList.Add(New SqlParameter("@confirmDate", Now))
+                                        If match IsNot Nothing AndAlso match.Success Then
+                                            pList.Add(New SqlParameter("@lastError", "Not enough funds. " & match.Value))
+                                        Else
+                                            pList.Add(New SqlParameter("@lastError", "Not enough funds."))
+                                        End If
+                                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                        Return
+                                    End If
                                 End If
                                 Throw New Exception("Error on process transaction wallet/binance in SendAsync", te?.LastError)
                             End If
