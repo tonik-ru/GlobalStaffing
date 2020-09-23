@@ -2042,8 +2042,9 @@ div.pac-container { z-index: 1001; }
     
     /* Sub Navigation */
     .pageWrap .switch_tabs { position: relative; height: 50px; width: inherit; overflow: hidden; float: left; clear: none; display: block; background: white; border: 1px solid #ececec; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); }
+    .pageWrap .switch_tabs:not(.side) > a:after { content: ""; display: block; width: 18px; height: 16px; background: url("/Content/icons/arrow-down.svg") center center no-repeat;a background-size: 18px; position: absolute; top: calc(50% - 8px); right: 15px; }
     .pageWrap .switch_tabs a { width: 100%; position: absolute; top: 0; left: 0; display: none; border-bottom: none; padding: 15px; }
-    .pageWrap .switch_tabs a:after { content: ""; display: block; width: 18px; height: 16px; background: url("/Content/icons/arrow-down.svg") center center no-repeat; transform:rotate(-90deg); background-size: 18px; position: absolute; top: calc(50% - 8px); right: 15px; }
+    .pageWrap .switch_tabs.side a:after { content: ""; display: block; width: 18px; height: 16px; background: url("/Content/icons/arrow-down.svg") center center no-repeat; transform: rotate(-90deg); background-size: 18px; position: absolute; top: calc(50% - 8px); right: 15px; }
     .pageWrap .switch_tabs a.active { display: block; }
 
     .pageWrap .switch_tabs.sub, .pageWrap .switch_tabs_component .switch_tabs { display:none; }
