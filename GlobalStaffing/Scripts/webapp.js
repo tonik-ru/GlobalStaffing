@@ -581,7 +581,8 @@ function removePayee(context, id) {
         width: 500,
         customclass: "editModule text-center",
         title: "Payee Removal",
-        modal: false
+        modal: false,
+        mobileSleek:true
     });
     $("body, html").removeClass("hideScrollBar contextOpen");
 }
@@ -968,7 +969,9 @@ function ajaxErrorMulti(data, scroll) {
                 text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
                 var eID = errorData[i].ID;
                 if (eID != null && eID != "critical") {
-                    document.getElementsByName(eID)[0].classList.add("error");
+                    if (document.getElementsByName(eID)[0]) {
+                        document.getElementsByName(eID)[0].classList.add("error");
+                    }
                 }
             }
         } else {
@@ -979,7 +982,9 @@ function ajaxErrorMulti(data, scroll) {
                     text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
                     var eID = errorData[i].ID;
                     if (eID != null && eID != "critical") {
-                        document.getElementsByName(eID)[0].classList.add("error");
+                        if (document.getElementsByName(eID)[0]) {
+                            document.getElementsByName(eID)[0].classList.add("error");
+                        }
                     }
                 }
             } else if (errorData.responseText != undefined && errorData.responseJSON.Message != undefined) {
@@ -2360,7 +2365,7 @@ document.addEventListener("DOMContentLoaded", function (event) {
     } 
 
     /* try opening a first tab box if non open (issue happens on browser back or if there is nothing in storage)*/
-    if (!localStorage.switchTabsClick && (!isMobile && !swTabSide)) {
+    if (!localStorage.switchTabsClick) {
         let comp = x0(".switch_tabs_component");
         if (!comp) { return false; }
         let tabBox = comp.querySelectorAll(".switch_tab_box");

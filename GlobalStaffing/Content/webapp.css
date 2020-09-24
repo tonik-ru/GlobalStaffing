@@ -513,6 +513,7 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .gs_cmw.top {top:auto; bottom:40px;}
 .gs_cm_item, .gsSubMenuItem { display: block; width: 100%; padding: 10px 15px; font-size: 14px; line-height: 14px; text-decoration: none !important; background: white; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
 .gs_cm_item > a { text-decoration: none !important; }
+.gs_cm_item > svg, .gs_cm_item > a > svg { max-height: 20px; margin-right: 4px; }
 .gs_cm_item.active { font-weight: 600; }
 .gs_cm_item.disabled { opacity: 0.3; pointer-events: none; touch-action: none; }
 .gs_cm_item:hover, .gsSubMenuItem:hover { font-weight: 600; letter-spacing:-0.3px; }
@@ -2201,7 +2202,7 @@ div.pac-container { z-index: 1001; }
     .gs_cmw { z-index: 200; }
     .gs_cmw:not([data-type="search"]), .gsContextMenu[data-dropdown] .gs_cmw, body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw { position: fixed !important; min-height: 35vh !important; max-height: 75vh !important; top: auto !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: 100% !important; max-width: 85vh !important; max-height: auto !important; -webkit-overflow-scrolling: touch !important; border-radius: 0 !important; overflow: auto !important; overflow-x: hidden !important; }
     .gs_cmw:not([data-type="search"]), body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw:not([data-type="search"]) { overflow: visible !important; }
-    .gs_cmw, .gs_cmw:not([data-type="search"]), body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw:not([data-type="search"]) { max-width: 100% !important; border-top-left-radius: 10px !important; border-top-right-radius: 10px !important; }
+    .gs_cmw, .gs_cmw:not([data-type="search"]), body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw:not([data-type="search"]), .gs_cm_title { max-width: 100% !important; border-top-left-radius: 10px !important; border-top-right-radius: 10px !important; }
     html.landscape .gs_cmw, html.landscape .gs_cmw:not([data-type="search"]) { max-height: 66vh !important; }
     .gs_cmw:before { display: none; }
     #gs_mob_close { width: 50px; height: 30px; position: fixed; top: -40px; right: 10px; z-index:201; background: url("/Content/icons/close-white.svg") center center no-repeat; background-size: 20px 20px; }
