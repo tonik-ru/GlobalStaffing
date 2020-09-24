@@ -573,6 +573,40 @@ function gridRowRemoveCall(id, arg1, arg2) {
     });
 }
 
+function removePayee(context, id) {
+    mark = $(context).closest('.payeeBox').parent();
+    var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to proceed?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='removePayeeCall(\"" + id + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+    overlayBox.setup({
+        content: content,
+        width: 500,
+        customclass: "editModule text-center",
+        title: "Payee Removal",
+        modal: false
+    });
+    $("body, html").removeClass("hideScrollBar contextOpen");
+}
+
+function removePayeeCall(id) {
+    head.ready(["jquery"], function () {
+        $.ajax({
+            type: "POST",
+            url: "/api/Site/profilesRemove?id=" + id,
+            success: function () {
+                if(mark.prev().is('.payeeGroupL') && (mark.next().is('.payeeGroupL') || mark.next().length === 0)) {
+                    mark.prev().remove();
+                }
+                mark.remove();
+                overlayBoxClose();
+            },
+            error: function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            }
+        });
+    });
+}
+
+
 function flashRow(x) {
     x.classList.add("flash");
     setTimeout(function () { x.classList.remove("flash"); }, 2000);

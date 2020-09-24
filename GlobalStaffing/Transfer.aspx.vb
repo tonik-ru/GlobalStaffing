@@ -448,6 +448,7 @@ Public Class Transfer
         payeesHTML.Append("<hr>")
         payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='selectProfile(" & Profile.ID & ", event)' data-tooltip='Create an Invoice' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg> Create an Invoice</a></span>")
         payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='payeeEdit(" & Profile.ID & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Payee</a></span>")
+        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='removePayee(this, ""vendor" & Profile.ID & """)' data-tooltip='Remove' data-tfixed='false'><svg class='icon-trash-o'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg> Remove Payee</a></span>")
 
         payeesHTML.Append("</div>") 'end gs_cmw
         payeesHTML.Append("</div>") 'end gsContextMenu
