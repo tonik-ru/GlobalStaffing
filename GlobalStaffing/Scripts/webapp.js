@@ -386,7 +386,8 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
 function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSave) {
     var popupLoading = "<div class='loadingAnimation popup d-block'></div>";
     var popup = document.querySelector(".OverlayBoxWrapper");
-
+    var passArgs = ["gridEditSave", x, id, formID, action, chainFunctionCall, redirectAfterSave]; // first is object is function name, parse it out for execute function name
+    
     var isGrid = true;
     if ((formID != undefined && formID != "" && formID != null && formID != "null") || (action != undefined && action != "" && action != null && action != "null")) {
         isGrid = false;
@@ -511,11 +512,11 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
                     qTipLoad();
                 },
                 error: function (data) {
-
                     if (popup && popup.querySelector(".loadingAnimation")) {
                         popup.querySelector(".loadingAnimation").remove();
                     }
-                    ajaxErrorMulti(data, true);
+                    //ajaxErrorMulti(data, true);
+                    paErrorResponse(data, this, passArgs);
                     return false;
                     overlayBox.setsize();
                 }
@@ -3075,15 +3076,16 @@ var processAction = {
     }
 }
 
-function paErrorResponse(data, ajax) {
+function paErrorResponse(data, ajax, pass) {
     let response = data.responseJSON || "";
+    let pValidatePass = pass || "";
 
     if (typeof ajax != "undefined" || ajax != null) {
         paEResStoreAjax = ajax;
     }
 
     ajaxErrorHide();
-
+    
     if (typeof response == "object") {
 
         if (typeof response.length != "undefined") {
@@ -3101,12 +3103,23 @@ function paErrorResponse(data, ajax) {
                     break;
                     // break to show error on that popup because new validation popup would reset the html and hide error box
                 } else if (eType == "validation") {
+                    let ex1 = "";
+                    let ex2 = "";
+                    if (pValidatePass == "") {
+                        ex1 = processActionSettings.execute;
+                        ex2 = processActionSettings.executeArg;
+                    } else {
+                        ex1 = pValidatePass[0];
+                        pValidatePass.shift();
+                        ex2 = pValidatePass
+                    }
+                    
                     show2faPopup.setup({
                         header: value2,
                         fields: value1,
                         passObject: paEResStoreAjax,
-                        execute: processActionSettings.execute,
-                        executeArg: processActionSettings.executeArg
+                        execute: ex1,
+                        executeArg: ex2
                     });
                 } else {
                     ajaxErrorMulti(value1, false);
