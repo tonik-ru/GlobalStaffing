@@ -958,6 +958,9 @@ Public Class siteProfiles
                 Dim dtAddresses = SessionBasket.Addresses
             End If
 
+            If newRow OrElse Delete Then
+                SessionBasket.Apps = Nothing
+            End If
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             If Not Delete Then

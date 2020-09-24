@@ -521,7 +521,7 @@ Public Class siteAccounts
         html.Append("<option value='3' " & If(exchangeID = eExchangeType.SendWyre, " selected='selected' ", "") & ">SendWyre</Option>")
         'html.Append("<option value='5' " & If(R("exchangeID").ToString = "5", " selected='selected' ", "") & ">SendWyre External</Option>")
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='' value='" & R("name").ToString & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='' value='" & If(Val(ReqParams("clonefromid")) > 0, "", R("name").ToString) & "' /> </div></div>")
         Dim onChange As String = If(R("exchangeID").ToString = "5", " onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' ", "")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' class='mr-2' onclick='profTestProxy(this,""cboProxy"")' " & onChange & " data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a>" & proxyDD.ToString & "</div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'>
@@ -1178,6 +1178,9 @@ Public Class siteAccounts
                 SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Remove(W)
             End If
 
+            If newRecord OrElse Delete Then
+                SessionBasket.Apps = Nothing
+            End If
 
             SessionBasket.Visitor.IsDirty = True
             SessionBasket.Visitor = SessionBasket.Visitor
@@ -1245,6 +1248,9 @@ Public Class siteAccounts
             Else 'exchange app
                 cboBank = parts(0)
                 BankName = parts(1)
+                If newRow AndAlso txtAppName = "" Then
+                    txtAppName = BankName
+                End If
             End If
         ElseIf mode = "wallet" Then
             BankName = cboCoin

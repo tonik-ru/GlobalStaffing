@@ -72,6 +72,7 @@ Public Class QbTransactionHandler
                 updateParams.Add(New SqlParameter("@accountingID", qbOrderId))
                 If Not String.IsNullOrEmpty(attachmentId) Then updateParams.Add(New SqlParameter("@attachmentID ", attachmentId))
                 updateParams.Add(New SqlParameter("@accountingError", ""))
+                updateParams.Add(New SqlParameter("@approveStatus", 2))
             Catch ex As Exception
                 errorMsg = ex.Message
                 If Not Unauthorized(ex.Message) Then
@@ -119,6 +120,7 @@ Public Class QbTransactionHandler
                 updateParams.Add(New SqlParameter("@accountingID", qbOrderId))
                 If Not String.IsNullOrEmpty(attachmentId) Then updateParams.Add(New SqlParameter("@attachmentID ", attachmentId))
                 updateParams.Add(New SqlParameter("@accountingError", ""))
+                updateParams.Add(New SqlParameter("@approveStatus", 2))
             Catch ex As Exception
                 errorMsg = ex.Message
                 If Not Unauthorized(ex.Message) Then
@@ -175,6 +177,7 @@ Public Class QbTransactionHandler
             If Not String.IsNullOrEmpty(accountingId) Then
                 updateParams.Add(New SqlParameter("@accountingID", accountingId)) ' $"Sale:{saleId},Expence:{expenceId}"))
                 updateParams.Add(New SqlParameter("@accountingError", ""))
+                updateParams.Add(New SqlParameter("@approveStatus", 2))
             End If
 
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray()).ConfigureAwait(False)

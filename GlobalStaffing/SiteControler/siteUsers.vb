@@ -86,6 +86,11 @@ Public Class siteUsers
         If newRow Then
             If String.IsNullOrEmpty(Fname) Then errors.Add(New DataItem With {.ID = "txtFname", .Value = "First Name is required"})
             If String.IsNullOrEmpty(Email) Then errors.Add(New DataItem With {.ID = "txtEmail", .Value = "Email Address is required"})
+        Else
+            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "UserPermission", 0, "Authentication Needed")
+            If errorResponse IsNot Nothing Then
+                Return errorResponse
+            End If
         End If
 
         If errors.Count = 0 Then

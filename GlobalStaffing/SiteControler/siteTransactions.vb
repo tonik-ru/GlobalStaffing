@@ -423,10 +423,10 @@ Public Class siteTransactions
                         Try
                             Dim qbCategory As List(Of DataItem) = Nothing
                             If categories.ContainsKey(addressR("type")) = False Then
-                                qbCategory = SessionBasket.QBvendors(addressR("type"))
+                                qbCategory = SessionBasket.QBcategories(addressR("type"))
                                 categories.Add(addressR("type"), qbCategory)
                             Else
-                                qbCategory = vendors(addressR("type"))
+                                qbCategory = categories(addressR("type"))
                             End If
                             category = qbCategory.FirstOrDefault(Function(x) x.ID = addressR("accountingCategory"))?.Value
                             If category Is Nothing Then category = "missing"
