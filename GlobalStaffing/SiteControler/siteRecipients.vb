@@ -391,7 +391,7 @@ Public Class siteRecipients
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                " & typeName &
             "                <td>" & R("name").ToString & "</td>" &
-            "                <td>" & R("Company").ToString & "</td>" &
+            "                <td Class=""d-none d-lg-table-cell"">" & R("Company").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & country & "</td>" &
             "                <td Class=""multiline d-none d-lg-table-cell"">" &
                                 R("address1").ToString & " " & R("address2").ToString & "<br/>" & R("city").ToString & If(R("address1").ToString <> "", ", ", "") & R("state").ToString & " " & R("zip").ToString & "<br/>" & R("phone").ToString &
