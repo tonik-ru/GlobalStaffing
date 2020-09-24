@@ -49,10 +49,12 @@ Public Class siteRecipients
             html.Append("</div>") 'end second col
             html.Append("</div>") 'end row switch_tab_box
         ElseIf Id = "sw_quickbooks" Then
-            html.Append("<div id='" & Id & "' class='col-lg-6 col-sm-12 switch_tab_box'>")
+            html.Append("<div id='" & Id & "' class='row switch_tab_box'>")
+            html.Append("<div class='col-lg-6 col-sm-12'>")
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Vendor:</label><div class='col-sm-8'><select id='cboVendor' name='cboVendor' class='form-control' onChange='checkNewVendor(this,""" & Left(R("name").ToString, 16) & """)'>" & venderHTML.ToString & "</select></div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Category:</label><div class='col-sm-8'><select id='cboCategory' name='cboCategory' class='form-control' onChange='checkNewCat(this)'>" & categoryHTML.ToString & "</select></div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Agreement:</label><div class='col-sm-8'><select id='cboTrigger' name='cboTrigger' class='form-control'" & If(SessionBasket.CurrentVisitor?.ActiveCustomer?.OutgoingAgreements = False, "disabled='disabled'", "") & " >" & triggerHTML.ToString & "</select></div></div>")
+            html.Append("</div>") 'end col
             html.Append("</div>") 'end switch_tab_box
         ElseIf Id = "sw_bank" Then
             html.Append("<div id='" & Id & "' class='row switch_tab_box'>")
@@ -140,7 +142,7 @@ Public Class siteRecipients
         html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='switch_tabs'><a class='switch_tab active' data-id='sw_company'>Contact</a><a class='switch_tab' data-id='sw_bank'>Banking</a><a class='switch_tab' data-id='sw_quickbooks'>Accounting</a></div>")
-        html.Append("<div class='switch_tabs_component edit_recipient'>")
+        html.Append("<div class='switch_tabs_component edit_recipient container'>")
         html.Append("<div class='switch_tabs_content'>")
         html.Append(GetHtmlContent("sw_company", R, categoryHTML, triggerHTML, venderHTML))
         html.Append(GetHtmlContent("sw_quickbooks", R, categoryHTML, triggerHTML, venderHTML))
