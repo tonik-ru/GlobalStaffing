@@ -141,7 +141,7 @@
                                     <div id="access" class="switch_tab_box active">
                                         <a href="javascript:void(0)" class="switch_tab_sub_mobTitle">Access</a>
                                         <div class="switch_tab_box_inr">
-                                            <div id="rstPass" class="form_regular fl cb mb0 mp0">
+                                            <div id="rstPass" class="form_regular fl cb mb0 mp0 mpb30">
                                                 <h5 class="mb-4">Password</h5>
                                                 <div class="form-group">
                                                     <label for="txtPassOld">Old Password</label>
@@ -161,7 +161,7 @@
 
                                             <hr class="fl cb dt w100 p0 m0">
                                         
-                                            <div id="rstPin"  class="form_regular fl cb mb0 mp0">
+                                            <div id="rstPin"  class="form_regular fl cb mb0 mp0 mpb30 mpt30">
                                                 <h5 class="mb-4">PIN code</h5>
                                                 <div class="form-group" id="oldPINF" runat="server">
                                                     <label for="txtPinOld">Old PIN</label>
@@ -181,7 +181,7 @@
 
                                             <hr class="fl cb dt w100 p0 m0">
 
-                                            <div class="form_regular fl cb mb0 mp0">
+                                            <div class="form_regular fl cb mb0 mp0 mpt30">
                                                 <h5 class="mb-4">Two Factor Authentication</h5>
                                                 <p>Once reset, you will be prompted to relogin.</p>
                                                 <input id="but2fa" type="button" value="Reset Code" onclick="pa('reset2fa')" class="btn btn-primary btn-wide fl cl" />
