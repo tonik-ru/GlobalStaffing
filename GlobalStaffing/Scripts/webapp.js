@@ -4467,7 +4467,7 @@ var show2faPopup = {
 
                 if (type != "none") {
                     var text = "<h2>Two-Factor Authentication</h2>" + saCnfrm + "<p>Please enter a 2FA token key</p>";
-                    var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value='' autocomplete='off'/>";
+                    var form = "<input type='number' pattern='[0 - 9] *' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value='' autocomplete='off'/>";
                     var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
 
                     $(".s2fa_bg").remove();
@@ -4483,11 +4483,11 @@ var show2faPopup = {
                             form = "<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>";
                         } else if (type == "pin") {
                             text = "<h2>Pin Required</h2>" + saCnfrm + "<p>Please enter your PIN code</p>";
-                            form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
+                            form = "<input type='password' pattern='[0 - 9] *' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
                         } else if (type == "2fa-pin") {
                             text = "<h2>Authentication Needed</h2>" + saCnfrm + "<p>Please enter your two-Factor authentication token and your PIN code</p>";
                             form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
+                                "<input type='password'  pattern='[0 - 9] *' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
                         } else if (type == "resetQuestions") {
                             set2fa.width = 420;
                             let hkyc = x0("#hkyc");
@@ -4499,7 +4499,7 @@ var show2faPopup = {
                             text = "<h2>Security Questions Reset</h2><p>To continue, please enter the codes sent to you by SMS and Email, and provide our 2FA token.</p>";
                             form = "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
                                 "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                "<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
+                                "<input type='number' pattern='[0 - 9] *' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
                         } else if (type == "accountsExport") {
 
                             icon = "";
@@ -4519,7 +4519,7 @@ var show2faPopup = {
                             }
                             form += "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
                                 "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                "<input type='text' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
+                                "<input type='number' pattern='[0 - 9] *' id='txtToken' name='txtToken' class='form-control AlignCenter border-round fancy req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
                         } else if (type == "reset2fa") {
 
                             icon = "";

@@ -169,11 +169,11 @@
                                                 </div>
                                                 <div class="form-group">
                                                     <label for="txtPinNew">New PIN</label>
-                                                    <asp:TextBox ID="txtPinNew" runat="server" CssClass="form-control req" TextMode="Password" ClientIDMode="Static" AutoCompleteType="Disabled" MaxLength="10"></asp:TextBox>
+                                                    <asp:TextBox ID="txtPinNew" runat="server" CssClass="form-control req" TextMode="Password" pattern="[0-9]*" ClientIDMode="Static" AutoCompleteType="Disabled" MaxLength="10"></asp:TextBox>
                                                 </div>
                                                 <div class="form-group">
                                                     <label for="txtPinNew">Confirm PIN</label>
-                                                    <asp:TextBox ID="txtPinConfirm" runat="server" CssClass="form-control req" TextMode="Password" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
+                                                    <asp:TextBox ID="txtPinConfirm" runat="server" CssClass="form-control req" TextMode="Password" pattern="[0-9]*" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                                 </div>
 
                                                 <input id="butPin" type="button" runat="server" onclick="pa('resetpin')" class="btn btn-primary btn-wide fl cl" />
