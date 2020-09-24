@@ -2153,7 +2153,7 @@ function mobileHeaderDynamicClose(event) {
         hdr.classList.remove("dynamic_closing");
         dHdr.remove();
         swTabActiveBox.forEach(function (tbox) { tbox.classList.remove("active") });
-    }, 700);
+    }, 600);
 
     dHdr.removeEventListener('click', mobileHeaderDynamicClose);
 }
@@ -2262,12 +2262,12 @@ document.addEventListener('click', function (e) {
                             if (e.target.getAttribute("onclick") && e.target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
                             if (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0) { return false; }
                         }
-                        /* case where fake tab (direct link) and fake tab button has void 0 on href which will trigger nothing, but tab wasnt triggered correctly to add active class and side animation didn't run*/
+                        /* case where fake tab (direct link) and fake tab button has void 0 on href which will trigger nothing, but tab wasnt triggered correctly to add active class and side slide animation didn't run*/
                         if (isMobile && isSide && !e.target.getAttribute("onclick") && (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(0") > -1)) {
                             let tabBtn = e.target;
                             if (tabBtn.classList.contains("switch_tab") && !tabBtn.classList.contains("active")) {
                                 mobileHeaderPopulate(tabBtn);
-
+                                
                                 /* open first tab if non are open (can happen if server sending void 0 on tab link that on desktop prevents page reloading on same tab button click) */
                                 let tabBox = x(".switch_tab_box");
                                 if (tabBox) {
@@ -2384,6 +2384,17 @@ document.addEventListener("DOMContentLoaded", function (event) {
         }
     }
 
+    /* mobile isside remove active classes on sub tab boxes to collapse all subs */
+    if (isMobile && swTabSide) {
+        let subComp = x0(".switch_tabs_component.sub");
+        if (subComp) {
+            let subCompAcTabs = subComp.querySelectorAll(".switch_tab_box");
+            if (subCompAcTabs.length > 1) {
+                subCompAcTabs.forEach(function (scat) { scat.classList.remove("active") });
+            }
+        }
+    }
+
 });
 
 function switchTabsClick(a, parent, scroll) {
@@ -2396,7 +2407,7 @@ function switchTabsClick(a, parent, scroll) {
     var isSide = false;
     var isInSide = false; // if sub menu in active side. If true it prevents mobile side menu from reanimation opening
     localStorage.removeItem("switchTabsClick");
-
+    
     if (typeof a != "string") {
         if (a) {
             var tabBox = a.getAttribute("data-id");
@@ -2494,11 +2505,7 @@ function switchTabsClick(a, parent, scroll) {
 
     head.ready(["jquery"], function () {
         if (component) {
-
-            //document.body.classList.remove("m_tabsSide_open");
             let cTab = component.querySelector("#" + tabBox);
-            //let cTabID = cTab.ID;
-            //debugger
 
             component.querySelectorAll(".switch_tab_box").forEach((el) => {
                 if ($(el).parents(".switch_tab_box").length <= 0) {
@@ -2543,8 +2550,21 @@ function switchTabsClick(a, parent, scroll) {
                 if (tboxes.length > 0) {
                     let tb = tboxes.find(".switch_tab_box");
                     let tba = tboxes.find(".switch_tab_box.active");
+                    
+                    if (isSide && isMobile && tba.length > 0) {
+                        tba.removeClass("active");
+                    }
+
                     if (tb.length > 0 && tba.length <= 0) {
-                        tb.first().addClass("active");
+                        if (!isSide && !isMobile) {
+                            /* open first sub if not side and not mobile (side menu like in settings etc) */
+                            tb.first().addClass("active");
+                        } else {
+                            if (tb.length == 1) {
+                                /* only activate sub tab if only 1 sub tab exists */
+                                tb.first().addClass("active");
+                            }
+                        }
                     }
                 }
             }

@@ -214,7 +214,7 @@
                             <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow mb-4 fr cb"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span>Invite User</span></a>
                             <% End If %>
 
-                            <div Class="grid_regular borderRadius shadow-normal">
+                            <div Class="grid_regular borderRadius shadow-normal mz85">
                                 <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
                                 <asp:UpdatePanel ID="updUsers" runat="server">
                                 <ContentTemplate>

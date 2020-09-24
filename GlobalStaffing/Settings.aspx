@@ -357,7 +357,7 @@
                             <div id="notify" class="switch_tab_box">
                                 <h4 class="t-6 p30 m0 mdn">Notifications</h4>
                                 <div id="divNotify" runat="server" class="divNotify w100">
-                                    <div class="p30 pt0">        
+                                    <div class="p30 pt0 mbg-white mp30">        
                                         <p>Below information will be used for security alerts and notifications regarding your account.</p>
 
                                         <hr>

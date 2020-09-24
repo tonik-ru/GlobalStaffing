@@ -2015,6 +2015,14 @@ div.pac-container { z-index: 1001; }
     .OverlayBox .gsContextMenu:after { background: url("/Content/icons/close.svg") center center no-repeat; background-size: 12px 12px; }
 
     .mbg-none { background-color: none !important; background: none !important; }
+    .mbg-white { background-color: white !important; background: white !important; }
+
+    .mshadow_n { box-shadow:none; }
+
+    .mz1 { zoom:1;}
+    .mz9 { zoom:0.9;}
+    .mz85 { zoom:0.85;}
+    .mz8 { zoom:0.8;}
 
     span.msmaller, p.msmaller, label.msmaller { font-size: 12px; }
     span.msmaller > a { font-size: 12px; }
@@ -2030,7 +2038,7 @@ div.pac-container { z-index: 1001; }
     .main_hdr.dynamic_closing .hdr_dynamic { transform: translate(200px, -50%); -webkit-transform: translate(200px, -50%); opacity: 0; transition: all 0.25s ease; -webkit-transition: all 0.25s ease; }
     .main_hdr.dynamic_closing > *:not(.hdr_dynamic) { transition: all 0.6s ease; -webkit-transition: all 0.6s ease; opacity: 1; transform: translateY(0px); -webkit-transform: translateY(0px);}
 
-    /* page*/
+    /* PAGES */
     .page_top_wTabs { padding-top: 30px; display: table; width: 100%; }
     .page_top_wTabs .container { display: flex; position: relative; justify-content: flex-start; flex-direction: row-reverse; }
     .content_title { display:block; float:none; clear:none; min-height:auto !important; width:60px !important; position:relative; margin-left:10px;}
@@ -2039,7 +2047,17 @@ div.pac-container { z-index: 1001; }
     .content_title.wBtn > a.btn, .mob_pg_mainActBtn { display: block; width: 60px; height:50px; min-width:60px; max-width:60px; padding:0; margin: 0; float: right; position:relative; }
     .content_title.wBtn > a.btn svg, .mob_pg_mainActBtn svg { margin: 0 !important; top: calc(50% - 14px); width: 19px; height: 19px; }
     .content_title.wMod { display: none; }
-    
+
+    /* SETTINGS MOBILE VERSION */
+    .Settings_wrp { position: relative; display: block; width: 100%; background: none; box-shadow: none; }
+    .Settings_sideMenu { width: 100%; padding-top: 0; float: left; clear: both; margin-bottom: 30px; }
+    .Settings_sideMenu > a.mob_pg_mainActBtn { margin-left: 10px; }
+    .Settings_content { float: left; clear: both; width: 100%; display: block; box-shadow: none; min-height: 1px; }
+    .Settings_content h5, .Settings_content .h5, .Settings_content .mh5 { font-size: 16px; font-weight: 600; }
+
+    /* SWITCH TABS */
+    .switch_tabs > a.h-primary:hover, .switch_tabs > a.h-primary.active { color: inherit !important; background: transparent !important; }
+
     /* Sub Navigation */
     .pageWrap .switch_tabs { position: relative; height: 50px; width: inherit; overflow: hidden; float: left; clear: none; display: block; background: white; border: 1px solid #ececec; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); }
     .pageWrap .switch_tabs:not(.side) > a:after { content: ""; display: block; width: 18px; height: 16px; background: url("/Content/icons/arrow-down.svg") center center no-repeat;a background-size: 18px; position: absolute; top: calc(50% - 8px); right: 15px; }
@@ -2050,13 +2068,6 @@ div.pac-container { z-index: 1001; }
     .pageWrap .switch_tabs.sub, .pageWrap .switch_tabs_component .switch_tabs { display:none; }
 
     .switch_tab_s_title { display:none; }
-
-    .switch_tab_sub_mobTitle { display: block; clear: both; padding: 15px; font-size: 15px; line-height: 15px; font-weight: 600; background: white; border: 1px solid #ececec; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); margin-bottom: 5px; position: relative; text-decoration: none !important; }
-    .switch_tab_sub_mobTitle:after { content: ""; display: block; width: 18px; height: 16px; background: url(/Content/icons/arrow-down.svg) center center no-repeat; background-size: 14px; position: absolute; top: calc(50% - 7px); right: 15px; transform: none; transition:all 0.3s ease;}
-    .switch_tab_box.active > .switch_tab_sub_mobTitle.switch_tab_sub_mobTitle:after { transform: rotate(180deg); }
-    .switch_tab_box_inr { display:none; }
-    .switch_tab_box.active > .switch_tab_box_inr { display: table; width: 100%; border: 1px solid #ececec; padding:30px 15px; background:white; margin-bottom:15px; }
-    .switch_tab_box.active > .switch_tab_sub_mobTitle { margin-bottom:0; border-bottom:none; border-bottom-left-radius:0; border-bottom-right-radius:0; }
 
     .pageWrap .switch_tabs.mobDDActive { overflow: visible; }
     #swTabsMobile_dd { background: #ffffff7d; -webkit-backdrop-filter: blur(50px); backdrop-filter: blur(50px); position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 1000; display: table; }
@@ -2072,6 +2083,13 @@ div.pac-container { z-index: 1001; }
     #mobTabsDDClose { width: 50px; height: 50px; position: fixed; top: 20px; right: 20px; z-index: 201; background: url(/Content/icons/close.svg) center center no-repeat; background-size: 20px 20px; }
 
     /* sub menus on mobile display as collapisables not tabs*/
+    .switch_tab_sub_mobTitle { display: block; clear: both; padding: 15px; font-size: 16px; line-height: 16px; font-weight: 600; background: white; border: 1px solid #ececec; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); margin-bottom: 5px; position: relative; text-decoration: none !important; }
+    .switch_tab_sub_mobTitle:after { content: ""; display: block; width: 18px; height: 16px; background: url(/Content/icons/arrow-down.svg) center center no-repeat; background-size: 14px; position: absolute; top: calc(50% - 7px); right: 15px; transform: none; transition: all 0.3s ease; }
+    .switch_tab_box.active > .switch_tab_sub_mobTitle.switch_tab_sub_mobTitle:after { transform: rotate(180deg); }
+    .switch_tab_box_inr { display: none; }
+    .switch_tab_box.active > .switch_tab_box_inr { display: table; width: 100%; border: 1px solid #ececec; padding: 30px 15px; background: white; margin-bottom: 15px; }
+    .switch_tab_box.active > .switch_tab_sub_mobTitle { margin-bottom: 0; border-bottom: none; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
     body.m_tabsSide_open .pageWrap, body.m_tabsSide_closing .pageWrap { overflow: visible !important; }
     body.m_tabsSide_closing .switch_tab { user-select:none; pointer-events:none; touch-action:none;}
 
@@ -2081,8 +2099,6 @@ div.pac-container { z-index: 1001; }
     .pageWrap .switch_tabs_component.side { position: fixed; top: 0; left: 0; transform: translateX(100vw); -webkit-transform: translateX(100vw); width: 100%; padding: 20px; }
     body.m_tabsSide_open .switch_tabs_component.side { transition: all 0.6s ease; -webkit-transition: all 0.6s ease; transform: translateX(100vw); -webkit-transform: translateX(100vw); }
 
-
-    /* sub navigation for settings special mode // try for all SIDE mode, change to settings only if needed later */
     .pageWrap .switch_tabs.side { height: auto; width: 100%; overflow: visible; background: none; border: none; box-shadow: none; }
     .pageWrap .switch_tabs.side a { position: relative; display: block; margin-bottom:10px; padding-left:43px; background: white; border: 1px solid #ececec; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); }
     .switch_tabs.side > a svg { position: absolute; top: 50%; left: 15px; transform: translate(0,-50%); }
@@ -2248,15 +2264,7 @@ div.pac-container { z-index: 1001; }
     .usrGCContent .usrGCCol.col1, .usrGCContent .usrGCCol.col2 { width: 100%; margin-bottom: 10px; zoom: 0.85; }
     .usrGCContent .usrGCCol.col3 { width:100%; zoom:0.9;}
     .usrGCBox .gsContextMenu { top: 0; zoom:1.1; }
-    /* SETTINGS MOBILE VERSION */
-    .Settings_wrp { position: relative; display: block; width: 100%; background: none; box-shadow: none; }
-    .Settings_sideMenu { width:100%; padding-top:0; float:left; clear:both; margin-bottom:30px;}
-    .Settings_sideMenu > a.mob_pg_mainActBtn { margin-left:10px;}
-    .Settings_content { float: left; clear: both; width: 100%; display: block; box-shadow: none; min-height:1px;}
-
-    /* SWITCH TABS */
-    .switch_tabs > a.h-primary:hover, .switch_tabs > a.h-primary.active { color: inherit !important; background: transparent !important; }
-
+    
     .editModuleFooter a.btn { padding: 6px 20px; }
 
     .editModuleFooter { margin-top: 20px; }
