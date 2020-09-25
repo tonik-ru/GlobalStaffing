@@ -384,6 +384,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
 }
 
 function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSave) {
+    
     var popupLoading = "<div class='loadingAnimation popup d-block'></div>";
     var popup = document.querySelector(".OverlayBoxWrapper");
     var passArgs = ["gridEditSave", x, id, formID, action, chainFunctionCall, redirectAfterSave]; // first is object is function name, parse it out for execute function name
@@ -3105,13 +3106,14 @@ function paErrorResponse(data, ajax, pass) {
                 } else if (eType == "validation") {
                     let ex1 = "";
                     let ex2 = "";
+                    let closeOrigPopup = false;
                     if (pValidatePass == "") {
                         ex1 = processActionSettings.execute;
                         ex2 = processActionSettings.executeArg;
                     } else {
-                        ex1 = pValidatePass[0];
-                        pValidatePass.shift();
-                        ex2 = pValidatePass
+                        ex1 = "";
+                        ex2 = "";
+                        closeOrigPopup = true;
                     }
                     
                     show2faPopup.setup({
@@ -3119,7 +3121,8 @@ function paErrorResponse(data, ajax, pass) {
                         fields: value1,
                         passObject: paEResStoreAjax,
                         execute: ex1,
-                        executeArg: ex2
+                        executeArg: ex2,
+                        closeOriginalPopup: closeOrigPopup
                     });
                 } else {
                     ajaxErrorMulti(value1, false);
@@ -4473,6 +4476,7 @@ var show2faPopup = {
                 hash: '',
                 data: null,
                 width: 420,
+                closeOriginalPopup: false,
                 onOpen: null,
                 onClose: function (run) {
                     loading ? loading.classList.add("visible") : void 0;
@@ -4483,7 +4487,7 @@ var show2faPopup = {
                     }
                 },
             }, options);
-
+            
             if (set2fa.fields != "") {
 
                 var text = set2fa.header;
@@ -4698,7 +4702,7 @@ var show2faPopup = {
         $("#popupProfileEditError").hide();
 
         if (set2fa.fields != "") {
-            if (set2fa.passObject != null) {
+            if (set2fa.passObject != null && set2fa.passObject != "") {
                 let originalUrl = set2fa.passObject.url || "";
                 let originalData = set2fa.passObject.data || "";
                 let frm2fa = document.forms["frm2fa"];
@@ -4711,14 +4715,12 @@ var show2faPopup = {
                 if (sendData != "" && newData != "") {
                     sendData += "&" + newData;
                 }
-
                 $.ajax({
                     type: "POST",
                     url: originalUrl,
                     data: sendData,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-
                         /* run execute scripts if there */
                         if (set2fa.execute != "") {
                             let arg = "";
@@ -4741,6 +4743,10 @@ var show2faPopup = {
                         }
                         $(".s2fa_bg").remove();
                         $(".s2fa_box").remove();
+
+                        if (set2fa.closeOriginalPopup == true) {
+                            overlayBoxClose();
+                        }
 
                         $(window).unbind("resize.s2faResizing");
                         $(window).unbind("scroll.s2faScroll");
