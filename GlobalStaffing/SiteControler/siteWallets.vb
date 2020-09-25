@@ -531,7 +531,7 @@ Public Class siteWallets
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none' onchange='viewOnlyCheck(); matchOut()'><option value disabled>To Account</option>" & toOpt & "</select>")
+        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none' onchange='viewOnlyCheck(); matchOut()'><option value>To Account</option>" & toOpt & "</select>")
 
         html.Append("<span class='viewOnlyWarning d-none'>Transfering to <strong>""view only""</strong> wallet. Funds can't be retrieved.</span>")
 
