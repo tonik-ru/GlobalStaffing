@@ -210,7 +210,7 @@ Public Class siteTransactions
                             inputResetNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString <> "" AndAlso R("lastError").ToString <> ""
                         End If
                         Select Case confirmStatus
-                            Case 2, 3, 8  'cancelled complete
+                            Case eTransactionStatus.Complete, eTransactionStatus.Cancelled
                                 cancelAllowed = False
                             Case Else
                                 cancelAllowed = Common.ConvertInteger(R("cancelBy")) = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(Val(R("Type")))
@@ -306,7 +306,8 @@ Public Class siteTransactions
                         '"                <td Class=""d-none d-lg-table-cell nowrap"">T: " & FormatCurrency(Val(R("networkFee").ToString)) & "<br/>E: " & FormatCurrency(Math.Floor(Val(R("exchangeFee").ToString) / 100 * Val(R("subTotal").ToString) * 100) / 100) & "</td>" &
 
                         Dim HasPublicInvoice As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice
-                        html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"" data-id='" & R("id") & "'>" &
+                        Dim dataID As String = If(confirmStatus <> eTransactionStatus.Complete AndAlso confirmStatus <> eTransactionStatus.Cancelled, "data-id='" & R("id") & "'", "")
+                        html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"" " & dataID & ">" &
                         "                <td>" & CDate(R("createDate")).ToShortDateString & "<br/>" & CDate(R("createDate")).ToShortTimeString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & typeName & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & R("invoice").ToString & "</td>" &

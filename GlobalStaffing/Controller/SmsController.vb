@@ -29,6 +29,7 @@ Public Class SmsController
 
             If Not String.IsNullOrEmpty(request) Then
                 reason = Split(request, "~")(0)
+                url = Split(request, "~")(1)
 
                 If reason = "transactionHold" Then
                     Dim transactionID As Integer = Split(request, "~")(1)
@@ -36,6 +37,7 @@ Public Class SmsController
                     params.Add(New SqlClient.SqlParameter("@transationID", transactionID))
 
                     If Body.ToLower.Trim = "yes" Or Body.ToLower.Trim = "y" Then
+                        success = True
                         params.Add(New SqlClient.SqlParameter("@confirmed", 1))
                     Else
                         params.Add(New SqlClient.SqlParameter("@confirmed", 0))
@@ -43,9 +45,14 @@ Public Class SmsController
 
                     Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                     Dim dt As DataTable = DB.ExecuteDT(CN, "spProcessConfirmingTransaction", params.ToArray)
+
+                    If success Then
+                        SessionBasket.CurrentTheme(url).SendSMS(from, "Thank you for confirmation.")
+                    Else
+                        SessionBasket.CurrentTheme(url).SendSMS(from, "Response was not understood.")
+                    End If
                 Else
                     'various soft blocks  
-                    url = Split(request, "~")(1)
                     If Body.ToLower.Trim = "yes" Or Body.ToLower.Trim = "y" Then
                         Dim params As New List(Of SqlClient.SqlParameter)
                         params.Add(New SqlClient.SqlParameter("@id", 0))

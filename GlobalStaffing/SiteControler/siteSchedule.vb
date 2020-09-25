@@ -152,6 +152,13 @@ Public Class siteSchedule
             lastTransaction = CDate(R("lastTransaction")).ToShortDateString
         End If
 
+        Dim nextTransaction As String
+        If R("nextTransaction").ToString = "" OrElse R("nextTransaction") > Now Then
+            nextTransaction = "--"
+        Else
+            nextTransaction = CDate(R("nextTransaction")).ToShortDateString
+        End If
+
         Dim endDate As String = "--"
         If R("endDate").ToString <> "" Then
             If CDate(R("enddate")) > Today Then
@@ -171,6 +178,7 @@ Public Class siteSchedule
             "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & R("amount").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("coinCode").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & lastTransaction & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & nextTransaction & "</td>" &
             "                <td Class=""action"">" &
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>

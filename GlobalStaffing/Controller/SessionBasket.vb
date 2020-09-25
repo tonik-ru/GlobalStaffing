@@ -2647,7 +2647,7 @@ Public Class SessionBasket
         Dim finished As Boolean = False
 
         Select Case confirmStatus
-            Case 2, 3, 8  'cancelled , complete
+            Case eTransactionStatus.Complete, eTransactionStatus.Cancelled
                 finished = True
         End Select
 

@@ -130,12 +130,24 @@ Public Class siteProxy
                                            <thead>
                                                <th>Name</th>
                                                <th class=""text-center d-none d-lg-table-cell"">Proxy</th>
+                                               <th>Used By</th>
                                                <th></th>
                                            </thead>
                                            <tbody>")
 
                         For Each row2 As DataRow In row.GetChildRows("Items")
-                            html.Append(ItemRow(customerID, row2("id"), row2("name"), row2("proxy")))
+                            Dim usedBy As String = ""
+                            If row2("apps").ToString <> "" Then
+                                usedBy = "Apps: " & row2("apps").ToString
+                            End If
+                            If row2("profiles").ToString <> "" Then
+                                usedBy &= "Profiles: " & row2("profiles").ToString
+                            End If
+                            If usedBy = "" Then
+                                usedBy = "--"
+                            End If
+
+                            html.Append(ItemRow(customerID, row2("id"), row2("name"), row2("proxy"), usedBy))
                         Next
 
                         html.Append("      </tbody>
@@ -164,10 +176,11 @@ Public Class siteProxy
                                         <td><a href='javascript:void(0)' class='btn btn-xxs btn-primary round fr cb' onclick='addProxy(" & ID & ", this, " & CustomerID & ")'>Add proxy</a></td>
                                    </tr>"
     End Function
-    Private Shared Function ItemRow(CustomerID As Integer, ID As Integer, Name As String, Proxy As String) As String
+    Private Shared Function ItemRow(CustomerID As Integer, ID As Integer, Name As String, Proxy As String, UsedBy As String) As String
         Return "<tr Class=""gridRow"" data-rowid=""" & ID & """ onclick=""gridToggleRow(this)"">
                                         <td>" & Name & "</td>
                                         <td Class=""text-center d-none d-lg-table-cell"">" & Proxy & "</td>
+                                        <td>" & UsedBy & "</td>
                                         <td class='text-right'><a href='javascript:void(0)' class='text-danger' onclick='proxyRemovePre(" & ID & "," & CustomerID & ")'>Remove</a></td>
                                    </tr>"
     End Function
@@ -265,7 +278,7 @@ Public Class siteProxy
         SessionBasket.ProxyZones(CustomerID) = Nothing
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(ItemRow(CustomerID, DT.Rows(0)("id"), Name, Url))
+        res.Content = New StringContent(ItemRow(CustomerID, DT.Rows(0)("id"), Name, Url, ""))
         Return res
     End Function
 

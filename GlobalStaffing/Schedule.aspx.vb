@@ -24,6 +24,7 @@ Public Class Schedule
                     "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Last Transfer</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Next Transfer</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")

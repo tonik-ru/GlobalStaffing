@@ -166,7 +166,10 @@ Public Class PendingTransactionHandler
                     For Each T As Transaction In transactions
                         If Service1.isPaused(CustomerID) Then Return
                         currentTransaction = T
-                        Await ProcessStep1(T).ConfigureAwait(False)
+                        Dim result = Await ProcessStep1(T).ConfigureAwait(False)
+                        If result = False Then
+                            Return
+                        End If
                     Next
                     currentTransaction = Nothing
                 End If
@@ -548,7 +551,7 @@ Public Class PendingTransactionHandler
         Return te
     End Function
 
-    Private Async Function ProcessStep1(T As Transaction) As Task
+    Private Async Function ProcessStep1(T As Transaction) As Task(Of Boolean)
         'starting of transaction through reserves
         Dim pList As New List(Of SqlParameter)
         Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Pending
@@ -583,7 +586,7 @@ Public Class PendingTransactionHandler
             Else
                 T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
             End If
-            If amount <= 0 Then Return
+            If amount <= 0 Then Return True
             If T.ScheduleID > 0 Then
                 Dim availableBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                 If amount > availableBalance Then
@@ -620,9 +623,7 @@ Public Class PendingTransactionHandler
                             'End If
                             'if bal>=cf("needed")
                             Dim res = Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
-                            If res = False Then
-                                Return
-                            End If
+                            Return False
                             'End If
                         End If
                 End Select
@@ -637,7 +638,7 @@ Public Class PendingTransactionHandler
                         Dim fromAddress As String = GlobalStaffingCrypto.Crypto.GetWalletAddress(Wfrom.PrivateKey, fromCoin)
                         Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode, T.toAddress).ConfigureAwait(False)
                         If fromCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
-                            Return
+                            Return True
                         End If
                     End If
 
@@ -677,7 +678,7 @@ Public Class PendingTransactionHandler
                                 pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
 
                                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                                Return
+                                Return True
                             End If
                         End If
                     End If
@@ -739,7 +740,7 @@ Public Class PendingTransactionHandler
                         'Prepare intermediate wallet
                         Dim info = Await PrepareIntermediate(T, T.fromCoinCode, P, amount).ConfigureAwait(False)
                         If info Is Nothing Then
-                            Return
+                            Return True
                         ElseIf SessionBasket.TransactionCancelPending(T.id) Then
                             newConfirmStatus = eTransactionStatus.Cancelled
                         Else
@@ -781,7 +782,7 @@ Public Class PendingTransactionHandler
                                             pList.Add(New SqlParameter("@lastError", "Not enough funds."))
                                         End If
                                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                                        Return
+                                        Return True
                                     End If
                                 End If
                                 Throw New Exception("Error on process transaction wallet/binance in SendAsync", te?.LastError)
@@ -819,6 +820,8 @@ Public Class PendingTransactionHandler
                 GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
             End If
         End If
+
+        Return True
     End Function
 
     Private Async Function SavePossibleTxID(id As Integer, txID As String) As Task

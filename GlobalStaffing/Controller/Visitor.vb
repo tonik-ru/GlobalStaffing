@@ -288,20 +288,20 @@ Public Class Visitor
             OutsideAuthonticationNeeded = True
             OutsideAuthonticationReason = "Fingerprint not available"
 
-            LogError("Login", ex.ToString)
-            Return New DataItem() With {.ID = 1, .Value = "Browser verifiation is not avaialble"}
+            'LogError("Login", ex.ToString)
+            'Return New DataItem() With {.ID = 1, .Value = "Browser verifiation is not avaialble"}
 
-            'data("connection_type") = ""
-            'data("proxy") = ""
-            'data("vpn") = ""
-            'data("tor") = ""
-            'data("active_vpn") = ""
-            'data("active_tor") = ""
-            'data("recent_abuse") = ""
-            'data("bot_status") = ""
-            'data("abuse_velocity") = ""
-            'data("fraud_score") = 0
-            'LogError("login", ex.ToString)
+            data("connection_type") = ""
+            data("proxy") = ""
+            data("vpn") = ""
+            data("tor") = ""
+            data("active_vpn") = ""
+            data("active_tor") = ""
+            data("recent_abuse") = ""
+            data("bot_status") = ""
+            data("abuse_velocity") = ""
+            data("fraud_score") = 0
+            LogError("Login", ex.ToString)
         End Try
 
 
