@@ -219,6 +219,7 @@
                             width: 500,
                             customclass: "editModule text-center",
                             title: "Transaction Cancelled",
+                            hideX: true,
                             modal: false
                         });
                     },
@@ -239,6 +240,7 @@
                 customclass: "editModule text-center",
                 title: "Enter Invoice ID",
                 modal: true,
+                hideX: true,
                 onOpen: function () {
                 },
                 onClose: function () {
@@ -292,6 +294,7 @@
                             width: 1000,
                             customclass: "editModule gridEdit",
                             title: "Missing Records",
+                            hideX: true,
                             onOpen: function () {
                                 qTipLoad();
                                 document.querySelector(".OverlayBox").click()
@@ -345,11 +348,12 @@
                         if (cEl != null) {
                             cEl.closest(".gridRow").classList.add("editing");
                         }
-//<a href='javascript:void(0)' onclick='popupSaveInvoice()' class='btn btn-primary'>Save</a>
                         var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'><input type='hidden' id='hTransaction' name='hTransaction' value='" + transactionID + "'/><input type='hidden' id='hamount' name='hamount' value='" + amount + "'/><input type='hidden' id='htype' name='htype' value='" + type + "'/>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
                         overlayBox.setup({
                             content: content,
                             width: 1000,
+                            mobileSleek: true,
+                            hideX: true,
                             customclass: "editModule invoicePopup",
                             onClose: function () {
                                 if (cEl != null) {

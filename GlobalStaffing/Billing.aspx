@@ -58,7 +58,7 @@
 
                                             <div class="w100 dt AlignCenter text-center" style="max-width:340px;">
                                                 <p class="smaller">In order not to delay settlement of transactions, system needs to have available funds in Fee Account. Otherwise your transaction will take longer to complete.</p>
-                                                <a href='#' onclick='prepareReplenishSettings(this)' class='btn btn-primary btn-sm round'>Fund Manually</a>
+                                                <a href='javascript:void(0)' onclick='prepareReplenishSettings(this)' class='btn btn-primary btn-sm round'>Fund Manually</a>
                                             </div>
                                         </div>
                                         <div Class="form_regular w100 maxw100 borderRadius shadow-normal mb-0 mp0 mshadow_n mmb-2">
@@ -137,6 +137,7 @@
                         mobileSleek: true,
                         padding: "0px",
                         modal: true,
+                        hideX: true,
                         onOpen: function () {
                             //qTipLoad();
                         },

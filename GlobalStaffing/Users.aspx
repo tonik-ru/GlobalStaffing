@@ -22,7 +22,9 @@
                 content: content,
                 width: 600,
                 customclass: "editModule passChange",
-                title: "Password Change"
+                title: "Password Change",
+                mobileSleek: true,
+                hideX: true
             });
         }
 

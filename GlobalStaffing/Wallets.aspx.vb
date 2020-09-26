@@ -72,7 +72,7 @@ Public Class Wallets
                     html.Append("<div class='referralBox shadow-normal borderRadius bg-white scaleInSlight_3'>")
                     html.Append("   <div class='ref_box_hdr p15 dt w100 shadow_s bg-white borderRadius bbl0 bbr0'>")
                     html.Append("       <span class='p-r db fl cl' style='padding-left:38px;'><img src='/Content/icons/app/gift.svg' class='p-a l-l' width='31' style='top:2px;' /><span class='h6 t-6 db p0 m0'>Referral Payouts</span><span class='db' style='line-height:14px;'>Invite a friend and you'll earn <b>" & SessionBasket.CurrentTheme("").ProfitShareFriendAmount & "%</b> <a class='muted' style='font-size: 11px;' href='javascript:void(0)' onclick='referHelp()'>more info</a></span></span>")
-                    html.Append("       <a href='#' class='btn btn-primary fr cr mdn'>Invite</a>")
+                    html.Append("       <a href='javascript:void(0)' class='btn btn-primary fr cr mdn'>Invite</a>")
                     html.Append("   </div>")
                     html.Append("   <div class='ref_box_stats dt w100 tlf'>")
                     html.Append("       <div class='dtc text-center p-1 py-3'><span class='h5 t-6 db p0 text-warning mb-1'>" & FormatCurrency(stats.Value) & "</span><span class='muted small db'>Pending Payout</span></div>")
@@ -80,7 +80,7 @@ Public Class Wallets
                     html.Append("       <div class='dtc text-center p-1 py-3'><span class='h5 t-6 db p0 text-primary mb-1'>" & stats.Value3 & "</span><span class='muted small db'>Number of Referrals</span></div>")
                     html.Append("</div>") 'end ref_box_stats
                     html.Append("</div>") 'end referralBox
-                    html.Append("       <a href='#' class='btn btn-primary dn mdb mt-3'>Invite a Friend</a>")
+                    html.Append("       <a href='javascript:void(0)' class='btn btn-primary dn mdb mt-3'>Invite a Friend</a>")
                 End If
 
                 html.Append("   </div>") 'end col-5

@@ -492,6 +492,7 @@
                     customclass: "editModule gridEdit",
                     title: title,
                     modal: true,
+                    hideX: true,
                     onOpen: function () {
                         //qTipLoad();
                     },
@@ -572,6 +573,7 @@
             overlayBox.setup({
                 content: content,
                 width: 500,
+                hideX: true,
                 customclass: "editModule text-center",
                 title: "Account Removal",
                 modal: false
@@ -870,6 +872,7 @@
                     customclass: "editModule text-center newAccountType",
                     title: "Select Account Type",
                     mobileSleek: true,
+                    hideX: true,
                     modal: true,
                     onOpen: function () {
                         

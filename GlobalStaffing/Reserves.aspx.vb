@@ -47,7 +47,7 @@
                         <td>" & R.GetParentRow("Wallet").Item("name").ToString & "</td>
                         <td>" & R("coinCode").ToString.Trim & "</td>
                         <td>" & R("Address").ToString & "</td>
-                        <td class='text-right'><a href='#' onclick=""sendFunds(" & R("id") & ",'" & R("coinCode").trim & "'," & Val(R("balance").ToString) & ")"">" & Val(R("balance").ToString) & "</a></td>
+                        <td class='text-right'><a href='javascript:void(0)' onclick=""sendFunds(" & R("id") & ",'" & R("coinCode").trim & "'," & Val(R("balance").ToString) & ")"">" & Val(R("balance").ToString) & "</a></td>
                         </tr>
                     ")
                 Next

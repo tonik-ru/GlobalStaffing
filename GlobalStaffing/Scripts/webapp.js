@@ -357,6 +357,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
             width: popSize,
             customclass: "editModule gridEdit widget-form",
             modal: true,
+            hideX: true,
             mobileSleek: true,
             onOpen: function () {
                 if (el != -1) {
@@ -549,7 +550,9 @@ function gridRowRemove(x, id, arg1, arg2, ttl) {
         width: 500,
         customclass: "editModule text-center",
         title: title,
-        modal: false
+        modal: false,
+        hideX: true,
+        mobileSleek: true
     });
 }
 
@@ -584,7 +587,8 @@ function removePayee(context, id) {
         customclass: "editModule text-center",
         title: "Payee Removal",
         modal: false,
-        mobileSleek:true
+        mobileSleek: true,
+        hideX: true
     });
     $("body, html").removeClass("hideScrollBar contextOpen");
 }
@@ -1142,7 +1146,7 @@ function quickDeposit(account) {
                     customclass: "quickDeposit",
                     title: "",
                     modal: true,
-                    hideX: false,
+                    hideX: true,
                     mobileSleek: true,
                     onOpen: function () {
                         
@@ -1239,7 +1243,7 @@ function toggleActive(el, parnt, closeonblur, run, slidetoview) {
                     if (target != element && target.closest(element).length <= 0) {
                         element.removeClass("active");
                         $("body").unbind("click.toggleActiveFunction");
-                        $("body").unbind("resize.contextmenu");
+                        //$("body").unbind("resize.contextmenu");
                     }
                 });
             }, 0);
@@ -1348,17 +1352,20 @@ function gsContextMenu(element, event) {
             cb.blur();
             $("#gs_mob_close").remove();
             jQuery.event.trigger('gsContextMenuClose');
-            if ($(".OverlayBoxWrapper").length == 0) {
-                $("body, html").removeClass("hideScrollBar contextOpen");
+            let bodyhtml = $("body, html");
+            if (bodyhtml.hasClass("hideScrollBar")) {
+                bodyhtml.removeClass("hideScrollBar");
             }
+            bodyhtml.removeClass("contextOpen");
+
             $("body").unbind("click.toggleActiveFunction");
-            $("body").unbind("resize.contextmenu");
+            //$("body").unbind("resize.contextmenu");
             $(document).unbind("keydown.gscontext");
         } else {
             if (!isSearch) {
                 $(".gsContextMenu.active").removeClass("active");
                 $("body").unbind("click.toggleActiveFunction");
-                $("body").unbind("resize.contextmenu");
+                //$("body").unbind("resize.contextmenu");
                 $(document).unbind("keydown.gscontext");
                 context.append("<div id='gs_mob_close' style='top:-40px;'></div>");
                 cb.addClass("active");
@@ -1688,6 +1695,7 @@ function gsContextMenu(element, event) {
                 } else {
                     // is not search or hover
                     if (isMobile && window.screen.width < 768) {
+                        /* context menu mobile open */
                         $("body, html").addClass("hideScrollBar contextOpen");
                     } else {
                         if (isDropDown) {
@@ -1748,12 +1756,15 @@ function gsContextMenu(element, event) {
                     cb.removeClass("active");
                     $("#gs_mob_close").remove();
                     $("body").unbind("click.toggleActiveFunction");
-                    $("body").unbind("resize.contextmenu");
+                    //$("body").unbind("resize.contextmenu");
                     $(document).unbind("keydown.gscontext");
                     jQuery.event.trigger('gsContextMenuClose');
-                    if ($(".OverlayBoxWrapper").length == 0) {
-                        $("body, html").removeClass("hideScrollBar contextOpen");
+                    let bodyhtml = $("body, html");
+                    if (bodyhtml.hasClass("hideScrollBar")) {
+                        bodyhtml.removeClass("hideScrollBar");
                     }
+                    bodyhtml.removeClass("contextOpen");
+
                     if (cb.closest(".ac_wrap_tmp").length > 0) {
                         clearTimeout(cMoutTmr);
                         cMoutTmr = setTimeout(function () {
@@ -1844,14 +1855,14 @@ function gsContextMenu(element, event) {
             $(window).bind("orientationchange.context", function () {
                 gsContextMenuClose();
             });
-            $(window).bind("resize.contextmenu", function () {
-                setTimeout(function () {
-                    if (isMobile && window.screen.width < 768) {
-                        let ct = context.position().top - 40;
-                        $("#gs_mob_close").css({ "top": ct + "px" });
-                    }
-                }, 300);
-            });
+            //$(window).bind("resize.contextmenu", function () {
+            //    setTimeout(function () {
+            //        if (isMobile && window.screen.width < 768) {
+            //            let ct = context.position().top - 40;
+            //            $("#gs_mob_close").css({ "top": ct + "px" });
+            //        }
+            //    }, 300);
+            //});
         }, 0);
     });
     }, 50);
@@ -1907,16 +1918,19 @@ function gsContextMenuClose() {
     $(".gsContextMenu").blur();
     $("#gs_mob_close").remove();
     jQuery.event.trigger('gsContextMenuClose');
-    if ($(".OverlayBoxWrapper").length == 0) {
-        $("body, html").removeClass("hideScrollBar contextOpen");
+    let bodyhtml = $("body, html");
+    if (bodyhtml.hasClass("hideScrollBar")) {
+        bodyhtml.removeClass("hideScrollBar");
     }
+    bodyhtml.removeClass("contextOpen");
+
     if ($(".ac_wrap_tmp.contextHover").length > 0 && !isMouseDown) {
         $(".ac_wrap_tmp.contextHover .gs_cmw, .gs_sub_cmw").remove();
         $(".ac_wrap_tmp.contextHover").contents().unwrap();
     }
     $("*[data-hover].active").removeClass("active");
     $("body").unbind("click.toggleActiveFunction");
-    $("body").unbind("resize.contextmenu");
+    //$("body").unbind("resize.contextmenu");
     $(window).unbind("orientationchange.context");
     $(document).unbind("keydown.gscontext");
 }
@@ -2637,7 +2651,8 @@ function showAddressQR(address, url, displayname) {
         width: 480,
         padding: '0px',
         customclass: "editModule shpwAddressQR",
-        mobileSleek:true,
+        mobileSleek: true,
+        hideX: false,
         onOpen: function () {
             loading ? loading.classList.remove("visible") : void 0;
             overlayBox.setsize();

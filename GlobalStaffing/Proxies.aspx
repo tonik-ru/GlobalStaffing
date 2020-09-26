@@ -72,7 +72,8 @@
                 width: 500,
                 customclass: "editModule text-center",
                 title: "Account Removal",
-                modal: false
+                modal: false,
+                hideX: true,
             });
         }
 

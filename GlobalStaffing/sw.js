@@ -1,5 +1,5 @@
-var cachePriorityHigh = 'v1.334:static'; // this version MUST match versions in site.master.vb and in this file under cachePriorityHigh mergeresources list
-var cachePriorityLow = 'v9.01:static';
+var cachePriorityHigh = 'v1.335:static'; // this version MUST match versions in site.master.vb and in this file under cachePriorityHigh mergeresources list
+var cachePriorityLow = 'v9.02:static';
 
 // during the install phase you usually want to cache static assets
 self.addEventListener('install', function(e) {
@@ -7,10 +7,10 @@ self.addEventListener('install', function(e) {
     e.waitUntil(
         caches.open(cachePriorityHigh).then(function(cache) {
             return cache.addAll([
-                './mergeResource.ashx?type=1&v=1.334',
-                './mergeResource.ashx?type=2&v=1.334',
-                './mergeResource.ashx?type=3&v=1.334',
-                './mergeResource.ashx?type=4&v=1.334',
+                './mergeResource.ashx?type=1&v=1.335',
+                './mergeResource.ashx?type=2&v=1.335',
+                './mergeResource.ashx?type=3&v=1.335',
+                './mergeResource.ashx?type=4&v=1.335',
                 './Content/icons/icons.svg',
             ]).then(function() {
                 self.skipWaiting();

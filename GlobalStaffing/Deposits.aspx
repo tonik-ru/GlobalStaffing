@@ -59,7 +59,7 @@
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <div class="dropdown show dep_widget_curdd">
-                                      <a class="btn btn-default dropdown-toggle" href="#" role="button" id="dep_curDD" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                      <a class="btn btn-default dropdown-toggle" href="javascript:void(0)" role="button" id="dep_curDD" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         Select
                                       </a>
                                       <div class="dropdown-menu" aria-labelledby="dep_curDD">

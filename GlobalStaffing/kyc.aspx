@@ -51,6 +51,7 @@
                     mobileSleek: true,
                     padding: "0px",
                     modal: true,
+                    hideX: true,
                     onOpen: function () {
                         //qTipLoad();
                     },

@@ -102,7 +102,7 @@ Public Class siteProxy
                 End If
 
                 If DS IsNot Nothing Then
-                    html1.Append("<a href='#' onclick='addZone(" & customerID & ","""")' class='btn btn-primary wire round fr cb mb-3'><svg class='icon-add-plus svg-14'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'></use></svg> Create New Zone</a>")
+                    html1.Append("<a href='javascript:void(0)' onclick='addZone(" & customerID & ","""")' class='btn btn-primary wire round fr cb mb-3'><svg class='icon-add-plus svg-14'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'></use></svg> Create New Zone</a>")
                 End If
 
                 If DS Is Nothing OrElse DS.Tables(0).Rows.Count = 0 Then

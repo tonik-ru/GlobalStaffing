@@ -514,18 +514,18 @@ Public Class siteUsers
         If C.Tag <> "" Then
             text &= "<div class='log_cmpt_grp'>"
             If count > 10 Then
-                text &= "<a href='#' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, "Unpin User", "Pin User") & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this, " & CInt(PopupView) & ");'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
+                text &= "<a href='javascript:void(0)' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, "Unpin User", "Pin User") & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this, " & CInt(PopupView) & ");'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
             End If
             text &= "<span class='log_cmpt_comp'>" & C.Tag & "</span><span class='log_cmpt_name'>" & name & "</span>"
         Else
             text &= "<div class='log_cmpt_grp no_group'>"
             If count > 10 Then
-                text &= "<a href='#' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, "Unpin User", "Pin User") & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this, " & CInt(PopupView) & ");'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
+                text &= "<a href='javascript:void(0)' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, "Unpin User", "Pin User") & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this, " & CInt(PopupView) & ");'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
             End If
             text &= "<span class='log_cmpt_name'>" & name & "</span>"
         End If
         If PopupView = False AndAlso C.MasterUserID = UserID Then
-            text &= "<a href='#' class='log_cmpt_edit' data-tooltip='Edit group name' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """, this);'><svg class='icon-pencil-square-o'><use xlink:href='/Content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>"
+            text &= "<a href='javascript:void(0)' class='log_cmpt_edit' data-tooltip='Edit group name' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """, this);'><svg class='icon-pencil-square-o'><use xlink:href='/Content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>"
         End If
         text &= "</div>" 'end log_cmpt_grp
 

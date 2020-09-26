@@ -25,6 +25,7 @@
                     width: 400,
                     customclass: "transferFunds card text-center",
                     mobileSleek: true,
+                    hideX: true,
                     padding:"0px",
                     modal: true,
                     onOpen: function () {
@@ -101,6 +102,7 @@
                 width: 400,
                 customclass: "editModule gridEdit text-center",
                 modal: true,
+                hideX: true,
                 mobileSleek: true,
                 onOpen: function () {
                     //qTipLoad();
@@ -124,6 +126,7 @@
                     width: 400,
                     customclass: "transferFunds text-center",
                     mobileSleek: true,
+                    hideX: true,
                     padding:"0px",
                     modal: true,
                     onOpen: function () {
@@ -221,6 +224,7 @@
                 width: 400,
                 customclass: "editModule gridEdit text-center",
                 modal: true,
+                hideX: true,
                 mobileSleek: true,
                 onOpen: function () {
                     //qTipLoad();
@@ -233,13 +237,21 @@
         }
 
         function setAmountLimits(c) {
+            event.preventDefault();
             let currency = c || "USDC";
-
         }
 
         var t1;
         function calcTransferAmount(x, t) {
+
             if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
+            let reFocusInput = true;
+            if (isMobile) {
+                reFocusInput = false;
+                if (event instanceof KeyboardEvent) {
+                    reFocusInput = true;
+                }
+            }
 
             let input = x || "";
             if (input == "" || input == "switch") {
@@ -310,8 +322,11 @@
                             let CoinTo = data['CoinTo'] || "";
                             let CoinCurrency = data['CoinCurrency'] || "";
 
-                            input.click();
-                            input.focus();
+                            if (reFocusInput) {
+                                input.click();
+                                input.focus();
+                                console.log("input focused");
+                            }
 
                             /* save amount in local storage for confirmation/2fa */
                             localStorage.setItem("sendAmount", amount);
@@ -622,7 +637,9 @@
                 width: 500,
                 customclass: "editModule text-center",
                 title: "Account Removal",
-                modal: false
+                modal: false,
+                mobileSleek: true,
+                hideX: true
             });
         }
 

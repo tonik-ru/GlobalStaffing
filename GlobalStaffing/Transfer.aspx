@@ -704,6 +704,7 @@ function invoiceCopyLastPaid(x) {
                     customclass: "editModule gridEdit widget-form",
                     modal: true,
                     mobileSleek: true,
+                    hideX: true,
                     onOpen: function () {
                         profilesEditXtra();
                     },
@@ -761,6 +762,8 @@ function invoiceCopyLastPaid(x) {
             overlayBox.setup({
                 content: content,
                 width: 600,
+                mobileSleek: true,
+                hideX: true,
                 customclass: "editModule passChange",
                 title: "Destination Wallet Address"
             });
@@ -1106,6 +1109,7 @@ function invoiceCopyLastPaid(x) {
                 width: 460,
                 customclass: "gc-popup quickpay",
                 modal: true,
+                hideX: false,
                 mobileSleek: true,
                 onOpen: function () {
                     paintPayees();

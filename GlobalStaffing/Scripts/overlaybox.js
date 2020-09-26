@@ -29,6 +29,7 @@ function overlayBoxClose() {
 
     $(window).unbind("resize.overlayBoxResizing");
     $(window).unbind("scroll.mobileSleek");
+    //$(window).unbind("scroll.mobilescroll");
     $("html").removeClass("oBoxMobile");
 
     if (typeof overGallerySlider != "undefined") {
@@ -68,9 +69,10 @@ var overlayBox = {
             WW = $(window).width();
             WH = $(window).height();
             $('.OverlayBoxBG').width(WW).height(WH).show();
-            if (!isMobile) {
-                overlayBox.setsize();
-            }
+            //if (!isMobile) {
+            //    overlayBox.setsize();
+            //}
+            overlayBox.setsize();
         });
 
         catchEnterKey(true);
@@ -165,7 +167,7 @@ var overlayBox = {
         }
 
         var closeButton = "";
-        if (settings.hideX) {
+        if (settings.hideX == true) {
             closeButton = "";
         } else {
             closeButton = "<div class='OverlayBoxClose'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></div>";
@@ -318,6 +320,7 @@ var overlayBox = {
 
             $(window).unbind("resize.overlayBoxResizing");
             $(window).unbind("scroll.mobileSleek");
+            //$(window).unbind("scroll.mobilescroll");
             $("html").removeClass("oBoxMobile");
 
             if (typeof overGallerySlider != "undefined") {
@@ -355,6 +358,7 @@ var overlayBox = {
 
     },
     setsize: function (width) {
+        console.log("ob setsize");
         if (settings.height == null) {
             contentHeight = $('.OverlayBoxWrapper').outerHeight(true);
         } else {
@@ -362,12 +366,21 @@ var overlayBox = {
         }
         contentWidth = settings.width;
         setWidth = settings.width;
+
+        let extraTop = 40;
+        if (isMobile) {
+            if (settings.hideX == true) {
+                extraTop = 10;
+            } else {
+                extraTop = 37;
+            }
+        }
+
         /* If OverlayBox is in popup mode, not full screen - format */
         if (settings.format != "full") {
             /* If Resize is NOT allowed */
 
             if (settings.resize == false) {
-
                 if (WW < contentWidth || WW < setWidth) {
                     contentWidth = WW - 60;
                     setWidth = WW - 60;
@@ -406,10 +419,6 @@ var overlayBox = {
                         /* popup bigger than screen */
                         $('body, html').removeClass('hideScrollBar');
                         $('.OverlayBoxWrapper').width(setWidth);
-                        let extraTop = 40;
-                        if (isMobile) {
-                            extraTop = 10;
-                        }
                         if (settings.height == null) {
                             $('.OverlayBoxWrapper').css({ "position": "absolute", "top": $(window).scrollTop() + extraTop, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
                         } else {
@@ -529,6 +538,28 @@ var overlayBox = {
         }
         catchEnterKey(true);
 
+        //$(window).unbind("scroll.mobilescroll");
+        //let obw = $(".OverlayBoxWrapper");
+        //let obwH = obw.outerHeight();
+        //let wind = $(window);
+        //$(window).bind("scroll.mobilescroll", function () {
+        //    obwH = obw.outerHeight();
+        //    let obwpt = obw.offset().top;
+        //    let allowTop = wind.scrollTop() - obwpt + extraTop;
+        //    let allowBottom = obwpt + obwH + 10;
+
+        //    if (allowTop < 0) {
+        //        //wind.scrollTop(obwpt - extraTop);
+        //        let a1 = obwpt - extraTop;
+        //        window.scroll(0, a1);
+        //    } else if ((wind.scrollTop() + WH + 10) > allowBottom) {
+        //        //wind.scrollTop(obwpt + (obwH - WH + 17) );
+        //        let a2 = obwpt + (obwH - WH + 17);
+        //        window.scroll(0, a2);
+        //        //console.log(wind.scrollTop() + WH + " and " + allowBottom);
+        //    }
+        //});
+
     }
 };
 
@@ -558,7 +589,7 @@ function aRelOverlayBox() {
                 '<div class="sGalleryPagWrapper">' +
                 '   <div class="sGalleryTitle">' + productN + '</div>' +
                 '   <div class="swiper-pagination sgalleryPag"></div>' +
-                '   <a href="#" class="CloseOverlayBoxLink btn btn-primary btn-block btn-sm">Close the Gallery</a>' +
+                '   <a href="javascript:void(0)" class="CloseOverlayBoxLink btn btn-primary btn-block btn-sm">Close the Gallery</a>' +
                 '</div>';
 
             overlayBox.setup({

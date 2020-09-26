@@ -139,6 +139,7 @@
                 width: 500,
                 customclass: "editModule text-center",
                 title: "Destination Wallet Address",
+                hideX: true,
                 modal: true
             });  
         }
