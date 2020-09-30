@@ -151,6 +151,9 @@ Public MustInherit Class HandlerBase
         RefundWallet = GlobalStaffing.Common.ConvertString(R("refundWallet"))
         refundWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("refundWalletPrivateKeyID"))
         RefundWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletLastBlock"))
+        RefundWalletBTC = GlobalStaffing.Common.ConvertString(R("refundWalletBTC"))
+        refundWalletBTCPrivateKeyID = GlobalStaffing.Common.ConvertString(R("refundWalletBTCPrivateKeyID"))
+        RefundWalletBTCLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletBTCLastBlock"))
         reserveID = GlobalStaffing.Common.ConvertLong(R("reserveID"))
         ThemeURL = GlobalStaffing.Common.ConvertString(R("themeURL"))
         Customer = New Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"))
@@ -343,6 +346,27 @@ Public MustInherit Class HandlerBase
     End Property
 
     Property RefundWalletLastBlock As ULong
+
+    Property RefundWalletBTC As String
+    Protected refundWalletBTCPrivateKeyID As String
+    Private _RefundWalletBTCPrivateKey As String
+    ReadOnly Property RefundWalletBTCPrivateKey As String
+        Get
+            If String.IsNullOrEmpty(_RefundWalletBTCPrivateKey) Then
+                Try
+                    _RefundWalletBTCPrivateKey = Common.GetVaultStringAsync(refundWalletBTCPrivateKeyID).GetAwaiter().GetResult()
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception("Wrong data in refundWalletBTCPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _RefundWalletBTCPrivateKey
+        End Get
+    End Property
+
+    Property RefundWalletBTCLastBlock As ULong
 
     Public ReadOnly Property CheckingWallet As CustomerAccount
         Get

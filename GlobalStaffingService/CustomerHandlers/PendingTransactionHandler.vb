@@ -1331,12 +1331,19 @@ Public Class PendingTransactionHandler
 
 
     Public Async Function Refund(T As Transaction, coin As CryptoCoin, ip As IntermediateProfile) As Task
-        If ip IsNot Nothing AndAlso Not String.IsNullOrEmpty(RefundWallet) AndAlso GlobalStaffing.Common.isValidCoinAddress(coin.CoinCode, RefundWallet) Then
+        Dim refundAddress As String = T.fromAddress
+        If IncomingAddress.ToLower = refundAddress.ToLower Then
+            If coin.isEthBlockchain Then
+                refundAddress = RefundWallet
+            End If
+        End If
+        'If ip IsNot Nothing AndAlso ((coin.isEthBlockchain AndAlso Not String.IsNullOrEmpty(RefundWallet) AndAlso GlobalStaffing.Common.isValidCoinAddress(coin.CoinCode, RefundWallet)) OrElse (coin.isBtcBlockchain AndAlso Not String.IsNullOrEmpty(RefundWalletBTC) AndAlso GlobalStaffing.Common.isValidCoinAddress(coin.CoinCode, RefundWalletBTC))) Then
+        If ip IsNot Nothing AndAlso ((coin.isEthBlockchain AndAlso Not String.IsNullOrEmpty(refundAddress) AndAlso GlobalStaffing.Common.isValidCoinAddress(coin.CoinCode, refundAddress)) OrElse coin.isBtcBlockchain) Then
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", -1))
             pList.Add(New SqlParameter("@customerID", CustomerID))
             pList.Add(New SqlParameter("@fromWallet", If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet)))
-            pList.Add(New SqlParameter("@toWallet", RefundWallet))
+            pList.Add(New SqlParameter("@toWallet", refundAddress))
             pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
             pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
             pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
@@ -1357,7 +1364,7 @@ Public Class PendingTransactionHandler
                 Dim txID = dt.Rows(0)("txID").ToString
                 If txID = "" Then
                     Dim rT As New Transaction With {.id = tID, .Details = New List(Of TransactionDetail)}
-                    Dim te = Await SendAsync(CN, rT, 0, 0, 0, If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), If(coin.isBtcBlockchain, ip.privateKeyBTC, ip.privateKey), Nothing, If(coin.isBtcBlockchain, ip.privateKeyIDBTC, ip.privateKeyID), Nothing, RefundWallet, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
+                    Dim te = Await SendAsync(CN, rT, 0, 0, 0, If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), If(coin.isBtcBlockchain, ip.privateKeyBTC, ip.privateKey), Nothing, If(coin.isBtcBlockchain, ip.privateKeyIDBTC, ip.privateKeyID), Nothing, refundAddress, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
                     If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on Refund in SendAsync", te?.LastError)
 
                     If Not String.IsNullOrEmpty(te.TxID) Then

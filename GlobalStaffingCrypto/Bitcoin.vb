@@ -104,7 +104,11 @@ Public Class Bitcoin
         Dim key As New BitcoinSecret(privateKey)
         If String.IsNullOrEmpty(feeRate) Then feeRate = "average"
         Dim Coins = (Await GetUtxoList(key.GetAddress(ScriptPubKeyType.Legacy).ToString, amount, feeRate).ConfigureAwait(False)).ToList
-
+        Dim AvailableAmount = Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC))
+        Dim neededAmount = amount + _RecommendedFeeRate(feeRate) * 226
+        If AvailableAmount < amount Then
+            Throw New Exception("Not enough funds to send transaction + fee. Available amount: " & AvailableAmount.ToString() & " Needed: " & neededAmount.ToString() & " (amount: " & amount.ToString() & " + fee: " & (neededAmount - amount).ToString() & ")")
+        End If
         Dim builder = Network.Main.CreateTransactionBuilder()
         builder.OptInRBF = True
         Dim t As Transaction = Nothing
@@ -113,19 +117,19 @@ Public Class Bitcoin
                 .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
                 .BuildTransaction(True)
         Catch ex As NBitcoin.NotEnoughFundsException
-            Dim Missing = DirectCast(ex.Missing, NBitcoin.Money).ToDecimal(MoneyUnit.Satoshi)
-            If Missing <= _RecommendedFeeRate(feeRate) * 226 Then
-                builder = Network.Main.CreateTransactionBuilder()
+            'Dim Missing = DirectCast(ex.Missing, NBitcoin.Money).ToDecimal(MoneyUnit.Satoshi)
+            'If Missing <= _RecommendedFeeRate(feeRate) * 226 Then
+            builder = Network.Main.CreateTransactionBuilder()
                 Try
                     t = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network.Main), New Money(amount, MoneyUnit.Satoshi)) _
                         .SubtractFees().SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
                         .BuildTransaction(True)
                 Catch expt As Exception
-                    Throw New Exception("Error while building transaction", expt)
+                    Throw New Exception("Error while building transaction with reduced amount", expt)
                 End Try
-            Else
-                Throw New Exception("Error while building transaction", ex)
-            End If
+            'Else
+            '    Throw New Exception("Error while building transaction", ex)
+            'End If
         Catch ex As Exception
             Throw New Exception("Error while building transaction", ex)
         End Try
