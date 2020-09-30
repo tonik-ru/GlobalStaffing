@@ -1897,6 +1897,10 @@ Public Class PendingTransactionHandler
                                     Await FakeRefund(T).ConfigureAwait(False)
                                     newConfirmStatus = eTransactionStatus.Cancelled
                                     pList.Add(New SqlParameter("@lastError", te.LastError?.ToString()))
+                                    Try
+                                        Await GlobalStaffingCrypto.Crypto.CancelTask(res.TaskID)
+                                    Catch ex As Exception
+                                    End Try
                                 Else
                                     newConfirmStatus = eTransactionStatus.Step7
                                     pList.Add(New SqlParameter("@txID", te.TxID))

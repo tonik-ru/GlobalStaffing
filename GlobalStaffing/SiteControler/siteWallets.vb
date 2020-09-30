@@ -654,6 +654,29 @@ Public Class siteWallets
                 End If
             End If
 
+            If WalletFrom.CoinCode.ToLower = "btc" Then
+                Dim cc = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "btc").Value
+                Dim C = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = cc.ID, .Decimals = Val(cc.Value2), .ContractAddress = cc.Value3}
+
+                Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C)).GetAwaiter.GetResult())
+                Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
+                Dim neededAmount As Decimal
+                If CoinCurrency.CoinCode.ToLower <> "btc" Then
+                    neededAmount = CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USD", coinAmount).GetAwaiter.GetResult
+                    neededAmount = CoinRates.GetAmountFromFiatAsync("BTC", "USD", neededAmount).GetAwaiter.GetResult
+                Else
+                    neededAmount = coinAmount
+                End If
+
+                Dim btcFees As Decimal = GasMgr.NetworkFee(WalletFrom.CoinCode, eTransferSpeed.Normal)
+                If neededAmount > coinAmount Then
+                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer.<br/>Maximum Amount: " & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
+                ElseIf neededAmount > coinAmount - btcFees Then
+                    'todo need make warning
+                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer and cover the fee.<br/>Maximum Amount: " & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
+                End If
+            End If
+
             If errors.Count = 0 Then
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                 Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
