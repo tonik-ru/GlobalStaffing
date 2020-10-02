@@ -29,8 +29,7 @@ Public Class Exchanges
 
 
             Dim reader = New AppSettingsReader()
-            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "ETH").Value
-            Dim C = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "ETH", .Decimals = Val(coin.Value2), .ContractAddress = ""}
+            Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "ETH").Value
             Dim EntryWallet = reader.GetValue("EthReplenishmentFromAddress", GetType(String))
             Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(EntryWallet, C)).GetAwaiter.GetResult())
             Dim ethAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))

@@ -1008,8 +1008,7 @@ Public Class SessionBasket
                     balance.Add(New DataItem With {.ID = "wallet", .Value = 0, .Value2 = pending})
 
 
-                    Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
-                    Dim C As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "USDC", .Decimals = Val(coin.Value2), .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"}
+                    Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
                     For Each W As Account In CurrentVisitor()?.ActiveCustomer?.Accounts
                         If W.Type <> eAccountType.IncomeWallet Then
                             Continue For

@@ -161,7 +161,7 @@ Public Class siteProfiles
         Dim aCoin As String = "Select a Coin"
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Coin:</label><div class='col-sm-9'>
             <select id='cboCoin' name='cboCoin' class='form-control d-none' onchange='profilesEditXtra()'><option value=''>Select a Coin</option>")
-        For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+        For Each coin As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
             html.Append("<option value='" & coin.Key & "' " & If(Profile.toCoinCode = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
             coins &= "<span class='gs_cm_item " & If(Profile.toCoinCode = coin.Key, "active", "") & "' value='" & coin.Key & "' " & If(Profile.toCoinCode = coin.Key, " selected='selected' ", "") & "> <span class='p-r' style='top:-2px;'><img style='width:21px; height:21px;' src='/Content/icons/crypto/" & coin.Key.ToLower & ".svg' /><span class='p-r ml-1' style='top:2px;'>" & coin.Key & "</span></span> </span>"
             If Profile.toCoinCode = coin.Key Then

@@ -398,15 +398,12 @@ Public Class siteWallets
 
 
 
-            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
-            Dim CoinFrom = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = WalletFrom.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+            Dim CoinFrom = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
 
             Dim coinCode As String = If(WalletTo.CoinCode = "USD" OrElse WalletTo.CoinCode = "", "USDC", WalletTo.CoinCode)  'needed for debit Visa card, as its USD
-            coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = coinCode).Value
-            Dim CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+            Dim CoinTo = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = coinCode).Value
 
-            coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
-            Dim CoinCurrency = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
 
             Dim usdcAmount As Decimal
             If CoinCurrency.CoinCode = "USDC" Then
@@ -539,7 +536,7 @@ Public Class siteWallets
 
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
         Dim dd As String = ""
-        For Each C As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+        For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
             dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & SessionBasket.RoundingDigits(C.Key) & "' onclick='setAmountLimits(""" & C.Key & """); calcTransferAmount(""switch"", this)'>" & C.Key & "</a>"
         Next
 
@@ -609,8 +606,7 @@ Public Class siteWallets
             errors = result.Errors
 
         ElseIf errors.Count = 0 Then
-            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
-            Dim CoinCurrency = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
             Dim usdcAmount As Decimal
             If CoinCurrency.CoinCode = "USDC" Then
                 usdcAmount = amount
@@ -655,8 +651,7 @@ Public Class siteWallets
             End If
 
             If WalletFrom.CoinCode.ToLower = "btc" Then
-                Dim cc = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "btc").Value
-                Dim C = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = cc.ID, .Decimals = Val(cc.Value2), .ContractAddress = cc.Value3}
+                Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "btc").Value
 
                 Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C)).GetAwaiter.GetResult())
                 Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
@@ -744,8 +739,7 @@ Public Class siteWallets
                 fromCoin = WalletFrom.CoinCode
             End If
 
-            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
-            Dim CoinCurrency = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
             Dim usdcAmount As Decimal
             Dim amount As Decimal = Val(ReqParams("txtAmount"))
             If CoinCurrency.CoinCode = "USDC" Then

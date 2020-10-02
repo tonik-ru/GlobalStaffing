@@ -748,8 +748,7 @@ Public Class siteTransfer
         Else
             output.Amount = info.Price
             output.Asset = info.Asset
-            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
-            Dim CoinCurrency = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
             Dim usdcAmount As Decimal
             If CoinCurrency.CoinCode = "USDC" Then
                 usdcAmount = output.Amount
@@ -812,8 +811,7 @@ Public Class siteTransfer
         Dim amount As Decimal
 
         Dim inputWallet As Account = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
-        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = inputWallet.CoinCode).Value
-        Dim inputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = inputWallet.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+        Dim inputCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = inputWallet.CoinCode).Value
         Dim outputCoin As GlobalStaffingCrypto.CryptoCoin
         Dim currencyCoin As GlobalStaffingCrypto.CryptoCoin
         Dim Profile As DataRow = Nothing
@@ -823,20 +821,17 @@ Public Class siteTransfer
         End If
 
         If ReqParams("cboCurrency") <> "" Then
-            coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
-            currencyCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+            currencyCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
 
             If Profile Is Nothing Then
                 outputCoin = currencyCoin
             ElseIf {"GBP", "EUR"}.Contains(Profile("toCoinCode").ToUpper) Then
                 outputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile("toCoinCode").ToUpper, .Decimals = 0, .ContractAddress = ""}
             Else
-                coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile("toCoinCode")).Value
-                outputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+                outputCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile("toCoinCode")).Value
             End If
         Else
-            coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile("toCoinCode")).Value
-            outputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+            outputCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile("toCoinCode")).Value
             currencyCoin = inputCoin
         End If
 
@@ -966,7 +961,7 @@ Public Class siteTransfer
         If Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw Then
             dd = ""
         Else
-            For Each C As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Where(Function(x) x.Key = "USDC" OrElse x.Key = Profile.toCoinCode)
+            For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Where(Function(x) x.Key = "USDC" OrElse x.Key = Profile.toCoinCode)
                 dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & SessionBasket.RoundingDigits(C.Key) & "' onclick=""estimateTotal('switch', this)"">" & C.Key & "</a>"
             Next
             dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>

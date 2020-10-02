@@ -1018,7 +1018,7 @@ Public Class PendingTransactionHandler
                 Catch ex As Exception
                     Logger.Log("PendingTransactionHandler.runAsync ProcessStep4 customerID: " & CustomerID & " / tID: " & T.id, ex)
                 End Try
-            ElseIf T.type = eTransactionType.ServiceFee Then
+            ElseIf T.type = eTransactionType.ServiceFee AndAlso newConfirmStatus = eTransactionStatus.Complete Then
                 resetCache = True
             End If
             pList.Add(New SqlParameter("@id", T.id))
@@ -1075,7 +1075,7 @@ Public Class PendingTransactionHandler
             If String.IsNullOrEmpty(T.toAddress) = False Then
                 GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
             End If
-            If T.type = eTransactionType.ServiceFee Then
+            If T.type = eTransactionType.ServiceFee OrElse T.type = eTransactionType.ServiceReplenish Then
                 GlobalStaffing.SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
             End If
         End If
@@ -1332,7 +1332,7 @@ Public Class PendingTransactionHandler
 
     Public Async Function Refund(T As Transaction, coin As CryptoCoin, ip As IntermediateProfile) As Task
         Dim refundAddress As String = T.fromAddress
-        If IncomingAddress.ToLower = refundAddress.ToLower Then
+        If IncomingAddress.ToLower = refundAddress.ToLower AndAlso (ServiceFee > 0 OrElse TaxFee > 0) Then
             If coin.isEthBlockchain Then
                 refundAddress = RefundWallet
             End If

@@ -216,7 +216,7 @@ Public Class siteAccounts
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ data-rowname=""" & R("name").ToString & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & name & "</td>" &
-            "                <td class='nowrap'>" & If(R("bankName").ToString <> "", R("bankName"), "USDC") & "</td>" &
+            "                <td class='nowrap'>" & R("bankName").ToString & "</td>" &
             "                <td class='nowrap d-none d-lg-table-cell'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a></td>" &
             "                <td class='nowrap d-none d-lg-table-cell'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
             "                <td Class=""action"">" &
@@ -688,7 +688,7 @@ Public Class siteAccounts
 
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' autocomplete='off' class='form-control' value='' " & If(ID = -1, "readonly='readonly'", "") & " " & If(R("secretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /> <small class='muted'>*Wallet without a private key will be imported as read-only wallet.</small> </div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' onchange='accountsEditProp()' class='form-control'><option value=''>Select One</option>")
-            For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+            For Each coin As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
                 html.Append("<option value='" & coin.Key & "' " & If(R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
             Next
             html.Append("</select></div></div>")
@@ -1166,8 +1166,7 @@ Public Class siteAccounts
                 If newRecord Then
                     SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
                     If mode = "accountW" Then
-                        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = W.CoinCode).Value
-                        Dim C = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = W.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+                        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = W.CoinCode).Value
                         Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.Address, C)).GetAwaiter.GetResult())
                         Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                         Dim usdcAmount As Decimal = CoinRates.GetAmountFromCoinAsync(W.CoinCode, "USD", coinAmount).GetAwaiter.GetResult

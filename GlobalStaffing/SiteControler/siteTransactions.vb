@@ -816,9 +816,8 @@ Public Class siteTransactions
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionsForAudit", params.ToArray)
 
-        Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
         Dim coins As New List(Of GlobalStaffingCrypto.CryptoCoin)
-        coins.Add(New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .ContractAddress = coin.Value3, .Decimals = If(coin.Value2 = "", -1, CDec(coin.Value2))})
+        coins.Add(SessionBasket.CurrentVisitor.ActiveCustomer.Coin)
 
         Dim Events As List(Of GlobalStaffingCrypto.TransferEvent) = Nothing
         Events = GlobalStaffingCrypto.Crypto.GetTransactionHistoryAsync(targetWalletAddress, coins, fromDt.Date, toDt.AddDays(1).Date).GetAwaiter().GetResult()

@@ -57,7 +57,7 @@ Public Class Transfer
                 Next
                 cboType.SelectedIndex = 0
 
-                For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+                For Each Coin As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
                     cboFromCoin.Items.Add(New ListItem(Coin.Key, Coin.Key))
                     If Coin.Key = "USDC" Then
                         cboFromCoin.SelectedIndex = cboFromCoin.Items.Count - 1

@@ -1,5 +1,6 @@
 ﻿Imports GlobalStaffingCrypto
 
+<Serializable>
 Public Class CryptoCoin
     Implements IComparable
     Implements IComparable(Of CryptoCoin)

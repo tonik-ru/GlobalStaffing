@@ -10,6 +10,7 @@ Public Class Customer
     Public Property ExchangeFee As Decimal
     Public Property StartDate As DateTime
     Public Property fiatCode As String
+    Public Property coinCode As String
     Public Property AccountingCompanyPublic As String
     Public Property AccountingCompanyPrivate As String
     Public Property AccountingTokenPublic As String
@@ -49,7 +50,7 @@ Public Class Customer
 
     Public Property Permission As UserPermission
     Public Property PreferedCustomer As Boolean
-    Public Property Coins As List(Of KeyValuePair(Of String, DataItem))
+    Public Property Coins As List(Of KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin))
     Public Property Accounts As List(Of Account)
     Public Property HasPublicInvoice As Boolean
     Public Property HistoryDays As Integer
@@ -137,6 +138,7 @@ Public Class Customer
             .feeWithdrawSWothMin = Val(R.Item("feeWithdrawSWothMin").ToString)
             .feeWithdrawSWothMax = Val(R.Item("feeWithdrawSWothMax").ToString)
             .fiatCode = R.Item("fiatCode").ToString
+            .coinCode = R.Item("coinCode").ToString
             .StartDate = Common.ConvertDate(R.Item("startDate").ToString)
             .AccountingTokenPublic = R.Item("accountingTokenPublic").ToString
             .AccountingTokenPrivate = R.Item("accountingTokenPrivate").ToString
@@ -157,7 +159,7 @@ Public Class Customer
             .ExchangeSecretKeyIDA = R.Item("exchangeSecretKeyIDA").ToString
             .ExchangeProxyA = R.Item("exchangeProxyA").ToString
             .OutgoingAgreements = Common.ConvertBoolean(R("outgoingAgreements"))
-            .Coins = New List(Of KeyValuePair(Of String, DataItem))
+            .Coins = New List(Of KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin))
             .HasPublicInvoice = Common.ConvertBoolean(R("publicInvoice"))
             .MasterUserID = Common.ConvertInteger(R("masterUserID"))
             .ReserveID = Common.ConvertInteger(R("reserveID"))
@@ -186,7 +188,8 @@ Public Class Customer
 
             If coinsRows IsNot Nothing Then
                 For Each rr As DataRow In coinsRows
-                    Me.Coins.Add(New KeyValuePair(Of String, DataItem)(rr("coinCode").ToString, New DataItem With {.ID = rr("coinCode").ToString, .Value = rr("coinName").ToString, .Value2 = rr("decimals").ToString, .Value3 = rr("contractAddress").ToString}))
+                    Me.Coins.Add(New KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin)(rr("coinCode").ToString,
+                    New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = rr("coinCode").ToString.ToUpper, .Decimals = Val(rr("decimals").ToString), .ContractAddress = rr("contractAddress").ToString}))
                 Next
             End If
 
@@ -255,7 +258,11 @@ Public Class Customer
         End Get
     End Property
 
-
+    Public ReadOnly Property Coin As CryptoCoin
+        Get
+            Return Coins.FirstOrDefault(Function(x) String.Compare(coinCode, x.Key, True) = 0).Value
+        End Get
+    End Property
 
     Public Enum eFeeType As Integer
         None = 0
