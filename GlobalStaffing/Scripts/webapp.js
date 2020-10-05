@@ -1760,7 +1760,8 @@ function gsContextMenu(element, event) {
                     $(document).unbind("keydown.gscontext");
                     jQuery.event.trigger('gsContextMenuClose');
                     let bodyhtml = $("body, html");
-                    if (bodyhtml.hasClass("hideScrollBar")) {
+                    let overlaybox = $(".OverlayBoxWrapper");
+                    if (bodyhtml.hasClass("hideScrollBar") && !overlaybox.is(":visible")) {
                         bodyhtml.removeClass("hideScrollBar");
                     }
                     bodyhtml.removeClass("contextOpen");
@@ -1919,7 +1920,8 @@ function gsContextMenuClose() {
     $("#gs_mob_close").remove();
     jQuery.event.trigger('gsContextMenuClose');
     let bodyhtml = $("body, html");
-    if (bodyhtml.hasClass("hideScrollBar")) {
+    let overlaybox = $(".OverlayBoxWrapper");
+    if (bodyhtml.hasClass("hideScrollBar") && !overlaybox.is(":visible")) {
         bodyhtml.removeClass("hideScrollBar");
     }
     bodyhtml.removeClass("contextOpen");
