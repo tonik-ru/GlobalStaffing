@@ -470,6 +470,18 @@ Public Class siteWallets
         End Try
     End Function
 
+    Private Shared Function ItemWalletName(DisplayName As String)
+        Dim WalletName As String = DisplayName
+
+        If WalletName.Length > 35 Then
+            Dim WalletNum = Regex.Match(DisplayName, "(\([^)]*\))[^(]*$")
+            WalletName = DisplayName.Substring(0, 31 - WalletNum.Length) & "... " & WalletNum.Value
+        End If
+
+        Return WalletName
+    End Function
+
+
     Public Shared Function PrepareTransfer(Request As HttpRequestMessage) As HttpResponseMessage
         Dim errors As String = ""
         Dim ID As String = Web.HttpContext.Current.Request.Params("id")
@@ -498,7 +510,7 @@ Public Class siteWallets
                 Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
 
                 fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
-                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "selected", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span></span>")
+                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "selected", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
                 If X.ID = ID Then
                     fromCurrency = X.CoinCode
                     initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
@@ -516,6 +528,7 @@ Public Class siteWallets
             <span>Select account</span>
             <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
 
+
         Dim toOpt As String = ""
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             If X.IsTransferAllowed OrElse X.Type = eAccountType.StorageWallet Then
@@ -524,13 +537,13 @@ Public Class siteWallets
                 Else
                     toOpt &= ("<option value='" & X.ID & "' data-asset='" & X.CoinCode & "' data-view='view'>" & X.DisplayName & "</Option>")
                 End If
-                html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
+                html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none' onchange='viewOnlyCheck(); matchOut()'><option value>To Account</option>" & toOpt & "</select>")
+        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none' onchange='viewOnlyCheck(); matchOut()'><option value disabled>To Account</option>" & toOpt & "</select>")
 
-        html.Append("<span class='viewOnlyWarning d-none'>Transfering to <strong>""view only""</strong> wallet. Funds can't be retrieved.</span>")
+        html.Append("<span class='viewOnlyWarning df p10 d-none'><span class='p10'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span> <span>Transfering to <strong>""view only""</strong> wallet. <br>Funds can't be retrieved.</span></span>")
 
         Dim max As String = "<a href='javascript:void(0)' class='btn btn-xxs btn-default transBlncAll' data-tooltip='Transfer all available account funds.' onclick='transBlncAll()'>Max</a>"
 

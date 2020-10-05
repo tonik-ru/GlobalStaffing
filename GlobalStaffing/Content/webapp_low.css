@@ -59,7 +59,9 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
 .transFunds_noddsel > span.tf_bn { margin: 5px 0 5px 0; position: relative; font-size: 14px; line-height: 15px; }
 .transFunds_noddsel > span.tf_ba { margin-bottom: 5px; line-height: 15px; }
 
-.viewOnlyWarning { font-size: 12px; line-height: 16px; display: block; max-width: 195px; margin: 5px auto 0; color: #ff0000; position: relative; font-weight: 400; }
+.viewOnlyWarning { font-size: 13px; line-height: 16px; align-items: center; text-align: left; margin: 5px auto 0; border-radius: 3px;background-color: #f6f7f9; color: #757c92; position: relative; font-weight: 600;}
+.viewOnlyWarning svg {color: #f89424; }
+.viewOnlyWarning span:first-child { background-color: #f0eeec; border-radius: 50%; margin-right: 8px; }
 .transBlncAll { position: absolute; top: 50%; right: 5px; transform: translate(0, -50%); border-radius: 5px; }
 
 /* Header Company List Switch */
@@ -216,5 +218,5 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
    ========================================================================== */
 @media (max-width: 767px) {
     .gs_cmw .pInfoTip table td { white-space: normal; }
-
+    .viewOnlyWarning { font-size: 12px; padding: 0 4px;}
 }
