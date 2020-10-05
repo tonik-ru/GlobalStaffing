@@ -2574,20 +2574,20 @@ function switchTabsClick(a, parent, scroll) {
                     let tb = tboxes.find(".switch_tab_box");
                     let tba = tboxes.find(".switch_tab_box.active");
                     
-                    if (isSide && isMobile && tba.length > 0) {
+                    if (isSide && isMobile && tba.length > 0 && tb.length > 1) {
                         tba.removeClass("active");
                     }
 
                     if (tb.length > 0 && tba.length <= 0) {
-                        if (!isSide && !isMobile) {
-                            /* open first sub if not side and not mobile (side menu like in settings etc) */
-                            tb.first().addClass("active");
+                        if (isSide && isMobile && tb.length > 1) {
+                            //add additional 
                         } else {
-                            if (tb.length == 1) {
-                                /* only activate sub tab if only 1 sub tab exists */
-                                tb.first().addClass("active");
-                            }
+                            tb.first().addClass("active");
                         }
+                        //if (!isSide && !isMobile) {
+                        //    /* open first sub if not side and not mobile (side menu like in settings etc) */
+                        //    tb.first().addClass("active");
+                        //}
                     }
                 }
             }
