@@ -38,6 +38,7 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
 .transferFunds_lbl { font-size: 14px; line-height: 15px; font-weight: 600; display: block; text-align: center; margin: 22px auto 10px; }
 .transFunds_noddsel { background: #f7f7f7; padding: 4px; border-radius: 5px; max-width: 250px; margin-left: auto; margin-right: auto; }
 #divAmount { display: block; min-height: 70px; padding-top: 30px; }
+body.mobileSleek.mobilefull .app_pop_bottom #divAmount { padding-top:0; min-height:1px;}
 #divAmount .transferFunds_lbl { margin: 0 auto 10px; font-size: 12px; font-weight: 400; }
 #divAmount .transferFunds_estimate { display: block; font-size: 22px; line-height: 22px; font-weight: 600; }
 .transferFunds .input_frontSymb { max-width: 200px; margin: 0 auto; }
@@ -159,7 +160,7 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
 
 /* pips */
 .noUi-value { cursor: pointer; }
-.noUi-pips-horizontal { padding: 9px 0; height: 42px; }
+.noUi-pips-horizontal { padding: 9px 0; height: 33px; }
 .noUi-marker-horizontal.noUi-marker-large { height: 8px; }
 .noUi-value { font-size: 12px; line-height: 16px; }
 
@@ -219,4 +220,5 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
 @media (max-width: 767px) {
     .gs_cmw .pInfoTip table td { white-space: normal; }
     .viewOnlyWarning { font-size: 12px; padding: 0 4px;}
+    .tf_bn { font-size:15px;}
 }

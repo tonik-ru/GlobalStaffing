@@ -214,7 +214,7 @@ Public Class siteWallets
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
         html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeydown='calcTransferAmount(this)'/> </div>")
 
-        html.Append("<div class='d-flex flex-vm gc_anonymdd mt-4_5 mb-4'>
+        html.Append("<div class='d-flex flex-hc gc_anonymdd trans_speed'>
                     <Label Class='dt w100 text-left muted'>Transfer Speed:
                         <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='Faster transaction will require more fee.<table class=""w100 styled tiny pl0 pr0 mt-2 mb-2""><tr><td><b>Slow</b></td><td>up to 12 hours</td></tr><tr><td><b>Average</b></td><td>up to 6 hours</td></tr><tr><td><b>Fast</b></td><td>up to 2 hour</td></tr><tr><td><b>Fastest</b></td><td>up to 30 min</td></tr></table>' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                     </label>
@@ -487,14 +487,19 @@ Public Class siteWallets
         Dim ID As String = Web.HttpContext.Current.Request.Params("id")
         Dim html As New StringBuilder
 
-        If errors = "" Then
-            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
-        Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
-        End If
+        'If errors = "" Then
+        '    html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        'Else
+        '    html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        'End If
 
+        html.Append("<div class='app_pop_wrap'>")
+
+        html.Append("<div class='app_pop_hdr'>")
         html.Append("<img src='/Content/icons/app/transfer-icon.svg' alt='Transfer Funds' style='width:45px; height:45px;' class='mSleek_appIcon' />")
         html.Append("<h2 class='mSleek_title'>Transfer Funds</h2>")
+        html.Append("</div>") 'end app_pop_hdr
+        html.Append("<div class='app_pop_content'>")
         html.Append("<span class='transferFunds_lbl'>From Account</span>")
         html.Append("<div class='gsContextMenu transferFundsDD from' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboFrom'>")
         Dim fromOpt As String = ""
@@ -574,7 +579,7 @@ Public Class siteWallets
                     <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & If(fromCurrency <> "", fromCurrency, "USDC") & "'/>
                      <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
 
-        html.Append("<div class='d-flex flex-vm gc_anonymdd mt-4_5 mb-4'>
+        html.Append("<div class='d-flex flex-hc gc_anonymdd trans_speed'>
                     <Label Class='dt w100 text-left muted'>Transfer Speed:
                         <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='Faster transaction will require more fee.<table class=""w100 styled tiny pl0 pr0 mt-2 mb-2""><tr><td><b>Slow</b></td><td>up to 12 hours</td></tr><tr><td><b>Average</b></td><td>up to 6 hours</td></tr><tr><td><b>Fast</b></td><td>up to 2 hour</td></tr><tr><td><b>Fastest</b></td><td>up to 30 min</td></tr></table>' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                     </label>
@@ -588,7 +593,12 @@ Public Class siteWallets
                     </select>
                 </div>")
 
+        html.Append("<div class='app_pop_bottom'>")
         html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Total Including Estimated Fee " & siteCommon.feeInfo & " </span><span class='transferFunds_estimate'>$0.00</span></div>")
+        html.Append("</div>") 'end app_pop_bottom
+        html.Append("</div>") 'end app_pop_content
+
+        html.Append("</div>") 'end app_pop_wrap
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent("<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>")

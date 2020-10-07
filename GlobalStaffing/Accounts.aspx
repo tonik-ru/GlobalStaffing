@@ -485,14 +485,15 @@
 
             postAjax("/api/Site/accountsEdit", { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletSave(\"" + id + "\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='editModuleBody'><h2 class='mSleek_title'>"+ title +"</h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletSave(\"" + id + "\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: popSize,
-                    customclass: "editModule gridEdit",
+                    customclass: "editModule gridEdit widget-form",
                     title: title,
                     modal: true,
                     hideX: true,
+                    mobileSleek: true,
                     onOpen: function () {
                         //qTipLoad();
                     },

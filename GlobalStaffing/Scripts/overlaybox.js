@@ -46,7 +46,7 @@ function overlayBoxClose() {
     localStorage.removeItem('sendAmount');
 
     setTimeout(function () {
-        $('body, html').removeClass('overlayBoxBlurBG hideScrollBar mobileSleek');
+        $('body, html').removeClass('overlayBoxBlurBG hideScrollBar mobileSleek mobilefull');
     }, 300);
 
 }
@@ -107,7 +107,10 @@ var overlayBox = {
         /* remember window scroll position */
         winScr = $(window).scrollTop();
 
-        $('body, html').addClass('hideScrollBar');
+        let bodyhtml = $('body, html');
+
+        bodyhtml.addClass('hideScrollBar');
+
         if (settings.format === "full") {
             //$('body, html').addClass('hideScrollBar');
         } else {
@@ -115,15 +118,21 @@ var overlayBox = {
         }
 
         if (settings.backgroundBlur) {
-            $('body, html').addClass('overlayBoxBlurBG');
+            bodyhtml.addClass('overlayBoxBlurBG');
         } else {
-            $('body, html').removeClass('overlayBoxBlurBG');
+            bodyhtml.removeClass('overlayBoxBlurBG');
         }
 
         if (settings.mobileSleek == true) {
-            $('body, html').addClass('mobileSleek');
+            bodyhtml.addClass('mobileSleek');
         } else {
-            $('body, html').removeClass('mobileSleek');
+            bodyhtml.removeClass('mobileSleek');
+        }
+        if (settings.format == "mobilefull" && isMobile) {
+            bodyhtml.addClass('mobilefull');
+        } else {
+            bodyhtml.removeClass('mobilefull');
+
         }
 
         var wFx = "";
@@ -137,7 +146,7 @@ var overlayBox = {
         if ($('.OverlayBoxBG').length > 0) {
             $('.OverlayBoxBG').remove();
             $('.OverlayBoxWrapper').remove();
-            $('body, html').removeClass('overlayBoxBlurBG');
+            bodyhtml.removeClass('overlayBoxBlurBG');
             overlayCurrenlyOpen = true;
         }
 
@@ -289,7 +298,7 @@ var overlayBox = {
             }
 
             if (settings.backgroundBlur) {
-                $('body, html').removeClass('overlayBoxBlurBG');
+                bodyhtml.removeClass('overlayBoxBlurBG');
             }
 
             $('.OverlayBoxWrapper').stop().animate({
@@ -337,7 +346,7 @@ var overlayBox = {
             localStorage.removeItem('sendAmount');
 
             setTimeout(function () {
-                $('body, html').removeClass('hideScrollBar mobileSleek');
+                bodyhtml.removeClass('hideScrollBar mobileSleek mobilefull');
             }, 300);
 
 
@@ -367,6 +376,8 @@ var overlayBox = {
         contentWidth = settings.width;
         setWidth = settings.width;
 
+        let bodyhtml = $('body, html');
+
         let extraTop = 40;
         if (isMobile) {
             if (settings.hideX == true) {
@@ -377,7 +388,7 @@ var overlayBox = {
         }
 
         /* If OverlayBox is in popup mode, not full screen - format */
-        if (settings.format != "full") {
+        if (settings.format == "popup" || ((settings.format != "mobilefull" && isMobile) || settings.format == "mobilefull" && !isMobile)) {
             /* If Resize is NOT allowed */
 
             if (settings.resize == false) {
@@ -403,7 +414,7 @@ var overlayBox = {
                     }
 
                     if (WH > (contentHeight + 50)) {
-                        $('body, html').addClass('hideScrollBar');
+                        bodyhtml.addClass('hideScrollBar');
                         $('.OverlayBoxWrapper').width(setWidth);
                         if (settings.height == null) {
                             $('.OverlayBoxWrapper').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2) + 10, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
@@ -417,7 +428,7 @@ var overlayBox = {
                         }
                     } else {
                         /* popup bigger than screen */
-                        $('body, html').removeClass('hideScrollBar');
+                        bodyhtml.removeClass('hideScrollBar');
                         $('.OverlayBoxWrapper').width(setWidth);
                         if (settings.height == null) {
                             $('.OverlayBoxWrapper').css({ "position": "absolute", "top": $(window).scrollTop() + extraTop, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
@@ -533,8 +544,8 @@ var overlayBox = {
             }
         }
         /* If OverlayBox is full mode - format */
-        else if (settings.format === "full") {
-            $('.OverlayBoxWrapper').css({ "position": "fixed", "top": "0px", "left": "0px", "height": WH, "width": WW, "overflow-y": "auto", "overflow-x": "hidden" });
+        else if (settings.format == "full" || (settings.format == "mobilefull" && isMobile)) {
+            $('.OverlayBoxWrapper').css({ "position": "fixed", "top": "0px", "left": "0px", "height": "100%", "width": "100%", "overflow-y": "auto", "overflow-x": "hidden" });
         }
         catchEnterKey(true);
 

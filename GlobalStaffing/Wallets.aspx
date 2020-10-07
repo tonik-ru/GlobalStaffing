@@ -126,6 +126,7 @@
                     width: 400,
                     customclass: "transferFunds text-center",
                     mobileSleek: true,
+                    format: "mobilefull",
                     hideX: true,
                     padding:"0px",
                     modal: true,
