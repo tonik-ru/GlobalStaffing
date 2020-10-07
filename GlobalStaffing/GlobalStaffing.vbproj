@@ -418,6 +418,7 @@
     <Content Include="Content\icons\app\devices\unknown.svg" />
     <Content Include="Content\icons\app\devices\windows.svg" />
     <Content Include="Content\icons\app\email-ver.svg" />
+    <Content Include="Content\icons\app\gift-card.svg" />
     <Content Include="Content\icons\app\gift.svg" />
     <Content Include="Content\icons\app\phone-ver.svg" />
     <Content Include="Content\icons\app\qr.svg" />

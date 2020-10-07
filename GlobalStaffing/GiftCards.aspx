@@ -153,8 +153,10 @@
                     overlayBox.setup({
                         content: data,
                         width: 460,
-                        customclass: "gc-popup",
+                        customclass: "gc-popup text-center",
                         mobileSleek: true,
+                        format: "mobilefull",
+                        hideX: true,
                         onOpen: function () {
 
                             head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {

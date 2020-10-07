@@ -29,17 +29,18 @@ Public Class siteGiftCards
 
         Dim profileSettings As String
         Dim amountBox As String
-        Dim amounts As String
+        Dim amounts As String = ""
         Dim inputWallet As Account = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
         If card.minAmount = 0 AndAlso card.maxAmount = 0 Then
-            amounts = "<span class='gcAvAmounts'><span>Available amounts:</span>" & Join(card.amount.Select(Function(x) FormatCurrency(x)).ToArray, ", ") & "</span>"
+            'amounts = "<span class='gcAvAmounts'><span>Available amounts:</span>" & Join(card.amount.Select(Function(x) FormatCurrency(x)).ToArray, ", ") & "</span>"
+            amounts = ""
             amountBox = "<select id='gcAmountDropdown' class='form-control' onchange='gcAmountDD()'>
                     <option value='0' disabled selected>Select Amount...</option>
                     " & Join(card.amount.Select(Function(x) "<option value='" & x & "'>" & FormatCurrency(x) & "</option>").ToArray, ", ") & "
                 </select>
                 <input type='hidden' id='txtAmount' name='txtAmount' value='' onchange='calculateTotal(this)'/>"
         Else
-            amounts = "<span class='gcAvAmounts'><span>Available amount:</span>
+            amounts = "<span class='gcAvAmounts'>
                             From: " + FormatCurrency(card.minAmount) & " – " & FormatCurrency(card.maxAmount) & "
                        </span>"
             amountBox = "<input type='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='calculateTotal(this)' onkeyup='calculateTotal(this)' min='" & card.minAmount & "' max='" & card.maxAmount & "' />"
@@ -78,9 +79,15 @@ Public Class siteGiftCards
 
         Dim securityType As String = SessionBasket.CurrentVisitor.User.SecurityType
 
+        html.Append("<div class='editModuleBody widget ns no-edge'>")
         html.Append("
             <form name='frmEdit' id='frmEdit' action='post'>
-            <div class='cardCreateInfo'>
+            <div class='app_pop_wrap'>
+        
+                <div class='app_pop_hdr d-none mdb'><img src='/Content/icons/app/gift-card.svg' alt='New Gift Card' style='width:45px; height:45px;' class='mSleek_appIcon' /><h2 class='mSleek_title'>New Gift Card</h2></div>")
+
+        html.Append("<div class='app_pop_content'>
+
                 <div class='cardInstructonsBox animated slideInLeft'>
                     <div class='gcInstructions' data-id=""spanC" & card.name & """>
                        <a href='javascript:void(0)' class='gc-info-close' onclick='gcInfoClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> Close</a>
@@ -101,11 +108,18 @@ Public Class siteGiftCards
                 </div>
 
                 <div id='gcCardInfo' class='gcCardInfo'>
-                    <img src='" + card.cardImage + "' /><div><span class='h3'>" + card.name + "</span><span class='h5'>" + amounts + "</span></div>
-                    <a href='javascript:void(0)' onclick='gcPopupMoreInfo()' class='btn btn-xs black wire'>More Information</a><a href='https://www." + card.website + "' target='_blank' class='btn btn-xs black wire'>Website</a>
+                    <div class='p-r cardImgWrapBox'>
+                        <img src='" + card.cardImage + "' />
+                        <div class='p-a cardInfoBar'><a href='javascript:void(0)' onclick='gcPopupMoreInfo()' class='h-primary'>More Information</a><a href='https://www." + card.website + "' target='_blank' class='h-primary'>Website</a></div>
+                    </div>
+                        <div><span class='h3'>" + card.name + "</span>")
+        If amounts <> "" Then
+            html.Append("<span class='h5'>" + amounts + "</span>")
+        End If
+        html.Append("</div>
                 </div>
 
-                <div id='accAvailable'><span><span class='muted'>Your Available Funds</span> <span class='t-6'>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</span></span></div>
+                <div id='accAvailable'><span><span class='muted'>Available Balance: </span> <span class='t-6'>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</span></span></div>
                 <div class='gc-popenter'>
                     " & amountBox & "
                 " & profileSettings & "
@@ -125,12 +139,16 @@ Public Class siteGiftCards
                         <span class='transferFunds_lbl muted'>Total Including Estimated Fee</span>
                         <span class='transferFunds_estimate'>$0.00</span>
                     </div>
-                </div>
+                </div>")
+        html.Append("</div>") 'end app_pop_content
+        html.Append("</div>") 'end app_pop_wrap
+        html.Append("</form>")
+        html.Append("</div>") 'end editModuleBody
 
-                <a href='javascript:void(0)' id='initiateTransferBtn' class='btn AlignCenter btn-primary btn-glow big gcCardCreate' onclick='pa(""creategc"");'>Create a Card</a>
-            </div>
-            </form>
-        ")
+        html.Append("<div class='editModuleFooter widget'>")
+        html.Append("<a href='javascript:void(0)' id='initiateTransferBtn' class='btn btn-primary' onclick='pa(""creategc"");'>Create a Card</a>")
+        html.Append("<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a>")
+        html.Append("</div>") 'end editModuleFooter
 
         Return html.ToString
     End Function

@@ -312,7 +312,7 @@ svg.svg-40 { width: 40px !important; height: 40px !important; }
 
 .btn-secondary:focus, .btn-secondary.focus { box-shadow: none !important; }
 
-.form-control { border-color: #d1d4d6; }
+.form-control { border-color: #DCE1E8; }
 
 span.smaller, p.smaller, label.smaller { font-size: 12px; }
 span.smaller > a { font-size: 12px; }
@@ -527,7 +527,7 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .gsContextMenu .gs_cmw > hr { margin:6px 0;}
 /* context custom dropdown mode */
 .gsContextMenu[data-dropdown] { width: 100%; position: relative; height: auto; }
-.gsContextMenu[data-dropdown] > span { display: block; padding: 10px 35px 10px 25px; border: 1px solid #d1d4d6; width: 100%; background: white; border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position: relative; z-index: 5; font-size: 14px; line-height: 23px; height: 45px; }
+.gsContextMenu[data-dropdown] > span { display: block; padding: 10px 35px 10px 25px; border: 1px solid #DCE1E8; width: 100%; background: white; border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position: relative; z-index: 5; font-size: 14px; line-height: 23px; height: 45px; }
 .gsContextMenu.active[data-dropdown] > span, .gsContextMenu.active[data-dropdown] > span:hover { }
 .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15px rgba(7, 17, 51, 0.10); }
 .gsContextMenu[data-dropdown] > span:after { position: absolute; display: block; content: ""; top: 0; right: 0; width: 26px; height: 100%; background: white; z-index: 1; }
@@ -567,7 +567,7 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 
 /* context sub menu inside context menu */
 .gs_sub_cmw { width: 200px; text-align: left; right: 90px; top: 105px; z-index: 1000; color: #000; cursor: pointer; }
-.gsSubMenu { cursor: pointer; border-radius: 5px; border: 1px solid #d1d4d6; padding-bottom: 3px !important; }
+.gsSubMenu { cursor: pointer; border-radius: 5px; border: 1px solid #DCE1E8; padding-bottom: 3px !important; }
 .gsSubMenu span { white-space: nowrap; overflow: hidden; display: block; text-align: center;}
 .gsSubMenu span svg { width: 17px; }
 .gsSubMenu:hover { background-color: #d3d6e0; }
@@ -645,7 +645,7 @@ table.collapsible > tbody > tr:not([onclick]).active > td table tr td { border-b
 
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary { white-space: nowrap; background: #57688e; border-color: #57688e; }
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary:hover, .s2fa_box.widget-form btn.btn-secondary:hover { background: #1d3263; border-color: #1d3263; }
-.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #d1d4d6; margin-left: 2px; }
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #DCE1E8; margin-left: 2px; }
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default svg, .s2fa_box.widget-form .btn.btn-default svg { width: 14px; height: 14px; color: black; top: -1px; }
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default:hover, .s2fa_box.widget-form .btn.btn-default:hover { background: #f1f1f1; }
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default.wire, .s2fa_box.widget-form .btn.btn-default.wire { border: 1px solid black; line-height: 21px; }
@@ -890,7 +890,7 @@ body .alert-dismissible { padding-right:15px;}
 .missingDataMessage span.messageTitle { display: block; width: 100%; text-align: center; font-size: 38px; line-height: 38px; font-weight: 600; margin-bottom: 30px; }
 .missingDataMessage span.messageText{ display: block; width: 100%; text-align: center; font-size: 19px; line-height: 30px; font-weight: 400; margin-bottom: 30px; }
 
-#accAvailable { display:block; text-align:center; padding:10px; font-size:13px; line-height:13px; margin-top:10px;}
+#accAvailable { display:block; text-align:center; padding:10px; font-size:13px; line-height:13px; margin-top:25px;}
 #accAvailable span.t-6 { padding: 3px 12px; border-radius: 50px; line-height: 14px; background: whitesmoke; }
 
 /* PAY BILL - TRANSFER SCREEN PAY invoice editor */
@@ -1376,6 +1376,7 @@ html.mobile body.mobileSleek .OverlayBox { height:auto;}
 
 .editModuleBody { width: 100%; max-width: 100%; word-break: break-word; }
 .editModuleBody h3, .editModuleBody .h3, .editModuleBody h2, .editModuleBody .h2 { word-break:break-word;}
+.editModuleBody.no-edge, .editModuleBody.widget.no-edge {padding:0;}
 /* mobileSleek */
 body.mobileSleek .overlayBoxTitle { display: none; }
 h2.mSleek_title { font-size: 29px; line-height: 33px; text-align: center; margin-bottom: 20px; display: block; }
@@ -1430,7 +1431,7 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 
 .editModuleFooter { text-align: center; }
 .editModuleFooter a.btn { font-size: 14px; padding: 10px 20px; background: none; font-weight: 600; }
-.editModuleFooter.widget a.btn { display: table; margin: 0 auto 10px auto; width: auto; min-width: 130px; border-radius: 50px; }
+.editModuleFooter.widget a.btn { display: table; margin: 0 auto 10px auto; width: auto; min-width: 180px; border-radius: 50px; }
 .editModuleFooter.widget.h a.btn {display:inline-block; margin:0;}
 .editModuleFooter.widget a.btn:last-of-type { margin-bottom: 0; }
 
@@ -1463,7 +1464,7 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 /* fancy match dd default */
 .mod_input_w_dd.fancy.match_context_dd { box-shadow: none; border: 1px solid #ced4da; }
 .mod_input_w_dd.fancy.match_context_dd .gsContextMenu { height:45px;}
-.mod_input_w_dd.fancy.match_context_dd input.form-control { height: 45px; }
+.mod_input_w_dd.fancy.match_context_dd input.form-control { height: 45px; margin:0; }
 .mod_input_w_dd.fancy.match_context_dd .gsContextMenu[data-dropdown] > span { height: 45px; padding: 11px 23px 11px 15px; }
 /* DEPOSIT SCREEN */
 .form_regular.deposit { max-width: 480px; text-align: center; }
@@ -1563,8 +1564,6 @@ table.Institution tr:hover { background: #f9f9f9; }
 .divCards .gcBox .gcamount {display:block; font-size:13px; line-height:17px; font-weight:600;}
 .divCards .gcBox .gcamount span {display:block; font-size:12px; font-weight:400; margin-bottom:2px;}
 
-.cardCreateInfo { display: none; }
-.OverlayBox .cardCreateInfo {display:block;}
 .OverlayBox .gcLnkToIss {display:table; text-align:center; max-width:250px; font-size:19px; line-height:23px; color:black; font-weight:600; margin:-4px auto 25px auto; clear:both; position:relative;}
 .OverlayBox .cardInstructonsBox {position:absolute; top:0; left:0; width:100%; height:100%; background:white; z-index:10; display:none; border-radius:5px; padding:30px; box-shadow: 0 10px 18px -9px rgba(16, 27, 53, 0.15);}
 .OverlayBox .cardInstructonsBox-direct {position:relative; border-radius:5px; padding:30px; max-height:80vh;}
@@ -1576,16 +1575,21 @@ table.Institution tr:hover { background: #f9f9f9; }
 .OverlayBox .gc-info-close.noTitle, .s2fa_box .gc-info-close.noTitle { position: relative; top: -7px; left: 0; }
 .OverlayBox .gc-info-close svg, .s2fa_box .gc-info-close svg { width: 22px; height: 21px; margin-right: -4px; position: relative; top: -1px; }
 
-.gcCardInfo { display: table; width: 100%; text-align:center; padding:30px; position: relative; background:#f7f7f7; border-top-left-radius:5px; border-top-right-radius:5px;}
-.gcCardInfo > img {box-shadow: 0 10px 30px -14px rgba(17, 32, 60, 0.45); width:100%; max-width:200px; min-height:120px; margin-bottom:20px;}
-.gcCardInfo .h3 {display:block; font-size:20px; line-height:22px; font-weight:600;}
-.gcCardInfo .h5 { display: block; font-size: 13px; line-height: 22px; font-weight: 600; max-width: 310px; margin: 0 auto 10px auto; }
+.gcCardInfo { display: table; width: 100%; text-align: center; padding: 25px; position: relative; border-top-left-radius: 5px; border-top-right-radius: 5px; background: rgb(255,255,255); background: -moz-linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(238,239,243,1) 100%); background: -webkit-linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(238,239,243,1) 100%); background: linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(238,239,243,1) 100%); filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#ffffff",endColorstr="#eeeff3",GradientType=1); }
+.gcCardInfo > div > img {box-shadow: 0 10px 30px -14px rgba(17, 32, 60, 0.45); width:100%; max-width:220px; min-height:120px;}
+.gcCardInfo .h3 { display: block; font-size: 20px; line-height: 20px; font-weight: 600; margin-bottom: 0; }
+.gcCardInfo .h5 { display: block; font-size: 13px; line-height: 22px; font-weight: 600; max-width: 310px; margin: 0 auto; margin-top:2px; }
 .gcCardInfo .h5 > span > span {display:block; font-size:13px; font-weight:normal;}
 .gcCardInfo > a.btn {margin:0 3px;}
-.gc-popenter {padding:10px 30px 0; width:100%;}
-.gc-popenter > input {height:50px; padding:15px; font-size:22px; text-align:center; color:black; max-width:300px; margin:0 auto;}
-.gc-popenter .noUi-target, .pSpeedSlider { width: 160px; margin: 0; }
-.gc-popenter > select { height: 50px; max-width: 300px; margin: 0 auto; }
+.cardImgWrapBox {margin-bottom:25px;}
+.cardInfoBar { bottom: -11px; left: 0; right: 0; margin: 0 auto; white-space: nowrap; }
+.cardInfoBar a { display: inline-block; background: white; padding: 8px 10px; font-size: 12px; line-height: 12px; border-right: 1px solid #DCE1E8; text-decoration: none !important; box-shadow: 0 -2px 8px -2px rgb(26 59 119 / 13%); }
+.cardInfoBar a:first-of-type { border-top-left-radius:5px; border-bottom-left-radius:5px;}
+.cardInfoBar a:last-of-type { border-top-right-radius:5px; border-bottom-right-radius:5px; border-right:none;}
+.gc-popenter { padding: 10px 30px 0; width: 100%; }
+.gc-popenter > input, .editModuleBody .gc-popenter > input.form-control { height: 50px; padding: 15px; font-size: 22px; text-align: center; color: black; max-width: 300px; margin: 0 auto; }
+.gc-popenter .noUi-target, .pSpeedSlider { width: 160px; margin: 10px auto; }
+.gc-popenter > select, .editModuleBody .gc-popenter > select.form-control { height: 50px; max-width: 300px; margin: 0 auto; }
 #txtTotal {display:none;}
 .gcTotalTitle { display: block; font-size: 14px; text-align: center; line-height: 28px; width: 100%; margin-top: 13px; }
 .gcTotalNum { display: block; font-size: 20px; font-weight: 600; text-align: center; width: 100%; margin-bottom: 12px; line-height: 20px; }
@@ -1631,9 +1635,11 @@ a.usrGC_stat:before {left:5px;}
 .usrGC_statError { margin-left:4px;}
 .usrGC_statError svg { width: 14px; height: 14px; fill: #cc2f2f;}
 
-.gc_anonymdd { margin-top: 25px; max-width:300px; margin:0 auto; text-align:left;}
-.gc_anonymdd label { margin: 0; font-size: 12px; line-height: 12px; width:100%; }
+.gc_anonymdd { max-width:300px; margin:25px auto 0; text-align:left;}
+.gc_anonymdd label { margin: 8px 0; font-size: 12px; line-height: 12px; width:100%; }
 .gc_anonymdd select.form-control { width: 180px; min-width:180px; padding: 3px 5px; height: 31px; font-size: 14px;  margin-left:10px;}
+
+body.mobileSleek .editModuleBody .trans_speed { height: 75px; margin-top:0;}
 
 .pSpeedSlider_v2 { display: table; width: 100%; max-width: 250px; margin: 0 auto; text-align: center; }
 .pSpeedSlider_v2.pg_invoice { margin-bottom: 60px; max-width: 230px; }
@@ -2194,17 +2200,17 @@ div.pac-container { z-index: 1001; }
     body.mobileSleek.mobilefull .app_pop_hdr .mSleek_appIcon { width: 30px !important; height: 29px !important; max-height: 30px; margin: 0; display: inline-block; position: relative; margin-right: 10px; margin-top: -10px; }
     body.mobileSleek.mobilefull .app_pop_hdr h2.mSleek_title { font-size: 20px; font-weight: 600; display: inline-block; margin: 0; }
     body.mobileSleek.mobilefull .app_pop_content { margin: auto auto; overflow-y: auto; overflow-x: hidden; width: 100%; padding: 0 20px; }
+    body.mobileSleek.mobilefull .editModuleBody.no-edge .app_pop_content { padding:0;}
     /*body.mobileSleek.mobilefull .app_pop_content_inner { margin: auto auto; }*/
     body.mobileSleek.mobilefull .app_pop_bottom { display: block; padding: 20px; }
 
     body.mobileSleek.mobilefull .OverlayBox form, body.mobileSleek.mobilefull .s2fa_box.widget-form form { display:block; }
 
 
-    body.mobileSleek .editModuleBody .trans_speed { height:75px; margin:40px auto 20px auto;}
+    body.mobileSleek .editModuleBody .trans_speed { height: 75px; margin: 30px auto 5px auto; }
 
     .s2fa_box { width: 96% !important; height: auto !important; left: 2% !important; }
 
-    .gcCardInfo, .gc-popenter { padding-left: 20px; padding-right: 20px; }
     .quickpay .gc-popenter .mod_input_w_dd.fancy { max-width:100%; }
 
     /* overlaybox effects */
@@ -2288,7 +2294,13 @@ div.pac-container { z-index: 1001; }
     .divCards.tabular .gcBox .gcamount { display: none !important; }
 
     /* GIFT CARDS */
-    .usrGCInnr > img { max-width: 60px;}
+    .gcCardInfo, .gc-popenter { padding-left: 20px; padding-right: 20px; }
+    .gc_anonymdd select.form-control { margin:0 auto;}
+
+    .gc_anonymdd { flex-direction: column; }
+    .gc_anonymdd label { text-align: center !important; margin-bottom: 5px; }
+
+    .usrGCInnr > img { max-width: 60px; }
     .usrGCInnr { padding-left:70px;}
     .usrGCContent .usrGCCol { display:block; vertical-align:top;}
     .usrGCContent .usrGCCol.col1, .usrGCContent .usrGCCol.col2 { width: 100%; margin-bottom: 10px; zoom: 0.85; }
@@ -2314,9 +2326,6 @@ div.pac-container { z-index: 1001; }
     tr.gridRowToggled, .tempTR { background: white; }
     .tbl_row_focused > tbody > tr { opacity:0.5; transition:opacity 0.2s ease;}
     .tbl_row_focused tr.gridRowToggled, .tbl_row_focused tr.tempTR { opacity: 1; }
-
-    .gc_anonymdd { flex-direction: column; }
-    .gc_anonymdd label { text-align: center !important; margin-bottom: 12px; }
 }
 /* ==========================================================================
    END MOBILE ONLY
@@ -2401,7 +2410,7 @@ div.pac-container { z-index: 1001; }
     .gs-logo-login { margin-bottom: 30px; }
 
     .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary { font-size: 13px; height: 36px; line-height: 21px; }
-    .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #d1d4d6; }
+    .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #DCE1E8; }
 
     /* hamburger */
     .hamM .hdr_user { margin: 10px 20px; }

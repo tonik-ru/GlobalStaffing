@@ -379,12 +379,14 @@ var overlayBox = {
         let bodyhtml = $('body, html');
 
         let extraTop = 40;
-        if (isMobile) {
-            if (settings.hideX == true) {
+        if (settings.hideX == true) {
+            if (isMobile) {
                 extraTop = 10;
             } else {
-                extraTop = 37;
+                extraTop = 0;
             }
+        } else {
+            extraTop = 37;
         }
 
         /* If OverlayBox is in popup mode, not full screen - format */
@@ -413,13 +415,13 @@ var overlayBox = {
                         contentHeight = parseInt(settings.height);
                     }
 
-                    if (WH > (contentHeight + 50)) {
+                    if (WH > (contentHeight + extraTop)) {
                         bodyhtml.addClass('hideScrollBar');
                         $('.OverlayBoxWrapper').width(setWidth);
                         if (settings.height == null) {
-                            $('.OverlayBoxWrapper').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2) + 10, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
+                            $('.OverlayBoxWrapper').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2) + extraTop, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
                         } else {
-                            $('.OverlayBoxWrapper').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2) + 10, "left": (WW / 2) - (setWidth / 2), "height": contentHeight + "px" });
+                            $('.OverlayBoxWrapper').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2) + extraTop, "left": (WW / 2) - (setWidth / 2), "height": contentHeight + "px" });
                             if ($('body').hasClass('mobile')) {
                                 $('.OverlayBoxWrapperInner, .OverlayBox').css({ "height": "100%" });
                             } else {

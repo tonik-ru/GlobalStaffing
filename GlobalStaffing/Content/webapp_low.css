@@ -162,7 +162,7 @@ body.mobileSleek.mobilefull .app_pop_bottom #divAmount { padding-top:0; min-heig
 .noUi-value { cursor: pointer; }
 .noUi-pips-horizontal { padding: 9px 0; height: 33px; }
 .noUi-marker-horizontal.noUi-marker-large { height: 8px; }
-.noUi-value { font-size: 12px; line-height: 16px; }
+.noUi-value { font-size: 11px; line-height: 16px; }
 
 .noUi-target.nouislider.nouislider-connect-brand .noUi-connect { background: #214ee2; }
 

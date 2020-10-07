@@ -908,9 +908,11 @@ function ajaxErrorMulti(data, scroll) {
     var innerPopup = document.querySelector(".innerPopup");
     var s2fapop = document.querySelector(".s2fa_box");
     var isPopup = false;
+    var appPop = document.querySelector(".app_pop_wrap");
 
     var isOverlaybox = overlaybox && overlaybox.offsetWidth > 0 && overlaybox.offsetHeight > 0;
     var is2fapop = s2fapop && s2fapop.offsetWidth > 0 && s2fapop.offsetHeight > 0
+    var isAppPop = appPop && appPop.offsetWidth > 0 && appPop.offsetHeight > 0
 
     if (isOverlaybox || is2fapop) {
         isPopup = true;
@@ -938,15 +940,22 @@ function ajaxErrorMulti(data, scroll) {
                     case 1:
                         let form = $(".OverlayBox form:visible");
                         let oedit = $(".OverlayBox .editModuleBody");
-                        if (form.length > 0) {
-                            form.prepend(eb);
-                            errorBox = overlaybox.querySelector("#popupProfileEditError");
-                        } else if (oedit.length > 0) {
-                            oedit.prepend(eb);
-                            errorBox = overlaybox.querySelector("#popupProfileEditError");
+                        if (isAppPop) {
+                            /* if app pop always append errorbox inside app_pop_wrap */
+                            let appPopWrap = $(".app_pop_wrap");
+                            appPopWrap.prepend(eb);
+                            errorBox = appPop.querySelector("#popupProfileEditError");
                         } else {
-                            $(".OverlayBox").prepend(eb);
-                            errorBox = overlaybox.querySelector("#popupProfileEditError");
+                            if (form.length > 0) {
+                                form.prepend(eb);
+                                errorBox = overlaybox.querySelector("#popupProfileEditError");
+                            } else if (oedit.length > 0) {
+                                oedit.prepend(eb);
+                                errorBox = overlaybox.querySelector("#popupProfileEditError");
+                            } else {
+                                $(".OverlayBox").prepend(eb);
+                                errorBox = overlaybox.querySelector("#popupProfileEditError");
+                            }
                         }
                         break;
                     case 2:
