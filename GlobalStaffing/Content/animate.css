@@ -1106,8 +1106,8 @@
     .animated { -webkit-animation-duration: 1ms !important; animation-duration: 1ms !important; -webkit-transition-duration: 1ms !important; transition-duration: 1ms !important; -webkit-animation-iteration-count: 1 !important; animation-iteration-count: 1 !important }
 }
 
-.animated-fast { animation-duration: 0.3s; animation-delay: 0s; animation-iteration-count: 1; }
-.animated-medium { animation-duration: 0.4s; animation-delay: 0s; animation-iteration-count: 1; }
+.animated-fast { -webkit-animation-duration: 0.3s; animation-duration: 0.3s; -webkit-animation-delay: 0s; animation-delay: 0s; animation-iteration-count: 1; }
+.animated-medium { -webkit-animation-duration: 0.4s; animation-duration: 0.4s; -webkit-animation-delay: 0s; animation-delay: 0s; animation-iteration-count: 1; }
 
 
 /* ==========================================================================

@@ -2076,7 +2076,10 @@ div.pac-container { z-index: 1001; }
     .switch_tab_s_title { display:none; }
 
     .pageWrap .switch_tabs.mobDDActive { overflow: visible; }
-    #swTabsMobile_dd { background: #ffffff7d; -webkit-backdrop-filter: blur(50px); backdrop-filter: blur(50px); position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 1000; display: table; }
+    #swTabsMobile_dd { background: rgba(255, 255, 255, 0.49); -webkit-backdrop-filter: blur(50px); backdrop-filter: blur(50px); position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 1000; display: table; }
+    @-moz-document url-prefix() {
+        #swTabsMobile_dd { background:rgba(245, 246, 246, 0.969); }
+      }
     #swTabsMobile_dd_i { display: table-cell; height: 100%; vertical-align: middle; padding:20px 0;}
     .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab { display: block; position: relative; text-align: center; font-size: 18px; font-weight: 600;}
     .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab svg { display:none; }
