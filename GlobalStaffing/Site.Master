@@ -198,7 +198,7 @@
         });
 
     </script>
-    <div class="loadingAnimation"></div>
+    <div class="loadingAnimation animated fadeIn"></div>
     <div class="progress-line"></div>
     <form runat="server">
         <script>

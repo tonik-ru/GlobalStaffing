@@ -84,7 +84,7 @@ Public Class siteGiftCards
             <form name='frmEdit' id='frmEdit' action='post'>
             <div class='app_pop_wrap'>
         
-                <div class='app_pop_hdr d-none mdb'><img src='/Content/icons/app/gift-card.svg' alt='New Gift Card' style='width:45px; height:45px;' class='mSleek_appIcon' /><h2 class='mSleek_title'>New Gift Card</h2></div>")
+                <div class='app_pop_hdr d-none mdb'><img src='/Content/icons/app/gift-card.svg' alt='New Gift Card' class='mSleek_appIcon' /><h2 class='mSleek_title'>New Gift Card</h2></div>")
 
         html.Append("<div class='app_pop_content'>
 

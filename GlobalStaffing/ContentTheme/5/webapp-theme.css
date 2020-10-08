@@ -171,7 +171,7 @@ body.notReady .switch_tabs:not(.side) > a  { border-color: transparent !importan
 .editModuleFooter a.btn-primary { border-color: #f5d432 !important; color: #191727; background: #f5d432; }
 .editModuleFooter a.btn-primary:hover { background: #191727; color: white; border-color: #191727 !important; }
 .editModuleFooter.widget a.btn-primary { background: #f5d432; color: #191727; }
-.editModuleFooter.widget a.btn-primary:hover { background: #191727; color:white; }
+.editModuleFooter.widget a.btn-primary:hover { background: #191727; color:white; border-color:#191727 !important;}
 .editModuleFooter a.btn-danger { color: black; }
 .editModuleFooter a.btn-danger:hover, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled):active, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled).active { color: white; background: black; }
 .editModuleFooter a.btn-danger.danger { background: #dc3545; color: white; border-color: #dc3545 !important; }

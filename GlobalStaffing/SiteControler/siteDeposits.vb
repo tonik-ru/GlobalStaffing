@@ -130,11 +130,15 @@ Public Class siteDeposits
             "            <a href='https://etherscan.io/address/" & tempWallet & "' class='link-icon' target='_blank'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg>View Blockchain</a>" &
             "        </span>" &
             "           <div class='qrinput_clip_wrp'><input id='divAddress' class='qrDepoAddress' value='" & tempWallet & "' onclick='selectAll()' readonly /><a href='javascript:void(0)' onclick=""copyTextToClipboard(this,'" & tempWallet & "')""><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></a></div>" &
-            "    </div>" &
-            "    <div Class='dep_wallet_pending d-block w100'>" &
+            "    </div>"
+
+        If walletPendingCoin <> "" Then
+            output &= "    <div Class='dep_wallet_pending d-block w100'>" &
             "        <span> " & walletPendingCoin & "</span>" &
-            "    </div>" &
-            "</div>"
+            "    </div>"
+        End If
+
+        output &= "</div>" 'end depoQRPopup
 
         Return output
     End Function

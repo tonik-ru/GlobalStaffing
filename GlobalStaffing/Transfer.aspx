@@ -1107,10 +1107,11 @@ function invoiceCopyLastPaid(x) {
             overlayBox.setup({
                 content: data,
                 width: 460,
-                customclass: "gc-popup quickpay",
+                customclass: "gc-popup quickpay text-center",
                 modal: true,
                 hideX: false,
                 mobileSleek: true,
+                format: "mobilefull",
                 onOpen: function () {
                     paintPayees();
 
@@ -1278,7 +1279,10 @@ function invoiceCopyLastPaid(x) {
                 /* save amount in local storage for confirmation/2fa */
                 localStorage.setItem("sendAmount", amount);
 
-                document.querySelector(".popupError").style.display = "none";
+                if (x0(".popupError")) {
+                    x0(".popupError").style.display = "none";
+                }
+
                 if (txtInvID) {
                     txtInvID.click();
                     txtInvID.focus();

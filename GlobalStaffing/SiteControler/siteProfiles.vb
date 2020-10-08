@@ -171,7 +171,7 @@ Public Class siteProfiles
         html.Append("</select>")
         html.Append("       <div class='gsContextMenu tiny w100' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboCoin'>
                                 <span>" & aCoin & "</span>
-                                <div class='gs_cmw animated fadeIn animated-fast'>
+                                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                     " & coins & "
                                 </div>
                             </div>")
@@ -204,7 +204,7 @@ Public Class siteProfiles
         html.Append("       " & walletButton)
         html.Append("       <div class='gsContextMenu nkd tiny wa dib align-vt ml-1 " & If(newRow = False, "d-none", "") & "' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboType' data-open-pos='right' data-keeplabel>
                                 <span>Change</span>
-                                <div Class='gs_cmw animated fadeIn animated-fast'>
+                                <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                     <span Class='gs_cm_item' value='1' onclick='wChange_extra()'>Wallet</span>
                                     <span Class='gs_cm_item' value='1' onclick='wChange_extra(""dynamic"")'>Dynamic Wallets</span>
                                     " & If(newRow, "<span class='gs_cm_item' value='4' onclick='wChange_extra()'>Bitpay</span>", "") & "
@@ -235,7 +235,7 @@ Public Class siteProfiles
         html.Append("</select>")
         html.Append("       <div class='gsContextMenu tiny w100' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboAddress'>
                                 <span>" & selAddr & "</span>
-                                <div class='gs_cmw animated fadeIn animated-fast'>
+                                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                     " & addr & "
                                 </div>
                             </div>")
@@ -264,7 +264,7 @@ Public Class siteProfiles
                         <option value='2' " & If(Profile.fiatLimit30Day > 0 AndAlso Profile.fiatLimit7Day = 0, "selected", "") & ">Monthly</option></select>")
         html.Append("<div class='gsContextMenu nkd tiny wa dib align-vt' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboLimitType'>
                         <span>Monthly</span>
-                        <div class='gs_cmw animated fadeIn animated-fast'>
+                        <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                         <span class='gs_cm_item' value='0'>No Limit</span>
                         <span class='gs_cm_item' value='1'>Weekly</span>
                         <span class='gs_cm_item' value='2'>Monthly</span>

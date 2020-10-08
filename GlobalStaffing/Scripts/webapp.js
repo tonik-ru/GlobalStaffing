@@ -590,7 +590,8 @@ function removePayee(context, id) {
         mobileSleek: true,
         hideX: true
     });
-    $("body, html").removeClass("hideScrollBar contextOpen");
+    //$("body, html").removeClass("hideScrollBar contextOpen");
+    $("body, html").removeClass("contextOpen");
 }
 
 function removePayeeCall(id) {
@@ -1362,9 +1363,10 @@ function gsContextMenu(element, event) {
             $("#gs_mob_close").remove();
             jQuery.event.trigger('gsContextMenuClose');
             let bodyhtml = $("body, html");
-            if (bodyhtml.hasClass("hideScrollBar")) {
-                bodyhtml.removeClass("hideScrollBar");
-            }
+
+            //if (bodyhtml.hasClass("hideScrollBar")) {
+            //    bodyhtml.removeClass("hideScrollBar");
+            //}
             bodyhtml.removeClass("contextOpen");
 
             $("body").unbind("click.toggleActiveFunction");
@@ -1705,7 +1707,8 @@ function gsContextMenu(element, event) {
                     // is not search or hover
                     if (isMobile && window.screen.width < 768) {
                         /* context menu mobile open */
-                        $("body, html").addClass("hideScrollBar contextOpen");
+                        //$("body, html").addClass("hideScrollBar contextOpen");
+                        $("body, html").addClass("contextOpen");
                     } else {
                         if (isDropDown) {
                             const position = cb.attr("data-open-pos") || "";
@@ -1770,9 +1773,9 @@ function gsContextMenu(element, event) {
                     jQuery.event.trigger('gsContextMenuClose');
                     let bodyhtml = $("body, html");
                     let overlaybox = $(".OverlayBoxWrapper");
-                    if (bodyhtml.hasClass("hideScrollBar") && !overlaybox.is(":visible")) {
-                        bodyhtml.removeClass("hideScrollBar");
-                    }
+                    //if (bodyhtml.hasClass("hideScrollBar") && !overlaybox.is(":visible")) {
+                    //    bodyhtml.removeClass("hideScrollBar");
+                    //}
                     bodyhtml.removeClass("contextOpen");
 
                     if (cb.closest(".ac_wrap_tmp").length > 0) {
@@ -1930,9 +1933,9 @@ function gsContextMenuClose() {
     jQuery.event.trigger('gsContextMenuClose');
     let bodyhtml = $("body, html");
     let overlaybox = $(".OverlayBoxWrapper");
-    if (bodyhtml.hasClass("hideScrollBar") && !overlaybox.is(":visible")) {
-        bodyhtml.removeClass("hideScrollBar");
-    }
+    //if (bodyhtml.hasClass("hideScrollBar") && !overlaybox.is(":visible")) {
+    //    bodyhtml.removeClass("hideScrollBar");
+    //}
     bodyhtml.removeClass("contextOpen");
 
     if ($(".ac_wrap_tmp.contextHover").length > 0 && !isMouseDown) {
@@ -2643,7 +2646,7 @@ function showAddressQR(address, url, displayname) {
     if (displayname != "") {
         dn = displayname;
     }
-    var content = '<div class="depoQRPopup" style="padding:30px; margin-bottom:10px;">' +
+    var content = '<div class="editModuleBody widget text-center"><div class="depoQRPopup">' +
         '   <h2>' + dn +'</h2>' +
         '    <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/api/Site/qrimg?wallet=' + address +'" width="205" height="205"/></div>' +
         '        <div class="qrDepoInfo">' +
@@ -2654,8 +2657,8 @@ function showAddressQR(address, url, displayname) {
         '            </span>' +
         '            <div class="qrinput_clip_wrp"><input id="divAddress" class="qrDepoAddress mfs70" value="' + address + '" onclick="selectAll()" readonly /><a href="javascript:void(0)" onclick="copyTextToClipboard(this,\'' + address +'\')"><svg class="icon-files"><use xlink:href="/content/icons/icons.svg#icon-files"></use></svg></a></div>' +
         '    </div>' +
-        '</div>' +
-        '<div class="editModuleFooter widget"> <a href="/Transactions?w=' + address +'" class="btn btn-primary minw40">Account Activity</a> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-danger minw40">Close</a> </div>';
+        '</div></div>' +
+        '<div class="editModuleFooter widget"> <a href="/Transactions?w=' + address +'" class="btn btn-primary minw40">Account Activity</a> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-danger">Close</a> </div>';
 
     overlayBox.setup({
         content: content,
@@ -4501,7 +4504,7 @@ var show2faPopup = {
                 script: null,
                 hash: '',
                 data: null,
-                width: 420,
+                width: 380,
                 closeOriginalPopup: false,
                 onOpen: null,
                 onClose: function (run) {
@@ -4697,18 +4700,29 @@ var show2faPopup = {
             setWidth = WW - 60;
         }
 
+        let extraTop = 40;
+        if (settings.hideX == true) {
+            if (isMobile) {
+                extraTop = 10;
+            } else {
+                extraTop = 0;
+            }
+        } else {
+            extraTop = 37;
+        }
+
         $('.s2fa_box').css({ "width": contentWidth, "height": "auto" });
-        if (WH > (contentHeight + 50)) {
+        if (WH > (contentHeight + (extraTop * 2))) {
             $('body, html').addClass('hideScrollBar');
             $('.s2fa_box').width(setWidth);
-            $('.s2fa_box').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2) + 10, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
+            $('.s2fa_box').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2), "left": (WW / 2) - (setWidth / 2), "height": "auto" });
         } else {
             /* popup bigger than screen */
             if ($(".OverlayBoxWrapper").length == 0) {
                 $('body, html').removeClass('hideScrollBar');
             }
             $('.s2fa_box').width(setWidth);
-            $('.s2fa_box').css({ "position": "absolute", "top": $(window).scrollTop() + 40, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
+            $('.s2fa_box').css({ "position": "absolute", "top": $(window).scrollTop() + extraTop, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
             if (WW <= 767) {
                 $('.s2fa_box').css({ "marginBottom": "40px" });
             }

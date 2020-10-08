@@ -496,7 +496,7 @@ Public Class siteWallets
         html.Append("<div class='app_pop_wrap'>")
 
         html.Append("<div class='app_pop_hdr'>")
-        html.Append("<img src='/Content/icons/app/transfer-icon.svg' alt='Transfer Funds' style='width:45px; height:45px;' class='mSleek_appIcon' />")
+        html.Append("<img src='/Content/icons/app/transfer-icon.svg' alt='Transfer Funds' class='mSleek_appIcon' />")
         html.Append("<h2 class='mSleek_title'>Transfer Funds</h2>")
         html.Append("</div>") 'end app_pop_hdr
         html.Append("<div class='app_pop_content'>")

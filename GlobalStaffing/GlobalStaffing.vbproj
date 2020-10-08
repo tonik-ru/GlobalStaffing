@@ -420,6 +420,7 @@
     <Content Include="Content\icons\app\email-ver.svg" />
     <Content Include="Content\icons\app\gift-card.svg" />
     <Content Include="Content\icons\app\gift.svg" />
+    <Content Include="Content\icons\app\pay-bill.svg" />
     <Content Include="Content\icons\app\phone-ver.svg" />
     <Content Include="Content\icons\app\qr.svg" />
     <Content Include="Content\icons\app\transfer-icon.svg" />

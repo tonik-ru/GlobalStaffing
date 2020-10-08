@@ -930,17 +930,17 @@ Public Class siteTransfer
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim ID As String = ReqParams("id")
-        Dim errors As String = ""
+        'Dim errors As String = ""
         Dim html As New StringBuilder
 
         Dim pRow As DataRow = SessionBasket.Profiles.Select("id = " & ID)(0)
         Dim Profile As DestinationProfile = New DestinationProfile(pRow)
 
-        If errors = "" Then
-            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
-        Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
-        End If
+        'If errors = "" Then
+        '    html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        'Else
+        '    html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        'End If
 
         Dim name As String = Profile.Name.ToString.Replace("[", "").Replace("(", "").Replace("'", "").Replace("-", "")
         Dim Initials As String = ""
@@ -984,7 +984,12 @@ Public Class siteTransfer
             coinCodeDigits = SessionBasket.RoundingDigits(coinCode)
         End If
 
+        html.Append("<div class='editModuleBody widget ns no-edge'>")
+        html.Append("   <form name='frmEditQP' id='frmEditQP'>")
+        html.Append("   <div class='app_pop_wrap'>")
+        html.Append("       <div class='app_pop_hdr d-none mdb'><img src='/Content/icons/app/pay-bill.svg' alt='Pay Bill' class='mSleek_appIcon' style='max-height:25px; max-width:20px;' /><h2 class='mSleek_title'>Pay Bill</h2></div>")
 
+        html.Append("           <div class='app_pop_content'>")
 
         If Profile.Type = eDestinationProfileType.BitPay Then
             html.Append("     
@@ -1010,7 +1015,7 @@ Public Class siteTransfer
                 </div>
             </div>
 
-            <div id='accAvailable'><span><span class='muted'>Your Available Funds</span> <span class='t-6'>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</span></span></div>
+            <div id='accAvailable'><span><span class='muted'>Available Balance: </span> <span class='t-6'>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</span></span></div>
             <div class='gc-popenter'>
                 <div class='mod_input_w_dd fancy nodd wide'>
                     <input type ='text' name='txtInvoiceID' id='txtInvoiceID' class='form-control req' placeholder='Enter Bitpay URL' onkeyup='estimateTotal(this)' onchange='estimateTotal(this)'>
@@ -1080,7 +1085,7 @@ Public Class siteTransfer
                 </div>
             </div>
 
-            <div id='accAvailable'><span><span class='muted'>Your Available Funds</span> <span class='t-6'>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</span></span></div>
+            <div id='accAvailable'><span><span class='muted'>Available Balance: </span> <span class='t-6'>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</span></span></div>
             <div class='gc-popenter'>
                 " & If(Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw, "",
                  If(Profile.toAddress.Replace("123", "") = "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:320px; width:100%; margin-bottom:15px; font-weight:400;'/>", "")) & "
@@ -1122,13 +1127,24 @@ Public Class siteTransfer
                 <span class='feeTermEst'></span>
             </div>")
             'html.Append("<Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='" & securityType & "' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this, true);'>Pay</button>")
-            html.Append("<Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' onclick='pa(""quickpay"")'>Pay</button>")
+            html.Append("")
 
         End If
         '<Button type ='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
 
+        html.Append("</div>") 'end app_pop_content
+
+        html.Append("</div>") 'end app_pop_wrap
+        html.Append("</form>")
+        html.Append("</div>") 'end editModuleBody
+
+        html.Append("<div class='editModuleFooter widget'>")
+        html.Append("<a href='javascript:void(0)' id='initiateTransferBtn' Class='btn btn-primary' onclick='pa(""quickpay"")'>Pay</a>")
+        html.Append("<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a>")
+        html.Append("</div>") 'end editModuleFooter
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent("<form name='frmEditQP' id='frmEditQP'>" & html.ToString & "</form>")
+        res.Content = New StringContent(html.ToString)
         Return res
     End Function
 
