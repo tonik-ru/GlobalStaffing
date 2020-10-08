@@ -47,14 +47,17 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .dtc { display:table-cell; }
 .di { display: inline; }
 .dib { display: inline-block; }
-.df { display: flex; }
+.df { display: -webkit-box; display: flex; }
+.dif { display: inline-flex; }
 
 .align-vt {vertical-align:top;}
 .align-vm {vertical-align:middle;}
 .align-vb {vertical-align:bottom;}
-.flex-hc { align-items: center; -webkit-align-items:center; }
-.flex-vm { justify-content: center; -webkit-justify-content:center; }
-.flex-aifs { align-items: flex-start; }
+.flex-hc { -webkit-box-align: center; -webkit-align-items: center; align-items: center;  }
+.flex-vm { -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
+.flex-aifs { -webkit-box-align: start; align-items: flex-start; }
+.flex-sb { -webkit-justify-content: space-between; justify-content: space-between;}
+.flex-dc { -webkit-box-orient: vertical; flex-direction: column; }
 
 .wa {width:auto !important;}
 .w100 { width: 100% !important; }
@@ -555,7 +558,7 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 
 /* auto complete search context */
 .ac_wrap_tmp { position: relative; }
-.ac_wrap_tmp .gs_cmw { display:block; top:100%; left:0; z-index:999; width:400px; max-height:400px; overflow-y:hidden !important;}
+.ac_wrap_tmp .gs_cmw { display:block; top:100%; left:0; z-index:999; width:400px; max-height:450px; overflow-y:hidden !important;}
 .ac_wrap_tmp .gs_cmw .gs_cm_item { cursor: pointer; }
 .OverlayBox .ac_wrap_tmp .gs_cmw { width:100%; min-width:200px;}
 .ac_wrap_tmp .cf_usr_src_line { padding-top: 8px; padding-bottom: 8px; }
@@ -741,31 +744,49 @@ header .divAvailableFunds a.hdr_depo_icn {display:none; border-radius: 50%; widt
 .hdr_userName #WelcomeName { float: left; clear: none; margin-right: 3px; }
 .hdr_userName  a.userHdr_logout, header .hdr_userName  a.userHdr_logout { float: left; clear: none; margin: 0 0 0 2px; padding: 4px; border-radius: 50%; display: block; }
 .hdr_userName  a svg { width: 17px; height: 17px; }
-.userHdr_switch { float: left; clear: none; margin: 0 0 0 2px; padding: 4px 7px 3px; display: block; border-radius: 25px; font-size: 12px; line-height: 15px; height: 25px; text-decoration: none !important; }
-.userHdr_switch span { margin:0 5px 0 0; display:inline-block; position:relative; top:1px;}
+.userHdr_switch { padding: 0 5px; border-radius: 25px; height: 40px; text-decoration: none !important; justify-content: space-between; min-width: 150px; }
 .hdr_userName .ac_wrap_tmp { float:left; clear:none; display:block; }
+.userHdr_icon { padding: 7px; border-radius: 50%; background-color: #DDE1ED; color: #000; margin-right: 8px; }
+
+span.companySwitchTitle { margin-right: 16px; font-size: 14px; color: #fff; text-align: left; }
+span.cstmrName { text-align: left; font-size: 11px; color: #B1C0E8; overflow: hidden; }
+span.companySwitchArrow { margin-right: 8px; color: #fff; }
+
+.menuCompanyTitle, .menuSwitchCompanyActions { position: absolute; padding: 15px; color: #13171E; text-align: left; background-color: #fff; z-index: 6;}
+.menuCompanyTitle {border-bottom: 1px solid #E3E5E7; top: 0;}
+.menuSwitchCompanyActions { top: 69px;}
+.menuCompanyTitle .hdr_funds, .menuSwitchCompanyActions .link { color: #13171E; }
+.menuSwitchCompanyActions .link  {font-size: 14px; font-weight: 600; }
+.menuSwitchCompanyActions .link:nth-child(-n + 2) { margin-bottom: 16px; }
+.menuSwitchCompanyActions a { display: block; }
+
+.menuSwitchCompanyActions .logoff { color: #D4453B; }
+
+.menuCompanyTitle .title {font-size: 18px; font-weight: 600; line-height: 1.3; color: #110D42;}
+.menuCompanyTitle .subTitle {font-size: 12px; font-weight: 600; line-height: 1.3; color: #878E9B;}
+.balance .subTitle {font-weight: 400;}
+.menuCompanyTitle .balance {text-align: right;}
 
 header a.wnuserslnk { padding: 3px 10px; border-radius: 50px; height:25px; font-size: 13px; line-height: 19px; text-decoration: none !important; display: inline-block; margin-left: 3px; }
 
-.topNotice { display: table; width: 100%; clear: both; background: #5130ca; cursor:pointer;}
-.topNotice:hover { opacity:0.96;}
+.topNotice { display: table; width: 100%; clear: both; background: #5130ca; cursor:pointer; }
+.topNotice:hover { opacity:0.96; }
 .topNotice:nth-child(2n) { background: #4728b7; }
 .tn_msg { display: block; padding: 7px; color: white; font-size: 12px; line-height: 23px; }
 .tn_msg > div {padding: 0; margin: 0 auto; }
 .tn_msg p { color: white; font-size: 12px; line-height: 18px; display: inline-block; padding: 0; margin: 0; }
-.tn_msg span { margin-left:10px; font-weight:600; font-size:12px;}
+.tn_msg span { margin-left:10px; font-weight:600; font-size:12px; }
 
 /* is company*/
 header .isCmpny a.wnuserslnk { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.hdr_userName.isCmpny #WelcomeName { margin-right:0;}
-.isCmpny .userHdr_switch { margin-left:0; border-top-left-radius:0; border-bottom-left-radius:0;}
+.hdr_userName.isCmpny #WelcomeName { margin-right:0; }
 /* hamburger menu */
 a.hamTgl { width: 49px; height: 49px; padding: 0; position: relative; z-index: 20; }
-.hamTgl > span { display: block; width: 20px; height: 2px;  position: absolute; left: calc(50% - 9px); border-radius:5px; transition:all 0.2s ease;}
-.hamTgl > span:nth-child(1) { top:calc(50% - 8px); transform:none;}
+.hamTgl > span { display: block; width: 20px; height: 2px;  position: absolute; left: calc(50% - 9px); border-radius:5px; transition:all 0.2s ease; }
+.hamTgl > span:nth-child(1) { top:calc(50% - 8px); transform:none; }
 .hamTgl.active > span:nth-child(1) { transform: rotate(45deg); top: calc(50% - 2px); }
 .hamTgl > span:nth-child(2) { top: calc(50% - 2px); transform: none; }
-.hamTgl.active > span:nth-child(2) { width:0px;}
+.hamTgl.active > span:nth-child(2) { width:0px; }
 .hamTgl > span:nth-child(3) { top: calc(50% + 4px); transform: none; }
 .hamTgl.active > span:nth-child(3) { transform: rotate(-45deg); top: calc(50% - 2px); }
 .hamOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 999;  display:none; }
@@ -1155,7 +1176,7 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .recSearchWrp > span svg { width: 16px; height: 16px; fill: #b9b9b9; position: relative; margin-top: -10px; }
 .recSearchWrp > input { padding-left: 35px; }
 
-.recGroupWrp { top: 32px; z-index: 6; padding-bottom: 15px !important; padding-right: 5px !important; box-shadow: 0 14px 11px rgba(10, 18, 74, 0.04); background-color: white; color: #000; display: flex; align-items: center; justify-content: center; }
+.recGroupWrp { top: 32px; z-index: 6; padding-bottom: 15px !important; padding-right: 5px !important; box-shadow: 0 14px 11px rgba(10, 18, 74, 0.04); background-color: #f8f8f8; color: #000; display: flex; align-items: center; justify-content: center; }
 
 /* SWITCH TABS */
 .switch_tab_box { display: none; }

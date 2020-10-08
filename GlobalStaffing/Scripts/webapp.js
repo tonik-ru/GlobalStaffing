@@ -1286,6 +1286,7 @@ function gsContextMenu(element, event) {
         let navigating = false;
         let enter = false;
         let allowClick = true;
+        const cusCount = +cb.attr('data-customers-count');
 
         if (event != null && (event.code == "ArrowLeft" || event.code == "ArrowRight")) { return false; }
             if (event != null && event.code == "Enter") {
@@ -1324,13 +1325,15 @@ function gsContextMenu(element, event) {
             cb.wrap("<div class='ac_wrap_tmp contextHover'></div>");
             $(".ac_wrap_tmp").append("<div class='gs_cmw'><div id='ac_popBox' class='ac_popupInr'><div class='inlineLoader-small'></div></div></div>");
             context = $(".ac_wrap_tmp").find(".gs_cmw");
-            head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
-                var Scrollbar = window.Scrollbar;
-                if (context.length > 0) {
-                    context.addClass("wScroll");
-                    contextScrollbar = Scrollbar.init(context[0]);
-                }
-            });
+            if (cusCount > 1) {
+                head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+                    var Scrollbar = window.Scrollbar;
+                    if (context.length > 0) {
+                        context.addClass("wScroll");
+                        contextScrollbar = Scrollbar.init(context[0]);
+                    }
+                });    
+            }
         }
         
         if (typeof cb.attr("data-search") != "undefined") {
@@ -1523,12 +1526,12 @@ function gsContextMenu(element, event) {
                         context.addClass(pos);
                     }
                     if (url != "") {
-                        contextPh.html("<div class='inlineLoader-small'></div>");
+                        contextPh.html(cusCount > 1 ? "<div class='inlineLoader-small'></div>" : "");
                         $.ajax({
                             type: "POST",
                             url: url,
-                            success: function (data) {
-                                if (data != "") {
+                            success: function (data) { 
+                                if (data != "" && cusCount > 1) {
                                     // render company list
                                     if (data.unpinned != undefined || data.pinned != undefined) {
                                         let p1 = data.pinned || "";
@@ -1592,7 +1595,7 @@ function gsContextMenu(element, event) {
                                         if (search) {
                                             if (groups.length > 1) {
                                                 groups.unshift('<div class="gsSubMenuItem"  onclick="filterGroup(this)"  data-group="">All</div>');
-                                                context.prepend('<div class="p-a df  w100" style="top: 32px;">' +
+                                                context.prepend('<div class="p-a df  w100" style="top: 220px; background-color: #fbfbfb;">' +
                                                 '<div class="recGroupWrp p10 w20">' +
                                                 '<div class="gsSubMenu p5 w100" onclick="toggleSubMenu(this)">' +
                                                 '<span><svg class=\'icon-filter\'><use xlink:href=\'/content/icons/icons.svg#icon-filter\'></use></svg></span>' +
@@ -1629,7 +1632,7 @@ function gsContextMenu(element, event) {
                                             }
                                         }
 
-                                        context.prepend("<div class='dt w100 hdr_companyList_ttl'><span class='h4 fl cl db m0 p0'>Switch Accounts</span>" +
+                                        context.prepend("<div class='dt w100 hdr_companyList_ttl'><span class='h4 fl cl df flex-hc m0 p0'><svg class=\'icon-refresh\'><use xlink:href=\'/content/icons/icons.svg#icon-refresh\'></use></svg> Switch Accounts</span>" +
                                             "<a href='/?switchcompany=1' title='Leave account' class='fr cn text-danger'><svg class='icon-sign-in'><use xlink:href='/Content/icons/icons.svg#icon-sign-in'></use></svg></a>" +
                                             "</div>");
 
@@ -1650,6 +1653,33 @@ function gsContextMenu(element, event) {
                             },
                             error: function (data) {
                                 ajaxErrorMulti(data, true);
+                            },
+                            complete: function () {
+                                const customerName = $('.companySwitchTitle > span').first().text();
+                                const companyTitle = $('.cstmrName').first().text();
+                                const availableFunds = $('.span_hdr_funds').html();
+            
+                                context.prepend(`
+                                    <div class='w100 df flex-sb menuCompanyTitle'>
+                                        <div class="company df flex-dc">
+                                            <span class="title">${customerName}</span>
+                                            <span class="subTitle">${companyTitle}</span>
+                                        </div>
+                                        <div class="balance df flex-dc">
+                                            <span class="title">${availableFunds}</span>
+                                            <span class="subTitle">Available Balance</span>
+                                        </div>    
+                                    </div>
+                                    <div class='w100 menuSwitchCompanyActions df flex-dc'>
+                                        <a class='db link' href='/settings'>Settings</a>
+                                        <a class='db link' href='/Billing'>Billing Information</a>
+                                        <a class='db link logoff' href='/?logoff=1'>Sign Out</a>
+                                    </div>
+                                `);
+
+                                if (cusCount <= 1) {
+                                    context.find('.menuCompanyTitle, .menuSwitchCompanyActions').css({'position': 'relative', 'top': 0});
+                                }
                             }
                         });
                     } else {

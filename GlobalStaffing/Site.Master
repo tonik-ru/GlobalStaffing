@@ -229,7 +229,7 @@
                             </div>
                         </div>
                         <div class="hdr_user">
-                            <span class='hdr_userName <%If isCompany Then %>isCmpny <%End If %>'>
+                            <span class='hdr_userName df flex-vm flex-hc <%If isCompany Then %>isCmpny <%End If %>'>
                             <%=WelcomeText %>  
                             </span>
                             <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available: $0.00</span>

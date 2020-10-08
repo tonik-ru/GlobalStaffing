@@ -102,6 +102,7 @@ Public Class SiteMaster
                 'Dim total As Decimal = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Sum(Function(W) SessionBasket.AvailableFunds(W.Address, W.CoinCode))
                 Dim available As Decimal = SessionBasket.AvailableFunds
                 Dim availText As String
+                Dim customersCount = SessionBasket.CurrentVisitor?.Customers.Count
                 'If total <> available Then
                 'availText = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")"
                 'Else
@@ -118,10 +119,17 @@ Public Class SiteMaster
                 If(IsSuperUser, "<a href='/Proxies'>Proxies</a>", "") &
                 If(IsSuperUser, "<a href='/kyc'>KYCs</a>", "") &
                 If(IsSuperUser, "</div>", "")
-                Dim userAction As String = If(SessionBasket.CurrentVisitor?.Customers.Count > 1, "<a href='javascript:void(0)' id='hdrCompanySwitch' class='userHdr_switch' data-hover='gsContextMenu' data-disable-click data-open-pos='right' data-hover-search data-url='/api/Site/usersAvailableCompanies' data-width='300' ><span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span></a>", "") & "<a href='/?logoff=1' class='userHdr_logout' data-tooltip='Logoff'><svg class='icon-power-off'><use xlink:href='/content/icons/icons.svg#icon-power-off'></use></svg></a>"
-                WelcomeText = "<div id='WelcomeName'><span class='wnusersspn'>Welcome <a href='javascript:void(0)' onclick=""redirectStorage('/settings', 'switchTabsClick', 'security')"" class='wnuserslnk'>" & WelcomeText & "</a>" & If(SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser, userPopup, "") & "</span></div>" & userAction '<a href='/?logoff=1' class='badge badge-primary' data-tooltip='Logoff' ><svg class='icon-power-off'><use xlink:href='/Content/icons/icons.svg#icon-power-off'></use></svg></a>
+                Dim userAction As String = "<a href='javascript:void(0)' id='hdrCompanySwitch' class='userHdr_switch dif flex-hc' data-customers-count='" & customersCount & "' data-hover='gsContextMenu' data-disable-click data-open-pos='right' data-hover-search data-url='/api/Site/usersAvailableCompanies' data-width='300' >" &
+                                                "<span class='df'><span class='userHdr_icon'><svg class='icon-user-mini'><use xlink:href='/content/icons/icons.svg#icon-user-mini'></use></svg></span>" &
+                                                "<span class='companySwitchTitle df flex-vm flex-dc'>" &
+                                                    "<span>" & WelcomeText & "</span>" &
+                                                    If(customersCount > 1, "<span class='cstmrName'>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>", "") &
+                                                "</span></span>" &
+                                                If(customersCount > 1, "<span class='companySwitchArrow'><svg class='icon-angle-down'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></span>", "") &
+                                           "</a>"
+                WelcomeText = "<div id='WelcomeName'>" & userAction & "</div>"
                 'phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
-                divAvailableFunds.InnerHtml = "Available: <span class='span_hdr_funds'>" & availText & "</span>" &
+                divAvailableFunds.InnerHtml = "Available Balance: <span class='span_hdr_funds'>" & availText & "</span>" &
                 "<a href='/Deposits' class='hdr_depo_icn d-none' title='Deposit'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
                 divAvailableFundsHam.InnerHtml = "Available: <span class='span_hdr_funds'>" & availText & "</span>" &
                 "<a href='/Deposits' class='hdr_depo_icn d-none' title='Deposit'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
