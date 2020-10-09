@@ -726,11 +726,11 @@ a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:
 .nav_item > a { display: block; font-size: 16px; line-height: 25px; height:49px; font-weight:600; padding: 12px 17px; text-decoration: none !important; }
 .nav_item > a > svg {margin-top:-3px;}
 .nav_itemMega { display: none; position: absolute; background: white;  padding:10px 0;; box-shadow: 0 3px 40px rgba(0,0,0,0.25); z-index: 100; }
-.nav_item:hover .nav_itemMega { display: block; width: 280px; top: 49px; left: 0; border-top-left-radius:0; border-top-right-radius:0;}
-.nav_item:hover .nav_itemMega.col-2 { display:table; width:400px; min-width:400px;}
+.nav_item:hover .nav_itemMega { display: block; width: 280px; top: 49px; left: 0; border-top-left-radius:0; border-top-right-radius:0; }
+.nav_item:hover .nav_itemMega.col-2 { display:table; width:400px; min-width:400px; }
 .main_nav .nav_itemMega .dropdown-item { padding: 7px 20px; }
-.main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { font-weight: 600;}
-.main_nav .nav_itemMega  label { font-weight:800; padding:7px 20px 5px; font-size:13px;}
+.main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { font-weight: 600; }
+.main_nav .nav_itemMega  label { font-weight:800; padding:7px 20px 5px; font-size:13px; }
 
 .main_nav_wrp { display: table; width: 100%; }
 
@@ -748,9 +748,13 @@ header .divAvailableFunds a.hdr_depo_icn {display:none; border-radius: 50%; widt
 .hdr_userName .ac_wrap_tmp { float:left; clear:none; display:block; }
 .userHdr_icon { padding: 7px; border-radius: 50%; background-color: #DDE1ED; color: #000; margin-right: 8px; }
 
+
 span.companySwitchTitle { margin-right: 16px; font-size: 14px; color: #fff; text-align: left; }
 span.cstmrName { text-align: left; font-size: 11px; color: #B1C0E8; overflow: hidden; }
 span.companySwitchArrow { margin-right: 8px; color: #fff; }
+.menu-header-icon { width: 27px; height: 27px; cursor: pointer; color: #fff; border-radius: 50%;}
+.menu-header-icon.settings {background-color: #110D42; }
+.menu-header-icon.logoff {background-color: #D83C3C; }
 
 .menuCompanyTitle, .menuSwitchCompanyActions { position: absolute; padding: 15px; color: #13171E; text-align: left; background-color: #fff; z-index: 6;}
 .menuCompanyTitle {border-bottom: 1px solid #E3E5E7; top: 0;}
@@ -762,10 +766,8 @@ span.companySwitchArrow { margin-right: 8px; color: #fff; }
 
 .menuSwitchCompanyActions .logoff { color: #D4453B; }
 
-.menuCompanyTitle .title {font-size: 18px; font-weight: 600; line-height: 1.3; color: #110D42;}
-.menuCompanyTitle .subTitle {font-size: 12px; font-weight: 600; line-height: 1.3; color: #878E9B;}
-.balance .subTitle {font-weight: 400;}
-.menuCompanyTitle .balance {text-align: right;}
+.menuCompanyTitle .title {font-size: 16px; font-weight: 600; color: #110D42;}
+.menuCompanyTitle .subTitle {font-size: 12px; font-weight: 600; line-height: 1.1; color: #878E9B;}
 
 header a.wnuserslnk { padding: 3px 10px; border-radius: 50px; height:25px; font-size: 13px; line-height: 19px; text-decoration: none !important; display: inline-block; margin-left: 3px; }
 

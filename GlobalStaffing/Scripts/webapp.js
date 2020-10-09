@@ -1286,7 +1286,7 @@ function gsContextMenu(element, event) {
         let navigating = false;
         let enter = false;
         let allowClick = true;
-        const cusCount = +cb.attr('data-customers-count');
+        const cusCount = cb.attr('data-customers-count') ? parseInt(cb.attr('data-customers-count'), 10) : 0;
 
         if (event != null && (event.code == "ArrowLeft" || event.code == "ArrowRight")) { return false; }
             if (event != null && event.code == "Enter") {
@@ -1595,7 +1595,7 @@ function gsContextMenu(element, event) {
                                         if (search) {
                                             if (groups.length > 1) {
                                                 groups.unshift('<div class="gsSubMenuItem"  onclick="filterGroup(this)"  data-group="">All</div>');
-                                                context.prepend('<div class="p-a df  w100" style="top: 220px; background-color: #fbfbfb;">' +
+                                                context.prepend('<div class="p-a df  w100" style="top: 115px; background-color: #fbfbfb;">' +
                                                 '<div class="recGroupWrp p10 w20">' +
                                                 '<div class="gsSubMenu p5 w100" onclick="toggleSubMenu(this)">' +
                                                 '<span><svg class=\'icon-filter\'><use xlink:href=\'/content/icons/icons.svg#icon-filter\'></use></svg></span>' +
@@ -1657,29 +1657,32 @@ function gsContextMenu(element, event) {
                             complete: function () {
                                 const customerName = $('.companySwitchTitle > span').first().text();
                                 const companyTitle = $('.cstmrName').first().text();
-                                const availableFunds = $('.span_hdr_funds').html();
-            
-                                context.prepend(`
-                                    <div class='w100 df flex-sb menuCompanyTitle'>
-                                        <div class="company df flex-dc">
-                                            <span class="title">${customerName}</span>
-                                            <span class="subTitle">${companyTitle}</span>
-                                        </div>
-                                        <div class="balance df flex-dc">
-                                            <span class="title">${availableFunds}</span>
-                                            <span class="subTitle">Available Balance</span>
-                                        </div>    
-                                    </div>
-                                    <div class='w100 menuSwitchCompanyActions df flex-dc'>
-                                        <a class='db link' href='/settings'>Settings</a>
-                                        <a class='db link' href='/Billing'>Billing Information</a>
-                                        <a class='db link logoff' href='/?logoff=1'>Sign Out</a>
-                                    </div>
-                                `);
+                                const gsMenuHeader = `<div class='w100 df flex-sb menuCompanyTitle'>
+                                                        <div class="company df flex-dc">
+                                                            <span class="title">${customerName}</span>
+                                                            <span class="subTitle">${companyTitle}</span>
+                                                        </div>
+                                                        <div class='df flex-hc'>
+                                                            <a class="menu-header-icon settings df flex-hc flex-vm" href='/settings' style="margin-right: 5px;"><svg class='icon-settings'><use xlink:href='/content/icons/icons.svg#icon-settings'></use></svg></a>
+                                                            <a class="menu-header-icon logoff df flex-hc flex-vm"href='/?logoff=1'><svg class='icon-power-off'><use xlink:href='/content/icons/icons.svg#icon-power-off'></use></svg></a>
+                                                        </div>    
+                                                    </div>`;
 
                                 if (cusCount <= 1) {
+                                    context.prepend(`
+                                        ${gsMenuHeader}
+                                        <div class='w100 menuSwitchCompanyActions df flex-dc'>
+                                            <a class='db link' href='/settings'>Settings</a>
+                                            <a class='db link' href='/Billing'>Billing Information</a>
+                                            <a class='db link logoff' href='/?logoff=1'>Sign Out</a>
+                                        </div>
+                                    `);
+
                                     context.find('.menuCompanyTitle, .menuSwitchCompanyActions').css({'position': 'relative', 'top': 0});
+                                } else {
+                                    context.prepend(gsMenuHeader);
                                 }
+
                             }
                         });
                     } else {

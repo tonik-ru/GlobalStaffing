@@ -74,8 +74,8 @@ body.mobileSleek.mobilefull .app_pop_bottom #divAmount { padding-top: 0; min-hei
 .contextHover .hdr_companyList_mod a.log_cmpt_pin svg { top: 2px; }
 .contextHover .hdr_companyList_mod a.log_cmpt_pin { top: 7px; left: 7px; }
 .contextHover .hdr_companyList_mod .gs_cm_item { padding: 0; }
-.hdr_user .contextHover .scroll-content { padding-top:279px;}
-.hdr_user .contextHover .hdr_companyList_ttl { position: absolute; top: 173px; left: 0; z-index: 5; background-color: #f8f8f8; color: #13171E; padding:15px;}
+.hdr_user .contextHover .scroll-content { padding-top:209px;}
+.hdr_user .contextHover .hdr_companyList_ttl { position: absolute; top: 58px; left: 0; z-index: 5; background-color: #f8f8f8; color: #13171E; padding:15px; vertical-align: middle;}
 .hdr_user .contextHover .hdr_companyList_ttl span.h4 { font-size:14px; line-height:15px; font-weight:600;}
 .hdr_user .contextHover .hdr_companyList_ttl span svg {width: 17px; height: 17px; margin: 5px;}
 .hdr_user .contextHover .hdr_companyList_ttl a { margin-left:7px;}
