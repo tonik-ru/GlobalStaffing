@@ -569,7 +569,7 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .contextHover .gs_cmw.right { left: auto; right: 0; }
 
 /* context sub menu inside context menu */
-.gs_sub_cmw { width: 200px; text-align: left; right: 90px; top: 105px; z-index: 1000; color: #000; cursor: pointer; }
+.gs_sub_cmw { width: 200px; text-align: left; right: 90px; top: 200px; z-index: 1000; color: #000; cursor: pointer; }
 .gsSubMenu { cursor: pointer; border-radius: 5px; border: 1px solid #DCE1E8; padding-bottom: 3px !important; }
 .gsSubMenu span { white-space: nowrap; overflow: hidden; display: block; text-align: center;}
 .gsSubMenu span svg { width: 17px; }
