@@ -2431,7 +2431,7 @@ div.pac-container { z-index: 1001; }
     body.altStyle footer > span { display: block; width: 100%; max-width: 400px; text-align: center !important; float: none; clear: both; margin: 5px auto; font-size: 11px; }
     body.altStyle .foot-termLinks a { color: white; }
 
-    .gs-logo-login { margin-bottom: 30px; }
+    .gs-logo-login { margin: 30px; }
 
     .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary { font-size: 13px; height: 36px; line-height: 21px; }
     .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #DCE1E8; }
@@ -2577,7 +2577,7 @@ div.pac-container { z-index: 1001; }
     body.altStyle .foot-termLinks a { color: white; }
 
     /* login */
-    .gs-logo-login { margin-bottom: 30px; }
+    .gs-logo-login { margin:20px auto 30px; }
     .login2FA_left { width: 100%; clear: both; border-right: none; border-bottom: 1px solid #e4e4e4; }
     .login2FA_right { width: 100%; clear: both; }
     .login_pass_note { font-size: 11px; }

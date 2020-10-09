@@ -1192,6 +1192,9 @@ function invoiceCopyLastPaid(x) {
 
         var ettmr;
         function estimateTotal(f, t) {
+            //if (preGetTotal(f, t, event)) {
+            //    alert("")
+            //}
             if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
             let isSwitch = false;
             let clicked = t || "";
@@ -1250,7 +1253,6 @@ function invoiceCopyLastPaid(x) {
                     }
                 }
             }, 800);
-
         }
 
         function renderTotal(data) {

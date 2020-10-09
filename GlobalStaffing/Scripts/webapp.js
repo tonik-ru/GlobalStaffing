@@ -2882,16 +2882,17 @@ function validateForm(element) {
 
 /* PROCESS ACTION */
 var s2fatmr;
-function pa(command, pass) {
+function pa(command, feeCheckPass) {
     clearTimeout(s2fatmr);
     s2fatmr = setTimeout(function () {
-        processAction.match(command, pass);
+        processAction.match(command, feeCheckPass);
     }, 100);
 }
 
 var processAction = {
-    match: function (command, pass) {
-        if (typeof pass == "undefined" || pass == null || pass == false || pass == "") {
+    match: function (command, feeCheckPass) {
+        /* FEE Validation if first run */
+        if (typeof feeCheckPass == "undefined" || feeCheckPass == null || feeCheckPass == false || feeCheckPass == "") {
             let hFee = x0("#hFee");
             let hFeeV = "";
             if (hFee) {
@@ -3198,6 +3199,72 @@ function paErrorResponse(data, ajax, pass) {
         }
     }
     return false;
+}
+
+function preGetTotal(element, pass, event) {
+    /* universally used before estimate total (pay bill, gift cards, transfer, etc) */
+    if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
+
+    let isSwitch = false;
+    let clicked = pass || "";
+    if (f && f == "switch") {
+        isSwitch = true;
+    }            
+
+    body.classList.add("pc");
+    clearTimeout(ettmr);
+    ettmr = setTimeout(function () {
+        body.classList.remove("pc");
+        let txtAmount = document.getElementById("txtAmount");
+        let cboCurrency = document.getElementById("cboCurrency");
+        let decimals = 2;
+        let el = "";
+
+        if (isSwitch && cboCurrency && clicked != "") {
+            if (clicked.getAttribute("data-decimals")) {
+                cboCurrency.setAttribute("data-decimals", clicked.getAttribute("data-decimals"))
+            }
+        }
+
+        if (txtAmount) {
+            el = txtAmount;
+            el.blur();
+            if (cboCurrency && cboCurrency.getAttribute("data-decimals")) {
+                decimals = parseInt(cboCurrency.getAttribute("data-decimals"));
+            }
+            let v = Math.fixRounding(parseFloat(el.value).toFixed(decimals), decimals);
+            let elCV = el.getAttribute("data-val") || "";
+
+            if (elCV != "" && !isSwitch) {
+                if (elCV == v) { return false; }
+            }
+
+            el.setAttribute("data-val", v);
+            el.value = v;
+
+        } else if (document.getElementById("txtInvoiceID")) {
+            el = document.getElementById("txtInvoiceID");
+            el.blur();
+        }
+
+        if ((el.value != "" && el.value > 0) || isSwitch && el.value != "") {
+            executePost({
+                send: [{ action: "transferTransferETA" }],
+                data: $(document.forms['frmEditQP']).serialize(),
+                success: [{ "renderTotal": "data" }]
+            });
+        } else {
+            let feeTerm = document.querySelector(".feeTerm");
+            let feeTermEst = document.querySelector(".feeTermEst");
+            if (feeTerm && feeTermEst) {
+                feeTerm.innerHTML = feeTerm.getAttribute("data-init");
+                feeTermEst.innerHTML = "";
+            }
+        }
+    }, 800);
+
+
+    return true;
 }
 
 
