@@ -755,7 +755,7 @@ Public Class siteProfiles
 
         If TypeID <> "-1" AndAlso screenMode = "income" Then
             TypeID = 1
-            CoinCode = "USDC"
+            CoinCode = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode
         End If
 
         If TypeID <> "-1" AndAlso Not Delete Then

@@ -18,7 +18,9 @@ Public Class CustomerAccount
         checkBalance = GlobalStaffing.Common.ConvertBoolean(R("checkBalance"))
         balanceLastCheckDt = GlobalStaffing.Common.ConvertDate(R("balanceLastCheckDt"))
         balanceLastError = GlobalStaffing.Common.ConvertString(R("balanceLastError"))
-        If String.IsNullOrEmpty(CoinCode) Then CoinCode = "USDC"
+        If String.IsNullOrEmpty(CoinCode) Then
+            Throw New Exception("CoinCode is not defined for AccID:" & ID)
+        End If
 
         Plaid = PlaidList.FirstOrDefault(Function(x) x.ID = plaidID)
         App = AppList.FirstOrDefault(Function(x) x.ID = appID)

@@ -142,13 +142,13 @@ Public Class siteCommon
         Force = 1
         Skip = 2
     End Enum
-    Public Shared Function IsAuthenticatedV2(Request As HttpRequestMessage, EventName As String, amountUSDC As Decimal, Title As String, Optional Password As eAuthenticateRequest = eAuthenticateRequest.System, Optional twoFA As eAuthenticateRequest = eAuthenticateRequest.System, Optional Pin As eAuthenticateRequest = eAuthenticateRequest.System, Optional SMS As eAuthenticateRequest = eAuthenticateRequest.System, Optional Email As eAuthenticateRequest = eAuthenticateRequest.System, Optional Questions As eAuthenticateRequest = eAuthenticateRequest.System) As HttpResponseMessage
+    Public Shared Function IsAuthenticatedV2(Request As HttpRequestMessage, EventName As String, fiatAmount As Decimal, Title As String, Optional Password As eAuthenticateRequest = eAuthenticateRequest.System, Optional twoFA As eAuthenticateRequest = eAuthenticateRequest.System, Optional Pin As eAuthenticateRequest = eAuthenticateRequest.System, Optional SMS As eAuthenticateRequest = eAuthenticateRequest.System, Optional Email As eAuthenticateRequest = eAuthenticateRequest.System, Optional Questions As eAuthenticateRequest = eAuthenticateRequest.System) As HttpResponseMessage
         Dim statusResponse As HttpResponseMessage = Nothing
         If siteCommon.CustomerStatusCheck(Request, True, statusResponse) = False Then
             Return statusResponse
         End If
 
-        Dim dangerScore As Integer = SessionBasket.CurrentVisitor.DangerMgr.DangerScore(True, amountUSDC, EventName)
+        Dim dangerScore As Integer = SessionBasket.CurrentVisitor.DangerMgr.DangerScore(True, fiatAmount, EventName)
 
         Dim U = SessionBasket.CurrentVisitor.User
 
@@ -310,8 +310,8 @@ Public Class siteCommon
             End If
 
 
-            If amountUSDC > 0 Then
-                Title = "<h2>" & Title & "</h2><span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + FormatCurrency(amountUSDC) + "</b></span><p>Please enter " & requested & "</p>"
+            If fiatAmount > 0 Then
+                Title = "<h2>" & Title & "</h2><span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + FormatCurrency(fiatAmount) + "</b></span><p>Please enter " & requested & "</p>"
             Else
                 Title = "<h2>" & Title & "</h2><p>Please enter " & requested & "</p>"
             End If
@@ -356,8 +356,8 @@ Public Class siteCommon
             End If
 
 
-            If EventID > 0 Then
-                form.Append("<input type='hidden' id='hEventID' name='hEventID' value='" & EventID & "'/>")
+            If eventID > 0 Then
+                form.Append("<input type='hidden' id='hEventID' name='hEventID' value='" & eventID & "'/>")
             End If
 
             errors.Add(New DataItem With {.ID = "validation", .Value = form.ToString, .Value2 = icon & Title})

@@ -268,7 +268,12 @@ Public Class siteGiftCards
         Dim outputCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
 
         Dim usdcAmount As Decimal
-        usdcAmount = ReqParams("txtAmount")
+        If SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode = "USD" Then
+            usdcAmount = ReqParams("txtAmount")
+        Else
+            usdcAmount = CDec(CoinRates.GetAmountFromFiatAsync("USDC", SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, ReqParams("txtAmount")).GetAwaiter.GetResult)
+        End If
+
 
         Dim fees As Decimal = SessionBasket.GetTransferFee(
                                         SessionBasket.CurrentVisitor.ActiveCustomer,

@@ -264,6 +264,12 @@ Public Class Customer
         End Get
     End Property
 
+    Public ReadOnly Property Coins(CoinCode As String) As CryptoCoin
+        Get
+            Return Me.Coins.FirstOrDefault(Function(x) String.Compare(CoinCode, x.Key, True) = 0).Value
+        End Get
+    End Property
+
     Public Enum eFeeType As Integer
         None = 0
         Free = 1

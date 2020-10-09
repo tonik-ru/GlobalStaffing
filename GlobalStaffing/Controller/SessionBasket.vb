@@ -681,8 +681,8 @@ Public Class SessionBasket
         ResetAvailableFunds(CustomerID, WalletAddress, CoinCode)
     End Sub
     Public Shared Function AvailableFunds() As Decimal
-        Dim walletAddress As String = CurrentVisitor()?.ActiveCustomer?.EntryWallet.Address
-        Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, walletAddress, "USDC").availableFiat
+        Dim wallet As Account = CurrentVisitor()?.ActiveCustomer?.EntryWallet
+        Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, wallet.Address, wallet.CoinCode).availableFiat
     End Function
     Public Shared Function AvailableFunds(WalletAddress As String, CoinCode As String) As Decimal
         Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, WalletAddress, CoinCode).availableFiat
@@ -2135,7 +2135,7 @@ Public Class SessionBasket
         Return cards
     End Function
 
-    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdcAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed) As Decimal
+    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed) As Decimal
         Dim output As Decimal = 0
         Dim RequestRequired As Boolean = False
 
@@ -2163,7 +2163,7 @@ Public Class SessionBasket
             Throw New Exception("custoemr:" & Customer.ID & " / appID:" & FromAccount.AppID, ex)
         End Try
 
-        If CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Auto AndAlso usdcAmount >= useIntermediateThreshold OrElse CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Yes Then
+        If CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Auto AndAlso usdAmount >= useIntermediateThreshold OrElse CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Yes Then
             transfers += 2
         End If
         If CType(Val(fromApp("clearGas").ToString), eChoice) = eChoice.Yes Then
@@ -2395,7 +2395,7 @@ Public Class SessionBasket
                 .NeedSameAssetExchange = NeedSameAssetExchange,
                 .NeedWalletTransfer = NeedWalletTransfer,
                 .WithdrawToBankExchangeInfo = BankInfo,
-                .EnoughReserve = ReserveExists AndAlso usdcAmount < 10000,
+                .EnoughReserve = ReserveExists AndAlso usdAmount < 10000,
                 .ReserveExists = ReserveExists,
                 .SendAnonymously = SendAnonymously,
                 .IntermediateWallets = splits,
@@ -2405,7 +2405,7 @@ Public Class SessionBasket
             Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
             Dim gas = GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed) * transfers
             If IncludeProfit Then
-                output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + gas
+                output = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + gas
             Else
                 output = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + gas
             End If
@@ -2413,7 +2413,7 @@ Public Class SessionBasket
         Else
             Dim gas = GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed) * transfers
             If IncludeProfit Then
-                output = Customer.TotalFee(Customer.eFee.Wallet, gas, usdcAmount)
+                output = Customer.TotalFee(Customer.eFee.Wallet, gas, usdAmount)
             Else
                 output = gas
             End If

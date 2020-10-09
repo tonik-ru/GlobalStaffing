@@ -57,9 +57,10 @@ Public Class Transfer
                 Next
                 cboType.SelectedIndex = 0
 
+                Dim customerCoin As CryptoCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin
                 For Each Coin As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
                     cboFromCoin.Items.Add(New ListItem(Coin.Key, Coin.Key))
-                    If Coin.Key = "USDC" Then
+                    If Coin.Value Is customerCoin Then
                         cboFromCoin.SelectedIndex = cboFromCoin.Items.Count - 1
                     End If
                 Next
@@ -130,25 +131,17 @@ Public Class Transfer
                 End If
                 lnkWalletAddress.Visible = (lnkWalletAddress.HRef <> "")
 
-                If pRow("toCoinCode") = "BTC" Then
-                    hToPrice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("BTC", "USD", 1)).GetAwaiter.GetResult())
-                    hToCoin.Value = "BTC"
-                    CoinTo.Value = "BTC"
-                    CoinFrom.Value = "BTC"
-                    CoinCurrency.Value = "BTC"
-                ElseIf pRow("toCoinCode") = "ETH" Then
-                    hToPrice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USD", 1)).GetAwaiter.GetResult())
-                    hToCoin.Value = "ETH"
-                    CoinTo.Value = "ETH"
-                    CoinFrom.Value = "ETH"
-                    CoinCurrency.Value = "ETH"
-                Else
+                Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins(pRow("toCoinCode"))
+                If coin.isDollarCoin Then
                     hToPrice.Value = ""
-                    hToCoin.Value = "USDC"
-                    CoinTo.Value = "USDC"
-                    CoinFrom.Value = "USDC"
-                    CoinCurrency.Value = "USDC"
+                Else
+                    hToPrice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode.ToUpper, "USD", 1)).GetAwaiter.GetResult())
                 End If
+                hToCoin.Value = coin.CoinCode.ToUpper
+                CoinTo.Value = coin.CoinCode.ToUpper
+                CoinFrom.Value = coin.CoinCode.ToUpper
+                CoinCurrency.Value = coin.CoinCode.ToUpper
+
 
                 'If pRow("withdrawExchangeID").ToString <> "" Then
                 '    Dim bank As DataItem = Nothing

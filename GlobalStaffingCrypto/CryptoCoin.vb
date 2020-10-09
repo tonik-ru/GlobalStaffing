@@ -41,6 +41,15 @@ Public Class CryptoCoin
 
     End Function
 
+    Public Function isDollarCoin() As Boolean
+        Select Case CoinCode.ToLower
+            Case "usdc"
+                Return True
+            Case Else
+                Return False
+        End Select
+    End Function
+
     Public Function CompareTo(obj As Object) As Integer Implements IComparable.CompareTo
         Return String.Compare(CoinCode, CType(obj, CryptoCoin).CoinCode)
     End Function

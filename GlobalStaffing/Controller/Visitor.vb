@@ -201,7 +201,7 @@ Public Class Visitor
                 'dont require 2fa for startup account
                 If Customers IsNot Nothing Then
                     If Customers.FirstOrDefault(Function(x)
-                                                    Return SessionBasket.AvailableFunds(x.ID, x.EntryWallet.Address, "USDC").availableFiat >= 20
+                                                    Return SessionBasket.AvailableFunds(x.ID, x.EntryWallet.Address, x.EntryWallet.CoinCode).availableFiat >= 20
                                                 End Function) IsNot Nothing Then
                         Return False
                     Else

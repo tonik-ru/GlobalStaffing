@@ -51,7 +51,7 @@ Public Class siteBilling
                 params.Add(New SqlParameter("@customerID", Customer.ID))
                 params.Add(New SqlParameter("@fromWallet", Customer.EntryWallet.Address))
                 params.Add(New SqlParameter("@toWallet", Customer.FeeServiceWallet))
-                params.Add(New SqlParameter("@fromCoinCode", "USDC"))
+                params.Add(New SqlParameter("@fromCoinCode", Customer.coinCode))
                 params.Add(New SqlParameter("@toCoinCode", "USDC"))
                 params.Add(New SqlParameter("@fromAmount", Val(ReqParams("chkFund"))))
                 params.Add(New SqlParameter("@fromAmountFiat", Val(ReqParams("chkFund"))))

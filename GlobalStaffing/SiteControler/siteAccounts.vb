@@ -648,7 +648,7 @@ Public Class siteAccounts
         If R Is Nothing Then
             R = DT.NewRow
             R("id") = -1
-            R("bankName") = "USDC"
+            R("bankName") = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode
             newRow = True
         End If
 
@@ -1161,7 +1161,10 @@ Public Class siteAccounts
                 W.Name = txtWalletName
                 W.Favorite = chkPinned = "1"
                 W.CheckBalance = chkBalance = "1"
-                If W.CoinCode = "" Then W.CoinCode = "USDC"
+                If W.CoinCode = "" Then
+                    'W.CoinCode = "USDC"
+                    Throw New Exception("Accoint CoinCode is missing")
+                End If
 
                 If newRecord Then
                     SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
@@ -1169,8 +1172,8 @@ Public Class siteAccounts
                         Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = W.CoinCode).Value
                         Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.Address, C)).GetAwaiter.GetResult())
                         Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
-                        Dim usdcAmount As Decimal = CoinRates.GetAmountFromCoinAsync(W.CoinCode, "USD", coinAmount).GetAwaiter.GetResult
-                        SessionBasket.SetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, ID, W.Address, W.CoinCode, usdcAmount, coinAmount)
+                        Dim fiatAmount As Decimal = CoinRates.GetAmountFromCoinAsync(W.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, coinAmount).GetAwaiter.GetResult
+                        SessionBasket.SetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, ID, W.Address, W.CoinCode, fiatAmount, coinAmount)
                     End If
                 End If
             Else
