@@ -1934,7 +1934,10 @@ function filterGroup(x) {
     recSearch.value = "";
 
     if (group != 0 && group != "") {
-        recent.style.display = "none";
+        if (recent) {
+            recent.style.display = "none";
+        }
+        
         listTitle.innerText = "\"" + group.toUpperCase() + "\" Accounts";
         li.forEach(function (ele) {
             ele.style.display = "none";
@@ -1943,7 +1946,9 @@ function filterGroup(x) {
             }
         });
     } else {
-        recent.style.display = "";
+        if (recent) {
+            recent.style.display = "";
+        }
         listTitle.innerText = "All Accounts";
         li.forEach(function (ele) {
             ele.style.display = "";
