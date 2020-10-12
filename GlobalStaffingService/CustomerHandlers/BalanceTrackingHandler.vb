@@ -349,9 +349,8 @@ Public Class BalanceTrackingHandler
         params.Add(New SqlParameter("@confirmStatus", 1))
         params.Add(New SqlParameter("@confirmDate", Now))
         params.Add(New SqlParameter("@createBy", DBNull.Value))
-        params.Add(New SqlParameter("@transactionSpeeed", 0))
         params.Add(New SqlParameter("@estimateFee", fees))
-        params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Normal))
+        params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Auto))
 
 
 

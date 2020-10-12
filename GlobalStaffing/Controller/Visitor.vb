@@ -250,12 +250,15 @@ Public Class Visitor
 
         'collect IP info
         Try
+            Dim isMobile As String = ""
+            data.TryGetValue("mobile", isMobile)
+
             Dim url As String = "https://www.ipqualityscore.com/api/json/ip/dsLXoz19ndhZUtu5LXX2L3K1gt6zoU8h/" & IPAddress & "?" &
                     "strictness=0" &
                     "&allow_public_access_points=false" &
                     "&fast=true" &
                     "&lighter_penalties=false" &
-                    "&mobile=" & If(CBool(data("mobile")), "true", "false") &
+                    "&mobile=" & If(Common.ConvertBoolean(isMobile), "true", "false") &
                     "&user_agent=" & Context.Request.ServerVariables("HTTP_USER_AGENT") &
                     "&user_language=" & Context.Request.ServerVariables("HTTP_ACCEPT_LANGUAGE")
             Dim json As String
