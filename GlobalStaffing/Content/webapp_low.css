@@ -74,9 +74,9 @@ body.mobileSleek.mobilefull .app_pop_bottom #divAmount { padding-top: 0; min-hei
 .contextHover .hdr_companyList_mod .no_group .log_cmpt_name a { padding-top: 10px; }
 .contextHover .hdr_companyList_mod label:hover { background: white; outline: 2px solid #91b99a; outline-offset: -2px; }
 .contextHover .hdr_companyList_mod a.log_cmpt_pin svg { top: 2px; }
-.contextHover .hdr_companyList_mod a.log_cmpt_pin { top: 7px; left: 15px; }
+.contextHover .hdr_companyList_mod a.log_cmpt_pin { top: 7px; left: 10px; }
 .contextHover .hdr_companyList_mod .gs_cm_item { padding: 0; }
-.hdr_user .contextHover .scroll-content { padding-top: 150px; }
+.hdr_user .contextHover .scroll-content { padding-top: 132px; }
 .hdr_user .contextHover .hdr_companyList_ttl { z-index: 5; background-color: #f8f8f8; color: #13171E; padding:15px 20px 5px; }
 .hdr_user .contextHover .hdr_companyList_ttl span.h4 { font-size:14px; line-height:15px; font-weight:600; }
 .hdr_user .contextHover .hdr_companyList_ttl span svg { width: 17px; height: 17px; margin: 5px; margin-left: 0; }
@@ -85,12 +85,12 @@ body.mobileSleek.mobilefull .app_pop_bottom #divAmount { padding-top: 0; min-hei
 .hdr_companyList_mod.recent { margin-bottom:20px; position:relative; }
 .hdr_companyList_mod.recent a.cSwitchClear { position: absolute; top: 10px; right: 20px; color: #13171E; font-size:11px; line-height:11px; }
 .hdr_companyList_mod.recent a.log_cmpt_pin { display: none !important; }
-.hdr_c_l_ttl { font-size: 13px; line-height: 14px; font-weight: 600; padding: 10px 20px; width: 100%; text-align: left; }
+.hdr_c_l_ttl { font-size: 13px; line-height: 14px; font-weight: 600; padding: 10px 15px; width: 100%; text-align: left; }
 .contextHover .hdr_companyList_mod.recent label { padding: 0 5px; }
 .contextHover .hdr_companyList_mod.recent .log_cmpt_grp { height: 26px; }
 .contextHover .hdr_companyList_mod.recent .log_cmpt_name { text-align: left; }
-.contextHover .hdr_companyList_mod.recent .log_cmpt_name a { position: relative; text-align: left; display: block; width: 100%; height: auto; padding: 5px 15px; line-height: 16px; }
-.contextHover .hdr_companyList_mod.recent .log_cmpt_comp { right: 15px; text-align: right; top: 7px; position: absolute; }
+.contextHover .hdr_companyList_mod.recent .log_cmpt_name a { position: relative; text-align: left; display: block; width: 100%; height: auto; padding: 5px 10px; line-height: 16px; }
+.contextHover .hdr_companyList_mod.recent .log_cmpt_comp { right: 10px; text-align: right; top: 7px; position: absolute; }
 
 /* contextmenu search box */
 .contextHover .recSearchWrp { padding-left: 10px; padding-right: 0; margin: 0; background: white; position: relative; z-index: 10; background: #f8f8f8; }

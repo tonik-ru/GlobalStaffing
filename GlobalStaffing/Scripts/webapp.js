@@ -1595,7 +1595,7 @@ function gsContextMenu(element, event) {
                                         if (search) {
                                             if (groups.length > 1) {
                                                 groups.unshift('<div class="gsSubMenuItem"  onclick="filterGroup(this)"  data-group="">All</div>');
-                                                context.prepend('<div class="p-a df p20 w100" style="top: 73px; background-color: #fbfbfb; z-index: 6;">' +
+                                                context.prepend('<div class="p-a df p15 w100" style="top: 59px; background-color: #fff; z-index: 6; box-shadow: 0px 2px 50px rgb(32 76 171 / 12%);">' +
                                                 '<div class="recGroupWrp w20">' +
                                                 '<div class="gsSubMenu p5 w100" onclick="toggleSubMenu(this)">' +
                                                 '<span><svg class=\'icon-filter\'><use xlink:href=\'/content/icons/icons.svg#icon-filter\'></use></svg></span>' +

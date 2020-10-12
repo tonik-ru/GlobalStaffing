@@ -558,7 +558,7 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 
 /* auto complete search context */
 .ac_wrap_tmp { position: relative; }
-.ac_wrap_tmp .gs_cmw { display:block; top:180%; left:0; z-index:999; width:400px; max-height:450px; overflow-y:hidden !important; }
+.ac_wrap_tmp .gs_cmw { display: block; top: 172%; left: 0; z-index: 999; width: 400px; max-height: 450px; overflow-y: hidden !important; }
 .ac_wrap_tmp:before { content: " "; position: absolute; top: 64px; left: calc(50% - 7px); width: 14px; border-bottom: 8px solid #fff; border-left: 8px solid transparent; border-right: 8px solid transparent;}
 .ac_wrap_tmp .gs_cmw .gs_cm_item { cursor: pointer; }
 .OverlayBox .ac_wrap_tmp .gs_cmw { width:100%; min-width:200px;}
@@ -759,8 +759,8 @@ span.companySwitchArrow { margin-right: 8px; color: #fff; }
 .menu-header-icon.settings { background-color: #110D42; }
 .menu-header-icon.logoff { background-color: #D83C3C; }
 
-.menuCompanyTitle, .menuSwitchCompanyActions { position: absolute; padding: 25px 20px 20px; color: #13171E; text-align: left; background-color: #fff; z-index: 6; }
-.menuCompanyTitle { border-bottom: 1px solid #E3E5E7; top: 0; }
+.menuCompanyTitle, .menuSwitchCompanyActions { position: absolute; padding: 15px; color: #13171E; text-align: left; background-color: #fff; z-index: 6; }
+.menuCompanyTitle { border-bottom: 1px solid #E3E5E7; top: 0; z-index:7; }
 .menuSwitchCompanyActions { top: 69px; }
 .menuCompanyTitle .hdr_funds, .menuSwitchCompanyActions .link { color: #13171E; }
 .menuSwitchCompanyActions .link  { font-size: 14px; font-weight: 600; }
@@ -770,7 +770,7 @@ span.companySwitchArrow { margin-right: 8px; color: #fff; }
 .menuSwitchCompanyActions .logoff { color: #D4453B; }
 
 .menuCompanyTitle .title {font-size: 16px; font-weight: 600; color: #110D42;}
-.menuCompanyTitle .subTitle {font-size: 12px; font-weight: 600; line-height: 1.1; color: #878E9B;}
+.menuCompanyTitle .subTitle {font-size: 12px; font-weight: 600; line-height: 1.1; color: #878E9B; margin-top:2px;}
 
 header a.wnuserslnk { padding: 3px 10px; border-radius: 50px; height:25px; font-size: 13px; line-height: 19px; text-decoration: none !important; display: inline-block; margin-left: 3px; }
 
