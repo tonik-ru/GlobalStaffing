@@ -412,6 +412,8 @@
     <Content Include="ContentTheme\5\webapp_low-theme.css" />
     <Content Include="Content\animate.css" />
     <Content Include="Content\icons\app\2fa-icon.svg" />
+    <Content Include="Content\icons\app\bank.svg" />
+    <Content Include="Content\icons\app\card.svg" />
     <Content Include="Content\icons\app\confirmation.svg" />
     <Content Include="Content\icons\app\devices\android.svg" />
     <Content Include="Content\icons\app\devices\apple.svg" />
@@ -422,8 +424,13 @@
     <Content Include="Content\icons\app\gift.svg" />
     <Content Include="Content\icons\app\pay-bill.svg" />
     <Content Include="Content\icons\app\phone-ver.svg" />
+    <Content Include="Content\icons\app\plug-app.svg" />
     <Content Include="Content\icons\app\qr.svg" />
+    <Content Include="Content\icons\app\saving.svg" />
     <Content Include="Content\icons\app\transfer-icon.svg" />
+    <Content Include="Content\icons\app\trends.svg" />
+    <Content Include="Content\icons\app\user-mini.svg" />
+    <Content Include="Content\icons\app\wallet.svg" />
     <Content Include="Content\icons\arrow-down-white.svg" />
     <Content Include="Content\icons\arrow-down.svg" />
     <Content Include="Content\icons\badflag.svg" />

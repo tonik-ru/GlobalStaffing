@@ -498,7 +498,7 @@ body.accver .verify_check { padding: 13px; }
 body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-weight:600; margin-bottom:10px;}
 /* end account verification page */
 /* context menu */
-.gsContextMenu { position: relative; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; background: #eaebec; z-index:4; }
+.gsContextMenu { position: relative; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; background: #EFF2F8; z-index: 4; }
 .gsContextMenu:before  { content: ""; width: 40px; height: 40px; background: url("/Content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; position: absolute; top: 0px; left: 0; transform: rotate(0); display:block; }
 .gsContextMenu[data-customicon]:before {background:none;}
 .gsContextMenu[data-customicon] > svg { width: 20px; height: 20px; position: absolute; top: calc(50% - 10px); left: calc(50% - 10px); }
@@ -551,7 +551,7 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 
 /* context in data table */
 .grid_regular .gsContextMenu, td.action .gsContextMenu { width: 40px; height: 30px; background: none; border-radius: 5px; margin-left: 5px; }
-.grid_regular .gsContextMenu:hover, td.action .gsContextMenu:hover, .grid_regular .gsContextMenu.active, td.action .gsContextMenu.active { background: #eaebec; }
+.grid_regular .gsContextMenu:hover, td.action .gsContextMenu:hover, .grid_regular .gsContextMenu.active, td.action .gsContextMenu.active { background: #EFF2F8; }
 .grid_regular .gsContextMenu:before, td.action .gsContextMenu:before { width: 40px; height: 30px; }
 .grid_regular .gsContextMenu:after, td.action .gsContextMenu:after { width: 40px; height: 30px; }
 .grid_regular .gs_cmw { text-align:left; width:180px;}
@@ -1671,34 +1671,32 @@ body.mobileSleek .editModuleBody .trans_speed { height: 75px; margin-top:0;}
 .walletBox.checking { box-shadow: 0 4px 25px -10px rgba(40, 57, 97, 0.25); }
 .walletBox { background: white; border-radius: 5px; position: relative; margin-bottom: 30px; box-shadow: 0 4px 13px -9px rgba(16, 27, 53, 0.15); transition: all 0.2s ease; }
 .walletBox .title-bar { padding: 20px; background: #ffffff; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #e4e4e4; position:relative; }
-.walletBox .title-bar .w_icon { width: 40px; margin-right: 8px; height: 40px; border: 1px solid black; border-radius: 50%; padding: 9px; position: absolute;}
-.walletBox .title-bar .w_icon svg { width: 21px; height: 21px; }
+.walletBox .title-bar .w_icon { width: 40px; margin-right: 8px; height: 40px; border-radius: 50%; padding: 9px; position: absolute; text-align:center;}
+.walletBox .title-bar .w_icon svg { width: 18px; height: 18px; margin-top:2px; }
 .walletBox .title-bar .dash_wal_hdr { padding-left:48px;}
 
-.walletBox.checking .title-bar .w_icon { color: #214ee2; border-color: #214ee2; }
-.walletBox.rewardsaccount .title-bar .w_icon { color: #953fe4; border-color: #953fe4; }
-.walletBox.saving .title-bar .w_icon { color: #3dab22; border-color: #3dab22; }
-.col-12:nth-child(even) .walletBox.saving .title-bar .w_icon { color: #296d18; border-color: #296d18; }
-.walletBox.bank .title-bar .w_icon { color: #40b5d8; border-color: #40b5d8; }
-.walletBox.connector .title-bar .w_icon { color: #f79632; border-color: #f79632; }
-.walletBox.debitcard .title-bar .w_icon { color: black; border-color: black; }
+.walletBox.checking .title-bar .w_icon { background: #4471DC; color:white; }
+.walletBox.rewardsaccount .title-bar .w_icon { background: #AA62ED; color:white; }
+.walletBox.saving .title-bar .w_icon { background: #51B938; color:white; }
+.walletBox.bank .title-bar .w_icon { background: #38AFD2; color:white; }
+.walletBox.connector .title-bar .w_icon { background: #F9BE18; color:white; }
+.walletBox.debitcard .title-bar .w_icon { background: #6B7598; color:white; }
 
 .walletBox .title-bar {font-size: 13px; line-height: 15px; }
 .walletBox .title-bar > div > div { padding-top: 3px; }
 .w_currency { display: block; font-size: 12px; color: #7b7e8a; margin-bottom: 1px; position:relative;}
 .w_currency svg { display: none; }
-.w_type { display: block; font-weight: 600; font-size: 14px; color: #214ee2 ;}
+.w_type { display: block; font-weight: 600; font-size: 14px; color: #4471DC; }
 .w_type svg, .edit-wallet-name-icon svg {width:16px; height:16px;}
 .edit-wallet-name-icon { margin-right: 5px; display: none; color: #000; transition: none !important; }
 .edit-wallet-name-icon svg {transition:none !important;}
 
 
-.rewardsaccount .w_type { color: #953fe4; }
-.saving .w_type { color: #3dab22; }
-.col-12:nth-child(even) .saving .w_type { color: #296d18; }
-.bank .w_type { color: #40b5d8; }
-.connector .w_type { color: #f79632; }
-.debitcard .w_type { color: black; }
+.rewardsaccount .w_type { color: #AA62ED; }
+.saving .w_type { color: #51B938; }
+.bank .w_type { color: #38AFD2; }
+.connector .w_type { color: #F9BE18; }
+.debitcard .w_type { color: #6B7598; }
 
 /*readonly wallet*/
 .w_rdonly { display: block; width: 26px; height: 26px; float: right; clear: none; border-radius: 50%; padding: 4px 0 0 0; margin: 7px; text-align: center; background: #ffffff; border: 1px solid #ccd1dc; }
@@ -1707,18 +1705,17 @@ body.mobileSleek .editModuleBody .trans_speed { height: 75px; margin-top:0;}
 .w_edit { position: relative; }
 .w_edit svg { width: 22px; height: 22px; margin-left: 3px; display: inline-block; fill: #13171e;}
 
-.acc_type_checking, .acc_type_unknown { color: #214ee2; }
-.acc_type_bank { color: #40b5d8; }
-.acc_type_connector { color: #f79632; }
-.acc_type_rewardsaccount { color: #953fe4; }
-.acc_type_saving { color: #3dab22; }
-.col-12:nth-child(even) .acc_type_saving{ color: #296d18; }
+.acc_type_checking, .acc_type_unknown { color: #4471DC; }
+.acc_type_bank { color: #38AFD2; }
+.acc_type_connector { color: #F9BE18; }
+.acc_type_rewardsaccount { color: #AA62ED; }
+.acc_type_saving { color: #51B938; }
 
 .dsh_coin { position: relative; display: inline-block; margin: 5px 0 0 8px; font-size: 13px; line-height: 14px; }
 .dsh_coin img { height: 15px; display: inline-block; margin: 0 3px 0 0; position: relative; top: -1px; }
 
-.dashShowAddrbtn { position:absolute; bottom:30px; right:20px;}
-.dashShowAddrbtn img { width: 36px; opacity:0.3; }
+.dashShowAddrbtn { position:absolute; bottom:30px; right:30px;}
+.dashShowAddrbtn img { width: 25px; opacity:0.3; }
 
 .wallet-content { display: table; width: 100%; padding: 25px 20px; }
 .w_cline {float:left; clear:none; white-space:nowrap;}
@@ -2284,18 +2281,17 @@ div.pac-container { z-index: 1001; }
     .btn.walletsAddBtn { text-align: center; width: 27px; height: 27px; border-radius: 50%; padding-top: 5px; margin: -2px 0 0 7px; position: relative; }
     .w_totalAccBln span:first-of-type { font-size: 21px; line-height: 26px;}
     .w_totalAccBln span:last-of-type { font-size:12px;}
-    .dashSort, .dashScrope { width: 40px; height: 40px; background: #eaebec; top:3px; }
+    .dashSort, .dashScrope { width: 40px; height: 40px; background: #EFF2F8; top: 3px; box-shadow:none;}
     .dashSort { margin-left:9px;}
     .walletBox .title-bar { padding: 15px; }
     .wallet-content { padding:15px;}
     .w_cline .w_c_curr, .w_cline .w_c_curr a { font-size: 18px; line-height: 19px; }
     .dsh_coin { margin: 0px 0 0 8px; top: -1px; }
-    .dashShowAddrbtn img { width:28px;}
-    .dashShowAddrbtn img { width:28px;}
+    .dashShowAddrbtn { bottom:20px; right:23px;}
+    .dashShowAddrbtn img { width:22px;}
     .walletBox .title-bar .w_top_right > a { display: none; }
     .walletBox.rewardsaccount .w_c_br .w_cline > span.muted { font-size: 8px; }
     .walletBox.rewardsaccount .w_c_br .w_cline:nth-child(3) { display: none; }
-    .dashShowAddrbtn { bottom:20px;}
     .w_top_right.shows_ro { min-width: 85px; }
     .w_top_right .gsContextMenu { margin-left: 5px; }
     .dash_wal_hdr { max-width: calc(100% - 50px); }

@@ -196,7 +196,7 @@ Public Class Wallets
         Dim blockChainURL As String = ""
         Dim interest As String
         Dim earned As String
-        Dim walletIcon As String = "<svg class='icon-wallet'><use xlink:href='/content/icons/icons.svg#icon-wallet'></use></svg>"
+        Dim walletIcon As String = "<svg class='icon-wallet-1'><use xlink:href='/Content/icons/icons.svg#icon-wallet-1'></use></svg>"
         Dim wIconClass As String = "checking"
         Dim display As String = "d-none"
         Dim pin As String = "unpinned"
@@ -207,31 +207,34 @@ Public Class Wallets
         If W.Type = eAccountType.InterestWalet Then
             interest = W.InvestAPR & "%"
             earned = "$0"
-            walletIcon = "<svg class='icon-invest'><use xlink:href='/content/icons/icons.svg#icon-invest'></use></svg>"
+            walletIcon = "<svg class='icon-trends'><use xlink:href='/Content/icons/icons.svg#icon-trends'></use></svg>"
             wIconClass = "rewardsaccount"
         ElseIf W.PrivateKeyID = "" Then
             interest = "n/a"
 
             If W.Type = eAccountType.StorageWallet Then
-                walletIcon = "<svg class='icon-saving'><use xlink:href='/content/icons/icons.svg#icon-saving'></use></svg>"
+                walletIcon = "<svg class='icon-saving-1'><use xlink:href='/Content/icons/icons.svg#icon-saving-1'></use></svg>"
                 wIconClass = "saving"
             End If
         Else
             interest = "0%"
             earned = "n/a"
             If W.Type = eAccountType.StorageWallet Then
-                walletIcon = "<svg class='icon-saving'><use xlink:href='/content/icons/icons.svg#icon-saving'></use></svg>"
+                walletIcon = "<svg class='icon-saving-1'><use xlink:href='/Content/icons/icons.svg#icon-saving-1'></use></svg>"
                 wIconClass = "saving"
             End If
         End If
 
         If W.Type = eAccountType.Exchange Then
+            walletIcon = "<svg class='icon-plug-app'><use xlink:href='/Content/icons/icons.svg#icon-plug-app'></use></svg>"
             wIconClass = "connector"
             activityURL = ""
         ElseIf W.Type = eAccountType.Bank Then
+            walletIcon = "<svg class='icon-bank'><use xlink:href='/Content/icons/icons.svg#icon-bank'></use></svg>"
             wIconClass = "bank"
             activityURL = "/Transactions?aid=" & W.ID
         ElseIf W.Type = eAccountType.DebitCard Then
+            walletIcon = "<svg class='icon-card'><use xlink:href='/Content/icons/icons.svg#icon-card'></use></svg>"
             activityURL = "/Transactions?aid=" & W.ID
             wIconClass = "debitcard"
         ElseIf W.PrivateKeyID <> "" Then
