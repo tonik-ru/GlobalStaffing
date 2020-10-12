@@ -1582,14 +1582,17 @@ function gsContextMenu(element, event) {
                                                     }
                                                 });       
 
-                                                if (recent.length > 0) {
-                                                    $(".hdr_companyList_mod").prepend("<span id='cSwitchListTtl' class='hdr_c_l_ttl dt w100 text-default text-left'>All Accounts</span>");
-                                                    contextPh.prepend("<div class='dt w100 hdr_companyList_mod recent'><span class='hdr_c_l_ttl fl cl text-default'>Recent Accounts</span><a href='javascript:void(0)' onclick='cSwitchClearRecent()' class='cSwitchClear'>Clear All</a> <ul id='hdrCompRcnt' class='hdr_c_l_recent m0 p0 dt w100 text-left'></ul> </div>");
-                                                    recent.forEach(function (rar) {
-                                                        $("#hdrCompRcnt").append(rar);
-                                                    });
-                                                }
                                             }
+                                            if (recent.length > 0) {
+                                                
+                                                contextPh.prepend("<div class='dt w100 hdr_companyList_mod recent'><span class='hdr_c_l_ttl fl cl text-default'>Recent Accounts</span><a href='javascript:void(0)' onclick='cSwitchClearRecent()' class='cSwitchClear'>Clear All</a> <ul id='hdrCompRcnt' class='hdr_c_l_recent m0 p0 dt w100 text-left'></ul> </div>");
+                                                recent.forEach(function (rar) {
+                                                    $("#hdrCompRcnt").append(rar);
+                                                });
+                                            } else {
+                                                $(".hdr_companyList_mod").prepend("<span id='cSwitchListTtl' class='hdr_c_l_ttl dt w100 text-default text-left'>All Accounts</span>");
+                                            }
+
                                         }
 
                                         if (search) {
@@ -1922,6 +1925,8 @@ function toggleSubMenu() {
     document.querySelector('.gs_sub_cmw').classList.toggle("active");
 }
 
+const defaultGroupTitle = "All Accounts";
+
 function filterGroup(x) {
     clearTimeout(cMoutTmr);
     let group = (x.value || x.dataset.group).toString().toLocaleLowerCase();
@@ -1947,7 +1952,7 @@ function filterGroup(x) {
         if (recent) {
             recent.style.display = "";
         }
-        listTitle.innerText = "All Accounts";
+        listTitle.innerText = defaultGroupTitle;
         li.forEach(function (ele) {
             ele.style.display = "";
         });
@@ -3817,6 +3822,12 @@ function contextHoverMenuSearch(x) {
 
                 }
             }
+
+            if (!!x.value) {
+                let listTitle = x0("#cSwitchListTtl");
+                listTitle.innerText = defaultGroupTitle;
+            }
+        
         }
 
         // Loop through all table rows, and hide those who don't match the search query
