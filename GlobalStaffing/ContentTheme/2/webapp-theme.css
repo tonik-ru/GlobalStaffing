@@ -78,7 +78,7 @@ header .divAvailableFunds a.hdr_depo_icn:hover { background: #214ee2; border-col
 
 header .hdr_userName { color: white; }
 header .hdr_userName a { color: white; }
-header .divAvailableFunds { color: white; }
+header .divAvailableFunds { color: #b1c0e8; }
 header .divAvailableFunds a { color: white; }
 header .divAvailableFunds a.hdr_depo_icn { background: none; color: white; border: 1px solid white; }
 

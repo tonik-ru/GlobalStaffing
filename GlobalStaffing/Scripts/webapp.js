@@ -1584,7 +1584,7 @@ function gsContextMenu(element, event) {
 
                                                 if (recent.length > 0) {
                                                     $(".hdr_companyList_mod").prepend("<span id='cSwitchListTtl' class='hdr_c_l_ttl dt w100 text-default text-left'>All Accounts</span>");
-                                                    contextPh.prepend("<div class='dt w100 hdr_companyList_mod recent'><span class='hdr_c_l_ttl fl cl text-default'>Recently Logged in</span><a href='javascript:void(0)' onclick='cSwitchClearRecent()' class='cSwitchClear'>Clear All</a> <ul id='hdrCompRcnt' class='hdr_c_l_recent m0 p0 dt w100 text-left'></ul> </div>");
+                                                    contextPh.prepend("<div class='dt w100 hdr_companyList_mod recent'><span class='hdr_c_l_ttl fl cl text-default'>Recent Accounts</span><a href='javascript:void(0)' onclick='cSwitchClearRecent()' class='cSwitchClear'>Clear All</a> <ul id='hdrCompRcnt' class='hdr_c_l_recent m0 p0 dt w100 text-left'></ul> </div>");
                                                     recent.forEach(function (rar) {
                                                         $("#hdrCompRcnt").append(rar);
                                                     });
@@ -1595,8 +1595,8 @@ function gsContextMenu(element, event) {
                                         if (search) {
                                             if (groups.length > 1) {
                                                 groups.unshift('<div class="gsSubMenuItem"  onclick="filterGroup(this)"  data-group="">All</div>');
-                                                context.prepend('<div class="p-a df  w100" style="top: 115px; background-color: #fbfbfb;">' +
-                                                '<div class="recGroupWrp p10 w20">' +
+                                                context.prepend('<div class="p-a df p20 w100" style="top: 73px; background-color: #fbfbfb; z-index: 6;">' +
+                                                '<div class="recGroupWrp w20">' +
                                                 '<div class="gsSubMenu p5 w100" onclick="toggleSubMenu(this)">' +
                                                 '<span><svg class=\'icon-filter\'><use xlink:href=\'/content/icons/icons.svg#icon-filter\'></use></svg></span>' +
                                                 '</div>'+
@@ -1604,7 +1604,8 @@ function gsContextMenu(element, event) {
                                                 
                                                 '<div class="recSearchWrp p-r w80" style="top: 0;">' +
                                                 '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
-                                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
+                                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search Accounts..." autocomplete="off">' +
+                                                "<a href='/?switchcompany=1' title='Leave account' class='leave-account fr cn text-danger'><svg class='icon-sign-in'><use xlink:href='/Content/icons/icons.svg#icon-sign-in'></use></svg></a>" +
                                                 '</div>' +
                                                 '</div>');
 
@@ -1632,9 +1633,6 @@ function gsContextMenu(element, event) {
                                             }
                                         }
 
-                                        context.prepend("<div class='dt w100 hdr_companyList_ttl'><span class='h4 fl cl df flex-hc m0 p0'><svg class=\'icon-refresh\'><use xlink:href=\'/content/icons/icons.svg#icon-refresh\'></use></svg> Switch Accounts</span>" +
-                                            "<a href='/?switchcompany=1' title='Leave account' class='fr cn text-danger'><svg class='icon-sign-in'><use xlink:href='/Content/icons/icons.svg#icon-sign-in'></use></svg></a>" +
-                                            "</div>");
 
                                         if (typeof contextScrollbar != "undefined") {
                                             contextScrollbar.update();
@@ -3853,7 +3851,7 @@ function contextHoverMenuSearch(x) {
 function cSwitchClearRecent() {
     setTimeout(function () {
         localStorage.removeItem('cSwitch');
-        $(".hdr_companyList_mod.recent, .hdr_c_l_ttl").remove();
+        $(".hdr_companyList_mod.recent, .hdr_c_l_ttl").not('#cSwitchListTtl').remove();
     }, 100);
 }
 

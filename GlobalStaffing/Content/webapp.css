@@ -508,14 +508,14 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .gs_cmw, .gs_sub_cmw {display:none; position:absolute; z-index:99; padding:15px 0; right:40px; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:white; overflow:visible !important; }
 .gs_cmw[data-scrollbar] { position:absolute; display:none;}
 .gs_cmw.wScroll { padding: 0; }
-.gs_cmw.wScroll .scroll-content { padding:15px 0;}
+.gs_cmw.wScroll .scroll-content { padding:15px 0; background-color: #fbfbfb;}
 .gsContextMenu.hasTitle .gs_cmw { padding-top: 0; }
 .gsContextMenu.active:before {display:none;}
 .gsContextMenu.active:after {display:block;}
 .gsContextMenu.active .gs_cmw, .gs_sub_cmw.active {display:block;}
 .gs_cmw.right {right:auto; left:40px;}
 .gs_cmw.top {top:auto; bottom:40px;}
-.gs_cm_item, .gsSubMenuItem { display: block; width: 100%; padding: 10px 15px; font-size: 14px; line-height: 14px; text-decoration: none !important; background: white; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
+.gs_cm_item, .gsSubMenuItem { display: block; width: 100%; padding: 10px 15px; font-size: 14px; line-height: 14px; text-decoration: none !important; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
 .gs_cm_item > a { text-decoration: none !important; }
 .gs_cm_item > svg, .gs_cm_item > a > svg { max-height: 20px; margin-right: 4px; }
 .gs_cm_item.active { font-weight: 600; }
@@ -558,7 +558,8 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 
 /* auto complete search context */
 .ac_wrap_tmp { position: relative; }
-.ac_wrap_tmp .gs_cmw { display:block; top:100%; left:0; z-index:999; width:400px; max-height:450px; overflow-y:hidden !important;}
+.ac_wrap_tmp .gs_cmw { display:block; top:180%; left:0; z-index:999; width:400px; max-height:450px; overflow-y:hidden !important; }
+.ac_wrap_tmp:before { content: " "; position: absolute; top: 64px; left: calc(50% - 7px); width: 14px; border-bottom: 8px solid #fff; border-left: 8px solid transparent; border-right: 8px solid transparent;}
 .ac_wrap_tmp .gs_cmw .gs_cm_item { cursor: pointer; }
 .OverlayBox .ac_wrap_tmp .gs_cmw { width:100%; min-width:200px;}
 .ac_wrap_tmp .cf_usr_src_line { padding-top: 8px; padding-bottom: 8px; }
@@ -569,8 +570,8 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .contextHover .gs_cmw.right { left: auto; right: 0; }
 
 /* context sub menu inside context menu */
-.gs_sub_cmw { width: 200px; text-align: left; right: 90px; top: 200px; z-index: 1000; color: #000; cursor: pointer; }
-.gsSubMenu { cursor: pointer; border-radius: 5px; border: 1px solid #DCE1E8; padding-bottom: 3px !important; }
+.gs_sub_cmw { width: 200px; text-align: left; right: 90px; top: 202px; z-index: 1000; color: #000; cursor: pointer; }
+.gsSubMenu { cursor: pointer; border-radius: 5px; border: 1px solid #DCE1E8; }
 .gsSubMenu span { white-space: nowrap; overflow: hidden; display: block; text-align: center;}
 .gsSubMenu span svg { width: 17px; }
 .gsSubMenu:hover { background-color: #d3d6e0; }
@@ -749,20 +750,20 @@ header .span_hdr_avLbl { opacity: 0.6; font-size: 11px; }
 .userHdr_switch { padding: 0 5px; border-radius: 25px; height: 36px; text-decoration: none !important; justify-content: space-between; min-width: 170px; }
 .hdr_userName .ac_wrap_tmp { float:left; clear:none; display:block; }
 .userHdr_icon { padding: 7px; border-radius: 50%; background-color: #DDE1ED; color: #000; margin-right: 8px; }
-
+.leave-account { position: absolute; top: 9px; right: 10px; }
 
 span.companySwitchTitle { margin:1px 8px 0 0; font-size: 14px; color: #fff; text-align: left; }
 span.cstmrName { text-align: left; font-size: 11px; color: #B1C0E8; overflow: hidden; }
 span.companySwitchArrow { margin-right: 8px; color: #fff; }
-.menu-header-icon { width: 27px; height: 27px; cursor: pointer; color: #fff; border-radius: 50%;}
-.menu-header-icon.settings {background-color: #110D42; }
-.menu-header-icon.logoff {background-color: #D83C3C; }
+.menu-header-icon { width: 27px; height: 27px; cursor: pointer; color: #fff; border-radius: 50%; }
+.menu-header-icon.settings { background-color: #110D42; }
+.menu-header-icon.logoff { background-color: #D83C3C; }
 
-.menuCompanyTitle, .menuSwitchCompanyActions { position: absolute; padding: 15px; color: #13171E; text-align: left; background-color: #fff; z-index: 6;}
-.menuCompanyTitle {border-bottom: 1px solid #E3E5E7; top: 0;}
-.menuSwitchCompanyActions { top: 69px;}
+.menuCompanyTitle, .menuSwitchCompanyActions { position: absolute; padding: 25px 20px 20px; color: #13171E; text-align: left; background-color: #fff; z-index: 6; }
+.menuCompanyTitle { border-bottom: 1px solid #E3E5E7; top: 0; }
+.menuSwitchCompanyActions { top: 69px; }
 .menuCompanyTitle .hdr_funds, .menuSwitchCompanyActions .link { color: #13171E; }
-.menuSwitchCompanyActions .link  {font-size: 14px; font-weight: 600; }
+.menuSwitchCompanyActions .link  { font-size: 14px; font-weight: 600; }
 .menuSwitchCompanyActions .link:nth-child(-n + 2) { margin-bottom: 16px; }
 .menuSwitchCompanyActions a { display: block; }
 
@@ -1161,9 +1162,9 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 
 td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center; font-size: 12px; height: 28px; }
 
-.tStatus .progress { max-width:80px; margin:0px auto 5px auto;}
-.t_status_eta { font-size:12px; margin-top:3px; display:block;}
-.trans_statusLnk { margin-top:3px;}
+.tStatus .progress { max-width:80px; margin:0px auto 5px auto; }
+.t_status_eta { font-size:12px; margin-top:3px; display:block; }
+.trans_statusLnk { margin-top:3px; }
 
 .OverlayBoxWrapper.invoicePopup .overlayBoxTitle { display: none; }
 .OverlayBoxWrapper.invoicePopup .editModuleBody { padding: 40px; }
@@ -1178,9 +1179,9 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .recSearchWrp.small-text > span { top:10px; }
 .recSearchWrp.partofTblStyl > span { top: 31px; }
 .recSearchWrp > span svg { width: 16px; height: 16px; fill: #b9b9b9; position: relative; margin-top: -10px; }
-.recSearchWrp > input { padding-left: 35px; }
+.recSearchWrp > input { padding-left: 30px; padding-right: 25px; height: 36px; }
 
-.recGroupWrp { top: 32px; z-index: 6; padding-bottom: 15px !important; padding-right: 5px !important; box-shadow: 0 14px 11px rgba(10, 18, 74, 0.04); background-color: #f8f8f8; color: #000; display: flex; align-items: center; justify-content: center; }
+.recGroupWrp { z-index: 6; box-shadow: 0 14px 11px rgba(10, 18, 74, 0.04); background-color: #f8f8f8; color: #000; }
 
 /* SWITCH TABS */
 .switch_tab_box { display: none; }
@@ -1189,15 +1190,15 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .switch_tabs > a { display:block; float:left; clear:none; padding: 15px 20px; cursor: pointer; font-weight:600; font-size: 16px; line-height: 16px; border-bottom: 3px solid transparent; text-decoration: none !important; }
 .switch_tabs > a[disabled] { opacity: 0.5; pointer-events: none; }
 .switch_tabs > a:hover, .switch_tabs > a.active, .OverlayBox .switch_tabs > a:hover, .OverlayBox .switch_tabs > a.active { font-weight: 600; }
-body.notReady .switch_tabs > a { border-color: transparent !important;}
+body.notReady .switch_tabs > a { border-color: transparent !important; }
 
-.switch_tabs.buttons > a { padding: 20px;border-radius: 5px; font-size: 14px; margin: 0 2px; font-weight: 600; }
+.switch_tabs.buttons > a { padding: 20px; border-radius: 5px; font-size: 14px; margin: 0 2px; font-weight: 600; }
 
 .switch_tab_sub_mobTitle { display:none; }
 
 .switch_tabs_content { margin: 20px 0; }
 body.notReady .switch_tabs_content .form_regular > * { color:transparent !important; background:none !important; }
-body.notReady .switch_tabs_content .form_regular input { opacity:0 !important;}
+body.notReady .switch_tabs_content .form_regular input { opacity:0 !important; }
 body.notReady .switch_tabs_content .form_regular select { opacity: 0 !important; }
 body.notReady .switch_tabs_content .form_regular textarea { opacity: 0 !important; }
 body.notReady .switch_tabs_content .form_regular button { opacity: 0 !important; }
