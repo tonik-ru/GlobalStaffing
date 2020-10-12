@@ -127,6 +127,7 @@ Public Class Transfer
                 Else
                     divCoin.InnerHtml = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
                     lnkWalletAddress.HRef = If(pRow("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & pRow("destinationWallet").ToString
+                    lnkWalletAddress.Target = "_blank"
                     hWalletAddress.Value = pRow("destinationWallet").ToString
                 End If
                 lnkWalletAddress.Visible = (lnkWalletAddress.HRef <> "")

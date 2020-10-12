@@ -716,8 +716,8 @@ a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:
 
 /* HEADER*/
 .main_hdr {display: table; width: 100%; box-shadow: 0 3px 30px rgba(4,38,83,0.2); margin-bottom: 0; height: 65px; }
-.main_hdrInr { display: table; width: 100%; padding: 15px 0; }
-.hdr_logo { display: block; text-align: left; float: left; clear: none; }
+.main_hdrInr { display: table; width: 100%; padding: 10px 0; vertical-align:middle; }
+.hdr_logo { display: table-cell; text-align: left; vertical-align:middle; }
 .logowrp { position: relative; display: table; width: auto; }
 .hdr_logo a { color: white; display:block; }
 .hdr_logo img { display: block; max-width: 100%; object-fit: contain; }
@@ -734,22 +734,24 @@ a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:
 
 .main_nav_wrp { display: table; width: 100%; }
 
-header .hdr_user { display: block; text-align: right; float: right; clear: none; }
+header .hdr_user { display: table-cell; text-align: right; vertical-align:middle; }
 header .hdr_userName { font-size: 14px; line-height: 14px; float: right; clear: right; position: relative; top: -3px; padding-top:1px; }
 header .hdr_userName .badge { position: relative; top: -2px; }
 header .hdr_userName .badge svg { width: 14px; height: 14px; }
 header .divAvailableFunds { float: right; clear: both; font-size: 12px; line-height: 13px; margin-top: 0; top:3px; position: relative; }
+header .divAvailableFunds a { font-weight:600;}
 header .divAvailableFunds a.hdr_depo_icn {display:none; border-radius: 50%; width: 18px; height: 18px; margin-left: 5px; text-align: center; position: relative; top: -1px; }
+header .span_hdr_avLbl { opacity: 0.6; font-size: 11px; }
 
 .hdr_userName #WelcomeName { float: left; clear: none; margin-right: 3px; }
 .hdr_userName  a.userHdr_logout, header .hdr_userName  a.userHdr_logout { float: left; clear: none; margin: 0 0 0 2px; padding: 4px; border-radius: 50%; display: block; }
 .hdr_userName  a svg { width: 17px; height: 17px; }
-.userHdr_switch { padding: 0 5px; border-radius: 25px; height: 40px; text-decoration: none !important; justify-content: space-between; min-width: 150px; }
+.userHdr_switch { padding: 0 5px; border-radius: 25px; height: 36px; text-decoration: none !important; justify-content: space-between; min-width: 170px; }
 .hdr_userName .ac_wrap_tmp { float:left; clear:none; display:block; }
 .userHdr_icon { padding: 7px; border-radius: 50%; background-color: #DDE1ED; color: #000; margin-right: 8px; }
 
 
-span.companySwitchTitle { margin-right: 16px; font-size: 14px; color: #fff; text-align: left; }
+span.companySwitchTitle { margin:1px 8px 0 0; font-size: 14px; color: #fff; text-align: left; }
 span.cstmrName { text-align: left; font-size: 11px; color: #B1C0E8; overflow: hidden; }
 span.companySwitchArrow { margin-right: 8px; color: #fff; }
 .menu-header-icon { width: 27px; height: 27px; cursor: pointer; color: #fff; border-radius: 50%;}
@@ -1131,14 +1133,14 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .payBill_confirm .editModuleBody h2 { font-size:29px; line-height:33px; text-align:center; margin-bottom:20px; display:block;}
 .payBill_confirm .editModuleBody p { display:block; font-size:15px; line-height:24px; margin-bottom:20px; display:block;}
 .payeeInfo_cp { display:table; width:100%;}
-.payeeInfo_cp .payeeInfo_lbl { display: block; color: #A4AAB4; font-size: 13px; line-height: 13px; text-align: center; margin: 10px 0 10px; }
+.payeeInfo_cp .payeeInfo_lbl { display: block; color: #A4AAB4; font-size: 13px; line-height: 13px; text-align: center; margin: 10px 0 5px; }
 .payeeInfo_cp .payeeInfo_lbl.scnd { margin-top: 25px; }
-.payeeInfo_cp .payeeInfo_w { display: block; font-size: 18px; line-height: 24px; text-align: center; font-weight: 600; margin-bottom: 3px; }
+.payeeInfo_cp .payeeInfo_w { display: block; font-size: 13px; line-height:18px; text-align: center; font-weight: 600; margin-bottom: 3px; }
 .payeeInfo_cp .payeeInfo_wn { display: block; font-size: 16px; line-height: 25px; text-align: center;}
 .payeeInfo_cp .payeeInfo_wd { display: block; font-size: 13px; line-height: 19px; text-align: center; }
 .payeeInfo_cp .payeeInfo_a { display: block; font-size: 27px; line-height: 27px; text-align: center; font-weight: bold; }
 .payBill_confirm.successful .editModuleFooter.widget .btn { min-width: 240px;}
-.paybill-close { text-decoration:underline;}
+.payBill_confirm.successful .editModuleFooter.widget .btn.danger { min-width: 10px;}
 
 /* transactions*/
 .transAccount.gsContextMenu[data-dropdown] { margin: -8px 0 0 15px; }
@@ -1684,10 +1686,12 @@ body.mobileSleek .editModuleBody .trans_speed { height: 75px; margin-top:0;}
 .walletBox .title-bar {font-size: 13px; line-height: 15px; }
 .walletBox .title-bar > div > div { padding-top: 3px; }
 .w_currency { display: block; font-size: 12px; color: #7b7e8a; margin-bottom: 1px; position:relative;}
+.w_currency svg { display: none; }
 .w_type { display: block; font-weight: 600; font-size: 14px; color: #214ee2 ;}
 .w_type svg, .edit-wallet-name-icon svg {width:16px; height:16px;}
 .edit-wallet-name-icon { margin-right: 5px; display: none; color: #000; transition: none !important; }
 .edit-wallet-name-icon svg {transition:none !important;}
+
 
 .rewardsaccount .w_type { color: #953fe4; }
 .saving .w_type { color: #3dab22; }
@@ -1774,13 +1778,8 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .dashAccountsList.reodering .dashAcc .walletBox { margin-bottom:0;}
 .dashAccountsList.reodering .w_top_right { display:none; }
 .dashAccountsList.reodering .walletBox .title-bar { padding:10px; min-height:61px;}
-.dashAccountsList.reodering .dashAcc:after { content: "::"; font-size: 28px; line-height: 30px; color: #92a0b1; display: block; width: 20px; height: 35px; position: absolute; top: calc(50% - 20px); right: 15px; font-family: Georgia, serif; z-index: 10; text-align: center; letter-spacing: 0px; }
+.dashAccountsList.reodering .dashAcc:after { content: ""; background: url(/Content/icons/move-updown.svg) center center no-repeat; background-size: 18px 18px; display: block; width: 20px; height: 35px; position: absolute; top: calc(50% - 20px); right: 15px; z-index: 10; }
 .dashAccountsList.reodering .edit-wallet-name-icon { display: block; }
-
-.dashAccPin { display: none; position: absolute; top: calc(50% - 10px); right: 53px; color: #92a0b1; transition: none !important; }
-.dashAccPin svg { transition: none !important; }
-.dashAccountsList.reodering .dashAccPin { display: block;  }
-.unpinned .dashAccPin { color: #d6dbe2; }
 
 .feeRep_blcbox { padding: 20px; }
 
@@ -2540,7 +2539,7 @@ div.pac-container { z-index: 1001; }
     header.main_hdr { height: auto; padding: 0; position: fixed; top: 0; left: 0; z-index: 1000; height: 56px; }
     header.main_hdr > .container { height:56px; max-height:56px;}
     header .main_hdrInr { padding: 0; height: 56px; max-height: 56px; vertical-align:middle; display:table; }
-    header .hdr_logo { float: none; display: table-cell; width: 100%; text-align: center; vertical-align: middle; }
+    header .hdr_logo { width: 100%; text-align: center;}
     header .logowrp { margin:0 auto; display:table;}
     header .hdr_user { display: none; }
 

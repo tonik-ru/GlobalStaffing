@@ -444,6 +444,7 @@
     <Content Include="Content\icons\filter.svg" />
     <Content Include="Content\icons\login.svg" />
     <Content Include="Content\icons\menu-dots.svg" />
+    <Content Include="Content\icons\move-updown.svg" />
     <Content Include="Content\icons\sort-down.svg" />
     <Content Include="Content\icons\time-left.svg" />
     <Content Include="Content\images\altStyle-1.jpg" />

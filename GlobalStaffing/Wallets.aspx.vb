@@ -9,6 +9,7 @@ Public Class Wallets
     Public TotalBalance As String
     Public securityType As String
     Public feeInfo = siteCommon.feeInfo
+    Public isMobile As Boolean = False
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
@@ -16,6 +17,9 @@ Public Class Wallets
             End If
 
             securityType = SessionBasket.CurrentVisitor.User.SecurityType
+
+            Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
+            isMobile = myBrowserCaps.IsMobileDevice
 
             Dim html As New StringBuilder
             If Page.IsPostBack = False Then
@@ -262,6 +266,11 @@ Public Class Wallets
                 aID = "accountB" & W.ID
         End Select
 
+        Dim mobileWalletIcon = ""
+        If isMobile Then
+            mobileWalletIcon = walletIcon
+        End If
+
         html.Append("    <div Class='dashAcc " & display & " " & wIconClass & " " & pin & "' data-id='" & W.ID & "'>")
         html.Append("        <div Class='walletBox " & wIconClass & "'>")
         html.Append("            <div Class='title-bar dt w100'>")
@@ -269,14 +278,14 @@ Public Class Wallets
         html.Append("                    <div class='w_icon'>" & walletIcon & "</div>")
         html.Append("                    <div Class='fl cn p-r dash_wal_hdr'>")
         If W.Type = eAccountType.StorageWallet OrElse W.Type = eAccountType.IncomeWallet Then
-            html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><div class='df flex-aifs'><a class='edit-wallet-name-icon' href='javascript:void(0)' title='Edit Account Name' onClick='renameWallet(""" & aID & """, """ & W.Name & """, this)'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a><a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "','" & blockChainURL.Replace("' target='_blank", "") & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></div></span>")
+            html.Append("                        <span Class='w_currency'>" & mobileWalletIcon & W.TypeName & " Account</span><div class='df flex-aifs'><a class='edit-wallet-name-icon mdn' href='javascript:void(0)' title='Edit Account Name' onClick='renameWallet(""" & aID & """, """ & W.Name & """, this)'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a><a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "','" & blockChainURL.Replace("' target='_blank", "") & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></div></span>")
         Else
-            html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><div class='df flex-aifs'><a class='edit-wallet-name-icon' href='javascript:void(0)' title='Edit Account Name' onClick='renameWallet(""" & aID & """, """ & W.Name & """, this)'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a><a href='" & activityURL & "' class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></div></span>")
+            html.Append("                        <span Class='w_currency'>" & mobileWalletIcon & W.TypeName & " Account</span><div class='df flex-aifs'><a class='edit-wallet-name-icon mdn' href='javascript:void(0)' title='Edit Account Name' onClick='renameWallet(""" & aID & """, """ & W.Name & """, this)'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a><a href='" & activityURL & "' class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></div></span>")
         End If
         html.Append("                    </div>")
         If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
             html.Append("                   <a href='javascript:void(0)' class='dashAccPin' onclick='dashAccPin(" & If(W.Favorite, "false", "true") & ", """ & aID & """, this)' title='" & If(W.Favorite, "Unpin From Dashboard", "Pin to Dashboard") & "'>")
-            html.Append("                       <svg class='icon-pin svg-18'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg>")
+            html.Append("                       <svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg>")
             html.Append("                   </a>")
         End If
         html.Append("                </div>")

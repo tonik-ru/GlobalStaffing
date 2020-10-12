@@ -129,7 +129,7 @@ Public Class SiteMaster
                                            "</a>"
                 WelcomeText = "<div id='WelcomeName'>" & userAction & "</div>"
                 'phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
-                divAvailableFunds.InnerHtml = "Available Balance: <span class='span_hdr_funds'>" & availText & "</span>" &
+                divAvailableFunds.InnerHtml = "<span class='span_hdr_avLbl'>Available Balance: </span><span class='span_hdr_funds'>" & availText & "</span>" &
                 "<a href='/Deposits' class='hdr_depo_icn d-none' title='Deposit'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
                 divAvailableFundsHam.InnerHtml = "Available: <span class='span_hdr_funds'>" & availText & "</span>" &
                 "<a href='/Deposits' class='hdr_depo_icn d-none' title='Deposit'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"

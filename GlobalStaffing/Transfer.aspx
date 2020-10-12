@@ -121,7 +121,7 @@
                                             <div id="divCoin" runat="server" class="divCoin"></div>
                                         </div>
                                         <div class="dtc r">
-                                            <a id="lnkWalletAddress" runat="server" target="_blank" class="btn btn-primary btn-xxs wire black round">View</a>
+                                            <a id="lnkWalletAddress" runat="server" class="btn btn-primary btn-xxs wire black round">View</a>
                                         </div>
                                     </div>
                                     <div id="selectedPayee" class="selectedPayee" runat="server"></div>
@@ -864,11 +864,11 @@ function invoiceCopyLastPaid(x) {
                 content += "   <span class='payeeInfo_lbl scnd'>Total Amount</span>" +
                 "   <span class='payeeInfo_a'>" + d.amount + "</span>" +
                 "</div>" +
-                    "</div><div class='editModuleFooter widget'> <a href='/Pay/Bill' class='btn btn-primary' onclick='showLoading()'>Make Another Payment</a> <a href='/Transactions?w=" + d.sourcewallet + "' onclick='showLoading()' class='btn btn-danger' onclick='showLoading()'>Account Activity</a> "+ blockAc +" <a href='javascript:void(0)' onclick='overlayBoxClose()' class='paybill-close'>Close</a> </div>";
+                    "</div><div class='editModuleFooter widget'> <a href='/Pay/Bill' class='btn btn-primary' onclick='showLoading()'>Make Another Payment</a> <a href='/Transactions?w=" + d.sourcewallet + "' onclick='showLoading()' class='btn btn-danger' onclick='showLoading()'>Account Activity</a> "+ blockAc +" <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Close</a> </div>";
 
             overlayBox.setup({
                 content: content,
-                width: 400,
+                width: 420,
                 customclass: "payBill_confirm successful",
                 title: "",
                 modal: true,
@@ -1190,69 +1190,78 @@ function invoiceCopyLastPaid(x) {
             });
         }
 
-        var ettmr;
+        let ettmr;
         function estimateTotal(f, t) {
-            //if (preGetTotal(f, t, event)) {
-            //    alert("")
-            //}
             if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
-            let isSwitch = false;
-            let clicked = t || "";
-            if (f && f == "switch") {
-                isSwitch = true;
-            }            
-
-            body.classList.add("pc");
             clearTimeout(ettmr);
+
+            /* universal, do on all estimate functions */
+            body.classList.add("pca");
+            let txtAmount = x0("#txtAmount");
+            if (!txtAmount) {
+                txtAmount = x0("#txtInvoiceID");
+            }
+            let cboCurrency = x0("#cboCurrency") || "";
+            let decimals = 2;
+            let isSwitch = false;
+            let selectedAssetObj = "";
+
+            /* check function arguments and extract asset switcher case */
+            for (var i = 0; i < arguments.length; i++) {
+                if (arguments[i] == "switch") {
+                    isSwitch = true;
+                }
+                if (typeof arguments[i] == "object" && arguments[i].getAttribute("data-decimals")) {
+                    selectedAssetObj = arguments[i];
+                }
+            }
+
+            if (isSwitch && cboCurrency != "" && selectedAssetObj != "") {
+                if (selectedAssetObj.getAttribute("data-decimals")) {
+                    cboCurrency.setAttribute("data-decimals", selectedAssetObj.getAttribute("data-decimals"))
+                }
+            }
+            if (txtAmount) {
+                if (cboCurrency != "" && cboCurrency.getAttribute("data-decimals")) {
+                    /* get decimals from selected asset */
+                    decimals = parseInt(cboCurrency.getAttribute("data-decimals"));
+                }
+
+                let currentAmount = txtAmount.getAttribute("data-val") || "";
+                let newAmount = Math.fixRounding(parseFloat(txtAmount.value).toFixed(decimals), decimals);
+                if (!isSwitch) {
+                    /* check current value to avoid double request */
+                    if (currentAmount == newAmount) { body.classList.remove("pca"); return false; }
+                }
+                if (txtAmount.value == "") {
+                    let feeTerm = document.querySelector(".feeTerm");
+                    let feeTermEst = document.querySelector(".feeTermEst");
+                    resetEstimate();
+                    if (feeTerm && feeTermEst) {
+                        feeTerm.innerHTML = feeTerm.getAttribute("data-init");
+                        feeTermEst.innerHTML = "";
+                    }
+                    body.classList.remove("pca");
+                    return false;
+                }
+                //if ((txtAmount.value != "" && txtAmount.value > 0) || isSwitch && txtAmount.value != "") {
+                //    txtAmount.setAttribute("data-val", newAmount);
+                //    //txtAmount.blur();
+                //}
+
+            } else { console.log("Missing txtAmount Element"); body.classList.remove("pca"); return false;}
+            /* end universal, do on all estimate functions */
+            
             ettmr = setTimeout(function () {
-                body.classList.remove("pc");
-                let txtAmount = document.getElementById("txtAmount");
-                let cboCurrency = document.getElementById("cboCurrency");
-                let decimals = 2;
-                let el = "";
-
-                if (isSwitch && cboCurrency && clicked != "") {
-                    if (clicked.getAttribute("data-decimals")) {
-                        cboCurrency.setAttribute("data-decimals", clicked.getAttribute("data-decimals"))
-                    }
-                }
-                
-                if (txtAmount) {
-                    el = txtAmount;
-                    el.blur();
-                    if (cboCurrency && cboCurrency.getAttribute("data-decimals")) {
-                        decimals = parseInt(cboCurrency.getAttribute("data-decimals"));
-                    }
-                    let v = Math.fixRounding(parseFloat(el.value).toFixed(decimals), decimals);
-                    let elCV = el.getAttribute("data-val") || "";
-
-                    if (elCV != "" && !isSwitch) {
-                        if (elCV == v) { return false; }
-                    }
-
-                    el.setAttribute("data-val", v);
-                    el.value = v;
-
-                } else if (document.getElementById("txtInvoiceID")) {
-                    el = document.getElementById("txtInvoiceID");
-                    el.blur();
-                }
-
-                if ((el.value != "" && el.value > 0) || isSwitch && el.value != "") {
+                body.classList.remove("pca");
+                if (txtAmount.value != "") {
                     executePost({
                         send: [{ action: "transferTransferETA" }],
                         data: $(document.forms['frmEditQP']).serialize(),
                         success: [{ "renderTotal": "data" }]
                     });
-                } else {
-                    let feeTerm = document.querySelector(".feeTerm");
-                    let feeTermEst = document.querySelector(".feeTermEst");
-                    if (feeTerm && feeTermEst) {
-                        feeTerm.innerHTML = feeTerm.getAttribute("data-init");
-                        feeTermEst.innerHTML = "";
-                    }
                 }
-            }, 800);
+            }, 500);
         }
 
         function renderTotal(data) {
@@ -1312,13 +1321,6 @@ function invoiceCopyLastPaid(x) {
                     b.classList.remove("d-none");
                     b.innerHTML = "Estimated fee: " + formatter.format(f) + "<br>Completion ETA: " + eta;
                 }
-
-                //if (f > 0) {
-                //    b.classList.remove("d-none");
-                //    b.innerHTML = "Estimated fee: " + formatter.format(f) + "<br>Completion ETA: " + eta;
-                //} else {
-                //    //b.classList.add("d-none");
-                //}
 
                 if (total != "") {
                     b1.innerHTML = "<strong>Total Amount: " + formatter.format(total) + "</strong>";

@@ -1673,7 +1673,7 @@ function gsContextMenu(element, event) {
                                         ${gsMenuHeader}
                                         <div class='w100 menuSwitchCompanyActions df flex-dc'>
                                             <a class='db link' href='/settings'>Settings</a>
-                                            <a class='db link' href='/Billing'>Billing Information</a>
+                                            <a class='db link' href='/Billing'>Billing</a>
                                             <a class='db link logoff' href='/?logoff=1'>Sign Out</a>
                                         </div>
                                     `);
@@ -3209,72 +3209,12 @@ function paErrorResponse(data, ajax, pass) {
     return false;
 }
 
-function preGetTotal(element, pass, event) {
-    /* universally used before estimate total (pay bill, gift cards, transfer, etc) */
-    if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
-
-    let isSwitch = false;
-    let clicked = pass || "";
-    if (f && f == "switch") {
-        isSwitch = true;
-    }            
-
-    body.classList.add("pc");
-    clearTimeout(ettmr);
-    ettmr = setTimeout(function () {
-        body.classList.remove("pc");
-        let txtAmount = document.getElementById("txtAmount");
-        let cboCurrency = document.getElementById("cboCurrency");
-        let decimals = 2;
-        let el = "";
-
-        if (isSwitch && cboCurrency && clicked != "") {
-            if (clicked.getAttribute("data-decimals")) {
-                cboCurrency.setAttribute("data-decimals", clicked.getAttribute("data-decimals"))
-            }
-        }
-
-        if (txtAmount) {
-            el = txtAmount;
-            el.blur();
-            if (cboCurrency && cboCurrency.getAttribute("data-decimals")) {
-                decimals = parseInt(cboCurrency.getAttribute("data-decimals"));
-            }
-            let v = Math.fixRounding(parseFloat(el.value).toFixed(decimals), decimals);
-            let elCV = el.getAttribute("data-val") || "";
-
-            if (elCV != "" && !isSwitch) {
-                if (elCV == v) { return false; }
-            }
-
-            el.setAttribute("data-val", v);
-            el.value = v;
-
-        } else if (document.getElementById("txtInvoiceID")) {
-            el = document.getElementById("txtInvoiceID");
-            el.blur();
-        }
-
-        if ((el.value != "" && el.value > 0) || isSwitch && el.value != "") {
-            executePost({
-                send: [{ action: "transferTransferETA" }],
-                data: $(document.forms['frmEditQP']).serialize(),
-                success: [{ "renderTotal": "data" }]
-            });
-        } else {
-            let feeTerm = document.querySelector(".feeTerm");
-            let feeTermEst = document.querySelector(".feeTermEst");
-            if (feeTerm && feeTermEst) {
-                feeTerm.innerHTML = feeTerm.getAttribute("data-init");
-                feeTermEst.innerHTML = "";
-            }
-        }
-    }, 800);
-
-
-    return true;
+function resetEstimate() {
+    let hfee = x("#hFee");
+    let hTransactionAmount = x("#hTransactionAmount");
+    hfee.forEach(function (hfe) { hfe.value = "0"; });
+    hTransactionAmount.forEach(function (hta) { hta.value = "0"; });
 }
-
 
 function genericReturn(data) {
     let d = data || "";

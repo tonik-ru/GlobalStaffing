@@ -1,6 +1,8 @@
 ﻿body.pc { pointer-events: none !important; touch-action: none !important; }
 body.pc .btn { opacity: 0.3; filter: grayscale(1); transition: all 0.2s ease; }
 
+body.pca .btn { pointer-events: none !important; touch-action: none !important;  opacity: 0.3; filter: grayscale(1); transition: all 0.2s ease; }
+
 input[type="search"]::-webkit-search-decoration,
 input[type="search"]::-webkit-search-cancel-button,
 input[type="search"]::-webkit-search-results-button,
@@ -102,6 +104,12 @@ body.mobileSleek.mobilefull .app_pop_bottom #divAmount { padding-top: 0; min-hei
 .newAccTypeBox a { display: block; padding: 15px; font-size: 16px; line-height: 16px; text-decoration: none !important; border-radius: 5px; color: black; border: 3px solid #efefef; float: left; clear: none; width: calc(50% - 12px); margin: 6px; }
 .newAccTypeBox a:hover { border-color: #91b99a; font-weight: 600; }
 .newAccTypeBox a svg { display: table; margin: 5px auto 15px; fill: #9da1ca; width: 30px; height: 30px; }
+
+/* DASHBOARD */
+.dashAccPin { display: none; position: absolute; top: calc(50% - 10px); right: 53px; color: #92a0b1; transition: none !important; }
+.dashAccPin svg { transition: none !important; width:18px; height:18px;}
+.dashAccountsList.reodering .dashAccPin { display: block; }
+.unpinned .dashAccPin { color: #d6dbe2; }
 
 /* TRANSACTIONS */
 .trans_db_floatHdr { padding: 32px 15px; width: 100%; background: #445268; color: white; z-index: 10; position: absolute; transition: padding 0.2s ease; }
@@ -214,4 +222,13 @@ body.mobileSleek.mobilefull .app_pop_bottom #divAmount { padding-top: 0; min-hei
     .gs_cmw .pInfoTip table td { white-space: normal; }
     .viewOnlyWarning { font-size: 12px; padding: 0 4px; }
     .tf_bn { font-size: 15px; }
+
+    /* DASHBOARD */
+    .dashAccountsList.reodering .walletBox .title-bar .w_icon { display:none; }
+    .dashAccountsList.reodering .w_currency svg { display: inline-block; width: 14px; height: 14px; margin-right: 5px; position: relative; top: -1px; }
+    .dashAccountsList.reodering .walletBox .title-bar .dash_wal_hdr { padding-left: 38px; }
+    .dashAccountsList.reodering .walletBox.checking .title-bar .dash_wal_hdr, .dashAccountsList.reodering .walletBox.rewardsaccount .title-bar .dash_wal_hdr { padding-left: 10px; }
+
+    .dashAccPin { right: auto; left: 15px; }
+    .dashAccPin svg { width:19px; height:19px;}
 }
