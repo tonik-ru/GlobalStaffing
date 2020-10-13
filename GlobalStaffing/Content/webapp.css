@@ -1687,8 +1687,9 @@ body.mobileSleek .editModuleBody .trans_speed { height: 75px; margin-top:0;}
 .walletBox .title-bar > div > div { padding-top: 3px; }
 .w_currency { display: block; font-size: 12px; color: #7b7e8a; margin-bottom: 1px; position:relative;}
 .w_currency svg { display: none; }
-.w_type { display: block; font-weight: 600; font-size: 14px; color: #4471DC; }
-.w_type svg, .edit-wallet-name-icon svg {width:16px; height:16px;}
+.w_type { display: block; font-weight: 600; font-size: 14px; color: #4471DC; position:relative; padding-right:18px;}
+.w_type svg { position:absolute; top:calc(50% - 7px); right:0;}
+.w_type svg, .edit-wallet-name-icon svg { width: 16px; height: 16px; }
 .edit-wallet-name-icon { margin-right: 5px; display: none; color: #000; transition: none !important; }
 .edit-wallet-name-icon svg {transition:none !important;}
 
@@ -2295,7 +2296,7 @@ div.pac-container { z-index: 1001; }
     .walletBox.rewardsaccount .w_c_br .w_cline:nth-child(3) { display: none; }
     .w_top_right.shows_ro { min-width: 85px; }
     .w_top_right .gsContextMenu { margin-left: 5px; }
-    .dash_wal_hdr { max-width: calc(100% - 50px); }
+    .dash_wal_hdr { max-width: calc(100% - 40px); }
     .w_rdonly { right:-32px;}
     .w_c_bl.exchange, .w_c_bl.debit { width: 100%; }
     .w_c_br.exchange, w_c_br.debit { width: auto; }
@@ -2797,7 +2798,7 @@ div.pac-container { z-index: 1001; }
     .newAccountType span.h2 { margin: 20px auto 10px !important; font-size: 23px; }
 
     /* data grids*/
-    .grid_regular table tbody tr:hover, table.styled tbody tr:hover { box-shadow: 0px 0px 10px rgba(5, 38, 95, 0.05); }
+    .grid_regular table tbody tr:hover, table.styled tbody tr:hover { box-shadow: 0px 0px 26px -8px rgb(16 61 138 / 15%); }
 
     /* pay bill */
     .divCards .gcBox:hover .gcBoxOptions { opacity: 1; }

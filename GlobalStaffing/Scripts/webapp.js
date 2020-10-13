@@ -4561,6 +4561,7 @@ var show2faPopup = {
                 width: 380,
                 closeOriginalPopup: false,
                 onOpen: null,
+                hideX: false,
                 onClose: function (run) {
                     loading ? loading.classList.add("visible") : void 0;
                     if (run && $.isFunction(show2faPopup.run)) {
@@ -4755,7 +4756,7 @@ var show2faPopup = {
         }
 
         let extraTop = 40;
-        if (settings.hideX == true) {
+        if (set2fa.hideX == true) {
             if (isMobile) {
                 extraTop = 10;
             } else {
