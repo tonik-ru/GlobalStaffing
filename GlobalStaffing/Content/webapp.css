@@ -747,8 +747,9 @@ header .span_hdr_avLbl { opacity: 0.6; font-size: 11px; }
 .hdr_userName #WelcomeName { float: left; clear: none; margin-right: 3px; }
 .hdr_userName  a.userHdr_logout, header .hdr_userName  a.userHdr_logout { float: left; clear: none; margin: 0 0 0 2px; padding: 4px; border-radius: 50%; display: block; }
 .hdr_userName  a svg { width: 17px; height: 17px; }
-.userHdr_switch { padding: 0 5px; border-radius: 25px; height: 36px; text-decoration: none !important; justify-content: space-between; min-width: 170px; }
-.hdr_userName .ac_wrap_tmp { float:left; clear:none; display:block; }
+.userHdr_switch { padding: 0 5px; border-radius: 25px; height: 36px; text-decoration: none !important; justify-content: space-between; min-width:140px; }
+.userHdr_switch.multiCustomers { min-width: 170px; }
+.hdr_userName .ac_wrap_tmp { float: left; clear: none; display: block; }
 .userHdr_icon { padding: 7px; border-radius: 50%; background-color: #DDE1ED; color: #000; margin-right: 8px; }
 .leave-account { position: absolute; top: 9px; right: 10px; }
 

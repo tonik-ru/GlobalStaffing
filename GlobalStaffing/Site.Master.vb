@@ -119,13 +119,13 @@ Public Class SiteMaster
                 If(IsSuperUser, "<a href='/Proxies'>Proxies</a>", "") &
                 If(IsSuperUser, "<a href='/kyc'>KYCs</a>", "") &
                 If(IsSuperUser, "</div>", "")
-                Dim userAction As String = "<a href='javascript:void(0)' id='hdrCompanySwitch' class='userHdr_switch dif flex-hc' data-customers-count='" & customersCount & "' data-hover='gsContextMenu' data-disable-click data-open-pos='right' data-hover-search data-url='/api/Site/usersAvailableCompanies' data-width='300' >" &
+                Dim userAction As String = "<a href='javascript:void(0)' id='hdrCompanySwitch " & If(customersCount > 1, "multiCustomers", "") & "' class='userHdr_switch dif flex-hc' data-customers-count='" & customersCount & "' data-hover='gsContextMenu' data-disable-click data-open-pos='right' data-hover-search data-url='/api/Site/usersAvailableCompanies' data-width='300' >" &
                                                 "<span class='df'><span class='userHdr_icon'><svg class='icon-user-mini svg-15'><use xlink:href='/content/icons/icons.svg#icon-user-mini'></use></svg></span>" &
                                                 "<span class='companySwitchTitle df flex-vm flex-dc'>" &
                                                     "<span>" & WelcomeText & "</span>" &
                                                     If(customersCount > 1, "<span class='cstmrName'>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>", "") &
                                                 "</span></span>" &
-                                                If(customersCount > 1, "<span class='companySwitchArrow'><svg class='icon-angle-down svg-22'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></span>", "") &
+                                                "<span class='companySwitchArrow'><svg class='icon-angle-down svg-22'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></span>" &
                                            "</a>"
                 WelcomeText = "<div id='WelcomeName'>" & userAction & "</div>"
                 'phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
