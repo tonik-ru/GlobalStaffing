@@ -391,6 +391,9 @@
                             <a href="/GiftCards">Gift Cards</a>
                         </div>
                         <%End if%>
+                        <div class="hm_mP">
+                            <a href="/settings">Settings</a>
+                        </div>
                         <%If AllowProfiles AndAlso AllowTransfer Then %>
                         <div class="hm_mP">
                             <div class="hm_mAdd">
