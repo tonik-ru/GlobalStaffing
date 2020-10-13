@@ -621,6 +621,7 @@ Public Class SessionBasket
                     Try
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@customerID", CurrentVisitor.ActiveCustomer.ID))
+                        params.Add(New SqlParameter("@notActive", 1))
                         Dim CN As SqlConnection = SessionBasket.CN
                         Using CN
                             DT = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
