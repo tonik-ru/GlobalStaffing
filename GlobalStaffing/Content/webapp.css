@@ -558,7 +558,7 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 
 /* auto complete search context */
 .ac_wrap_tmp { position: relative; }
-.ac_wrap_tmp .gs_cmw { display: block; top: 172%; left: 0; z-index: 999; width: 400px; max-height: 450px; overflow-y: hidden !important; }
+.ac_wrap_tmp .gs_cmw { display: block; top: 172%; left: 0; z-index: 999; width: 400px; max-height: 520px; overflow-y: hidden !important; }
 .ac_wrap_tmp:before { content: " "; position: absolute; top: 64px; left: calc(50% - 7px); width: 14px; border-bottom: 8px solid #fff; border-left: 8px solid transparent; border-right: 8px solid transparent;}
 .ac_wrap_tmp .gs_cmw .gs_cm_item { cursor: pointer; }
 .OverlayBox .ac_wrap_tmp .gs_cmw { width:100%; min-width:200px;}
