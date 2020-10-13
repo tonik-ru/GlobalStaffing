@@ -398,7 +398,7 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
             params.Add(New SqlParameter("@fromAmountFiat", T.Amount))
             params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
-            params.Add(New SqlParameter("@confirmStatus", 1))
+            params.Add(New SqlParameter("@confirmStatus", If(Not holdPayment, 1, -1)))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", T.Speed))

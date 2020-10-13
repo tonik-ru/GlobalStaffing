@@ -123,7 +123,10 @@ Public Class Notifications
     End Function
 
     Public Shared Function SendPaymentNotification(Destination As String, Amount As String, TransactionID As Integer) As Boolean
-        Dim Theme As Theme = SessionBasket.CurrentTheme("")
+        Return SendPaymentNotification(Destination, Amount, TransactionID, "")
+    End Function
+    Public Shared Function SendPaymentNotification(Destination As String, Amount As String, TransactionID As Integer, ThemeURL As String) As Boolean
+        Dim Theme As Theme = SessionBasket.CurrentTheme(ThemeURL)
         Dim Details As DataSet = SessionBasket.NotificationDetails(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
         If SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS Then

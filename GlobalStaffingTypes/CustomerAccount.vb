@@ -18,9 +18,12 @@ Public Class CustomerAccount
         checkBalance = GlobalStaffing.Common.ConvertBoolean(R("checkBalance"))
         balanceLastCheckDt = GlobalStaffing.Common.ConvertDate(R("balanceLastCheckDt"))
         balanceLastError = GlobalStaffing.Common.ConvertString(R("balanceLastError"))
-        If String.IsNullOrEmpty(CoinCode) Then
-            Throw New Exception("CoinCode is not defined for AccID:" & ID)
-        End If
+        Select Case typeID
+            Case eAccountType.IncomeWallet, eAccountType.InterestWalet, eAccountType.StorageWallet
+                If String.IsNullOrEmpty(CoinCode) Then
+                    Throw New Exception("CoinCode is not defined for AccID:" & ID)
+                End If
+        End Select
 
         Plaid = PlaidList.FirstOrDefault(Function(x) x.ID = plaidID)
         App = AppList.FirstOrDefault(Function(x) x.ID = appID)

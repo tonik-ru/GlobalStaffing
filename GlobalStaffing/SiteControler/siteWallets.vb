@@ -295,8 +295,8 @@ Public Class siteWallets
             'End If
         End If
 
+        Dim holdPayment As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS
         If errors.Count = 0 Then
-            Dim holdPayment As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS
             If holdPayment Then
                 Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
                 If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
@@ -350,7 +350,7 @@ Public Class siteWallets
             params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
             params.Add(New SqlParameter("@fromAmountFiat", totalAmount))
             params.Add(New SqlParameter("@fromAmount", 0))
-            params.Add(New SqlParameter("@confirmStatus", 1))
+            params.Add(New SqlParameter("@confirmStatus", If(Not holdPayment, 1, -1)))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", Val(Web.HttpContext.Current.Request.Params("cboSpeed"))))

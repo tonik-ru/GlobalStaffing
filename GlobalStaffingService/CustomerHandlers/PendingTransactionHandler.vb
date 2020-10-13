@@ -1014,7 +1014,11 @@ Public Class PendingTransactionHandler
                 resetCache = True
 
                 Try
-                    GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, P.Name, FormatCurrency(T.fromAmountFiat))
+                    If T.type = eTransactionType.ServiceReplenish Then
+                        GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, "Fee Escrow Replenishment", FormatCurrency(T.fromAmountFiat))
+                    Else
+                        GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, P.Name, FormatCurrency(T.fromAmountFiat))
+                    End If
                 Catch ex As Exception
                     Logger.Log("PendingTransactionHandler.runAsync ProcessStep4 customerID: " & CustomerID & " / tID: " & T.id, ex)
                 End Try

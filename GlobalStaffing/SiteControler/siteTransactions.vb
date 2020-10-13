@@ -514,8 +514,27 @@ Public Class siteTransactions
                     "        </thead>" &
                     "        <tbody>")
 
+            Dim ignoreList As New List(Of ExchangeService.TransactionInfo1)
+
             For Each x As ExchangeService.TransactionInfo1 In res.Data.TransactionList
-                Dim dt As DateTime = x.Timestamp.DateTime.AddHours(3)
+                If ignoreList.Contains(x) Then
+                    Continue For
+                ElseIf x.Type = "SE" Then
+                    'ignore authorization void
+                    ignoreList.AddRange(res.Data.TransactionList.Where(Function(z) z.Type = "BO" AndAlso x.Time = z.Time AndAlso x.Amount * -1 = z.Amount))
+                    'ignore authoriaztion
+                    ignoreList.AddRange(res.Data.TransactionList.Where(Function(z) z.Type = "AU" AndAlso x.Timestamp = z.Timestamp AndAlso x.Amount = z.Amount AndAlso x.Merchant.Name = z.Merchant.Name))
+                End If
+
+                Dim dt As DateTime
+                If x.Timestamp < #1/1/2000# Then
+                    If DateTime.TryParse(x.Time, dt) Then
+                        dt = dt.AddHours(3)
+                    End If
+                Else
+                    dt = x.Timestamp.DateTime.AddHours(3)
+                End If
+
                 Dim type As String = If(Val(x.Amount) < 0, "Debit", "Credit")
                 Dim amount As String = FormatCurrency(Math.Abs(Val(x.Amount)))
                 Dim status As String = x.Status
@@ -525,11 +544,17 @@ Public Class siteTransactions
                 If status = "PENDING" Then
                     status = "<span class='muted'>" & status & "</span>"
                 End If
+                Dim desciption As String = x.Description(0)
+                If x.Type = "DA" Then
+                    desciption = "Decline"
+                ElseIf x.Type = "SE" Then
+                    desciption = "Settlement"
+                End If
                 html.Append("<tr Class=""gridRow " & If(x.Status = "PENDING", "pending", "") & """>" &
                     "                <td>" & dt.ToShortDateString & "<br/>" & dt.ToShortTimeString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
-                    "                <td Class=""d-none d-lg-table-cell"">" & x.Description(0) & "</td>" &
+                    "                <td Class=""d-none d-lg-table-cell"">" & desciption & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & x.Merchant.Name & "<br/><span class='muted'>" & x.Merchant.City & " " & x.Merchant.State & "</span></td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"" style='font-weight:600'>" & amount & "</td>" &
                     "           </tr>")
