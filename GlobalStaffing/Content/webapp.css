@@ -731,7 +731,7 @@ a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:
 .nav_item:hover .nav_itemMega.col-2 { display:table; width:400px; min-width:400px; }
 .main_nav .nav_itemMega .dropdown-item { padding: 7px 20px; }
 .main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { font-weight: 600; }
-.main_nav .nav_itemMega  label { font-weight:800; padding:7px 20px 5px; font-size:13px; }
+.main_nav .nav_itemMega label { font-weight: 800; padding: 7px 20px 5px; font-size: 13px; color: #13171E; }
 
 .main_nav_wrp { display: table; width: 100%; }
 

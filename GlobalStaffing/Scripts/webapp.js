@@ -1664,8 +1664,8 @@ function gsContextMenu(element, event) {
                                                             <span class="subTitle">${companyTitle}</span>
                                                         </div>
                                                         <div class='df flex-hc'>
-                                                            <a class="menu-header-icon settings df flex-hc flex-vm" href='/settings' style="margin-right: 5px;"><svg class='icon-settings'><use xlink:href='/content/icons/icons.svg#icon-settings'></use></svg></a>
-                                                            <a class="menu-header-icon logoff df flex-hc flex-vm"href='/?logoff=1'><svg class='icon-power-off'><use xlink:href='/content/icons/icons.svg#icon-power-off'></use></svg></a>
+                                                            <a class="menu-header-icon settings df flex-hc flex-vm" href='/settings' style="margin-right: 5px;" data-tooltip='Settings'><svg class='icon-settings'><use xlink:href='/content/icons/icons.svg#icon-settings'></use></svg></a>
+                                                            <a class="menu-header-icon logoff df flex-hc flex-vm"href='/?logoff=1' data-tooltip='Sign out'><svg class='icon-power-off'><use xlink:href='/content/icons/icons.svg#icon-power-off'></use></svg></a>
                                                         </div>    
                                                     </div>`;
 
@@ -1683,6 +1683,7 @@ function gsContextMenu(element, event) {
                                 } else {
                                     context.prepend(gsMenuHeader);
                                 }
+                                qTipLoad();
 
                             }
                         });
