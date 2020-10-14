@@ -795,7 +795,7 @@ a.hamTgl { width: 49px; height: 49px; padding: 0; position: relative; z-index: 2
 .hamTgl.active > span:nth-child(2) { width:0px; }
 .hamTgl > span:nth-child(3) { top: calc(50% + 4px); transform: none; }
 .hamTgl.active > span:nth-child(3) { transform: rotate(-45deg); top: calc(50% - 2px); }
-.hamOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 999;  display:none; }
+.hamOverlay { position: fixed; top: 0; left: 0; bottom: 0; width: 100%; height: 100%; z-index: 999; display: none; }
 .hamM { display: block; width: 100%; max-width: 400px; position: fixed; top: 0; left: 0; height: 100%; z-index: 1000; display: none; will-change: transform; transform: translateZ(0); -webkit-transform: translateZ(0); }
 .hamM_in { display: flex; flex-direction: column; width: 100%; height: 100%; }
 .hamTop { flex-direction: column; justify-content: center; overflow: visible;}
@@ -1479,7 +1479,7 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .mod_input_w_dd { display:flex; width:100%; position:relative; }
 .mod_input_w_dd .gsContextMenu { width:100px; height: 38px; margin-bottom: 0; border-right: none; }
 .mod_input_w_dd .gsContextMenu[data-dropdown] > span { padding: 7px 20px 7px 15px; height:38px; border-right:none; border-top-right-radius:0; border-bottom-right-radius:0; text-align:center; }
-.mod_input_w_dd input.form-control { flex: 1 1 auto; width:0%; margin-right: 3px; border-left: none; border-top-left-radius: 0; border-bottom-left-radius: 0; padding-left: 6px; outline: none; box-shadow: none; }
+.mod_input_w_dd input.form-control { flex: 1 1 auto; width:0%; border-left: none; border-top-left-radius: 0; border-bottom-left-radius: 0; padding-left: 6px; outline: none; box-shadow: none; }
 .mod_input_w_dd input.form-control:focus { border-color: #ced4da; }
 /* fancy style*/
 .mod_input_w_dd.fancy { box-shadow: 0 8px 14px -7px rgba(11,41,75,0.16); width:13px; border: 1px solid #e8e8e8; width:100%; border-radius:5px;}
@@ -1694,12 +1694,13 @@ body.mobileSleek .editModuleBody .trans_speed { height: 75px; margin-top:0;}
 .edit-wallet-name-icon { margin-right: 5px; display: none; color: #000; transition: none !important; }
 .edit-wallet-name-icon svg {transition:none !important;}
 
-
 .rewardsaccount .w_type { color: #AA62ED; }
 .saving .w_type { color: #51B938; }
 .bank .w_type { color: #38AFD2; }
 .connector .w_type { color: #F9BE18; }
 .debitcard .w_type { color: #6B7598; }
+
+.dashAccPin { display: none; position: absolute; top: calc(50% - 10px); right: 53px; color: #92a0b1; transition: none !important; }
 
 /*readonly wallet*/
 .w_rdonly { display: block; width: 26px; height: 26px; float: right; clear: none; border-radius: 50%; padding: 4px 0 0 0; margin: 7px; text-align: center; background: #ffffff; border: 1px solid #ccd1dc; }
@@ -2055,7 +2056,7 @@ div.pac-container { z-index: 1001; }
     span.msmaller > a { font-size: 12px; }
 
     /* no select */
-    label, .gsContextMenu, .gsContextMenu *, .mod_input_w_dd.fancy input.form-control, .noUi-target, .noUi-target *, .mSleek_title { user-select: none !important; -webkit-user-select: none !important; -webkit-user-select: none !important; -moz-user-select: none !important; -ms-user-select: none !important; }
+    label, .gsContextMenu, .gsContextMenu *, .noUi-target, .noUi-target *, .mSleek_title { user-select: none !important; -webkit-user-select: none !important; -webkit-user-select: none !important; -moz-user-select: none !important; -ms-user-select: none !important; }
 
     /* header */
     .hdr_logo img { max-height: 31px; }

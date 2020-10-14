@@ -212,7 +212,7 @@ Public Class siteWallets
         html.Append("<select id='cboTo' name='cboTo' class='form-control d-none' onchange='populateExtra()'><option value disabled>To Account</option>" & toOpt & "</select>")
 
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
-        html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeydown='calcTransferAmount(this)'/> </div>")
+        html.Append("<div class='input_frontSymb'><span>$</span><input inputmode='decimal' type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeydown='calcTransferAmount(this)'/> </div>")
 
         html.Append("<div class='d-flex flex-hc gc_anonymdd trans_speed'>
                     <Label Class='dt w100 text-left muted'>Transfer Speed:
@@ -577,7 +577,7 @@ Public Class siteWallets
 
         html.Append("<div class='mod_input_w_dd AlignCenter fancy match_context_dd'>
                     " & dd & "
-                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control text-center req' placeholder='Amount' onkeyup='calcTransferAmount(this)' onchange='calcTransferAmount(this)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'>
+                    <input inputmode='decimal' type='number' name='txtAmount' id='txtAmount' class='form-control text-center req' placeholder='Amount' onkeyup='calcTransferAmount(this)' onchange='calcTransferAmount(this)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'>
                 </div>")
         html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "' data-decimals='" & SessionBasket.RoundingDigits(fromCurrency) & "'/>")
         html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>

@@ -43,7 +43,7 @@ Public Class siteGiftCards
             amounts = "<span class='gcAvAmounts'>
                             From: " + FormatCurrency(card.minAmount) & " – " & FormatCurrency(card.maxAmount) & "
                        </span>"
-            amountBox = "<input type='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='calculateTotal(this)' onkeyup='calculateTotal(this)' min='" & card.minAmount & "' max='" & card.maxAmount & "' />"
+            amountBox = "<input inputmode='decimal' type='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='calculateTotal(this)' onkeyup='calculateTotal(this)' min='" & card.minAmount & "' max='" & card.maxAmount & "' />"
         End If
 
         If profileExists Then
