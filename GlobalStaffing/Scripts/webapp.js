@@ -1584,7 +1584,7 @@ function gsContextMenu(element, event) {
 
                                             }
                                             if (recent.length > 0) {
-                                                
+                                                $(".hdr_companyList_mod").prepend("<span id='cSwitchListTtl' class='hdr_c_l_ttl dt w100 text-default text-left'>All Accounts</span>");
                                                 contextPh.prepend("<div class='dt w100 hdr_companyList_mod recent'><span class='hdr_c_l_ttl fl cl text-default'>Recent Accounts</span><a href='javascript:void(0)' onclick='cSwitchClearRecent()' class='cSwitchClear'>Clear All</a> <ul id='hdrCompRcnt' class='hdr_c_l_recent m0 p0 dt w100 text-left'></ul> </div>");
                                                 recent.forEach(function (rar) {
                                                     $("#hdrCompRcnt").append(rar);
