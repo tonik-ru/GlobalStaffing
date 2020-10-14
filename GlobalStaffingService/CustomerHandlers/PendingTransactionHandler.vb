@@ -220,7 +220,7 @@ Public Class PendingTransactionHandler
         txID = If(detail IsNot Nothing, detail.txID, txID)
 
         Dim start = Now
-        Dim receipt As eTransactionStatus = Await Eth.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)
+        Dim receipt As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)
         While receipt = eTransactionStatus.Processing
             If (Now - start).TotalMinutes < 2 Then
                 Await Task.Delay(2000).ConfigureAwait(False)
@@ -230,7 +230,7 @@ Public Class PendingTransactionHandler
 
                 Return eTransactionStatus.Processing
             End If
-            receipt = Await Eth.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)
+            receipt = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)
         End While
 
         If receipt = eTransactionStatus.Cancelled Then
@@ -1042,10 +1042,10 @@ Public Class PendingTransactionHandler
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
             If newConfirmStatus = eTransactionStatus.Complete AndAlso T.ActiveTransactions = 1 Then
                 Dim fromWallet = FindWallet(T.fromAddress)
-                If fromWallet IsNot Nothing AndAlso (fromWallet.App.clearGas = eChoice.Yes OrElse fromWallet.App.clearGas = eChoice.Auto AndAlso CDec(Eth.RecommendedGasPrice(Nothing)) <= EthGasPriceForClearGas) Then
+                If fromWallet IsNot Nothing AndAlso (fromWallet.App.clearGas = eChoice.Yes OrElse fromWallet.App.clearGas = eChoice.Auto AndAlso CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) <= EthGasPriceForClearGas) Then
                     Dim gasTxID = Await SendGasToReserve(EthReplenishment, fromWallet.address, fromWallet.PrivateKey, fromWallet.SignerKey, fromWallet.PrivateKeyID, fromWallet.SignerKeyID, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
                     If gasTxID <> "" AndAlso fromWallet.App.clearGas = eChoice.Yes Then
-                        Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, CDec(Eth.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier("ETH")).ConfigureAwait(False)
+                        Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier("ETH")).ConfigureAwait(False)
                         Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat) * -1, 1, gasTxID, 0).ConfigureAwait(False)
                     End If
                 End If
@@ -2119,7 +2119,7 @@ Public Class PendingTransactionHandler
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
             If newConfirmStatus = eTransactionStatus.SentToDestination AndAlso T.ActiveTransactions = 1 Then
                 Dim fromWallet = FindWallet(T.fromAddress)
-                If fromWallet IsNot Nothing AndAlso (fromWallet.App.clearGas = eChoice.Yes OrElse fromWallet.App.clearGas = eChoice.Auto AndAlso CDec(Eth.RecommendedGasPrice(Nothing)) <= EthGasPriceForClearGas) Then
+                If fromWallet IsNot Nothing AndAlso (fromWallet.App.clearGas = eChoice.Yes OrElse fromWallet.App.clearGas = eChoice.Auto AndAlso CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) <= EthGasPriceForClearGas) Then
                     Await SendGasToReserve(EthReplenishment, fromWallet.address, fromWallet.PrivateKey, fromWallet.SignerKey, fromWallet.PrivateKeyID, fromWallet.SignerKeyID, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
                 End If
             End If
@@ -2358,7 +2358,7 @@ Public Class PendingTransactionHandler
         Dim reservesAddress As String = FindReserveForChange(coin)
         Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), coin).ConfigureAwait(False))
         If coin.CoinCode.ToLower = "eth" Then
-            balance -= CDec(Eth.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier(coin.CoinCode)
+            balance -= CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier(coin.CoinCode)
         ElseIf coin.CoinCode.ToLower <> "btc" AndAlso balance > 0 Then
             Try
                 Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), FiatCode, 0, coin.CoinCode, "", True).ConfigureAwait(False)
@@ -2529,7 +2529,7 @@ Public Class PendingTransactionHandler
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetPendingTransactionsCount", pList.ToArray).ConfigureAwait(False)
         If CInt(DT.Rows(0)("cnt")) = 0 Then
             Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Address, ethcoin).ConfigureAwait(False))
-            Dim amount = ethBalance - CDec(Eth.RecommendedGasPrice("fast")) * CDec(GlobalStaffing.GasMgr.GasMultipier(coinCode))
+            Dim amount = ethBalance - CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast")) * CDec(GlobalStaffing.GasMgr.GasMultipier(coinCode))
             If amount > 0 Then
                 Dim result = Await SendAsync(CN, Nothing, 0, 0, 0, Address, privateKey, signerKey, privateKeyID, signerKeyID, replenishment.FromAddress, ethcoin, amount, Nothing, Nothing, True, False, "cg:" & Address).ConfigureAwait(False)
                 Return result.TxID

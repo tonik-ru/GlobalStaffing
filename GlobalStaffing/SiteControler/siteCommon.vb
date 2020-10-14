@@ -67,8 +67,9 @@ Public Class siteCommon
 
         Dim key As String = ReqParams("key")
         Dim address As String = ""
+        Dim coin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18}
         Try
-            address = GlobalStaffingCrypto.Eth.GetWalletAddress(key)
+            address = GlobalStaffingCrypto.Crypto.GetWalletAddress(key, coin)
         Catch
         End Try
 

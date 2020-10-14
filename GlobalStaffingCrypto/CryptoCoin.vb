@@ -14,14 +14,16 @@ Public Class CryptoCoin
     End Function
 
     Public Function isEthBlockchain() As Boolean
-        Select Case CoinCode.ToLower
-            Case "btc"
-                Return False
-            Case Else
-                Return True
-        End Select
+        If CoinCode.ToLower() = "btc" Then Return False
+        If CoinCode.ToLower().StartsWith("bb") Then Return False
+        Return True
     End Function
 
+    Public Function isbbEthBlockchain() As Boolean
+        If CoinCode.ToLower() = "btc" Then Return False
+        If CoinCode.ToLower().StartsWith("bb") = False Then Return False
+        Return True
+    End Function
     Public Function isBtcBlockchain() As Boolean
         Select Case CoinCode.ToLower
             Case "btc"

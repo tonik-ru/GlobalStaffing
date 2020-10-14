@@ -152,6 +152,7 @@
     <Compile Include="AddressChangeAttackException.vb" />
     <Compile Include="CommonHandlers\IntermediateBalanceHandler.vb" />
     <Compile Include="CommonHandlers\ReserveHandler.vb" />
+    <Compile Include="CommonHandlers\UnloggedTransactionHandler.vb" />
     <Compile Include="CustomerHandlers\AgreementHandler.vb" />
     <Compile Include="CommonHandlers\DailyAgreementHandler.vb" />
     <Compile Include="CommonHandlers\CommonHandlerBase.vb" />

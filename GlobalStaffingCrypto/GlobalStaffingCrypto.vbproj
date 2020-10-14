@@ -176,6 +176,7 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="bbEth.vb" />
     <Compile Include="Bitcoin.vb" />
     <Compile Include="Connected Services\ExchangeService\Reference.vb">
       <AutoGen>True</AutoGen>

@@ -28,7 +28,7 @@ Public Class siteReserves
         Dim coinAmount As Decimal
         Dim coin As CryptoCoin = Nothing
         Dim pK = Common.GetVaultStringAsync(keyID).GetAwaiter().GetResult()
-        Dim from = Eth.GetWalletAddress(pK)
+        Dim from = Crypto.GetWalletAddress(pK, New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18})
         Dim result As TransferEvent = Nothing
         Select Case coinCode
             Case "USDT"

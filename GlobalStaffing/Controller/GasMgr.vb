@@ -95,7 +95,7 @@ Public Class GasMgr
 
         For Each pair In t1.Result
             If pair.Key.EndsWith("USDC") = False Then
-                GlobalStaffingCrypto.Eth.RecommendedGasPrice(pair.Key) = pair.Value
+                GlobalStaffingCrypto.Crypto.RecommendedGasPrice(pair.Key) = pair.Value
             End If
             output.Add(pair.Key, pair.Value)
         Next
@@ -133,7 +133,7 @@ Public Class GasMgr
 
 
     Private Shared Async Function RecommendedGasPriceAsync() As Task(Of Dictionary(Of String, BigInteger))
-        Dim prices = Await Eth.GetGasPrices().ConfigureAwait(False)
+        Dim prices = Await Crypto.GetGasPrices().ConfigureAwait(False)
 
         Dim defaultSpeed As String = ""
         Try

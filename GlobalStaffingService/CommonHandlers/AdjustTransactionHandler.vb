@@ -28,7 +28,7 @@ Public Class AdjustTransactionHandler
 
             Dim pList As New List(Of SqlParameter)
             Dim coin = CoinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = D.fromCoinCode.ToLower)
-            Dim T = Await GlobalStaffingCrypto.Eth.GetTransactionDetailsAsync(D.txID, coin).ConfigureAwait(False)
+            Dim T = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(D.txID, coin).ConfigureAwait(False)
             If T IsNot Nothing Then
                 If T.blockNum > 0 Then
                     If T.ConfirmStatus = eTransactionStatus.Cancelled Then
@@ -67,7 +67,7 @@ Public Class AdjustTransactionHandler
                         Dim nonceToLow As Boolean = False
                         Dim lastError As Exception = Nothing
                         Try
-                            teNew = Await GlobalStaffingCrypto.Eth.AdjustGasPriceAsync(te, pk, sk, coin, maxGasSpeed).ConfigureAwait(False)
+                            teNew = Await GlobalStaffingCrypto.Crypto.AdjustGasPriceAsync(te, pk, sk, coin, maxGasSpeed).ConfigureAwait(False)
                         Catch ex As Exception
                             If ex.ToString.IndexOf("nonce too low") > -1 Then
                                 nonceToLow = True
@@ -125,7 +125,7 @@ Public Class AdjustTransactionHandler
                     te.RawTx = D.rawTx
                     Dim lastError As Exception = Nothing
                     Try
-                        Await GlobalStaffingCrypto.Eth.SendTransaction(pk, te).ConfigureAwait(False)
+                        Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, pk, te).ConfigureAwait(False)
                     Catch ex As Exception
                         lastError = ex
                     End Try
@@ -135,7 +135,7 @@ Public Class AdjustTransactionHandler
                 ElseIf D.dt.AddDays(3) > Now Then 'up to 3 days
                     If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
                     Dim teNew = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, pk, sk, te.To, te.Coin, te.Amount, "safeLow", D.txID, New HexBigInteger(te.Nonce)).ConfigureAwait(False)
-                    Await GlobalStaffingCrypto.Eth.SendTransaction(pk, teNew).ConfigureAwait(False)
+                    Await GlobalStaffingCrypto.Crypto.SendTransaction(te.Coin, pk, teNew).ConfigureAwait(False)
 
                     If teNew.TxID <> te.TxID Then
                         pList.Add(New SqlParameter("@transactionID", If(D.transactionID > 0, D.transactionID, DBNull.Value)))
@@ -179,8 +179,9 @@ Public Class AdjustTransactionHandler
 
     Private Async Function FindExecutedTransaction(D As TransactionDetail, details As IEnumerable(Of TransactionDetail)) As Task
         For Each det In details.OrderByDescending(Function(x) x.dt)
-            Dim T = Await GlobalStaffingCrypto.Eth.GetTransactionByHash(det.txID).ConfigureAwait(False)
-            If T IsNot Nothing AndAlso T.BlockNumber?.Value > 0 Then
+            Dim coin As GlobalStaffingCrypto.CryptoCoin = CoinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = det.fromCoinCode.ToLower)
+            Dim T = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, det.txID).ConfigureAwait(False)
+            If T IsNot Nothing AndAlso T.BlockNumber > 0 Then
                 Await SetStatus(det.id, 2).ConfigureAwait(False)
                 Return
             End If

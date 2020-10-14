@@ -101,7 +101,7 @@ Public Class IntermediateBalanceHandler
 
         Dim transferCoins As Decimal = Amount
         If Coin.CoinCode = "ETH" Then
-            transferCoins -= CDec(Eth.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier(Coin.CoinCode) / CDec(Math.Pow(10, Coin.Decimals))
+            transferCoins -= CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier(Coin.CoinCode) / CDec(Math.Pow(10, Coin.Decimals))
         ElseIf Coin.CoinCode.ToLower = "btc" Then
             transferCoins -= Bitcoin.RecommendedFeeRate("fast") * GasMgr.GasMultipier(Coin.CoinCode)
         Else

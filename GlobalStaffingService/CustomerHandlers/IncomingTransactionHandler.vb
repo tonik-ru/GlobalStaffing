@@ -58,10 +58,10 @@ Public Class IncomingTransactionHandler
                 Dim ethReplAddr As String = Nothing
                 Dim refAddr As String = Nothing
                 If Not String.IsNullOrEmpty(PendingTransactionHandler.EthReplenishment.PrivateKey) Then
-                    ethReplAddr = Eth.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey).ToLower
+                    ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
                 End If
                 If Not String.IsNullOrEmpty(RefundWalletPrivateKey) Then
-                    refAddr = Eth.GetWalletAddress(RefundWalletPrivateKey).ToLower
+                    refAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(RefundWalletPrivateKey, ReplenishmentHandler.ethcoin).ToLower
                 End If
 
                 For Each T In trList.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower)

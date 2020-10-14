@@ -166,14 +166,14 @@ Public Class FloatingWalletHandler
                                 Dim gasUsedFiat As Decimal = 0
 
                                 If coin.CoinCode.ToLower = "eth" Then
-                                    balance -= CDec(Eth.RecommendedGasPrice("fastest") * GasMgr.GasMultipier(coin.CoinCode))
-                                    gasUsedFiat += CDec(Eth.RecommendedGasPrice("fastest")) * GasMgr.GasMultipier(coin.CoinCode)
+                                    balance -= CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest") * GasMgr.GasMultipier(coin.CoinCode))
+                                    gasUsedFiat += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * GasMgr.GasMultipier(coin.CoinCode)
                                 ElseIf coin.CoinCode.ToLower <> "btc" Then
                                     Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
                                     If String.IsNullOrEmpty(id) Then
                                         Continue For
                                     End If
-                                    gasUsedFiat += CDec(Eth.RecommendedGasPrice("fastest")) * GasMgr.GasMultipier(coin.CoinCode)
+                                    gasUsedFiat += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * GasMgr.GasMultipier(coin.CoinCode)
                                 Else
                                     gasUsedFiat += CDec(Bitcoin.RecommendedFeeRate("fastest")) * GasMgr.GasMultipier(coin.CoinCode)
                                 End If
@@ -212,19 +212,19 @@ Public Class FloatingWalletHandler
 
                                 If coin.CoinCode.ToLower <> "eth" AndAlso coin.CoinCode.ToLower <> "btc" Then  'take gas
                                     coin = PendingTransactionHandler.ethcoin
-                                    balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - Eth.RecommendedGasPrice("average") * GasMgr.GasMultipier(coin.CoinCode)
+                                    balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - GlobalStaffingCrypto.Crypto.RecommendedGasPrice("average") * GasMgr.GasMultipier(coin.CoinCode)
                                     If balance > 0 Then
                                         te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, newApp.bankID, coin, balance, "average", Nothing, True, True).ConfigureAwait(False)
                                         If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                             If te.LastError.ToString.Contains("insufficient funds for gas") Then
-                                                balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - Eth.RecommendedGasPrice("average") * GasMgr.GasMultipier(coin.CoinCode)
+                                                balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - GlobalStaffingCrypto.Crypto.RecommendedGasPrice("average") * GasMgr.GasMultipier(coin.CoinCode)
                                                 te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, newApp.bankID, coin, balance, "average", Nothing, True, True).ConfigureAwait(False)
                                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                                     Logger.Log("FloatingWalletHandler.RunAsync eth wallet: " & W.address & " / amount: " & balance, New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError))
                                                 End If
                                             End If
                                         End If
-                                        gasUsedFiat += CDec(Eth.RecommendedGasPrice("average")) * GasMgr.GasMultipier(coin.CoinCode)
+                                        gasUsedFiat += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("average")) * GasMgr.GasMultipier(coin.CoinCode)
                                     End If
                                 End If
 
