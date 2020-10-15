@@ -443,7 +443,7 @@ input.copied { background: #f5f5f5; }
 input.copied:focus { outline: none !important; }
 
 .container.page_main {margin-top:40px;}
-.pageWrap { height: 100%; width: 100%; transition:transform 0.3s ease;}
+.pageWrap { height: 100%; width: 100%;}
 body.notReady .container.errorboxCont { display: none; }
 
 /* altstyle */
@@ -1179,7 +1179,7 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .recSearchWrp.small-text > span { top:10px; }
 .recSearchWrp.partofTblStyl > span { top: 31px; }
 .recSearchWrp > span svg { width: 16px; height: 16px; fill: #b9b9b9; position: relative; margin-top: -10px; }
-.recSearchWrp > input { padding-left: 30px; }
+.recSearchWrp > input { padding-left: 35px; }
 
 /* SWITCH TABS */
 .switch_tab_box { display: none; }
@@ -1381,7 +1381,7 @@ table.exchTbl tr > td:first-child { font-weight: 600; padding-right: 10px; width
 html.oBoxMobile, html.oBoxMobile > body { overflow: hidden; position: fixed; /* Disables pull-to-refresh but allows overscroll glow effects. */ overscroll-behavior-y: contain; }
 html.oBoxMobile .OverlayBox { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .OverlayBoxBG { background: black; left: 0; opacity: 0; height:100% !important; min-height:100% !important; position: fixed; top: 0; z-index: 1000; transition: all 0.1s ease-in-out; }
-.OverlayBoxWrapper { box-shadow: 0 0 15px rgba(0, 0, 0, 0.3); background: #FFF; opacity: 0; position: fixed; z-index: 1001; width: 100%; transition: left 0.2s ease, opacity 0.2s ease, transform 0.3s ease; border-radius: 5px; }
+.OverlayBoxWrapper { box-shadow: 0 0 15px rgba(0, 0, 0, 0.3); background: #FFF; opacity: 0; position: fixed; z-index: 1001; width: 100%; transition: left 0.2s ease, opacity 0.2s ease, transform 0.5s ease; border-radius: 5px; }
 html.oBoxMobile .OverlayBoxWrapper { position: fixed !important; }
 .OverlayBox { display: block; width: 100%; position: relative; overflow: hidden; }
 html.mobile .OverlayBox { max-height: 100%; height: 100vh; }
@@ -2067,7 +2067,7 @@ div.pac-container { z-index: 1001; }
     .main_hdr.dynamic_closing > *:not(.hdr_dynamic) { transition: all 0.6s ease; -webkit-transition: all 0.6s ease; opacity: 1; transform: translateY(0px); -webkit-transform: translateY(0px);}
 
     /* PAGES */
-    .page_top_wTabs { padding-top: 30px; display: table; width: 100%; }
+    .page_top_wTabs { padding-top: 30px; display: table; width: 100%;  }
     .page_top_wTabs .container { display: flex; position: relative; justify-content: flex-start; flex-direction: row-reverse; }
     .content_title { display:block; float:none; clear:none; min-height:auto !important; width:60px !important; position:relative; margin-left:10px;}
     .content_title h2 { display: none !important; }
@@ -2105,12 +2105,6 @@ div.pac-container { z-index: 1001; }
     #swTabsMobile_dd_i { display: table-cell; height: 100%; vertical-align: middle; padding:20px 0;}
     .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab { display: block; position: relative; text-align: center; font-size: 18px; font-weight: 600;}
     .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab svg { display:none; }
-    .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(1) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.2s; animation-timing-function: ease; -webkit-animation-duration: 0.2s; -webkit-animation-timing-function: ease; }
-    .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(2) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.4s; animation-timing-function: ease; -webkit-animation-duration: 0.4s; -webkit-animation-timing-function: ease; }
-    .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(3) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.6s; animation-timing-function: ease; -webkit-animation-duration: 0.6s; -webkit-animation-timing-function: ease; }
-    .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(4) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.8s; animation-timing-function: ease; -webkit-animation-duration: 0.8s; -webkit-animation-timing-function: ease; }
-    .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(5) { -webkit-animation-name: a; animation-name: a; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
-    .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(n+5) { -webkit-animation-name: a; animation-name: a; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
     #mobTabsDDClose { width: 50px; height: 50px; position: fixed; top: 20px; right: 20px; z-index: 201; background: url(/Content/icons/close.svg) center center no-repeat; background-size: 20px 20px; }
 
     /* sub menus on mobile display as collapisables not tabs*/
@@ -2162,8 +2156,6 @@ div.pac-container { z-index: 1001; }
     body:not(.mobileSleek) .OverlayBoxWrapper { top: 0 !important; }
     body.mobileSleek .OverlayBoxWrapper { padding: 0; border-radius: 5px; }
     body.mobileSleek.mobilefull .OverlayBoxWrapper { border-radius: 0; }
-
-    body.mobilefull .pageWrap { transform: translate(0, 50px); -webkit-transform: translate(0, 50px); }
 
     .OverlayBoxWrapper { transform: scale(0.8); }
     .OverlayBoxWrapper.iZoom { padding: 0 !important; }
@@ -2775,6 +2767,14 @@ div.pac-container { z-index: 1001; }
    DESKTOPS ONLY - NO TABLET
    ========================================================================== */
 @media (min-width:992px) {
+
+    .ddb { display: block !important; }
+    .ddn { display: none !important; }
+    .ddt { display: table !important; }
+    .ddi { display: inline !important; }
+    .ddib { display: inline-block !important; }
+    .ddf { display: flex !important; }
+
     tr.tempTR { display: none; }
     .wnusersspn { position: relative; }
 

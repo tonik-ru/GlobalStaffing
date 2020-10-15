@@ -1005,7 +1005,19 @@
     to { -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0) }
 }
 
-.slideInDown { -webkit-animation-name: slideInDown; animation-name: slideInDown }
+.slideInDown { -webkit-animation-name: slideInDown; animation-name: slideInDown; }
+
+@-webkit-keyframes slideInDownSlight {
+    from { -webkit-transform: translate3d(0,-20%,0); transform: translate3d(0,-20%,0); visibility: visible }
+    to { -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0) }
+}
+
+@keyframes slideInDownSlight {
+    from { -webkit-transform: translate3d(0,-20%,0); transform: translate3d(0,-20%,0); visibility: visible }
+    to { -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0) }
+}
+
+.slideInDownSlight { -webkit-animation-name: slideInDownSlight; animation-name: slideInDownSlight; }
 
 @-webkit-keyframes slideInLeft {
     from { -webkit-transform: translate3d(-100%,0,0); transform: translate3d(-100%,0,0); visibility: visible }

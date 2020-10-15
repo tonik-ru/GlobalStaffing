@@ -14,6 +14,7 @@
             <div class="container">
                 <div class="content_title wBtn">
                     <h2><%: Title %></h2>
+                    <a href="javascript:void(0)" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn tdn ddn" data-temporary="replace-on-load" ><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg></a>
                 </div>  
                 <div class="switch_tabs">
                     <a class="switch_tab <%=If(hTabActive.Value = "Accounts", "active", "")%>" data-id="sw_Account" data-switchrun="search(1)">Accounts</a>
@@ -148,57 +149,61 @@
         rajaxRemoveURL = "accountsRemove";
 
         function search(type) {
+
+            let fakeBtn = x0("[data-temporary]");
+            if (fakeBtn) { fakeBtn.remove(); }
+
+            /*clone elements and change titles asap*/
+            if (type == 1) {
+                let oBtn = x0(".content_title a");
+                let ttl = x0(".content_title");
+                if (oBtn) {
+                    oBtn.parentNode.removeChild(oBtn);
+                }
+                actionBtn = document.getElementById("butAddNewAccountW").cloneNode(true);
+                ttl.appendChild(actionBtn);
+                ttl.querySelector("h2").innerHTML = "Manage Accounts";
+            } else if (type == 2) {
+                let oBtn = x0(".content_title a");
+                let ttl = x0(".content_title");
+                if (oBtn) {
+                    oBtn.parentNode.removeChild(oBtn);
+                }
+                actionBtn = document.getElementById("butAddNewApp").cloneNode(true);
+                ttl.appendChild(actionBtn);
+                ttl.querySelector("h2").innerHTML = "Manage Apps";
+            } else if (type == 3) {
+                let oBtn = x0(".content_title a");
+                let ttl = x0(".content_title");
+                if (oBtn) {
+                    oBtn.parentNode.removeChild(oBtn);
+                }
+                actionBtn = document.getElementById("butAddNewBank").cloneNode(true);
+                ttl.appendChild(actionBtn);
+                ttl.querySelector("h2").innerHTML = "Manage Banks";
+            } else if (type == 4) {
+                let oBtn = x0(".content_title a");
+                let ttl = x0(".content_title");
+                if (oBtn) {
+                    oBtn.parentNode.removeChild(oBtn);
+                }
+                actionBtn = document.getElementById("butAddNewWallet").cloneNode(true);
+                ttl.appendChild(actionBtn);
+                ttl.querySelector("h2").innerHTML = "Manage Wallets";
+            } else if (type == 5) {
+                let oBtn = x0(".content_title a");
+                let ttl = x0(".content_title");
+                if (oBtn) {
+                    oBtn.parentNode.removeChild(oBtn);
+                }
+                actionBtn = document.getElementById("butAddNewDebit").cloneNode(true);
+                ttl.appendChild(actionBtn);
+                ttl.querySelector("h2").innerHTML = "Manage Cards";
+            }
+
+
             head.ready(["jquery"], function () {
                 loading ? loading.classList.add("visible") : void 0;
-
-                /*clone elements and change titles asap*/
-                if (type == 1) {
-                    let oBtn = x0(".content_title a");
-                    let ttl = x0(".content_title");
-                    if (oBtn) {
-                        oBtn.parentNode.removeChild(oBtn);
-                    }
-                    actionBtn = document.getElementById("butAddNewAccountW").cloneNode(true);
-                    ttl.appendChild(actionBtn);
-                    ttl.querySelector("h2").innerHTML = "Manage Accounts";
-                } else if (type == 2) {
-                    let oBtn = x0(".content_title a");
-                    let ttl = x0(".content_title");
-                    if (oBtn) {
-                        oBtn.parentNode.removeChild(oBtn);
-                    }
-                    actionBtn = document.getElementById("butAddNewApp").cloneNode(true);
-                    ttl.appendChild(actionBtn);
-                    ttl.querySelector("h2").innerHTML = "Manage Apps";
-                } else if (type == 3) {
-                    let oBtn = x0(".content_title a");
-                    let ttl = x0(".content_title");
-                    if (oBtn) {
-                        oBtn.parentNode.removeChild(oBtn);
-                    }
-                    actionBtn = document.getElementById("butAddNewBank").cloneNode(true);
-                    ttl.appendChild(actionBtn);
-                    ttl.querySelector("h2").innerHTML = "Manage Banks";
-                } else if (type == 4) {
-                    let oBtn = x0(".content_title a");
-                    let ttl = x0(".content_title");
-                    if (oBtn) {
-                        oBtn.parentNode.removeChild(oBtn);
-                    }
-                    actionBtn = document.getElementById("butAddNewWallet").cloneNode(true);
-                    ttl.appendChild(actionBtn);
-                    ttl.querySelector("h2").innerHTML = "Manage Wallets";
-                } else if (type == 5) {
-                    let oBtn = x0(".content_title a");
-                    let ttl = x0(".content_title");
-                    if (oBtn) {
-                        oBtn.parentNode.removeChild(oBtn);
-                    }
-                    actionBtn = document.getElementById("butAddNewDebit").cloneNode(true);
-                    ttl.appendChild(actionBtn);
-                    ttl.querySelector("h2").innerHTML = "Manage Cards";
-                }
-
                 $.ajax({
                     type: "POST",
                     url: "/api/Site/accountsSearch?type=" + type,

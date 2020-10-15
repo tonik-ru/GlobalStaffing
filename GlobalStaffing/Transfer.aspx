@@ -301,10 +301,10 @@
                             <div id='sliderSpeedInvoice' class='dt cb w100'></div>
 
                             <select id='cboSpeedInvoice' name='cboSpeedInvoice' class='d-none'>
-                                <option value='0'>Slow</option>
-                                <option value ='1'>Average</option>
-                                <option value='2'>Fast</option>
-                                    <option value ='3'>Very Fast</option>
+                                <option value='1'>Slow</option>
+                                <option value='2'>Average</option>
+                                <option value='3' selected>Fast</option>
+                                <option value='4'>Very Fast</option>
                             </select>
                         </div>
 
