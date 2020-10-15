@@ -1318,7 +1318,7 @@ Public Class EthBase
     End Function
 
     Public Overridable Async Function SendMultisigAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing) As Task(Of TransferEvent)
-
+        Return Nothing
     End Function
 
     Public Async Function testHash() As Task

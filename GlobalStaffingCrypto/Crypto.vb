@@ -29,8 +29,8 @@ Public Class Crypto
                 teList.AddRange(lst)
             End If
         End If
-        If teList.Count > 0 Then Return teList
-        Return Nothing
+
+        Return teList
     End Function
     Public Shared Async Function GetTransactionByHash(coin As CryptoCoin, txID As String) As Task(Of TransferEvent)
         If coin.isBtcBlockchain Then
@@ -89,8 +89,8 @@ Public Class Crypto
                 teList.AddRange(lst)
             End If
         End If
-        If teList.Count > 0 Then Return teList
-        Return Nothing
+
+        Return teList
     End Function
     Public Shared Async Function GetAllTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
         Dim teList As New List(Of TransferEvent)
@@ -116,8 +116,7 @@ Public Class Crypto
                 teList.AddRange(lst)
             End If
         End If
-        If teList.Count > 0 Then Return teList
-        Return Nothing
+        Return teList
     End Function
 
     Public Shared Async Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startBlock As ULong, endBlock As ULong) As Task(Of List(Of String))

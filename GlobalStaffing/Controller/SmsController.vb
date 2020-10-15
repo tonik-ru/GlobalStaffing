@@ -46,7 +46,7 @@ Public Class SmsController
                     Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                     Dim dt As DataTable = DB.ExecuteDT(CN, "spProcessConfirmingTransaction", params.ToArray)
 
-                    If success Then
+                    If success AndAlso dt.Rows(0)("affected") > 0 Then
                         SessionBasket.CurrentTheme(url).SendSMS(from, "Thank you for confirmation.")
                     Else
                         SessionBasket.CurrentTheme(url).SendSMS(from, "Response was not understood.")

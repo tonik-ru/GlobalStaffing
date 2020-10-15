@@ -55,7 +55,8 @@ Public Class Bitcoin
                 NodeAccessLimit.Release(1)
             End Try
 
-            Dim ret As Decimal = Decimal.Parse(json) '/ CDec(Math.Pow(10, 8))
+            Dim o = Newtonsoft.Json.JsonConvert.DeserializeObject(json)
+            Dim ret As Decimal = Decimal.Parse(o("balance").ToObject(Of String)) '/ CDec(Math.Pow(10, 8))
             Return ret
         End Using
     End Function

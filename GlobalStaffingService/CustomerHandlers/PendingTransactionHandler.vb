@@ -1673,6 +1673,8 @@ Public Class PendingTransactionHandler
                         toAddress = Nothing
                     ElseIf T.toAmountFixed Then
                         outputAmount = T.toAmount
+                    ElseIf T.fromAmountFixed Then
+                        outputAmount = -1
                     Else
                         outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, FiatCode, If(T.type = eTransactionType.Transfer, T.fromAmountFiat, T.inv.TotalNoFees)).ConfigureAwait(False)
                         Select Case toCoin.CoinCode.ToLower
