@@ -184,7 +184,6 @@
             document.documentElement.classList.remove("altStyle");
         }
 
-
         // optimization for height 100vh, mobile toolbar workaround
         // Set the value in the --vh custom property to the root of the document
         // helps html, body in webapp.css height calculation
