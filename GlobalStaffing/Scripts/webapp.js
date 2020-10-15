@@ -1659,9 +1659,9 @@ function gsContextMenu(element, event) {
                                 const customerName = $('.companySwitchTitle > span').first().text();
                                 const companyTitle = $('.cstmrName').first().text();
                                 const gsMenuHeader = `<div class='w100 df flex-sb menuCompanyTitle bg-blur z6'>
-                                                        <div class="company df flex-dc">
+                                                        <div class="company df flex-dc flex-vm">
                                                             <span class="title">${customerName}</span>
-                                                            <span class="subTitle">${companyTitle}</span>
+                                                            ${companyTitle ? `<span class="subTitle">${ companyTitle }</span>`: ''}
                                                         </div>
                                                         <div class='df flex-hc'>
                                                             <a class="menu-header-icon settings df flex-hc flex-vm" href='/settings' style="margin-right: 5px;" data-tooltip='Settings'><svg class='icon-settings'><use xlink:href='/content/icons/icons.svg#icon-settings'></use></svg></a>
@@ -2386,15 +2386,16 @@ document.addEventListener("DOMContentLoaded", function (event) {
         }
 
         let tab = document.querySelector("[data-id='" + swVal + "']");
-        if (!tab) {
+        if (!tab || location.hash) {
             localStorage.removeItem("switchTabsClick");
         }
     }
 
 
+    
+    if (localStorage.switchTabsClick || !!location.hash) {
+        let swVal = localStorage.switchTabsClick ? localStorage.switchTabsClick : location.href.match(/\/([a-zA-Z_\-#]+$)/)[1].replace('#', ":");
 
-    if (localStorage.switchTabsClick) {
-        let swVal = localStorage.switchTabsClick;
         /* extract anchor that will scroll the page to and ID element */
         let anchor = "";
         let sub = "";
@@ -2403,6 +2404,7 @@ document.addEventListener("DOMContentLoaded", function (event) {
             swVal = swVal.split("#")[0];
             localStorage.switchTabsClick = swVal;
         }
+
         if (swVal.indexOf(":") > -1) {
             sub = swVal.split(":")[1];
             swVal = swVal.split(":")[0];
@@ -2410,19 +2412,24 @@ document.addEventListener("DOMContentLoaded", function (event) {
         }
 
         let tab = document.querySelector("[data-id='" + swVal + "']");
-
-        if (tab && (!tab.classList.contains("active"))) {
-            if (anchor != "") {
-                switchTabsClick(swVal + "#" + anchor);
+        if ( tab ) {
+            
+            if (!tab.classList.contains("active")) {
+                if (anchor != "") {
+                    switchTabsClick(swVal + "#" + anchor);
+                } else if (sub != "") {
+                    switchTabsClick(swVal + ":" + sub);
+                } else {
+                    switchTabsClick(swVal);
+                }
             } else if (sub != "") {
                 switchTabsClick(swVal + ":" + sub);
-            } else {
-                switchTabsClick(swVal);
             }
-        }
-        if (tab && tab.classList.contains("active")) {
-            if (sub != "") {
-                switchTabsClick(swVal + ":" + sub);
+    
+        } else if ( sub ) {
+            tab = document.querySelector("[data-id='" + sub + "']");
+            if ( tab ) {
+                switchTabsClick(tab);
             }
         }
     }
