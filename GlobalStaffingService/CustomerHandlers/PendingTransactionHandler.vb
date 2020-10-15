@@ -727,6 +727,7 @@ Public Class PendingTransactionHandler
                         End If
                         'Send coins to destination wallet
                     ElseIf Wfrom.typeID = eAccountType.Exchange OrElse
+                            fromCoin.isbbEthBlockchain OrElse
                             (P.Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
                             (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) OrElse
                             Wfrom.typeID <> eAccountType.IncomeWallet Then
@@ -736,7 +737,7 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@toAmount", T.toAmount))
                         pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
 
-                    ElseIf T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
+                    Else 'If T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
                         'Prepare intermediate wallet
                         Dim info = Await PrepareIntermediate(T, T.fromCoinCode, P, amount).ConfigureAwait(False)
                         If info Is Nothing Then
@@ -1002,13 +1003,13 @@ Public Class PendingTransactionHandler
                 Dim gasUsedFiat As Decimal = 0
                 If coin.isBtcBlockchain Then
                     gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("btc", FiatCode, details.gasUsedBtc).ConfigureAwait(False)
-                Else
+                ElseIf coin.isEthBlockchain Then
                     gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
                 End If
 
                 If T.type = eTransactionType.ServiceReplenish Then
                     Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
-                Else
+                ElseIf gasUsedFiat <> 0 Then
                     Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat) * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
                 End If
                 resetCache = True
@@ -1040,7 +1041,8 @@ Public Class PendingTransactionHandler
                 End If
             End If
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-            If newConfirmStatus = eTransactionStatus.Complete AndAlso T.ActiveTransactions = 1 Then
+
+            If coin.isEthBlockchain AndAlso (newConfirmStatus = eTransactionStatus.Complete OrElse newConfirmStatus = eTransactionStatus.Cancelled) AndAlso T.ActiveTransactions = 1 Then 'clear gas
                 Dim fromWallet = FindWallet(T.fromAddress)
                 If fromWallet IsNot Nothing AndAlso (fromWallet.App.clearGas = eChoice.Yes OrElse fromWallet.App.clearGas = eChoice.Auto AndAlso CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) <= EthGasPriceForClearGas) Then
                     Dim gasTxID = Await SendGasToReserve(EthReplenishment, fromWallet.address, fromWallet.PrivateKey, fromWallet.SignerKey, fromWallet.PrivateKeyID, fromWallet.SignerKeyID, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
@@ -1675,14 +1677,16 @@ Public Class PendingTransactionHandler
                         outputAmount = T.toAmount
                     ElseIf T.fromAmountFixed Then
                         outputAmount = -1
-                    Else
-                        outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, FiatCode, If(T.type = eTransactionType.Transfer, T.fromAmountFiat, T.inv.TotalNoFees)).ConfigureAwait(False)
+                    ElseIf T.toAmountFiat > 0 Then
+                        outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, FiatCode, T.toAmountFiat).ConfigureAwait(False)
                         Select Case toCoin.CoinCode.ToLower
                             Case "usdc", "usdt"
                                 outputAmount = Math.Round(outputAmount, 6)
                             Case Else
                                 outputAmount = Math.Round(outputAmount, 8)
                         End Select
+                    Else
+                        outputAmount = -1
                     End If
 
                     Dim exchangeID = eExchangeType.Binance
@@ -1923,7 +1927,7 @@ Public Class PendingTransactionHandler
                             End If
                         End If
                         pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
-                        If T.toAmountFixed = False Then
+                        If outputAmount > 0 Then
                             pList.Add(New SqlParameter("@toAmount", outputAmount))
 
                             If T.toCoinCode <> "EUR" AndAlso T.toCoinCode <> "GBP" Then

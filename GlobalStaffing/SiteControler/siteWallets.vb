@@ -345,7 +345,6 @@ Public Class siteWallets
             params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor))
             params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
             params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
-            params.Add(New SqlParameter("@fromAmountFixed", 1))
             params.Add(New SqlParameter("@toWallet", Profile.toAddress))
             params.Add(New SqlParameter("@fromCoinCode", "USDC"))
             params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
@@ -690,7 +689,7 @@ Public Class siteWallets
             End If
 
             If WalletFrom.CoinCode.ToLower = "btc" Then
-                Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "btc").Value
+                Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "BTC").Value
 
                 Dim temp As Decimal = CDec(GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C).GetAwaiter.GetResult())
                 Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))

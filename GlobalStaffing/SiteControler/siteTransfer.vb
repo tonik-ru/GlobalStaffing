@@ -393,7 +393,6 @@ Public Class siteTransfer
             If scheduleID > 0 Then params.Add(New SqlParameter("@scheduleID", scheduleID))
             params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
             params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
-            params.Add(New SqlParameter("@fromAmountFixed", 1))
             params.Add(New SqlParameter("@toWallet", T.DestinationWallet))
             params.Add(New SqlParameter("@fromCoinCode", T.FromCoinCode))
             params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
