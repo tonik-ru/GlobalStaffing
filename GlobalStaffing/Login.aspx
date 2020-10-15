@@ -84,8 +84,8 @@
             </asp:View>
 
             <asp:View ID="viewCompany" runat="server">
-                <div Class="grid_regular borderRadius shadow-normal loginBoxWrp p0">
-                    <div id="login_selcomp_hdr" runat="server" class="p30 pb15 pt20 mp15 bg-lightgrey login_selcomp_hdr">
+                <div Class="grid_regular borderRadius shadow-normal loginBoxWrp p0 bg-blur">
+                    <div id="login_selcomp_hdr" runat="server" class="p30 pb15 pt20 mp15 login_selcomp_hdr bg-blur p-r z5">
                         <h5 class="mb-0">Choose a Company</h5>
                         <div class="loginCompanySelect">
                             <asp:PlaceHolder ID="phCompany" runat="server">

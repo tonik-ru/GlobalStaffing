@@ -286,7 +286,7 @@ svg.svg-40 { width: 40px !important; height: 40px !important; }
 
 /* BACKGROUNDS */
 .bg-white { background: #fff; }
-.bg-blur { background: rgba(255, 255, 255, 0.96); /* adds in webapp_low */ }
+body .bg-blur { background: rgba(250, 250, 250, 0.95); /* adds in webapp_low */ }
 
 ::-webkit-input-placeholder, :-moz-placeholder, ::-moz-placeholder, :-ms-input-placeholder { font-style: italic; color: #858b91; }
 
@@ -487,6 +487,9 @@ body.accver .verify_check { padding: 13px; }
 .file-dz { border: 2px dashed #0087F7; border-radius: 5px; background: white; }
 body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-weight:600; margin-bottom:10px;}
 /* end account verification page */
+
+
+
 /* context menu */
 .gsContextMenu { position: relative; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; background: #EFF2F8; z-index: 4; }
 .gsContextMenu:before  { content: ""; width: 40px; height: 40px; background: url("/Content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; position: absolute; top: 0px; left: 0; transform: rotate(0); display:block; }
@@ -738,7 +741,7 @@ header .span_hdr_avLbl { opacity: 0.6; font-size: 11px; }
 .hdr_userName  a.userHdr_logout, header .hdr_userName  a.userHdr_logout { float: left; clear: none; margin: 0 0 0 2px; padding: 4px; border-radius: 50%; display: block; }
 .hdr_userName  a svg { width: 17px; height: 17px; }
 .userHdr_switch { padding: 0 5px; border-radius: 25px; height: 36px; text-decoration: none !important; justify-content: space-between; min-width:140px; }
-.userHdr_switch.multiCustomers { min-width: 170px; }
+header .hdr_userName.isCmpny .userHdr_switch { min-width: 170px; }
 .hdr_userName .ac_wrap_tmp { float: left; clear: none; display: block; }
 .userHdr_icon { padding: 7px; border-radius: 50%; background-color: #DDE1ED; color: #000; margin-right: 8px; }
 .leave-account { position: absolute; top: 9px; right: 10px; }
@@ -1182,13 +1185,14 @@ body.notReady .switch_tabs_content .form_regular > *:before { opacity: 1; conten
 .loginCompanyList, .loginCompanyListPinned { margin: 0; padding: 0; list-style: none; display: table; width: 100%; }
 .loginCompanyListPinned { margin-bottom: 20px; }
 .loginCompanyLst { overflow-y: auto; max-height: 400px; display: block; width: 100%; }
-.login_selcomp_hdr { box-shadow: 0 8px 12px -4px rgba(5, 21, 62, 0.07); border-bottom: 1px solid #d2d5d8; border-top-left-radius:5px; border-top-right-radius:5px; }
-.loginCompanyList li, .loginCompanyListPinned li { margin: 0; padding: 0 0 5px 0; display: block; width: 100%; }
-.loginCompanyList li label, .loginCompanyListPinned li label { display: block; width: 100%; text-align: center; padding: 6px 12px; background: white; border: 2px solid #eaeaea; border-radius: 5px; cursor: pointer; margin: 0; }
+.login_selcomp_hdr { box-shadow: 0 8px 12px -4px rgba(5, 21, 62, 0.07); border-top-left-radius:5px; border-top-right-radius:5px; }
+.loginCompanyList li, .loginCompanyListPinned li { margin: 0; padding: 0 0 8px 0; display: block; width: 100%; }
+.loginCompanyList li label, .loginCompanyListPinned li label { display: block; width: 100%; text-align: center; padding: 6px 12px; background: #ffffff94; border-radius: 5px; cursor: pointer; margin: 0; box-shadow: 0px 5px 13px -10px rgba(23, 50, 109, 0.19); }
+.loginCompanyList li label:hover, .loginCompanyListPinned li label:hover { background:white; }
 .log_cmpt_grp { display: block; white-space: nowrap; overflow: hidden; width: 100%; height: 34px; position: relative; text-align: left; }
 .log_cmpt_grp.no_group { padding-top: 9px; }
 .log_cmpt_comp { display: block; font-size: 12px; line-height: 12px; margin: 1px 0 3px; color: #8a97a5; text-align:center; }
-.log_cmpt_name { display: block; font-size: 15px; line-height: 16px; text-align:center;}
+.log_cmpt_name { display: block; font-size: 14px; line-height: 16px; text-align:center;}
 a.log_cmpt_edit { display:block; position:absolute; top:5px; right:-2px; z-index:10; opacity:0; }
 a.log_cmpt_pin { display: block; position: absolute; top: 5px; left: 0; z-index: 10; opacity: 0;}
 .loginCompanyListPinned a.log_cmpt_pin, .hdr_c_l_pin a.log_cmpt_pin { opacity: 1; border: 1px solid #bec3cc; border-radius: 25px; width: 22px; height: 22px; text-align: center; padding: 1px; position: absolute; }
