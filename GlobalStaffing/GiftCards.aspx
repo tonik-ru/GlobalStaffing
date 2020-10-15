@@ -95,11 +95,12 @@
     }
 
     function gcPopupMoreInfo(lookup) {
-        if (lookup != "") {
+        let lkp = lookup || "";
+        if (lkp != "") {
              $.ajax({
                 type: "POST",
                 url: "/api/Site/giftCardGetCard",
-                data: "hCard=" + lookup,
+                data: "hCard=" + lkp,
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
                     var div = document.createElement('div');

@@ -292,18 +292,6 @@ svg.svg-40 { width: 40px !important; height: 40px !important; }
 
 .f_scroll { overflow-y:auto;}
 
-/* CSS ARROWS */
-.arrow5W-up { border-bottom: 5px solid white; border-left: 5px solid transparent; border-right: 5px solid transparent; height: 0; width: 0; }
-.arrow5W-down { border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 5px solid white; height: 0; width: 0; }
-.arrow5W-left { border-right: 6px solid #aab2bd; border-top: 4px solid transparent; border-left: 4px solid transparent; border-bottom: 4px solid transparent; height: 0; width: 0; }
-.arrow5B-up { border-bottom: 5px solid black; border-left: 5px solid transparent; border-right: 5px solid transparent; height: 0; width: 0; }
-.arrow5B-down { border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 5px solid black; height: 0; width: 0; }
-.arrow5B-left { border-right: 6px solid black; border-top: 4px solid transparent; border-left: 4px solid transparent; border-bottom: 4px solid transparent; height: 0; width: 0; }
-.arrow10W-up { border-bottom: 10px solid white; border-left: 10px solid transparent; border-right: 10px solid transparent; height: 0; width: 0; }
-.arrow10W-down { border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 10px solid white; height: 0; width: 0; }
-.arrow10B-up { border-bottom: 10px solid black; border-left: 10px solid transparent; border-right: 10px solid transparent; height: 0; width: 0; }
-.arrow10B-down { border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 10px solid black; height: 0; width: 0; }
-
 .disabled { user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; touch-action: none; pointer-events: none; filter: grayscale(1); opacity: 0.6; }
 
 /* BTN BOOTSTRAP ALTER*/
@@ -427,15 +415,6 @@ select[readonly] { touch-action:none !important; user-select:none !important; po
 
 .boxHeader_wPointer { display: table; width: 100%; box-shadow: 0 40px 30px -41px rgba(43, 72, 125, 0.2); position: relative; margin-bottom: 40px; }
 .boxHeader_wPointer:after { content: ""; display: block; width: 0; height: 0; position:absolute; z-index:1; border-style: solid; border-width: 20px 17.5px 0 17.5px; border-color: #ffffff transparent transparent transparent; bottom:-20px; left:calc(50% - 20px);}
-
-@-webkit-keyframes load8 { 0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
-    100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
-}
-
-@keyframes load8 {
-    0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
-    100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
-}
 
 .userSettingsPopup { display: none; }
 
@@ -997,97 +976,8 @@ body .alert-dismissible { padding-right:15px;}
 .switchStpBtn { font-size: 12px; }
 .switchStpBtn:not(:first-child) { margin-top:3px;}
 
-.lpiWrp { font-size: 13px; line-height: 18px; padding: 2px 0; margin-top: 10px; }
-.lpiWrp td {padding-right:15px;}
-.lpiWrp td span { font-weight:600;}
-
-.tra_top { display: table; width: 100%; }
-.tra_b1 { float: right; clear: none; width: 38%; max-width:350px; }
-.tra_b2 { float: left; clear: none; width: 60%; }
-.tra_top .col-form-label { font-size: 14px; }
-.tra_b1 .col-form-label { text-align: right; user-select:none; }
-.tra_top .form-group { margin-bottom: 5px; }
-.tra_top .form-control { font-size: 14px; }
-.tra_mid { margin: 20px 0; display: table; width: 100%; min-height: 250px; }
-.tra_invoice { background: white; margin: 20px 0; padding: 0; }
-.tra_invoice span.h4 { padding: 20px; margin: 0; display: block; cursor: pointer; font-size: 22px; line-height: 22px; position: relative; }
-.tra_invoice span.h4:hover { background: #f9f9f9; }
-.tra_invoice.active span.h4 { border-bottom: 1px solid #ececec; }
-.invoiceToTooltip { font-size: 11px; line-height: 11px; border: 1px solid #8a8a8a; padding: 2px 5px; border-radius: 5px; position: relative; top: -3px; margin-left: 5px; }
-.invoiceToTooltip:hover { background: #ccc; border-color: transparent; }
-.tra_invoice_body { display: none; width: 100%; padding: 10px 20px 20px 20px; }
-.tra_invoice.active .tra_invoice_body { display: table; }
-.invoiceToolbar { position: absolute; top: 50%; right: 15px; z-index: 10; transform: translate(0,-50%); }
-.invoiceToolbar a { color: black; text-decoration: none; display:inline-block; font-size: 12px; background: #e8e8e8; padding: 1px 7px; margin: 0 3px; border-radius: 5px; }
-.invoiceToolbar a svg { width:14px; height:14px; position:relative; top:-1px;}
-.invoiceToolbar a:hover { background: #ccc; }
-
-
-.tra_payDateWrp input { width: 49%; float: left; clear: left; font-size: 12px; padding-left: 10px; padding-right: 5px; }
-.tra_payDateWrp select { width: 50%; float: right; clear: right; font-size: 12px; padding-left: 5px; padding-right: 5px; color: #6c7b92; }
-
-.OverlayBox .tra_invoice { box-shadow: none !important; margin-top: 0px; }
-.OverlayBox .tra_invoice span.h4 { padding: 0; background: none !important; cursor: default !important; border-bottom: none !important; }
-.OverlayBox .tra_invoice_body { display: block; padding-left: 0; padding-right: 0; }
-.OverlayBox .invoiceToolbar { display: none; }
-.OverlayBox .invoiceToTooltip { display: none; }
-.OverlayBox textarea.form-control { max-height: 200px; min-height: 120px; }
-
-.tra_invoice_fields { display: table; width: 100%; border: 1px solid #ccc; border-radius: 5px; background: #f1f1f1; margin: 10px 0; position: relative; }
-.tra_invoice_fields:first-of-type { margin-top: 20px; }
-.tra_invoice_fields_left { float: left; clear: left; width: 80%; background: white; border-right: 1px solid #ccc; border-radius: 5px; border-top-right-radius: 0px; }
-.tra_invoice_fields_left input, .tra_invoice_fields_left select, .tra_invoice_fields_left textarea { border: none; font-size: 14px; line-height: 19px; padding: 10px; background: none; }
-.tra_invoice_fields_left .tra_invoice_item { float: left; clear: none; width: 70%; }
-.tra_invoice_fields_left .tra_invoice_price { float: left; clear: none; width: 18%; }
-.tra_invoice_fields_left .tra_invoice_price input { }
-.tra_invoice_fields_left .tra_invoice_qty { float: left; clear: right; width: 12%; border-left: 1px solid #ccc; border-right: 1px solid #ccc; }
-.tra_invoice_fields_left .tra_invoice_field input { width: 100%; }
-.tra_invoice_fields_left .tra_invoice_field { position: relative; }
-.tra_invoice_fields_left .tra_invoice_field span { display: none; font-size: 11px; line-height: 11px; font-weight: 600; position: absolute; top: -22px; left: 0; user-select:none;}
-.tra_invoice_fields:first-of-type .tra_invoice_field span { display: block; }
-.tra_invoice_fields_left textarea.tra_invoice_desc { float: left; clear: left; width: 100%; border-top: 1px solid #ccc; min-height: 50px; }
-.tra_invoice_fields_right { float: right; width: 20%; height: 100%; }
-.tra_invoice_fields_right span { float: right; clear: both; padding: 10px 10px 5px 10px; font-weight: 600; font-size: 14px; line-height: 14px; }
-.tra_invoice_fields_right .tra_item_conv {float:right; clear:both; display:block; font-size:13px; line-height:13px; padding:0 10px;}
-a.tra_invoice_fields_add { display: block; padding: 5px 10px 5px 35px; background: #e7f3fb; border: 1px solid #93cdff; margin: 10px 0 0; text-decoration: none !important; border-radius: 5px; position: relative; user-select:none; }
-.tra_invoice_fields_add:hover { background: #ceeaff; }
-a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; top: calc(50% - 10px); left: 10px; }
-.tra_invoiceRemoveItem { position: absolute; bottom: 10px; right: 10px; color: black; font-size: 13px; }
-.tra_invoice_fields:first-of-type .tra_invoiceRemoveItem { display: none !important; }
-
-
-.tra_invoiceSummary { float: right; width: 250px; clear: none; margin-top: 30px; }
-.tra_invoiceSummary .tra_invSum_line { position: relative; float: left; clear: both; width: 100%; margin-bottom: 4px; }
-.tra_invoiceSummary .tra_invSum_line label { font-size: 14px; position: relative; top: 5px; }
-.tra_invoiceSummary .tra_invSum_line.exFee label, .tra_invoiceSummary .tra_invSum_line.hasAddFee label { top: -1px; }
-.tra_invoiceSummary .tra_invSum_line.exFee label small, .tra_invoiceSummary .tra_invSum_line.hasAddFee label small { top: 4px; font-size: 11px; display: block; position: relative; line-height: 0px; color: #929292; }
-.tra_invoiceSummary .tra_invSum_line input { padding: 5px; height: 30px; font-size: 14px; line-height: 20px; }
-.tra_invoiceSummary .tra_invSum_line input.form-control { width: 60%; max-width: 120px; float: right; clear: none; text-align: left; }
-.tra_invoiceSummary .tra_invSum_line span.tra_invoice_total { float: right; clear: none; text-align: right; }
-.tra_invoice_totalLabel, .tra_invoice_total { font-size: 16px; line-height: 16px; font-weight: bold; }
-.tra_invoice_total { padding: 5px; position: relative; top: 2px; }
-
-.tra_memo { float: left; clear: none; width: 40%; max-width: 450px; min-width: 100px; margin-top: 30px; }
-
-#traInvoice1 .invTlbr.clone { display: none !important; }
-#traInvoice1 .invTlbr.copyLastPaid {display:inline-block !important;}
-
-
-.tra_bottom_action { display: table; width: 100%; max-width: 400px; margin: 0 auto; margin-bottom: 90px; user-select:none; }
-.tra_btm_totalLbl { display: table; width: auto; clear: both; margin: 0 auto 5px auto; font-size: 13px; font-weight: 600; }
-.tra_bottom_action .input-group { clear: both; margin: 0 auto 20px auto; width: 160px; }
-.tra_bottom_action .input-group .input-group-text { border-top-left-radius: 25px; border-bottom-left-radius: 25px; width: 40px; text-align: center; padding: 0 18px; font-size: 18px; line-height: 18px; font-weight: 600; }
-.tra_bottom_action .input-group input { height: 46px; padding: 10px 10px 10px 2px; border-top-right-radius: 25px; border-bottom-right-radius: 25px; text-align: center; font-size: 16px; font-weight: 600; -webkit-appearance: none; -moz-appearance: none; appearance: none; }
-.tra_bottom_action .input-group input[type=number]::-webkit-inner-spin-button,
-.tra_bottom_action .input-group input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.tra_bottom_action .txtBankInvoiceBox .input-group { margin-bottom: 15px; }
-.tra_bottom_action .input-group input.txtBankInvoiceID { border-radius: 25px; }
-.txtBankInvoiceBox { margin-top: 10px; }
-.tra_bottom_action button { padding: 15px 70px; height: 52px; clear: both; margin: 0 auto; border-radius: 50px; font-size: 16px; line-height: 16px; margin-bottom: 20px; }
-.tra_btm_estTransComp { display: table; width: auto; margin: 10px auto; text-align: center; font-weight: 400; font-size: 14px; line-height: 14px; }
-.tra_btm_estTransComp .badge { position: relative; top: -1px; left: 3px; font-size: 14px; }
-#trTotalAmount {display:table; width:auto; text-align:center; margin:0 auto; font-weight:600; font-size:16px; line-height:20px;}
-#trEstimateTotal { display: table; width: auto; margin: 10px auto; text-align: center; font-weight: 400; font-size: 14px; line-height: 14px; }
+/* PAY BILL - INVOICE PAGE VERSION // continues in webapp_low */
+.divTransWrp { display: none; }
 
 .input_extrabtn { position: relative; width: 100%; }
 .input_extrabtn > a { display: block; height: 15px; position: absolute; top: calc(50% - 7px); right: 10px; z-index: 10; font-size: 13px; line-height: 13px; font-weight: 600; color: #5e616d; text-decoration: none !important; }
@@ -1214,7 +1104,7 @@ body.notReady .switch_tabs_content .form_regular button { opacity: 0 !important;
 
 body.notReady .switch_tabs_content .form_regular > *:before { opacity: 1; content: ""; display: block; animation-duration: 1s; animation-fill-mode: forwards; animation-iteration-count: infinite; animation-name: placeHolderShimmer; animation-timing-function: linear; background: #f6f7f8; background: linear-gradient(to right, #eeeeee 8%, #dddddd 18%, #eeeeee 33%); background-size: cover; height: 10px; width: 100%; border-radius: 50px; position: relative; overflow: hidden; }
 
-/* login */
+/* LOGIN */
 .login_box_wrp { display: table; width: 100%; max-width: 400px; margin: 0 auto; }
 .login_box_wrp.wide { max-width:900px;}
 .login_fields { box-shadow: 0 4px 6px rgba(7, 17, 51, 0.18); }
@@ -1401,6 +1291,7 @@ html.mobile body.mobileSleek .OverlayBox { height:auto;}
 .editModuleBody { width: 100%; max-width: 100%; word-break: break-word; }
 .editModuleBody h3, .editModuleBody .h3, .editModuleBody h2, .editModuleBody .h2 { word-break:break-word;}
 .editModuleBody.no-edge, .editModuleBody.widget.no-edge {padding:0;}
+
 /* mobileSleek */
 body.mobileSleek .overlayBoxTitle { display: none; }
 h2.mSleek_title { font-size: 22px; line-height: 22px; font-weight:600; text-align: center; margin-bottom: 25px; display: block; }
@@ -1666,7 +1557,8 @@ body.mobileSleek .editModuleBody .trans_speed { height: 75px; margin-top:0;}
 
 .pSpeedSlider_v2 { display: table; width: 100%; max-width: 250px; margin: 0 auto; text-align: center; }
 .pSpeedSlider_v2.pg_invoice { margin-bottom: 60px; max-width: 230px; }
-/* DASHBOARD WALLETS */
+
+/* DASHBOARD */
 .walletBox.checking { box-shadow: 0 4px 25px -10px rgba(40, 57, 97, 0.25); }
 .walletBox { background: white; border-radius: 5px; position: relative; margin-bottom: 30px; box-shadow: 0 4px 13px -9px rgba(16, 27, 53, 0.15); transition: all 0.2s ease; }
 .walletBox .title-bar { padding: 20px; background: #ffffff; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #e4e4e4; position:relative; }
@@ -1769,29 +1661,9 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .dashSort svg { width: 16px; height: 16px; top: calc(50% - 8px); left: calc(50% - 8px); fill: black; position: absolute; }
 
 .dashAcc { width: 100%; }
-
 .dashAccountsList.anim .dashAcc * { transition: all 0.2s ease; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
-.dashAccountsList.reodering .dashAcc { position:relative; cursor:move; cursor:-webkit-grab;}
-.dashAccountsList.reodering .dashAcc .wallet-content { display: none; }
-.dashAccountsList.reodering .dashAcc .walletBox { margin-bottom:0;}
-.dashAccountsList.reodering .w_top_right { display:none; }
-.dashAccountsList.reodering .walletBox .title-bar { padding:10px; min-height:61px;}
-.dashAccountsList.reodering .dashAcc:after { content: ""; background: url(/Content/icons/move-updown.svg) center center no-repeat; background-size: 18px 18px; display: block; width: 20px; height: 35px; position: absolute; top: calc(50% - 20px); right: 15px; z-index: 10; }
-.dashAccountsList.reodering .edit-wallet-name-icon { display: block; }
 
 .feeRep_blcbox { padding: 20px; }
-
-.dashAccountsList:not(.reodering) .dashAcc:nth-child(1), .scaleInSlight { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.2s; animation-timing-function: ease; -webkit-animation-duration: 0.2s; -webkit-animation-timing-function: ease; }
-.dashAccountsList:not(.reodering) .dashAcc:nth-child(2), .scaleInSlight_2 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.4s; animation-timing-function: ease; -webkit-animation-duration: 0.4s; -webkit-animation-timing-function: ease; }
-.dashAccountsList:not(.reodering) .dashAcc:nth-child(3), .scaleInSlight_3 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.6s; animation-timing-function: ease; -webkit-animation-duration: 0.6s; -webkit-animation-timing-function: ease; }
-.dashAccountsList:not(.reodering) .dashAcc:nth-child(4), .scaleInSlight_4 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 0.8s; animation-timing-function: ease; -webkit-animation-duration: 0.8s; -webkit-animation-timing-function: ease; }
-.dashAccountsList:not(.reodering) .dashAcc:nth-child(5), .scaleInSlight_5 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
-.dashAccountsList:not(.reodering) .dashAcc:nth-child(n+5), .scaleInSlight_6 { -webkit-animation-name: dashload; animation-name: dashload; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
-
-@-webkit-keyframes dashload {
-    from { -webkit-transform: scale(1.05); transform: scale(1.05); }
-    to { -webkit-transform: scale(1); transform: scale(1); }
-}
 
 /* recent transactions*/
 .grid_regular.w_recenttbl { background: none; }
@@ -1836,15 +1708,6 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .loadingAnimation.visible::before { content: ""; font-size: 10px; position: fixed; top: 50%; left: 50%; margin: -40px 0 0 -40px; text-indent: -9999em; width: 80px; height: 80px; display: block; border-top: 2px solid rgba(0, 0, 0, 0.2); border-right: 2px solid rgba(0, 0, 0, 0.2); border-bottom: 2px solid rgba(0, 0, 0, 0.2); border-left: 2px solid #000; border-radius: 100%; -webkit-transform: translateZ(0); -ms-transform: translateZ(0); transform: translateZ(0); -webkit-animation: load8 1.1s infinite linear; animation: load8 1.1s infinite linear; }
 .loadingAnimation.popup { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 
-@-webkit-keyframes load8 {
-    0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
-    100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
-}
-
-@keyframes load8 {
-    0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
-    100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
-}
 
 .inlineLoader-small { position: absolute; top: calc(50% - 8px); left: calc(50% - 8px); z-index: 10; border-radius: 50%; width: 16px; height: 16px; border: 3px solid rgba(0, 0, 0, 0.1); border-top: 3px solid #555; animation: rotating 1.2s infinite cubic-bezier(0.785, 0.135, 0.15, 0.86); }
 .dynamicContentLoader { position: relative; width: 100%; height: 30px; text-align: center; display: none; }
@@ -2152,19 +2015,13 @@ div.pac-container { z-index: 1001; }
     .divCards .gcBox { margin-bottom: 15px; zoom: 0.85; padding:14px 17px; min-height:105px; }
     .divCards .gcBox .gsContextMenu { zoom:1.15;}
 
-    /* OVERLAYBOX MOBILE */ .OverlayBoxWrapper { width: 100% !important; height: 100% !important; left: 0 !important; padding: 60px 20px 20px 20px; border-radius: 0; }
+    /* OVERLAYBOX MOBILE */
+    .OverlayBoxWrapper { width: 100% !important; height: 100% !important; left: 0 !important; padding: 60px 20px 20px 20px; border-radius: 0; }
     body:not(.mobileSleek) .OverlayBoxWrapper { top: 0 !important; }
     body.mobileSleek .OverlayBoxWrapper { padding: 0; border-radius: 5px; }
     body.mobileSleek.mobilefull .OverlayBoxWrapper { border-radius: 0; }
 
     .OverlayBoxWrapper { transform: scale(0.8); }
-    .OverlayBoxWrapper.iZoom { padding: 0 !important; }
-    .OverlayBoxWrapper.popupSearchModule { padding: 0; }
-    /*.OverlayBoxWrapper .OverlayBoxClose { top: 10px !important; right: 10px !important; border-radius: 50%; }
-    .OverlayBoxClose svg { color: black; }*/
-    .OverlayBoxWrapper.mobileSearchFilters .OverlayBoxClose { top: 15px !important; }
-    .OverlayBoxWrapper.popupSearchModule .OverlayBoxClose { top: 26px !important; right: 30px !important; }
-    .OverlayBoxWrapper .swiper-container { border: none; }
     .OverlayBoxBG { height:200% !important; min-height:200vh !important; transition:all 0.3s ease; opacity:0;}
     .OverlayBox { padding: 0 !important; }
     body.mobileSleek .OverlayBox { padding:0 !important;}
@@ -2173,25 +2030,6 @@ div.pac-container { z-index: 1001; }
     /* product image zoom case*/
     .overlayBoxTitle { position: absolute; top: 0; z-index: 5; width: 100%; height: 60px; left: 0; display: table; padding: 0 !important; }
     .overlayBoxTitle span { display: table-cell; vertical-align: middle; font-size: 19px; font-weight: bold; line-height: 16px; padding: 0 30px; position: relative; }
-    .overlayBoxTitle span.itemsFound { display: block; font-size: 12px; line-height: 12px; font-weight: 400; margin: 0; padding: 0; position: absolute; width: 100%; bottom: 6px; left: 15px; }
-    .overlayBoxTitle span.itemsFound i { font-style: normal; font-weight: bold; }
-    .OverlayBox .activeFiltersMobile { margin-bottom: 0; }
-    .OverlayBoxWrapper .topVehicleSearch { position: relative; margin-bottom: -10px; }
-    .OverlayBoxWrapper .SelectVehicleWrapDiv { background: none; padding: 30px 15px; }
-    .OverlayBoxWrapper .SelectVehicleWrapDiv .topVehicleSearch2 { position: relative; margin-bottom: -10px; }
-    .OverlayBoxWrapper .SelectVehicleWrapDiv .SelectVehicleTitleTD span.h3 { margin-bottom: 15px; font-size: 17px; line-height: 17px; font-weight: 600; }
-    .OverlayBoxWrapper .VehDropsWrap .SelectVehicleFieldsTD { margin-bottom: 10px; }
-
-    .OverlayBoxWrapper.mobileSearchFilters .sortFilters { padding: 15px 15px 100px 15px; }
-    .mobileSearchFilters .sortFilters span.h3, .mobileSearchFilters .mobSelectedVehicleWrp span.h3, .mobileSearchFilters .JFilters span.h3 { margin: 0 0 15px 0; padding: 0; font-size: 17px; line-height: 17px; font-weight: 600; }
-
-    .OverlayBoxWrapper.mobileSearchFilters { background: #fff !important; }
-    .OverlayBoxWrapper.mobileSearchFilters .OverlayBoxWrapperInner { overflow: auto; overflow-x: hidden !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-    .OverlayBoxWrapper.mobileSearchFilters .overlayBoxTitle span.h2 { padding: 0 15px; }
-
-    .mobSortView { padding: 30px 15px; }
-    .mobSortView a { text-align: center; color: #0654ba; padding: 13px 0; }
-    .mobSortView a.active { font-weight: bold; }
 
     .OverlayBoxWrapper.gridEdit .modCheckBoxesWrp, .s2fa_box.widget-form .modCheckBoxesWrp { text-align: right; }
 
@@ -2208,7 +2046,7 @@ div.pac-container { z-index: 1001; }
     body.mobileSleek.mobilefull .editModuleFooter { position: relative; flex-grow: 0; z-index: 3; background: white; padding: 20px; box-shadow: 0px -9px 36px -7px rgb(17 71 167 / 17%); border-top-left-radius: 10px; border-top-right-radius: 10px; }
     body.mobileSleek.mobilefull .editModuleBody { padding: 0; flex-grow: 1; overflow: hidden; }
     body.mobileSleek.mobilefull .editModuleFooter.widget .btn-primary { display:block; width:100%; }
-    body.mobileSleek.mobilefull .editModuleFooter.widget .btn-danger { background: none; padding: 5px; height: auto; line-height: 16px; }
+    body.mobileSleek.mobilefull .editModuleFooter.widget .btn-danger { background: none; padding: 5px 12px; height: auto; line-height: 16px; }
 
     body.mobileSleek.mobilefull .app_pop_wrap { display: flex; flex-direction: column; -webkit-flex-direction: column; justify-content: space-between; -webkit-justify-content:space-between; height: 100%; }
     body.mobileSleek.mobilefull .app_pop_hdr { display: block; flex-grow:0; padding: 20px; background: white; box-shadow: 0px -4px 36px -4px rgb(17 71 167 / 17%); position:relative; z-index:3;}
@@ -2216,36 +2054,13 @@ div.pac-container { z-index: 1001; }
     body.mobileSleek.mobilefull .app_pop_hdr h2.mSleek_title { font-size: 20px; font-weight: 600; display: inline-block; margin: 0; }
     body.mobileSleek.mobilefull .app_pop_content { margin: auto auto; overflow-y: auto; overflow-x: hidden; width: 100%; padding: 0 20px; }
     body.mobileSleek.mobilefull .editModuleBody.no-edge .app_pop_content { padding:0;}
-    /*body.mobileSleek.mobilefull .app_pop_content_inner { margin: auto auto; }*/
     body.mobileSleek.mobilefull .app_pop_bottom { display: block; padding: 20px; }
-
     body.mobileSleek.mobilefull .OverlayBox form, body.mobileSleek.mobilefull .s2fa_box.widget-form form { display:block; }
-
-
     body.mobileSleek .editModuleBody .trans_speed { height: 75px; margin: 30px auto 5px auto; }
 
     .s2fa_box { width: 96% !important; height: auto !important; left: 2% !important; }
 
     .quickpay .gc-popenter .mod_input_w_dd.fancy { max-width:100%; }
-
-    /* overlaybox effects */
-    body.obFx-pop { background: #EEEEEE; transition: background 0.2s ease; }
-    body.obFx-pop .OverlayBoxWrapper { background: #fff; padding: 60px 0 0 0; opacity: 0; transition: all 0.4s ease; }
-    body.obFx-pop .OverlayBoxWrapper.mobileSearchFilters { padding-top: 70px; }
-    body.obFx-pop .OverlayBoxWrapper.mobileSearchFilters .OverlayBox { background: #f7f7f7; height: auto !important; max-height: initial !important; min-height: 100%; overflow: initial !important; }
-    body.obFx-pop.obFx-in .OverlayBoxWrapper { opacity: 1; }
-    .OverlayBoxWrapper.wFx .OverlayBox { width: 100% !important; padding: 0 !important; transform: translate(0,200px); transition: transform 0.5s cubic-bezier(0, 0.01, 0, 1.01); background: white; box-shadow: 0 0 10px 0 rgba(0,0,0,0.25); }
-    body.obFx-pop .MobileCustomPopFilters { transform: translate(0,200px); transition: transform 0.65s cubic-bezier(0, 0.01, 0, 1.01); }
-
-    body.obFx-pop.obFx-in .OverlayBox, body.obFx-pop.obFx-in .MobileCustomPopFilters { transform: translate(0,0); }
-
-    .OverlayBoxBG.wFx { display: none !important; opacity: 0 !important; background: none !important; }
-    body.obFx-pop #Form { }
-
-    body.obFx-pop .OverlayBoxClose { border-radius: 50%; }
-
-    .OverlayBoxWrapper.mobileWarningPopup .OverlayBox { padding: 30px !important; }
-    .OverlayBoxWrapper.mobileWarningPopup .overlayBoxTitle { background: whitesmoke; }
 
     /* context menu */
     .gsContextMenu.active:before, .grid_regular .gsContextMenu.active:before, td.action .gsContextMenu.active:before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: 100; background: black; opacity: 0.3; display: block; }

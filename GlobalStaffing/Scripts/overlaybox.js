@@ -18,11 +18,6 @@ function overlayBoxClose() {
         $('.MobileHeader').show();
     }
 
-    setTimeout(function () {
-        body.removeClass('obFx-in');
-        body.removeClass('obFx-pop');
-    }, 5);
-
     $(window).unbind("resize.overlayBoxResizing");
     $(window).unbind("scroll.mobileSleek");
     //$(window).unbind("scroll.mobilescroll");
@@ -93,7 +88,6 @@ var overlayBox = {
             onClose: null,
             onOpen: null,
             format: "popup",
-            effect: null,
             renderInForm: false,
             backgroundBlur: false,
             mobileSleek: false,
@@ -131,12 +125,6 @@ var overlayBox = {
 
         }
 
-        var wFx = "";
-        if (settings.effect == "pop") {
-            $('body').addClass('obFx-pop');
-            wFx = "wFx";
-        }
-
         overlayBox.resize();
         var overlayCurrenlyOpen = false;
         if ($('.OverlayBoxBG').length > 0) {
@@ -147,11 +135,11 @@ var overlayBox = {
         }
 
         if (settings.showOverlay) {
-            overlay = "<div class='OverlayBoxBG " + wFx + "' style='display:none;'></div>";
+            overlay = "<div class='OverlayBoxBG' style='display:none;'></div>";
         } else if (settings.format === "full") {
-            overlay = "<div class='OverlayBoxBG " + wFx + "' style='display:none!important;'></div>";
+            overlay = "<div class='OverlayBoxBG' style='display:none!important;'></div>";
         } else {
-            overlay = "<div class='OverlayBoxBG " + wFx + "' style='display:none!important;'></div>";
+            overlay = "<div class='OverlayBoxBG' style='display:none!important;'></div>";
         }
 
         var title = ""
@@ -183,14 +171,14 @@ var overlayBox = {
             var openEffect = "animated slideInDownShort";
         }
         if (settings.resizeType != "fixed") {
-            overlaybox = "<div class='OverlayBoxWrapper " + openEffect + " GenType " + wFx + "'>" +
+            overlaybox = "<div class='OverlayBoxWrapper " + openEffect + " GenType'>" +
                 title +
                 closeButton +
                 oBoxConst +
                 "</div>";
         } else {
             if (settings.titleOutside) {
-                overlaybox = "<div class='OverlayBoxWrapper " + openEffect + " FixedType " + wFx + "'>" +
+                overlaybox = "<div class='OverlayBoxWrapper " + openEffect + " FixedType'>" +
                     title +
                     closeButton +
                     "   <div class='OverlayBoxWrapperInner FixedType'>" +
@@ -198,7 +186,7 @@ var overlayBox = {
                     "   </div>";
                 "</div>";
             } else {
-                overlaybox = "<div class='OverlayBoxWrapper " + openEffect + " FixedType " + wFx + "'>" +
+                overlaybox = "<div class='OverlayBoxWrapper " + openEffect + " FixedType'>" +
                     "   <div class='OverlayBoxWrapperInner FixedType'>" +
                     title +
                     closeButton +
@@ -227,12 +215,6 @@ var overlayBox = {
 
         }
 
-        if (settings.effect != null) {
-            setTimeout(function () {
-                $('body').addClass('obFx-in');
-            }, 100);
-        }
-
         if (settings.showOverlay && settings.format != "full") {
             $('.OverlayBoxBG').width(WW).height(WH).show().animate({
                 opacity: 0.5
@@ -250,7 +232,7 @@ var overlayBox = {
                     });
                 }
 
-                if ($('body').hasClass('mobile') && settings.effect == null) {
+                if ($('body').hasClass('mobile')) {
                     $('.MobileHeader').hide();
                 }
 
@@ -274,7 +256,7 @@ var overlayBox = {
             }
 
 
-            if ($('body').hasClass('mobile') && settings.effect == null) {
+            if ($('body').hasClass('mobile')) {
                 $('.MobileHeader').hide();
             }
 
@@ -312,15 +294,8 @@ var overlayBox = {
             }
 
 
-            if ($('body').hasClass('mobile') && settings.effect == null) {
+            if ($('body').hasClass('mobile')) {
                 $('.MobileHeader').show();
-            }
-
-            if (settings.effect) {
-                setTimeout(function () {
-                    $('body').removeClass('obFx-in');
-                    $('body').removeClass('obFx-pop');
-                }, 200);
             }
 
             $(window).unbind("resize.overlayBoxResizing");

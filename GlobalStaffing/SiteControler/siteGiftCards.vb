@@ -88,7 +88,7 @@ Public Class siteGiftCards
 
         html.Append("<div class='app_pop_content'>
 
-                <div class='cardInstructonsBox animated slideInLeft'>
+                <div class='cardInstructonsBox animated slideInLeft text-left'>
                     <div class='gcInstructions' data-id=""spanC" & card.name & """>
                        <a href='javascript:void(0)' class='gc-info-close' onclick='gcInfoClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> Close</a>
                        <a class='gcLnkToIss' target='_blank' href='http://" & card.website & "'>" & card.name & "</a>

@@ -14,6 +14,21 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
     .bg-blur { background: rgba(255, 255, 255, 0.7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 }
 
+/* CSS ARROWS */
+.arrow5W-up { border-bottom: 5px solid white; border-left: 5px solid transparent; border-right: 5px solid transparent; height: 0; width: 0; }
+.arrow5W-down { border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 5px solid white; height: 0; width: 0; }
+.arrow5W-left { border-right: 6px solid #aab2bd; border-top: 4px solid transparent; border-left: 4px solid transparent; border-bottom: 4px solid transparent; height: 0; width: 0; }
+.arrow5B-up { border-bottom: 5px solid black; border-left: 5px solid transparent; border-right: 5px solid transparent; height: 0; width: 0; }
+.arrow5B-down { border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 5px solid black; height: 0; width: 0; }
+.arrow5B-left { border-right: 6px solid black; border-top: 4px solid transparent; border-left: 4px solid transparent; border-bottom: 4px solid transparent; height: 0; width: 0; }
+.arrow10W-up { border-bottom: 10px solid white; border-left: 10px solid transparent; border-right: 10px solid transparent; height: 0; width: 0; }
+.arrow10W-down { border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 10px solid white; height: 0; width: 0; }
+.arrow10B-up { border-bottom: 10px solid black; border-left: 10px solid transparent; border-right: 10px solid transparent; height: 0; width: 0; }
+.arrow10B-down { border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 10px solid black; height: 0; width: 0; }
+
+
+/* BTN */
+
 /* extra btn svg cases */
 .btn svg[class="icon-add-plus"] { position: relative; margin-right: 5px; }
 
@@ -131,8 +146,15 @@ body.mobileSleek.mobilefull .app_pop_bottom #divAmount { padding-top: 0; min-hei
 /* DASHBOARD */
 .dashAccPin { display: none; position: absolute; top: calc(50% - 10px); right: 53px; color: #92a0b1; transition: none !important; }
 .dashAccPin svg { transition: none !important; width:18px; height:18px;}
-.dashAccountsList.reodering .dashAccPin { display: block; }
 .unpinned .dashAccPin { color: #d6dbe2; }
+.dashAccountsList.reodering .dashAccPin { display: block; }
+.dashAccountsList.reodering .dashAcc { position: relative; cursor: move; cursor: -webkit-grab; }
+.dashAccountsList.reodering .dashAcc .wallet-content { display: none; }
+.dashAccountsList.reodering .dashAcc .walletBox { margin-bottom: 0; }
+.dashAccountsList.reodering .w_top_right { display: none; }
+.dashAccountsList.reodering .walletBox .title-bar { padding: 10px; min-height: 61px; }
+.dashAccountsList.reodering .dashAcc:after { content: ""; background: url(/Content/icons/move-updown.svg) center center no-repeat; background-size: 18px 18px; display: block; width: 20px; height: 35px; position: absolute; top: calc(50% - 20px); right: 15px; z-index: 10; }
+.dashAccountsList.reodering .edit-wallet-name-icon { display: block; }
 
 /* TRANSACTIONS */
 .trans_db_floatHdr { padding: 32px 15px; width: 100%; background: #445268; color: white; z-index: 10; position: absolute; transition: padding 0.2s ease; }
@@ -147,6 +169,103 @@ body.mobileSleek.mobilefull .app_pop_bottom #divAmount { padding-top: 0; min-hei
 
 .dp-below { z-index: 1005; }
 .dp-modal { z-index: 1005; background: none !important; }
+
+/* PAY BILL - INVOICE PAGE VERSION */
+.divTransWrp { display:block; }
+.lpiWrp { font-size: 13px; line-height: 18px; padding: 2px 0; margin-top: 10px; }
+.lpiWrp td { padding-right: 15px; }
+.lpiWrp td span { font-weight: 600; }
+
+.tra_top { display: table; width: 100%; }
+.tra_b1 { float: right; clear: none; width: 38%; max-width: 350px; }
+.tra_b2 { float: left; clear: none; width: 60%; }
+.tra_top .col-form-label { font-size: 14px; }
+.tra_b1 .col-form-label { text-align: right; user-select: none; }
+.tra_top .form-group { margin-bottom: 5px; }
+.tra_top .form-control { font-size: 14px; }
+.tra_mid { margin: 20px 0; display: table; width: 100%; min-height: 250px; }
+.tra_invoice { background: white; margin: 20px 0; padding: 0; }
+.tra_invoice span.h4 { padding: 20px; margin: 0; display: block; cursor: pointer; font-size: 22px; line-height: 22px; position: relative; }
+.tra_invoice span.h4:hover { background: #f9f9f9; }
+.tra_invoice.active span.h4 { border-bottom: 1px solid #ececec; }
+.invoiceToTooltip { font-size: 11px; line-height: 11px; border: 1px solid #8a8a8a; padding: 2px 5px; border-radius: 5px; position: relative; top: -3px; margin-left: 5px; }
+.invoiceToTooltip:hover { background: #ccc; border-color: transparent; }
+.tra_invoice_body { display: none; width: 100%; padding: 10px 20px 20px 20px; }
+.tra_invoice.active .tra_invoice_body { display: table; }
+.invoiceToolbar { position: absolute; top: 50%; right: 15px; z-index: 10; transform: translate(0,-50%); }
+.invoiceToolbar a { color: black; text-decoration: none; display: inline-block; font-size: 12px; background: #e8e8e8; padding: 1px 7px; margin: 0 3px; border-radius: 5px; }
+.invoiceToolbar a svg { width: 14px; height: 14px; position: relative; top: -1px; }
+.invoiceToolbar a:hover { background: #ccc; }
+
+.tra_payDateWrp input { width: 49%; float: left; clear: left; font-size: 12px; padding-left: 10px; padding-right: 5px; }
+.tra_payDateWrp select { width: 50%; float: right; clear: right; font-size: 12px; padding-left: 5px; padding-right: 5px; color: #6c7b92; }
+
+.OverlayBox .tra_invoice { box-shadow: none !important; margin-top: 0px; }
+.OverlayBox .tra_invoice span.h4 { padding: 0; background: none !important; cursor: default !important; border-bottom: none !important; }
+.OverlayBox .tra_invoice_body { display: block; padding-left: 0; padding-right: 0; }
+.OverlayBox .invoiceToolbar { display: none; }
+.OverlayBox .invoiceToTooltip { display: none; }
+.OverlayBox textarea.form-control { max-height: 200px; min-height: 120px; }
+
+.tra_invoice_fields { display: table; width: 100%; border: 1px solid #ccc; border-radius: 5px; background: #f1f1f1; margin: 10px 0; position: relative; }
+.tra_invoice_fields:first-of-type { margin-top: 20px; }
+.tra_invoice_fields_left { float: left; clear: left; width: 80%; background: white; border-right: 1px solid #ccc; border-radius: 5px; border-top-right-radius: 0px; }
+.tra_invoice_fields_left input, .tra_invoice_fields_left select, .tra_invoice_fields_left textarea { border: none; font-size: 14px; line-height: 19px; padding: 10px; background: none; }
+.tra_invoice_fields_left .tra_invoice_item { float: left; clear: none; width: 70%; }
+.tra_invoice_fields_left .tra_invoice_price { float: left; clear: none; width: 18%; }
+.tra_invoice_fields_left .tra_invoice_price input { }
+.tra_invoice_fields_left .tra_invoice_qty { float: left; clear: right; width: 12%; border-left: 1px solid #ccc; border-right: 1px solid #ccc; }
+.tra_invoice_fields_left .tra_invoice_field input { width: 100%; }
+.tra_invoice_fields_left .tra_invoice_field { position: relative; }
+.tra_invoice_fields_left .tra_invoice_field span { display: none; font-size: 11px; line-height: 11px; font-weight: 600; position: absolute; top: -22px; left: 0; user-select: none; }
+.tra_invoice_fields:first-of-type .tra_invoice_field span { display: block; }
+.tra_invoice_fields_left textarea.tra_invoice_desc { float: left; clear: left; width: 100%; border-top: 1px solid #ccc; min-height: 50px; }
+.tra_invoice_fields_right { float: right; width: 20%; height: 100%; }
+.tra_invoice_fields_right span { float: right; clear: both; padding: 10px 10px 5px 10px; font-weight: 600; font-size: 14px; line-height: 14px; }
+.tra_invoice_fields_right .tra_item_conv { float: right; clear: both; display: block; font-size: 13px; line-height: 13px; padding: 0 10px; }
+a.tra_invoice_fields_add { display: block; padding: 5px 10px 5px 35px; background: #e7f3fb; border: 1px solid #93cdff; margin: 10px 0 0; text-decoration: none !important; border-radius: 5px; position: relative; user-select: none; }
+.tra_invoice_fields_add:hover { background: #ceeaff; }
+a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; top: calc(50% - 10px); left: 10px; }
+.tra_invoiceRemoveItem { position: absolute; bottom: 10px; right: 10px; color: black; font-size: 13px; }
+.tra_invoice_fields:first-of-type .tra_invoiceRemoveItem { display: none !important; }
+
+.tra_invoiceSummary { float: right; width: 250px; clear: none; margin-top: 30px; }
+.tra_invoiceSummary .tra_invSum_line { position: relative; float: left; clear: both; width: 100%; margin-bottom: 4px; }
+.tra_invoiceSummary .tra_invSum_line label { font-size: 14px; position: relative; top: 5px; }
+.tra_invoiceSummary .tra_invSum_line.exFee label, .tra_invoiceSummary .tra_invSum_line.hasAddFee label { top: -1px; }
+.tra_invoiceSummary .tra_invSum_line.exFee label small, .tra_invoiceSummary .tra_invSum_line.hasAddFee label small { top: 4px; font-size: 11px; display: block; position: relative; line-height: 0px; color: #929292; }
+.tra_invoiceSummary .tra_invSum_line input { padding: 5px; height: 30px; font-size: 14px; line-height: 20px; }
+.tra_invoiceSummary .tra_invSum_line input.form-control { width: 60%; max-width: 120px; float: right; clear: none; text-align: left; }
+.tra_invoiceSummary .tra_invSum_line span.tra_invoice_total { float: right; clear: none; text-align: right; }
+.tra_invoice_totalLabel, .tra_invoice_total { font-size: 16px; line-height: 16px; font-weight: bold; }
+.tra_invoice_total { padding: 5px; position: relative; top: 2px; }
+
+.tra_memo { float: left; clear: none; width: 40%; max-width: 450px; min-width: 100px; margin-top: 30px; }
+
+#traInvoice1 .invTlbr.clone { display: none !important; }
+#traInvoice1 .invTlbr.copyLastPaid { display: inline-block !important; }
+
+.tra_bottom_action { display: table; width: 100%; max-width: 400px; margin: 0 auto; margin-bottom: 90px; user-select: none; }
+.tra_btm_totalLbl { display: table; width: auto; clear: both; margin: 0 auto 5px auto; font-size: 13px; font-weight: 600; }
+.tra_bottom_action .input-group { clear: both; margin: 0 auto 20px auto; width: 160px; }
+.tra_bottom_action .input-group .input-group-text { border-top-left-radius: 25px; border-bottom-left-radius: 25px; width: 40px; text-align: center; padding: 0 18px; font-size: 18px; line-height: 18px; font-weight: 600; }
+.tra_bottom_action .input-group input { height: 46px; padding: 10px 10px 10px 2px; border-top-right-radius: 25px; border-bottom-right-radius: 25px; text-align: center; font-size: 16px; font-weight: 600; -webkit-appearance: none; -moz-appearance: none; appearance: none; }
+.tra_bottom_action .input-group input[type=number]::-webkit-inner-spin-button,
+.tra_bottom_action .input-group input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.tra_bottom_action .txtBankInvoiceBox .input-group { margin-bottom: 15px; }
+.tra_bottom_action .input-group input.txtBankInvoiceID { border-radius: 25px; }
+.txtBankInvoiceBox { margin-top: 10px; }
+.tra_bottom_action button { padding: 15px 70px; height: 52px; clear: both; margin: 0 auto; border-radius: 50px; font-size: 16px; line-height: 16px; margin-bottom: 20px; }
+.tra_btm_estTransComp { display: table; width: auto; margin: 10px auto; text-align: center; font-weight: 400; font-size: 14px; line-height: 14px; }
+.tra_btm_estTransComp .badge { position: relative; top: -1px; left: 3px; font-size: 14px; }
+#trTotalAmount { display: table; width: auto; text-align: center; margin: 0 auto; font-weight: 600; font-size: 16px; line-height: 20px; }
+#trEstimateTotal { display: table; width: auto; margin: 10px auto; text-align: center; font-weight: 400; font-size: 14px; line-height: 14px; }
+
+
+
+
+/* OVERLAYBOX POPUP POPOVER*/
+.editModuleFooter.widget a.btn-danger { height: auto; padding: 4px 11px; min-width: 1px; font-size: 13px; line-height: 13px; }
 
 /* CSS Animations */
 .success-area { animation: sa-shadow 2.5s ease; position: relative; }
@@ -316,3 +435,14 @@ body.mobileSleek.mobilefull .app_pop_bottom #divAmount { padding-top: 0; min-hei
 }
 
 .pageWrapMoveDownUp { -webkit-animation-name: pageWrapMoveDownUp; animation-name: pageWrapMoveDownUp; }
+
+
+@-webkit-keyframes load8 {
+    0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
+    100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
+}
+
+@keyframes load8 {
+    0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
+    100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
+}

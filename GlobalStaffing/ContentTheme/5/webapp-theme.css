@@ -176,7 +176,7 @@ body.notReady .switch_tabs:not(.side) > a  { border-color: transparent !importan
 .editModuleFooter a.btn-danger:hover, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled):active, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled).active { color: white; background: black; }
 .editModuleFooter a.btn-danger.danger { background: #dc3545; color: white; border-color: #dc3545 !important; }
 .editModuleFooter a.btn-danger.danger:hover { background: #c82333; border-color: #c82333 !important; }
-.editModuleFooter.widget a.btn-danger {background: none;border-color: transparent !important;padding: 4px 11px;min-width: 1px;font-size: 13px;line-height: 13px; }
+.editModuleFooter.widget a.btn-danger {background: none;border-color: transparent !important;}
 .editModuleFooter.widget a.btn-danger:hover { background: #dfe0e2; color: black; border-color: transparent !important; }
 
 .qrDepoAddressTtl a:hover { color: #f5d432; }
