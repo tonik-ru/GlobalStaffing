@@ -1,6 +1,7 @@
 ﻿importScripts('https://storage.googleapis.com/workbox-cdn/releases/5.1.2/workbox-sw.js');
 
-//workbox.setConfig({ debug: false })
+workbox.setConfig({ debug: false })
+
 /* skip waiting and install new worker instantly. Testing this, if problems with lazy loading or similar appear, remove this function */
 workbox.core.skipWaiting();
 
@@ -98,6 +99,10 @@ workbox.routing.registerRoute(
     }),
     'POST'
 );
+
+
+
+
 
 //var cachePriorityHigh = 'v1.338:static'; // this version MUST match versions in site.master.vb and in this file under cachePriorityHigh mergeresources list
 //var cachePriorityLow = 'v9.02:static';

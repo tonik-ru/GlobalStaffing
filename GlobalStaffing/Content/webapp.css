@@ -273,9 +273,20 @@ svg.svg-40 { width: 40px !important; height: 40px !important; }
 .b-black { border-color: #000; }
 .b-white { border-color: #fff; }
 
+.z1 { z-index:1;}
+.z2 { z-index:2;}
+.z3 { z-index:3;}
+.z4 { z-index:4;}
+.z5 { z-index:5;}
+.z6 { z-index:6;}
+.z7 { z-index:7;}
+.z8 { z-index:8;}
+.z9 { z-index:9;}
+.z10 { z-index:10;}
+
 /* BACKGROUNDS */
 .bg-white { background: #fff; }
-
+.bg-blur { background: rgba(255, 255, 255, 0.96); /* adds in webapp_low */ }
 
 ::-webkit-input-placeholder, :-moz-placeholder, ::-moz-placeholder, :-ms-input-placeholder { font-style: italic; color: #858b91; }
 
@@ -760,18 +771,6 @@ span.companySwitchArrow { margin-right: 8px; color: #fff; }
 .menu-header-icon.settings { background-color: #110D42; }
 .menu-header-icon.logoff { background-color: #D83C3C; }
 
-.menuCompanyTitle, .menuSwitchCompanyActions { position: absolute; padding: 15px; color: #13171E; text-align: left; background-color: #fff; z-index: 6; }
-.menuCompanyTitle { border-bottom: 1px solid #E3E5E7; top: 0; z-index:7; }
-.menuSwitchCompanyActions { top: 69px; }
-.menuCompanyTitle .hdr_funds, .menuSwitchCompanyActions .link { color: #13171E; }
-.menuSwitchCompanyActions .link  { font-size: 14px; font-weight: 600; }
-.menuSwitchCompanyActions .link:nth-child(-n + 2) { margin-bottom: 16px; }
-.menuSwitchCompanyActions a { display: block; }
-
-.menuSwitchCompanyActions .logoff { color: #D4453B; }
-
-.menuCompanyTitle .title {font-size: 16px; font-weight: 600; color: #110D42;}
-.menuCompanyTitle .subTitle {font-size: 12px; font-weight: 600; line-height: 1.1; color: #878E9B; margin-top:2px;}
 
 header a.wnuserslnk { padding: 3px 10px; border-radius: 50px; height:25px; font-size: 13px; line-height: 19px; text-decoration: none !important; display: inline-block; margin-left: 3px; }
 
@@ -1180,9 +1179,7 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .recSearchWrp.small-text > span { top:10px; }
 .recSearchWrp.partofTblStyl > span { top: 31px; }
 .recSearchWrp > span svg { width: 16px; height: 16px; fill: #b9b9b9; position: relative; margin-top: -10px; }
-.recSearchWrp > input { padding-left: 30px; padding-right: 25px; height: 36px; }
-
-.recGroupWrp { z-index: 6; box-shadow: 0 14px 11px rgba(10, 18, 74, 0.04); background-color: #f8f8f8; color: #000; }
+.recSearchWrp > input { padding-left: 30px; }
 
 /* SWITCH TABS */
 .switch_tab_box { display: none; }
