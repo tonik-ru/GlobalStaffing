@@ -1676,7 +1676,11 @@ Public Class PendingTransactionHandler
                     ElseIf T.toAmountFixed Then
                         outputAmount = T.toAmount
                     ElseIf T.fromAmountFixed Then
-                        outputAmount = -1
+                        If T.fromCoinCode = T.toCoinCode Then
+                            outputAmount = fromAmount
+                        Else
+                            outputAmount = -1
+                        End If
                     ElseIf T.toAmountFiat > 0 Then
                         outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, FiatCode, T.toAmountFiat).ConfigureAwait(False)
                         Select Case toCoin.CoinCode.ToLower
@@ -1685,6 +1689,8 @@ Public Class PendingTransactionHandler
                             Case Else
                                 outputAmount = Math.Round(outputAmount, 8)
                         End Select
+                    ElseIf T.fromCoinCode = T.toCoinCode AndAlso fromCoin.isStableCoin Then
+                        outputAmount = fromAmount
                     Else
                         outputAmount = -1
                     End If
@@ -1899,8 +1905,19 @@ Public Class PendingTransactionHandler
                             If ex.ToString.IndexOf("Timestamp for this request is outside of the recvWindow") > 0 Then
                                 'need to retry
                                 Return False
+                            Else
+                                pList.Add(New SqlParameter("@lastError", res.LastError))
                             End If
                         End Try
+
+                        If res Is Nothing Then
+                            pList.Add(New SqlParameter("@id", T.id))
+                            pList.Add(New SqlParameter("@customerID", CustomerID))
+                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                            pList.Add(New SqlParameter("@confirmDate", Now))
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                            Return True
+                        End If
 
                         If res.Status = ExchangeTaskStatus.StatusCancelled Then
                             Await FakeRefund(T).ConfigureAwait(False)
@@ -2038,10 +2055,9 @@ Public Class PendingTransactionHandler
                     result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
                 End If
                 If result.Status = ExchangeTaskStatus.StatusInProgress Then
-                    If T.cancelBy OrElse SessionBasket.TransactionCancelPending(T.id) Then
+                    If T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id) Then
                         Await GlobalStaffingCrypto.Crypto.CancelTask(T.exchangeTicketID).ConfigureAwait(False)
-                    End If
-                    If result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason <> 1 AndAlso String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
+                    ElseIf result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason <> 1 AndAlso String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
                         pList.Add(New SqlParameter("@exchangePauseReason", result.ResumeWaitFor))
                     ElseIf result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
                         Await GlobalStaffingCrypto.Crypto.ResumeExchange(T.exchangeTicketID, T.WithdrawInvoiceID).ConfigureAwait(False)
@@ -2083,6 +2099,8 @@ Public Class PendingTransactionHandler
 
                                 Await Refund(T, coin, info.ip).ConfigureAwait(False)
                                 Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                            ElseIf String.IsNullOrEmpty(T.txID) Then
+                                Await FakeRefund(T.id).ConfigureAwait(False)
                             End If
                             If T.reserveProfileID <> 0 Then
                                 Dim dtip = Await GetIntermediateProfile(T.reserveProfileID).ConfigureAwait(False)

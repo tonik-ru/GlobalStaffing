@@ -1050,6 +1050,13 @@ Public Class siteTransfer
                     </select>
                 </div>
 
+                    <select id ='cboFixed' name='cboFixed'>
+                        <option value='0'>Fiat</option>
+                        <option value='1'>Fixed</option>
+                        <option value='2'>From Amount locked</option>
+                        <option value='3'>To Amount locked</option>
+                    </select>
+
             </div>
 
             

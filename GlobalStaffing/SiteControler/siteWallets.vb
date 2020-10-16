@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports System.Threading.Tasks
 Imports System.Web.Script.Serialization
 
 
@@ -690,18 +691,17 @@ Public Class siteWallets
 
             If WalletFrom.CoinCode.ToLower = "btc" Then
                 Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "BTC").Value
-
-                Dim temp As Decimal = CDec(GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C).GetAwaiter.GetResult())
+                Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C)).GetAwaiter.GetResult())
                 Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                 Dim neededAmount As Decimal
                 If CoinCurrency.CoinCode.ToLower <> "btc" Then
-                    neededAmount = CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USD", coinAmount).GetAwaiter.GetResult
+                    neededAmount = CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USD", amount).GetAwaiter.GetResult
                     neededAmount = CoinRates.GetAmountFromFiatAsync("BTC", "USD", neededAmount).GetAwaiter.GetResult
                 Else
-                    neededAmount = coinAmount
+                    neededAmount = amount
                 End If
 
-                Dim btcFees As Decimal = GasMgr.NetworkFee(WalletFrom.CoinCode, eTransferSpeed.Normal)
+                Dim btcFees As Decimal = Math.Round(CoinRates.GetAmountFromFiatAsync("BTC", "USD", GasMgr.NetworkFee(WalletFrom.CoinCode, eTransferSpeed.Normal)).GetAwaiter.GetResult, 8)
                 If neededAmount > coinAmount Then
                     errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer.<br/>Maximum Amount: " & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
                 ElseIf neededAmount > coinAmount - btcFees Then
