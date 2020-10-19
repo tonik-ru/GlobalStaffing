@@ -657,7 +657,7 @@ Public Class siteGiftCards
                         OrElse Common.ConvertInteger(R("confirmStatus")) = eTransactionStatus.Step6 _
                         OrElse Common.ConvertInteger(R("confirmStatus")) = eTransactionStatus.Step7
                         ) AndAlso R("exchangeState").ToString <> "" Then 'processing
-                status = "<span class='usrGC_stat pending'>" & SessionBasket.ProcessingState(R, True) & "</span>"
+                status = "<span class='usrGC_stat pending'>" & SessionBasket.ProcessingState(R, True, True) & "</span>"
                 mrk &= "<span class='gs_cm_ni'>Card is pending</span>"
             Else
                 status = "<span class='usrGC_stat pending'>" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value & "</span>"

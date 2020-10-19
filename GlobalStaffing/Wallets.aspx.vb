@@ -159,7 +159,7 @@ Public Class Wallets
                                 "           </tr>")
                         End If
                 End Select
-                html.Append("<tr Class=""gridRow " & If(pending, "pending", "") & """ onclick=""gridToggleRow(this)"">" &
+                html.Append("<tr Class=""gridRow " & If(pending, "pending"" data-tooltip=""" & SessionBasket.ProcessingState(R, True, False) & """", """") & " onclick=""gridToggleRow(this)"">" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
                     "                <td Class=""d-none d-sm-table-cell"">" & W.DisplayName & "</td>" &
                     "                <td >" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &

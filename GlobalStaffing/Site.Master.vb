@@ -193,7 +193,7 @@ Public Class SiteMaster
             End Select
 
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
-            If Request.ServerVariables("REMOTE_ADDR") = "::1" OrElse Request.Url.Host = "www.globaltest.com" Then
+            If SessionBasket.IsLocalAccess Then
                 phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/bootstrap.css'/>"))
                 phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/Site.css'/>"))
                 phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/webapp.css'/>"))

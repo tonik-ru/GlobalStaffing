@@ -2640,7 +2640,7 @@ Public Class SessionBasket
         End If
     End Function
 
-    Public Shared Function ProcessingState(R As DataRow, OutputText As Boolean) As Object
+    Public Shared Function ProcessingState(R As DataRow, OutputText As Boolean, AllowAction As Boolean) As Object
         Dim ID As Integer = R("id")
         Dim State As GlobalStaffingCrypto.ExchangeTaskState = Val(R("exchangeState").ToString)
         Dim confirmStatus As eTransactionStatus = Common.ConvertInteger(R("confirmStatus"))
@@ -2653,9 +2653,9 @@ Public Class SessionBasket
 
         If CDate(R("createDate")) > Now Then
             If OutputText Then
-                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Scheduled - " & Common.DateText(CDate(R("createDate")), 2) & "</span><a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a></div>"
+                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Scheduled - " & Common.DateText(CDate(R("createDate")), 2) & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a>", "") & "</div>"
             Else
-                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Scheduled - " & Common.DateText(CDate(R("createDate")), 2) & "</span><a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a></div>"}
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Scheduled - " & Common.DateText(CDate(R("createDate")), 2) & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a>", "") & "</div>"}
             End If
         ElseIf Common.ConvertInteger(R("cancelBy")) > 0 AndAlso Not finished Then
             If OutputText Then
@@ -2711,9 +2711,9 @@ Public Class SessionBasket
             End If
         ElseIf confirmStatus = eTransactionStatus.AdminConfirmation Then
             If OutputText Then
-                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Waiting Admin Confirmation</span><a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a></div>"
+                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Waiting Admin Confirmation</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a>", "") & "</div>"
             Else
-                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Waiting Admin Confirmation</span><a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a></div>"}
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Waiting Admin Confirmation</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a>", "") & "</div>"}
             End If
         Else
             If OutputText Then
@@ -3349,6 +3349,19 @@ Public Class SessionBasket
         Return theme
     End Function
 
+    Public Shared Function IsLocalAccess() As Boolean
+        Dim x As String = CType(Web.HttpContext.Current.Items("IsLocalAccess"), String)
+        If String.IsNullOrEmpty(x) Then
+            If Web.HttpContext.Current.Request.ServerVariables("REMOTE_ADDR") = "::1" OrElse Web.HttpContext.Current.Request.Url.Host = "www.globaltest.com" Then
+                x = "1"
+            Else
+                x = "0"
+            End If
+            Web.HttpContext.Current.Items("IsLocalAccess") = x
+        End If
+
+        Return Common.ConvertBoolean(x)
+    End Function
 
     Public Shared Function RandomNumber(Min As Integer, Max As Integer) As Integer
         Dim key As String = "randomSeed"

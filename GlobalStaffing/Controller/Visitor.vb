@@ -543,6 +543,10 @@ Public Class Visitor
 
         Dim ret As Boolean = False
 
+        If SessionBasket.IsLocalAccess Then
+            Return ret
+        End If
+
         Dim accountName As String
         accountName = Theme.Name
 

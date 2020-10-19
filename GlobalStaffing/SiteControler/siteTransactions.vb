@@ -225,7 +225,7 @@ Public Class siteTransactions
                             cancelAllowed = False
                         End If
 
-                        status = SessionBasket.ProcessingState(R, True)
+                        status = SessionBasket.ProcessingState(R, True, True)
 
                         If inputNeeded OrElse inputResetNeeded Then
                             status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>Cancel Invoice <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
@@ -955,7 +955,7 @@ Public Class siteTransactions
             Dim ec As New ExchangeService.TokensExchangeServiceClient()
             Dim status = ec.GetExchangeTaskStatus(ReqParams("transferID"))
 
-            Dim ID As String
+            Dim ID As String = ""
             If status.WithdrawalToBank IsNot Nothing Then
                 ID = status.WithdrawalToBank.ExchangeWithdrawId
             Else
@@ -1002,7 +1002,7 @@ Public Class siteTransactions
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
         Dim output As New List(Of DataItem)
         For Each R As DataRow In DT.Rows
-            output.Add(SessionBasket.ProcessingState(R, False))
+            output.Add(SessionBasket.ProcessingState(R, False, True))
         Next
 
         Dim js As New Script.Serialization.JavaScriptSerializer()
