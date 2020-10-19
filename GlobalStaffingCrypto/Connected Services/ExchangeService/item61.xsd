@@ -593,6 +593,7 @@
       <xs:element minOccurs="0" name="CurrencyCode" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Data" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Date" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
       <xs:element minOccurs="0" name="ExchangeWithdrawId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />

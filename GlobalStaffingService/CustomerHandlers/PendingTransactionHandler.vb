@@ -1681,19 +1681,19 @@ Public Class PendingTransactionHandler
                         Else
                             outputAmount = -1
                         End If
-                    ElseIf T.toAmountFiat > 0 Then
-                        outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, FiatCode, T.toAmountFiat).ConfigureAwait(False)
-                        Select Case toCoin.CoinCode.ToLower
-                            Case "usdc", "usdt"
-                                outputAmount = Math.Round(outputAmount, 6)
-                            Case Else
-                                outputAmount = Math.Round(outputAmount, 8)
-                        End Select
                     ElseIf T.fromCoinCode = T.toCoinCode AndAlso fromCoin.isStableCoin Then
                         outputAmount = fromAmount
+                        'ElseIf T.toAmountFiat > 0 Then
+                        '    outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, FiatCode, T.toAmountFiat).ConfigureAwait(False)
                     Else
                         outputAmount = -1
                     End If
+                    If toCoin.isStableCoin Then
+                        outputAmount = Math.Round(outputAmount, 6)
+                    Else
+                        outputAmount = Math.Round(outputAmount, 8)
+                    End If
+
 
                     Dim exchangeID = eExchangeType.Binance
 

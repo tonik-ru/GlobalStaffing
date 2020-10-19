@@ -259,7 +259,7 @@ Public Class siteTransactions
 
                         If inputNeeded = False AndAlso Val(R("timeToComplete").ToString) > 0 Then
                             Select Case confirmStatus
-                                Case 2, 3, 8  'cancelled complete
+                                Case 2, 3  'cancelled complete
                                 Case Else
                                     If Val(R("exchangeState").ToString) = GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated Then
                                         Dim span As New TimeSpan(Now.Ticks)
@@ -944,26 +944,50 @@ Public Class siteTransactions
 
     Public Shared Function TransferStatus(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim errors As New List(Of DataItem)
+        Dim res As HttpResponseMessage
 
         If String.IsNullOrEmpty(ReqParams("transferID")) Then
-            Throw New Exception("ID is required")
+            errors.Add(New DataItem With {.ID = "critical", .Value = "ID is required"})
         End If
 
-        Dim ec As New ExchangeService.TokensExchangeServiceClient()
-        Dim status = ec.GetExchangeTaskStatus(ReqParams("transferID"))
-        If status.WithdrawalToBank Is Nothing Then
-            Throw New Exception("Withdraw Information not available at this time")
+        If errors.Count = 0 Then
+            Dim ec As New ExchangeService.TokensExchangeServiceClient()
+            Dim status = ec.GetExchangeTaskStatus(ReqParams("transferID"))
+
+            Dim ID As String
+            If status.WithdrawalToBank IsNot Nothing Then
+                ID = status.WithdrawalToBank.ExchangeWithdrawId
+            Else
+                Dim wi = status.Withdrawals?.FirstOrDefault(Function(x) x.Exchange = ExchangeService.Exchange.SendWyre)
+                If wi IsNot Nothing Then
+                    ID = wi.ExchangeWithdrawId
+                Else
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Withdraw Information not available at this time"})
+                End If
+            End If
+
+            If errors.Count = 0 Then
+                If String.IsNullOrEmpty(ID) Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "ID was not available"})
+                End If
+
+                If errors.Count = 0 Then
+                    res = Request.CreateResponse(Net.HttpStatusCode.OK)
+                    res.Content = New StringContent("https://dash.sendwyre.com/track/" & ID)
+                    Return res
+                End If
+            End If
         End If
 
-        Dim ID As String = status.WithdrawalToBank.ExchangeWithdrawId
-        If String.IsNullOrEmpty(ID) Then
-            Throw New Exception("ID was not available")
-        End If
 
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent("https://dash.sendwyre.com/track/" & ID)
+        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+        res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
         Return res
+
     End Function
 
     Public Shared Function TransactionState(Request As HttpRequestMessage) As HttpResponseMessage

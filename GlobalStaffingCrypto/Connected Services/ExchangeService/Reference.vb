@@ -2843,6 +2843,9 @@ Namespace ExchangeService
         Private DateField As Date
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeField As ExchangeService.Exchange
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ExchangeWithdrawIdField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -2925,6 +2928,19 @@ Namespace ExchangeService
                 If (Me.DateField.Equals(value) <> true) Then
                     Me.DateField = value
                     Me.RaisePropertyChanged("Date")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Exchange() As ExchangeService.Exchange
+            Get
+                Return Me.ExchangeField
+            End Get
+            Set
+                If (Me.ExchangeField.Equals(value) <> true) Then
+                    Me.ExchangeField = value
+                    Me.RaisePropertyChanged("Exchange")
                 End If
             End Set
         End Property

@@ -109,10 +109,11 @@ Public Class Bitcoin
         Dim key As New BitcoinSecret(privateKey)
         If String.IsNullOrEmpty(feeRate) Then feeRate = "average"
         Dim Coins = (Await GetUtxoList(key.GetAddress(ScriptPubKeyType.Legacy).ToString, amount, feeRate).ConfigureAwait(False)).ToList
-        Dim AvailableAmount = Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC))
-        Dim neededAmount = amount + _RecommendedFeeRate(feeRate) * 226
+        Dim AvailableAmount = Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.Satoshi))
         If AvailableAmount < amount Then
-            Throw New Exception("Not enough funds to send transaction + fee. Available amount: " & AvailableAmount.ToString() & " Needed: " & neededAmount.ToString() & " (amount: " & amount.ToString() & " + fee: " & (neededAmount - amount).ToString() & ")")
+            Dim neededAmount = (amount + _RecommendedFeeRate(feeRate) * 226) / Math.Pow(10, coin.Decimals)
+            Dim btcAmount = amount / Math.Pow(10, coin.Decimals)
+            Throw New Exception("Not enough funds to send transaction + fee. Available amount: " & Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString() & " Needed: " & neededAmount.ToString() & " (amount: " & btcAmount.ToString() & " + fee: " & (neededAmount - btcAmount).ToString() & ")")
         End If
         Dim builder = Network.Main.CreateTransactionBuilder()
         builder.OptInRBF = True

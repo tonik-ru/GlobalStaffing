@@ -397,7 +397,9 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@fromCoinCode", T.FromCoinCode))
             params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
             params.Add(New SqlParameter("@fromAmountFiat", T.Amount))
-            params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
+            params.Add(New SqlParameter("@fromAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.FromCoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, T.Amount).GetAwaiter.GetResult))
+            params.Add(New SqlParameter("@toAmountFiat", T.Amount))
+            params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(Profile.toCoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, T.Amount).GetAwaiter.GetResult))
             params.Add(New SqlParameter("@confirmStatus", If(Not holdPayment, 1, -1)))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
@@ -609,19 +611,22 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
             params.Add(New SqlParameter("@toWallet", toAddress))
             params.Add(New SqlParameter("@fromCoinCode", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode))
-            params.Add(New SqlParameter("@toCoinCode", profileRow("toCoinCode").ToString))
+            params.Add(New SqlParameter("@toCoinCode", toCoinCode))
 
             If currencyCode = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode Then
                 params.Add(New SqlParameter("@fromAmount", amount))
                 params.Add(New SqlParameter("@fromAmountFixed", 1))
+                params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
             ElseIf currencyCode = toCoinCode Then
                 params.Add(New SqlParameter("@toAmount", amount))
                 params.Add(New SqlParameter("@toAmountFixed", 1))
-                params.Add(New SqlParameter("@fromAmount", 0))
+                params.Add(New SqlParameter("@fromAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
             Else
-                params.Add(New SqlParameter("@fromAmount", 0))
+                params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
+                params.Add(New SqlParameter("@fromAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
             End If
             params.Add(New SqlParameter("@fromAmountFiat", fiatAmount))
+            params.Add(New SqlParameter("@toAmountFiat", fiatAmount))
 
             params.Add(New SqlParameter("@confirmStatus", If(Not holdPayment, 1, -1)))
             params.Add(New SqlParameter("@confirmDate", Now))
