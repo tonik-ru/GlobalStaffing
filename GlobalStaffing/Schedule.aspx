@@ -38,7 +38,7 @@
 
         function reschedulePayment(el, id) {
             popIt("form", "single", 400, "New Payment Date", {
-                input: [{ id: "txtStartDate", class: "dlhistfld form-control fancy AlignCenter req", placeholder: "Date", labeltop: "Payment Date:" }],
+                input: [{ id: "txtStartDate", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: "Date", labeltop: "Payment Date:" }],
                 footlink: [{ name: "Reschedule", onclick: "submitReschedule(" + id + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
                 onopen: "loadCal()"
             }, "", false);

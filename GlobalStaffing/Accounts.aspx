@@ -302,7 +302,7 @@
 
                     popIt("form", "single", 500, "Bank name", {
                         text: "Enter name for selected bank",
-                        input: [{ id: "bankAddName", value: metadata["institution"].name, class: "form-control fancy AlignCenter", style: "width:100%;" }],
+                        input: [{ id: "bankAddName", value: metadata["institution"].name, class: "form-control s__2 AlignCenter", style: "width:100%;" }],
                         footlink: [{ name: "OK", onclick: "bankAddFinalize(\"" + public_token + "\", " + chainFunctionCall + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
                         toggle: [{ id: "createAcc", class: "AlignCenter", label: "Create a New Account", checked: false, runAfter: "bridgeNewAccount()" }],
                         passObject: metadata
@@ -404,7 +404,7 @@
         }
         function markExistingWallet(box) {
 
-            overlayBoxInnerPopup("<p class='text-center'>Please enter a private key of a wallet you would like to import.</p> <input id='importWKey' class='form-control fancy text-center mt-4 mb-4' style='width:100%;' placeholder='Private key' />" + "<div class='profileNewBankAction'><button id='lnkSave' class='btn btn-primary round btn-wide' onclick='importWKey()'>Done</button></div>", "Private Key", false, 260, true);
+            overlayBoxInnerPopup("<p class='text-center'>Please enter a private key of a wallet you would like to import.</p> <input id='importWKey' class='form-control s__2 text-center mt-4 mb-4' style='width:100%;' placeholder='Private key' />" + "<div class='profileNewBankAction'><button id='lnkSave' class='btn btn-primary round btn-wide' onclick='importWKey()'>Done</button></div>", "Private Key", false, 260, true);
 
             //var val = prompt("Enter Private Key");
             //if (val == null || val == '')

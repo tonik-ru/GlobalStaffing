@@ -212,8 +212,8 @@
                         <h5 class="mb-4 t-6 text-left">Enter Your Verification Codes</h5>
                         <p class="mb-4">We have sent you two security codes, one into your inbox and the other by SMS. Please enter both of them below to finish your registartion.</p>
 
-                        <asp:TextBox ID="txtEmailCode" runat="server" CssClass="form-control mb-3 fancy text-center AlignCenter" TextMode="SingleLine" placeholder="Email code" autocomplete="off"></asp:TextBox>
-                        <asp:TextBox ID="txtMobileCode" runat="server" CssClass="form-control mb-5 fancy text-center AlignCenter" TextMode="SingleLine" placeholder="SMS code" autocomplete="off"></asp:TextBox>
+                        <asp:TextBox ID="txtEmailCode" runat="server" CssClass="form-control mb-3 s__2 text-center AlignCenter" TextMode="SingleLine" placeholder="Email code" autocomplete="off"></asp:TextBox>
+                        <asp:TextBox ID="txtMobileCode" runat="server" CssClass="form-control mb-5 s__2 text-center AlignCenter" TextMode="SingleLine" placeholder="SMS code" autocomplete="off"></asp:TextBox>
 
                         <div class="loginBoxWrp nb mt-4">
                             <asp:Button ID="butRegister" runat="server" Text="Register" CssClass="btn btn-primary btn-lg btn-block register_proc" />
@@ -444,7 +444,7 @@ function searchUsers() {
         element.classList.add("edcs_tmpc");
         popIt("form", "single", 400, "Group name", {
             text: "Enter a group name for a selected company",
-            input: [{ id: "txtTag", value: tag, class: "form-control fancy AlignCenter", style: "width:100%;" }],
+            input: [{ id: "txtTag", value: tag, class: "form-control s__2 AlignCenter", style: "width:100%;" }],
             footlink: [{ name: "OK", onclick: "saveCustomer(\"" + id + "\")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             onopen: "markCompany()",
             onclose: "editCusClose()"
@@ -522,7 +522,7 @@ function searchUsers() {
         }
         postAjax('/api/Site/kycVerify', {id: 1, flag: flag}, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
-            content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/"+ icon +"' class='payBill-confirm-icon'><h2>"+ ttl +" Verification</h2><p>"+ text +" Please enter the code in the field below to complete the verification.</p><input type='number' inputmode='decimal' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Code...'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>Verify</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
+            content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/"+ icon +"' class='payBill-confirm-icon'><h2>"+ ttl +" Verification</h2><p>"+ text +" Please enter the code in the field below to complete the verification.</p><input type='number' inputmode='decimal' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='Code...'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>Verify</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
             show2faPopup.setup({
                 content: content,
                 customclass: "editModule popIt text-center ",

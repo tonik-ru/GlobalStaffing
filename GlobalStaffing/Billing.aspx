@@ -97,7 +97,7 @@
         <script>
             function historySelect() {
                 popIt("form", "single", 400, "Download Your Transaction History", {
-                    input: [{ id: "historyFrom", class: "dlhistfld form-control fancy AlignCenter req", placeholder: "From", labeltop: "From Date:" }, { id: "historyTo", class: "dlhistfld form-control fancy AlignCenter req", placeholder: "To", labeltop: "To Date:" } ],
+                    input: [{ id: "historyFrom", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: "From", labeltop: "From Date:" }, { id: "historyTo", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: "To", labeltop: "To Date:" } ],
                     footlink: [{ name: "Download", onclick: "downloadHis()" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
                     onopen: "loadCal()"
                 }, "", false);
@@ -133,7 +133,7 @@
                     overlayBox.setup({
                         content: content,
                         width: 550,
-                        customclass: "transferFunds card text-center",
+                        customclass: "transfers_ob card",
                         mobileSleek: true,
                         padding: "0px",
                         modal: true,

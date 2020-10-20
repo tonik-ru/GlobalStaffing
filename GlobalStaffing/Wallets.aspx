@@ -19,11 +19,11 @@
 
             postAjax('/api/Site/walletPrepareFundCard', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='pa(\"fundcard\");' class='btn btn-primary'>Fund Card</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"fundcard\");' class='btn btn-primary'>Fund Card</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: 400,
-                    customclass: "transferFunds card text-center",
+                    customclass: "transferFunds transfers_ob card",
                     mobileSleek: true,
                     hideX: true,
                     padding:"0px",
@@ -120,11 +120,11 @@
 
             postAjax('/api/Site/walletPrepareTransfer', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='pa(\"transfer\");' class='btn btn-primary'>Transfer</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"transfer\");' class='btn btn-primary'>Transfer</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
-                    width: 400,
-                    customclass: "transferFunds text-center",
+                    width: 520,
+                    customclass: "transferFunds transfers_ob",
                     mobileSleek: true,
                     format: "mobilefull",
                     hideX: true,
@@ -132,61 +132,6 @@
                     modal: true,
                     onOpen: function () {
                         transFundsMaxAmount();
-
-                        head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
-                            var stepSlider = document.getElementById('sliderSpeed');
-
-                            let cboSpeed = x0("#cboSpeed");
-                            if (cboSpeed) {
-                                let cboSpeedValue = cboSpeed.value;
-                                noUiSlider.create(stepSlider, {
-                                    start: [cboSpeedValue],
-                                    connect: 'lower',
-                                    step: 1,
-                                    range: {
-                                        'min': [1],
-                                        'max': [4]
-                                    },
-                                    pips: {
-                                        mode: 'positions',
-                                        values: [0, 25, 50, 75, 100],
-                                        density: 100,
-                                        stepped: true,
-                                        format: {
-                                            to: function(value) {
-                                                    return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
-                                            },
-                                            from: Number
-                                        }
-                                    }
-                                });
-
-                                var ssldr1;
-                                stepSlider.noUiSlider.on("set", function (a) {
-                                    if (typeof a[0] != "undefined") {
-                                        let n = parseInt(a[0]) || 0;
-                                        if (typeof n == "number") {
-                                            cboSpeed.value = n;
-                                            clearTimeout(ssldr1);
-                                            ssldr1 = setTimeout(function() {
-                                                calcTransferAmount("switch");
-                                            }, 300);
-                                        }
-                                    }
-                                });
-
-                                var pips = stepSlider.querySelectorAll('.noUi-value');
-                                function clickOnPip() {
-                                    var value = Number(this.getAttribute('data-value'));
-                                    stepSlider.noUiSlider.set(value);
-                                }
-                                for (var i = 0; i < pips.length; i++) {
-                                    pips[i].addEventListener('click', clickOnPip);
-                                }
-                            }
-
-                        });
-
                     },
                     onClose: function () {
                 
@@ -341,7 +286,10 @@
                             document.getElementById("hTransactionAmount").value = amount;
 
                             loading ? loading.classList.remove("visible") : void 0;
-                            document.getElementById('divAmount').innerHTML = "<span class='transferFunds_lbl'>Total Including Estimated Fee  <%=feeInfo%> </span><span class='transferFunds_estimate'>" + formatter.format(total) + "</span>";
+                            let divAmount = document.getElementById('divAmount');
+                            if (divAmount) {
+                                divAmount.innerHTML = "<span class='transferFunds_lbl'>Total Including Estimated Fee  <%=feeInfo%> </span><span class='transferFunds_estimate'>" + formatter.format(total) + "</span>";
+                            }
                             qTipLoad();
                         },
                         error: function (data) {
@@ -372,67 +320,7 @@
                     }
                 });
             });
-        }
-
-        function transFundsMaxAmount() {
-            let txtAmount = document.getElementById("txtAmount");
-            let cboFrom = document.getElementById("cboFrom");
-            txtAmount.removeAttribute("max");
-            let max = cboFrom.options[cboFrom.selectedIndex].getAttribute("data-av");
-            txtAmount.setAttribute("max", parseFloat(max).toFixed(2));
-        }
-
-        function matchOut() {
-            let cboFrom = document.getElementById("cboFrom");
-            let cboFromSV = cboFrom.options[cboFrom.selectedIndex].value;
-            let cboFromAst = cboFrom.options[cboFrom.selectedIndex].getAttribute("data-asset");
-            let cboTo = document.getElementById("cboTo");
-            let cboToSV = cboTo.options[cboTo.selectedIndex].value;
-            let cboToAst = cboTo.options[cboTo.selectedIndex].getAttribute("data-asset");
-            let assets = document.querySelectorAll(".transAssetsOpt a[value]");
-            let txtAmount = document.getElementById("txtAmount");
-            let transAssetsCurLbl = document.querySelector(".transAssetsMenu > span");
-            let cboCurrency = document.getElementById("cboCurrency");
-            transAssetsCurLbl.innerHTML = cboFromAst;
-            cboCurrency.value = cboFromAst;
-
-            /* populate extra fileds */
-            document.getElementById("fromID").value = cboFromSV;
-            document.getElementById("toID").value = cboToSV;
-            document.getElementById("CoinFrom").value = cboFromAst;
-            document.getElementById("CoinTo").value = cboToAst;
-            document.getElementById("CoinCurrency").value = cboFromAst;
-
-            if (cboFromSV != "" && cboToSV != "") {
-                if (cboFromAst == "USDC" && cboToAst == "USDC") {
-                    assets.forEach(function (el) {
-                        el.classList.add("d-none");
-                        document.querySelector(".transAssetsOpt a[value='USDC']").classList.remove("d-none");
-                    });
-                } else {
-                    assets.forEach(function (el) {
-                        el.classList.add("d-none");
-                        let tFrom = document.querySelector(".transAssetsOpt a[value='" + cboFromAst + "']");
-                        let tTo = document.querySelector(".transAssetsOpt a[value='" + cboToAst + "']");
-                        if (tFrom) {
-                            tFrom.classList.remove("d-none");
-                        }
-                        if (tTo) {
-                            tTo.classList.remove("d-none");
-                        }
-                    });
-                }
-                document.querySelector(".transAssetsOpt a[value='USDC']").classList.remove("d-none");
-                if (txtAmount.value != "") {
-                    calcTransferAmount();
-                }
-            } else {
-                assets.forEach(function (el) {
-                    el.classList.add("d-none");
-                });
-                document.querySelector(".transAssetsOpt a[value='" + cboFromAst +"']").classList.remove("d-none");
-            }
-        }
+        }        
 
         function populateExtra() {
             let cboFrom = document.getElementById("cboFrom");

@@ -945,6 +945,17 @@ Public Class siteTransfer
         End If
     End Function
 
+    Private Shared Function ItemWalletName(DisplayName As String)
+        Dim WalletName As String = DisplayName
+
+        If WalletName.Length > 35 Then
+            Dim WalletNum = Regex.Match(DisplayName, "(\([^)]*\))[^(]*$")
+            WalletName = DisplayName.Substring(0, 31 - WalletNum.Length) & "... " & WalletNum.Value
+        End If
+
+        Return WalletName
+    End Function
+
     Public Shared Function PrepareQuickpay(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
@@ -1037,7 +1048,7 @@ Public Class siteTransfer
 
             <div id='accAvailable'><span><span class='muted'>Available Balance: </span> <span class='t-6'>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</span></span></div>
             <div class='gc-popenter'>
-                <div class='mod_input_w_dd fancy nodd wide'>
+                <div class='mod_input_w_dd s__2 nodd wide'>
                     <input type ='text' name='txtInvoiceID' id='txtInvoiceID' class='form-control req' placeholder='Enter Bitpay URL' onkeyup='estimateTotal(this)' onchange='estimateTotal(this)'>
                 </div>
                 
@@ -1079,7 +1090,7 @@ Public Class siteTransfer
                 <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
             </div>
 
-            <div class='dt w100 cb'>
+            <div class='transfers_sumBox dt w100 cb'>
                 <span class='feeTerm' data-init='*Processing fee will apply.'>*Processing fee will apply.</span>
                 <span class='bp_amnt'></span>
                 <span class='feeTermEst'></span>
@@ -1110,24 +1121,90 @@ Public Class siteTransfer
                     </tr>
                     </table>
                 </div>
-            </div>
+            </div>")
+            'html.Append(" <div id='accAvailable'><span><span class='muted'>Available Balance: </span> <span class='t-6'>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</span></span></div>")
+            html.Append("<div class='gc-popenter'>")
 
-            <div id='accAvailable'><span><span class='muted'>Available Balance: </span> <span class='t-6'>" & FormatCurrency(SessionBasket.AvailableFunds()) & "</span></span></div>
-            <div class='gc-popenter'>
-                " & If(Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw, "",
-                 If(Profile.toAddress.Replace("123", "") = "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:320px; width:100%; margin-bottom:15px; font-weight:400;'/>", "")) & "
-                <div class='mod_input_w_dd fancy'>
+            html.Append("<span class='transferFunds_lbl'>From Account</span>")
+            'html.Append("<div class='gsContextMenu s__2 funds_show' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboFrom'>")
+            'Dim fromOpt As String = ""
+            'Dim fromOpt2 As String = ""
+            'Dim initTitle As String = "Select account"
+            'Dim fromCurrency As String = ""
+            'For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+            '    If X.IsTransferAllowed Then
+            '        Dim coin = New CryptoCoin With {.CoinCode = X.CoinCode}
+            '        Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, X.Address, X.CoinCode)
+            '        Dim balance As Decimal = item.availableFiat
+            '        Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), SessionBasket.RoundingDigits(X.CoinCode))
+            '        Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
+
+            '        fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
+            '        fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "selected", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
+            '        If X.ID = ID Then
+            '            fromCurrency = X.CoinCode
+            '            initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
+            '        End If
+            '    End If
+            'Next
+            'html.Append("<span>" & initTitle & "</span>")
+            'html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
+            'html.Append(fromOpt2)
+            'html.Append("</div></div>") 'end gs_cmw and gsContextMenu
+            'html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='transFundsMaxAmount(); matchOut()'><option value disabled>Select account</option>" & fromOpt & "</select>")
+
+
+
+
+            html.Append("<div class='gsContextMenu s__2 funds_show' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboFrom'>")
+            Dim fromOpt As String = ""
+            Dim fromOpt2 As String = ""
+            Dim initTitle As String = "Select account"
+            Dim fromCurrency As String = ""
+            For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+                If X.IsTransferAllowed Then
+                    Dim coin = New CryptoCoin With {.CoinCode = X.CoinCode}
+                    Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, X.Address, X.CoinCode)
+                    Dim balance As Decimal = item.availableFiat
+                    Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), SessionBasket.RoundingDigits(X.CoinCode))
+                    Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
+
+                    fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
+                    fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "selected", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
+                    If X.ID = ID Then
+                        fromCurrency = X.CoinCode
+                        initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
+                    End If
+                End If
+            Next
+            html.Append("<span>" & initTitle & "</span>")
+            html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
+            html.Append(fromOpt2)
+            html.Append("</div></div>") 'end gs_cmw and gsContextMenu
+            html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='transFundsMaxAmount(); matchOut()'><option value disabled>Select account</option>" & fromOpt & "</select>")
+
+
+
+
+
+
+            html.Append(If(Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw, "",
+                If(Profile.toAddress.Replace("123", "") = "", "<span class='transferFunds_lbl'>Destination Wallet</span> <input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control s__2 req'/>", "")) & "
+                
+                <span class='transferFunds_lbl'>Send Amount</span>
+                <div class='mod_input_w_dd s__2'>
                     " & dd & "
                     <input type='number' inputmode='decimal' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onkeyup='estimateTotal(this)' onchange='estimateTotal(this)'>
                 </div>
 
-                <div class='d-flex flex-vm gc_anonymdd mt-4_5 mb-5'>
-                    <Label Class='dt w100 text-left muted'>Transfer Speed:
+                <span class='transferFunds_lbl mb-3'>Transfer Speed:
                         <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='Faster transaction will require more fee.<table class=""w100 styled tiny pl0 pr0 mt-2 mb-2""><tr><td><b>Slow</b></td><td>up to 12 hours</td></tr><tr><td><b>Average</b></td><td>up to 6 hours</td></tr><tr><td><b>Fast</b></td><td>up to 2 hour</td></tr><tr><td><b>Fastest</b></td><td>up to 30 min</td></tr></table>' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
-                    </label>
+                </span>
+
+                <div class='trans_speed'>
                     <div id ='sliderSpeed' class='dt cb'></div>
 
-                    <select id ='cboSpeed' name='cboSpeed' class='d-none'>
+                    <select id='cboSpeed' name='cboSpeed' class='d-none'>
                         <option value='1'>Slow</option>
                         <option value='2'>Average</option>
                         <option value='3' selected>Fast</option>
@@ -1149,7 +1226,7 @@ Public Class siteTransfer
                 <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
             </div>
 
-            <div class='dt w100 cb'>
+            <div class='transfers_sumBox dt w100 cb'>
                 <span class='feeTerm' data-init='*Processing fee will apply.'>*Processing fee will apply.</span>
                 <span class='feeTermEst'></span>
             </div>")
@@ -1165,7 +1242,7 @@ Public Class siteTransfer
         html.Append("</form>")
         html.Append("</div>") 'end editModuleBody
 
-        html.Append("<div class='editModuleFooter widget'>")
+        html.Append("<div class='editModuleFooter widget minimal'>")
         html.Append("<a href='javascript:void(0)' id='initiateTransferBtn' Class='btn btn-primary' onclick='pa(""quickpay"")'>Pay</a>")
         html.Append("<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a>")
         html.Append("</div>") 'end editModuleFooter

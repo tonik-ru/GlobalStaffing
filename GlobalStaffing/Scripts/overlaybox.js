@@ -217,7 +217,7 @@ var overlayBox = {
 
         if (settings.showOverlay && settings.format != "full") {
             $('.OverlayBoxBG').width(WW).height(WH).show().animate({
-                opacity: 0.5
+                opacity: 0.6
             }, 100, function () {
                 if ($.isFunction(settings.onOpen)) {
                     settings.onOpen.call(this);

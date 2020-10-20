@@ -35,7 +35,7 @@
         function sendFunds(id,coinCode,maxBalance) {
             popIt("form", "single", 500, "Send <b>" + coinCode + "</b> Funds", {
                 input: [
-                    { id: "txtAmount", class: "form-control fancy AlignCenter req", placeholder: "Amount", labeltop: "Amount:", max: maxBalance }],
+                    { id: "txtAmount", class: "form-control s__2 AlignCenter req", placeholder: "Amount", labeltop: "Amount:", max: maxBalance }],
                 footlink: [
                     { name: "Initiate", onclick: "startSendFunds(" + id + ", \"" + coinCode + "\")" },
                     { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }]

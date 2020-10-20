@@ -165,7 +165,7 @@
 
         function showSingleTransfer(id) {
             popIt("form", "single", 400, "One Time Deposit", {
-                input: [{ id: "txtAmount", class: "form-control fancy AlignCenter req", placeholder: "Amount", labeltop: "Amount:" } ],
+                input: [{ id: "txtAmount", class: "form-control s__2 AlignCenter req", placeholder: "Amount", labeltop: "Amount:" } ],
                 footlink: [{ name: "Initiate", onclick: "startSingleTransfer(" + id + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }]
             }, "", false);
         }

@@ -1107,9 +1107,9 @@ function invoiceCopyLastPaid(x) {
             overlayBox.setup({
                 content: data,
                 width: 460,
-                customclass: "gc-popup quickpay text-center",
+                customclass: "gc-popup transfers_ob quickpay",
                 modal: true,
-                hideX: false,
+                hideX: true,
                 mobileSleek: true,
                 format: "mobilefull",
                 onOpen: function () {
