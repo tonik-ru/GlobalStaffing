@@ -122,6 +122,24 @@ Partial Public Class SiteMaster
     Protected WithEvents hkyc As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hDecimal control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hDecimal As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''hCurrencyFormat control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hCurrencyFormat As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''phCSSBottom control.
     '''</summary>
     '''<remarks>

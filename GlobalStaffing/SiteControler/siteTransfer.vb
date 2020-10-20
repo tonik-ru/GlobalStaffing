@@ -880,7 +880,7 @@ Public Class siteTransfer
                                         outputCoin,
                                         usdcAmount,
                                         True,
-                                        Val(ReqParams("cboSpeed")))
+                                        Val(ReqParams("cboSpeed")), 1, False)
 
         End If
 

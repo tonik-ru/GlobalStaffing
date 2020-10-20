@@ -43,9 +43,9 @@ Public Class CryptoCoin
 
     End Function
 
-    Public Function isDollarCoin() As Boolean
+    Public Function isFiat() As Boolean
         Select Case CoinCode.ToLower
-            Case "usdc"
+            Case "usd", "eur", "gbp"
                 Return True
             Case Else
                 Return False

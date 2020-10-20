@@ -420,6 +420,8 @@
         </div>
 
         <asp:HiddenField runat="server" ClientIDMode="Static" ID="hkyc" Value="" />
+        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hDecimal" Value="." />
+        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hCurrencyFormat" Value="$x" />
     </form>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.css" />
 

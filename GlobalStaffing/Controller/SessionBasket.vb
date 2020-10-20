@@ -2136,7 +2136,7 @@ Public Class SessionBasket
         Return cards
     End Function
 
-    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed) As Decimal
+    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed, Direction As Integer, Guarantee As Boolean) As Decimal
         Dim output As Decimal = 0
         Dim RequestRequired As Boolean = False
 
@@ -2344,6 +2344,11 @@ Public Class SessionBasket
                                         }
             End If
 
+            If OutputAmountCurrency.isFiat Then
+                OutputAmount = CoinRates.GetAmountFromFiatAsync("USDC", OutputAmountCurrency.CoinCode, OutputAmount).GetAwaiter.GetResult
+                OutputAmountCurrency = New CryptoCoin With {.CoinCode = "USDC"}
+            End If
+
             Select Case (OutputCoin.CoinCode.ToLower)
                 Case "btc"
                     outputAsset = ExchangeService.Asset.BTC
@@ -2375,13 +2380,13 @@ Public Class SessionBasket
 
             Dim client As New ExchangeService.TokensExchangeServiceClient
             Dim req As New ExchangeService.EstimateTransferRequest With {
-                .Input = New ExchangeService.AssetAmount With {.Amount = 0,
+                .Input = New ExchangeService.AssetAmount With {.Amount = If(Direction = 1, OutputAmount, 0),
                                                                 .Asset = New ExchangeService.AssetInfo With {
                                                                                                     .Asset = inputAsset,
                                                                                                     .ContractAddress = InputCoin.ContractAddress}
                                                                 },
                 .Output = New ExchangeService.AssetOutput With {.OutputAddress = toAddress,
-                                                                .Amount = New ExchangeService.AssetAmount With {.Amount = OutputAmount,
+                                                                .Amount = New ExchangeService.AssetAmount With {.Amount = If(Direction = 2, OutputAmount, 0),
                                                                                                                 .Asset = New ExchangeService.AssetInfo With {
                                                                                                                                         .Asset = outputAmountAsset,
                                                                                                                                         .ContractAddress = OutputAmountCurrency.ContractAddress}
@@ -2418,6 +2423,10 @@ Public Class SessionBasket
             Else
                 output = gas
             End If
+        End If
+
+        If Guarantee Then
+            output += usdAmount * 0.02
         End If
 
         Return Math.Ceiling(output * 100) / 100

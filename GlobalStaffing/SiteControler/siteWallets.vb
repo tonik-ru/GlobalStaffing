@@ -394,25 +394,31 @@ Public Class siteWallets
     Public Shared Function CalcTransferAmount(Request As HttpRequestMessage) As HttpResponseMessage
         Try
             Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-
+            Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
             Dim amount As Decimal = Val(ReqParams("txtAmount"))
-            Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
-            Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
+            Dim WalletFrom As Account = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
+            Dim WalletTo As Account = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
 
 
 
-            Dim CoinFrom = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
+            Dim CoinFrom = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
 
             Dim coinCode As String = If(WalletTo.CoinCode = "USD" OrElse WalletTo.CoinCode = "", "USDC", WalletTo.CoinCode)  'needed for debit Visa card, as its USD
-            Dim CoinTo = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = coinCode).Value
+            Dim CoinTo = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = coinCode).Value
+            Dim CoinCurrency = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
+            If CoinCurrency Is Nothing Then
+                CoinCurrency = New CryptoCoin With {.CoinCode = ReqParams("cboCurrency")}
+            End If
 
-            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
 
-            Dim usdcAmount As Decimal
-            If CoinCurrency.CoinCode = "USDC" Then
-                usdcAmount = Val(ReqParams("txtAmount"))
+            Dim Direction = Val(ReqParams("hSendType"))
+            Dim Gurantee =  (ReqParams("hGuarantee") = "2")
+
+            Dim usdAmount As Decimal
+            If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
+                usdAmount = Val(ReqParams("txtAmount"))
             Else
-                usdcAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", ReqParams("txtAmount")).GetAwaiter.GetResult())
+                usdAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", ReqParams("txtAmount")).GetAwaiter.GetResult())
             End If
 
             Dim profileId As Integer = 0
@@ -429,7 +435,7 @@ Public Class siteWallets
             '    fees = 0
             'Else
             fees = SessionBasket.GetTransferFee(
-                                        SessionBasket.CurrentVisitor.ActiveCustomer,
+                                        ActiveCustomer,
                                         WalletFrom,
                                         WalletTo,
                                         profileId,
@@ -437,28 +443,47 @@ Public Class siteWallets
                                         amount,
                                         CoinCurrency,
                                         CoinTo,
-                                        usdcAmount,
+                                        usdAmount,
                                         True,
-                                        Val(ReqParams("cboSpeed")))
+                                        Val(ReqParams("cboSpeed")),
+                                        Direction,
+                                        Gurantee)
             'End If
 
 
-            Dim fiatAmount As Decimal
             Dim fiatFees As Decimal
-
-            If CoinCurrency.CoinCode = "USDC" Then
-                fiatAmount = usdcAmount
+            Dim fiatAmount As Decimal
+            If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
+                fiatAmount = usdAmount
                 fiatFees = fees
             Else
-                fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, usdcAmount).GetAwaiter.GetResult())
+                fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, usdAmount).GetAwaiter.GetResult())
                 fiatFees = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fees).GetAwaiter.GetResult())
             End If
 
             Dim output As New Dictionary(Of String, String)
 
             output.Add("amount", fiatAmount)
-            output.Add("fees", fiatFees)
             output.Add("total", fiatAmount + fiatFees)
+
+            If Direction = 1 Then
+                output.Add("fromAmountFiat", fiatAmount)
+                output.Add("fromAmount", amount)
+                output.Add("fromAmountFiatTotal", fiatAmount + fiatFees)
+
+                output.Add("toAmountFiat", fiatAmount)
+                output.Add("toAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
+            Else
+                output.Add("fromAmountFiat", fiatAmount)
+                output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
+                output.Add("fromAmountFiatTotal", fiatAmount + fiatFees)
+
+                output.Add("toAmountFiat", fiatAmount)
+                output.Add("toAmount", amount)
+            End If
+
+
+            output.Add("fees", fiatFees)
             output.Add("fromID", WalletFrom.ID)
             output.Add("toID", WalletTo.ID)
             output.Add("CoinFrom", CoinFrom.CoinCode)
@@ -498,6 +523,7 @@ Public Class siteWallets
     Public Shared Function PrepareTransfer(Request As HttpRequestMessage) As HttpResponseMessage
         Dim errors As String = ""
         Dim ID As String = Web.HttpContext.Current.Request.Params("id")
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim html As New StringBuilder
 
         'If errors = "" Then
@@ -519,10 +545,10 @@ Public Class siteWallets
         Dim fromOpt2 As String = ""
         Dim initTitle As String = "Select account"
         Dim fromCurrency As String = ""
-        For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+        For Each X As Account In ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
                 Dim coin = New CryptoCoin With {.CoinCode = X.CoinCode}
-                Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, X.Address, X.CoinCode)
+                Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, X.Address, X.CoinCode)
                 Dim balance As Decimal = item.availableFiat
                 Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), SessionBasket.RoundingDigits(X.CoinCode))
                 Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
@@ -535,6 +561,10 @@ Public Class siteWallets
                 End If
             End If
         Next
+        If fromCurrency = "" Then
+            fromCurrency = ActiveCustomer.coinCode
+        End If
+
         html.Append("<span>" & initTitle & "</span>")
         html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         html.Append(fromOpt2)
@@ -548,7 +578,7 @@ Public Class siteWallets
 
 
         Dim toOpt As String = ""
-        For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+        For Each X As Account In ActiveCustomer.Accounts
             If X.IsTransferAllowed OrElse X.Type = eAccountType.StorageWallet Then
                 If X.IsTransferAllowed Then
                     toOpt &= ("<option value='" & X.ID & "' data-asset='" & X.CoinCode & "' data-view=''>" & X.DisplayName & "</Option>")
@@ -581,12 +611,13 @@ Public Class siteWallets
         ' 1 = sending 2 = receiving
 
 
-        For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & SessionBasket.RoundingDigits(C.Key) & "' onclick='setAmountLimits(""" & C.Key & """); calcTransferAmount(""switch"", this)'>" & C.Key & "</a>"
+        For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In ActiveCustomer.Coins
+            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & SessionBasket.RoundingDigits(C.Key) & "' onclick='setAmountLimits(""" & C.Key & """); calcTransferAmount(""switch"", this)'>" & C.Key & "</a>"
         Next
+        dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & ActiveCustomer.fiatCode & "' data-assetType='fiat' data-decimals='" & SessionBasket.RoundingDigits(ActiveCustomer.fiatCode) & "' onclick='setAmountLimits(""" & ActiveCustomer.fiatCode & """); calcTransferAmount(""switch"", this)'>" & ActiveCustomer.fiatCode & "</a>"
 
         dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='left middle' data-selectclose>
-                <span>" & If(fromCurrency <> "", fromCurrency, "USDC") & "</span>
+                <span>" & fromCurrency & "</span>
                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast transAssetsOpt'>
                     <span class='gs_cm_title'>Select an Asset</span>" & dd & "
                 </div>
@@ -602,9 +633,9 @@ Public Class siteWallets
                      <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
                     <input type='hidden' name='fromID' id='fromID' value='" & ID & "'/>
                     <input type='hidden' name='toID' id='toID' value=''/>
-                    <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & If(fromCurrency <> "", fromCurrency, "USDC") & "'/>
+                    <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & fromCurrency & "'/>
                     <input type='hidden' name='CoinTo' id='CoinTo' value=''/>
-                    <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & If(fromCurrency <> "", fromCurrency, "USDC") & "'/>
+                    <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & fromCurrency & "'/>
                      <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
 
         html.Append("<div class='row  mb-4'>")
@@ -727,7 +758,7 @@ Public Class siteWallets
                 Dim fees As Decimal = Val(ReqParams("hFee"))
                 Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, fiatAmount, fees)
                 If avail < 0 Then
-                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer.<br/>Maximum Amount: " & FormatCurrency(fiatAmount + avail) & If(CoinCurrency.isDollarCoin, "", "<br/>Trying to initiate: " & FormatCurrency(fiatAmount))})
+                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer.<br/>Maximum Amount: " & FormatCurrency(fiatAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>Trying to initiate: " & FormatCurrency(fiatAmount))})
                 End If
             Else
                 Dim fees As Decimal = Val(ReqParams("hFee"))
@@ -740,7 +771,7 @@ Public Class siteWallets
                 If errors.Count = 0 Then
                     Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, fiatAmount, 0)
                     If avail < 0 Then
-                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer.<br/>Maximum Amount: " & FormatCurrency(fiatAmount + avail) & If(CoinCurrency.isDollarCoin, "", "<br/>Trying to initiate: " & FormatCurrency(fiatAmount))})
+                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer.<br/>Maximum Amount: " & FormatCurrency(fiatAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>Trying to initiate: " & FormatCurrency(fiatAmount))})
                     End If
                 End If
             End If
@@ -807,6 +838,8 @@ Public Class siteWallets
         If validateResponse.StatusCode = Net.HttpStatusCode.OK Then
             Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
             Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
+            Dim Direction = Val(ReqParams("hSendType"))
+            Dim Gurantee = (ReqParams("hGuarantee") = "2")
 
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim Profile As DataRow = SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0)
@@ -880,15 +913,17 @@ Public Class siteWallets
             params.Add(New SqlParameter("@fromWallet", fromAddress))
             params.Add(New SqlParameter("@toWallet", toAddress))
             params.Add(New SqlParameter("@fromCoinCode", fromCoin))
-            If CoinCurrency.CoinCode = fromCoin Then
+            If CoinCurrency.isFiat = False AndAlso (Direction = 1 OrElse Gurantee) Then
                 params.Add(New SqlParameter("@fromAmount", amount))
                 params.Add(New SqlParameter("@fromAmountFixed", 1))
                 params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
-            ElseIf CoinCurrency.CoinCode = toCoin Then
+            End If
+            If CoinCurrency.isFiat = False AndAlso (Direction = 2 OrElse Gurantee) Then
                 params.Add(New SqlParameter("@toAmount", amount))
                 params.Add(New SqlParameter("@toAmountFixed", 1))
                 params.Add(New SqlParameter("@fromAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
-            Else
+            End If
+            If CoinCurrency.isFiat Then
                 params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
                 params.Add(New SqlParameter("@fromAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
             End If

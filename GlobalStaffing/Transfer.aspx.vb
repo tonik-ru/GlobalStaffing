@@ -133,7 +133,7 @@ Public Class Transfer
                 lnkWalletAddress.Visible = (lnkWalletAddress.HRef <> "")
 
                 Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins(pRow("toCoinCode"))
-                If coin.isDollarCoin Then
+                If coin.isFiat Then
                     hToPrice.Value = ""
                 Else
                     hToPrice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode.ToUpper, "USD", 1)).GetAwaiter.GetResult())

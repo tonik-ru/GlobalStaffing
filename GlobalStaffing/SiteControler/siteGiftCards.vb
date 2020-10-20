@@ -286,7 +286,8 @@ Public Class siteGiftCards
                                         outputCoin,
                                         usdcAmount,
                                         True,
-                                        Val(ReqParams("cboSpeed")))
+                                        Val(ReqParams("cboSpeed")),
+                                        1, False)
 
 
         Dim output As New Dictionary(Of String, String)
