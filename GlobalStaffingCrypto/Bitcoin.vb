@@ -73,7 +73,7 @@ Public Class Bitcoin
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
         Dim height = Await client.GetBlockCountAsync().ConfigureAwait(False)
 
-        Dim url = InsightUrl + "address/" + address + "?unspent=true"
+        Dim url = InsightUrl + "address/" + address + "?unspent=true&limit=100000"
         Dim jsonUtxo As String = Nothing
         Using wc As New WebClient()
             Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)

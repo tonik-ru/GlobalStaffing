@@ -272,7 +272,8 @@ Public Class BalanceTrackingHandler
                                         CoinTo,
                                         usdcAmount,
                                         True,
-                                        eTransferSpeed.Auto)
+                                        eTransferSpeed.Auto,
+                                        1, False)
 
         Dim avail As Decimal = SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Amount, fees)
         If avail < 0 Then

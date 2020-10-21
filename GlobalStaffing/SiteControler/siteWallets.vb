@@ -499,7 +499,11 @@ Public Class siteWallets
 
             Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
             Dim balance As Decimal = item.availableCoin
-            output.Add("maxCoinCurrency", CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, CoinCurrency.CoinCode, item.availableCoin).GetAwaiter.GetResult()))
+            If String.Compare(WalletFrom.CoinCode, CoinCurrency.CoinCode, True) Then
+                output.Add("maxCoinCurrency", balance)
+            Else
+                output.Add("maxCoinCurrency", CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, CoinCurrency.CoinCode, item.availableCoin).GetAwaiter.GetResult()))
+            End If
 
 
             Dim js As New JavaScriptSerializer()
