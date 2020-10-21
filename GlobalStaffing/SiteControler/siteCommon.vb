@@ -419,7 +419,7 @@ Public Class siteCommon
         Dim fromAccountID As Integer = Val(Params("fromID"))
         Dim toAccountID As Integer = Val(Params("toID"))
         Dim profileID As Integer = Val(Params("hProfileID"))
-        Dim output As Dictionary(Of String, String) = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, transactionAmount, fromAccountID)
+        Dim output As Dictionary(Of String, String) = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, transactionAmount, fromAccountID, toAccountID)
 
         Dim confirmation As String = ""
         If profileID > 0 Then

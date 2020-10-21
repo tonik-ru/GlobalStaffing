@@ -598,7 +598,7 @@ Public Class PendingTransactionHandler
             If newConfirmStatus <> eTransactionStatus.Cancelled Then
 
                 Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
-                Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat, 0)
+                Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat, 0, 0)
                 Dim feeFailed As Boolean = False
                 Select Case cf("result")
                     Case "fail"

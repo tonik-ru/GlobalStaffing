@@ -2492,7 +2492,7 @@ Public Class SessionBasket
             End If
         End Set
     End Property
-    Public Shared Function CheckFeeFunds(Customer As Customer, EstimateFees As Decimal, TransactionAmount As Decimal, FromAccountID As Integer) As Dictionary(Of String, String)
+    Public Shared Function CheckFeeFunds(Customer As Customer, EstimateFees As Decimal, TransactionAmount As Decimal, FromAccountID As Integer, ToAccountID As Integer) As Dictionary(Of String, String)
         Dim availableForFee As Decimal = SessionBasket.AvailableFeeFunds(Customer.ID).Value
         Dim output As New Dictionary(Of String, String)
         Dim fromWallet As Account = Customer.EntryWallet ' Customer.Accounts.FirstOrDefault(Function(x) x.ID = FromAccountID)
@@ -2519,11 +2519,15 @@ Public Class SessionBasket
         Dim availableWallet As Decimal = SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat
         'ElseIf fromWallet?.Type = 1 AndAlso need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat Then
         If need + TransactionAmount > availableWallet Then
-            output.Add("result", "fail")
             If TransactionAmount > availableWallet Then
+                output.Add("result", "fail")
                 output.Add("message", "Not Enough Available Funds")
-            Else
+            ElseIf ToAccountID = 0 OrElse fromWallet.ID <> ToAccountID Then  'alow to move money to primary account without fees
+                output.Add("result", "fail")
                 output.Add("message", "Not Enough Funds to replenish Fee Account")
+            Else
+                output.Add("result", "success")
+                output.Add("message", "")
             End If
         ElseIf need <= Customer.feeReplenishAmount Then
             output.Add("result", "success")

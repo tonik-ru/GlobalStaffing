@@ -120,14 +120,20 @@ Public Class DailyAgreementHandler
                     End Try
                     docBuilder.AddFieldByName("dt2", dtUS)
 
+                    Dim exc As Exception = Nothing
                     Try
                         Dim r5 = Await client.SendDocument(Template.Id, docBuilder.Build())
                         Dim id = r5.Document.Id
 
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)}).ConfigureAwait(False)
                     Catch ex As Exception
+                        exc = ex
                         Logger.Log("DailyAgreementHandler.RunAsync", "error making agreement " + ex.ToString)
                     End Try
+
+                    If exc IsNot Nothing Then
+                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@lastError", "making agreement: " & exc.Message)}).ConfigureAwait(False)
+                    End If
 
 
                     For Each T In g

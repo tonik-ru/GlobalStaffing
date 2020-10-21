@@ -163,6 +163,19 @@ Public Class SiteMaster
                 End If
 
                 hkyc.Value = SessionBasket.CurrentVisitor.User.KYCid
+                hLocale.Value = Request.UserLanguages.First
+                hCurrency.Value = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode
+                hCryptoDefault.Value = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode
+                hDecimal.Value = New Globalization.CultureInfo(hLocale.Value).NumberFormat.CurrencyDecimalSeparator
+                Select Case hCurrency.Value
+                    Case "USD"
+                        hCurrencyFormat.Value = "$x"
+                    Case "EUR"
+                        hCurrencyFormat.Value = "x€"
+                    Case "GBP"
+                        hCurrencyFormat.Value = "£x"
+                End Select
+
             Else
                 WelcomeText = "<a Class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
                 divAvailableFunds.Visible = False

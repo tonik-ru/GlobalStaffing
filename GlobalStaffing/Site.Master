@@ -429,9 +429,9 @@
         <asp:HiddenField runat="server" ClientIDMode="Static" ID="hkyc" Value="" />
 
         <asp:HiddenField runat="server" ClientIDMode="Static" ID="hDecimal" Value="." />
+        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hCurrencyFormat" Value="$x" />
         <asp:HiddenField runat="server" ClientIDMode="Static" ID="hCurrency" Value="USD" />
         <asp:HiddenField runat="server" ClientIDMode="Static" ID="hCryptoDefault" Value="USDC" />
-        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hCurrencyFormat" Value="$x" />
         <asp:HiddenField runat="server" ClientIDMode="Static" ID="hLocale" Value="en-US" />
     </form>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.css" />
