@@ -233,6 +233,7 @@
                     decimals = parseInt(cboCurrency.getAttribute("data-decimals"));
                 }
                 let amountInclDecimal = Math.fixRounding(parseFloat(INPUT.value).toFixed(decimals), decimals);
+
                 /* prevent amount of zero or empty to trigger server */
                 if (INPUT.value == "" || INPUT.value <= 0) {
                     INPUT.setAttribute("data-val", "") // clear previous INPUT amount

@@ -5,11 +5,15 @@ Math.fixRounding = function fixRounding(value, precision) {
     return Math.round(value * power) / power;
 }
 
-const formatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2
-});
+function formatter(number, abbr, decimals, locale) {
+    let f = new Intl.NumberFormat(hLocale, {
+        style: 'currency',
+        currency: currencyAbbr,
+        minimumFractionDigits: hDecimalsLength
+    });
+    alert(f.format(number))
+}
+
 
 function removeParams(sParam) {
     var url = window.location.href.split('?')[0] + '?';
