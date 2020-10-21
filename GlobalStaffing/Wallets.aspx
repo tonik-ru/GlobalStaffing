@@ -199,9 +199,9 @@
                 }
             }
 
-            let input = x || "";
-            if (input == "" || input == "switch") {
-                input = x0("#txtAmount");
+            let INPUT = x || "";
+            if (INPUT == "" || INPUT == "switch") {
+                INPUT = x0("#txtAmount");
             }
             let clicked = t || "";
             let isSwitch = false;
@@ -215,43 +215,42 @@
                 body.classList.remove("pc");
                 loading ? loading.classList.add("visible") : void 0;
 
-                let elCV = input.getAttribute("data-val") || "";
+                let elCV = INPUT.getAttribute("data-val") || "";
                 let cboCurrency = document.getElementById("cboCurrency");
                 let decimals = 2;
 
-                input.blur();
+                INPUT.blur();
 
+                /* set decimals of currency - clicked asset change */
                 if (isSwitch && cboCurrency && clicked != "") {
                     if (clicked.getAttribute("data-decimals")) {
                         cboCurrency.setAttribute("data-decimals", clicked.getAttribute("data-decimals"))
                     }
                 }
 
+                /* include decimals on amount */
                 if (cboCurrency && cboCurrency.getAttribute("data-decimals")) {
                     decimals = parseInt(cboCurrency.getAttribute("data-decimals"));
                 }
-                let v = Math.fixRounding(parseFloat(input.value).toFixed(decimals), decimals);
-
-                if (input.value == "" || input.value <= 0) {
-                    let estm = document.querySelector(".transferFunds_estimate");
-                    if (estm) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        estm.innerHTML = "$0.00";
-                        input.setAttribute("data-val", "")
-                        return false;
-                    }
+                let amountInclDecimal = Math.fixRounding(parseFloat(INPUT.value).toFixed(decimals), decimals);
+                /* prevent amount of zero or empty to trigger server */
+                if (INPUT.value == "" || INPUT.value <= 0) {
+                    INPUT.setAttribute("data-val", "") // clear previous INPUT amount
+                    resetEstimate(); // clear estimates
+                    return false;
                 }
 
-                input.value = v;
+                INPUT.value = amountInclDecimal;
 
+                /* if amount didn't change don't go to server */
                 if (elCV != "" && !isSwitch) {
-                    if (elCV == v) {
+                    if (elCV == amountInclDecimal) {
                         loading ? loading.classList.remove("visible") : void 0;
                         return false;
                     }
                 }
                 
-                input.setAttribute("data-val", v);
+                INPUT.setAttribute("data-val", amountInclDecimal);
 
                 head.ready(["jquery"], function () {
                     $.ajax({
@@ -269,9 +268,9 @@
                             let CoinCurrency = data['CoinCurrency'] || "";
 
                             if (reFocusInput) {
-                                input.click();
-                                input.focus();
-                                console.log("input focused");
+                                INPUT.click();
+                                INPUT.focus();
+                                console.log("INPUT focused");
                             }
 
                             /* save amount in local storage for confirmation/2fa */

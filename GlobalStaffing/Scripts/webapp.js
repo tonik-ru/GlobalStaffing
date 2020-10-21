@@ -3173,9 +3173,32 @@ var processAction = {
                 let pass = true;
                 frmFields.each(function () {
                     let f = $(this);
-                    if (f.val() == "" && !f[0].disabled) {
-                        f.addClass("error");
-                        pass = false;
+                    let fnt = f[0].nodeName;
+                    if (fnt == "INPUT") {
+                        if (f.val() == "" && !f[0].disabled) {
+                            f.addClass("error");
+                            pass = false;
+                            eventListeners(f[0], "error");
+                        }
+                    } else if (fnt == "SELECT" && !f[0].disabled) {
+                        let fSelOpt = f[0].options[f[0].selectedIndex];
+                        if (fSelOpt) {
+                            let valAttr = fSelOpt.getAttribute("value") || "";
+                            if (valAttr == "" || valAttr == "0" || valAttr == 0) {
+                                f.addClass("error");
+                                if (!f.is("visible")) {
+                                    let fID = f.attr("ID");
+                                    // also check for alternative dropdown (gscontextmenu) and mark error
+                                    let alterDD = x0("[data-update='" + fID + "']");
+                                    if (alterDD) {
+                                        alterDD.classList.add("req");
+                                        alterDD.classList.add("error");
+                                    }
+                                }
+                                eventListeners(f[0], "error");
+                                pass = false;
+                            }  
+                        }
                     }
                 });
 
@@ -3317,11 +3340,57 @@ function paErrorResponse(data, ajax, pass) {
     return false;
 }
 
+function eventListeners(element, command) {
+    if (element) {
+        let cmd = command || "";
+        switch (cmd) {
+            case "error":
+                let eType = element.nodeName;
+                if (eType == "INPUT") {
+                    element.addEventListener('keyup', function (e) {
+                        element.classList.remove("error");
+                        element.removeEventListener("keyup", arguments.callee);
+                    });
+                } else if (eType == "SELECT") {
+                    let eID = element.getAttribute("ID") || "";
+                    let alterDD = x0("[data-update='" + eID + "']");
+                    element.addEventListener('click', function (e) {
+                        element.classList.remove("error");
+                        element.removeEventListener("click", arguments.callee);
+                    });
+                    if (alterDD) {
+                        alterDD.addEventListener('click', function (e) {
+                            alterDD.classList.remove("error");
+                            alterDD.removeEventListener("click", arguments.callee);
+                            if (element) {
+                                element.classList.remove("error");
+                                element.removeEventListener("click", arguments.callee);
+                            }
+                        });
+                    }
+                } 
+                break;
+        }
+
+    }
+}
+
 function resetEstimate() {
+    loading ? loading.classList.remove("visible") : void 0;
+
     let hfee = x("#hFee");
     let hTransactionAmount = x("#hTransactionAmount");
     hfee.forEach(function (hfe) { hfe.value = "0"; });
     hTransactionAmount.forEach(function (hta) { hta.value = "0"; });
+
+    let transfers_sendFiat = x0(".transfers_send_est_fiat");
+    let transfers_sendCoin = x0(".transfers_send_est_coin");
+    let transfers_receiveFiat = x0(".transfers_receive_est_fiat");
+    let transfers_receiveCoin = x0(".transfers_receive_est_coin");
+    if (transfers_sendFiat) { transfers_sendFiat.innerText = "0.00"; }
+    if (transfers_sendCoin) { transfers_sendCoin.innerText = "--"; }
+    if (transfers_receiveFiat) { transfers_receiveFiat.innerText = "0.00"; }
+    if (transfers_receiveCoin) { transfers_receiveCoin.innerText = "--"; }
 }
 
 function genericReturn(data) {

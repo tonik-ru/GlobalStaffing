@@ -573,8 +573,8 @@ Public Class siteWallets
 
         html.Append("<span class='transferFunds_lbl'>To Account</span>")
         html.Append("<div class='gsContextMenu funds_show s__2 to mb-4' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboTo'>
-            <span>Select account</span>
-            <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
+                        <span>Select account</span>
+                        <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
 
 
         Dim toOpt As String = ""
@@ -589,7 +589,7 @@ Public Class siteWallets
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none' onchange='viewOnlyCheck(); matchOut()'><option value disabled>To Account</option>" & toOpt & "</select>")
+        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none req' onchange='viewOnlyCheck(); matchOut()'><option value='0'>Select Account</option>" & toOpt & "</select>")
 
         html.Append("<span class='viewOnlyWarning df p10 d-none'><span class='p10'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span> <span>Transfering to <strong>""view only""</strong> wallet. <br>Funds can't be retrieved.</span></span>")
 
@@ -689,8 +689,8 @@ Public Class siteWallets
         html.Append("       <div class='transfers_receive_est w50 fr cr text-center'>")
         html.Append("           <label class='db'>Recipient</label>")
         html.Append("           <label class='db small'>Receiving Amount</label>")
-        html.Append("           <span class='transfers_send_est_fiat db'>$0.00</span>")
-        html.Append("           <span class='transfers_send_est_coin db'>--</span>")
+        html.Append("           <span class='transfers_receive_est_fiat db'>$0.00</span>")
+        html.Append("           <span class='transfers_receive_est_coin db'>--</span>")
         html.Append("       </div>") 'end transfers_receive_est
         html.Append("   </div>") 'end transfers_summary
         html.Append("</div>") 'end app_pop_bottom

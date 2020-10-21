@@ -178,6 +178,8 @@
     <script>
         body = x0("body");
         appVersion = <%=version %>;
+        decimalSymbol = x0("hDecimal").value;
+        currencyFormat = x0("hCurrencyFormat").value;
         if (body.classList.contains("altStyle")) {
             document.documentElement.classList.add("altStyle");
         } else {
