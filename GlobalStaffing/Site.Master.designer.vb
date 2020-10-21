@@ -140,6 +140,15 @@ Partial Public Class SiteMaster
     Protected WithEvents hCurrency As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hCryptoDefault control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hCryptoDefault As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''hCurrencyFormat control.
     '''</summary>
     '''<remarks>
