@@ -472,7 +472,11 @@ Public Class siteWallets
                 output.Add("toAmount", 0)
             ElseIf Direction = 1 Then
                 output.Add("fromAmountFiat", fiatAmount)
-                output.Add("fromAmount", amount)
+                If CoinFrom.CoinCode = CoinCurrency.CoinCode Then
+                    output.Add("fromAmount", amount)
+                Else
+                    output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
+                End If
                 output.Add("fromAmountFiatTotal", fiatAmount + fiatFees)
 
                 output.Add("toAmountFiat", fiatAmount)
