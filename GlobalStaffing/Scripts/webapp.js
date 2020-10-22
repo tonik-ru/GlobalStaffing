@@ -1,19 +1,30 @@
-﻿var isMouseDown = false;
+﻿var loading = x0(".loadingAnimation");
+var txtAmountWrap = x0(".txtAmountWrap");
+
+var isMouseDown = false;
 
 Math.fixRounding = function fixRounding(value, precision) {
     var power = Math.pow(10, precision || 0);
     return Math.round(value * power) / power;
 }
 
-function formatter(number, abbr, decimals, locale) {
+function formatter(number, abbr, decimals) {
+    let f2 = abbr || currencyAbbr;
+    let f3 = decimals || 2;
     let f = new Intl.NumberFormat(hLocale, {
         style: 'currency',
-        currency: currencyAbbr,
-        minimumFractionDigits: hDecimalsLength
+        currency: f2,
+        minimumFractionDigits: f3
     });
-    alert(f.format(number))
+    return f.format(Math.fixRounding(number, f3));
 }
 
+function formatterCrypto(number, abbr, decimals) {
+    let f2 = abbr || hCryptoDefault;
+    let f3 = decimals || 2;
+    let n = Math.fixRounding(number, f3);
+    return n + " " + f2;
+}
 
 function removeParams(sParam) {
     var url = window.location.href.split('?')[0] + '?';
@@ -279,7 +290,6 @@ function requestAjaxRemoveUrl() {
     return action
 }
 
-var loading = document.querySelector(".loadingAnimation");
 function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTitle, redirectAfterSave) {
     loading ? loading.classList.add("visible") : void 0;
     var el = "";
@@ -1858,6 +1868,7 @@ function gsContextMenu(element, event) {
 
                     if (value != "") {
                         var generic = cb.attr("data-update");
+                        let updateAlso = cb.attr("data-update2") || "";
 
                         /* update a single element */
                         if (generic.indexOf("(") <= 0) {
@@ -1897,8 +1908,26 @@ function gsContextMenu(element, event) {
                                     if (!keepOriginalLabel) {
                                         cb.children("span").html(fOpt.html());
                                     }
+                                    let newEvent = new Event('change');
+                                    gControl[0].dispatchEvent(newEvent);
                                 }
                             }
+
+                            if (updateAlso != "") {
+                                var gControl = $("#" + updateAlso);
+                                if (gControl[0] && gControl[0].nodeName == "SELECT") {
+                                    let selOption = gControl.find("option[value='" + value + "']");
+                                    gControl.find("option").prop('selected', false).removeAttr("selected");
+                                    gControl.val(value);
+                                    selOption.prop('selected', true);
+                                    selOption.attr("selected", "selected");
+                                    gControl.change();
+                                    gControl.click();
+                                } else {
+                                    gControl.val(value);
+                                }
+                            }
+
                         } else {
                             /* update run function */
                             execute({ dataF: generic, dataP: passTarget });
@@ -2072,7 +2101,7 @@ function refreshHeadAmount() {
                     head.load({ gs: "/Scripts/growl/growl-notification.min.js" }, { gc: "/Scripts/growl/light-theme.min.css" }, function () {
                         GrowlNotification.notify({
                             title: 'Balance Updated.',
-                            description: 'Your new account balance: <b>' + formatter.format(newAmount) + "</b>.<br/><span class='smaller'>Your old account balance: " + formatter.format(prevAmount) + "</span>",
+                            description: 'Your new account balance: <b>' + formatter(newAmount) + "</b>.<br/><span class='smaller'>Your old account balance: " + formatter.format(prevAmount) + "</span>",
                             type: 'alert',
                             image: {
                                 visible: true,
@@ -2731,99 +2760,6 @@ function showAddressQR(address, url, displayname) {
     return false
 }
 
-function matchOut() {
-    /* Show approriate currencies */
-    let cboFrom = x0("#cboFrom");
-    let cboFromSV = "";
-    if (cboFrom) {
-        cboFromSV = cboFrom.options[cboFrom.selectedIndex].value;
-    }
-    let cboFromAst = "";
-    if (cboFrom) {
-        cboFromAst = cboFrom.options[cboFrom.selectedIndex].getAttribute("data-asset");
-    }
-    let cboTo = x0("#cboTo");
-    let cboToSV = "";
-    let cboToAst = "";
-    if (cboTo) {
-        cboToSV = cboTo.options[cboTo.selectedIndex].value || "";
-        cboToAst = cboTo.options[cboTo.selectedIndex].getAttribute("data-asset") || "";
-    }
-    let assets = x(".transAssetsOpt a[value]");
-    let txtAmount = x0("#txtAmount");
-    let transAssetsCurLbl = x0(".transAssetsMenu > span");
-    let cboCurrency = x0("#cboCurrency");
-
-    if (transAssetsCurLbl) {
-        transAssetsCurLbl.innerHTML = cboFromAst;
-    }
-    if (cboCurrency) {
-        cboCurrency.value = cboFromAst;
-    }
-
-    /* populate extra fileds */
-    let fromID = x0("#fromID");
-    let toID = x0("#toID");
-    let CoinFrom = x0("#CoinFrom");
-    let CoinTo = x0("#CoinTo");
-    let CoinCurrency = x0("#CoinCurrency");
-
-    if (fromID) { fromID.value = cboFromSV; }
-    if (toID) { toID.value = cboToSV; }
-    if (CoinFrom) { CoinFrom.value = cboFromAst; }
-    if (CoinTo) { CoinTo.value = cboToAst; }
-    if (CoinCurrency) { CoinCurrency.value = cboFromAst; }
-
-
-    if (txtAmount && assets) {
-        if (cboFromSV != "" && cboToSV != "") {
-            let AstOptUDefault = x(".transAssetsOpt a[value='USDC']");
-
-            if (cboFromAst == "USDC" && cboToAst == "USDC") {
-                assets.forEach(function (el) {
-                    el.classList.add("d-none");
-                    if (AstOptUDefault.length > 0) {
-                        AstOptUDefault[0].classList.remove("d-none");
-                    }
-                });
-            } else {
-                assets.forEach(function (el) {
-                    el.classList.add("d-none");
-                    let tFrom = x(".transAssetsOpt a[value='" + cboFromAst + "']");
-                    let tTo = x(".transAssetsOpt a[value='" + cboToAst + "']");
-                    if (tFrom.length > 0) {
-                        tFrom[0].classList.remove("d-none");
-                    }
-                    if (tTo.length > 0) {
-                        tTo[0].classList.remove("d-none");
-                    }
-                });
-            }
-            if (AstOptUDefault.length > 0) {
-                AstOptUDefault[0].classList.remove("d-none");
-            }
-            if (txtAmount.value != "") {
-                calcTransferAmount();
-            }
-        } else {
-            assets.forEach(function (el) {
-                el.classList.add("d-none");
-            });
-            let AstOpt = x(".transAssetsOpt a[value='" + cboFromAst + "']");
-            if (AstOpt.length > 0) {
-                AstOpt[0].classList.remove("d-none");
-            }
-        }
-    }
-}
-
-function transFundsMaxAmount() {
-    let txtAmount = document.getElementById("txtAmount");
-    let cboFrom = document.getElementById("cboFrom");
-    txtAmount.removeAttribute("max");
-    let max = cboFrom.options[cboFrom.selectedIndex].getAttribute("data-av");
-    txtAmount.setAttribute("max", parseFloat(max).toFixed(2));
-}
 
 
 function feeValidateV2(data) {
@@ -2896,7 +2832,7 @@ function feeValidateV2(data) {
         } else if (result == "confirm") {
             popIt("form", "single", 440, "Fee Charge Confirmation", {
                 icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
-                text: "<span class='db text-center'>Please confirm a charge of <b>" + formatter.format(needed) + "</b> to replenish your Fee Account and complete this transaction.</span>",
+                text: "<span class='db text-center'>Please confirm a charge of <b>" + formatter(needed) + "</b> to replenish your Fee Account and complete this transaction.</span>",
                 footlink: [{ name: "Confirm", onclick: "pa(\"" + pass + "\", true)" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
             }, "", true);
         }
@@ -2965,7 +2901,7 @@ function feeValidate(a) {
         } else if (result == "confirm") {
             popIt("form", "single", 440, "Fee Charge Confirmation", {
                 icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
-                text: "<span class='db text-center'>Please confirm a charge of <b>" + formatter.format(needed) + "</b> to replenish your Fee Account and complete this transaction.</span>",
+                text: "<span class='db text-center'>Please confirm a charge of <b>" + formatter(needed) + "</b> to replenish your Fee Account and complete this transaction.</span>",
                 footlink: [{ name: "Confirm", onclick: "show2fa(\"popItPassObject\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }],
                 passObject: btnDataset
             }, "", true);
@@ -3344,6 +3280,419 @@ function paErrorResponse(data, ajax, pass) {
     return false;
 }
 
+/* TRANSFERS CALCULATIONS - ESTIMATES */
+var transCalcTmr;
+function tc(command, event, element) {
+    let e1 = event || "";
+    let e2 = element || "";
+    transfersCalculate.match(command, e1, e2);
+    //clearTimeout(transCalcTmr);
+    //transCalcTmr = setTimeout(function () {
+        
+    //}, 100);
+}
+
+var transfersCalculate = {
+    match: function (command, event, element) {        
+        if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
+        var reFocusInput = true;
+        var isSwitch = false;
+        let assetDDItems = "";
+        let assetArray = "";
+        let AMOUNT = x0("#txtAmount");
+        let assetDD = x0("[data-update='cboCurrency']");
+        let CoinFromV = x0("#CoinFrom").value;
+        let CoinToV = x0("#CoinTo").value;
+        let CoinCurrency = x0("#CoinCurrency");
+
+        if (isMobile) {
+            reFocusInput = false;
+            if (ev instanceof KeyboardEvent) {
+                reFocusInput = true;
+            }
+        }
+
+        if (event == "switch") {
+            isSwitch = true;
+        }
+
+        /* COMMAND PROCESS -- ADD NEW SCREENS HERE */
+        switch (command) {
+            case "transferfunds":
+                transfersCalculate.setup({
+                    action: "walletCalcTransferAmount",
+                    amount: "txtAmount",
+                    precheck: "",
+                    form: "frmEdit",
+                    execute: "tcPopulate",
+                    executeArg: "data",
+                    isSwitch: isSwitch,
+                    event: event,
+                    reFocusInput: reFocusInput,
+                    element: element
+                });
+                break;
+
+            case "fromaccount":
+                let cboFrom = x0("#cboFrom");
+                let fromID = x0("#fromID");
+                let CoinFrom = x0("#CoinFrom");
+                let cboFromSelected = cboFrom.options[cboFrom.selectedIndex];
+                // Update Server Fields
+                CoinFrom.value = cboFromSelected.getAttribute("data-asset");
+                fromID.value = cboFromSelected.value;
+
+                tc("clearamount");
+                tc("matchassets", "switch");
+
+                break;
+
+            case "toaccount":
+                let cboTo = x0("#cboTo");
+                let toID = x0("#toID");
+                let coinTo = x0("#CoinTo");
+                let cboToSelected = cboTo.options[cboTo.selectedIndex];
+                let viewOnly = cboToSelected.getAttribute("data-view");
+                let voWarn = x0(".viewOnlyWarning");
+                // Update Server Fields
+                coinTo.value = cboToSelected.getAttribute("data-asset");
+                toID.value = cboToSelected.value;
+
+                // transfer into read only wallet warning
+                if (viewOnly == "view" && voWarn) {
+                    voWarn.classList.remove("d-none");
+                } else {
+                    voWarn.classList.add("d-none");
+                }
+
+                tc("clearamount");
+                tc("matchassets", "switch");
+
+                break;
+
+            case "clearamount":
+                if (!AMOUNT) { AMOUNT = x0(".txtAmount"); }
+                if (!AMOUNT) { AMOUNT = x0("input[onkeyup^='tc']"); }
+                if (AMOUNT) {
+                    AMOUNT.value = "";
+                    AMOUNT.setAttribute("data-val", "");
+                }
+                break;
+
+            case "matchassets":
+                // match available assets
+                CoinFromV = x0("#CoinFrom").value;
+                CoinToV = x0("#CoinTo").value;
+                assetDDItems = assetDD.querySelectorAll(".gs_cm_item");
+                assetArray = [CoinFromV, CoinToV, hCryptoDefault];
+
+                assetDDItems.forEach(function (asset) {
+                    var assetV = asset.getAttribute("value");
+                    if (assetArray.includes(assetV)) {
+                        asset.style.display = "";
+                    } else {
+                        asset.style.display = "none";
+                    }
+                });
+                break;
+            case "sendamounttype":
+                assetDDItems = assetDD.querySelectorAll(".gs_cm_item");
+                let hSendType = x0("#hSendType").value || "1";
+                CoinFromV = x0("#CoinFrom").value;
+                CoinToV = x0("#CoinTo").value;
+                assetArray = [CoinFromV, CoinToV, hCryptoDefault];
+
+                tc("clearamount");
+                tc("resetEstimate");
+
+                assetDDItems.forEach(function (asset) {
+                    let assetType = asset.getAttribute("data-assettype");
+                    var assetV = asset.getAttribute("value");
+                    if ((assetType == 'crypto' || hSendType == "1") && assetArray.includes(assetV)) {
+                        asset.style.display = "";
+                    } else {
+                        if (hSendType == "2") {
+                            asset.style.display = "none";
+                        }
+                    }
+                });
+                break;
+
+            case "resetEstimate":
+                loading ? loading.classList.remove("visible") : void 0;
+                txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+
+                let hfee = x("#hFee");
+                let hTransactionAmount = x("#hTransactionAmount");
+                hfee.forEach(function (hfe) { hfe.value = "0"; });
+                hTransactionAmount.forEach(function (hta) { hta.value = "0"; });
+
+                let transfers_sendFiat = x0(".transfers_send_est_fiat");
+                let transfers_sendCoin = x0(".transfers_send_est_coin");
+                let transfers_receiveFiat = x0(".transfers_receive_est_fiat");
+                let transfers_receiveCoin = x0(".transfers_receive_est_coin");
+                let transfers_send_fee = x0(".transfers_send_fee");
+                if (transfers_sendFiat) { transfers_sendFiat.innerText = "0.00"; }
+                if (transfers_sendCoin) { transfers_sendCoin.innerText = "--"; }
+                if (transfers_receiveFiat) { transfers_receiveFiat.innerText = "0.00"; }
+                if (transfers_receiveCoin) { transfers_receiveCoin.innerText = "--"; }
+                if (transfers_send_fee) { transfers_send_fee.innerText = "--"; transfers_send_fee.style.display = "none"; }
+                break;
+
+            case "setmaximums":
+                if (!AMOUNT) { AMOUNT = x0(".txtAmount"); }
+                if (!AMOUNT) { AMOUNT = x0("input[onkeyup^='tc']"); }
+                if (AMOUNT) {
+                    let cboFrom = x0("#cboFrom");
+                    AMOUNT.removeAttribute("max");
+                    let max = cboFrom.options[cboFrom.selectedIndex].getAttribute("data-av");
+                    AMOUNT.setAttribute("max", parseFloat(max).toFixed(2));
+                }                
+                break;
+        }
+    }, setup: function (options) {
+        tcSettings = $.extend({
+            action: "",
+            precheck: "",
+            form: "",
+            execute: "",
+            executeArg: "",
+            isSwitch: false,
+            event: "",
+            reFocusInput: true,
+            element: ""
+        }, options);
+
+        txtAmountWrap = x0(".txtAmountWrap");
+
+        /* ///// PRECHECK ////// */
+        if (tcSettings.precheck != "") {
+            let frm = $("#" + tcSettings.precheck);
+            if (frm.length <= 0) {
+                frm = $("." + tcSettings.precheck);
+            }
+            if (frm.length > 0) {
+                let frmFields = frm.find(".req");
+                let pass = true;
+                frmFields.each(function () {
+                    let f = $(this);
+                    let fnt = f[0].nodeName;
+                    if (fnt == "INPUT") {
+                        if (f.val() == "" && !f[0].disabled) {
+                            f.addClass("error");
+                            pass = false;
+                            eventListeners(f[0], "error");
+                        }
+                    } else if (fnt == "SELECT" && !f[0].disabled) {
+                        let fSelOpt = f[0].options[f[0].selectedIndex];
+                        if (fSelOpt) {
+                            let valAttr = fSelOpt.getAttribute("value") || "";
+                            if (valAttr == "" || valAttr == "0" || valAttr == 0) {
+                                f.addClass("error");
+                                if (!f.is("visible")) {
+                                    let fID = f.attr("ID");
+                                    // also check for alternative dropdown (gscontextmenu) and mark error
+                                    let alterDD = x0("[data-update='" + fID + "']");
+                                    if (alterDD) {
+                                        alterDD.classList.add("req");
+                                        alterDD.classList.add("error");
+                                    }
+                                }
+                                eventListeners(f[0], "error");
+                                pass = false;
+                            }
+                        }
+                    }
+                });
+
+                let estm1 = document.querySelector(".transferFunds_estimate");
+                let estm2 = document.querySelector(".feeTermEst");
+                if (estm1 && estm1.innerHTML == "$0.00") { pass = false; }
+                if (estm2 && estm2.innerHTML == "") { pass = false; }
+                if (!pass) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    return false;
+                }
+            }
+        }
+        /* ///// END PRECHECK ///// */
+
+        /* ///// ACTION ///// */
+        if (tcSettings.action != "") {
+            var valData = "";
+            AMOUNT = x0("#" + tcSettings.amount);
+            let isSwitch = tcSettings.isSwitch;
+            let element = tcSettings.element;
+
+            if (!AMOUNT) { AMOUNT = x0("." + tcSettings.amount); }
+            if (!AMOUNT) { AMOUNT = x0("#txtAmount"); }
+            if (!AMOUNT) { return false;}
+
+            body.classList.add("pc");
+
+            if (isSwitch) {
+                loading ? loading.classList.add("visible") : void 0;
+            }
+
+            let elCV = AMOUNT.getAttribute("data-val") || "";
+            let cboCurrency = x0("#cboCurrency");
+            let decimals = 2;
+
+            //AMOUNT.blur();
+
+            /* set decimals of currency - element - clicked asset change */
+            if (isSwitch && cboCurrency && element != "") {
+                if (element.getAttribute("data-decimals")) {
+                    cboCurrency.setAttribute("data-decimals", element.getAttribute("data-decimals"))
+                }
+            }
+
+            /* include decimals on amount */
+            if (cboCurrency && cboCurrency.getAttribute("data-decimals")) {
+                decimals = parseInt(cboCurrency.getAttribute("data-decimals"));
+            }
+            let amountInclDecimal = Math.fixRounding(parseFloat(AMOUNT.value).toFixed(decimals), decimals);
+
+            /* PREVENT amount of ZERO or EMPTY to trigger server */
+            let fromID = x0("#fromID");
+            let toID = x0("#toID");
+            if (AMOUNT.value == "" || AMOUNT.value == "0" || fromID.value == "" || toID.value == "") {
+                loading ? loading.classList.remove("visible") : void 0;
+                txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+                AMOUNT.setAttribute("data-val", "") // clear previous AMOUNT amount
+                tc("resetEstimate");
+                body.classList.remove("pc");
+                return false;
+            }
+
+            /* if amount didn't change don't go to server */
+            if (elCV != "" && !isSwitch) {
+                if (elCV == amountInclDecimal) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+                    body.classList.remove("pc");
+                    return false;
+                }
+            }
+
+            AMOUNT.setAttribute("data-val", amountInclDecimal);
+
+            clearTimeout(transCalcTmr);
+            transCalcTmr = setTimeout(function () {
+                if (tcSettings.form != "") {
+                    var validateO = "";
+                    if (tcSettings.form == "page") {
+                        validateO = $("form");
+                    } else {
+                        validateO = $("#" + tcSettings.form);
+                        if (validateO.length <= 0) {
+                            validateO = $("." + tcSettings.form);
+                        }
+                    }
+                    if (validateO.length > 0) {
+                        if (validateO[0].tagName == "FORM") {
+                            valData = validateO.serialize();
+                        }
+                    }
+                }
+
+                if (!isSwitch) {
+                    // amount input loader --- overlay loading already rendered if switch
+                    txtAmountWrap ? txtAmountWrap.classList.add("loading") : void 0;
+                }
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/" + tcSettings.action,
+                    data: valData,
+                    success: function (data) {
+                        tcPopulate(data);
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+                        body.classList.remove("pc");
+                        paErrorResponse(data, this);
+                    }
+                });
+            }, 800);
+
+        }
+        /* ///// END ACTION ///// */
+    }
+}
+
+function tcPopulate(data) {
+    let total = data['total'] || "";
+    let fees = data['fees'] || "";
+    let amount = data['amount'] || "";
+    let fromID = data['fromID'] || "";
+    let toID = data['toID'] || "";
+    let CoinFrom = data['CoinFrom'] || "";
+    let CoinTo = data['CoinTo'] || "";
+    let CoinCurrency = data['CoinCurrency'] || "";
+    let fromAmountFiatTotal = data['fromAmountFiatTotal'] || "";
+    let fromAmountFiat = data['fromAmountFiat'] || "";
+    let fromAmount = data['fromAmount'] || "";
+    let toAmountFiat = data['toAmountFiat'] || "";
+    let toAmount = data['toAmount'] || "";
+    let decimalLength = cboCurrency.getAttribute("data-decimals") || 2; 
+
+    /* save amount in local storage for confirmation/2fa */
+    localStorage.setItem("sendAmount", amount);
+
+    loading ? loading.classList.remove("visible") : void 0;
+    txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+    body.classList.remove("pc");
+
+    x0("#hFee").value = fees;
+    x0("#fromID").value = fromID;
+    x0("#toID").value = toID;
+    x0("#CoinFrom").value = CoinFrom;
+    x0("#CoinTo").value = CoinTo;
+    x0("#CoinCurrency").value = CoinCurrency;
+    x0("#hTransactionAmount").value = amount;
+
+    /* Render Summary Box */
+    let transfers_send_est = x0(".transfers_send_est");
+    let transfers_send_fee = x0(".transfers_send_fee");
+    let transfers_receive_est = x0(".transfers_receive_est");
+
+    /* populate from estimate */
+    if (transfers_send_est) {
+        x0(".transfers_send_est_fiat").innerText = formatter(fromAmountFiatTotal);
+        let transfers_send_est_coin = x0(".transfers_send_est_coin");
+        /* show from coin estimate if currency is different */
+        if (fromAmount == fromAmountFiat) {
+            transfers_send_est_coin.style.display = "none";
+        } else {
+            transfers_send_est_coin.style.display = "";
+            transfers_send_est_coin.innerText = formatterCrypto(fromAmount, CoinFrom, decimalLength);
+        }
+    }
+    if (transfers_send_fee) {
+        transfers_send_fee.innerText = "Fee: " + formatter(fees);
+        transfers_send_fee.style.display = "block";
+    }
+
+    /* populate to estimate */
+    if (transfers_receive_est) {
+        x0(".transfers_receive_est_fiat").innerText = formatter(toAmountFiat);
+        x0(".transfers_receive_est_coin").innerText = formatterCrypto(toAmount, CoinTo, decimalLength );
+    }    
+
+    /* remove loading on amount input */
+    var txtAmountWrap = x0(".txtAmountWrap");
+    if (txtAmountWrap) {
+        txtAmountWrap.classList.remove("loading");
+    }
+
+    let ob = x0(".OverlayBox");
+    if (ob) {
+        overlayBox.resize();
+        overlayBox.setsize();
+    }
+}
+
 function eventListeners(element, command) {
     if (element) {
         let cmd = command || "";
@@ -3377,24 +3726,6 @@ function eventListeners(element, command) {
         }
 
     }
-}
-
-function resetEstimate() {
-    loading ? loading.classList.remove("visible") : void 0;
-
-    let hfee = x("#hFee");
-    let hTransactionAmount = x("#hTransactionAmount");
-    hfee.forEach(function (hfe) { hfe.value = "0"; });
-    hTransactionAmount.forEach(function (hta) { hta.value = "0"; });
-
-    let transfers_sendFiat = x0(".transfers_send_est_fiat");
-    let transfers_sendCoin = x0(".transfers_send_est_coin");
-    let transfers_receiveFiat = x0(".transfers_receive_est_fiat");
-    let transfers_receiveCoin = x0(".transfers_receive_est_coin");
-    if (transfers_sendFiat) { transfers_sendFiat.innerText = "0.00"; }
-    if (transfers_sendCoin) { transfers_sendCoin.innerText = "--"; }
-    if (transfers_receiveFiat) { transfers_receiveFiat.innerText = "0.00"; }
-    if (transfers_receiveCoin) { transfers_receiveCoin.innerText = "--"; }
 }
 
 function genericReturn(data) {
@@ -4800,7 +5131,7 @@ var show2faPopup = {
                 const sendAmount = localStorage.getItem('sendAmount') || "";
                 let saCnfrm = "";
                 if (sendAmount != "") {
-                    saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + formatter.format(sendAmount) + "</b></span>"
+                    saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + formatter(sendAmount) + "</b></span>"
                 }
 
                 if (type != "none") {

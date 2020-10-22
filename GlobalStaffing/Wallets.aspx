@@ -131,7 +131,7 @@
                     padding:"0px",
                     modal: true,
                     onOpen: function () {
-                        transFundsMaxAmount();
+                        tc("setmaximums");
                     },
                     onClose: function () {
                 
@@ -182,125 +182,6 @@
             });
         }
 
-        function setAmountLimits(c) {
-            event.preventDefault();
-            let currency = c || "USDC";
-        }
-
-        var t1;
-        function calcTransferAmount(x, t) {
-
-            if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
-            let reFocusInput = true;
-            if (isMobile) {
-                reFocusInput = false;
-                if (event instanceof KeyboardEvent) {
-                    reFocusInput = true;
-                }
-            }
-
-            let INPUT = x || "";
-            if (INPUT == "" || INPUT == "switch") {
-                INPUT = x0("#txtAmount");
-            }
-            let clicked = t || "";
-            let isSwitch = false;
-            if (x && x == "switch") {
-                isSwitch = true;
-            }
-
-            body.classList.add("pc");
-            clearTimeout(t1);
-            t1 = setTimeout(function () {
-                body.classList.remove("pc");
-                loading ? loading.classList.add("visible") : void 0;
-
-                let elCV = INPUT.getAttribute("data-val") || "";
-                let cboCurrency = document.getElementById("cboCurrency");
-                let decimals = 2;
-
-                INPUT.blur();
-
-                /* set decimals of currency - clicked asset change */
-                if (isSwitch && cboCurrency && clicked != "") {
-                    if (clicked.getAttribute("data-decimals")) {
-                        cboCurrency.setAttribute("data-decimals", clicked.getAttribute("data-decimals"))
-                    }
-                }
-
-                /* include decimals on amount */
-                if (cboCurrency && cboCurrency.getAttribute("data-decimals")) {
-                    decimals = parseInt(cboCurrency.getAttribute("data-decimals"));
-                }
-                let amountInclDecimal = Math.fixRounding(parseFloat(INPUT.value).toFixed(decimals), decimals);
-
-                /* prevent amount of zero or empty to trigger server */
-                if (INPUT.value == "" || INPUT.value <= 0) {
-                    INPUT.setAttribute("data-val", "") // clear previous INPUT amount
-                    resetEstimate(); // clear estimates
-                    return false;
-                }
-
-                INPUT.value = amountInclDecimal;
-
-                /* if amount didn't change don't go to server */
-                if (elCV != "" && !isSwitch) {
-                    if (elCV == amountInclDecimal) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        return false;
-                    }
-                }
-                
-                INPUT.setAttribute("data-val", amountInclDecimal);
-
-                head.ready(["jquery"], function () {
-                    $.ajax({
-                        type: "POST",
-                        url: "/api/Site/walletCalcTransferAmount",
-                        data: $(document.forms['frmEdit']).serialize(),
-                        success: function (data) {
-                            let total = data['total'] || "";
-                            let fees = data['fees'] || "";
-                            let amount = data['amount'] || "";
-                            let fromID = data['fromID'] || "";
-                            let toID = data['toID'] || "";
-                            let CoinFrom = data['CoinFrom'] || "";
-                            let CoinTo = data['CoinTo'] || "";
-                            let CoinCurrency = data['CoinCurrency'] || "";
-
-                            if (reFocusInput) {
-                                INPUT.click();
-                                INPUT.focus();
-                                console.log("INPUT focused");
-                            }
-
-                            /* save amount in local storage for confirmation/2fa */
-                            localStorage.setItem("sendAmount", amount);
-
-                            document.getElementById("hFee").value = fees;
-                            document.getElementById("fromID").value = fromID;
-                            document.getElementById("toID").value = toID;
-                            document.getElementById("CoinFrom").value = CoinFrom;
-                            document.getElementById("CoinTo").value = CoinTo;
-                            document.getElementById("CoinCurrency").value = CoinCurrency;
-                            document.getElementById("hTransactionAmount").value = amount;
-
-                            loading ? loading.classList.remove("visible") : void 0;
-                            let divAmount = document.getElementById('divAmount');
-                            if (divAmount) {
-                                divAmount.innerHTML = "<span class='transferFunds_lbl'>Total Including Estimated Fee  <%=feeInfo%> </span><span class='transferFunds_estimate'>" + formatter.format(total) + "</span>";
-                            }
-                            qTipLoad();
-                        },
-                        error: function (data) {
-                            loading ? loading.classList.remove("visible") : void 0;
-                            ajaxErrorMulti(data, true);
-                        }
-                    });
-                });
-            }, 800);
-        }
-
         function forceBalanceRefresh(el, id) {
             loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
@@ -321,34 +202,6 @@
                 });
             });
         }        
-
-        function populateExtra() {
-            let cboFrom = document.getElementById("cboFrom");
-            let cboFromSV = cboFrom.options[cboFrom.selectedIndex].value;
-            let cboFromAst = cboFrom.options[cboFrom.selectedIndex].getAttribute("data-asset");
-            let cboTo = document.getElementById("cboTo");
-            let cboToSV = cboTo.options[cboTo.selectedIndex].value;
-            let cboToAst = cboTo.options[cboTo.selectedIndex].getAttribute("data-asset");
-
-            /* populate extra fileds */
-            document.getElementById("fromID").value = cboFromSV;
-            document.getElementById("toID").value = cboToSV;
-            document.getElementById("CoinFrom").value = cboFromAst;
-            document.getElementById("CoinTo").value = cboToAst;
-            document.getElementById("CoinCurrency").value = cboFromAst;
-        }
-
-        function viewOnlyCheck() {
-            var cboTo = document.getElementById("cboTo")
-            var viewOnly = cboTo.options[cboTo.selectedIndex].getAttribute("data-view");
-
-            if (viewOnly == "view") {
-                document.querySelector(".viewOnlyWarning").classList.remove("d-none");
-            } else {
-                document.querySelector(".viewOnlyWarning").classList.add("d-none");
-            }
-
-        }
 
         function transBlncAll() {
             var txtAmount = document.getElementById("txtAmount");

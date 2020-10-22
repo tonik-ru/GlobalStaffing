@@ -289,7 +289,7 @@
                             localStorage.setItem("sendAmount", data.amount);
                             x0("#hFee").value = data.fees;
                             x0("#hTransactionAmount").value = data.amount;
-                            x0(".transferFunds_estimate").innerHTML = formatter.format(data.total);
+                            x0(".transferFunds_estimate").innerHTML = formatter(data.total);
                             document.getElementById("fromID").value = data.fromID;
                             document.getElementById("toID").value = data.toID;
                             document.getElementById("CoinFrom").value = data.CoinFrom;

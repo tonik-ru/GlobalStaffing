@@ -210,7 +210,7 @@ Public Class siteWallets
         html.Append("<div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         html.Append(toOpt2)
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none' onchange='populateExtra()'><option value disabled>To Account</option>" & toOpt & "</select>")
+        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none'><option value disabled>To Account</option>" & toOpt & "</select>")
 
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
         html.Append("<div class='input_frontSymb'><span>$</span><input inputmode='decimal' type='number' id='txtAmount' name='txtAmount' class='form-control' value='' min='10' step='0.01' onkeydown='calcTransferAmount(this)'/> </div>")
@@ -581,7 +581,7 @@ Public Class siteWallets
         html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         html.Append(fromOpt2)
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='transFundsMaxAmount(); matchOut()'><option value disabled>Select account</option>" & fromOpt & "</select>")
+        html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='tc(""fromaccount"", ""switch"")'><option value disabled>Select account</option>" & fromOpt & "</select>")
 
         html.Append("<span class='transferFunds_lbl'>To Account</span>")
         html.Append("<div class='gsContextMenu funds_show s__2 to mb-4' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboTo'>
@@ -601,7 +601,7 @@ Public Class siteWallets
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none req' onchange='viewOnlyCheck(); matchOut()'><option value='0'>Select Account</option>" & toOpt & "</select>")
+        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none req' onchange='tc(""toaccount"", ""switch"")'><option value='0'>Select Account</option>" & toOpt & "</select>")
 
         html.Append("<span class='viewOnlyWarning df p10 d-none'><span class='p10'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span> <span>Transfering to <strong>""view only""</strong> wallet. <br>Funds can't be retrieved.</span></span>")
 
@@ -619,16 +619,16 @@ Public Class siteWallets
                 </div>
               </div>"
 
-        sendAmount &= "<input type='hidden' name='hSendType' id='hSendType' value='1'/>"
+        sendAmount &= "<input type='hidden' name='hSendType' id='hSendType' value='1' onchange=""tc('sendamounttype', 'switch')""/>"
         ' 1 = sending 2 = receiving
 
 
         For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In ActiveCustomer.Coins
-            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & SessionBasket.RoundingDigits(C.Key) & "' onclick='setAmountLimits(""" & C.Key & """); calcTransferAmount(""switch"", this)'>" & C.Key & "</a>"
+            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & SessionBasket.RoundingDigits(C.Key) & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & C.Key & "</a>"
         Next
-        dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & ActiveCustomer.fiatCode & "' data-assetType='fiat' data-decimals='" & SessionBasket.RoundingDigits(ActiveCustomer.fiatCode) & "' onclick='setAmountLimits(""" & ActiveCustomer.fiatCode & """); calcTransferAmount(""switch"", this)'>" & ActiveCustomer.fiatCode & "</a>"
+        dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & ActiveCustomer.fiatCode & "' data-assetType='fiat' data-decimals='" & SessionBasket.RoundingDigits(ActiveCustomer.fiatCode) & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & ActiveCustomer.fiatCode & "</a>"
 
-        dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='left middle' data-selectclose>
+        dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-update2='CoinCurrency' data-open-pos='left middle' data-selectclose>
                 <span>" & fromCurrency & "</span>
                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast transAssetsOpt'>
                     <span class='gs_cm_title'>Select an Asset</span>" & dd & "
@@ -637,19 +637,9 @@ Public Class siteWallets
 
         html.Append("<div class='mod_input_w_dd s__2 transfers_amount_box mb-4'>")
         html.Append(sendAmount)
-        html.Append("<input inputmode='decimal' type='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Amount' onkeyup='calcTransferAmount(this)' onchange='calcTransferAmount(this)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'>
+        html.Append("<span class='txtAmountWrap'><input inputmode='decimal' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Amount' onkeyup='tc(""transferfunds"", event)' onchange='tc(""transferfunds"", event)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'></span>
                     " & dd & "
                 </div>")
-        html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "' data-assetType='crypto' data-decimals='" & SessionBasket.RoundingDigits(fromCurrency) & "'/>")
-        html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>
-                     <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
-                    <input type='hidden' name='fromID' id='fromID' value='" & ID & "'/>
-                    <input type='hidden' name='toID' id='toID' value=''/>
-                    <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & fromCurrency & "'/>
-                    <input type='hidden' name='CoinTo' id='CoinTo' value=''/>
-                    <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & fromCurrency & "'/>
-                     <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
-
         html.Append("<div class='row  mb-4'>")
         html.Append("   <div class='col col-6 col_Guarantee'>")
         html.Append("       <span class='transferFunds_lbl mb-3'>Guarantee Rate:
@@ -662,7 +652,7 @@ Public Class siteWallets
                                     <a href='javascript:void(0)' value='2' class='gs_cm_item'>Yes</a>
                                 </div>
                             </div>")
-        html.Append("       <input type='hidden' name='hGuarantee' id='hGuarantee' value='1'/>")
+        html.Append("       <input type='hidden' name='hGuarantee' id='hGuarantee' value='1' onchange='tc(""transferfunds"", ""switch"")'/>")
         html.Append("   </div>") 'end col_Guarantee
         html.Append("   <div class='col col-6 col_Speed'>")
         html.Append("       <span class='transferFunds_lbl mb-3'>Transfer Speed:
@@ -678,7 +668,7 @@ Public Class siteWallets
                                     <a href='javascript:void(0)' class='gs_cm_item' value='4'>Very Fast</a>
                                 </div>
                             </div>
-                            <select id='cboSpeed' name='cboSpeed' class='d-none'>
+                            <select id='cboSpeed' name='cboSpeed' class='d-none' onchange='tc(""transferfunds"", ""switch"")'>
                                 <option value='1'>Slow</option>
                                 <option value='2'>Average</option>
                                 <option value='3' selected>Fast</option>
@@ -688,6 +678,16 @@ Public Class siteWallets
         html.Append("   </div>") 'end col_Speed
         html.Append("</div>") 'end row
 
+        html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "' data-assetType='crypto' data-decimals='" & SessionBasket.RoundingDigits(fromCurrency) & "'/>")
+        html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>
+                     <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
+                    <input type='hidden' name='fromID' id='fromID' value='" & ID & "'/>
+                    <input type='hidden' name='toID' id='toID' value=''/>
+                    <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & fromCurrency & "'/>
+                    <input type='hidden' name='CoinTo' id='CoinTo' value=''/>
+                    <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & fromCurrency & "'/>
+                     <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
+
         html.Append("<div class='app_pop_bottom'>")
         html.Append("   <div class='transfers_summary p-r dt borderRadius w100'>")
         html.Append("       <span class='p-a transfers_info'>" & siteCommon.feeInfo & "</span>")
@@ -696,6 +696,7 @@ Public Class siteWallets
         html.Append("           <label class='db small'>Estimated Amount + fee</label>")
         html.Append("           <span class='transfers_send_est_fiat db'>$0.00</span>")
         html.Append("           <span class='transfers_send_est_coin db'>--</span>")
+        html.Append("           <span class='transfers_send_fee' style='display:none;'>--</span>")
         html.Append("       </div>") 'end transfers_send_est
         html.Append("       <span class='transfers_divide p-a'></span>")
         html.Append("       <div class='transfers_receive_est w50 fr cr text-center'>")

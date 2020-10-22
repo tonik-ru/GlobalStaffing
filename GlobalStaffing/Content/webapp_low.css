@@ -87,8 +87,7 @@ body.mobileSleek .editModuleBody .trans_speed { height: 40px; margin-top: 0; }
 .tf_bn { display: block; font-size: 15px; margin-bottom: 7px; }
 .tf_ba { display: block; font-size: 12px; color: #7e818e; }
 
-
-
+.txtAmountWrap.loading { background:red !important;}
 /* TRANSFER FUNDS POPUP */
 .transferFunds_lbl { font-size: 13px; line-height: 15px; font-weight: 600; display: block; text-align: left; margin: 0 auto 8px; }
 .transFunds_noddsel { background: #f7f7f7; padding: 4px; border-radius: 5px; max-width: 250px; margin-left: auto; margin-right: auto; }

@@ -178,12 +178,6 @@
     <script>
         body = x0("body");
         appVersion = <%=version %>;
-        decimalSymbol = x0("hDecimal").value;
-        currencyAbbr = x0("hCurrency").value;
-        currencyFormat = x0("hCurrencyFormat").value;
-        currencyAssetType = x0("hCurrencyAssetType").value;
-        hLocale = x0("hLocale").value;
-        hDecimalsLength = x0("hDecimalsLength").value;
 
         if (body.classList.contains("altStyle")) {
             document.documentElement.classList.add("altStyle");
@@ -207,8 +201,23 @@
     <div class="loadingAnimation animated fadeIn"></div>
     <div class="progress-line"></div>
     <form runat="server">
+
+        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hDecimal" Value="." />
+        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hCurrencyFormat" Value="$x" />
+        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hCurrency" Value="USD" />
+        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hCryptoDefault" Value="USDC" />
+        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hLocale" Value="en-US" />
+
         <script>
+
+            decimalSymbol = x0("#hDecimal").value;
+            currencyAbbr = x0("#hCurrency").value;
+            currencyFormat = x0("#hCurrencyFormat").value;
+            hLocale = x0("#hLocale").value;
+            hCryptoDefault = x0("#hCryptoDefault").value;
+
             tabletClass();
+
         </script>
         <asp:ScriptManager runat="server" LoadScriptsBeforeUI="true">
             <Scripts>
@@ -428,16 +437,10 @@
 
         <asp:HiddenField runat="server" ClientIDMode="Static" ID="hkyc" Value="" />
 
-        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hDecimal" Value="." />
-        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hCurrencyFormat" Value="$x" />
-        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hCurrency" Value="USD" />
-        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hCryptoDefault" Value="USDC" />
-        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hLocale" Value="en-US" />
     </form>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.css" />
 
     <script>
-
         let pbar = x0(".progress-line");
         window.onbeforeunload = function(){
             pbar.style.display = "flex";

@@ -359,7 +359,7 @@ function traInvoiceAmountCalc(x) {
                     var itemCalc = amount * qty;
                     itemCalc = itemCalc || 0;
                     subTotal += itemCalc;
-                    boxAmount.innerHTML = formatter.format(itemCalc);
+                    boxAmount.innerHTML = formatter(itemCalc);
 
                     /* convert btc */
                     var hBTCPr = document.getElementById("hToPrice");
@@ -395,15 +395,15 @@ function traInvoiceAmountCalc(x) {
                     netFee = minFee; //netFee + minFee - exFeeValue;
                 }
                 netFeeInputBox.value = netFee;
-                exFeeInUSD.innerHTML = formatter.format(exFeeValue);
+                exFeeInUSD.innerHTML = formatter(exFeeValue);
                 var fees = exFeeValue + parseFloat(netFee);
 
                 //var subWFee = subTotal + fees;
                 //var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
                 var subWFeePlus = (subTotal + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) + fees;
                 var total = subWFeePlus.toFixed(2);
-                el.querySelector(".tra_invoice_total").innerHTML = formatter.format(total);
-                el.querySelector(".tra_invoice_subtotal").value = formatter.format(subTotal);
+                el.querySelector(".tra_invoice_total").innerHTML = formatter(total);
+                el.querySelector(".tra_invoice_subtotal").value = formatter(subTotal);
                 el.querySelector(".tra_invoice_subtotal").setAttribute("data-sub", subTotal);
             });
         } else {
@@ -419,7 +419,7 @@ function traInvoiceAmountCalc(x) {
                 var itemCalc = amount * qty;
                 itemCalc = itemCalc || 0;
                 subTotal += itemCalc;
-                boxAmount.innerHTML = formatter.format(itemCalc);
+                boxAmount.innerHTML = formatter(itemCalc);
 
                 /* convert btc */
                 var hBTCPr = document.getElementById("hToPrice");
@@ -455,15 +455,15 @@ function traInvoiceAmountCalc(x) {
                 netFee = minFee;//netFee + minFee - exFeeValue;
             }
             netFeeInputBox.value = netFee;
-            exFeeInUSD.innerHTML = formatter.format(exFeeValue);
+            exFeeInUSD.innerHTML = formatter(exFeeValue);
             var fees = exFeeValue + parseFloat(netFee);
 
             //var subWFee = subTotal + fees;
             //var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
             var subWFeePlus = (subTotal + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) + fees;
             var total = subWFeePlus.toFixed(2);
-            parent.querySelector(".tra_invoice_total").innerHTML = formatter.format(total);
-            parent.querySelector(".tra_invoice_subtotal").value = formatter.format(subTotal);
+            parent.querySelector(".tra_invoice_total").innerHTML = formatter(total);
+            parent.querySelector(".tra_invoice_subtotal").value = formatter(subTotal);
             parent.querySelector(".tra_invoice_subtotal").setAttribute("data-sub", subTotal);
 
         }
@@ -1319,11 +1319,11 @@ function invoiceCopyLastPaid(x) {
 
                 if (b) {
                     b.classList.remove("d-none");
-                    b.innerHTML = "Estimated fee: " + formatter.format(f) + "<br>Completion ETA: " + eta;
+                    b.innerHTML = "Estimated fee: " + formatter(f) + "<br>Completion ETA: " + eta;
                 }
 
                 if (total != "") {
-                    b1.innerHTML = "<strong>Total Amount: " + formatter.format(total) + "</strong>";
+                    b1.innerHTML = "<strong>Total Amount: " + formatter(total) + "</strong>";
                 } else {
                     let feeTerm = document.querySelector(".feeTerm");
                     if (feeTerm) {
@@ -1389,11 +1389,11 @@ function invoiceCopyLastPaid(x) {
                                 element.focus();
 
                                 if (total != "") {
-                                    x0("#trTotalAmount").innerHTML = "Total Amount: <b>" + formatter.format(total) + "</b>";
+                                    x0("#trTotalAmount").innerHTML = "Total Amount: <b>" + formatter(total) + "</b>";
                                 }
                                 x0("#hFee").value = data.fees;
                                 x0("#hTransactionAmount").value = data.amount;
-                                x0("#trEstimateTotal").innerHTML = "Estimated Fee: <b>" + formatter.format(data.fees) + "</b>";
+                                x0("#trEstimateTotal").innerHTML = "Estimated Fee: <b>" + formatter(data.fees) + "</b>";
 
                                 /* populate extra fields */
                                 document.getElementById("fromID").value = data.fromID;

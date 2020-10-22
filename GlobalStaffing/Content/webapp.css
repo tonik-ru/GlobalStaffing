@@ -1357,8 +1357,8 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .mod_input_w_dd { display:flex; width:100%; position:relative; }
 .mod_input_w_dd .gsContextMenu { width:100px; height: 38px; margin-bottom: 0; border-right: none; }
 .mod_input_w_dd .gsContextMenu[data-dropdown] > span { padding: 7px 20px 7px 15px; height:38px; border-right:none; border-top-right-radius:0; border-bottom-right-radius:0; text-align:center; }
-.mod_input_w_dd input.form-control { flex: 1 1 auto; width:0%; border-left: none; border-top-left-radius: 0; border-bottom-left-radius: 0; padding-left: 6px; outline: none; box-shadow: none; }
-.mod_input_w_dd input.form-control:focus { border-color: #ced4da; }
+.mod_input_w_dd > input.form-control { flex: 1 1 auto; width:0%; border-left: none; border-top-left-radius: 0; border-bottom-left-radius: 0; padding-left: 6px; outline: none; box-shadow: none; }
+.mod_input_w_dd > input.form-control:focus { border-color: #ced4da; }
 /* s__2 style*/
 .mod_input_w_dd.s__2, .gsContextMenu[data-dropdown].s__2 > span { box-shadow: 0 8px 14px -7px rgba(11,41,75,0.16); width: 13px; border: 1px solid #e8e8e8; width: 100%; border-radius: 5px;}
 .mod_input_w_dd.s__2 .gsContextMenu { height: 53px; width: 90px; min-width: 90px; border-radius: 0; }
