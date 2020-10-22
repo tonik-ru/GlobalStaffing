@@ -463,9 +463,6 @@ Public Class siteWallets
 
             Dim output As New Dictionary(Of String, String)
 
-            output.Add("amount", fiatAmount)
-            output.Add("total", fiatAmount + fiatFees)
-
             If amount <= 0 Then
                 output.Add("fromAmountFiat", 0)
                 output.Add("fromAmount", 0)
