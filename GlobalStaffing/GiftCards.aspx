@@ -316,7 +316,7 @@
                 });
             } else {
                 let estm = document.querySelector(".transferFunds_estimate");
-                estm.innerHTML = "$0.00";
+                estm.innerHTML = "--";
             }
             
         }, 800);

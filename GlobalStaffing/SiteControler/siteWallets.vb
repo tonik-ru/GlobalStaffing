@@ -229,7 +229,7 @@ Public Class siteWallets
                     </select>
                 </div>")
 
-        html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Total Including Estimated Fee " & siteCommon.feeInfo & "</span><span class='transferFunds_estimate'>$0.00</span></div>")
+        html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Total Including Estimated Fee " & siteCommon.feeInfo & "</span><span class='transferFunds_estimate'>--</span></div>")
 
         html.Append("<input type='hidden' id='cboCurrency' name='cboCurrency' value='USDC' data-decimals='2'/>")
         html.Append("<input type='hidden' id='hFee' name='hFee' value='0'/>
@@ -607,7 +607,7 @@ Public Class siteWallets
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
         html.Append("<select id='cboTo' name='cboTo' class='form-control d-none req' onchange='tc(""toaccount"", ""switch"")'><option value='0'>Select Account</option>" & toOpt & "</select>")
 
-        html.Append("<span class='viewOnlyWarning df p10 d-none'><span class='p10'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span> <span>Transfering to <strong>""view only""</strong> wallet. <br>Funds can't be retrieved.</span></span>")
+        html.Append("<span class='viewOnlyWarning df d-none'><span class=''><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span> <span>Funds can't be retrieved from the<strong>""view only""</strong> wallet!</span></span>")
 
         Dim max As String = "<a href='javascript:void(0)' class='btn btn-xxs btn-default transBlncAll' data-tooltip='Transfer all available account funds.' onclick='transBlncAll()'>Max</a>"
 
@@ -698,7 +698,7 @@ Public Class siteWallets
         html.Append("       <div class='transfers_send_est w50 fl cl text-center'>")
         html.Append("           <label class='db'>Your Account</label>")
         html.Append("           <label class='db small'>Estimated Amount + fee</label>")
-        html.Append("           <span class='transfers_send_est_fiat db'>$0.00</span>")
+        html.Append("           <span class='transfers_send_est_fiat db'>--</span>")
         html.Append("           <span class='transfers_send_est_coin db'>--</span>")
         html.Append("           <span class='transfers_send_fee' style='display:none;'>--</span>")
         html.Append("       </div>") 'end transfers_send_est
@@ -706,7 +706,7 @@ Public Class siteWallets
         html.Append("       <div class='transfers_receive_est w50 fr cr text-center'>")
         html.Append("           <label class='db'>Recipient</label>")
         html.Append("           <label class='db small'>Receiving Amount</label>")
-        html.Append("           <span class='transfers_receive_est_fiat db'>$0.00</span>")
+        html.Append("           <span class='transfers_receive_est_fiat db'>--</span>")
         html.Append("           <span class='transfers_receive_est_coin db'>--</span>")
         html.Append("       </div>") 'end transfers_receive_est
         html.Append("   </div>") 'end transfers_summary

@@ -12,11 +12,11 @@ function formatter(number, abbr, decimals) {
     let f2 = abbr || currencyAbbr;
     let f3 = decimals || 2;
     let f = new Intl.NumberFormat(hLocale, {
-        style: 'currency',
+        style: 'decimal',
         currency: f2,
         minimumFractionDigits: f3
     });
-    return f.format(Math.fixRounding(number, f3));
+    return currencyFormat.replace("x", f.format(Math.fixRounding(number, f3)));
 }
 
 function formatterCrypto(number, abbr, decimals) {
@@ -1078,7 +1078,7 @@ function transferInvoiceAddLine(x) {
         lineNew.find(".tra_invoice_price input").val("").attr("id", lineNew.find(".tra_invoice_price input").attr("id").split(".")[0] + "." + (count + 1)).attr("name", lineNew.find(".tra_invoice_price input").attr("id"));
         lineNew.find(".tra_invoice_qty input").val("").attr("id", lineNew.find(".tra_invoice_qty input").attr("id").split(".")[0] + "." + (count + 1)).attr("name", lineNew.find(".tra_invoice_qty input").attr("id"));
         lineNew.find(".tra_invoice_desc").val("").attr("id", lineNew.find(".tra_invoice_desc").attr("id").split(".")[0] + "." + (count + 1)).attr("name", lineNew.find(".tra_invoice_desc").attr("id"));
-        lineNew.find(".tra_invoice_fields_right span").html("$0.00");
+        lineNew.find(".tra_invoice_fields_right span").html("--");
         lineNew.append("<a href='javascript:void(0)' class='tra_invoiceRemoveItem' onclick='invoiceRemoveItem(this)'>Remove</a>");
         lineNew.removeClass("new");
     });
@@ -3144,7 +3144,7 @@ var processAction = {
 
                 let estm1 = document.querySelector(".transferFunds_estimate");
                 let estm2 = document.querySelector(".feeTermEst");
-                if (estm1 && estm1.innerHTML == "$0.00") { pass = false; }
+                if (estm1 && estm1.innerHTML == "--") { pass = false; }
                 if (estm2 && estm2.innerHTML == "") { pass = false; }
                 if (!pass) {
                     loading ? loading.classList.remove("visible") : void 0;
@@ -3304,6 +3304,8 @@ var transfersCalculate = {
         let CoinFromV = x0("#CoinFrom").value;
         let CoinToV = x0("#CoinTo").value;
         let CoinCurrency = x0("#CoinCurrency");
+        let hSendType = x0("#hSendType").value || "1";
+        let ob = x0(".OverlayBox");
 
         if (isMobile) {
             reFocusInput = false;
@@ -3368,6 +3370,11 @@ var transfersCalculate = {
                 tc("clearamount");
                 tc("matchassets", "switch");
 
+                if (ob) {
+                    overlayBox.resize();
+                    overlayBox.setsize();
+                }
+
                 break;
 
             case "clearamount":
@@ -3384,12 +3391,18 @@ var transfersCalculate = {
                 CoinFromV = x0("#CoinFrom").value;
                 CoinToV = x0("#CoinTo").value;
                 assetDDItems = assetDD.querySelectorAll(".gs_cm_item");
-                assetArray = [CoinFromV, CoinToV, hCryptoDefault];
+                assetArray = [CoinFromV, CoinToV, hCryptoDefault, currencyAbbr];
+                hSendType = x0("#hSendType").value || "1";
 
                 assetDDItems.forEach(function (asset) {
+                    let assetType = asset.getAttribute("data-assettype");
                     var assetV = asset.getAttribute("value");
                     if (assetArray.includes(assetV)) {
-                        asset.style.display = "";
+                        if ((assetType == "fiat" && hSendType == "2") || (hSendType == "1" && assetType == "fiat" && assetV == currencyAbbr && assetArray.includes(hCryptoDefault) )) {
+                            asset.style.display = "none";
+                        } else {
+                            asset.style.display = "";
+                        }
                     } else {
                         asset.style.display = "none";
                     }
@@ -3397,25 +3410,14 @@ var transfersCalculate = {
                 break;
             case "sendamounttype":
                 assetDDItems = assetDD.querySelectorAll(".gs_cm_item");
-                let hSendType = x0("#hSendType").value || "1";
+                hSendType = x0("#hSendType").value || "1";
                 CoinFromV = x0("#CoinFrom").value;
                 CoinToV = x0("#CoinTo").value;
-                assetArray = [CoinFromV, CoinToV, hCryptoDefault];
+                assetArray = [CoinFromV, CoinToV, hCryptoDefault, currencyAbbr];
 
                 tc("clearamount");
                 tc("resetEstimate");
-
-                assetDDItems.forEach(function (asset) {
-                    let assetType = asset.getAttribute("data-assettype");
-                    var assetV = asset.getAttribute("value");
-                    if ((assetType == 'crypto' || hSendType == "1") && assetArray.includes(assetV)) {
-                        asset.style.display = "";
-                    } else {
-                        if (hSendType == "2") {
-                            asset.style.display = "none";
-                        }
-                    }
-                });
+                tc("matchassets");
                 break;
 
             case "resetEstimate":
@@ -3507,7 +3509,7 @@ var transfersCalculate = {
 
                 let estm1 = document.querySelector(".transferFunds_estimate");
                 let estm2 = document.querySelector(".feeTermEst");
-                if (estm1 && estm1.innerHTML == "$0.00") { pass = false; }
+                if (estm1 && estm1.innerHTML == "--") { pass = false; }
                 if (estm2 && estm2.innerHTML == "") { pass = false; }
                 if (!pass) {
                     loading ? loading.classList.remove("visible") : void 0;
@@ -3622,9 +3624,7 @@ var transfersCalculate = {
 }
 
 function tcPopulate(data) {
-    let total = data['total'] || "";
     let fees = data['fees'] || "";
-    let amount = data['amount'] || "";
     let fromID = data['fromID'] || "";
     let toID = data['toID'] || "";
     let CoinFrom = data['CoinFrom'] || "";
@@ -3638,7 +3638,7 @@ function tcPopulate(data) {
     let decimalLength = cboCurrency.getAttribute("data-decimals") || 2; 
 
     /* save amount in local storage for confirmation/2fa */
-    localStorage.setItem("sendAmount", amount);
+    localStorage.setItem("sendAmount", fromAmountFiat);
 
     loading ? loading.classList.remove("visible") : void 0;
     txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
@@ -3650,7 +3650,7 @@ function tcPopulate(data) {
     x0("#CoinFrom").value = CoinFrom;
     x0("#CoinTo").value = CoinTo;
     x0("#CoinCurrency").value = CoinCurrency;
-    x0("#hTransactionAmount").value = amount;
+    x0("#hTransactionAmount").value = fromAmountFiat;
 
     /* Render Summary Box */
     let transfers_send_est = x0(".transfers_send_est");
@@ -4886,7 +4886,7 @@ function show2fa(x, feeCheck) {
 
                     let estm1 = document.querySelector(".transferFunds_estimate");
                     let estm2 = document.querySelector(".feeTermEst");
-                    if (estm1 && estm1.innerHTML == "$0.00") { pass = false; }
+                    if (estm1 && estm1.innerHTML == "--") { pass = false; }
                     if (estm2 && estm2.innerHTML == "") { pass = false; }
                     if (!pass) {
                         return false;
@@ -4912,7 +4912,7 @@ function show2fa(x, feeCheck) {
                     }
                 }
                 let estm1 = document.querySelector(".transferFunds_estimate");
-                if (estm1 && estm1.innerHTML == "$0.00") { loading ? loading.classList.remove("visible") : void 0; return false; }
+                if (estm1 && estm1.innerHTML == "--") { loading ? loading.classList.remove("visible") : void 0; return false; }
 
                 $.ajax({
                     type: "POST",

@@ -137,7 +137,7 @@ Public Class siteGiftCards
                 <div class='form-group row mb-1'>
                     <div id='divAmount' class='dt AlignCenter mb-3'>
                         <span class='transferFunds_lbl muted'>Total Including Estimated Fee</span>
-                        <span class='transferFunds_estimate'>$0.00</span>
+                        <span class='transferFunds_estimate'>--</span>
                     </div>
                 </div>")
         html.Append("</div>") 'end app_pop_content

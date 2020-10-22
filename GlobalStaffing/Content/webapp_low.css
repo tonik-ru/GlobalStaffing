@@ -89,7 +89,7 @@ body.mobileSleek .editModuleBody .trans_speed { height: 40px; margin-top: 0; }
 
 .txtAmountWrap.loading { background:red !important;}
 /* TRANSFER FUNDS POPUP */
-.transferFunds_lbl { font-size: 13px; line-height: 15px; font-weight: 600; display: block; text-align: left; margin: 0 auto 8px; }
+.transferFunds_lbl { font-size: 13px; line-height: 15px; font-weight: 400; display: block; text-align: left; margin: 0 auto 8px; }
 .transFunds_noddsel { background: #f7f7f7; padding: 4px; border-radius: 5px; max-width: 250px; margin-left: auto; margin-right: auto; }
 #divAmount { display: block; min-height: 70px;}
 body.mobileSleek.mobilefull .app_pop_bottom #divAmount {min-height: 1px; }
@@ -103,9 +103,9 @@ body.mobileSleek.mobilefull .app_pop_bottom #divAmount {min-height: 1px; }
 .transFunds_noddsel > span.tf_bn { margin: 5px 0 5px 0; position: relative; font-size: 14px; line-height: 15px; }
 .transFunds_noddsel > span.tf_ba { margin-bottom: 5px; line-height: 15px; }
 
-.viewOnlyWarning { font-size: 13px; line-height: 16px; align-items: center; text-align: left; margin: 5px auto 0; border-radius: 3px; background-color: #f6f7f9; color: #757c92; position: relative; font-weight: 600; }
-.viewOnlyWarning svg { color: #f89424; }
-.viewOnlyWarning span:first-child { background-color: #f0eeec; border-radius: 50%; margin-right: 8px; }
+.viewOnlyWarning { font-size: 13px; line-height: 16px; align-items: center; padding:8px 10px; text-align: left; margin: -10px auto 20px; border-radius: 5px; background-color: #f6f7f9; color: #757c92; position: relative; font-weight: 600; }
+.viewOnlyWarning svg { color: #f89424; width: 16px; height: 16px; }
+.viewOnlyWarning span:first-child { margin-right: 5px; }
 .transBlncAll { position: absolute; top: 50%; right: 5px; transform: translate(0, -50%); border-radius: 5px; }
 
 /* Header Company List Switch */
