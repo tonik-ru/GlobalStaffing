@@ -3506,7 +3506,7 @@ var transfersCalculate = {
                     let aToID = toID.value;
                     if (aToID == "") { aToID = fIDV; }
 
-                    if (cboCV != "" && fIDV != "" && aToID != "") {
+                    if (cboCV != "" && fIDV != "" && toID.value != "") {
                         $.ajax({
                             type: "POST",
                             url: "/api/Site/walletCalcTransferAmount",
