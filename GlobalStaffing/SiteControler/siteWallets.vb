@@ -396,10 +396,13 @@ Public Class siteWallets
             Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
             Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
             Dim amount As Decimal = Val(ReqParams("txtAmount"))
-            Dim WalletFrom As Account = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
+            Dim WalletFrom As Account
             Dim WalletTo As Account = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
-
-
+            If ReqParams("cboFrom") <> "" Then
+                WalletFrom = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
+            Else
+                WalletFrom = ActiveCustomer.EntryWallet
+            End If
 
             Dim CoinFrom = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
 
