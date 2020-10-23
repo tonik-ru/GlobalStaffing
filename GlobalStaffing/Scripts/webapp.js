@@ -3506,29 +3506,32 @@ var transfersCalculate = {
                     let aToID = toID.value;
                     if (aToID == "") { aToID = fIDV; }
 
-                    $.ajax({
-                        type: "POST",
-                        url: "/api/Site/walletCalcTransferAmount",
-                        data: "cboCurrency=" + cboCV + "&cboFrom=" + fIDV + "&cboTo=" + aToID,
-                        success: function (data) {
-                            let dMax = data["maxCoinCurrency"] || "";
-                            if (dMax != "") {
-                                AMOUNT.setAttribute("data-max", dMax);
+                    if (cboCV != "" && fIDV != "" && aToID != "") {
+                        $.ajax({
+                            type: "POST",
+                            url: "/api/Site/walletCalcTransferAmount",
+                            data: "cboCurrency=" + cboCV + "&cboFrom=" + fIDV + "&cboTo=" + aToID,
+                            success: function (data) {
+                                let dMax = data["maxCoinCurrency"] || "";
+                                if (dMax != "") {
+                                    AMOUNT.setAttribute("data-max", dMax);
+                                }
+                                if (getAJAXRequests().length == 0) {
+                                    loading ? loading.classList.remove("visible") : void 0;
+                                    txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+                                    body.classList.remove("pc");
+                                }
+                            },
+                            error: function (data) {
+                                if (getAJAXRequests().length == 0) {
+                                    loading ? loading.classList.remove("visible") : void 0;
+                                    txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+                                    body.classList.remove("pc");
+                                }
                             }
-                            if (getAJAXRequests().length == 0) {
-                                loading ? loading.classList.remove("visible") : void 0;
-                                txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
-                                body.classList.remove("pc");
-                            }
-                        },
-                        error: function (data) {
-                            if (getAJAXRequests().length == 0) {
-                                loading ? loading.classList.remove("visible") : void 0;
-                                txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
-                                body.classList.remove("pc");
-                            }
-                        }
-                    });
+                        });
+                    }
+
                 }                
                 break;
 
@@ -3749,9 +3752,9 @@ var transfersCalculate = {
                     txtAmountWrap ? txtAmountWrap.classList.add("loading") : void 0;
 
                     // place calculating labels in summary
-                    transfers_sendFiat ? transfers_sendFiat.innerHTML = "<span class='small'>Calculating</span>" : void 0;
+                    transfers_sendFiat ? transfers_sendFiat.innerHTML = "<span class='small'>Calculating...</span>" : void 0;
                     transfers_sendCoin ? transfers_sendCoin.style.display = "none" : void 0;
-                    transfers_receiveFiat ? transfers_receiveFiat.innerHTML = "<span class='small'>Calculating</span>" : void 0;
+                    transfers_receiveFiat ? transfers_receiveFiat.innerHTML = "<span class='small'>Calculating...</span>" : void 0;
                     transfers_receiveCoin ? transfers_receiveCoin.style.display = "none" : void 0;
                     transfers_send_fee ? transfers_send_fee.style.display = "none" : void 0;
                 } else {
