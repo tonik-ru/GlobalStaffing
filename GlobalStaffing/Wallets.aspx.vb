@@ -187,7 +187,7 @@ Public Class Wallets
 
         Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, W.Address, W.CoinCode)
         Dim balance As Decimal = item.availableFiat
-        Dim coinBalance As Decimal = Math.Round(CDec(If(coin.isStableCoin, item.availableFiat, item.availableCoin)), SessionBasket.RoundingDigits(W.CoinCode))
+        Dim coinBalance As Decimal = Math.Round(CDec(If(coin.isStableCoin, item.availableFiat, item.availableCoin)), CryptoCoin.RoundingDigits(W.CoinCode))
         'Dim coin As String = If(W.CoinCode = "USDC", "", " <span class='dsh_coin'>(<img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg' />" & W.CoinCode & ")</span>")
         Dim coinText As String = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & If(coin.isStableCoin, "", " " & coinBalance & " ") & W.CoinCode & "</span>"
         Dim transferLock As String = If(balance > 0, "", " disabled")

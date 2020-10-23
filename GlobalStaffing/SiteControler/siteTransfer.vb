@@ -1028,7 +1028,7 @@ Public Class siteTransfer
         Else
             Dim cCoinCode = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode
             For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Where(Function(x) x.Key = cCoinCode OrElse x.Key = Profile.toCoinCode)
-                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & SessionBasket.RoundingDigits(C.Key) & "' onclick=""estimateTotal('switch', this)"">" & C.Key & "</a>"
+                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & C.Value.RoundingDigits & "' onclick=""estimateTotal('switch', this)"">" & C.Key & "</a>"
             Next
             dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>" & Profile.toCoinCode & "</span>
@@ -1047,7 +1047,7 @@ Public Class siteTransfer
         Else
             Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile.toCoinCode).Value
             coinCode = Profile.toCoinCode
-            coinCodeDigits = SessionBasket.RoundingDigits(coinCode)
+            coinCodeDigits = coin.RoundingDigits
         End If
 
         html.Append("<div class='editModuleBody widget ns no-edge'>")
@@ -1201,7 +1201,7 @@ Public Class siteTransfer
                     Dim coin = New CryptoCoin With {.CoinCode = X.CoinCode}
                     Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, X.Address, X.CoinCode)
                     Dim balance As Decimal = item.availableFiat
-                    Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), SessionBasket.RoundingDigits(X.CoinCode))
+                    Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
                     Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
 
                     fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")

@@ -513,7 +513,7 @@ Public Class siteWallets
                     usdAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, "USDC", balance).GetAwaiter.GetResult())
                 End If
                 Dim temp = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdAmount).GetAwaiter.GetResult())
-                temp = Math.Round(temp, SessionBasket.RoundingDigits(CoinCurrency.CoinCode))
+                temp = Math.Round(temp, CoinCurrency.RoundingDigits)
                 output.Add("maxCoinCurrency", temp)
             End If
 
@@ -577,7 +577,7 @@ Public Class siteWallets
                 Dim coin = New CryptoCoin With {.CoinCode = X.CoinCode}
                 Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, X.Address, X.CoinCode)
                 Dim balance As Decimal = item.availableFiat
-                Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), SessionBasket.RoundingDigits(X.CoinCode))
+                Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
                 Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
 
                 fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
@@ -639,9 +639,9 @@ Public Class siteWallets
 
 
         For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In ActiveCustomer.Coins
-            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & SessionBasket.RoundingDigits(C.Key) & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & C.Key & "</a>"
+            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & C.Value.RoundingDigits & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & C.Key & "</a>"
         Next
-        dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & ActiveCustomer.fiatCode & "' data-assetType='fiat' data-decimals='" & SessionBasket.RoundingDigits(ActiveCustomer.fiatCode) & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & ActiveCustomer.fiatCode & "</a>"
+        dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & ActiveCustomer.fiatCode & "' data-assetType='fiat' data-decimals='" & CryptoCoin.RoundingDigits(ActiveCustomer.fiatCode) & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & ActiveCustomer.fiatCode & "</a>"
 
         dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-update2='CoinCurrency' data-open-pos='left middle' data-selectclose>
                 <span>" & fromCurrency & "</span>
@@ -693,7 +693,7 @@ Public Class siteWallets
         html.Append("   </div>") 'end col_Speed
         html.Append("</div>") 'end row
 
-        html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "' data-assetType='crypto' data-decimals='" & SessionBasket.RoundingDigits(fromCurrency) & "'/>")
+        html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "' data-assetType='crypto' data-decimals='" & CryptoCoin.RoundingDigits(fromCurrency) & "'/>")
         html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>
                      <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
                     <input type='hidden' name='fromID' id='fromID' value='" & ID & "'/>

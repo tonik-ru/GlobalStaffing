@@ -3281,17 +3281,6 @@ Public Class SessionBasket
         Return errors
     End Function
 
-    Public Shared Function RoundingDigits(CoinCode As String) As Integer
-        Select Case CoinCode.ToLower
-            Case "btc"
-                Return 8
-            Case "eth"
-                Return 6
-            Case Else
-                Return 2
-        End Select
-    End Function
-
     Public Shared Function CurrentTheme(URL As String) As Theme
         Dim key As String = "themes"
 

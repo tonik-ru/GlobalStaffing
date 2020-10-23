@@ -52,6 +52,21 @@ Public Class CryptoCoin
         End Select
     End Function
 
+    Public Shared Function RoundingDigits(CoinCode As String) As Integer
+        Select Case CoinCode.ToLower
+            Case "btc"
+                Return 8
+            Case "eth"
+                Return 6
+            Case Else
+                Return 2
+        End Select
+    End Function
+
+    Public Function RoundingDigits() As Integer
+        Return RoundingDigits(Me.CoinCode)
+    End Function
+
     Public Function CompareTo(obj As Object) As Integer Implements IComparable.CompareTo
         Return String.Compare(CoinCode, CType(obj, CryptoCoin).CoinCode)
     End Function
