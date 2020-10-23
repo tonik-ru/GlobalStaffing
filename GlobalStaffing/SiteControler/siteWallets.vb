@@ -512,7 +512,9 @@ Public Class siteWallets
                 Else
                     usdAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, "USDC", balance).GetAwaiter.GetResult())
                 End If
-                output.Add("maxCoinCurrency", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdAmount).GetAwaiter.GetResult()))
+                Dim temp = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdAmount).GetAwaiter.GetResult())
+                temp = Math.Round(temp, SessionBasket.RoundingDigits(CoinCurrency.CoinCode))
+                output.Add("maxCoinCurrency", temp)
             End If
 
 
