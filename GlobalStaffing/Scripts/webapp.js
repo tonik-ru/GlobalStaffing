@@ -1286,6 +1286,7 @@ function gsContextMenu(element, event) {
     $(document).bind("keydown.gscontext", "form", function (event) {
         return event.key != "Enter";
     });
+
     clearTimeout(gsCTmr);
     gsCTmr = setTimeout(function () {
         head.ready(["jquery"], function () {  
@@ -1395,7 +1396,7 @@ function gsContextMenu(element, event) {
                 $("body").unbind("click.toggleActiveFunction");
                 //$("body").unbind("resize.contextmenu");
                 $(document).unbind("keydown.gscontext");
-                context.append("<div id='gs_mob_close' style='top:-40px;'></div>");
+                context.append("<div id='gs_mob_close'></div>");
                 cb.addClass("active");
             }
             if (!isMobile && !isDropDown && !isSearch && !isHover) {
@@ -1533,6 +1534,35 @@ function gsContextMenu(element, event) {
                     let search = false; if (cb.attr("data-hover-search") != undefined) search = true;
                     let maxw = cb.attr("data-width") || "";
 
+                    const customerName = $('.companySwitchTitle > span').first().text();
+                    const companyTitle = $('.cstmrName').first().text();
+                    const gsMenuHeader = `<div class='w100 df flex-sb menuCompanyTitle bg-blur z6'>
+                                            <div class="company df flex-dc flex-vm">
+                                                <span class="title">${customerName}</span>
+                                                ${companyTitle ? `<span class="subTitle">${ companyTitle }</span>`: ''}
+                                            </div>
+                                            <div class='df flex-hc'>
+                                                <a class="menu-header-icon settings df flex-hc flex-vm" href='/settings' style="margin-right: 5px;" data-tooltip='Settings'><svg class='icon-settings'><use xlink:href='/content/icons/icons.svg#icon-settings'></use></svg></a>
+                                                <a class="menu-header-icon logoff df flex-hc flex-vm"href='/?logoff=1' data-tooltip='Sign out'><svg class='icon-power-off'><use xlink:href='/content/icons/icons.svg#icon-power-off'></use></svg></a>
+                                            </div>    
+                                        </div>`;
+
+                    if (cusCount <= 1) {
+                        context.prepend(`
+                            ${gsMenuHeader}
+                            <div class='w100 menuSwitchCompanyActions df flex-dc'>
+                                <a class='db link' href='/settings'>Settings</a>
+                                <a class='db link' href='/Billing'>Billing</a>
+                                <a class='db link logoff' href='/?logoff=1'>Sign Out</a>
+                            </div>`);
+
+                        context.find('.menuCompanyTitle, .menuSwitchCompanyActions').css({'position': 'relative', 'top': 0});
+                    } else {
+                        context.prepend(gsMenuHeader);
+                    }
+
+                    qTipLoad();
+
                     if (maxw != "" && !isMobile) {
                         context.css({"maxWidth": maxw + "px"});
                     }
@@ -1540,7 +1570,12 @@ function gsContextMenu(element, event) {
                         context.addClass(pos);
                     }
                     if (url != "") {
-                        contextPh.html(cusCount > 1 ? "<div class='inlineLoader-small'></div>" : "");
+                        if(cusCount > 1) {
+                            var scrollCont = contextPh[0].parentNode;
+                            scrollCont.classList.add('company-load');
+                            contextPh.html("<div class='inlineLoader-small company-load'></div>");
+                        }
+                        
                         $.ajax({
                             type: "POST",
                             url: url,
@@ -1559,7 +1594,8 @@ function gsContextMenu(element, event) {
                                             "<ul class='hdr_c_l_unpin m0 p0 db text-left'>" +
                                             p2 +
                                             "</ul>" +
-                                            "</div >"; 
+                                            "</div >";
+                                        scrollCont.classList.remove('company-load');
                                         contextPh.html(h);
                                         contextPh[0].querySelectorAll('.log_cmpt_comp').forEach(function (group) {
                                             if (groups.findIndex(function (el) { return el.indexOf(group.innerText) > -1 }) === -1) {
@@ -1668,37 +1704,6 @@ function gsContextMenu(element, event) {
                             },
                             error: function (data) {
                                 ajaxErrorMulti(data, true);
-                            },
-                            complete: function () {
-                                const customerName = $('.companySwitchTitle > span').first().text();
-                                const companyTitle = $('.cstmrName').first().text();
-                                const gsMenuHeader = `<div class='w100 df flex-sb menuCompanyTitle bg-blur z6'>
-                                                        <div class="company df flex-dc flex-vm">
-                                                            <span class="title">${customerName}</span>
-                                                            ${companyTitle ? `<span class="subTitle">${ companyTitle }</span>`: ''}
-                                                        </div>
-                                                        <div class='df flex-hc'>
-                                                            <a class="menu-header-icon settings df flex-hc flex-vm" href='/settings' style="margin-right: 5px;" data-tooltip='Settings'><svg class='icon-settings'><use xlink:href='/content/icons/icons.svg#icon-settings'></use></svg></a>
-                                                            <a class="menu-header-icon logoff df flex-hc flex-vm"href='/?logoff=1' data-tooltip='Sign out'><svg class='icon-power-off'><use xlink:href='/content/icons/icons.svg#icon-power-off'></use></svg></a>
-                                                        </div>    
-                                                    </div>`;
-
-                                if (cusCount <= 1) {
-                                    context.prepend(`
-                                        ${gsMenuHeader}
-                                        <div class='w100 menuSwitchCompanyActions df flex-dc'>
-                                            <a class='db link' href='/settings'>Settings</a>
-                                            <a class='db link' href='/Billing'>Billing</a>
-                                            <a class='db link logoff' href='/?logoff=1'>Sign Out</a>
-                                        </div>
-                                    `);
-
-                                    context.find('.menuCompanyTitle, .menuSwitchCompanyActions').css({'position': 'relative', 'top': 0});
-                                } else {
-                                    context.prepend(gsMenuHeader);
-                                }
-                                qTipLoad();
-
                             }
                         });
                     } else {

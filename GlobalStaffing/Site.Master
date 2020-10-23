@@ -500,13 +500,55 @@
             moveErrorBox();
         }
 
-        if ('serviceWorker' in navigator && location.host != "www.globaltest.com") {
-            navigator.serviceWorker.register('/sw.js').then(function(reg) {
-                console.log('SW Loaded', reg);
-            }).catch(function(err) {
-                console.warn('SW Problem', err);
+        window.isUpdateAvailable = new Promise(function(resolve, reject) {
+            // lazy way of disabling service workers while developing
+            if ('serviceWorker' in navigator && location.host != "www.globaltest.com") {
+                // register service worker file
+                navigator.serviceWorker.register('/sw.js')
+                    .then(function(reg) {
+                        console.log('SW Loaded', reg);
+                        reg.onupdatefound = function() {
+                            const installingWorker = reg.installing;
+                            installingWorker.onstatechange = () => {
+                                switch (installingWorker.state) {
+                                    case 'installed':
+                                        if (navigator.serviceWorker.controller) {
+                                            // new update available
+                                            resolve(true);
+                                        } else {
+                                            // no update available
+                                            resolve(false);
+                                        }
+                                        break;
+                                }
+                            };
+                        };
+                    })
+                    .catch(function(err) {
+                        console.warn('SW Problem', err);
+                    });
+            }
+        });
+
+        window['isUpdateAvailable']
+            .then(isAvailable => {
+                
+                if (isAvailable) {
+                    let deviceClass = 'cache-update slideInRight';
+                    if(isMobile) {
+                        deviceClass = 'mcache-update slideInUp'
+                    }
+
+                    const gsMenu = `<div class="${deviceClass} animated-fast">
+                                            <div class="df flex-dc flex-hc">
+                                                <h5>New Update Available! Reload the webapp or click Update button to see the latest changes</h5>
+                                                <a class="btn btn-primary" onclick="location.reload()">Update</a>
+                                            </div>
+                                        </div>`;
+
+                    body.insertAdjacentHTML('beforeend', gsMenu);
+                }
             });
-        }
     </script>
 
     <link rel="stylesheet" href="/Content/animate.css" media="print" onload="this.media='all'">
