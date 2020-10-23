@@ -56,6 +56,33 @@ function selectOptionByValue(element, value) {
     });
 }
 
+var getAJAXRequests = (function () {
+    var oldSend = XMLHttpRequest.prototype.send,
+        currentRequests = [];
+
+    XMLHttpRequest.prototype.send = function () {
+        currentRequests.push(this); // add this request to the stack
+        oldSend.apply(this, arguments); // run the original function
+
+        // add an event listener to remove the object from the array
+        // when the request is complete
+        this.addEventListener('readystatechange', function () {
+            var idx;
+
+            if (this.readyState === XMLHttpRequest.DONE) {
+                idx = currentRequests.indexOf(this);
+                if (idx > -1) {
+                    currentRequests.splice(idx, 1);
+                }
+            }
+        }, false);
+    };
+
+    return function () {
+        return currentRequests;
+    }
+}());
+
 function postAjax(url, data, success, error) {
     var params = typeof data == 'string' ? data : Object.keys(data).map(
         function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
@@ -1771,7 +1798,7 @@ function gsContextMenu(element, event) {
                             } else if (position == "right") {
                                 context.css({ "left": "auto", "right": "0px" });
                             } else if (position == "left middle") {
-                                context.css({ "right": "30px", "top": "-" + ((context.outerHeight() / 2) - (cb.outerHeight() / 2)) + "px", "left": "auto" });
+                                context.css({ "right": "27px", "top": "-" + ((context.outerHeight() / 2) - (cb.outerHeight() / 2)) + "px", "left": "auto" });
                             }
 
                         }
@@ -3149,7 +3176,7 @@ var processAction = {
 
                 let estm1 = document.querySelector(".transferFunds_estimate");
                 let estm2 = document.querySelector(".feeTermEst");
-                if (estm1 && estm1.innerHTML == "--") { pass = false; }
+                if (estm1 && estm1.innerHTML == "0.00") { pass = false; }
                 if (estm2 && estm2.innerHTML == "") { pass = false; }
                 if (!pass) {
                     loading ? loading.classList.remove("visible") : void 0;
@@ -3308,13 +3335,21 @@ var transfersCalculate = {
         let assetDD = x0("[data-update='cboCurrency']");
         let CoinFromV = x0("#CoinFrom").value;
         let CoinToV = x0("#CoinTo").value;
+        let cboCurrency = x0("#cboCurrency");
         let CoinCurrency = x0("#CoinCurrency");
         let hSendType = x0("#hSendType").value || "1";
         let ob = x0(".OverlayBox");
+        let fromID = x0("#fromID");
+        let toID = x0("#toID");
+        let transfers_sendFiat = x0(".transfers_send_est_fiat");
+        let transfers_sendCoin = x0(".transfers_send_est_coin");
+        let transfers_receiveFiat = x0(".transfers_receive_est_fiat");
+        let transfers_receiveCoin = x0(".transfers_receive_est_coin");
+        let transfers_send_fee = x0(".transfers_send_fee");
 
         if (isMobile) {
             reFocusInput = false;
-            if (ev instanceof KeyboardEvent) {
+            if (event instanceof KeyboardEvent) {
                 reFocusInput = true;
             }
         }
@@ -3342,7 +3377,7 @@ var transfersCalculate = {
 
             case "fromaccount":
                 let cboFrom = x0("#cboFrom");
-                let fromID = x0("#fromID");
+                fromID = x0("#fromID");
                 let CoinFrom = x0("#CoinFrom");
                 let cboFromSelected = cboFrom.options[cboFrom.selectedIndex];
                 // Update Server Fields
@@ -3351,12 +3386,14 @@ var transfersCalculate = {
 
                 tc("clearamount");
                 tc("matchassets", "switch");
+                tc("setmaximums");
+                tc("enableform");
 
                 break;
 
             case "toaccount":
                 let cboTo = x0("#cboTo");
-                let toID = x0("#toID");
+                toID = x0("#toID");
                 let coinTo = x0("#CoinTo");
                 let cboToSelected = cboTo.options[cboTo.selectedIndex];
                 let viewOnly = cboToSelected.getAttribute("data-view");
@@ -3374,6 +3411,8 @@ var transfersCalculate = {
 
                 tc("clearamount");
                 tc("matchassets", "switch");
+                tc("setmaximums");
+                tc("enableform");
 
                 if (ob) {
                     overlayBox.resize();
@@ -3393,12 +3432,12 @@ var transfersCalculate = {
 
             case "matchassets":
                 // match available assets
-                CoinFromV = x0("#CoinFrom").value;
                 CoinToV = x0("#CoinTo").value;
                 assetDDItems = assetDD.querySelectorAll(".gs_cm_item");
                 assetArray = [CoinFromV, CoinToV, hCryptoDefault, currencyAbbr];
                 hSendType = x0("#hSendType").value || "1";
-
+                
+                let avAssetsList = [];
                 assetDDItems.forEach(function (asset) {
                     let assetType = asset.getAttribute("data-assettype");
                     var assetV = asset.getAttribute("value");
@@ -3407,11 +3446,28 @@ var transfersCalculate = {
                             asset.style.display = "none";
                         } else {
                             asset.style.display = "";
+                            avAssetsList.push(assetV)
                         }
                     } else {
                         asset.style.display = "none";
                     }
                 });
+
+                /* clear bad asset from previous selected accounts if not in the new list of assets */
+                if (!avAssetsList.includes(cboCurrency.value)) {
+                    let firstAsset = assetDD.querySelector(".gs_cm_item[value='" + CoinFromV + "']");
+                    if (firstAsset) {
+                        cboCurrency.value = CoinFromV;
+                        if (assetDD.children[0]) {
+                            assetDD.children[0].innerText = CoinFromV;
+                        }
+                        if (CoinCurrency) {
+                            CoinCurrency.value = CoinFromV;
+                        }
+                        tc("transferfunds", "switch", firstAsset);
+                    }
+                }
+
                 break;
             case "sendamounttype":
                 assetDDItems = assetDD.querySelectorAll(".gs_cm_item");
@@ -3433,16 +3489,11 @@ var transfersCalculate = {
                 let hTransactionAmount = x("#hTransactionAmount");
                 hfee.forEach(function (hfe) { hfe.value = "0"; });
                 hTransactionAmount.forEach(function (hta) { hta.value = "0"; });
-
-                let transfers_sendFiat = x0(".transfers_send_est_fiat");
-                let transfers_sendCoin = x0(".transfers_send_est_coin");
-                let transfers_receiveFiat = x0(".transfers_receive_est_fiat");
-                let transfers_receiveCoin = x0(".transfers_receive_est_coin");
-                let transfers_send_fee = x0(".transfers_send_fee");
+                
                 if (transfers_sendFiat) { transfers_sendFiat.innerText = "0.00"; }
-                if (transfers_sendCoin) { transfers_sendCoin.innerText = "--"; }
+                if (transfers_sendCoin) { transfers_sendCoin.innerText = "0.00"; transfers_sendCoin.style.display = "none";}
                 if (transfers_receiveFiat) { transfers_receiveFiat.innerText = "0.00"; }
-                if (transfers_receiveCoin) { transfers_receiveCoin.innerText = "--"; }
+                if (transfers_receiveCoin) { transfers_receiveCoin.innerText = "0.00"; transfers_receiveCoin.style.display = "none"; }
                 if (transfers_send_fee) { transfers_send_fee.innerText = "--"; transfers_send_fee.style.display = "none"; }
                 break;
 
@@ -3450,11 +3501,70 @@ var transfersCalculate = {
                 if (!AMOUNT) { AMOUNT = x0(".txtAmount"); }
                 if (!AMOUNT) { AMOUNT = x0("input[onkeyup^='tc']"); }
                 if (AMOUNT) {
-                    let cboFrom = x0("#cboFrom");
-                    AMOUNT.removeAttribute("max");
-                    let max = cboFrom.options[cboFrom.selectedIndex].getAttribute("data-av");
-                    AMOUNT.setAttribute("max", parseFloat(max).toFixed(2));
+                    let cboCV = cboCurrency.value;
+                    let fIDV = fromID.value;
+                    let aToID = toID.value;
+                    if (aToID == "") { aToID = fIDV; }
+
+                    $.ajax({
+                        type: "POST",
+                        url: "/api/Site/walletCalcTransferAmount",
+                        data: "cboCurrency=" + cboCV + "&cboFrom=" + fIDV + "&cboTo=" + aToID,
+                        success: function (data) {
+                            let dMax = data["maxCoinCurrency"] || "";
+                            if (dMax != "") {
+                                AMOUNT.setAttribute("data-max", dMax);
+                            }
+                        },
+                        error: function (data) {
+                        }
+                    });
                 }                
+                break;
+
+            case "fillamount":
+                passAmount = event;
+                if (!AMOUNT) { AMOUNT = x0(".txtAmount"); }
+                if (!AMOUNT) { AMOUNT = x0("input[onkeyup^='tc']"); }
+                if (AMOUNT) {
+                    let cboCV = cboCurrency.value;
+                    let fIDV = fromID.value;
+                    let aToID = toID.value;
+                    if (aToID == "") { aToID = fIDV; }
+
+                    $.ajax({
+                        type: "POST",
+                        url: "/api/Site/walletCalcTransferAmount",
+                        data: "cboCurrency=" + cboCV + "&cboFrom=" + fIDV + "&cboTo=" + aToID,
+                        success: function (data) {
+                            let dMax = data["maxCoinCurrency"] || "";
+                            let dLength = cboCurrency.getAttribute("data-decimals") || 8;
+                            if (dMax != "" && passAmount) {
+                                AMOUNT.value = Math.fixRounding(dMax, dLength) * parseInt(passAmount) / 100;
+                                let newEvent = new Event('keyup');
+                                AMOUNT.dispatchEvent(newEvent);
+                            }
+                        },
+                        error: function (data) {
+                        }
+                    });
+                }            
+                break;
+
+            case "enableform":
+                let appContent = x0(".app_pop_content");
+                let disFields = appContent.querySelectorAll(".disabled");
+                if (toID && fromID) {
+                    if (toID.value != "" && fromID.value != "") {
+                        disFields.forEach(function (dis) {
+                            dis.classList.remove("disabled");
+                        });
+                    }
+                } else {
+                    disFields.forEach(function (dis) {
+                        dis.classList.remove("disabled");
+                    });
+                }
                 break;
         }
     }, setup: function (options) {
@@ -3471,6 +3581,11 @@ var transfersCalculate = {
         }, options);
 
         txtAmountWrap = x0(".txtAmountWrap");
+        let transfers_sendFiat = x0(".transfers_send_est_fiat");
+        let transfers_sendCoin = x0(".transfers_send_est_coin");
+        let transfers_receiveFiat = x0(".transfers_receive_est_fiat");
+        let transfers_receiveCoin = x0(".transfers_receive_est_coin");
+        let transfers_send_fee = x0(".transfers_send_fee");
 
         /* ///// PRECHECK ////// */
         if (tcSettings.precheck != "") {
@@ -3514,7 +3629,7 @@ var transfersCalculate = {
 
                 let estm1 = document.querySelector(".transferFunds_estimate");
                 let estm2 = document.querySelector(".feeTermEst");
-                if (estm1 && estm1.innerHTML == "--") { pass = false; }
+                if (estm1 && estm1.innerHTML == "0.00") { pass = false; }
                 if (estm2 && estm2.innerHTML == "") { pass = false; }
                 if (!pass) {
                     loading ? loading.classList.remove("visible") : void 0;
@@ -3542,8 +3657,8 @@ var transfersCalculate = {
             }
 
             let elCV = AMOUNT.getAttribute("data-val") || "";
-            let cboCurrency = x0("#cboCurrency");
             let decimals = 2;
+            cboCurrency = x0("#cboCurrency");
 
             //AMOUNT.blur();
 
@@ -3563,12 +3678,15 @@ var transfersCalculate = {
             /* PREVENT amount of ZERO or EMPTY to trigger server */
             let fromID = x0("#fromID");
             let toID = x0("#toID");
-            if (AMOUNT.value == "" || AMOUNT.value == "0" || fromID.value == "" || toID.value == "") {
+
+            if (AMOUNT.value == "" || AMOUNT.value == "0" || fromID.value == "" || toID.value == "" || fromID.value == toID.value) {
                 loading ? loading.classList.remove("visible") : void 0;
                 txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
                 AMOUNT.setAttribute("data-val", "") // clear previous AMOUNT amount
                 tc("resetEstimate");
-                body.classList.remove("pc");
+                if (getAJAXRequests().length == 0) {
+                    body.classList.remove("pc");
+                }
                 return false;
             }
 
@@ -3577,7 +3695,9 @@ var transfersCalculate = {
                 if (elCV == amountInclDecimal) {
                     loading ? loading.classList.remove("visible") : void 0;
                     txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
-                    body.classList.remove("pc");
+                    if (getAJAXRequests().length == 0) {
+                        body.classList.remove("pc");
+                    }
                     return false;
                 }
             }
@@ -3603,10 +3723,21 @@ var transfersCalculate = {
                     }
                 }
 
+                
                 if (!isSwitch) {
                     // amount input loader --- overlay loading already rendered if switch
                     txtAmountWrap ? txtAmountWrap.classList.add("loading") : void 0;
+
+                    // place calculating labels in summary
+                    transfers_sendFiat ? transfers_sendFiat.innerHTML = "<span class='small'>Calculating</span>" : void 0;
+                    transfers_sendCoin ? transfers_sendCoin.style.display = "none" : void 0;
+                    transfers_receiveFiat ? transfers_receiveFiat.innerHTML = "<span class='small'>Calculating</span>" : void 0;
+                    transfers_receiveCoin ? transfers_receiveCoin.style.display = "none" : void 0;
+                    transfers_send_fee ? transfers_send_fee.style.display = "none" : void 0;
+                } else {
+                    tc("setmaximums");
                 }
+
                 $.ajax({
                     type: "POST",
                     url: "/api/Site/" + tcSettings.action,
@@ -3615,9 +3746,11 @@ var transfersCalculate = {
                         tcPopulate(data);
                     },
                     error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
-                        body.classList.remove("pc");
+                        if (getAJAXRequests().length == 0) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+                            body.classList.remove("pc");
+                        }
                         paErrorResponse(data, this);
                     }
                 });
@@ -3627,6 +3760,7 @@ var transfersCalculate = {
         /* ///// END ACTION ///// */
     }
 }
+
 
 function tcPopulate(data) {
     let fees = data['fees'] || "";
@@ -3645,9 +3779,11 @@ function tcPopulate(data) {
     /* save amount in local storage for confirmation/2fa */
     localStorage.setItem("sendAmount", fromAmountFiat);
 
-    loading ? loading.classList.remove("visible") : void 0;
-    txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
-    body.classList.remove("pc");
+    if (getAJAXRequests().length == 0) {
+        loading ? loading.classList.remove("visible") : void 0;
+        txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+        body.classList.remove("pc");
+    }
 
     x0("#hFee").value = fees;
     x0("#fromID").value = fromID;
@@ -3682,14 +3818,9 @@ function tcPopulate(data) {
     /* populate to estimate */
     if (transfers_receive_est) {
         x0(".transfers_receive_est_fiat").innerText = formatter(toAmountFiat);
-        x0(".transfers_receive_est_coin").innerText = formatterCrypto(toAmount, CoinTo, decimalLength );
+        x0(".transfers_receive_est_coin").innerText = formatterCrypto(toAmount, CoinTo, decimalLength);
+        x0(".transfers_receive_est_coin").style.display = "";
     }    
-
-    /* remove loading on amount input */
-    var txtAmountWrap = x0(".txtAmountWrap");
-    if (txtAmountWrap) {
-        txtAmountWrap.classList.remove("loading");
-    }
 
     let ob = x0(".OverlayBox");
     if (ob) {
@@ -4243,7 +4374,8 @@ function activeLoad() {
             if (!uEl) { uEl = x0("." + u) }
             if (uEl) {
                 let uVal = uEl.value;
-                if (uVal != "") {
+                // for dropdowns it will select the first option if non are selected, if you want label make sure generic select first option is no value label
+                if (uVal != "" && uVal != "0") {
                     let duList = dupdate.querySelector(".gs_cm_item[value='" + uVal + "']");
                     if (duList) {
                         duList.classList.add("active");
@@ -4891,7 +5023,7 @@ function show2fa(x, feeCheck) {
 
                     let estm1 = document.querySelector(".transferFunds_estimate");
                     let estm2 = document.querySelector(".feeTermEst");
-                    if (estm1 && estm1.innerHTML == "--") { pass = false; }
+                    if (estm1 && estm1.innerHTML == "0.00") { pass = false; }
                     if (estm2 && estm2.innerHTML == "") { pass = false; }
                     if (!pass) {
                         return false;
@@ -4917,7 +5049,7 @@ function show2fa(x, feeCheck) {
                     }
                 }
                 let estm1 = document.querySelector(".transferFunds_estimate");
-                if (estm1 && estm1.innerHTML == "--") { loading ? loading.classList.remove("visible") : void 0; return false; }
+                if (estm1 && estm1.innerHTML == "0.00") { loading ? loading.classList.remove("visible") : void 0; return false; }
 
                 $.ajax({
                     type: "POST",

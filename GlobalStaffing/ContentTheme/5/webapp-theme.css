@@ -37,7 +37,7 @@ a:hover { color: #191727; }
 .btn.white.white { color: white; border: 2px solid white; background: none; }
 .btn.white.wire:hover { background: white; border-color: white; color: black; }
 
-.btn-default { background: #f1f1f1; color: #212529; }
+.btn-default { background: #F2F4F6; color: #212529; }
 .btn-default:hover { background: #e2e2e2; }
 
 .btn-info { background: White; border-color: white; color: #FFD527; box-shadow: 0 4px 7px -2px rgba(0, 0, 0, 0.09); }
@@ -48,8 +48,8 @@ a:hover { color: #191727; }
 .btn-primary:hover { color: #fff; background-color: #191727; border-color: #191727; }
 .btn-primary:focus, .btn-primary.focus, .btn-primary:not(:disabled):not(.disabled):active:focus, .btn-primary:not(:disabled):not(.disabled).active:focus, .show > .btn-primary.dropdown-toggle:focus { box-shadow: 0 0 0 0.2rem rgba(210, 205, 169, 0.45); }
 
-.muted { color: #767c8c; }
-.muted > a { color: #767c8c; }
+.muted { color: #8d929e; }
+.muted > a { color: #8d929e; }
 
 /* states */
 .h-primary:hover, .h-primary.active  { background: #FFD527 !important; color: #191727 !important; }

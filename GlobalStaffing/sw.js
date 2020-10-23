@@ -56,8 +56,8 @@ workbox.routing.registerRoute(
         cacheName: cache_images,
         plugins: [
             new workbox.expiration.ExpirationPlugin({
-                // Cache 50 images.
-                maxEntries: 50,
+                // Cache 70 images.
+                maxEntries: 70,
                 // Cache for a maximum of a week.
                 maxAgeSeconds: 7 * 24 * 60 * 60,
             })

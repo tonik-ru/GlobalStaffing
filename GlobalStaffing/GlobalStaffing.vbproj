@@ -433,6 +433,7 @@
     <Content Include="Content\icons\app\wallet.svg" />
     <Content Include="Content\icons\arrow-down-white.svg" />
     <Content Include="Content\icons\arrow-down.svg" />
+    <Content Include="Content\icons\arrow-point-right.svg" />
     <Content Include="Content\icons\badflag.svg" />
     <Content Include="Content\icons\check-black.svg" />
     <Content Include="Content\icons\check-white.svg" />
@@ -453,6 +454,10 @@
     <Content Include="Content\icons\menu-dots.svg" />
     <Content Include="Content\icons\move-updown.svg" />
     <Content Include="Content\icons\sort-down.svg" />
+    <Content Include="Content\icons\speed-average.svg" />
+    <Content Include="Content\icons\speed-fast.svg" />
+    <Content Include="Content\icons\speed-slow.svg" />
+    <Content Include="Content\icons\speed-veryfast.svg" />
     <Content Include="Content\icons\time-left.svg" />
     <Content Include="Content\images\altStyle-1.jpg" />
     <Content Include="Content\images\gs-logo-white.png" />

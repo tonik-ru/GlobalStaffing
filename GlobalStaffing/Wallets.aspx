@@ -505,7 +505,7 @@
         document.addEventListener('DOMContentLoaded', (event) => {
             head.ready(["jquery"], function () {
                 if (window.location.search.indexOf("tb=1") > -1) {
-                    prepareTransfer("", 1);
+                    prepareTransfer("", 0);
                 }
             });
             //var editBtns = document.querySelectorAll(".edit-wallet-name-icon");
