@@ -504,7 +504,7 @@ Public Class siteWallets
             Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
             Dim balance As Decimal = item.availableCoin
             If String.Compare(WalletFrom.CoinCode, CoinCurrency.CoinCode, True) = 0 Then
-                output.Add("maxCoinCurrency", balance)
+                output.Add("maxCoinCurrency", Math.Round(balance, CoinCurrency.RoundingDigits))
             Else
                 Dim usdAmount As Decimal
                 If WalletFrom.CoinCode = "USDC" Then
