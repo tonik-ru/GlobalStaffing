@@ -3325,7 +3325,7 @@ function tc(command, event, element) {
 }
 
 var transfersCalculate = {
-    match: function (command, event, element) {        
+    match: function (command, event, element) {
         if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
         var reFocusInput = true;
         var isSwitch = false;
@@ -3515,8 +3515,18 @@ var transfersCalculate = {
                             if (dMax != "") {
                                 AMOUNT.setAttribute("data-max", dMax);
                             }
+                            if (getAJAXRequests().length == 0) {
+                                loading ? loading.classList.remove("visible") : void 0;
+                                txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+                                body.classList.remove("pc");
+                            }
                         },
                         error: function (data) {
+                            if (getAJAXRequests().length == 0) {
+                                loading ? loading.classList.remove("visible") : void 0;
+                                txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+                                body.classList.remove("pc");
+                            }
                         }
                     });
                 }                
@@ -3544,8 +3554,18 @@ var transfersCalculate = {
                                 let newEvent = new Event('keyup');
                                 AMOUNT.dispatchEvent(newEvent);
                             }
+                            if (getAJAXRequests().length == 0) {
+                                loading ? loading.classList.remove("visible") : void 0;
+                                txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+                                body.classList.remove("pc");
+                            }
                         },
                         error: function (data) {
+                            if (getAJAXRequests().length == 0) {
+                                loading ? loading.classList.remove("visible") : void 0;
+                                txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+                                body.classList.remove("pc");
+                            }
                         }
                     });
                 }            
