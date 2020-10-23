@@ -3758,7 +3758,7 @@ var transfersCalculate = {
                     transfers_receiveCoin ? transfers_receiveCoin.style.display = "none" : void 0;
                     transfers_send_fee ? transfers_send_fee.style.display = "none" : void 0;
                 } else {
-                    tc("setmaximums");
+                    //tc("setmaximums");
                 }
 
                 $.ajax({
