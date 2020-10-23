@@ -821,16 +821,16 @@ Public Class siteTransfer
 
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim WalletFrom As Account = Nothing
-        Dim CoinFrom = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
-        Dim CoinTo As GlobalStaffingCrypto.CryptoCoin
-        Dim CoinCurrency As GlobalStaffingCrypto.CryptoCoin
-        Dim Profile As DataRow = Nothing
-
         If ReqParams("cboFrom") <> "" Then
             WalletFrom = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
         Else
             WalletFrom = ActiveCustomer.EntryWallet
         End If
+        Dim CoinFrom = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
+        Dim CoinTo As GlobalStaffingCrypto.CryptoCoin
+        Dim CoinCurrency As GlobalStaffingCrypto.CryptoCoin
+        Dim Profile As DataRow = Nothing
+
         If ReqParams("hProfileID") <> "" Then
             Profile = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
         End If
@@ -967,16 +967,13 @@ Public Class siteTransfer
             output.Add("eta", "")
         End If
 
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
         If errors.Count = 0 Then
-            Dim js As New Script.Serialization.JavaScriptSerializer()
-            js.RecursionLimit = 500
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
             Return res
         Else
-            Dim js As New Script.Serialization.JavaScriptSerializer()
-            js.RecursionLimit = 500
-
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
             res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
             Return res
