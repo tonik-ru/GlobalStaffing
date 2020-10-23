@@ -451,8 +451,8 @@ Public Class siteWallets
                     fiatAmount = usdAmount
                     fiatFees = fees
                 Else
-                    fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, usdAmount).GetAwaiter.GetResult())
-                    fiatFees = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fees).GetAwaiter.GetResult())
+                    fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, usdAmount).GetAwaiter.GetResult())
+                    fiatFees = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees).GetAwaiter.GetResult())
                 End If
 
             End If
@@ -475,15 +475,15 @@ Public Class siteWallets
                 If CoinFrom.CoinCode = CoinCurrency.CoinCode Then
                     output.Add("fromAmount", amount)
                 Else
-                    output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
+                    output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
                 End If
                 output.Add("fromAmountFiatTotal", fiatAmount + fiatFees)
 
                 output.Add("toAmountFiat", fiatAmount)
-                output.Add("toAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
+                output.Add("toAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
             Else
                 output.Add("fromAmountFiat", fiatAmount)
-                output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
+                output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
                 output.Add("fromAmountFiatTotal", fiatAmount + fiatFees)
 
                 output.Add("toAmountFiat", fiatAmount)
