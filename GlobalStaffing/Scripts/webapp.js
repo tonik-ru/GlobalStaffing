@@ -3344,6 +3344,7 @@ var transfersCalculate = {
         let CoinToV = "";
         let el_cboCurrency = "";
         let el_CoinCurrency = "";
+        let el_hProfileID = "";
         if (isPopup) {
             el_fromID = x0(".OverlayBox #fromID");
             el_toID = x0(".OverlayBox #toID");
@@ -3353,6 +3354,7 @@ var transfersCalculate = {
             CoinToV = x0(".OverlayBox #CoinTo").value;
             el_cboCurrency = x0(".OverlayBox #cboCurrency");
             el_CoinCurrency = x0(".OverlayBox #CoinCurrency");
+            el_hProfileID = x0(".OverlayBox #hProfileID");
         } else {
             el_fromID = x0(".pageWrap #fromID");
             el_toID = x0(".pageWrap #toID");
@@ -3362,6 +3364,7 @@ var transfersCalculate = {
             CoinToV = x0(".pageWrap #CoinTo").value;
             el_cboCurrency = x0(".pageWrap #cboCurrency");
             el_CoinCurrency = x0(".pageWrap #CoinCurrency");
+            el_hProfileID = x0(".pageWrap #hProfileID");
         }
 
         let assetDDItems = "";
@@ -3373,6 +3376,7 @@ var transfersCalculate = {
         let transfers_receiveFiat = x0(".transfers_receive_est_fiat");
         let transfers_receiveCoin = x0(".transfers_receive_est_coin");
         let transfers_send_fee = x0(".transfers_send_fee");
+        
 
         if (isMobile) {
             reFocusInput = false;
@@ -3550,11 +3554,16 @@ var transfersCalculate = {
                     let aToID = el_toID.value;
                     if (aToID == "") { aToID = fIDV; }
 
+                    let hprofID = "";
+                    if (el_hProfileID) {
+                        hprofID = el_hProfileID.value;
+                    }
+
                     if (cboCV != "" && fIDV != "" && el_toID.value != "") {
                         $.ajax({
                             type: "POST",
                             url: "/api/Site/walletCalcTransferAmount",
-                            data: "cboCurrency=" + cboCV + "&cboFrom=" + fIDV + "&cboTo=" + aToID,
+                            data: "cboCurrency=" + cboCV + "&cboFrom=" + fIDV + "&cboTo=" + aToID + "&hProfileID=" + hprofID,
                             success: function (data) {
                                 let dMax = data["maxCoinCurrency"] || "";
                                 if (dMax != "") {
