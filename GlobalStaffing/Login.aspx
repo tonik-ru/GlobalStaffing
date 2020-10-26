@@ -20,7 +20,7 @@
             <asp:View ID="viewLogin" runat="server">
                 <div class="login_box_wrp">
                     <div class="login_fields">
-                        <asp:TextBox ID="txtUsername" runat="server" type="text" name="Username" CssClass="form-control un" aria-describedby="emailHelp" placeholder="Username"></asp:TextBox>
+                        <asp:TextBox ID="txtUsername" runat="server" type="text" AutoCompleteType="None" name="Username" CssClass="form-control un" aria-describedby="emailHelp" placeholder="Username"></asp:TextBox>
                         <asp:TextBox ID="txtPassword" runat="server" type="password" name="Password" CssClass="form-control pass" aria-describedby="emailHelp" placeholder="Password" TextMode="Password"></asp:TextBox>
                     </div>
                     <small id="emailHelp" class="login_pass_note">Never share your login credentials with anyone else.</small>

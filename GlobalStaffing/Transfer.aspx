@@ -1107,75 +1107,13 @@ function invoiceCopyLastPaid(x) {
             overlayBox.setup({
                 content: data,
                 width: 460,
-                customclass: "gc-popup transfers_ob quickpay",
+                customclass: "gc-popup transfers_ob edgeless quickpay",
                 modal: true,
                 hideX: true,
                 mobileSleek: true,
                 format: "mobilefull",
                 onOpen: function () {
                     paintPayees();
-
-                    /* Quickpay speed slider */
-                    head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
-                        var stepSlider = document.getElementById('sliderSpeed');
-
-                        let cboSpeed = x0("#cboSpeed");
-                        if (cboSpeed) {
-                            noUiSlider.create(stepSlider, {
-                                start: [cboSpeed.value],
-                                connect: 'lower',
-                                step: 1,
-                                //tooltips: true,
-                                //format: {
-                                //    to: function(value) {
-                                //        return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
-                                //    },
-                                //    from: Number
-                                //},
-                                range: {
-                                    'min': [1],
-                                    'max': [4]
-                                },
-                                pips: {
-                                    mode: 'positions',
-                                    values: [0, 25, 50, 75, 100],
-                                    density: 100,
-                                    stepped: true,
-                                    format: {
-                                        to: function(value) {
-                                            return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
-                                        },
-                                        from: Number
-                                    }
-                                }
-                            });
-
-                            var ssldr1;
-                            stepSlider.noUiSlider.on("set", function (a) {
-                                if (typeof a[0] != "undefined") {
-                                    let n = parseInt(a[0]) || 0;
-                                    if (typeof n == "number") {
-                                        cboSpeed.value = n;
-                                        clearTimeout(ssldr1);
-                                        ssldr1 = setTimeout(function() {
-                                            estimateTotal("switch");
-                                        }, 300);
-                                    }
-                                }
-                            });
-
-                            var pips = stepSlider.querySelectorAll('.noUi-value');
-                            function clickOnPip() {
-                                var value = Number(this.getAttribute('data-value'));
-                                stepSlider.noUiSlider.set(value);
-                            }
-                            for (var i = 0; i < pips.length; i++) {
-                                pips[i].addEventListener('click', clickOnPip);
-                            }
-                        }
-
-                    });
-
                 },
                 onClose: function () {
                 }
