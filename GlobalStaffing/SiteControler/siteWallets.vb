@@ -397,7 +397,14 @@ Public Class siteWallets
             Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
             Dim amount As Decimal = Val(ReqParams("txtAmount"))
             Dim WalletFrom As Account
-            Dim WalletTo As Account = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
+            Dim WalletTo As Account = Nothing
+            If ReqParams("cboTo") <> "" Then 'coming from tranfer funds
+                WalletTo = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
+            ElseIf ReqParams("hProfileID") <> "" Then 'coming from quickpay
+                Dim pR As DataRow = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
+                WalletTo = New Account With {.CoinCode = pR("toCoinCode")}
+            End If
+
             If ReqParams("cboFrom") <> "" Then
                 WalletFrom = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
             Else
