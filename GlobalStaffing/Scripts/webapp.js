@@ -3557,6 +3557,7 @@ var transfersCalculate = {
                     let hprofID = "";
                     if (el_hProfileID) {
                         hprofID = el_hProfileID.value;
+                        aToID = "";
                     }
 
                     if (cboCV != "" && fIDV != "" && el_toID.value != "") {
@@ -3601,6 +3602,7 @@ var transfersCalculate = {
                     let hprofID = "";
                     if (el_hProfileID) {
                         hprofID = el_hProfileID.value;
+                        aToID = "";
                     }
 
                     $.ajax({
