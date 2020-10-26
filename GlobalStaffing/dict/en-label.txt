@@ -1,0 +1,19 @@
+﻿#tranfer/pay popup
+From Account	From Account
+Select account	Select account
+Send Amount	Send Amount
+hSendType.Sending	Sending
+hSendType.Receiving	Receiving
+Select an Asset	Select an Asset
+Amount	Amount
+Guarantee Rate	Guarantee Rate
+hGuarantee.No	No
+hGuarantee.Yes	Yes
+cboSpeed.Slow	Slow
+cboSpeed.Average	Average
+cboSpeed.Fast	Fast
+cboSpeed.Very Fast	Very Fast
+Your Account	Your Account
+Estimated Amount + fee	Estimated Amount + fee
+Recipient	Recipient
+Receiving Amount	Receiving Amount

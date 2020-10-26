@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -476,6 +473,8 @@
     <Content Include="Controls\SettingsSideMenu.ascx" />
     <Content Include="Deposits.aspx" />
     <Content Include="DepositSchedule.aspx" />
+    <Content Include="dict\en-label.txt" />
+    <Content Include="dict\en-tip.txt" />
     <Content Include="Exchanges.aspx" />
     <Content Include="GiftCards.aspx" />
     <Content Include="heartBeat.aspx" />
@@ -649,6 +648,7 @@
     <Compile Include="Controller\Invoice.vb" />
     <Compile Include="Controller\KYC.vb" />
     <Compile Include="Controller\KYCdoc.vb" />
+    <Compile Include="Controller\LabelMgr.vb" />
     <Compile Include="Controller\NewTransfer.vb" />
     <Compile Include="Controller\Notifications.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />

@@ -1,0 +1,4 @@
+﻿SendAmount	Set send type to receiving to...
+Guarantee	System will guarantee conversion rate during fund exchange regardless of market conditions.
+Transfer Speed	Faster transaction will require more fee.<table class="w100 styled tiny pl0 pr0 mt-2 mb-2"><tr><td><b>Slow</b></td><td>up to 12 hours</td></tr><tr><td><b>Average</b></td><td>up to 6 hours</td></tr><tr><td><b>Fast</b></td><td>up to 2 hour</td></tr><tr><td><b>Fastest</b></td><td>up to 30 min</td></tr></table>
+ViewOnlyWarning	Funds can't be retrieved from the<strong>"view only"</strong> wallet!

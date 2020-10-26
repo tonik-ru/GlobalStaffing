@@ -12,8 +12,15 @@ Public Class siteGiftCards
         Dim defaultProfile As String = "Gift Card " & ReqParams("hcard")
         Dim profileExists As Boolean = SessionBasket.Profiles.Select("name='" & defaultProfile & "'").Count > 0
 
-        If SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements AndAlso profileExists Then
-            Throw New Exception("Please create profile for " & defaultProfile & " and try again")
+        If SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements AndAlso profileExists = False Then
+            Dim errors As New List(Of DataItem)
+
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Please create profile for " & ReqParams("hcard") & " and try again.  Profile name must be [" & defaultProfile & "]"})
+
+            Dim resE As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            resE.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            Return resE
         Else
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             res.Content = New StringContent(BuildCardBox(profileExists))
