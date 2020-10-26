@@ -3314,6 +3314,7 @@ function paErrorResponse(data, ajax, pass) {
 
 /* TRANSFERS CALCULATIONS - ESTIMATES */
 var transCalcTmr;
+
 function tc(command, event, element) {
     let e1 = event || "";
     let e2 = element || "";
@@ -3324,6 +3325,7 @@ function tc(command, event, element) {
     //}, 100);
 }
 
+var calcRunning = 0;
 var transfersCalculate = {
     match: function (command, event, element) {
         if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
@@ -3482,9 +3484,6 @@ var transfersCalculate = {
                 break;
 
             case "resetEstimate":
-                loading ? loading.classList.remove("visible") : void 0;
-                txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
-
                 let hfee = x("#hFee");
                 let hTransactionAmount = x("#hTransactionAmount");
                 hfee.forEach(function (hfe) { hfe.value = "0"; });
@@ -3515,19 +3514,17 @@ var transfersCalculate = {
                                 let dMax = data["maxCoinCurrency"] || "";
                                 if (dMax != "") {
                                     AMOUNT.setAttribute("data-max", dMax);
-                                }
-                                if (getAJAXRequests().length == 0) {
-                                    loading ? loading.classList.remove("visible") : void 0;
-                                    txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
-                                    body.classList.remove("pc");
-                                }
+                                }                                
                             },
                             error: function (data) {
-                                if (getAJAXRequests().length == 0) {
-                                    loading ? loading.classList.remove("visible") : void 0;
-                                    txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
-                                    body.classList.remove("pc");
-                                }
+                            },
+                            beforeSend: function () {
+                                calcRunning += 1;
+                                tc("loading", true);
+                            },
+                            complete: function (cstat) {
+                                calcRunning -= 1;
+                                tc("loading", false);
                             }
                         });
                     }
@@ -3557,18 +3554,17 @@ var transfersCalculate = {
                                 let newEvent = new Event('keyup');
                                 AMOUNT.dispatchEvent(newEvent);
                             }
-                            if (getAJAXRequests().length == 0) {
-                                loading ? loading.classList.remove("visible") : void 0;
-                                txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
-                                body.classList.remove("pc");
-                            }
                         },
                         error: function (data) {
-                            if (getAJAXRequests().length == 0) {
-                                loading ? loading.classList.remove("visible") : void 0;
-                                txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
-                                body.classList.remove("pc");
-                            }
+                        },
+                        beforeSend: function () {
+                            calcRunning += 1;
+                            tc("loading", true);
+                        },
+                        complete: function (cstat) {
+                            calcRunning -= 1;
+                            tc("loading", false);
+
                         }
                     });
                 }            
@@ -3589,6 +3585,27 @@ var transfersCalculate = {
                     });
                 }
                 break;
+
+            case "loading":
+                txtAmountWrap = x0(".txtAmountWrap");
+                let flag = event;
+                if (flag == true) {
+                    //loading ? loading.classList.add("visible") : void 0;
+                    txtAmountWrap ? txtAmountWrap.classList.add("loading") : void 0;
+                    body.classList.add("pca");
+                } else if (flag == false && calcRunning <= 0) {
+                    //loading ? loading.classList.remove("visible") : void 0;
+                    txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+                    body.classList.remove("pca");
+
+                    if (AMOUNT.value == "" || AMOUNT.value == "0" || fromID.value == "" || toID.value == "" || fromID.value == toID.value) {
+                        AMOUNT.setAttribute("data-val", "") // clear previous AMOUNT amount
+                        tc("resetEstimate");
+                        return false;
+                    }
+
+                }
+                break;
         }
     }, setup: function (options) {
         tcSettings = $.extend({
@@ -3603,12 +3620,12 @@ var transfersCalculate = {
             element: ""
         }, options);
 
-        txtAmountWrap = x0(".txtAmountWrap");
         let transfers_sendFiat = x0(".transfers_send_est_fiat");
         let transfers_sendCoin = x0(".transfers_send_est_coin");
         let transfers_receiveFiat = x0(".transfers_receive_est_fiat");
         let transfers_receiveCoin = x0(".transfers_receive_est_coin");
         let transfers_send_fee = x0(".transfers_send_fee");
+        let serverTimer = 800;
 
         /* ///// PRECHECK ////// */
         if (tcSettings.precheck != "") {
@@ -3673,11 +3690,7 @@ var transfersCalculate = {
             if (!AMOUNT) { AMOUNT = x0("#txtAmount"); }
             if (!AMOUNT) { return false;}
 
-            body.classList.add("pc");
-
-            if (isSwitch) {
-                loading ? loading.classList.add("visible") : void 0;
-            }
+            tc("loading", true);
 
             let elCV = AMOUNT.getAttribute("data-val") || "";
             let decimals = 2;
@@ -3703,24 +3716,16 @@ var transfersCalculate = {
             let toID = x0("#toID");
 
             if (AMOUNT.value == "" || AMOUNT.value == "0" || fromID.value == "" || toID.value == "" || fromID.value == toID.value) {
-                loading ? loading.classList.remove("visible") : void 0;
-                txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
                 AMOUNT.setAttribute("data-val", "") // clear previous AMOUNT amount
                 tc("resetEstimate");
-                if (getAJAXRequests().length == 0) {
-                    body.classList.remove("pc");
-                }
+                tc("loading", false);
                 return false;
             }
 
             /* if amount didn't change don't go to server */
             if (elCV != "" && !isSwitch) {
                 if (elCV == amountInclDecimal) {
-                    loading ? loading.classList.remove("visible") : void 0;
-                    txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
-                    if (getAJAXRequests().length == 0) {
-                        body.classList.remove("pc");
-                    }
+                    tc("loading", false);
                     return false;
                 }
             }
@@ -3746,11 +3751,7 @@ var transfersCalculate = {
                     }
                 }
 
-                
                 if (!isSwitch) {
-                    // amount input loader --- overlay loading already rendered if switch
-                    txtAmountWrap ? txtAmountWrap.classList.add("loading") : void 0;
-
                     // place calculating labels in summary
                     transfers_sendFiat ? transfers_sendFiat.innerHTML = "<span class='small'>Calculating...</span>" : void 0;
                     transfers_sendCoin ? transfers_sendCoin.style.display = "none" : void 0;
@@ -3758,6 +3759,7 @@ var transfersCalculate = {
                     transfers_receiveCoin ? transfers_receiveCoin.style.display = "none" : void 0;
                     transfers_send_fee ? transfers_send_fee.style.display = "none" : void 0;
                 } else {
+                    serverTimer = 300;
                     //tc("setmaximums");
                 }
 
@@ -3765,19 +3767,23 @@ var transfersCalculate = {
                     type: "POST",
                     url: "/api/Site/" + tcSettings.action,
                     data: valData,
+                    username: "transfers_calc",
                     success: function (data) {
                         tcPopulate(data);
                     },
                     error: function (data) {
-                        if (getAJAXRequests().length == 0) {
-                            loading ? loading.classList.remove("visible") : void 0;
-                            txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
-                            body.classList.remove("pc");
-                        }
                         paErrorResponse(data, this);
+                    },
+                    beforeSend: function () {
+                        calcRunning += 1;
+                        tc("loading", true);
+                    },
+                    complete: function (cstat) {
+                        calcRunning -= 1;
+                        tc("loading", false);
                     }
                 });
-            }, 800);
+            }, serverTimer);
 
         }
         /* ///// END ACTION ///// */
@@ -3801,12 +3807,6 @@ function tcPopulate(data) {
 
     /* save amount in local storage for confirmation/2fa */
     localStorage.setItem("sendAmount", fromAmountFiat);
-
-    if (getAJAXRequests().length == 0) {
-        loading ? loading.classList.remove("visible") : void 0;
-        txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
-        body.classList.remove("pc");
-    }
 
     x0("#hFee").value = fees;
     x0("#fromID").value = fromID;
@@ -4544,7 +4544,7 @@ function catchEnterKey(f) {
             $(document).unbind("keypress.catch").bind("keypress.catch", function (e) {
                 if (typeof e.target != "undefined" && typeof e.target.tagName != "undefined") {
                     if (e.keyCode == 13 && e.target.tagName.toLowerCase() != "textarea") {
-                        if (!document.body.classList.contains("pc")) {
+                        if (!document.body.classList.contains("pc") && !document.body.classList.contains("pca")) {
                             $(".OverlayBox, .s2fa_box, .innerPopup").find(".btn-primary:visible").click();
                         }
                         return false;
