@@ -473,8 +473,9 @@
     <Content Include="Controls\SettingsSideMenu.ascx" />
     <Content Include="Deposits.aspx" />
     <Content Include="DepositSchedule.aspx" />
+    <Content Include="dict\en-error.txt" />
     <Content Include="dict\en-label.txt" />
-    <Content Include="dict\en-tip.txt" />
+    <Content Include="dict\en-help.txt" />
     <Content Include="Exchanges.aspx" />
     <Content Include="GiftCards.aspx" />
     <Content Include="heartBeat.aspx" />

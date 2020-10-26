@@ -9,17 +9,28 @@
 
 
     <script>
+        var lblTransferLabel = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer Initiated")%>';
+        var lblTransfer = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer")%>';
+        var lblCancel = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cancel")%>';
+        var lblClose = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Close")%>';
+        var lblRemove = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Remove")%>';
+
+
         function referHelp() {
-            popIt("message", "", 550, "Refer a friend", "Once someone accepts your invitation and starts using the system to pay other vendors you will earn %.<br><br>Earnings calculated based on the precent of profit from transaction, and will be applied to your Primary Account automatically once transaction was confirmed.<br><br>Spread the word :)<br><br><span class='muted' style='font-size:12px'>Note: This offer subject to change or cancellation without notice</span>");
+            var lblRefer = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Refer a friend")%>';
+            var RefererFriend = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "RefererFriend").Replace("'", "\'")%>';
+
+            popIt("message", "", 550, lblRefer, RefererFriend);
         }
 
         function prepareFundCard(x, id) {
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
-
+            var lblTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fund Card")%>';
+            
             postAjax('/api/Site/walletPrepareFundCard', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"fundcard\");' class='btn btn-primary'>Fund Card</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"fundcard\");' class='btn btn-primary'>" + lblTitle + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + lblCancel + "</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: 400,
@@ -98,7 +109,7 @@
 
         function confirmCardTransfer() {
             overlayBox.setup({
-                content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Transfer Initiated</h4><a href='/Wallets' class='btn btn-primary round mt-2'>Close</a></div>",
+                content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>" + lblTransferLabel + "</h4><a href='/Wallets' class='btn btn-primary round mt-2'>" + lblClose + "</a></div>",
                 width: 400,
                 customclass: "editModule gridEdit text-center",
                 modal: true,
@@ -120,7 +131,7 @@
 
             postAjax('/api/Site/walletPrepareTransfer', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"transfer\");' class='btn btn-primary'>Transfer</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"transfer\");' class='btn btn-primary'>" + lblTransfer + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + lblCancel + "</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: 520,
@@ -166,7 +177,7 @@
 
         function confirmTransfer() {
             overlayBox.setup({
-                content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Transfer Initiated</h4><a href='/Wallets' class='btn btn-primary round mt-2'>Close</a></div>",
+                content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>" + lblTransferLabel + "</h4><a href='/Wallets' class='btn btn-primary round mt-2'>" + lblClose + "</a></div>",
                 width: 400,
                 customclass: "editModule gridEdit text-center",
                 modal: true,
@@ -183,6 +194,9 @@
         }
 
         function forceBalanceRefresh(el, id) {
+            var lblTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Balance Refreshed")%>';
+            var lblTxt = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Balance Refreshed Text")%>';
+
             loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
                 $.ajax({
@@ -193,7 +207,7 @@
                         loading ? loading.classList.remove("visible") : void 0;
                         document.getElementById('bankBalance' + id).innerHTML = "--";
                         document.getElementById('bankDate' + id).innerHTML = "--";
-                        popIt("message", "success", 300, "Balance Refreshed", "Account balance has been succesfully refreshed.");
+                        popIt("message", "success", 300, lblTitle, lblTxt);
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -373,7 +387,9 @@
         }
 
         function walletRemovePre(x, id) {
-            var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove your account?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(\"" + id + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+            var lblText = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAccount")%>';
+
+            var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>" + lblText + "</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(\"" + id + "\")' class='btn btn-danger danger'>" + lblRemove + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + lblCancel + "</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 500,
@@ -466,12 +482,14 @@
 
         var editBtn, link;
         function renameWallet(wId, wName, elem) {
+            var lblName = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Name")%>';
+
             editBtn = elem;
             link = elem.parentNode.querySelector('.w_type')
             popIt('form', 'single', 450, 'Wallet Name', {
                 text: "Please enter a name for this wallet.",
-                input: [{ id: "txtWalletName", class: "form-control AlignCenter w100 required", placeholder: "Name...", fancy: true, value: wName}],
-                footlink: [{ name: "Confirm", onclick: "saveWallet(\"" + wId + "\")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                input: [{ id: "txtWalletName", class: "form-control AlignCenter w100 required", placeholder: lblName, fancy: true, value: wName}],
+                footlink: [{ name: "Confirm", onclick: "saveWallet(\"" + wId + "\")" }, { name: lblCancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
         }
 

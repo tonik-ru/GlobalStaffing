@@ -1,32 +1,36 @@
 ﻿Public Class LabelMgr
-    Public Enum eLanguage
-        None = 0
-        English = 1
-    End Enum
     Public Enum eType
         None = 0
         Label = 1
-        Tooltip = 2
+        Help = 2
+        Err = 3
     End Enum
 
     Private Shared lock As New Object
     Private Shared dictResource As New Dictionary(Of String, Dictionary(Of String, String))
 
-    Public Shared Function GetText(Language As eLanguage, Type As eType, ID As String) As String
-        Dim l As String = ""
+    Public Shared Function GetText(Type As eType, ID As String) As String
+        Dim session As String = Web.HttpContext.Current.Items("dictlanguage")
+        If String.IsNullOrEmpty(session) Then
+            session = "en"
+        End If
+
+        Return GetText(session, Type, ID)
+    End Function
+
+    Public Shared Function GetText(Language As String, Type As eType, ID As String) As String
         Dim t As String = ""
-        Select Case Language
-            Case eLanguage.English
-                l = "en"
-        End Select
+
         Select Case Type
             Case eType.Label
                 t = "label"
-            Case eType.Tooltip
-                t = "tip"
+            Case eType.Help
+                t = "help"
+            Case eType.Err
+                t = "error"
         End Select
 
-        Dim key As String = l & "-" & t
+        Dim key As String = Language & "-" & t
 
         Dim dictLang As Dictionary(Of String, String) = CType(Web.HttpContext.Current.Items("_dict" & key), Dictionary(Of String, String))
 

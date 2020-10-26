@@ -217,7 +217,7 @@ Public Class siteWallets
 
         html.Append("<div class='trans_speed'>
                     <Label Class='dt w100 text-left muted'>Transfer Speed:
-                        <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Tooltip, "Transfer Speed") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+                        <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "Transfer Speed") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                     </label>
                     <div id ='sliderSpeed' class='dt cb pSpeedSlider'></div>
 
@@ -563,17 +563,17 @@ Public Class siteWallets
         html.Append("<div class='app_pop_wrap'>")
 
         html.Append("<div class='app_pop_hdr'>")
-        html.Append("<img src='/Content/icons/app/transfer-icon.svg' alt='Transfer Funds' class='mSleek_appIcon' />")
-        html.Append("<h2 class='mSleek_title'>Transfer Funds</h2>")
+        html.Append("<img src='/Content/icons/app/transfer-icon.svg' alt='" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Funds") & "' class='mSleek_appIcon' />")
+        html.Append("<h2 class='mSleek_title'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Funds") & "</h2>")
         html.Append("</div>") 'end app_pop_hdr
         html.Append("<div class='app_pop_content'>")
 
 
-        html.Append("<span class='transferFunds_lbl'>" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "From Account") & "</span>")
+        html.Append("<span class='transferFunds_lbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "From Account") & "</span>")
         html.Append("<div class='gsContextMenu funds_show s__2 from  mb-4' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboFrom'>")
         Dim fromOpt As String = ""
         Dim fromOpt2 As String = ""
-        Dim selAccoutTitle = LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "Select account")
+        Dim selAccoutTitle = LabelMgr.GetText(LabelMgr.eType.Label, "Select account")
         Dim initTitle As String = selAccoutTitle
         Dim fromCurrency As String = ""
         For Each X As Account In ActiveCustomer.Accounts
@@ -619,11 +619,11 @@ Public Class siteWallets
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
         html.Append("<select id='cboTo' name='cboTo' class='form-control d-none req' onchange='tc(""toaccount"", ""switch"")'><option value='0'>" & selAccoutTitle & "</option>" & toOpt & "</select>")
-        html.Append("<span class='viewOnlyWarning df d-none'><span class=''><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span> <span>" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Tooltip, "ViewOnlyWarning") & "</span></span>")
+        html.Append("<span class='viewOnlyWarning df d-none'><span class=''><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span> <span>" & LabelMgr.GetText(LabelMgr.eType.Help, "ViewOnlyWarning") & "</span></span>")
 
 
-        html.Append("<span class='transferFunds_lbl fl cl disabled'>" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "Send Amount") & "
-                        <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Tooltip, "SendAmount") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+        html.Append("<span class='transferFunds_lbl fl cl disabled'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Send Amount") & "
+                        <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "SendAmount") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                     </span>")
         html.Append("<div class='transferFunds_afill fr cr db mt--1  disabled'>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""25"")' class='btn btn-default btn-xxs'>25%</a>
@@ -635,8 +635,8 @@ Public Class siteWallets
         Dim sendAmount As String = "<div class='gsContextMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='hSendType' data-selectclose>
                 <span>Sending</span>
                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                    <a href='javascript:void(0)' value='1' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "hSendType.Sending") & "</a>
-                    <a href='javascript:void(0)' value='2' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "hSendType.Receiving") & "</a>
+                    <a href='javascript:void(0)' value='1' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "hSendType.Sending") & "</a>
+                    <a href='javascript:void(0)' value='2' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "hSendType.Receiving") & "</a>
                 </div>
               </div>"
         sendAmount &= "<input type='hidden' name='hSendType' id='hSendType' value='1' onchange=""tc('sendamounttype', 'switch')""/>"
@@ -648,42 +648,42 @@ Public Class siteWallets
         dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-update2='CoinCurrency' data-open-pos='left middle' data-selectclose>
                 <span>" & fromCurrency & "</span>
                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast transAssetsOpt'>
-                    <span class='gs_cm_title'>" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "Select an Asset") & "</span>" & dd & "
+                    <span class='gs_cm_title'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Select an Asset") & "</span>" & dd & "
                 </div>
               </div>"
         html.Append("<div class='mod_input_w_dd s__2 transfers_amount_box mb-4 disabled'>")
         html.Append(sendAmount)
-        html.Append("<span class='txtAmountWrap'><input inputmode='decimal' name='txtAmount' id='txtAmount' autocomplete='off' type='number' class='form-control req' placeholder='" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "Amount") & "' onkeyup='tc(""transferfunds"", event)' onchange='tc(""transferfunds"", event)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'></span>
+        html.Append("<span class='txtAmountWrap'><input inputmode='decimal' name='txtAmount' id='txtAmount' autocomplete='off' type='number' class='form-control req' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "' onkeyup='tc(""transferfunds"", event)' onchange='tc(""transferfunds"", event)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'></span>
                     " & dd & "
                 </div>")
 
 
         html.Append("<div class='row mb-4 disabled'>")
         html.Append("   <div class='col col-6 col_Guarantee'>")
-        html.Append("       <span class='transferFunds_lbl'>" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "Guarantee Rate") & ":
-                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Tooltip, "Guarantee") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+        html.Append("       <span class='transferFunds_lbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Guarantee Rate") & ":
+                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "Guarantee") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                             </span>")
         html.Append("       <div class='gsContextMenu transAssetsMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='hGuarantee' data-selectclose>
-                                <span><svg class='icon-unlock-alt svg-18 muted mr-1'><use xlink:href='/Content/icons/icons.svg#icon-unlock-alt'></use></svg> " & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "hGuarantee.No") & "</span>
+                                <span><svg class='icon-unlock-alt svg-18 muted mr-1'><use xlink:href='/Content/icons/icons.svg#icon-unlock-alt'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "hGuarantee.No") & "</span>
                                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                    <a href='javascript:void(0)' value='1' class='gs_cm_item'><svg class='icon-unlock-alt svg-18 muted mr-1'><use xlink:href='/Content/icons/icons.svg#icon-unlock-alt'></use></svg> " & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "hGuarantee.No") & "</a>
-                                    <a href='javascript:void(0)' value='2' class='gs_cm_item'><svg class='icon-lock svg-18 mr-1'><use xlink:href='/Content/icons/icons.svg#icon-lock'></use></svg> " & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "hGuarantee.Yes") & "</a>
+                                    <a href='javascript:void(0)' value='1' class='gs_cm_item'><svg class='icon-unlock-alt svg-18 muted mr-1'><use xlink:href='/Content/icons/icons.svg#icon-unlock-alt'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "hGuarantee.No") & "</a>
+                                    <a href='javascript:void(0)' value='2' class='gs_cm_item'><svg class='icon-lock svg-18 mr-1'><use xlink:href='/Content/icons/icons.svg#icon-lock'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "hGuarantee.Yes") & "</a>
                                 </div>
                             </div>")
         html.Append("       <input type='hidden' name='hGuarantee' id='hGuarantee' value='1' onchange='tc(""transferfunds"", ""switch"")'/>")
         html.Append("   </div>") 'end col_Guarantee
         html.Append("   <div class='col col-6 col_Speed'>")
         html.Append("       <span class='transferFunds_lbl'>Transfer Speed:
-                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Tooltip, "Transfer Speed") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "Transfer Speed") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                             </span>
 
                             <div class='gsContextMenu transAssetsMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboSpeed' data-selectclose>
-                                <span><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "cboSpeed.Fast") & "</span>
+                                <span><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "</span>
                                 <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                    <a href ='javascript:void(0)' class='gs_cm_item' value='1'><img src='/Content/icons/speed-slow.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "cboSpeed.Slow") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/Content/icons/speed-average.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "cboSpeed.Average") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='3'><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "cboSpeed.Fast") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "cboSpeed.Very Fast") & "</a>
+                                    <a href ='javascript:void(0)' class='gs_cm_item' value='1'><img src='/Content/icons/speed-slow.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Slow") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/Content/icons/speed-average.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Average") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='3'><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Very Fast") & "</a>
                                 </div>
                             </div>
                             <select id='cboSpeed' name='cboSpeed' class='d-none' onchange='tc(""transferfunds"", ""switch"")'>
@@ -712,16 +712,16 @@ Public Class siteWallets
         html.Append("   <div class='transfers_summary p-r dt borderRadius w100'>")
         html.Append("       <span class='p-a transfers_info'>" & siteCommon.feeInfo & "</span>")
         html.Append("       <div class='transfers_send_est w50 fl cl text-center'>")
-        html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "Your Account") & "</label>")
-        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "Estimated Amount + fee") & "</label>")
+        html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
+        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount + fee") & "</label>")
         html.Append("           <span class='transfers_send_est_fiat db'>0.00</span>")
         html.Append("           <span class='transfers_send_est_coin db' style='display:none;'>0.00</span>")
         html.Append("           <span class='transfers_send_fee' style='display:none;'>--</span>")
         html.Append("       </div>") 'end transfers_send_est
         html.Append("       <span class='transfers_divide p-a'></span>")
         html.Append("       <div class='transfers_receive_est w50 fr cr text-center'>")
-        html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "Recipient") & "</label>")
-        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eLanguage.English, LabelMgr.eType.Label, "Receiving Amount") & "</label>")
+        html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</label>")
+        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Receiving Amount") & "</label>")
         html.Append("           <span class='transfers_receive_est_fiat db'>0.00</span>")
         html.Append("           <span class='transfers_receive_est_coin db' style='display:none;'>0.00</span>")
         html.Append("       </div>") 'end transfers_receive_est

@@ -110,7 +110,7 @@ Public Class siteTransfer
 
 
         If T.ProfileID <= 0 Then
-            errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Is required Is required"})
+            errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Is required"})
         Else
             Dim ProfileRow As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
             Dim Profile As DestinationProfile = New DestinationProfile(ProfileRow)

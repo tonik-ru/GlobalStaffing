@@ -1,4 +1,22 @@
-﻿#tranfer/pay popup
+﻿#buttons
+Transfer	Transfer
+Cancel	Cancel
+Close	Close
+Remove	Remove
+
+#placeholders
+Name	Name...
+
+
+#dashboard
+Fund Card	Fund Card
+Refer a friend	Refer a friend
+Transfer Initiated	Transfer Initiated
+Balance Refreshed	Balance Refreshed
+Balance Refreshed Text	Account balance has been succesfully refreshed.
+
+#tranfer/pay popup
+Transfer Funds	Transfer Funds
 From Account	From Account
 Select account	Select account
 Send Amount	Send Amount
@@ -17,3 +35,6 @@ Your Account	Your Account
 Estimated Amount + fee	Estimated Amount + fee
 Recipient	Recipient
 Receiving Amount	Receiving Amount
+
+#account
+removeAccount	Are you sure you want to remove your account?

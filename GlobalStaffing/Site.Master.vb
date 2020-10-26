@@ -66,6 +66,12 @@ Public Class SiteMaster
             ThemePath = "/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
             lnkFavIcon.Href = ThemePath & "/favicon/favicon.ico"
 
+            If Request.Cookies("language") IsNot Nothing AndAlso Request.Cookies("language").Value <> "" Then
+                Web.HttpContext.Current.Items("dictlanguage") = Request.Cookies("language").Value.ToString.ToLower
+            Else
+                Web.HttpContext.Current.Items("dictlanguage") = "en"
+            End If
+
             Dim U As User = SessionBasket.CurrentVisitor.User
             If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
                 Dim UP As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
@@ -175,7 +181,6 @@ Public Class SiteMaster
                     Case "GBP"
                         hCurrencyFormat.Value = "£x"
                 End Select
-
             Else
                 WelcomeText = "<a Class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
                 divAvailableFunds.Visible = False
