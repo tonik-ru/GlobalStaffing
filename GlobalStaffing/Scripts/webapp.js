@@ -3598,10 +3598,15 @@ var transfersCalculate = {
                     let aToID = el_toID.value;
                     if (aToID == "") { aToID = fIDV; }
 
+                    let hprofID = "";
+                    if (el_hProfileID) {
+                        hprofID = el_hProfileID.value;
+                    }
+
                     $.ajax({
                         type: "POST",
                         url: "/api/Site/walletCalcTransferAmount",
-                        data: "cboCurrency=" + cboCV + "&cboFrom=" + fIDV + "&cboTo=" + aToID,
+                        data: "cboCurrency=" + cboCV + "&cboFrom=" + fIDV + "&cboTo=" + aToID + "&hProfileID=" + hprofID,
                         success: function (data) {
                             let dMax = data["maxCoinCurrency"] || "";
                             let dLength = el_cboCurrency.getAttribute("data-decimals") || 8;
