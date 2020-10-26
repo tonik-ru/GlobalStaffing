@@ -3401,6 +3401,20 @@ var transfersCalculate = {
                 });
                 break;
 
+            case "paybill":
+                transfersCalculate.setup({
+                    action: "transferTransferETA",
+                    precheck: "",
+                    form: "frmEditQP",
+                    execute: "tcPopulate",
+                    executeArg: "data",
+                    isSwitch: isSwitch,
+                    event: event,
+                    reFocusInput: reFocusInput,
+                    element: element
+                });
+                break;
+
             case "fromaccount":
                 let cboFrom = x0("#cboFrom");
                 let cboFromSelected = cboFrom.options[cboFrom.selectedIndex];
@@ -3835,7 +3849,6 @@ var transfersCalculate = {
                     type: "POST",
                     url: "/api/Site/" + tcSettings.action,
                     data: valData,
-                    username: "transfers_calc",
                     success: function (data) {
                         tcPopulate(data);
                     },

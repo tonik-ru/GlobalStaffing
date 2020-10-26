@@ -1219,9 +1219,9 @@ Public Class siteTransfer
             sendAmount &= "<input type='hidden' name='hSendType' id='hSendType' value='1' onchange=""tc('sendamounttype', 'switch')""/>"
             ' 1 = sending 2 = receiving
             For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & C.Value.RoundingDigits & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & C.Key & "</a>"
+                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & C.Value.RoundingDigits & "' onclick='tc(""paybill"", ""switch"", this)'>" & C.Key & "</a>"
             Next
-            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "' data-assetType='fiat' data-decimals='" & CryptoCoin.RoundingDigits(SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode) & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "</a>"
+            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "' data-assetType='fiat' data-decimals='" & CryptoCoin.RoundingDigits(SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode) & "' onclick='tc(""paybill"", ""switch"", this)'>" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "</a>"
             dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-update2='CoinCurrency' data-open-pos='left middle' data-selectclose>
                 <span>" & fromCurrency & "</span>
                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast transAssetsOpt'>
@@ -1230,7 +1230,7 @@ Public Class siteTransfer
               </div>"
             html.Append("<div class='mod_input_w_dd s__2 transfers_amount_box mb-4 disabled'>")
             html.Append(sendAmount)
-            html.Append("<span class='txtAmountWrap'><input inputmode='decimal' name='txtAmount' id='txtAmount' autocomplete='off' type='number' class='form-control req' placeholder='Amount' onkeyup='tc(""transferfunds"", event)' onchange='tc(""transferfunds"", event)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'></span>
+            html.Append("<span class='txtAmountWrap'><input inputmode='decimal' name='txtAmount' id='txtAmount' autocomplete='off' type='number' class='form-control req' placeholder='Amount' onkeyup='tc(""paybill"", event)' onchange='tc(""paybill"", event)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'></span>
                     " & dd & "
                 </div>")
 
@@ -1247,7 +1247,7 @@ Public Class siteTransfer
                                     <a href='javascript:void(0)' value='2' class='gs_cm_item'><svg class='icon-lock svg-18 mr-1'><use xlink:href='/Content/icons/icons.svg#icon-lock'></use></svg> Yes</a>
                                 </div>
                             </div>")
-            html.Append("       <input type='hidden' name='hGuarantee' id='hGuarantee' value='1' onchange='tc(""transferfunds"", ""switch"")'/>")
+            html.Append("       <input type='hidden' name='hGuarantee' id='hGuarantee' value='1' onchange='tc(""paybill"", ""switch"")'/>")
             html.Append("   </div>") 'end col_Guarantee
             html.Append("   <div class='col col-6 col_Speed'>")
             html.Append("       <span class='transferFunds_lbl'>Transfer Speed:
@@ -1263,7 +1263,7 @@ Public Class siteTransfer
                                     <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> Very Fast</a>
                                 </div>
                             </div>
-                            <select id='cboSpeed' name='cboSpeed' class='d-none' onchange='tc(""transferfunds"", ""switch"")'>
+                            <select id='cboSpeed' name='cboSpeed' class='d-none' onchange='tc(""paybill"", ""switch"")'>
                                 <option value='1'>Slow</option>
                                 <option value='2'>Average</option>
                                 <option value='3' selected>Fast</option>
@@ -1279,9 +1279,10 @@ Public Class siteTransfer
 
             html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "' data-assetType='crypto' data-decimals='" & CryptoCoin.RoundingDigits(fromCurrency) & "'/>")
             html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>
-                     <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
+                    <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
+                    <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                     <input type='hidden' name='fromID' id='fromID' value='" & ID & "'/>
-                    <input type='hidden' name='toID' id='toID' value='9999'/>
+                    <input type='hidden' name='toID' id='toID' value='0'/>
                     <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & fromCurrency & "'/>
                     <input type='hidden' name='CoinTo' id='CoinTo' value=''/>
                     <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & fromCurrency & "'/>
