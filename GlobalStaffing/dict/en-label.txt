@@ -16,6 +16,7 @@ Balance Refreshed	Balance Refreshed
 Balance Refreshed Text	Account balance has been succesfully refreshed.
 
 #tranfer/pay popup
+Authentication Needed	Authentication Needed
 Transfer Funds	Transfer Funds
 From Account	From Account
 Select account	Select account

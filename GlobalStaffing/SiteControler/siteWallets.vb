@@ -250,7 +250,7 @@ Public Class siteWallets
     Public Shared Function InitiateFundCard(Request As HttpRequestMessage) As HttpResponseMessage
         Dim totalAmount As Decimal = Web.HttpContext.Current.Request.Params("txtAmount")
 
-        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "cardLoad", totalAmount, "Authentication Needed")
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "cardLoad", totalAmount, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"))
         If errorResponse IsNot Nothing Then
             Return errorResponse
         End If
@@ -259,7 +259,7 @@ Public Class siteWallets
 
         Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, totalAmount, Val(Web.HttpContext.Current.Request.Params("hFee")))
         If avail < 0 Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(totalAmount + avail)})
+            errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & FormatCurrency(totalAmount + avail)})
         End If
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -270,7 +270,7 @@ Public Class siteWallets
                                                                                                     New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
                                                                                                     New SqlParameter("@amount", totalAmount)})
             If tierDT.Rows(0).Item(0).ToString <> "" Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = "Account Tier Error - " & tierDT.Rows(0).Item(0).ToString})
+                errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTierError") & tierDT.Rows(0).Item(0).ToString})
             End If
         End If
 
@@ -301,7 +301,7 @@ Public Class siteWallets
             If holdPayment Then
                 Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
                 If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
-                    errors.Add(New DataItem With {.ID = "critical", .Value = "Admin must confirm previous transcation before new transaction can be initiated"})
+                    errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "adminMustConfirm")})
                 End If
             End If
         End If
@@ -751,8 +751,8 @@ Public Class siteWallets
             WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
         End If
 
-        If WalletTo IsNot Nothing AndAlso WalletFrom.ID = WalletTo.ID Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "Cannot transfer money to itself"})
-        If WalletTo IsNot Nothing AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletTo.Type = eAccountType.Exchange Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "Cannot transfer money between Exchanges"})
+        If WalletTo IsNot Nothing AndAlso WalletFrom.ID = WalletTo.ID Then errors.Add(New DataItem With {.ID = "cboTo", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "transferToItself")})
+        If WalletTo IsNot Nothing AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletTo.Type = eAccountType.Exchange Then errors.Add(New DataItem With {.ID = "cboTo", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "tranferBetweenEx")})
 
         If errors.Count = 0 AndAlso ReqParams.AllKeys.FirstOrDefault(Function(x) x = "txtInvoiceID") IsNot Nothing Then
 
@@ -779,11 +779,11 @@ Public Class siteWallets
 
             If usdAmount < 12 Then
                 If WalletTo IsNot Nothing AndAlso WalletFrom.CoinCode <> WalletTo.CoinCode Then
-                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be greater than $11"})
+                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
                 ElseIf ReqParams("hProfileID") <> "" Then
                     Dim Profile As DestinationProfile = SessionBasket.Profiles.Select("id=" & ReqParams("hProfileID")).Select(Function(x) New DestinationProfile(x))(0)
                     If ReservePoolMgr.ReserveType(Profile.Type, eTransactionType.Vendor, Profile.toAddress, WalletFrom.CoinCode, CoinCurrency.CoinCode, Profile.Anonymous, Profile.withdrawExchangeID) <> ReservePoolMgr.eReserveType.NoReserve Then
-                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be greater than $11"})
+                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
                     End If
                 End If
             End If
@@ -792,20 +792,20 @@ Public Class siteWallets
                 Dim fees As Decimal = Val(ReqParams("hFee"))
                 Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, fiatAmount, fees)
                 If avail < 0 Then
-                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer.<br/>Maximum Amount: " & FormatCurrency(fiatAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>Trying to initiate: " & FormatCurrency(fiatAmount))})
+                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & FormatCurrency(fiatAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>" & LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsExt") & FormatCurrency(fiatAmount))})
                 End If
             Else
                 Dim fees As Decimal = Val(ReqParams("hFee"))
                 If (WalletTo Is Nothing OrElse WalletTo.Type <> eAccountType.IncomeWallet) AndAlso fees > 0 Then
                     Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, fees, 0)
                     If avail < 0 Then
-                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to cover " & FormatCurrency(fees) & " in fees"})
+                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(fees))})
                     End If
                 End If
                 If errors.Count = 0 Then
                     Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, fiatAmount, 0)
                     If avail < 0 Then
-                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer.<br/>Maximum Amount: " & FormatCurrency(fiatAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>Trying to initiate: " & FormatCurrency(fiatAmount))})
+                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & FormatCurrency(fiatAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>" & LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsExt") & FormatCurrency(fiatAmount))})
                     End If
                 End If
             End If
@@ -824,10 +824,10 @@ Public Class siteWallets
 
                 Dim btcFees As Decimal = Math.Round(CoinRates.GetAmountFromFiatAsync("BTC", "USD", GasMgr.NetworkFee(WalletFrom.CoinCode, eTransferSpeed.Normal)).GetAwaiter.GetResult, 8)
                 If neededAmount > coinAmount Then
-                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer.<br/>Maximum Amount: " & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
+                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
                 ElseIf neededAmount > coinAmount - btcFees Then
                     'todo need make warning
-                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer and cover the fee.<br/>Maximum Amount: " & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
+                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsWFee") & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
                 End If
             End If
 
@@ -838,12 +838,12 @@ Public Class siteWallets
                                                                                                     New SqlParameter("@amount", fiatAmount)})
 
                 If tierDT.Rows(0).Item(0).ToString <> "" Then
-                    errors.Add(New DataItem With {.ID = "critical", .Value = "Account Tier Error - " & tierDT.Rows(0).Item(0).ToString})
+                    errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTierError") & tierDT.Rows(0).Item(0).ToString})
                 End If
             End If
 
             If errors.Count = 0 Then
-                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "fundTransfer", fiatAmount, "Authentication Needed")
+                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "fundTransfer", fiatAmount, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"))
                 If errorResponse IsNot Nothing Then
                     Return errorResponse
                 End If
