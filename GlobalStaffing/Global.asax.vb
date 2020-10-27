@@ -18,6 +18,8 @@ Public Class Global_asax
         Net.ServicePointManager.ServerCertificateValidationCallback = f
 
         WalletPoolMgr.Load()
+
+        LabelMgr.MonitorFiles()
     End Sub
 
     Sub Application_End(ByVal sender As Object, ByVal e As EventArgs)

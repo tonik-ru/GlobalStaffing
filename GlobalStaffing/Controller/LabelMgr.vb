@@ -1,4 +1,7 @@
-﻿Public Class LabelMgr
+﻿Imports System.IO
+Imports Soss.Client
+
+Public Class LabelMgr
     Public Enum eType
         None = 0
         Label = 1
@@ -6,8 +9,10 @@
         Err = 3
     End Enum
 
+    Private Const CacheName As String = "globalStaffing"
     Private Shared lock As New Object
-    Private Shared dictResource As New Dictionary(Of String, Dictionary(Of String, String))
+    Private Shared WithEvents fileMonitor As FileSystemWatcher
+    ' Private Shared dictResource As New Dictionary(Of String, Dictionary(Of String, String))
 
     Public Shared Function GetText(Type As eType, ID As String) As String
         Dim session As String = Web.HttpContext.Current.Items("dictlanguage")
@@ -30,21 +35,39 @@
                 t = "error"
         End Select
 
-        Dim key As String = Language & "-" & t
+        Dim file As String = Language & "-" & t
+        Dim key As String = "dict-" & file
 
-        Dim dictLang As Dictionary(Of String, String) = CType(Web.HttpContext.Current.Items("_dict" & key), Dictionary(Of String, String))
+        Dim dictLang As Dictionary(Of String, String) = CType(Web.HttpContext.Current.Items(key), Dictionary(Of String, String))
 
         If dictLang Is Nothing Then
-            SyncLock lock
-                If dictResource.TryGetValue(key, dictLang) = False Then
-                    Dim filename = Web.HttpContext.Current.Server.MapPath("\dict\" & key & ".txt")
-                    dictLang = ParseFile(filename)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            dictLang = TryCast(cache.Retrieve(key, False), Dictionary(Of String, String))
 
-                    dictResource(key) = dictLang
-                End If
+            If dictLang Is Nothing Then
+                Dim doPoll As Boolean = False
+                Try
+                    cache.Insert("lock-" & key, lock, New CreatePolicy(5), False, False)
 
-                Web.HttpContext.Current.Items("_dict" & key) = dictLang
-            End SyncLock
+                    Try
+                        Dim filename = Web.HttpContext.Current.Server.MapPath("\dict\" & file & ".txt")
+                        dictLang = ParseFile(filename)
+
+                        cache.Insert(key, dictLang, New CreatePolicy(2880, True), True, False)
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    doPoll = True
+                Catch ex As Exception
+                    Throw New Exception("Error getting Profiles", ex)
+                End Try
+                If doPoll Then dictLang = TryCast(SessionBasket.PollForCachedObj(key), Dictionary(Of String, String))
+            End If
+
+            Web.HttpContext.Current.Items(key) = dictLang
         End If
 
         Dim out As String = Nothing
@@ -73,4 +96,29 @@
         Next
         Return out
     End Function
+
+    Public Shared Sub MonitorFiles()
+        fileMonitor = New FileSystemWatcher()
+        fileMonitor.Path = Web.HttpContext.Current.Server.MapPath("\dict")
+        fileMonitor.IncludeSubdirectories = True
+
+        fileMonitor.NotifyFilter = NotifyFilters.Attributes Or
+                NotifyFilters.CreationTime Or
+                NotifyFilters.DirectoryName Or
+                NotifyFilters.FileName Or
+                NotifyFilters.LastAccess Or
+                NotifyFilters.LastWrite Or
+                NotifyFilters.Security Or
+                NotifyFilters.Size
+
+        fileMonitor.Filter = "*.*"
+
+        fileMonitor.EnableRaisingEvents = True
+    End Sub
+
+    Private Shared Sub fileMonitor_Changed(sender As Object, e As FileSystemEventArgs) Handles fileMonitor.Changed
+        Dim name As String = IO.Path.GetFileNameWithoutExtension(e.FullPath)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        cache.Remove("dict-" & name)
+    End Sub
 End Class
