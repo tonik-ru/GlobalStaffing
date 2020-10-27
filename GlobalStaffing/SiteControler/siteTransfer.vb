@@ -1050,7 +1050,7 @@ Public Class siteTransfer
             coinCodeDigits = coin.RoundingDigits
         End If
 
-        html.Append("<div class='editModuleBody widget ns no-edge'>")
+        html.Append("<div class='editModuleBody transfers_ob widget ns no-edge'>")
         html.Append("   <form name='frmEditQP' id='frmEditQP'>")
         html.Append("   <div class='app_pop_wrap'>")
         html.Append("       <div class='app_pop_hdr d-none mdb'><img src='/Content/icons/app/pay-bill.svg' alt='Pay Bill' class='mSleek_appIcon' style='max-height:25px; max-width:20px;' /><h2 class='mSleek_title'>Pay Bill</h2></div>")
@@ -1163,13 +1163,18 @@ Public Class siteTransfer
             html.Append("<div class='gc-popenter'>")
 
 
-            html.Append("<span class='transferFunds_lbl'>From Account</span>")
+            html.Append("<span class='transferFunds_lbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "From Account") & "</span>")
             html.Append("<div class='gsContextMenu funds_show s__2 from  mb-4' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboFrom'>")
             Dim fromOpt As String = ""
             Dim fromOpt2 As String = ""
-            Dim initTitle As String = "Select account"
+            Dim initTitle As String = LabelMgr.GetText(LabelMgr.eType.Label, "Select account")
             Dim fromCurrency As String = ""
+            Dim fromID = ""
+            Dim count As Integer = 0
             For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+                If count = 0 Then
+                    fromID = X.ID
+                End If
                 If X.IsTransferAllowed Then
                     Dim coin = New CryptoCoin With {.CoinCode = X.CoinCode}
                     Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, X.Address, X.CoinCode)
@@ -1177,13 +1182,14 @@ Public Class siteTransfer
                     Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
                     Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
 
-                    fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
-                    fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
-                    If X.ID = ID Then
+                    fromOpt &= ("<option value='" & X.ID & "' " & If(count = 0, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
+                    fromOpt2 &= ("<span class='gs_cm_item " & If(count = 0, "active", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
+                    If count = 0 Then
                         fromCurrency = X.CoinCode
                         initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
                     End If
                 End If
+                count += 1
             Next
             If fromCurrency = "" Then
                 fromCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode
@@ -1192,32 +1198,34 @@ Public Class siteTransfer
             html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
             html.Append(fromOpt2)
             html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-            html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='tc(""fromaccount"", ""switch"")'><option value='0'>Select account</option>" & fromOpt & "</select>")
+            html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='tc(""fromaccount"", ""switch"")'>" & fromOpt & "</select>")
 
 
             html.Append(If(Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw, "",
-                If(Profile.toAddress.Replace("123", "") = "", "<span class='transferFunds_lbl'>Destination Wallet</span> <input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control s__2 req'/>", "")) & "
+                If(Profile.toAddress.Replace("123", "") = "", "<span class='transferFunds_lbl'>Destination Wallet</span> <input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control s__2 mb-4 req'/>", "")) & "
                 ")
 
 
-            html.Append("<span class='transferFunds_lbl fl cl disabled'>Send Amount
+            html.Append("<span class='transferFunds_lbl fl cl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Send Amount") & "
                         <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='Set send type to receiving to...' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                     </span>")
-            html.Append("<div class='transferFunds_afill fr cr db mt--1  disabled'>
+            html.Append("<div class='transferFunds_afill fr cr db mt--1'>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""25"")' class='btn btn-default btn-xxs'>25%</a>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""50"")' class='btn btn-default btn-xxs'>50%</a>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""75"")' class='btn btn-default btn-xxs'>75%</a>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""100"")' class='btn btn-default btn-xxs'>100%</a>
                     </div>")
             Dim sendAmount As String = "<div class='gsContextMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='hSendType' data-selectclose>
-                <span>Sending</span>
+                <span>" & LabelMgr.GetText(LabelMgr.eType.Label, "hSendType.Sending") & "</span>
                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                    <a href='javascript:void(0)' value='1' class='gs_cm_item'>Sending</a>
-                    <a href='javascript:void(0)' value='2' class='gs_cm_item'>Receiving</a>
+                    <a href='javascript:void(0)' value='1' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "hSendType.Sending") & "</a>
+                    <a href='javascript:void(0)' value='2' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "hSendType.Receiving") & "</a>
                 </div>
               </div>"
             sendAmount &= "<input type='hidden' name='hSendType' id='hSendType' value='1' onchange=""tc('sendamounttype', 'switch')""/>"
             ' 1 = sending 2 = receiving
+
+            dd = ""
             For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
                 dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & C.Value.RoundingDigits & "' onclick='tc(""paybill"", ""switch"", this)'>" & C.Key & "</a>"
             Next
@@ -1228,16 +1236,16 @@ Public Class siteTransfer
                     <span class='gs_cm_title'>Select an Asset</span>" & dd & "
                 </div>
               </div>"
-            html.Append("<div class='mod_input_w_dd s__2 transfers_amount_box mb-4 disabled'>")
+            html.Append("<div class='mod_input_w_dd s__2 transfers_amount_box mb-4'>")
             html.Append(sendAmount)
             html.Append("<span class='txtAmountWrap'><input inputmode='decimal' name='txtAmount' id='txtAmount' autocomplete='off' type='number' class='form-control req' placeholder='Amount' onkeyup='tc(""paybill"", event)' onchange='tc(""paybill"", event)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'></span>
                     " & dd & "
                 </div>")
 
 
-            html.Append("<div class='row mb-4 disabled'>")
+            html.Append("<div class='row mb-4'>")
             html.Append("   <div class='col col-6 col_Guarantee'>")
-            html.Append("       <span class='transferFunds_lbl'>Guarantee Rate:
+            html.Append("       <span class='transferFunds_lbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Guarantee Rate") & "
                                 <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='Guaranteed rate is...' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                             </span>")
             html.Append("       <div class='gsContextMenu transAssetsMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='hGuarantee' data-selectclose>
@@ -1250,65 +1258,66 @@ Public Class siteTransfer
             html.Append("       <input type='hidden' name='hGuarantee' id='hGuarantee' value='1' onchange='tc(""paybill"", ""switch"")'/>")
             html.Append("   </div>") 'end col_Guarantee
             html.Append("   <div class='col col-6 col_Speed'>")
-            html.Append("       <span class='transferFunds_lbl'>Transfer Speed:
+            html.Append("       <span class='transferFunds_lbl'>Transfer Speed
                                 <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='Faster transaction will require more fee.<table class=""w100 styled tiny pl0 pr0 mt-2 mb-2""><tr><td><b>Slow</b></td><td>up to 12 hours</td></tr><tr><td><b>Average</b></td><td>up to 6 hours</td></tr><tr><td><b>Fast</b></td><td>up to 2 hour</td></tr><tr><td><b>Fastest</b></td><td>up to 30 min</td></tr></table>' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                             </span>
 
                             <div class='gsContextMenu transAssetsMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboSpeed' data-selectclose>
-                                <span><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> Fast</span>
+                                <span><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "</span>
                                 <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                    <a href ='javascript:void(0)' class='gs_cm_item' value='1'><img src='/Content/icons/speed-slow.svg' class='img-18 mt--1 mr-1'/> Slow</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/Content/icons/speed-average.svg' class='img-18 mt--1 mr-1'/> Average</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='3'><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> Fast</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> Very Fast</a>
+                                    <a href ='javascript:void(0)' class='gs_cm_item' value='1'><img src='/Content/icons/speed-slow.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Slow") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/Content/icons/speed-average.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Average") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='3'><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Very Fast") & "</a>
                                 </div>
                             </div>
                             <select id='cboSpeed' name='cboSpeed' class='d-none' onchange='tc(""paybill"", ""switch"")'>
-                                <option value='1'>Slow</option>
-                                <option value='2'>Average</option>
-                                <option value='3' selected>Fast</option>
-                                <option value='4'>Very Fast</option>
+                                <option value='1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Slow") & "</option>
+                                <option value='2'>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Average") & "</option>
+                                <option value='3' selected>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "</option>
+                                <option value='4'>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Very Fast") & "</option>
                             </select>
                             ")
             html.Append("   </div>") 'end col_Speed
             html.Append("</div>") 'end row
 
 
-            html.Append("</div>") 'end gc-popenter
-
-
             html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "' data-assetType='crypto' data-decimals='" & CryptoCoin.RoundingDigits(fromCurrency) & "'/>")
             html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>
                     <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
                     <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
-                    <input type='hidden' name='fromID' id='fromID' value='" & ID & "'/>
+                    <input type='hidden' name='fromID' id='fromID' value='" & fromID & "'/>
                     <input type='hidden' name='toID' id='toID' value='0'/>
                     <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & fromCurrency & "'/>
-                    <input type='hidden' name='CoinTo' id='CoinTo' value=''/>
+                    <input type='hidden' name='CoinTo' id='CoinTo' value='" & Profile.toCoinCode.ToUpper & "'/>
                     <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & fromCurrency & "'/>
-                     <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
+                    <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
+
 
 
             html.Append("<div class='app_pop_bottom'>")
             html.Append("   <div class='transfers_summary p-r dt borderRadius w100'>")
             html.Append("       <span class='p-a transfers_info'>" & siteCommon.feeInfo & "</span>")
             html.Append("       <div class='transfers_send_est w50 fl cl text-center'>")
-            html.Append("           <label class='db'>Your Account</label>")
-            html.Append("           <label class='db small'>Estimated Amount + fee</label>")
+            html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
+            html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount + fee") & "</label>")
             html.Append("           <span class='transfers_send_est_fiat db'>0.00</span>")
             html.Append("           <span class='transfers_send_est_coin db' style='display:none;'>0.00</span>")
             html.Append("           <span class='transfers_send_fee' style='display:none;'>--</span>")
             html.Append("       </div>") 'end transfers_send_est
             html.Append("       <span class='transfers_divide p-a'></span>")
             html.Append("       <div class='transfers_receive_est w50 fr cr text-center'>")
-            html.Append("           <label class='db'>Recipient</label>")
-            html.Append("           <label class='db small'>Receiving Amount</label>")
+            html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</label>")
+            html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Receiving Amount") & "</label>")
             html.Append("           <span class='transfers_receive_est_fiat db'>0.00</span>")
             html.Append("           <span class='transfers_receive_est_coin db' style='display:none;'>0.00</span>")
             html.Append("       </div>") 'end transfers_receive_est
             html.Append("   </div>") 'end transfers_summary
 
             html.Append("</div>") 'end app_pop_bottom
+
+            html.Append("</div>") 'end gc-popenter
+
 
         End If
         '<Button type ='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
@@ -1321,7 +1330,7 @@ Public Class siteTransfer
 
         html.Append("<div class='editModuleFooter widget minimal'>")
         html.Append("<a href='javascript:void(0)' id='initiateTransferBtn' Class='btn btn-primary' onclick='pa(""quickpay"")'>Pay</a>")
-        html.Append("<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a>")
+        html.Append("<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel") & "</a>")
         html.Append("</div>") 'end editModuleFooter
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

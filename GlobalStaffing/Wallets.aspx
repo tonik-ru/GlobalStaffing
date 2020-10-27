@@ -30,11 +30,11 @@
             
             postAjax('/api/Site/walletPrepareFundCard', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"fundcard\");' class='btn btn-primary'>" + lblTitle + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + lblCancel + "</a> </div>";
+                content = "<div class='editModuleBody transfers_ob widget ns'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"fundcard\");' class='btn btn-primary'>" + lblTitle + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + lblCancel + "</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: 400,
-                    customclass: "transferFunds transfers_ob card",
+                    customclass: "",
                     mobileSleek: true,
                     hideX: true,
                     padding:"0px",
@@ -131,11 +131,11 @@
 
             postAjax('/api/Site/walletPrepareTransfer', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"transfer\");' class='btn btn-primary'>" + lblTransfer + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + lblCancel + "</a> </div>";
+                content = "<div class='editModuleBody widget ns transfers_ob'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"transfer\");' class='btn btn-primary'>" + lblTransfer + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + lblCancel + "</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: 520,
-                    customclass: "transferFunds transfers_ob",
+                    customclass: "",
                     mobileSleek: true,
                     format: "mobilefull",
                     hideX: true,

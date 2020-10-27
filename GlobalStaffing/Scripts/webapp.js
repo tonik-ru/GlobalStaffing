@@ -3174,10 +3174,6 @@ var processAction = {
                     }
                 });
 
-                let estm1 = document.querySelector(".transferFunds_estimate");
-                let estm2 = document.querySelector(".feeTermEst");
-                if (estm1 && estm1.innerHTML == "0.00") { pass = false; }
-                if (estm2 && estm2.innerHTML == "") { pass = false; }
                 if (!pass) {
                     loading ? loading.classList.remove("visible") : void 0;
                     return false;
@@ -3419,6 +3415,20 @@ var transfersCalculate = {
                 });
                 break;
 
+            case "giftcard":
+                transfersCalculate.setup({
+                    action: "giftCardGetFees",
+                    precheck: "",
+                    form: "frmEdit",
+                    execute: "tcPopulate",
+                    executeArg: "data",
+                    isSwitch: isSwitch,
+                    event: event,
+                    reFocusInput: reFocusInput,
+                    element: element
+                });
+                break;
+
             case "fromaccount":
                 let cboFrom = x0("#cboFrom");
                 let cboFromSelected = cboFrom.options[cboFrom.selectedIndex];
@@ -3557,7 +3567,7 @@ var transfersCalculate = {
                     let hprofID = "";
                     if (el_hProfileID) {
                         hprofID = el_hProfileID.value;
-                        aToID = "";
+                        aToID = ""; // cboTo pass to pay bill and others blank because to dropdown doesn't exist, instead hProfileID needs to be passed
                     }
 
                     if (cboCV != "" && fIDV != "" && el_toID.value != "") {
@@ -3775,10 +3785,6 @@ var transfersCalculate = {
                     }
                 });
 
-                let estm1 = document.querySelector(".transferFunds_estimate");
-                let estm2 = document.querySelector(".feeTermEst");
-                if (estm1 && estm1.innerHTML == "0.00") { pass = false; }
-                if (estm2 && estm2.innerHTML == "") { pass = false; }
                 if (!pass) {
                     loading ? loading.classList.remove("visible") : void 0;
                     return false;
@@ -5141,10 +5147,6 @@ function show2fa(x, feeCheck) {
                         }
                     });
 
-                    let estm1 = document.querySelector(".transferFunds_estimate");
-                    let estm2 = document.querySelector(".feeTermEst");
-                    if (estm1 && estm1.innerHTML == "0.00") { pass = false; }
-                    if (estm2 && estm2.innerHTML == "") { pass = false; }
                     if (!pass) {
                         return false;
                     }
@@ -5168,8 +5170,6 @@ function show2fa(x, feeCheck) {
                         }
                     }
                 }
-                let estm1 = document.querySelector(".transferFunds_estimate");
-                if (estm1 && estm1.innerHTML == "0.00") { loading ? loading.classList.remove("visible") : void 0; return false; }
 
                 $.ajax({
                     type: "POST",

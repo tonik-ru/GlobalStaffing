@@ -1107,13 +1107,14 @@ function invoiceCopyLastPaid(x) {
             overlayBox.setup({
                 content: data,
                 width: 460,
-                customclass: "gc-popup transfers_ob edgeless quickpay",
+                customclass: "",
                 modal: true,
                 hideX: true,
                 mobileSleek: true,
                 format: "mobilefull",
                 onOpen: function () {
-                    paintPayees();
+                    paintPayees(false);
+                    tc("fromaccount");
                 },
                 onClose: function () {
                 }
@@ -1490,24 +1491,30 @@ function invoiceCopyLastPaid(x) {
         return "#" + color;
     }
 
-    function paintPayees(){
-
-            var payeeBox = document.querySelectorAll(".payeeBox");
-            var elID = "";
-            var ele = "";
-            var count = 0;
-            payeeBox.forEach(function (el) {
-                count += 15;
+    function paintPayees(sequence){
+        let seq = sequence;
+        var payeeBox = document.querySelectorAll(".payeeBox");
+        var elID = "";
+        var ele = "";
+        var count = 0;
+        payeeBox.forEach(function (el) {
+            if (seq == false) {
+                count = 0;
+            } else {
+                count += 8;
                 if (count > 700) {
                     count = 0;
                 }
-                setTimeout(function(){
+            }
+            setTimeout(function () {
+                if (el.querySelector(".payee_circle div").style.borderColor == "") {
                     elID = el.getAttribute("data-name");
                     var color = intToRGB(hashCode(elID));
                     el.querySelector(".payee_circle div").style.borderColor = color;
                     el.querySelector(".payee_circle span").style.color = color;
-                }, count);
-            });
+                }
+            }, count);
+        });
     }
 
     paintPayees();

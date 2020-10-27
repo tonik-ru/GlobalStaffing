@@ -110,6 +110,7 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .minw30 { min-width: 30% !important; }
 .minw20 { min-width: 20% !important; }
 .minw10 { min-width: 10% !important; }
+.minwa { min-width: auto !important; }
 
 .maxW_1 { max-width: 100px !important; }
 .maxW_2 { max-width: 200px !important; }
@@ -340,7 +341,7 @@ td > span.muted.smaller { display: inline-block; padding: 0.25em 0.4em; font-siz
 
 .nowrap { white-space: nowrap; }
 
-input.s__2, input.form-control.s__2 { padding: 13px; height: 50px; font-size: 17px; font-weight: 600; width: auto; line-height: 16px; box-shadow: 0 8px 12px -8px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: black; }
+input.s__2, input.form-control.s__2 { padding: 10px 20px 10px 20px; height: 50px; font-size: 14px; font-weight: 600; width: auto; line-height: 16px; box-shadow: 0 8px 12px -8px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: black; }
 input.s__2.tiny, input.form-control.s__2.tiny { padding: 6px 10px; height: 38px; font-size: 14px; font-weight: 600; width: auto; line-height: 16px; box-shadow: 0 8px 10px -9px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: black; }
 input.s__2.w100, input.form-control.s__2.w100 { width: 100%; }
 
@@ -936,11 +937,11 @@ body .alert-dismissible { padding-right:15px;}
 .payeeGroupL { font-weight: 600; font-size: 14px; line-height: 13px; margin: 21px 0 6px; color: #a9a9a9; }
 
 /* gc version mod for pay a bill screen */
-.divCards .gcContent > div.payee_circle, .quickpay div.payee_circle { position: absolute; top: calc(50% - 30px); left: 0; width: 60px; height: 60px; opacity: 0.6; }
-.quickpay div.payee_circle { position:relative; margin:0 auto 20px auto; opacity:0.6; width:85px; height:85px;}
-.divCards .gcContent > div.payee_circle span, .quickpay div.payee_circle span { position: relative; z-index: 2; text-transform: uppercase; font-size: 21px; line-height: 60px; width: 100%; text-align: center; display: block; font-weight: 600; color: white; transition: all 0.7s ease; }
-.quickpay div.payee_circle span { line-height:85px; font-size:28px;}
-.divCards .gcContent > div.payee_circle div, .quickpay div.payee_circle div { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; border-radius: 50%; border: 3px solid white; transition: all 0.7s ease; }
+.divCards .gcContent > div.payee_circle, .transfers_ob div.payee_circle { position: absolute; top: calc(50% - 30px); left: 0; width: 60px; height: 60px; opacity: 0.6; }
+.transfers_ob div.payee_circle { position:relative; margin:0 auto 10px auto; opacity:0.6; width:65px; height:65px;}
+.divCards .gcContent > div.payee_circle span, .transfers_ob div.payee_circle span { position: relative; z-index: 2; text-transform: uppercase; font-size: 21px; line-height: 60px; width: 100%; text-align: center; display: block; font-weight: 600; color: white; transition: all 0.7s ease; }
+.transfers_ob div.payee_circle span { line-height:65px; font-size:25px;}
+.divCards .gcContent > div.payee_circle div, .transfers_ob div.payee_circle div { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; border-radius: 50%; border: 3px solid white; transition: all 0.7s ease; }
 .divCards.tabular .gcContent > div.payee_circle { width: 30px; height: 30px; top: calc(50% - 15px); }
 .divCards.tabular .gcContent > div.payee_circle span { font-size: 12px; line-height: 32px; }
 .divCards.tabular .gcContent > div.payee_circle div { border:2px solid white;}
@@ -1037,7 +1038,7 @@ body .alert-dismissible { padding-right:15px;}
 .payeeInfo_cp .payeeInfo_wn { display: block; font-size: 16px; line-height: 25px; text-align: center;}
 .payeeInfo_cp .payeeInfo_wd { display: block; font-size: 13px; line-height: 19px; text-align: center; }
 .payeeInfo_cp .payeeInfo_a { display: block; font-size: 27px; line-height: 27px; text-align: center; font-weight: bold; }
-.payBill_confirm.successful .editModuleFooter.widget .btn { min-width: 240px;}
+.payBill_confirm.successful .editModuleFooter.widget .btn-primary { min-width: 240px;}
 .payBill_confirm.successful .editModuleFooter.widget .btn.danger { min-width: 10px;}
 
 /* transactions*/
@@ -2098,9 +2099,9 @@ div.pac-container { z-index: 1001; }
     .divCards.tabular .gcBox .gcamount { display: none !important; }
 
     /* Quickpay*/
-    .quickpay .gc-popenter .mod_input_w_dd.s__2 { max-width: 100%; }
-    .quickpay div.payee_circle { margin: 0 auto 10px auto; width: 65px; height: 65px; }
-    .quickpay div.payee_circle span { line-height: 67px; font-size: 23px; }
+    .transfers_ob .gc-popenter .mod_input_w_dd.s__2 { max-width: 100%; }
+    .transfers_ob div.payee_circle { margin: 0 auto 10px auto; width: 65px; height: 65px; }
+    .transfers_ob div.payee_circle span { line-height: 67px; font-size: 23px; }
 
     /* GIFT CARDS */
     .gcCardInfo, .gc-popenter { padding-left: 20px; padding-right: 20px; }
