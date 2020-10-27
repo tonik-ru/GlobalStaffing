@@ -15,10 +15,10 @@ Public Class siteAccounts
                 html.Append(
                         "    <Table id='appsTable' Class=""cell-valignMiddle"">" &
                         "        <thead>" &
-                        "            <th style='width:40%;'>Name</th>" &
-                        "            <th>Type</th>" &
-                        "            <th Class=""d-none d-lg-table-cell"">Transfers</th>" &
-                        "            <th Class=""d-none d-lg-table-cell"">Balances</th>" &
+                        "            <th style='width:40%;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</th>" &
+                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfers") & "</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Balances") & "</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -35,10 +35,10 @@ Public Class siteAccounts
                 html.Append(
                         "    <Table id='walletsTable' Class=""cell-valignMiddle " & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
-                        "            <th>Name</th>" &
-                        "            <th>Coin</th>" &
-                        "            <th Class=""d-none d-lg-table-cell"">Address</th>" &
-                        "            <th Class=""d-none d-lg-table-cell"" style='width:130px;'>Usage</th>" &
+                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</th>" &
+                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & "</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Address") & "</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"" style='width:130px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Usage") & "</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -56,10 +56,10 @@ Public Class siteAccounts
                 html.Append(
                         "    <Table id='appsTable2' Class=""cell-valignMiddle tlf " & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
-                        "            <th>Name</th>" &
-                        "            <th>Type</th>" &
-                        "            <th Class=""d-none d-lg-table-cell"">API Key</th>" &
-                        "            <th Class=""d-none d-lg-table-cell"">Usage</th>" &
+                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</th>" &
+                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "API Key") & "</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Usage") & "</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -82,9 +82,9 @@ Public Class siteAccounts
                 html.Append(
                         "    <Table id='linksTable' Class=""cell-valignMiddle tlf " & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
-                        "            <th>Name</th>" &
-                        "            <th Class=""d-none d-lg-table-cell"">API Key</th>" &
-                        "            <th Class=""d-none d-lg-table-cell text-center"" style='width:100px;'>Banks</th>" &
+                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "API Key") & "</th>" &
+                        "            <th Class=""d-none d-lg-table-cell text-center"" style='width:100px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Banks") & "</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -102,10 +102,10 @@ Public Class siteAccounts
                 html.Append(
                         "    <Table id='appsTable2' Class=""cell-valignMiddle tlf " & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
-                        "            <th>Name</th>" &
-                        "            <th>Type</th>" &
-                        "            <th>Number</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Usage</th>" &
+                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</th>" &
+                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
+                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Number") & "</th>" &
+                        "            <th Class=""d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Usage") & "</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -181,8 +181,8 @@ Public Class siteAccounts
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & A.ID & "</span>
-                                        <a id='lnkAccountEdit" & A.ID & "' class='gs_cm_item' href = ""javascript:void(0)"" onclick=""walletEdit(this, '" & aID & "')"">Edit</a>" &
-            If(A.Type <> eAccountType.IncomeWallet AndAlso A.Type <> eAccountType.InterestWalet, "                            <a class='gs_cm_item text-danger' href=""javascript:void(0)"" onclick=""walletRemovePre(this, '" & aID & "')"">Remove</a>", "") &
+                                        <a id='lnkAccountEdit" & A.ID & "' class='gs_cm_item' href = ""javascript:void(0)"" onclick=""walletEdit(this, '" & aID & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>" &
+            If(A.Type <> eAccountType.IncomeWallet AndAlso A.Type <> eAccountType.InterestWalet, "                            <a class='gs_cm_item text-danger' href=""javascript:void(0)"" onclick=""walletRemovePre(this, '" & aID & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>", "") &
             "                        </div>
                                  </div>" &
             "                </td>" &
@@ -195,7 +195,7 @@ Public Class siteAccounts
             Return "0"
         Else
             Dim profiles As New StringBuilder
-            profiles.Append("<strong class='d-block'>Dependancies:</strong>")
+            profiles.Append("<strong class='d-block'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Dependancies") & ":</strong>")
             For Each x As DataRow In rows
                 profiles.Append(x("name") & "<br/>")
             Next
@@ -210,7 +210,7 @@ Public Class siteAccounts
 
         Dim name As String = "<span class='dib dt_cl_name'>" & R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID").ToString, 5)), "", " " & Right(R("bankID").ToString, 5)) & "</span>"
         If R.Table.DataSet.Tables("Archives").Select("groupID = " & Val(R("groupID").ToString)).Count > 0 Then
-            name = "<span class='dib dt_cl_name w_arch_incl p-r'>" & R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID").ToString, 5)), "", " " & Right(R("bankID").ToString, 5)) & "<a href='javascript:void(0)' onclick='showArchive(" & R("id") & ", """ & R("name").ToString & """)' class='dib dt_cl_name_a btn btn-default btn-xs p-a' data-tooltip='Wallet Address Archive'><svg class='icon-wallet-money svg-14'><use xlink:href='/Content/icons/icons.svg#icon-wallet-money'></use></svg></a></span>"
+            name = "<span class='dib dt_cl_name w_arch_incl p-r'>" & R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID").ToString, 5)), "", " " & Right(R("bankID").ToString, 5)) & "<a href='javascript:void(0)' onclick='showArchive(" & R("id") & ", """ & R("name").ToString & """)' class='dib dt_cl_name_a btn btn-default btn-xs p-a' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet Address Archive") & "'><svg class='icon-wallet-money svg-14'><use xlink:href='/Content/icons/icons.svg#icon-wallet-money'></use></svg></a></span>"
         End If
 
         Return _
@@ -218,15 +218,18 @@ Public Class siteAccounts
             "                <td class='wrap'>" & name & "</td>" &
             "                <td class='nowrap'>" & R("bankName").ToString & "</td>" &
             "                <td class='nowrap d-none d-lg-table-cell'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a></td>" &
-            "                <td class='nowrap d-none d-lg-table-cell'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
+            "                <td class='nowrap d-none d-lg-table-cell'>
+                                    " & LabelMgr.GetText(LabelMgr.eType.Label, "Profiles") & ": " & DependancyText(R, 1) & "<br>
+                                    " & LabelMgr.GetText(LabelMgr.eType.Label, "Accounts") & ": " & DependancyText(R, 2) & "<br>
+                                    " & LabelMgr.GetText(LabelMgr.eType.Label, "Deposits") & ": " & DependancyText(R, 3) & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False OrElse primaryAccount,
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'wallet" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
-                                        " & If(allowExport AndAlso Not primaryAccount, "<a class='gs_cm_item' id='lnkExport" & R("id") & "' href = ""javascript:void(0)"" onclick='pa(""accountsexport"", " & R("id") & ")'>Export</a>", "") & "
-                                        " & If(Common.ConvertBoolean(R("locked")) = False, "<a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'wallet" & R("id") & "')"">Remove</a>", "") & "
+                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'wallet" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
+                                        " & If(allowExport AndAlso Not primaryAccount, "<a class='gs_cm_item' id='lnkExport" & R("id") & "' href = ""javascript:void(0)"" onclick='pa(""accountsexport"", " & R("id") & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Export") & "</a>", "") & "
+                                        " & If(Common.ConvertBoolean(R("locked")) = False, "<a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'wallet" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>", "") & "
                                     </div>
                                  </div>", "") &
             "                </td>" &
@@ -235,9 +238,9 @@ Public Class siteAccounts
     Private Shared Function BuildAppRow(R As DataRow, IncludeRow As Boolean) As String
         Dim ExchangeID As String = CType(Val(R("exchangeID").ToString), ExchangeService.Exchange).ToString
         If Common.ConvertBoolean(R("locked")) AndAlso R("lockedtype").ToString = "1" Then
-            ExchangeID &= " (coin-exchange)"
+            ExchangeID &= " (" & LabelMgr.GetText(LabelMgr.eType.Label, "coin-exchange") & ")"
         ElseIf Common.ConvertBoolean(R("locked")) AndAlso R("lockedtype").ToString = "2" Then
-            ExchangeID &= " (anonymous-exchange)"
+            ExchangeID &= " (" & LabelMgr.GetText(LabelMgr.eType.Label, "anonymous-exchange") & ")"
         End If
 
         Return _
@@ -245,21 +248,24 @@ Public Class siteAccounts
             "                <td class='wrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & ExchangeID.ToString & "</td>" &
             "                <td class='wrap d-none d-lg-table-cell'>" & R("apiKey").ToString & "</td>" &
-            "                <td class='nowrap d-none d-lg-table-cell'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
+            "                <td class='nowrap d-none d-lg-table-cell'>
+                                " & LabelMgr.GetText(LabelMgr.eType.Label, "Profiles") & ": " & DependancyText(R, 1) & "<br>
+                                " & LabelMgr.GetText(LabelMgr.eType.Label, "Accounts") & ": " & DependancyText(R, 2) & "<br>
+                                " & LabelMgr.GetText(LabelMgr.eType.Label, "Deposits") & ": " & DependancyText(R, 3) & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
-                                        <a class='gs_cm_item' id='lnkAppClone" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app-1', " & R("id") & ", 700, '', 'Add App')"" data-load='accountsEditProp()'>Clone</a>
-                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"">Remove</a>
+                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
+                                        <a class='gs_cm_item' id='lnkAppClone" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app-1', " & R("id") & ", 700, '', 'Add App')"" data-load='accountsEditProp()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Clone") & "</a>
+                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                     </div>
                                  </div>",
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
+                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
                                     </div>
                                  </div>") &
             "                </td>" &
@@ -275,8 +281,8 @@ Public Class siteAccounts
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                        <a class='gs_cm_item' id='lnkLinkEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'link" & R("id") & "', 0, 600)"">Edit</a>
-                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'link" & R("id") & "')"">Remove</a>
+                                        <a class='gs_cm_item' id='lnkLinkEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'link" & R("id") & "', 0, 600)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
+                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'link" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                     </div>
                                  </div>" &
             "                </td>" &
@@ -286,16 +292,19 @@ Public Class siteAccounts
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & R("name").ToString & "</td>" &
-            "                <td class='nowrap'>Debit Card " & R("bankName").ToString & "</td>" &
+            "                <td class='nowrap'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Debit Card") & " " & R("bankName").ToString & "</td>" &
             "                <td class='wrap'>" & R("bankID").ToString & "</td>" &
-            "                <td class='nowrap d-none d-lg-table-cell'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
+            "                <td class='nowrap d-none d-lg-table-cell'>
+                                " & LabelMgr.GetText(LabelMgr.eType.Label, "Profiles") & ": " & DependancyText(R, 1) & "<br>
+                                " & LabelMgr.GetText(LabelMgr.eType.Label, "Accounts") & ": " & DependancyText(R, 2) & "<br>
+                                " & LabelMgr.GetText(LabelMgr.eType.Label, "Deposits") & ": " & DependancyText(R, 3) & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'debit" & R("id") & "', 0, 600)"" data-load='accountsEditProp()'>Edit</a>
-                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"">Remove</a>
+                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'debit" & R("id") & "', 0, 600)"" data-load='accountsEditProp()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
+                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                     </div>
                                  </div>", "") &
             "                </td>" &
@@ -328,14 +337,14 @@ Public Class siteAccounts
                 End If
             End Try
             If list Is Nothing Then
-                output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">< couldn't retrieve ></option>"
+                output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">< " & LabelMgr.GetText(LabelMgr.eType.Label, "couldn't retrieve") & " ></option>"
             End If
         Else
-            output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">none</option>"
+            output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "none") & "</option>"
         End If
 
         If ExchangeID = eExchangeType.SendWyre AndAlso output.Contains(">none<") = False AndAlso output.Contains("couldn't") = False Then
-            output = "<option value='profile' " & If(SelectedValue = "", "selected", "") & " data-description='Dynaminic information based on Address Book'>Profile defined</option>"
+            output = "<option value='profile' " & If(SelectedValue = "", "selected", "") & " data-description='" & LabelMgr.GetText(LabelMgr.eType.Help, "profileDynInfo") & "'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Profile defined") & "</option>"
         End If
 
         If list IsNot Nothing Then
@@ -349,7 +358,7 @@ Public Class siteAccounts
                 End If
             Next
             If list.Count > 0 AndAlso (SelectedValue = "" OrElse found = False) Then
-                output = "<option value='' selected>Choose one</option>" & output
+                output = "<option value='' selected>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>" & output
             End If
         End If
         Return output
@@ -375,15 +384,15 @@ Public Class siteAccounts
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
         End If
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-5 col-form-label'>Name</label><div class='col-sm-7'> <input id='txtPlaidName' name='txtPlaidName' class='form-control' placeholder='Name' value='" & R("name").ToString & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-5 col-form-label'>Name</label><div class='col-sm-7'> <input id='txtPlaidName' name='txtPlaidName' class='form-control' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "' value='" & R("name").ToString & "' /> </div></div>")
         html.Append("<hr/>")
         For Each aR In R.GetChildRows("Account")
-            html.Append("<div class='form-group row'><Label Class='col-sm-5 col-form-label'>" & aR("name").ToString & " " & aR("mask").ToString & "</label><div class='col-sm-7'> <input id='txtPlaidAccount" & aR("id") & "' name='txtPlaidAccount" & aR("id") & "' class='form-control' placeholder='SendWyre Mask' value='" & aR("maskCustom").ToString & "' /> </div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-5 col-form-label'>" & aR("name").ToString & " " & aR("mask").ToString & "</label><div class='col-sm-7'> <input id='txtPlaidAccount" & aR("id") & "' name='txtPlaidAccount" & aR("id") & "' class='form-control' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pSendWyre Mask") & "' value='" & aR("maskCustom").ToString & "' /> </div></div>")
         Next
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -434,7 +443,7 @@ Public Class siteAccounts
         End Try
 
         Dim proxyDD As New StringBuilder
-        proxyDD.Append("<Select id='cboProxy' name='cboProxy' class='form-control' onChange='getProfileBankAccounts(""" & ReqParams("id") & """)'><option value='-1'>Default</option>")
+        proxyDD.Append("<Select id='cboProxy' name='cboProxy' class='form-control' onChange='getProfileBankAccounts(""" & ReqParams("id") & """)'><option value='-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Default") & "</option>")
         For Each pR As DataRow In SessionBasket.ProxyZones(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Select("proxyZoneId <> 1")
             If Val(R("proxyID").ToString) = pR("id") Then
                 proxyDD.Append("<option selected value='" & pR("id") & "'>" & pR("name") & "</option>")
@@ -456,45 +465,45 @@ Public Class siteAccounts
         html2.Append("<div class='row'>")
 
         html2.Append("<div class='col col-lg-6'>")
-        html2.Append("<h4>Beneficiary</h4>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Name:</label><div class='col-sm-8'><input type='text' id='txtWireName' name='txtWireName' class='form-control' value=''/></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Company:</label><div class='col-sm-8'><input type='text' id='txtWireCompany' name='txtWireCompany' class='form-control' value=''/></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Country:</label><div class='col-sm-8'><select id='cboWireCountry' name='cboWireCountry' class='form-control'>")
+        html2.Append("<h4>" & LabelMgr.GetText(LabelMgr.eType.Label, "Beneficiary") & "</h4>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & ":</label><div class='col-sm-8'><input type='text' id='txtWireName' name='txtWireName' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Company") & ":</label><div class='col-sm-8'><input type='text' id='txtWireCompany' name='txtWireCompany' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Country") & ":</label><div class='col-sm-8'><select id='cboWireCountry' name='cboWireCountry' class='form-control'>")
         html2.Append("<option value='US'>US</Option>")
         html2.Append("<option value='UA'>UA</Option>")
         html2.Append("<option value='EE'>EE</Option>")
         html2.Append("</select></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Address:</label><div class='col-sm-8'><input type='text' id='txtWireAddress' name='txtWireAddress' class='form-control' value=''/></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Address 2:</label><div class='col-sm-8'><input type='text' id='txtWireAddress2' name='txtWireAddress2' class='form-control' value='' /></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>City:</label><div class='col-sm-8'><input type='text' id='txtWireCity' name='txtWireCity' class='form-control' value=''/></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>EIN / TIN:</label><div class='col-sm-8'><input type='text' id='txtWireEIN' name='txtWireEIN' class='form-control' value='' data-tooltip='Look it up at eintaxid.com'/></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Phone:</label><div class='col-sm-8'><input type='text' id='txtWirePhone' name='txtWirePhone' class='form-control' value=''/></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Landline Phone:</label><div class='col-sm-8'><input type='text' id='txtWireLandPhone' name='txtWireLandPhone' class='form-control' value=''/></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Email:</label><div class='col-sm-8'><input type='text' id='txtWireEmail' name='txtWireEmail' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Address") & ":</label><div class='col-sm-8'><input type='text' id='txtWireAddress' name='txtWireAddress' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Address 2") & ":</label><div class='col-sm-8'><input type='text' id='txtWireAddress2' name='txtWireAddress2' class='form-control' value='' /></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "City") & ":</label><div class='col-sm-8'><input type='text' id='txtWireCity' name='txtWireCity' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "EIN / TIN") & ":</label><div class='col-sm-8'><input type='text' id='txtWireEIN' name='txtWireEIN' class='form-control' value='' data-tooltip='Look it up at eintaxid.com'/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Phone") & ":</label><div class='col-sm-8'><input type='text' id='txtWirePhone' name='txtWirePhone' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Landline Phone") & ":</label><div class='col-sm-8'><input type='text' id='txtWireLandPhone' name='txtWireLandPhone' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Email") & ":</label><div class='col-sm-8'><input type='text' id='txtWireEmail' name='txtWireEmail' class='form-control' value=''/></div></div>")
         html2.Append("</div>") 'end lg-6
 
         'html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")
 
         html2.Append("<div class='col col-lg-6'>")
-        html2.Append("<h4>Account</h4>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Type:</label><div class='col-sm-8'><select id='cboWireType' name='cboWireType' class='form-control'>")
-        html2.Append("<option value='0'>Individual</Option>")
-        html2.Append("<option value='1'>Corporate</Option>")
+        html2.Append("<h4>" & LabelMgr.GetText(LabelMgr.eType.Label, "Account") & "</h4>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & ":</label><div class='col-sm-8'><select id='cboWireType' name='cboWireType' class='form-control'>")
+        html2.Append("<option value='0'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Individual") & "</Option>")
+        html2.Append("<option value='1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Corporate") & "</Option>")
         html2.Append("</select></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Currency:</label><div class='col-sm-8'><select id='cboWireCurrency' name='cboWireCurrency' class='form-control'>")
-        html2.Append("<option value=''>Choose one</Option>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Currency") & ":</label><div class='col-sm-8'><select id='cboWireCurrency' name='cboWireCurrency' class='form-control'>")
+        html2.Append("<option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</Option>")
         html2.Append("<option value='EUR'>EUR</Option>")
         html2.Append("<option value='USD'>USD</Option>")
         html2.Append("</select></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtWireFirst' name='txtWireFirst' class='form-control' value=''/></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtWireLast' name='txtWireLast' class='form-control' value=''/></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account #:</label><div class='col-sm-8'><input type='text' id='txtWireAccount' name='txtWireAccount' class='form-control' value=''/></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Routing #:</label><div class='col-sm-8'><input type='text' id='txtWireRouting' name='txtWireRouting' class='form-control' value=''/></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Swift #:</label><div class='col-sm-8'><input type='text' id='txtWireSwift' name='txtWireSwift' class='form-control' value=''/></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Type:</label><div class='col-sm-8'><select id='cboWireAccount' name='cboWireAccount' class='form-control'>")
-        html2.Append("<option value='0'>Checking</Option>")
-        html2.Append("<option value='1'>Saving</Option>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "First Name") & ":</label><div class='col-sm-8'><input type='text' id='txtWireFirst' name='txtWireFirst' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Name") & ":</label><div class='col-sm-8'><input type='text' id='txtWireLast' name='txtWireLast' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Account #") & ":</label><div class='col-sm-8'><input type='text' id='txtWireAccount' name='txtWireAccount' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Routing #") & ":</label><div class='col-sm-8'><input type='text' id='txtWireRouting' name='txtWireRouting' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Swift #") & ":</label><div class='col-sm-8'><input type='text' id='txtWireSwift' name='txtWireSwift' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Account Type") & ":</label><div class='col-sm-8'><select id='cboWireAccount' name='cboWireAccount' class='form-control'>")
+        html2.Append("<option value='0'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Checking") & "</Option>")
+        html2.Append("<option value='1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Saving") & "</Option>")
         html2.Append("</select></div></div>")
         html2.Append("</div>") 'end lg-6
 
@@ -509,34 +518,34 @@ Public Class siteAccounts
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
         End If
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Connector:</label><div class='col-sm-9'><select id='cboExchange' name='cboExchange' onChange='getProfileBankAccounts(""" & ReqParams("id") & """); cboExchangeChange(); accountsEditProp()' class='form-control'><option value=''>None</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Connector") & ":</label><div class='col-sm-9'><select id='cboExchange' name='cboExchange' onChange='getProfileBankAccounts(""" & ReqParams("id") & """); cboExchangeChange(); accountsEditProp()' class='form-control'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "none") & "</option>")
         html.Append("<option value='1' " & If(exchangeID = eExchangeType.Binance, " selected='selected' ", "") & ">Binance</Option>")
         html.Append("<option value='7' " & If(exchangeID = eExchangeType.BinanceJE, " selected='selected' ", "") & ">Binance Jersey</Option>")
         html.Append("<option value='2' " & If(exchangeID = eExchangeType.Coinbase, " selected='selected' ", "") & ">Coinbase</Option>")
         html.Append("<option value='3' " & If(exchangeID = eExchangeType.SendWyre, " selected='selected' ", "") & ">SendWyre</Option>")
         'html.Append("<option value='5' " & If(R("exchangeID").ToString = "5", " selected='selected' ", "") & ">SendWyre External</Option>")
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='' value='" & If(Val(ReqParams("clonefromid")) > 0, "", R("name").ToString) & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='' value='" & If(Val(ReqParams("clonefromid")) > 0, "", R("name").ToString) & "' /> </div></div>")
         Dim onChange As String = If(R("exchangeID").ToString = "5", " onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' ", "")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' class='mr-2' onclick='profTestProxy(this,""cboProxy"")' " & onChange & " data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a>" & proxyDD.ToString & "</div> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'>
-                    <div class='input_extrabtn'><a href='javascript:void(0)' class='mr-2' onclick='profTestAppApi(this,""" & ReqParams("id") & """,""frmEdit"")' " & onChange & " data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a>
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Proxy") & ":</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' class='mr-2' onclick='profTestProxy(this,""cboProxy"")' " & onChange & " data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "Test") & "</span></a>" & proxyDD.ToString & "</div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "API Key") & ":</label><div class='col-sm-9'>
+                    <div class='input_extrabtn'><a href='javascript:void(0)' class='mr-2' onclick='profTestAppApi(this,""" & ReqParams("id") & """,""frmEdit"")' " & onChange & " data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "Test") & "</span></a>" & proxyDD.ToString & "</span></a>
                     <input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("apiKey").ToString & "' " & onChange & " onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' onpaste='getProfileBankAccounts(""" & ReqParams("id") & """)' onkeyup='disableCboBank()'  />
                     </div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' autocomplete='off' class='form-control' onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' onpaste='getProfileBankAccounts(""" & ReqParams("id") & """)' onkeyup='disableCboBank()' value='" & If(secretKeyText <> "", secretKeyText, "") & "' " & onChange & " " & If(secretKey <> "" AndAlso secretKeyText = "", "placeholder='< hidden >'", "") & " /></div></div>")
-        html.Append("<div class='form-group row " & If(exchangeID = eExchangeType.Binance, "d-none", "") & "'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Secret Key") & ":</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' autocomplete='off' class='form-control' onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' onpaste='getProfileBankAccounts(""" & ReqParams("id") & """)' onkeyup='disableCboBank()' value='" & If(secretKeyText <> "", secretKeyText, "") & "' " & onChange & " " & If(secretKey <> "" AndAlso secretKeyText = "", "placeholder='< hidden >'", "") & " /></div></div>")
+        html.Append("<div class='form-group row " & If(exchangeID = eExchangeType.Binance, "d-none", "") & "'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Bank Account") & ":</label><div class='col-sm-9'> <div class='d-flex'>")
         html.Append("<div class='input_extrabtn short  " & If(exchangeID = eExchangeType.Binance, "d-none", "") & "'>")
         html.Append("   <a href='javascript:void(0)' class='bankAccountDetails mr-2'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg></a>")
         html.Append("   <select id='cboBank'" & IIf(banks.Contains(">none<") OrElse banks.Contains("couldn't"), " disabled='disabled' ", "") & " name='cboBank' class='form-control mr-1' onChange='showDescriptor()'>")
         html.Append(banks)
         html.Append("   </select>")
         html.Append("</div>")
-        html.Append("<button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-secondary d-none ml-1'>Add New</button></div> </div></div>")
+        html.Append("<button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-secondary d-none ml-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add New") & "</button></div> </div></div>")
         If SessionBasket.CurrentVisitor.User.SuperUser Then
             html.Append("<div class='form-group row cboLocked " & If(exchangeID <> eExchangeType.Binance, "d-none", "") & "'><Label Class='col-sm-3 col-form-label'>Coin Exchange:</label>
                             <div class='col-sm-9'>
@@ -578,7 +587,7 @@ Public Class siteAccounts
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
         html.Append("<div class='row gEditPopMainRow'>")
@@ -587,7 +596,7 @@ Public Class siteAccounts
         If newRow Then
             html.Append("<input type='hidden' id='txtAPIkey' name='txtAPIkey' autocomplete='off' value='" & ReqParams("cloneFromId") & "'/>")
 
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Card:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control'><option value=''>Select One</option>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Card") & ":</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
 
             If ReqParams("cloneFromId") = "test" Then
                 html.Append("<option value='1~1111~USD' >Visa ****-****-****-1111</Option>")
@@ -603,26 +612,26 @@ Public Class siteAccounts
 
             html.Append("</select></div></div>")
         Else
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Card:</label><div class='col-sm-9'> <input id='txtCard' name='txtCard' class='form-control' readonly='readonly' disabled value='" & R("bankID") & "' /> </div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Card") & ":</label><div class='col-sm-9'> <input id='txtCard' name='txtCard' class='form-control' readonly='readonly' disabled value='" & R("bankID") & "' /> </div></div>")
         End If
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='Card Name' value='" & R("name") & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & ":</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='Card Name' value='" & R("name") & "' /> </div></div>")
         If newRow Then
-            html.Append("<div class='form-group row'><Label Class='col-3 col-form-label'>Create a New Account:</label>")
+            html.Append("<div class='form-group row'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Create a New Account") & ":</label>")
             html.Append("<div class='col-9'>")
             html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkNewAcc' name='chkNewAcc' value='0' data-runafter='bridgeNewAccount()'/><label for='chkNewAcc'></label></div>")
             html.Append("</div></div>")
         End If
 
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>Card Auto Replenish Settings</span></div>")
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>" & LabelMgr.GetText(LabelMgr.eType.Label, "Card Auto Replenish Settings") & "</span></div>")
 
-        html.Append("<div class='form-group row autpRepRow' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Auto Replenish: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('This feature will ensure that your debit card always funded.  System will fund the card with amount of your choice once card's balance falls below choosen threshold.<br/><br/>Prinmary Account will be used to fund your card and must have enough funds to settle transaction.  Fees may apply.', 'Auto Replenish', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+        html.Append("<div class='form-group row autpRepRow' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Auto Replenish") & ": <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "cardAutoReplenish") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Auto Replenish") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
         html.Append("<div class='col-9 modCheckBoxesWrp'>")
         html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' onchange='accountsEditProp()' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'></label></div>")
         html.Append("</div></div>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Minimal Balance:</label><div class='col-sm-9'> <input type='text' data-format='currency' id='txtReplenishMin' name='txtReplenishMin' class='form-control maxW_1' value='" & Common.ConvertDecimal(R("autoReplinishMinTrigger")) & "'/> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Replenish Amount:</label><div class='col-sm-9'> <input type='text' data-format='currency' id='txtReplenishAmount' name='txtReplenishAmount' class='form-control maxW_1' value='" & Common.ConvertDecimal(R("autoReplinishAmount")) & "'/> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Minimal Balance") & ":</label><div class='col-sm-9'> <input type='text' data-format='currency' id='txtReplenishMin' name='txtReplenishMin' class='form-control maxW_1' value='" & Common.ConvertDecimal(R("autoReplinishMinTrigger")) & "'/> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Replenish Amount") & ":</label><div class='col-sm-9'> <input type='text' data-format='currency' id='txtReplenishAmount' name='txtReplenishAmount' class='form-control maxW_1' value='" & Common.ConvertDecimal(R("autoReplinishAmount")) & "'/> </div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")
@@ -656,10 +665,10 @@ Public Class siteAccounts
         Dim walletButton As String = ""
         If Len(R("bankID").ToString) > 10 Then
             wallet = Left(R("bankID"), 5) & " ... " & Right(R("bankID"), 5)
-            walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("bankID") & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
+            walletButton = "<button id='butPrivateToken' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Copy") & "' type='button' onclick='copyTextToClipboard(this,""" & R("bankID") & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
         ElseIf R("bankID").ToString = "" Then
-            walletButton = "<button id='butPrivateToken' data-tooltip='Create a New Wallet' type='button' onclick='markNewWallet(this)' class='btn btn-secondary ml-1 btn-xs'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> New</button>" &
-                "<button id='butPrivateToken' data-tooltip='Import Existing Wallet' type='button' onclick='markExistingWallet(this)' class='btn btn-secondary ml-1 btn-xs'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg> Import</button>"
+            walletButton = "<button id='butPrivateToken' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Create a New Wallet") & "' type='button' onclick='markNewWallet(this)' class='btn btn-secondary ml-1 btn-xs'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "New") & "</button>" &
+                "<button id='butPrivateToken' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Import Existing Wallet") & "' type='button' onclick='markExistingWallet(this)' class='btn btn-secondary ml-1 btn-xs'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Import") & "</button>"
         End If
         Dim primaryAccount As Boolean = R("id") = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.AppID
 
@@ -670,24 +679,24 @@ Public Class siteAccounts
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
         End If
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='Wallet Name' value='" & R("Name").ToString & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet Name") & "' value='" & R("Name").ToString & "' /> </div></div>")
 
         If Not primaryAccount Then
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>" &
             "<div class='d-flex mdb'>" &
             If(wallet.Contains("..."), "<div class='input_extrabtn'>", "") &
-            If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & R("bankID") & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") &
-            "<input type='text' id='cboBank' name='cboBank' placeholder='Wallet Address...' class='form-control mr-1" & If(wallet.Contains("..."), " mr-1", "") & " mmb-1' value='" & wallet & "' " & If(wallet.Contains("..."), " readonly='readonly' ", "") & "/>" &
+            If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & R("bankID") & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "View") & "</a>", "") &
+            "<input type='text' id='cboBank' name='cboBank' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletAddress") & "' class='form-control mr-1" & If(wallet.Contains("..."), " mr-1", "") & " mmb-1' value='" & wallet & "' " & If(wallet.Contains("..."), " readonly='readonly' ", "") & "/>" &
             If(wallet.Contains("..."), "</div>", "") & "<div class='nowrap text-right'>" & walletButton & "</div>" & "</div></div></div>")
 
 
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' autocomplete='off' class='form-control' value='' " & If(ID = -1, "readonly='readonly'", "") & " " & If(R("secretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /> <small class='muted'>*Wallet without a private key will be imported as read-only wallet.</small> </div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' onchange='accountsEditProp()' class='form-control'><option value=''>Select One</option>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Private Key") & ":</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' autocomplete='off' class='form-control' value='' " & If(ID = -1, "readonly='readonly'", "") & " " & If(R("secretKeyID").ToString <> "", "placeholder='< " & LabelMgr.GetText(LabelMgr.eType.Label, "hidden") & " >'", "") & " /> <small class='muted'>*" & LabelMgr.GetText(LabelMgr.eType.Help, "readonlyWalletNote") & "</small> </div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & ":</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' onchange='accountsEditProp()' class='form-control'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
             For Each coin As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
                 html.Append("<option value='" & coin.Key & "' " & If(R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
             Next
@@ -696,19 +705,19 @@ Public Class siteAccounts
             html.Append("<input type='hidden' id='cboCoin' name='cboCoin' value='" & R("bankName").ToString & "' />")
         End If
 
-        html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Floating Wallet: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Wallet may be automatically regenerated based on schedule. All existing funds will be automatically moved to a new wallet. This will minimize the risk of your wallet being compromised.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee ($1.00 + gas fee) will apply in order to complete this process.', 'Floating Wallet', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
-        html.Append("<div class='col-sm-9'><select id='cboRecreate' name='cboRecreate' class='form-control' onchange='accountsEditProp()'><option value=''>Off</option>")
+        html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Floating Wallet") & ": <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "floatingWalletNote") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Floating Wallet") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+        html.Append("<div class='col-sm-9'><select id='cboRecreate' name='cboRecreate' class='form-control' onchange='accountsEditProp()'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Off") & "</option>")
         For Each d In regenerateDays
-            html.Append("<option value='" & d & "' " & If(R("recreateInterval").ToString = d.ToString, " selected='selected' ", "") & ">Every " & d & " days</Option>")
+            html.Append("<option value='" & d & "' " & If(R("recreateInterval").ToString = d.ToString, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Every XXX days").Replace("XXX", d) & "</Option>")
         Next
         html.Append("</select>")
         If primaryAccount AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.TempWallet = "" Then
-            html.Append("<span id='floatWarning' class='d-none p15 db mt-3 shadow_m borderRadius b-2 b-light'><label class='db t-6 mb-2'>Warning</label>Once activated you will be assigned new static deposit wallet. Deposit wallet will act as proxy to deliver funds into your active Primary Account.</span>")
+            html.Append("<span id='floatWarning' class='d-none p15 db mt-3 shadow_m borderRadius b-2 b-light'>" & LabelMgr.GetText(LabelMgr.eType.Help, "floatWarning") & "</span>")
         End If
         html.Append("</div></div>")
 
         If Not primaryAccount AndAlso R("secretKeyID").ToString = "" Then
-            html.Append("<div class='form-group row autpRepRow disabled' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Replenish Gas: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Gas refers to the fee, or pricing value, required to successfully conduct a transaction. <br><br>This feature will make sure payee wallet has at least $1 USD in ETH for gas, and refill automatically up to $7 USD in ETH once balance drops below $1 USD.', 'Replenish Gas', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+            html.Append("<div class='form-group row autpRepRow disabled' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Replenish Gas") & ": <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "replenishWalletNote") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Replenish Gas") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
             html.Append("<div class='col-9 modCheckBoxesWrp'>")
             html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'></label></div>")
             html.Append("</div></div>")
@@ -716,21 +725,21 @@ Public Class siteAccounts
         End If
 
         If primaryAccount Then
-            html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Proxy Wallet: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Proxy Wallet will be ceated in case coin exchange needed. Only needed funds will be exposed for coin exchange operation.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee (gas fee) will apply in order to complete this process.', 'Proxy Wallet', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+            html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Proxy Wallet") & ": <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "proxyWalletNote") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Proxy Wallet") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
             html.Append("<div class='col-sm-9'>
                         <select id='cboRecreate' name='cboUseIntermediate' class='form-control' onchange='accountsEditProp()'>
-                            <option value='0' " & If(Val(R("useIntermediate").ToString) = eChoice.Auto, " selected='selected' ", "") & ">Auto</option>
-                            <option value='1' " & If(Val(R("useIntermediate").ToString) = eChoice.Yes, " selected='selected' ", "") & ">On</option>
-                            <option value='2' " & If(Val(R("useIntermediate").ToString) = eChoice.No, " selected='selected' ", "") & ">Off</option>
+                            <option value='0' " & If(Val(R("useIntermediate").ToString) = eChoice.Auto, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Auto") & "</option>
+                            <option value='1' " & If(Val(R("useIntermediate").ToString) = eChoice.Yes, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "On") & "</option>
+                            <option value='2' " & If(Val(R("useIntermediate").ToString) = eChoice.No, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Off") & "</option>
                         </select>
                         </div></div>")
 
-            html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Threat Monitor: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('System will monitor wallet for any unauthorized transactions and will attempt to move funds out to safe location before they can be stolen.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee (gas fee) will apply in order to complete this process.', 'Threat Monitor', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+            html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Threat Monitor") & ": <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "threatNote") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Threat Monitor") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
             html.Append("<div class='col-sm-9'>
                         <select id='cboRecreate' name='cboClearGas' class='form-control' onchange='accountsEditProp()'>
-                            <option value='0' " & If(Val(R("clearGas").ToString) = eChoice.Auto, " selected='selected' ", "") & ">Auto</option>
-                            <option value='1' " & If(Val(R("clearGas").ToString) = eChoice.Yes, " selected='selected' ", "") & ">On</option>
-                            <option value='2' " & If(Val(R("clearGas").ToString) = eChoice.No, " selected='selected' ", "") & ">Off</option>
+                            <option value='0' " & If(Val(R("clearGas").ToString) = eChoice.Auto, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Auto") & "</option>
+                            <option value='1' " & If(Val(R("clearGas").ToString) = eChoice.Yes, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "On") & "</option>
+                            <option value='2' " & If(Val(R("clearGas").ToString) = eChoice.No, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Off") & "</option>
                         </select>
                         </div></div>")
 
@@ -801,7 +810,7 @@ Public Class siteAccounts
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
         End If
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
@@ -809,7 +818,7 @@ Public Class siteAccounts
         'html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Account Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & appName & ":</label><div class='col-sm-9'>
             <div class='d-flex'>
-            <select id='cboApp' name='cboApp' class='form-control' onchange='cboAppChange()' " & readOnlyMode & "><option value=''>None</option>")
+            <select id='cboApp' name='cboApp' class='form-control' onchange='cboAppChange()' " & readOnlyMode & "><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "None") & "</option>")
         For Each aR In SessionBasket.Apps.Select(whereClause)
             If mode = "accountW" Then
                 Dim name As String
@@ -847,29 +856,29 @@ Public Class siteAccounts
         '    Next
         '    html.Append("</select></div></div>")
         'End If
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Account Name' value='" & W.Name & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & ":</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pAccount Name") & "' value='" & W.Name & "' /> </div></div>")
         If W.Type = eAccountType.StorageWallet AndAlso (W.ID <= 0 OrElse W.PrivateKeyID <> "") Then
             html.Append("<input type='hidden' id='chkBalance' name='chkBalance' value='1'/>")
-            html.Append("<div class='form-group row rowEarnIntr'><Label Class='col-sm-3 col-form-label'>Earn Interest:</label>")
+            html.Append("<div class='form-group row rowEarnIntr'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Earn Interest") & ":</label>")
             html.Append("<div class='col-sm-9'>")
             'html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' onChange='walletAutoEarn()' name='chkInvest' value='1'" & If(W.AutoInvest, " checked='checked' ", "") & "/><label for='chkInvest'></label></div>")
             html.Append("   <select id='cboInterest' name='cboInterest' class='form-control' onchange='walletAutoEarn()'>")
-            html.Append("       <option value ='' disabled " & If(W.ID = -1, " selected ", "") & ">Earn interest?</option>")
-            html.Append("       <option value ='0'" & If(W.ID > 0 AndAlso Not W.AutoInvest, " selected ", "") & ">No</option>")
-            html.Append("       <option value ='1'" & If(W.ID > 0 AndAlso W.AutoInvest, " selected ", "") & ">Yes</option></select>")
-            html.Append("   <span class='w_editAutoInvest infoEditRowTxt fl cn'>* In Accordance With <a href='javascript:void(0)' onclick='walletAutoEarn(true)'>Terms Of Contract</a></span>")
+            html.Append("       <option value ='' disabled " & If(W.ID = -1, " selected ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
+            html.Append("       <option value ='0'" & If(W.ID > 0 AndAlso Not W.AutoInvest, " selected ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "No") & "</option>")
+            html.Append("       <option value ='1'" & If(W.ID > 0 AndAlso W.AutoInvest, " selected ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Yes") & "</option></select>")
+            html.Append("   <span class='w_editAutoInvest infoEditRowTxt fl cn'>* " & LabelMgr.GetText(LabelMgr.eType.Label, "In Accordance With") & " <a href='javascript:void(0)' onclick='walletAutoEarn(true)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Terms Of Contract") & "</a></span>")
             html.Append("</div></div>")
         ElseIf W.Type = eAccountType.DebitCard Then
             html.Append("<input type='hidden' id='chkBalance' name='chkBalance' value='1'/>")
         End If
         If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
-            html.Append("<div class='form-group row'><Label Class='col-3 col-form-label'>Pin on Dashbard:</label>")
+            html.Append("<div class='form-group row'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pin on Dashbard") & ":</label>")
             html.Append("<div class='col-9 modCheckBoxesWrp'>")
             html.Append("   <div class='modCheckBox fl cn mfr'><input type='checkbox' id='chkPinned' name='chkPinned' value='1'" & If(W.Favorite, " checked='checked' ", "") & "/><label for='chkPinned'></label></div>")
             html.Append("</div></div>")
         End If
         If W.Type = eAccountType.Exchange OrElse W.Type = eAccountType.Bank Then
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Track Balances:</label>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Track Balances") & ":</label>")
             html.Append("<div class='col-sm-9'>")
             html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkBalance' name='chkBalance' value='1'" & If(W.CheckBalance, " checked='checked' ", "") & "/><label for='chkBalance'></label></div>")
             html.Append("</div></div>")
@@ -937,7 +946,7 @@ Public Class siteAccounts
         Dim errors As New List(Of DataItem)
 
         If Not Delete Then
-            If String.IsNullOrEmpty(ReqParams("txtPlaidName")) Then errors.Add(New DataItem With {.ID = "txtPlaidName", .Value = "Name is required"})
+            If String.IsNullOrEmpty(ReqParams("txtPlaidName")) Then errors.Add(New DataItem With {.ID = "txtPlaidName", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "NameRequired")})
         End If
 
         If errors.Count = 0 Then
@@ -1118,13 +1127,13 @@ Public Class siteAccounts
         Dim chkBalance = Common.ConvertString(ReqParams("chkBalance"))
 
         If Delete = False Then
-            If txtWalletName.Trim = "" Then errors.Add(New DataItem With {.ID = "txtWalletName", .Value = "Account Name is required"})
-            If W.Type <> eAccountType.IncomeWallet AndAlso cboApp = "" Then errors.Add(New DataItem With {.ID = "cboApp", .Value = "App is required"})
+            If txtWalletName.Trim = "" Then errors.Add(New DataItem With {.ID = "txtWalletName", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountNameRequired")})
+            If W.Type <> eAccountType.IncomeWallet AndAlso cboApp = "" Then errors.Add(New DataItem With {.ID = "cboApp", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "appRequired")})
             'If W.Type = eAccountType.Exchange AndAlso cboBank = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Bank is required"})
             If mode = "accountW" AndAlso cboApp <> "" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID <> ID AndAlso x.AppID = cboApp) IsNot Nothing Then
-                errors.Add(New DataItem With {.ID = "cboApp", .Value = "Another Account already mapped to this wallet"})
+                errors.Add(New DataItem With {.ID = "cboApp", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "anotherAccount")})
             End If
-            If W.Type = eAccountType.StorageWallet AndAlso W.PrivateKeyID <> "" AndAlso chkInvest = "" Then errors.Add(New DataItem With {.ID = "cboInterest", .Value = "Earn Intrest selection is required"})
+            If W.Type = eAccountType.StorageWallet AndAlso W.PrivateKeyID <> "" AndAlso chkInvest = "" Then errors.Add(New DataItem With {.ID = "cboInterest", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "earnInterestedRequired")})
         End If
 
         If errors.Count = 0 Then
@@ -1259,19 +1268,19 @@ Public Class siteAccounts
         End If
 
         If Not Delete Then
-            If String.IsNullOrEmpty(txtAppName) Then errors.Add(New DataItem With {.ID = "txtAppName", .Value = "App Name is required"})
+            If String.IsNullOrEmpty(txtAppName) Then errors.Add(New DataItem With {.ID = "txtAppName", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "appNameRequired")})
 
             If mode = "wallet" Then
-                If newRow AndAlso cboBank = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is required"})
-                If newRow AndAlso cboBank <> "< NEW >" AndAlso Common.isValidCoinAddress(cboCoin, cboBank) = False Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is not valid"})
+                If newRow AndAlso cboBank = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletRequired")})
+                If newRow AndAlso cboBank <> "< NEW >" AndAlso Common.isValidCoinAddress(cboCoin, cboBank) = False Then errors.Add(New DataItem With {.ID = "cboBank", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletInvalid")})
                 If newRow AndAlso txtSecretKey <> "" AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank & "' and id <> " & ID & " and bankName = '" & cboCoin & "'").Count > 0 Then
-                    errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
+                    errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletExists")})
                 ElseIf newRow AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank & "' and id <> " & ID & " and bankname = '" & cboCoin & "'").Count > 0 Then
-                    errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
+                    errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletExists")})
                 End If
                 'If newRow AndAlso txtSecretKey.Trim = "" Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
-                If cboCoin.Trim = "" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Coin is required"})
-                If cboCoin.Trim.ToLower = "btc" AndAlso recreateInterval > 0 Then errors.Add(New DataItem With {.ID = "cboRecreate", .Value = "Floating wallet is not available for BTC at this time"})
+                If cboCoin.Trim = "" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "coinRequired")})
+                If cboCoin.Trim.ToLower = "btc" AndAlso recreateInterval > 0 Then errors.Add(New DataItem With {.ID = "cboRecreate", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "floatingBTC")})
 
                 If errors.Count = 0 Then
                     If String.IsNullOrEmpty(cboBank) Then
@@ -1305,21 +1314,21 @@ Public Class siteAccounts
                 Select Case ExchangeID
                     Case ExchangeService.Exchange.SendWyre
                         If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "' and bankID = '" & cboBank.Replace("profile", "") & "'").Count > 0 Then
-                            errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Another App with this API key and Bank already exists"})
+                            errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "appApiExists")})
                         End If
                     Case Else
                         If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "'").Count > 0 Then
-                            errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Another App with this API key already exists"})
+                            errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "appApiExists")})
                         ElseIf cboLocked > 0 AndAlso SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and lockedType = " & cboLocked).Count > 0 Then
-                            errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Another App with already setup as coin-exchange"})
+                            errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "appApiExists2")})
                         End If
                 End Select
             ElseIf mode = "debit" Then
-                If newRow AndAlso cboBank.Trim = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Card is required"})
+                If newRow AndAlso cboBank.Trim = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "cardRequired")})
                 If autoReplenish AndAlso (replenishAmount = 0 OrElse replenishMin = 0) Then
-                    errors.Add(New DataItem With {.ID = "chkReplenish", .Value = "Auto Replenishment settings are missing"})
+                    errors.Add(New DataItem With {.ID = "chkReplenish", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "replenishRequired")})
                 ElseIf autoReplenish AndAlso replenishAmount < 10 Then
-                    errors.Add(New DataItem With {.ID = "txtReplenishAmount", .Value = "Auto Replenish amount has be greater than $10"})
+                    errors.Add(New DataItem With {.ID = "txtReplenishAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "replenishMin")})
                 End If
             End If
 
@@ -1497,18 +1506,18 @@ Public Class siteAccounts
         Dim errors As New List(Of DataItem)
 
         If ReqParams("cboWireType") = "0" Then 'individual
-            If String.IsNullOrEmpty(ReqParams("txtWireFirst")) Then errors.Add(New DataItem With {.ID = "txtWireFirst", .Value = "First Name is required"})
-            If String.IsNullOrEmpty(ReqParams("txtWireLast")) Then errors.Add(New DataItem With {.ID = "txtWireLast", .Value = "Last Name is required"})
-            If String.IsNullOrEmpty(ReqParams("txtWirePhone")) Then errors.Add(New DataItem With {.ID = "txtWirePhone", .Value = "Phone is required"})
+            If String.IsNullOrEmpty(ReqParams("txtWireFirst")) Then errors.Add(New DataItem With {.ID = "txtWireFirst", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "firstRequired")})
+            If String.IsNullOrEmpty(ReqParams("txtWireLast")) Then errors.Add(New DataItem With {.ID = "txtWireLast", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "lastRequired")})
+            If String.IsNullOrEmpty(ReqParams("txtWirePhone")) Then errors.Add(New DataItem With {.ID = "txtWirePhone", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "phoneRequired")})
         Else ' corporate
-            If String.IsNullOrEmpty(ReqParams("txtWireCompany")) Then errors.Add(New DataItem With {.ID = "txtWireCompany", .Value = "Company is required"})
-            If String.IsNullOrEmpty(ReqParams("txtWireEIN")) Then errors.Add(New DataItem With {.ID = "txtWireEIN", .Value = "EIN is required"})
-            If String.IsNullOrEmpty(ReqParams("txtWireLandPhone")) Then errors.Add(New DataItem With {.ID = "txtWireLandPhone", .Value = "Landline is required"})
-            If String.IsNullOrEmpty(ReqParams("txtWireEmail")) Then errors.Add(New DataItem With {.ID = "txtWireEmail", .Value = "Email is required"})
+            If String.IsNullOrEmpty(ReqParams("txtWireCompany")) Then errors.Add(New DataItem With {.ID = "txtWireCompany", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "companyRequired")})
+            If String.IsNullOrEmpty(ReqParams("txtWireEIN")) Then errors.Add(New DataItem With {.ID = "txtWireEIN", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "einRequired")})
+            If String.IsNullOrEmpty(ReqParams("txtWireLandPhone")) Then errors.Add(New DataItem With {.ID = "txtWireLandPhone", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "landlineRequired")})
+            If String.IsNullOrEmpty(ReqParams("txtWireEmail")) Then errors.Add(New DataItem With {.ID = "txtWireEmail", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "emailRequired")})
         End If
 
-        If String.IsNullOrEmpty(ReqParams("txtWireAccount")) Then errors.Add(New DataItem With {.ID = "txtWireAccount", .Value = "Account # is required"})
-        If String.IsNullOrEmpty(ReqParams("txtWireRouting")) Then errors.Add(New DataItem With {.ID = "txtWireRouting", .Value = "Routing # is required"})
+        If String.IsNullOrEmpty(ReqParams("txtWireAccount")) Then errors.Add(New DataItem With {.ID = "txtWireAccount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountRequired")})
+        If String.IsNullOrEmpty(ReqParams("txtWireRouting")) Then errors.Add(New DataItem With {.ID = "txtWireRouting", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "routingRequired")})
 
         If errors.Count = 0 Then
             Dim ExchangeID As ExchangeService.Exchange = Val(ReqParams("cboExchange"))
@@ -1600,7 +1609,7 @@ Public Class siteAccounts
     End Function
 
     Public Shared Function Export(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "walletExport", 0, "Wallet Export", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "walletExport", 0, LabelMgr.GetText(LabelMgr.eType.Label, "Wallet Export"), SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
         If errorResponse IsNot Nothing Then
             Return errorResponse
         End If
@@ -1617,8 +1626,8 @@ Public Class siteAccounts
         'Dim output As String = "<p>Wallet: " & R("bankID").ToString & "</p><p>Private Key: " & vault.GetString(0, New VaultClient.StorageKey(R("secretKeyID"))) & "</p>"
 
         Dim output As String = "<table class='styled w100 tiny text-left pl0 pr0'>
-            <tr><td class='muted nowrap text-left'>Wallet:</td><td>" & R("bankID").ToString & "</td></tr>
-            <tr><td class='muted nowrap text-left'>Private Key:</td><td>" & vault.GetString(0, New VaultClient.StorageKey(R("secretKeyID"))) & "</td></tr></table>"
+            <tr><td class='muted nowrap text-left'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet") & ":</td><td>" & R("bankID").ToString & "</td></tr>
+            <tr><td class='muted nowrap text-left'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Private Key") & ":</td><td>" & vault.GetString(0, New VaultClient.StorageKey(R("secretKeyID"))) & "</td></tr></table>"
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
@@ -1682,9 +1691,9 @@ Public Class siteAccounts
                 End If
 
                 html.Append("<div class='w_arch_addr dt w100 p15 shadow-normal mb-3 text-left'>" &
-                        "       <span class='w_arch_ad_id fl cl mcb mw100 mmb-2'><label class='db small t-6 mb-0 muted'>Address</label><a href='" & blockChainURL & "' class='text-default td-u' target='_blank'>" & R("bankID") & "</a></span>" &
-                        "       <span class='w_arch_ad_date fr cn mfl mcn'><label class='db small t-6 mb-0 muted'>Archived</label>" & CDate(R("archiveDate")).ToShortDateString & "</span>" &
-                        "       <span class='w_arch_ad_date fr cn mr-3 ml-2 mfl mcn'><label class='db small t-6 mb-0 muted'>Created</label>" & CDate(R("createDate")).ToShortDateString & "</span>" &
+                        "       <span class='w_arch_ad_id fl cl mcb mw100 mmb-2'><label class='db small t-6 mb-0 muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Address") & "</label><a href='" & blockChainURL & "' class='text-default td-u' target='_blank'>" & R("bankID") & "</a></span>" &
+                        "       <span class='w_arch_ad_date fr cn mfl mcn'><label class='db small t-6 mb-0 muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Archived") & "</label>" & CDate(R("archiveDate")).ToShortDateString & "</span>" &
+                        "       <span class='w_arch_ad_date fr cn mr-3 ml-2 mfl mcn'><label class='db small t-6 mb-0 muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Created") & "</label>" & CDate(R("createDate")).ToShortDateString & "</span>" &
                         "   </div>")
             Next
         End If

@@ -482,12 +482,14 @@
 
         var editBtn, link;
         function renameWallet(wId, wName, elem) {
-            var lblName = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Name")%>';
-
+            var lblName = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pName")%>';
+            var lblTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Wallet Name")%>';
+            var lblInstruction = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "enterwallet")%>';
+            
             editBtn = elem;
             link = elem.parentNode.querySelector('.w_type')
-            popIt('form', 'single', 450, 'Wallet Name', {
-                text: "Please enter a name for this wallet.",
+            popIt('form', 'single', 450, lblTitle, {
+                text: lblInstruction,
                 input: [{ id: "txtWalletName", class: "form-control AlignCenter w100 required", placeholder: lblName, fancy: true, value: wName}],
                 footlink: [{ name: "Confirm", onclick: "saveWallet(\"" + wId + "\")" }, { name: lblCancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });

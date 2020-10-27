@@ -7,3 +7,23 @@ adminMustConfirm	Admin must confirm previous transcation before new transaction 
 transferToItself	Cannot transfer money to itself
 tranferBetweenEx	Cannot transfer money between Exchanges
 amountMustBeMin	Amount must be greater than $11
+NameRequired	Name is required
+accountNameRequired	Account Name is required
+appRequired	App is required
+appNameRequired	App Name is required
+anotherAccount	Another Account already mapped to this wallet
+earnInterestedRequired	Earn Intrest selection is required
+walletRequired	Wallet Address is required
+walletInvalid	Wallet Address is not valid
+walletExists	This Wallet already exists
+coinRequired	Coin is required
+floatingBTC	Floating wallet is not available for BTC at this time
+firstRequired	First Name is required
+lastRequired	Last Name is required
+phoneRequired	Phone is required
+companyRequired	Company is required
+einRequired	EIN is required
+landlineRequired	Landline is required
+emailRequired	Email is required
+accountRequired	Account # is required
+routingRequired	Routing # is required

@@ -12,7 +12,6 @@ Public Class LabelMgr
     Private Const CacheName As String = "globalStaffing"
     Private Shared lock As New Object
     Private Shared WithEvents fileMonitor As FileSystemWatcher
-    ' Private Shared dictResource As New Dictionary(Of String, Dictionary(Of String, String))
 
     Public Shared Function GetText(Type As eType, ID As String) As String
         Dim session As String = Web.HttpContext.Current.Items("dictlanguage")
@@ -92,7 +91,12 @@ Public Class LabelMgr
             If parts.Count < 2 Then
                 Throw New Exception("Invalid entry " & parts(0) & " in " & IO.Path.GetFileName(path))
             End If
-            out.Add(parts(0).ToLower, parts(1).Replace(vbCr, ""))
+            Try
+                out.Add(parts(0).ToLower, parts(1).Replace(vbCr, ""))
+            Catch ex As Exception
+                Throw New Exception("cannot add " & parts(0) & " in " & IO.Path.GetFileName(path) & " - " & ex.Message)
+            End Try
+
         Next
         Return out
     End Function
@@ -100,18 +104,11 @@ Public Class LabelMgr
     Public Shared Sub MonitorFiles()
         fileMonitor = New FileSystemWatcher()
         fileMonitor.Path = Web.HttpContext.Current.Server.MapPath("\dict")
-        fileMonitor.IncludeSubdirectories = True
+        fileMonitor.IncludeSubdirectories = False
 
-        fileMonitor.NotifyFilter = NotifyFilters.Attributes Or
-                NotifyFilters.CreationTime Or
-                NotifyFilters.DirectoryName Or
-                NotifyFilters.FileName Or
-                NotifyFilters.LastAccess Or
-                NotifyFilters.LastWrite Or
-                NotifyFilters.Security Or
-                NotifyFilters.Size
-
-        fileMonitor.Filter = "*.*"
+        fileMonitor.NotifyFilter = NotifyFilters.LastWrite
+        'fileMonitor.NotifyFilter = NotifyFilters.Attributes Or NotifyFilters.CreationTime Or NotifyFilters.DirectoryName Or NotifyFilters.FileName Or NotifyFilters.LastAccess Or NotifyFilters.Security Or NotifyFilters.Size
+        fileMonitor.Filter = "*.txt"
 
         fileMonitor.EnableRaisingEvents = True
     End Sub

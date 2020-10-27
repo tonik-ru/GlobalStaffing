@@ -3,3 +3,16 @@ Guarantee	System will guarantee conversion rate during fund exchange regardless 
 Transfer Speed	Faster transaction will require more fee.<table class="w100 styled tiny pl0 pr0 mt-2 mb-2"><tr><td><b>Slow</b></td><td>up to 12 hours</td></tr><tr><td><b>Average</b></td><td>up to 6 hours</td></tr><tr><td><b>Fast</b></td><td>up to 2 hour</td></tr><tr><td><b>Fastest</b></td><td>up to 30 min</td></tr></table>
 ViewOnlyWarning	Funds can't be retrieved from the<strong>"view only"</strong> wallet!
 RefererFriend	Once someone accepts your invitation and starts using the system to pay other vendors you will earn %.<br><br>Earnings calculated based on the precent of profit from transaction, and will be applied to your Primary Account automatically once transaction was confirmed.<br><br>Spread the word :)<br><br><span class='muted' style='font-size:12px'>Note: This offer subject to change or cancellation without notice</span>
+profileDynInfo	Dynaminic information based on Address Book
+cardAutoReplenish	This feature will ensure that your debit card always funded.  System will fund the card with amount of your choice once card's balance falls below choosen threshold.<br/><br/>Prinmary Account will be used to fund your card and must have enough funds to settle transaction.  Fees may apply.
+readonlyWalletNote	Wallet without a private key will be imported as read-only wallet.
+floatingWalletNote	Wallet may be automatically regenerated based on schedule. All existing funds will be automatically moved to a new wallet. This will minimize the risk of your wallet being compromised.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee ($1.00 + gas fee) will apply in order to complete this process.
+floatWarning	<label class='db t-6 mb-2'>Warning</label>Once activated you will be assigned new static deposit wallet. Deposit wallet will act as proxy to deliver funds into your active Primary Account.
+replenishWalletNote	Gas refers to the fee, or pricing value, required to successfully conduct a transaction. <br><br>This feature will make sure payee wallet has at least $1 USD in ETH for gas, and refill automatically up to $7 USD in ETH once balance drops below $1 USD.
+proxyWalletNote	Proxy Wallet will be ceated in case coin exchange needed. Only needed funds will be exposed for coin exchange operation.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee (gas fee) will apply in order to complete this process.
+threatNote	System will monitor wallet for any unauthorized transactions and will attempt to move funds out to safe location before they can be stolen.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee (gas fee) will apply in order to complete this process.
+appApiExists	Another App with this API key and Bank already exists
+appApiExists2	Another App with this API key already setup as coin-exchange
+cardRequired	Card is required
+replenishRequired	Auto Replenishment settings are missing
+replenishMin	Auto Replenish amount has be greater than $10
