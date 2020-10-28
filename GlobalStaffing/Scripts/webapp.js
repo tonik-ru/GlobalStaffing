@@ -1940,8 +1940,10 @@ function gsContextMenu(element, event) {
                                     if (!keepOriginalLabel) {
                                         cb.children("span").html(fOpt.html());
                                     }
-                                    let newEvent = new Event('change');
-                                    gControl[0].dispatchEvent(newEvent);
+                                    if (gControl[0]) {
+                                        let newEvent = new Event('change');
+                                        gControl[0].dispatchEvent(newEvent);
+                                    }
                                 }
                             }
 
@@ -3906,7 +3908,11 @@ function tcPopulate(data) {
     let fromAmount = data['fromAmount'] || "";
     let toAmountFiat = data['toAmountFiat'] || "";
     let toAmount = data['toAmount'] || "";
-    let decimalLength = cboCurrency.getAttribute("data-decimals") || 2; 
+    let el_cboCurrency = x0("#cboCurrency");
+    let decimalLength = 2; 
+    if (el_cboCurrency) {
+        decimalLength = cboCurrency.getAttribute("data-decimals");
+    }
 
     /* save amount in local storage for confirmation/2fa */
     localStorage.setItem("sendAmount", fromAmountFiat);
@@ -3918,6 +3924,8 @@ function tcPopulate(data) {
     x0("#CoinTo").value = CoinTo;
     x0("#CoinCurrency").value = CoinCurrency;
     x0("#hTransactionAmount").value = fromAmountFiat;
+
+    debugger
 
     /* Render Summary Box */
     let transfers_send_est = x0(".transfers_send_est");

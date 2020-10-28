@@ -56,7 +56,7 @@ Public Class siteGiftCards
                     <option value='0' disabled selected>Select Amount...</option>
                     " & Join(card.amount.Select(Function(x) "<option value='" & x & "'>" & FormatCurrency(x) & "</option>").ToArray, ", ") & "
                 </select>
-                <input type='hidden' id='txtAmount' name='txtAmount' value='' onchange='calculateTotal(this)'/>"
+                <input type='hidden' id='txtAmount' name='txtAmount' value='' onkeyup='tc(""giftcard"", event)' onchange='tc(""giftcard"", event)'/>"
         Else
             amounts = "<span class='gcAvAmounts'>
                             From: " + FormatCurrency(card.minAmount) & " – " & FormatCurrency(card.maxAmount) & "
@@ -255,6 +255,7 @@ Public Class siteGiftCards
                     <input type='hidden' name='toID' id='toID' value='1'/>
                     <input type='hidden' name='CoinFrom' id='CoinFrom' value='USDC'/>
                     <input type='hidden' name='CoinTo' id='CoinTo' value='USDC'/>
+                    <input type='hidden' name='cboCurrency' id='CoinCurrency' value='USDC'/>
                     <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='USDC'/>
                     <input type='hidden' id='hCard' name='hCard' value='" & card.name & "' />")
 

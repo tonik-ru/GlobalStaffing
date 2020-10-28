@@ -532,7 +532,7 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .gs_cm_item > svg, .gs_cm_item > a > svg { max-height: 20px; margin-right: 4px; }
 .gs_cm_item.active { font-weight: 600; }
 .gs_cm_item.disabled { opacity: 0.3; pointer-events: none; touch-action: none; }
-.gs_cm_item:hover, .gsSubMenuItem:hover { font-weight: 600; letter-spacing:-0.3px; }
+.gs_cm_item:hover, .gsSubMenuItem:hover { font-weight: 600; letter-spacing:-0.1px; }
 .gs_cm_item.active:hover { letter-spacing:0px; }
 .gs_cm_item.focus { outline-offset: -2px; }
 .gs_cm_item > svg { width: 17px; height: 17px; position: relative; top: -1px; }
@@ -635,7 +635,7 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 
 .OverlayBoxWrapper .popupError { display:block; max-width:100%; width:100%;}
 .OverlayBoxWrapper .popupError .alert, .s2fa_box .popupError .alert { padding: 20px; zoom:0.85; border-bottom-left-radius:0; border-bottom-right-radius:0; margin:0; text-align:left !important; }
-.OverlayBoxWrapper .errorBoxLine, .s2fa_box .errorBoxLine { overflow: auto; font-size: 13px; width: 100%; max-width: 100%; max-height: 120px; -webkit-overflow-scrolling: touch; }
+.OverlayBoxWrapper .errorBoxLine, .s2fa_box .errorBoxLine, .OverlayBoxWrapper .popupError .alert span {display:block; overflow: auto; font-size: 13px; width: 100%; max-width: 100%; max-height: 120px; -webkit-overflow-scrolling: touch; user-select:all; }
 .OverlayBoxWrapper .popupError > span { display: block; font-size: 12px; color: #7d0000; }
 
 /* modv2 table */
@@ -1381,7 +1381,7 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 /* s__2 style*/
 .mod_input_w_dd.s__2, .gsContextMenu[data-dropdown].s__2 > span { box-shadow: 0 8px 14px -7px rgba(11,41,75,0.16); width: 13px; border: 1px solid #e8e8e8; width: 100%; border-radius: 5px;}
 .mod_input_w_dd.s__2 .gsContextMenu { height: 53px; width: auto; min-width: auto; border-radius: 0; }
-.mod_input_w_dd.s__2 input.form-control { padding: 13px; height: 50px; font-size: 17px; line-height: 16px; border: none; color: black; border-radius: 3px; }
+.mod_input_w_dd.s__2 .form-control { padding: 13px; height: 50px; font-size: 17px; line-height: 16px; border: none; color: black; border-radius: 3px; }
 .mod_input_w_dd.s__2 .gsContextMenu[data-dropdown] > span { height: 53px; font-size: 14px; line-height: 23px; padding: 13px 30px 13px 15px; font-weight: 600; border: none; border-top-left-radius: 3px; border-bottom-left-radius: 3px; display: flex; flex: 1; -webkit-flex: 1; flex-direction: column; -webkit-flex-direction: column; justify-content: center; -webkit-justify-content: center; align-content: flex-start; -webkit-align-content: flex-start; align-items: flex-start; -webkit-align-items: flex-start; }
 .mod_input_w_dd.s__2.nodd input.form-control { padding-left: 20px; padding-right: 20px; }
 
