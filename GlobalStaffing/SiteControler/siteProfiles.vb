@@ -178,8 +178,8 @@ Public Class siteProfiles
         html.Append("</div></div>")
 
 
-        html.Append("<div class='form-group row d-none'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' onchange='profilesEditXtra(this)' " & If(newRow = False, "  readonly", "") & ">")
-        Dim activeOpt As String = "Wallet"
+        html.Append("<div class='form-group row d-none'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & ":</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' onchange='profilesEditXtra(this)' " & If(newRow = False, "  readonly", "") & ">")
+
         For Each type As KeyValuePair(Of Integer, String) In SessionBasket.ProfileTypes
             If type.Key = 5 OrElse type.Key = 2 Then
                 Continue For
