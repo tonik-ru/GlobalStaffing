@@ -2,7 +2,7 @@
   "name": "BBA Technologies",
   "theme_color": "#110D42",
   "background_color": "#fbfbfb",
-  "display": "fullscreen",
+  "display": "standalone",
   "start_url": "/",
   "icons": [
     {
