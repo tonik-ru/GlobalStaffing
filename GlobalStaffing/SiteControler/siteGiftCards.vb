@@ -191,10 +191,11 @@ Public Class siteGiftCards
 
                 <div id='gcCardInfo' class='gcCardInfo'>
                     <div class='p-r cardImgWrapBox'>
-                        <img src='" + card.cardImage + "' />
+                        <img class='gc_cardimg' src='" + card.cardImage + "' />
+                        <img class='gc_cardlogoimg' src='" + card.cardImage + "' />
                         <div class='p-a cardInfoBar'><a href='javascript:void(0)' onclick='gcPopupMoreInfo()' class='h-primary'>More Information</a><a href='https://www." + card.website + "' target='_blank' class='h-primary'>Website</a></div>
                     </div>
-                        <div><span class='h3'>" + card.name + "</span>")
+                        <div class='cardInfoBar_name'><span class='h3'>" + card.name + "</span>")
         If amounts <> "" Then
             html.Append("<span class='h5'>" + amounts + "</span>")
         End If

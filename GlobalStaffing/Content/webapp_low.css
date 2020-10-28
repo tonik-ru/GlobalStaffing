@@ -525,6 +525,17 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
     .editModuleBody.no-edge .app_pop_content { padding: 0; }
 
 
+    /* DESKTOP AND TABLET BUT SHORTER SCREEN*/
+    @media screen and (max-height: 700px) {
+        /* TRANSFERS ALL*/
+
+        /* GIFT CARDS*/
+        .cardImgWrapBox {margin-left: auto;display: inline-block;margin-bottom: 0; }
+        .cardInfoBar_name {margin-left: auto;display: inline-block;margin-bottom: 0;}
+        .cardInfoBar {right: auto;top: auto;left: 100%;bottom: 0;}
+
+    }
+    /* END DESKTOP AND TABLET BUT SHORTER SCREEN*/
 }
 
 
