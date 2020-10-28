@@ -7,6 +7,7 @@ adminMustConfirm	Admin must confirm previous transcation before new transaction 
 transferToItself	Cannot transfer money to itself
 tranferBetweenEx	Cannot transfer money between Exchanges
 amountMustBeMin	Amount must be greater than $11
+amountRequired	Amount required
 NameRequired	Name is required
 accountNameRequired	Account Name is required
 appRequired	App is required

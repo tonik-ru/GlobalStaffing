@@ -1905,7 +1905,7 @@ Public Class PendingTransactionHandler
                             If ex.ToString.IndexOf("Timestamp for this request is outside of the recvWindow") > 0 Then
                                 'need to retry
                                 Return False
-                            ElseIf res IsNot Nothing Then
+                            ElseIf res IsNot Nothing AndAlso String.IsNullOrEmpty(res.LastError) = False Then
                                 pList.Add(New SqlParameter("@lastError", res.LastError))
                             Else
                                 pList.Add(New SqlParameter("@lastError", ex.Message))

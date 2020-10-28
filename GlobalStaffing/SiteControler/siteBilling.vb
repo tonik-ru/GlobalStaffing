@@ -11,19 +11,17 @@ Public Class siteBilling
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
-        html.Append("<h2 Class='mSleek_title'>Manual Fee Replenishment</h2>
-            <span class='db mb-3'>Available Replenish Packages:</span>
+        html.Append("<h2 Class='mSleek_title'" & LabelMgr.GetText(LabelMgr.eType.Label, "Manual Fee Replenishment") & "></h2>
+            <span class='db mb-3'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Replenish Packages") & ":</span>
             <div class='manReplOptions modRadioCards'>
                 <input type='radio' id='chkFund1' name='chkFund' value='100'/> <label for='chkFund1'><span class='db'>$100</span><span class='db manReplDscnt'>&nbsp;</span></label>
-                <input type='radio' id='chkFund2' name='chkFund' value='500'/> <label for='chkFund2'><span class='db'>$500</span><span class='db manReplDscnt'>+ $10 free</span></label>
-                <input type='radio' id='chkFund3' name='chkFund' value='1000'/> <label for='chkFund3'><span class='db'>$1000</span><span class='db manReplDscnt'> + $30 free</span></label>
+                <input type='radio' id='chkFund2' name='chkFund' value='500'/> <label for='chkFund2'><span class='db'>$500</span><span class='db manReplDscnt'>+ $10 " & LabelMgr.GetText(LabelMgr.eType.Label, "free") & "</span></label>
+                <input type='radio' id='chkFund3' name='chkFund' value='1000'/> <label for='chkFund3'><span class='db'>$1000</span><span class='db manReplDscnt'> + $30 " & LabelMgr.GetText(LabelMgr.eType.Label, "free") & "</span></label>
             </div>
-            <br/><span class='db mb-3'>Above amount will be deducted from your account right away.  It will appear in your Fee Account within few min</span>
-            <span class='db mb-3'>Fee Account is used to pay for future transactions and doesn't expire</span>
-            ")
+            <br/>" & LabelMgr.GetText(LabelMgr.eType.Help, "billingFeeInfo"))
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent("<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>")
@@ -37,7 +35,7 @@ Public Class siteBilling
         Dim errors As New List(Of DataItem)
         If Val(ReqParams("chkFund")) <= 0 Then errors.Add(New DataItem With {.ID = "chkFund", .Value = "Amount Missing"})
         If SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Val(ReqParams("chkFund")), 0) < 0 Then
-            errors.Add(New DataItem With {.ID = "chkFund", .Value = "Not enough funds"})
+            errors.Add(New DataItem With {.ID = "chkFund", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
         End If
 
         If errors.Count = 0 Then

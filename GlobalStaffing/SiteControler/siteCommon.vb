@@ -8,8 +8,6 @@ Imports QRCoder
 
 
 Public Class siteCommon
-    Public Shared feeInfo As String = "<span data-tooltip='Estimated fee may fluctuate and is based on current market conditions.'><svg class='icon-help-circled svg-16 p-r mt--1 db'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></span>"
-
     Public Shared Function AvailableBalance(Request As HttpRequestMessage) As HttpResponseMessage
         'Dim total As Decimal = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Sum(Function(W) SessionBasket.AvailableFunds(W.Address, W.CoinCode))
         Dim available As Decimal = SessionBasket.AvailableFunds

@@ -42,8 +42,6 @@ hSendType.Receiving	Receiving
 Select an Asset	Select an Asset
 Amount	Amount
 Guarantee Rate	Guarantee Rate
-hGuarantee.No	No
-hGuarantee.Yes	Yes
 cboSpeed.Slow	Slow
 cboSpeed.Average	Average
 cboSpeed.Fast	Fast
@@ -114,6 +112,13 @@ Wallet Export	Wallet Export
 Wallet	Wallet
 
 
+#billing
+Manual Fee Replenishment	Manual Fee Replenishment
+Available Replenish Packages	Available Replenish Packages
+free	free
+
+
+#choices
 Auto	Auto
 On	On
 Off	Off
