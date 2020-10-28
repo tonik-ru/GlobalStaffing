@@ -261,7 +261,7 @@ Public Class siteGiftCards
 
         html.Append("<div class='app_pop_bottom'>")
         html.Append("   <div class='transfers_summary p-r dt borderRadius w100'>")
-        html.Append("       <span class='p-a transfers_info'>" & siteCommon.feeInfo & "</span>")
+        html.Append("       <span class='p-a transfers_info'>" & LabelMgr.GetText(LabelMgr.eType.Help, "estimateFeeInfo") & "</span>")
         html.Append("       <div class='transfers_send_est w50 fl cl text-center'>")
         html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
         html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount + fee") & "</label>")

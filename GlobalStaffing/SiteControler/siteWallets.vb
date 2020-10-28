@@ -229,7 +229,7 @@ Public Class siteWallets
                     </select>
                 </div>")
 
-        html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Total Including Estimated Fee " & LabelMgr.GetText(LabelMgr.eType.Help, "esttimateFeeInfo") & "</span><span class='transferFunds_estimate'>--</span></div>")
+        html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Total Including Estimated Fee " & LabelMgr.GetText(LabelMgr.eType.Help, "estimateFeeInfo") & "</span><span class='transferFunds_estimate'>--</span></div>")
 
         html.Append("<input type='hidden' id='cboCurrency' name='cboCurrency' value='USDC' data-decimals='2'/>")
         html.Append("<input type='hidden' id='hFee' name='hFee' value='0'/>
@@ -710,7 +710,7 @@ Public Class siteWallets
 
         html.Append("<div class='app_pop_bottom'>")
         html.Append("   <div class='transfers_summary p-r dt borderRadius w100'>")
-        html.Append("       <span class='p-a transfers_info'>" & LabelMgr.GetText(LabelMgr.eType.Help, "esttimateFeeInfo") & "</span>")
+        html.Append("       <span class='p-a transfers_info'>" & LabelMgr.GetText(LabelMgr.eType.Help, "estimateFeeInfo") & "</span>")
         html.Append("       <div class='transfers_send_est w50 fl cl text-center'>")
         html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
         html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount + fee") & "</label>")

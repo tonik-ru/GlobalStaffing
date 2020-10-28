@@ -1,7 +1,7 @@
 ﻿SendAmount	Set send type to receiving to...
 Guarantee	System will guarantee conversion rate during fund exchange regardless of market conditions.
 Transfer Speed	Faster transaction will require more fee.<table class="w100 styled tiny pl0 pr0 mt-2 mb-2"><tr><td><b>Slow</b></td><td>up to 12 hours</td></tr><tr><td><b>Average</b></td><td>up to 6 hours</td></tr><tr><td><b>Fast</b></td><td>up to 2 hour</td></tr><tr><td><b>Fastest</b></td><td>up to 30 min</td></tr></table>
-esttimateFeeInfo	<span data-tooltip='Estimated fee may fluctuate and is based on current market conditions.'><svg class='icon-help-circled svg-16 p-r mt--1 db'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></span>
+estimateFeeInfo	<span data-tooltip='Estimated fee may fluctuate and is based on current market conditions.'><svg class='icon-help-circled svg-16 p-r mt--1 db'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></span>
 ViewOnlyWarning	Funds can't be retrieved from the<strong>"view only"</strong> wallet!
 RefererFriend	Once someone accepts your invitation and starts using the system to pay other vendors you will earn %.<br><br>Earnings calculated based on the precent of profit from transaction, and will be applied to your Primary Account automatically once transaction was confirmed.<br><br>Spread the word :)<br><br><span class='muted' style='font-size:12px'>Note: This offer subject to change or cancellation without notice</span>
 profileDynInfo	Dynaminic information based on Address Book
