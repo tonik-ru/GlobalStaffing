@@ -222,7 +222,7 @@ Public Class siteCommon
 
             If Pin = eAuthenticateRequest.Force Then '"2fa-pin" 
                 If U.Pin <> Params("txtPin") Then
-                    errors.Add(New DataItem With {.ID = "critical", .Value = "Pin Validation failed"})
+                    errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "pinFailed")})
                 End If
             End If
 
@@ -232,20 +232,20 @@ Public Class siteCommon
 
             If errors.Count = 0 AndAlso Password = eAuthenticateRequest.Force Then
                 If U.Password = Params("txtPass") Then
-                    errors.Add(New DataItem With {.ID = "critical", .Value = "Password Validation failed"})
+                    errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "passFailed")})
                 End If
             End If
 
             If errors.Count = 0 AndAlso Email = eAuthenticateRequest.Force Then
                 Dim kyc = SessionBasket.KYC(U.KYCid)
                 If kyc.EmailVerificationCode <> Params("txtEmail") OrElse kyc.VerificationDate.AddMinutes(5) < Now Then
-                    errors.Add(New DataItem With {.ID = "critical", .Value = "Email Validation failed"})
+                    errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "eamilFailed")})
                 End If
             End If
             If errors.Count = 0 AndAlso SMS = eAuthenticateRequest.Force Then
                 Dim kyc = SessionBasket.KYC(U.KYCid)
                 If kyc.MobileVerificationCode <> Params("txtSMS") OrElse kyc.VerificationDate.AddMinutes(5) < Now Then
-                    errors.Add(New DataItem With {.ID = "critical", .Value = "Mobile Validation failed"})
+                    errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "mobileFailed")})
                 End If
             End If
 
@@ -254,7 +254,7 @@ Public Class siteCommon
                             U.SecretQuestions(1).Value.ToLower.Trim <> Params("txtQ2").ToLower.Trim OrElse
                             U.SecretQuestions(2).Value.ToLower.Trim <> Params("txtQ3").ToLower.Trim Then
 
-                    errors.Add(New DataItem With {.ID = "critical", .Value = "Identity Validation failed"})
+                    errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "identityFailed")})
                 End If
             End If
 
@@ -289,30 +289,30 @@ Public Class siteCommon
 
             Dim requested As String = ""
             If Password = eAuthenticateRequest.Force Then
-                requested = "password"
+                requested = LabelMgr.GetText(LabelMgr.eType.Label, "password")
             End If
             If Pin = eAuthenticateRequest.Force Then
-                requested &= If(requested.Length > 0, ", ", "") & "PIN code"
+                requested &= If(requested.Length > 0, ", ", "") & LabelMgr.GetText(LabelMgr.eType.Label, "PIN code")
             End If
             If twoFA = eAuthenticateRequest.Force Then
-                requested &= If(requested.Length > 0, ", ", "") & "two-Factor authentication token"
+                requested &= If(requested.Length > 0, ", ", "") & LabelMgr.GetText(LabelMgr.eType.Label, "two-Factor authentication token")
             End If
 
             If Questions = eAuthenticateRequest.Force Then
-                requested &= If(requested.Length > 0, ", ", "") & "security questions"
+                requested &= If(requested.Length > 0, ", ", "") & LabelMgr.GetText(LabelMgr.eType.Label, "security questions")
             End If
             If SMS = eAuthenticateRequest.Force Then
-                requested &= If(requested.Length > 0, ", ", "") & "SMS Verification code"
+                requested &= If(requested.Length > 0, ", ", "") & LabelMgr.GetText(LabelMgr.eType.Label, "SMS Verification code")
             End If
             If Email = eAuthenticateRequest.Force Then
-                requested &= If(requested.Length > 0, ", ", "") & "Email Verification code"
+                requested &= If(requested.Length > 0, ", ", "") & LabelMgr.GetText(LabelMgr.eType.Label, "Email Verification code")
             End If
 
 
             If fiatAmount > 0 Then
-                Title = "<h2>" & Title & "</h2><span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + FormatCurrency(fiatAmount) + "</b></span><p>Please enter " & requested & "</p>"
+                Title = "<h2>" & Title & "</h2><span class='s2fa_amcf db text-center mb-3'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Paying amount") & "<b class='db text-center'>" + FormatCurrency(fiatAmount) + "</b></span><p>" & LabelMgr.GetText(LabelMgr.eType.Label, "Please enter") & " " & requested & "</p>"
             Else
-                Title = "<h2>" & Title & "</h2><p>Please enter " & requested & "</p>"
+                Title = "<h2>" & Title & "</h2><p>" & LabelMgr.GetText(LabelMgr.eType.Label, "Please enter") & " " & requested & "</p>"
             End If
 
             Dim icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />"
@@ -339,19 +339,19 @@ Public Class siteCommon
             End If
 
             If Password = eAuthenticateRequest.Force Then
-                form.Append("<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round s__2 s_fields' placeholder='Password' value='' autocomplete='off'/>")
+                form.Append("<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round s__2 s_fields' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Password") & "' value='' autocomplete='off'/>")
             End If
             If Pin = eAuthenticateRequest.Force Then
-                form.Append("<input type='password' pattern='[0 - 9] *' id='txtPin' name='txtPin' class='form-control AlignCenter border-round s__2 s_fields' placeholder='Pin Code' value='' autocomplete='off'/>")
+                form.Append("<input type='password' pattern='[0 - 9] *' id='txtPin' name='txtPin' class='form-control AlignCenter border-round s__2 s_fields' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Pin Code") & "' value='' autocomplete='off'/>")
             End If
             If Email = eAuthenticateRequest.Force Then
-                form.Append("<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round s__2 req s_fields' placeholder='Email Code' value='' autocomplete='off'/>")
+                form.Append("<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round s__2 req s_fields' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Email Code") & "' value='' autocomplete='off'/>")
             End If
             If SMS = eAuthenticateRequest.Force Then
-                form.Append("<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req s_fields' placeholder='SMS Code' value='' autocomplete='off'/>")
+                form.Append("<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req s_fields' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "SMS Code") & "' value='' autocomplete='off'/>")
             End If
             If twoFA = eAuthenticateRequest.Force Then
-                form.Append("<input type='text' pattern='[0 - 9] *' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2 req s_fields' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>")
+                form.Append("<input type='text' pattern='[0 - 9] *' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2 req s_fields' autocomplete='new-password' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Token") & "' value='' autocomplete='off'/>")
             End If
 
 
@@ -429,16 +429,16 @@ Public Class siteCommon
 
             If DT.Rows(0)("30Day") = 0 Then
                 Dim P = SessionBasket.Profiles.Select("id = " & profileID)(0)
-                confirmation = "You are about to send <b>" & FormatCurrency(transactionAmount) & "</b> to " & P("name").ToString
+                confirmation = LabelMgr.GetText(LabelMgr.eType.Help, "sendConfirmation").Replace("XXX", FormatCurrency(transactionAmount)) & " " & P("name").ToString
             ElseIf DT.Rows(0)("max") * 1.5 < transactionAmount Then
                 Dim P = SessionBasket.Profiles.Select("id = " & profileID)(0)
-                confirmation = "You are about to send <b>" & FormatCurrency(transactionAmount) & "</b> to " & P("name").ToString
+                confirmation = LabelMgr.GetText(LabelMgr.eType.Help, "sendConfirmation").Replace("XXX", FormatCurrency(transactionAmount)) & " " & P("name").ToString
             End If
         ElseIf toAccountID > 0 Then
             Dim W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.StorageWallet AndAlso x.ID = toAccountID)
             If W IsNot Nothing Then
                 If W.PrivateKeyID = "" Then
-                    confirmation = "You are about to send <b>" & FormatCurrency(transactionAmount) & "</b> to read-only wallet"
+                    confirmation = LabelMgr.GetText(LabelMgr.eType.Help, "sendConfirmationRO").Replace("XXX", FormatCurrency(transactionAmount))
                 End If
             End If
         End If

@@ -3229,14 +3229,14 @@ Public Class SessionBasket
         Dim usedCode As String = CType(cache.Retrieve("twoFAcode-" & User.ID, False), Integer)
 
         If String.Compare(usedCode, code, True) = 0 Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = "Token was already used. Wait for new Token"})
+            errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "tokenWait")})
             Return errors
         End If
 
         Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
         Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(User.TwoFactorKey, code, New TimeSpan(0, 0, 60))
         If Not IsValid Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = "Token Validation failed"})
+            errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "tokenFailed")})
 
             V.LoginAttempts += 1
         Else

@@ -117,6 +117,20 @@ Manual Fee Replenishment	Manual Fee Replenishment
 Available Replenish Packages	Available Replenish Packages
 free	free
 
+#common
+PIN code	PIN code
+Password	Password
+Email Code	Email Code
+SMS Code	SMS Code
+Token	Token
+two-Factor authentication token	two-Factor authentication token
+security questions	security questions
+SMS Verification code	SMS Verification code
+Email Verification code	Email Verification code
+Paying amount	Paying amount
+Please enter	Please enter 
+
+
 
 #choices
 Auto	Auto

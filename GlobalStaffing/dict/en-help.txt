@@ -18,3 +18,5 @@ cardRequired	Card is required
 replenishRequired	Auto Replenishment settings are missing
 replenishMin	Auto Replenish amount has be greater than $10
 billingFeeInfo	<span class='db mb-3'>Above amount will be deducted from your account right away.  It will appear in your Fee Account within few min</span> <span class='db mb-3'>Fee Account is used to pay for future transactions and doesn't expire</span>
+sendConfirmation	You are about to send <b>XXX</b> to 
+sendConfirmationRO	You are about to send <b>XXX</b> to read-only wallet

@@ -28,3 +28,10 @@ landlineRequired	Landline is required
 emailRequired	Email is required
 accountRequired	Account # is required
 routingRequired	Routing # is required
+pinFailed	Pin Validation failed
+tokenFailed	Token Validation failed
+tokenWait	Token was already used. Wait for new Token
+passFailed	Password Validation failed
+eamilFailed	Email Validation failed
+mobileFailed	Mobile Validation failed
+identityFailed	Identity Validation failed

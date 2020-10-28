@@ -430,7 +430,7 @@ Public Class siteGiftCards
                                         usdcAmount,
                                         True,
                                         Val(ReqParams("cboSpeed")),
-                                        1, False)
+                                        2, False)
 
 
         Dim output As New Dictionary(Of String, String)
