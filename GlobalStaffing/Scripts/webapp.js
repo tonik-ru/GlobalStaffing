@@ -1365,7 +1365,7 @@ function gsContextMenu(element, event) {
         if (typeof cb.attr("data-hover") != "undefined") {
             isHover = true;
             cb.wrap("<div class='ac_wrap_tmp contextHover'></div>");
-            $(".ac_wrap_tmp").append("<div class='gs_cmw'><div id='ac_popBox' class='ac_popupInr'><div class='inlineLoader-small'></div></div></div>");
+            $(".ac_wrap_tmp").append("<div class='gs_cmw'><div id='ac_popBox' class='ac_popupInr'>" + (cusCount > 1 ? "<div class='inlineLoader-small'></div>": "") + "</div></div>");
             context = $(".ac_wrap_tmp").find(".gs_cmw");
             if (cusCount > 1) {
                 head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
