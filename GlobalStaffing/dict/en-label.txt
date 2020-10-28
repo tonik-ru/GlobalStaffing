@@ -15,6 +15,11 @@ View	View
 Download	Download
 Deactivate	Deactivate
 Activate	Activate
+Change	Change
+Pay	Pay
+Withdraw	Withdraw
+Wire	Wire
+View blockchain	View blockchain
 
 
 #placeholders
@@ -27,6 +32,7 @@ pAccount Name	Account Name
 hidden	hidden
 pSearch	Search...
 pOptional	optional
+pLimitAmount	Limit Amount...
 
 
 #dashboard
@@ -134,6 +140,7 @@ Email Verification code	Email Verification code
 Paying amount	Paying amount
 Please enter	Please enter 
 
+
 #depositSchedule
 Not Active - Amount needed	Not Active - Amount needed
 One time Transfer	One time Transfer
@@ -142,6 +149,31 @@ Bank	Bank
 Transfer Amount	Transfer Amount
 Every	Every
 days	days
+
+
+#profiles
+Private	Private
+Public	Public
+Transfer Limits	Transfer Limits
+Settings	Settings
+Transfer Privacy	Transfer Privacy
+Anonymous	Anonymous
+Split Transfers	Split Transfers
+Split Delay	Split Delay (sec)
+not applicable	not applicable
+Payee Name	Payee Name
+QuickBooks	QuickBooks
+Sales Company	Sales Company
+Sales Proxy	Sales Proxy
+Refresh Token	Refresh Token
+Get Token	Get Token
+Gift Cards Available	Gift Cards Available
+30day	30day
+7day	7day
+Pay a Bill	Pay a Bill
+Anonymous Transfer (Semi)	Anonymous Transfer (Semi)
+Anonymous Transfer (Full)	Anonymous Transfer (Full)
+
 
 #grid
 Transactions	Transactions
@@ -159,6 +191,11 @@ None	None
 No	No
 Yes	Yes
 couldn't retrieve	couldn't retrieve
+Monthly	Monthly
+Weekly	Weekly
+No Limit	No Limit
+Exchange	Exchange
+Monero	Monero
 
 #table labels
 Name	Name
@@ -184,5 +221,7 @@ Frequency	Frequency
 Bank Balance	Bank Balance
 App	App
 Status	Status
+Description	Description
+Limit	Limit
 
 

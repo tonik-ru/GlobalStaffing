@@ -19,6 +19,7 @@ walletRequired	Wallet Address is required
 walletInvalid	Wallet Address is not valid
 walletExists	This Wallet already exists
 coinRequired	Coin is required
+coinRequired2	To Coin is required
 floatingBTC	Floating wallet is not available for BTC at this time
 firstRequired	First Name is required
 lastRequired	Last Name is required
@@ -39,5 +40,17 @@ identityFailed	Identity Validation failed
 fromRequired	From is required
 frequencyRequired	Frequency is required
 bankRequired	From Bank is required. No matching bank found
+bankRequired2	Withdraw Bank is required
 bankMissing	Bank Account wasn't found
-
+typeRquired	Type is required
+payeeRequired	Payee Name is required
+payeeInvalid	Payee Name must be aleast 2 characters
+recipientRequired	Recipient is required
+recipient2Required	Public Recipient is required
+invalidFiat	Only EUR and GBP allowed with withdrawal
+invalidCoin	Only USDC allowed with withdrawal
+invalidCoin2	Only USDC allowed with Coinbase or SendWyre
+invalidWallet	Destination Wallet is not valid
+qbInvalidCoin	Sales QB is available for non-Anonymous with ETH based tokens
+exchangeMissing	Anonymous Feature requires secondary exchange app
+activeSchedules XXX Active Payment Schedule(s) exists for [YYY] payee

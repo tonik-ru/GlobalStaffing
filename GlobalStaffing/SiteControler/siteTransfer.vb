@@ -528,7 +528,7 @@ Public Class siteTransfer
 
         If fiatAmount = 0 Then
             errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount Is required"})
-        ElseIf fiatAmount < 12 Then
+        ElseIf fiatAmount < 11 Then
             errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 11"})
         Else
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
