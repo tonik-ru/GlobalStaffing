@@ -3456,10 +3456,12 @@ var transfersCalculate = {
                 el_toID.value = cboToSelected.value;
 
                 // transfer into read only wallet warning
-                if (viewOnly == "view" && voWarn) {
-                    voWarn.classList.remove("d-none");
-                } else {
-                    voWarn.classList.add("d-none");
+                if (voWarn) {
+                    if (viewOnly == "view") {
+                        voWarn.classList.remove("d-none");
+                    } else {
+                        voWarn.classList.add("d-none");
+                    }
                 }
 
                 tc("clearamount");

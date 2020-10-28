@@ -17,8 +17,8 @@
 
 
         function referHelp() {
-            var lblRefer = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Refer a friend")%>';
-            var RefererFriend = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "RefererFriend").Replace("'", "\'")%>';
+            const lblRefer = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Refer a friend")%>';
+            const RefererFriend = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "RefererFriend").Replace("'", "\'")%>';
 
             popIt("message", "", 550, lblRefer, RefererFriend);
         }
@@ -26,75 +26,22 @@
         function prepareFundCard(x, id) {
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
-            var lblTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fund Card")%>';
+            const lblTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fund Card")%>';
             
             postAjax('/api/Site/walletPrepareFundCard', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 content = "<div class='editModuleBody transfers_ob widget ns'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"fundcard\");' class='btn btn-primary'>" + lblTitle + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + lblCancel + "</a> </div>";
                 overlayBox.setup({
                     content: content,
-                    width: 400,
+                    width: 520,
                     customclass: "",
                     mobileSleek: true,
+                    format: "mobilefull",
                     hideX: true,
                     padding:"0px",
                     modal: true,
                     onOpen: function () {
-
-                        head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
-                            var stepSliderFC = document.getElementById('sliderSpeed');
-
-                            let cboSpeed = x0("#cboSpeed");
-                            if (cboSpeed) {
-                                let cboSpeedValue = cboSpeed.value;
-                                noUiSlider.create(stepSliderFC, {
-                                    start: [cboSpeedValue],
-                                    connect: 'lower',
-                                    step: 1,
-                                    range: {
-                                        'min': [1],
-                                        'max': [4]
-                                    },
-                                    pips: {
-                                        mode: 'positions',
-                                        values: [0, 25, 50, 75, 100],
-                                        density: 100,
-                                        stepped: true,
-                                        format: {
-                                            to: function(value) {
-                                                    return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
-                                            },
-                                            from: Number
-                                        }
-                                    }
-                                });
-
-                                var ssldr1;
-                                stepSliderFC.noUiSlider.on("set", function (a) {
-                                    if (typeof a[0] != "undefined") {
-                                        let n = parseInt(a[0]) || 0;
-                                        if (typeof n == "number") {
-                                            cboSpeed.value = n;
-                                            clearTimeout(ssldr1);
-                                            ssldr1 = setTimeout(function() {
-                                                calcTransferAmount("switch");
-                                            }, 300);
-                                        }
-                                    }
-                                });
-
-                                var pips = stepSliderFC.querySelectorAll('.noUi-value');
-                                function clickOnPip() {
-                                    var value = Number(this.getAttribute('data-value'));
-                                    stepSliderFC.noUiSlider.set(value);
-                                }
-                                for (var i = 0; i < pips.length; i++) {
-                                    pips[i].addEventListener('click', clickOnPip);
-                                }
-
-                            }
-                        });
-
+                        tc("setmaximums");
                     },
                     onClose: function () {
                 
@@ -194,8 +141,8 @@
         }
 
         function forceBalanceRefresh(el, id) {
-            var lblTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Balance Refreshed")%>';
-            var lblTxt = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Balance Refreshed Text")%>';
+            const lblTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Balance Refreshed")%>';
+            const lblTxt = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Balance Refreshed Text")%>';
 
             loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
@@ -216,18 +163,6 @@
                 });
             });
         }        
-
-        function transBlncAll() {
-            var txtAmount = document.getElementById("txtAmount");
-            if (txtAmount.getAttribute("max")) {
-                txtAmount.value = txtAmount.getAttribute("max");
-                calcTransferAmount(txtAmount);
-            }
-        }
-
-        function showDebitCardActivity(el, id) {
-            alert('not implemented yet')
-        }
 
         function dashFilterAcc(a, x) {
             const ac = a || "";
@@ -387,7 +322,7 @@
         }
 
         function walletRemovePre(x, id) {
-            var lblText = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAccount")%>';
+            const lblText = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAccount")%>';
 
             var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>" + lblText + "</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(\"" + id + "\")' class='btn btn-danger danger'>" + lblRemove + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + lblCancel + "</a> </div>";
             overlayBox.setup({
@@ -482,9 +417,9 @@
 
         var editBtn, link;
         function renameWallet(wId, wName, elem) {
-            var lblName = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pName")%>';
-            var lblTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Wallet Name")%>';
-            var lblInstruction = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "enterwallet")%>';
+            const lblName = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pName")%>';
+            const lblTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Wallet Name")%>';
+            const lblInstruction = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "enterwallet")%>';
             
             editBtn = elem;
             link = elem.parentNode.querySelector('.w_type')
@@ -528,10 +463,6 @@
                     prepareTransfer("", 0);
                 }
             });
-            //var editBtns = document.querySelectorAll(".edit-wallet-name-icon");
-            //editBtns.forEach(function (btn) {
-            //    btn.addEventListener('click', renameWallet, true);
-            //});
         });
 
     </script>
