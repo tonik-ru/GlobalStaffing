@@ -13,13 +13,13 @@ Public Class siteDepositSchedule
                     "    <Table id='depositTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th>App</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Source</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">To</th>" &
-                    "            <th Class=""text-center d-none d-sm-table-cell"">Processed</th>" &
-                    "            <th Class=""text-center d-none d-sm-table-cell nowrap"">Min Balance</th>" &
-                    "            <th Class=""text-center d-none d-sm-table-cell"">Amount</th>" &
-                    "            <th Class=""text-center d-none d-sm-table-cell"">Frequency</th>" &
-                    "            <th Class=""text-center d-none d-sm-table-cell nowrap"">Bank Balance</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Source") & "</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "To") & "</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Processed") & "</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell nowrap"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Min Balance") & "</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Frequency") & "</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell nowrap"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Bank Balance") & "</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -49,26 +49,26 @@ Public Class siteDepositSchedule
 
             html.Append("<div Class='grid_regular borderRadius shadow-normal'>")
             html.AppendLine("<div class='trans_resultsHead'>")
-            html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span> " & DT.Rows.Count & "</span></div>")
-            html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span> " & FormatCurrency(Val(sumAll)) & "</span></div>")
-            html.Append("<div class='trans_resLine left'><span><span class='muted'>Pending</span> " & FormatCurrency(Val(sumPending)) & "</span></div>")
-            html.Append("<div class='trans_resLine right'><a href=""javascript:void(download())"" class='btn btn-secondary btn-sm black wire downloadCSV'>Download</a></div>")
+            html.Append("<div class='trans_resLine left'><span><span class='muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transactions") & "</span> " & DT.Rows.Count & "</span></div>")
+            html.Append("<div class='trans_resLine left'><span><span class='muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & "</span> " & FormatCurrency(Val(sumAll)) & "</span></div>")
+            html.Append("<div class='trans_resLine left'><span><span class='muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pending") & "</span> " & FormatCurrency(Val(sumPending)) & "</span></div>")
+            html.Append("<div class='trans_resLine right'><a href=""javascript:void(download())"" class='btn btn-secondary btn-sm black wire downloadCSV'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Download") & "</a></div>")
             html.AppendLine("</div>")
 
             html.Append("<div class='recSearchWrp partofTblStyl'>")
             html.Append("<span data-icon='<svg class=""icon-search-find""><use xlink:href=""/content/icons/icons.svg#icon-search-find""></use></svg>'><svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg></span>")
-            html.Append("<input type='text' id='recSearch' class='recSearch form-control' onkeyup=""searchTable('scheduleDepositTable')"" onpaste=""searchTable('scheduleDepositTable')"" placeholder='Search...' autocomplete='off'/>")
+            html.Append("<input type='text' id='recSearch' class='recSearch form-control' onkeyup=""searchTable('scheduleDepositTable')"" onpaste=""searchTable('scheduleDepositTable')"" placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pSearch") & "' autocomplete='off'/>")
             html.Append("</div>")
 
             html.Append(
                     "    <Table id='scheduleDepositTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th>Date</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">App</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Source</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Status</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Amount</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Balance</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "App") & "</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Source") & "</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Status") & "</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Balance") & "</th>" &
                     "        </thead>" &
                     "        <tbody>")
 
@@ -104,7 +104,7 @@ Public Class siteDepositSchedule
             lastCheck = "--"
         End If
         If Val(R("transferAmount").ToString) = 0 AndAlso Val(R("transferAmount")) = 0 Then
-            lastRun = "Not Active - Amount needed<br/><a href='javascript:void(0)' onclick='showSingleTransfer(" & R("id") & ")'>One time Transfer</a>"
+            lastRun = LabelMgr.GetText(LabelMgr.eType.Label, "Not Active - Amount needed") & "<br/><a href='javascript:void(0)' onclick='showSingleTransfer(" & R("id") & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "One time Transfer") & "</a>"
         ElseIf R("lastError").ToString <> "" Then
             lastRun &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
         End If
@@ -124,10 +124,10 @@ Public Class siteDepositSchedule
                 "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                         <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                             <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">Edit</a>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '-1'," & R("id") & ", 600, '', 'Add New Deposit')"">Clone</a>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""changeActive(this, 'd', " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & R("id") & "')"">Remove</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '-1'," & R("id") & ", 600, '', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Add New Deposit") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Clone") & "</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""changeActive(this, 'd', " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), LabelMgr.GetText(LabelMgr.eType.Label, "Deactivate"), LabelMgr.GetText(LabelMgr.eType.Label, "Activate")) & "</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                         </div>
                                      </div>" &
                 "                </td>" &
@@ -147,10 +147,10 @@ Public Class siteDepositSchedule
                 "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                         <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                             <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">Edit</a>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '-1'," & R("id") & ", 600, '', 'Add New Deposit')"">Clone</a>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""changeActive(this, 'd'," & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & R("id") & "')"">Remove</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '-1'," & R("id") & ", 600, '', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Add New Deposit") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Clone") & "</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""changeActive(this, 'd'," & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), LabelMgr.GetText(LabelMgr.eType.Label, "Deactivate"), LabelMgr.GetText(LabelMgr.eType.Label, "Activate")) & "</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                         </div>
                                      </div>" &
                 "                </td>" &
@@ -180,12 +180,12 @@ Public Class siteDepositSchedule
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
         End If
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From:</label><div class='col-sm-9'>")
-        html.Append("<select id='cboFrom' name='cboFrom' class='form-control mr-1' onchange='scheduleDepSet()'><option value=''>Select One</option>")
+        html.Append("<select id='cboFrom' name='cboFrom' class='form-control mr-1' onchange='scheduleDepSet()'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
         For Each X As DataRow In SessionBasket.Apps.Select("isnull(locked,0)=0 and secretKeyId is not null")
             Dim exchange As String = "0"
             Select Case Val(X("exchangeID").ToString)
@@ -197,19 +197,19 @@ Public Class siteDepositSchedule
             html.Append("<option value='" & X("id") & "'" & If(X("id").ToString = R("fromAppID").ToString, " selected ", "") & " data-id='" & exchange & "'>" & X("name") & "</Option>")
         Next
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank:</label><div class='col-sm-9'>")
-        html.Append("<select id='cboPlaid' name='cboPlaid' class='form-control mr-1'><option value=''>< Auto Select ></option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Bank") & ":</label><div class='col-sm-9'>")
+        html.Append("<select id='cboPlaid' name='cboPlaid' class='form-control mr-1'><option value=''>< " & LabelMgr.GetText(LabelMgr.eType.Label, "Auto Select") & " ></option>")
         For Each aR In SessionBasket.Plaids.Tables("Plaid").Rows
             html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = R("fromPlaidTokenID").ToString, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
         Next
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To:</label><div class='col-sm-9'>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "To") & ":</label><div class='col-sm-9'>")
         html.Append("<select id='cboTo' name='cboTo' class='form-control mr-1'><option value=''>" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.DisplayName & "</option>")
         html.Append("</select></div></div>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Min Balance:</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' inputmode='decimal' id='txtMinBalance' name='txtMinBalance' class='form-control' value='" & R("minBalance").ToString & "' placeholder='<optional>' data-tooltip='Minimum Balance to keep in the account'/></div> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Transfer Amount:</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input inputmode='decimal' type='number' min='1' step='1' id='txtTransferAmount' name='txtTransferAmount' class='form-control' value='" & R("transferAmount").ToString & "' placeholder='<optional>' data-tooltip='Fixed Amount to transfer'/></div> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Every:</label><div class='col-sm-9'> <div class='input_extrabtn short'><input inputmode='decimal' type='number' id='txtFrequency' name='txtFrequency' class='form-control' value='" & R("frequency").ToString & "'/> <a>days</a></div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Min Balance") & ":</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' inputmode='decimal' id='txtMinBalance' name='txtMinBalance' class='form-control' value='" & R("minBalance").ToString & "' placeholder='<" & LabelMgr.GetText(LabelMgr.eType.Label, "pOptional") & ">' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "depositMinBalance") & "'/></div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Amount") & ":</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input inputmode='decimal' type='number' min='1' step='1' id='txtTransferAmount' name='txtTransferAmount' class='form-control' value='" & R("transferAmount").ToString & "' placeholder='<" & LabelMgr.GetText(LabelMgr.eType.Label, "pOptional") & ">' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "depositFixedAmount") & "'/></div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Every") & ":</label><div class='col-sm-9'> <div class='input_extrabtn short'><input inputmode='decimal' type='number' id='txtFrequency' name='txtFrequency' class='form-control' value='" & R("frequency").ToString & "'/> <a>" & LabelMgr.GetText(LabelMgr.eType.Label, "days") & "</a></div> </div></div>")
 
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -268,10 +268,10 @@ Public Class siteDepositSchedule
         Dim newRow As Boolean = ID = -1
 
         If fromAppID <> "0" Then
-            If String.IsNullOrEmpty(fromAppID) Then errors.Add(New DataItem With {.ID = "cboFrom", .Value = "From is required"})
+            If String.IsNullOrEmpty(fromAppID) Then errors.Add(New DataItem With {.ID = "cboFrom", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "fromRequired")})
             'If String.IsNullOrEmpty(toAppID) AndAlso toType <> "1" Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "To Bank is required"})  'not kept in sendwyre
-            If Val(frequency) < 1 Then errors.Add(New DataItem With {.ID = "txtFrequency", .Value = "Frequency is required"})
-            If Val(transferAmount) > 0 AndAlso Val(transferAmount) < 12 Then errors.Add(New DataItem With {.ID = "txtTransferAmount", .Value = "Transfer Amount must be greater than 11 or Minimum Balance must be defined"})
+            If Val(frequency) < 1 Then errors.Add(New DataItem With {.ID = "txtFrequency", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "frequencyRequired")})
+            If Val(transferAmount) > 0 AndAlso Val(transferAmount) < 12 Then errors.Add(New DataItem With {.ID = "txtTransferAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin2")})
 
             Dim app As DataRow = Nothing
             If errors.Count = 0 Then
@@ -288,7 +288,7 @@ Public Class siteDepositSchedule
                             End If
                         End If
 
-                        If String.IsNullOrEmpty(fromBankID) Then errors.Add(New DataItem With {.ID = "cboPlaid", .Value = "From Bank is required. No matching bank found"})
+                        If String.IsNullOrEmpty(fromBankID) Then errors.Add(New DataItem With {.ID = "cboPlaid", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "bankRequired")})
                 End Select
             End If
 
@@ -308,7 +308,7 @@ Public Class siteDepositSchedule
                     Next
                 End If
                 If foundPlaid Is Nothing Then
-                    errors.Add(New DataItem With {.ID = "cboPlaid", .Value = "Bank Account wasn't found"})
+                    errors.Add(New DataItem With {.ID = "cboPlaid", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "bankMissing")})
                 End If
             End If
         End If
@@ -383,7 +383,7 @@ Public Class siteDepositSchedule
         Dim errors As New List(Of DataItem)
 
         If Val(ReqParams("amount")) < 11 Then
-            errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be over $10"})
+            errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
         End If
 
         If errors.Count = 0 Then

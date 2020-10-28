@@ -60,10 +60,10 @@ Public Class siteProfiles
                 End If
             End Try
             If list Is Nothing Then
-                output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">< couldn't retrieve ></option>"
+                output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">< " & LabelMgr.GetText(LabelMgr.eType.Label, "couldn't retrieve") & " ></option>"
             End If
         Else
-            output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">none</option>"
+            output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "none") & "</option>"
         End If
         If list IsNot Nothing Then
             For Each a As DataItem In list
@@ -113,7 +113,7 @@ Public Class siteProfiles
         Dim banks As String = ""
         Dim errors As String = ""
 
-        Dim walletPlaceholder As String = "Wallet Address..."
+        Dim walletPlaceholder As String = LabelMgr.GetText(LabelMgr.eType.Label, "pWalletAddress")
 
 
         If Val(ReqParams("clonefromid")) > 0 AndAlso Len(Profile.toAddress) > 10 Then
@@ -123,14 +123,14 @@ Public Class siteProfiles
             walletButton = ""
         ElseIf Profile.Type = eDestinationProfileType.BitPay Then 'type 4 = wallet / bitpay
             wallet = ""
-            walletPlaceholder = "< Bitpay Invoice >"
+            walletPlaceholder = "< " & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletBitpay") & " >"
             walletButton = ""
         ElseIf Len(Profile.toAddress) > 10 Then
             wallet = Left(Profile.toAddress, 5) & " ... " & Right(Profile.toAddress, 5)
-            walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & Profile.toAddress & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
+            walletButton = "<button id='butPrivateToken' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Copy") & "' type='button' onclick='copyTextToClipboard(this,""" & Profile.toAddress & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
 
             If newRow = False Then
-                walletPlaceholder = "< Dynamic Wallets >"
+                walletPlaceholder = "< " & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletDynamic") & " >"
             ElseIf newRow = False Then
                 walletPlaceholder = wallet
             End If
@@ -148,19 +148,19 @@ Public Class siteProfiles
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
         End If
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
 
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>Wallet</span></div>")
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet") & "</span></div>")
 
 
         Dim coins As String = ""
         Dim aCoin As String = "Select a Coin"
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Coin:</label><div class='col-sm-9'>
-            <select id='cboCoin' name='cboCoin' class='form-control d-none' onchange='profilesEditXtra()'><option value=''>Select a Coin</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & ":</label><div class='col-sm-9'>
+            <select id='cboCoin' name='cboCoin' class='form-control d-none' onchange='profilesEditXtra()'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
         For Each coin As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
             html.Append("<option value='" & coin.Key & "' " & If(Profile.toCoinCode = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
             coins &= "<span class='gs_cm_item " & If(Profile.toCoinCode = coin.Key, "active", "") & "' value='" & coin.Key & "' " & If(Profile.toCoinCode = coin.Key, " selected='selected' ", "") & "> <span class='p-r' style='top:-2px;'><img style='width:21px; height:21px;' src='/Content/icons/crypto/" & coin.Key.ToLower & ".svg' /><span class='p-r ml-1' style='top:2px;'>" & coin.Key & "</span></span> </span>"

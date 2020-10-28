@@ -778,7 +778,7 @@ Public Class siteWallets
             usdAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync("USDC", SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult())
 
             If usdAmount < 12 Then
-                If WalletTo IsNot Nothing AndAlso WalletFrom.CoinCode <> WalletTo.CoinCode Then
+                If WalletTo IsNot Nothing AndAlso (WalletFrom.CoinCode <> WalletTo.CoinCode OrElse WalletTo.Type = eAccountType.Exchange) Then
                     errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
                 ElseIf ReqParams("hProfileID") <> "" Then
                     Dim Profile As DestinationProfile = SessionBasket.Profiles.Select("id=" & ReqParams("hProfileID")).Select(Function(x) New DestinationProfile(x))(0)

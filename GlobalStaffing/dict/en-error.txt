@@ -4,9 +4,10 @@ notEnoughForFees	Not enough funds to cover ~FEE~ in fees
 notEnoughFundsWFee	Not enough funds to initiate transfer and cover the fee.<br/>Maximum Amount: 
 accountTierError	Account Tier Error - 
 adminMustConfirm	Admin must confirm previous transcation before new transaction can be initiated
-transferToItself	Cannot transfer money to itself
+transferToItself	Cannot tfransfer money to itself
 tranferBetweenEx	Cannot transfer money between Exchanges
 amountMustBeMin	Amount must be greater than $11
+amountMustBeMin2	Transfer Amount must be greater than 11 or Minimum Balance must be defined
 amountRequired	Amount required
 NameRequired	Name is required
 accountNameRequired	Account Name is required
@@ -35,3 +36,8 @@ passFailed	Password Validation failed
 eamilFailed	Email Validation failed
 mobileFailed	Mobile Validation failed
 identityFailed	Identity Validation failed
+fromRequired	From is required
+frequencyRequired	Frequency is required
+bankRequired	From Bank is required. No matching bank found
+bankMissing	Bank Account wasn't found
+

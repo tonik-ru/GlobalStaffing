@@ -629,7 +629,6 @@ Public Class siteGiftCards
         params.Add(New SqlParameter("@fromAmount", ReqParams("txtAmount")))
         params.Add(New SqlParameter("@toAmount", ReqParams("txtAmount")))
         params.Add(New SqlParameter("@toAmountFixed", 1))
-        params.Add(New SqlParameter("@toAmount", ReqParams("txtAmount"))) 'TOTAL 
         params.Add(New SqlParameter("@confirmStatus", If(Not holdPayment, 1, -1)))
         params.Add(New SqlParameter("@confirmDate", Now))
         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))

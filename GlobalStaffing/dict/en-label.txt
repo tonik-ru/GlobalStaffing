@@ -12,14 +12,21 @@ Copy	Copy
 New	New
 Import	Import
 View	View
+Download	Download
+Deactivate	Deactivate
+Activate	Activate
 
 
 #placeholders
 pName	Name...
 pSendWyre Mask	SendWyre Mask
 pWalletAddress	Wallet Address...
+pWalletBitpay	Bitpay Invoice
+pWalletDynamic	Dynamic Wallets
 pAccount Name	Account Name
 hidden	hidden
+pSearch	Search...
+pOptional	optional
 
 
 #dashboard
@@ -40,7 +47,6 @@ Send Amount	Send Amount
 hSendType.Sending	Sending
 hSendType.Receiving	Receiving
 Select an Asset	Select an Asset
-Amount	Amount
 Guarantee Rate	Guarantee Rate
 cboSpeed.Slow	Slow
 cboSpeed.Average	Average
@@ -64,7 +70,6 @@ Debit Card	Debit Card
 Card	Card
 couldn't retrieve	couldn't retrieve
 Profile defined	Profile defined
-Choose one	Choose one
 Default	Default
 Beneficiary	Beneficiary
 Company	Company
@@ -130,21 +135,38 @@ Email Verification code	Email Verification code
 Paying amount	Paying amount
 Please enter	Please enter 
 
+#depositSchedule
+Not Active - Amount needed	Not Active - Amount needed
+One time Transfer	One time Transfer
+Add New Deposit	Add New Deposit
+Bank	Bank
+Transfer Amount	Transfer Amount
+Every	Every
+days	days
+
+#grid
+Transactions	Transactions
+Total	Total
+Pending	Pending
 
 
 #choices
+Choose one	Choose one
+Auto Select	Auto Select
 Auto	Auto
 On	On
 Off	Off
 None	None
 No	No
 Yes	Yes
+couldn't retrieve	couldn't retrieve
 
 #table labels
 Name	Name
 Type	Type
 Transfers	Transfers
 Balances	Balances
+Balance	Balance
 Coin	Coin
 Address	Address
 Usage	Usage
@@ -154,5 +176,14 @@ Number	Number
 Proxy	Proxy
 Archived	Archived
 Created	Created
+Source	Source
+To	To
+Processed	Processed
+Min Balance	Min Balance
+Amount	Amount
+Frequency	Frequency
+Bank Balance	Bank Balance
+App	App
+Status	Status
 
 
