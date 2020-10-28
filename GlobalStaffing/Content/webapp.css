@@ -634,8 +634,8 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .OverlayBoxWrapper.gridEdit .form-group.row .btn, .s2fa_box.widget-form .form-group.row .btn { white-space: nowrap; }
 
 .OverlayBoxWrapper .popupError { display:block; max-width:100%; width:100%;}
-.OverlayBoxWrapper .popupError .alert, .s2fa_box .popupError .alert { padding: 20px; zoom:0.85; border-bottom-left-radius:0; border-bottom-right-radius:0; margin:0; text-align:left !important; }
-.OverlayBoxWrapper .errorBoxLine, .s2fa_box .errorBoxLine, .OverlayBoxWrapper .popupError .alert span {display:block; overflow: auto; font-size: 13px; width: 100%; max-width: 100%; max-height: 120px; -webkit-overflow-scrolling: touch; user-select:all; }
+.OverlayBoxWrapper .popupError .alert, .s2fa_box .popupError .alert  { padding: 20px; zoom:0.85; border-bottom-left-radius:0; border-bottom-right-radius:0; margin:0; text-align:left !important; }
+.OverlayBoxWrapper .errorBoxLine, .s2fa_box .errorBoxLine, .OverlayBoxWrapper .popupError .alert span, .s2fa_box .popupError .alert span {display:block; overflow: auto; font-size: 13px; width: 100%; max-width: 100%; max-height: 120px; -webkit-overflow-scrolling: touch; user-select:all; }
 .OverlayBoxWrapper .popupError > span { display: block; font-size: 12px; color: #7d0000; }
 
 /* modv2 table */

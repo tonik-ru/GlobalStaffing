@@ -3877,6 +3877,7 @@ var transfersCalculate = {
                         tcPopulate(data);
                     },
                     error: function (data) {
+                        tc("resetEstimate");
                         paErrorResponse(data, this);
                     },
                     beforeSend: function () {
@@ -3924,8 +3925,6 @@ function tcPopulate(data) {
     x0("#CoinTo").value = CoinTo;
     x0("#CoinCurrency").value = CoinCurrency;
     x0("#hTransactionAmount").value = fromAmountFiat;
-
-    debugger
 
     /* Render Summary Box */
     let transfers_send_est = x0(".transfers_send_est");

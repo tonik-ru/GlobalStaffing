@@ -318,228 +318,230 @@
             </div>
         </div> <!-- end pay step 2 -->
     </div>
+
     <script>
+
         var loading = document.querySelector(".loadingAnimation");
 
         function invoiceRemoveItem(x) {
-    var closest = x.closest(".tra_invoice");
-    head.ready(["jquery"], function () {
-        var parent = $(x).closest(".tra_invoice_body");
-        parent.find(".tra_invoice_fields").each(function (index) {
-            var lineNew = $(this);
-            lineNew.find(".tra_invoice_item input").attr("id", lineNew.find(".tra_invoice_item input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_item input").attr("id"));
-            lineNew.find(".tra_invoice_price input").attr("id", lineNew.find(".tra_invoice_price input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_price input").attr("id"));
-            lineNew.find(".tra_invoice_qty input").attr("id", lineNew.find(".tra_invoice_qty input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_qty input").attr("id"));
-            lineNew.find(".tra_invoice_desc").attr("id", lineNew.find(".tra_invoice_desc").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_desc").attr("id"));
-        });
-        x.closest(".tra_invoice_fields").remove();
-        traInvoiceAmountCalc("all");
-    });
-    hRowCount(closest);
-    if (x0(".OverlayBoxWrapper")) {
-        overlayBox.setsize();
-    }
-}
-
-var amCalcTmr;
-function traInvoiceAmountCalc(x) {
-    clearTimeout(amCalcTmr);
-    amCalcTmr = setTimeout(function () {
-        if (x == "all") {
-            var parent = document.querySelectorAll(".tra_invoice_body");
-            parent.forEach((el) => {
-                var invoiceItems = el.querySelectorAll(".tra_invoice_fields");
-                var subTotal = 0;
-                var exFeeInUSD = el.querySelector(".exFeeInUSD");
-                var netFeeInputBox = el.querySelector(".tra_invoice_netfee");
-                invoiceItems.forEach(inner => {
-                    var amount = parseFloat(inner.querySelector(".tra_invoice_price input").value).toFixed(2);
-                    var qty = parseFloat(inner.querySelector(".tra_invoice_qty input").value).toFixed(2) || 1;
-                    var boxAmount = inner.querySelector(".tra_invoice_fields_right span");
-                    var itemCalc = amount * qty;
-                    itemCalc = itemCalc || 0;
-                    subTotal += itemCalc;
-                    boxAmount.innerHTML = formatter(itemCalc);
-
-                    /* convert btc */
-                    var hBTCPr = document.getElementById("hToPrice");
-                    var hBTCc = document.getElementById("hToCoin");
-                    if (hBTCPr) {
-                        var bv = hBTCPr.value;
-                        if (bv != "") {
-                            var place = (".tra_invoice_fields_right");
-                            var fmtr = new Intl.NumberFormat('us-us', {
-                                style: 'decimal',
-                                useGrouping: false,
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 5
-                            });
-                            var result = fmtr.format(itemCalc / parseFloat(bv).toFixed(2));
-                            inner.querySelector(".tra_invoice_fields_right .tra_item_conv").innerHTML = hBTCc.value + " " + result;
-                        }
-                    }
+            var closest = x.closest(".tra_invoice");
+            head.ready(["jquery"], function () {
+                var parent = $(x).closest(".tra_invoice_body");
+                parent.find(".tra_invoice_fields").each(function (index) {
+                    var lineNew = $(this);
+                    lineNew.find(".tra_invoice_item input").attr("id", lineNew.find(".tra_invoice_item input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_item input").attr("id"));
+                    lineNew.find(".tra_invoice_price input").attr("id", lineNew.find(".tra_invoice_price input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_price input").attr("id"));
+                    lineNew.find(".tra_invoice_qty input").attr("id", lineNew.find(".tra_invoice_qty input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_qty input").attr("id"));
+                    lineNew.find(".tra_invoice_desc").attr("id", lineNew.find(".tra_invoice_desc").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_desc").attr("id"));
                 });
-
-                var discount = parseFloat(el.querySelector(".tra_invoice_discount").value) || 0;
-                var shipping = parseFloat(el.querySelector(".tra_invoice_shipping").value) || 0;
-                var tax = el.querySelector(".tra_invoice_tax").value || 0;
-
-                var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
-                var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
-                var minFee = parseFloat(document.getElementById("hMinFee").value) || 0;
-                var exFeeValue = Math.floor((parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee) / 100;
-                //exFeeValue = Math.round(exFeeValue * 100) / 100;
-                exFeeValue = Math.floor(Math.fixRounding(exFeeValue * 100,2)) / 100;
-
-                if (exFeeValue + netFee < minFee) {//anton needs for fees
-                    netFee = minFee; //netFee + minFee - exFeeValue;
-                }
-                netFeeInputBox.value = netFee;
-                exFeeInUSD.innerHTML = formatter(exFeeValue);
-                var fees = exFeeValue + parseFloat(netFee);
-
-                //var subWFee = subTotal + fees;
-                //var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
-                var subWFeePlus = (subTotal + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) + fees;
-                var total = subWFeePlus.toFixed(2);
-                el.querySelector(".tra_invoice_total").innerHTML = formatter(total);
-                el.querySelector(".tra_invoice_subtotal").value = formatter(subTotal);
-                el.querySelector(".tra_invoice_subtotal").setAttribute("data-sub", subTotal);
+                x.closest(".tra_invoice_fields").remove();
+                traInvoiceAmountCalc("all");
             });
-        } else {
-            var parent = x.closest(".tra_invoice_body");
-            var invoiceItems = parent.querySelectorAll(".tra_invoice_fields");
-            var exFeeInUSD = parent.querySelector(".exFeeInUSD");
-            var netFeeInputBox = parent.querySelector(".tra_invoice_netfee");
-            var subTotal = 0;
-            invoiceItems.forEach(el => {
-                var amount = parseFloat(el.querySelector(".tra_invoice_price input").value).toFixed(2);
-                var qty = parseFloat(el.querySelector(".tra_invoice_qty input").value).toFixed(2) || 1;
-                var boxAmount = el.querySelector(".tra_invoice_fields_right span");
-                var itemCalc = amount * qty;
-                itemCalc = itemCalc || 0;
-                subTotal += itemCalc;
-                boxAmount.innerHTML = formatter(itemCalc);
-
-                /* convert btc */
-                var hBTCPr = document.getElementById("hToPrice");
-                var hBTCc = document.getElementById("hToCoin");
-                if (hBTCPr) {
-                    var bv = hBTCPr.value;
-                    if (bv != "") {
-                        var place = (".tra_invoice_fields_right");
-                        var fmtr = new Intl.NumberFormat('us-us', {
-                            style: 'decimal',
-                            useGrouping: false,
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 5
-                        });
-                        var result = fmtr.format(itemCalc / parseFloat(bv).toFixed(2));
-                        el.querySelector(".tra_invoice_fields_right .tra_item_conv").innerHTML = hBTCc.value + " " + result;
-                    }
-                }
-            });
-
-            var discount = parseFloat(parent.querySelector(".tra_invoice_discount").value) || 0;
-            var shipping = parseFloat(parent.querySelector(".tra_invoice_shipping").value) || 0;
-            var tax = parent.querySelector(".tra_invoice_tax").value || 0;
-
-            var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
-            var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
-            var minFee = parseFloat(document.getElementById("hMinFee").value) || 0; 
-            var exFeeValue = Math.floor((parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee) / 100;
-            //exFeeValue = Math.round(exFeeValue * 100) / 100;
-            exFeeValue = Math.floor(Math.fixRounding(exFeeValue * 100,2)) / 100;
-
-            if (exFeeValue + netFee < minFee) { //anton needs for fees
-                netFee = minFee;//netFee + minFee - exFeeValue;
+            hRowCount(closest);
+            if (x0(".OverlayBoxWrapper")) {
+                overlayBox.setsize();
             }
-            netFeeInputBox.value = netFee;
-            exFeeInUSD.innerHTML = formatter(exFeeValue);
-            var fees = exFeeValue + parseFloat(netFee);
-
-            //var subWFee = subTotal + fees;
-            //var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
-            var subWFeePlus = (subTotal + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) + fees;
-            var total = subWFeePlus.toFixed(2);
-            parent.querySelector(".tra_invoice_total").innerHTML = formatter(total);
-            parent.querySelector(".tra_invoice_subtotal").value = formatter(subTotal);
-            parent.querySelector(".tra_invoice_subtotal").setAttribute("data-sub", subTotal);
-
         }
-    }, 250);
-}
 
-function invoiceResetItems(x) {
-    event.stopPropagation();
-    var parent = x.closest(".tra_invoice");
-    var fBody = x.closest(".tra_invoice").querySelector(".tra_invoice_body");
-    var c = 0;
-    fBody.querySelectorAll(".tra_invoice_fields").forEach((el) => {
-        if (c > 0) {
-            el.remove();
-        } else {
-            el.querySelector(".tra_invoice_item input").value = "";
-            el.querySelector(".tra_invoice_price input").value = "";
-            el.querySelector(".tra_invoice_qty input").value = "";
-            el.querySelector(".tra_invoice_desc").value = "";
-        }
-        c += 1;
-    });
-    hRowCount(parent);
-    parent.classList.add("active");
-    traInvoiceAmountCalc("all");
-    if (x0(".OverlayBoxWrapper")) {
-        overlayBox.setsize();
-    }
-}
+        var amCalcTmr;
+        function traInvoiceAmountCalc(x) {
+            clearTimeout(amCalcTmr);
+            amCalcTmr = setTimeout(function () {
+                if (x == "all") {
+                    var parent = document.querySelectorAll(".tra_invoice_body");
+                    parent.forEach((el) => {
+                        var invoiceItems = el.querySelectorAll(".tra_invoice_fields");
+                        var subTotal = 0;
+                        var exFeeInUSD = el.querySelector(".exFeeInUSD");
+                        var netFeeInputBox = el.querySelector(".tra_invoice_netfee");
+                        invoiceItems.forEach(inner => {
+                            var amount = parseFloat(inner.querySelector(".tra_invoice_price input").value).toFixed(2);
+                            var qty = parseFloat(inner.querySelector(".tra_invoice_qty input").value).toFixed(2) || 1;
+                            var boxAmount = inner.querySelector(".tra_invoice_fields_right span");
+                            var itemCalc = amount * qty;
+                            itemCalc = itemCalc || 0;
+                            subTotal += itemCalc;
+                            boxAmount.innerHTML = formatter(itemCalc);
 
-function invoiceCopyLastPaid(x) {
-    event.stopPropagation();
-    var lblDate = x0(".lblLastPaidDate");
-    if (lblDate && lblDate.innerHTML != "n/a" && lblDate.innerHTML != "") {
-        var id = x0(".cboProfile").value;
-        head.ready(["jquery"], function () {
-            $.ajax({
-                type: "POST",
-                url: "/api/Site/transferRenderLastInvoice?" + "profileID=" + id,
-                data: "",
-                success: function (data) {
-                    var privateInvoice = document.getElementById("traInvoice1");
-                    if (privateInvoice) {
-                        $(privateInvoice).replaceWith(data);
-                        var privateInvoice = document.getElementById("traInvoice1");
-                        privateInvoice.classList.add("active");
-                        privateInvoice.querySelector(".copyLastPaid").classList.remove("d-none");
-                        traInvoiceAmountCalc("all");
-                    }
-                },
-                error: function (data) {
-                    var errorBox = document.querySelector(".divError");
-                    var errorData = data;
-                    if (errorBox) {
-                        var text = "";
-                        for (let i = 0; i < errorData.length; i++) {
-                            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                            var eID = errorData[i].ID;
-                            if (eID != null && eID != "critical") {
-                                document.getElementsByName(eID)[0].classList.add("error");
+                            /* convert btc */
+                            var hBTCPr = document.getElementById("hToPrice");
+                            var hBTCc = document.getElementById("hToCoin");
+                            if (hBTCPr) {
+                                var bv = hBTCPr.value;
+                                if (bv != "") {
+                                    var place = (".tra_invoice_fields_right");
+                                    var fmtr = new Intl.NumberFormat('us-us', {
+                                        style: 'decimal',
+                                        useGrouping: false,
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 5
+                                    });
+                                    var result = fmtr.format(itemCalc / parseFloat(bv).toFixed(2));
+                                    inner.querySelector(".tra_invoice_fields_right .tra_item_conv").innerHTML = hBTCc.value + " " + result;
+                                }
+                            }
+                        });
+
+                        var discount = parseFloat(el.querySelector(".tra_invoice_discount").value) || 0;
+                        var shipping = parseFloat(el.querySelector(".tra_invoice_shipping").value) || 0;
+                        var tax = el.querySelector(".tra_invoice_tax").value || 0;
+
+                        var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
+                        var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
+                        var minFee = parseFloat(document.getElementById("hMinFee").value) || 0;
+                        var exFeeValue = Math.floor((parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee) / 100;
+                        //exFeeValue = Math.round(exFeeValue * 100) / 100;
+                        exFeeValue = Math.floor(Math.fixRounding(exFeeValue * 100,2)) / 100;
+
+                        if (exFeeValue + netFee < minFee) {//anton needs for fees
+                            netFee = minFee; //netFee + minFee - exFeeValue;
+                        }
+                        netFeeInputBox.value = netFee;
+                        exFeeInUSD.innerHTML = formatter(exFeeValue);
+                        var fees = exFeeValue + parseFloat(netFee);
+
+                        //var subWFee = subTotal + fees;
+                        //var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
+                        var subWFeePlus = (subTotal + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) + fees;
+                        var total = subWFeePlus.toFixed(2);
+                        el.querySelector(".tra_invoice_total").innerHTML = formatter(total);
+                        el.querySelector(".tra_invoice_subtotal").value = formatter(subTotal);
+                        el.querySelector(".tra_invoice_subtotal").setAttribute("data-sub", subTotal);
+                    });
+                } else {
+                    var parent = x.closest(".tra_invoice_body");
+                    var invoiceItems = parent.querySelectorAll(".tra_invoice_fields");
+                    var exFeeInUSD = parent.querySelector(".exFeeInUSD");
+                    var netFeeInputBox = parent.querySelector(".tra_invoice_netfee");
+                    var subTotal = 0;
+                    invoiceItems.forEach(el => {
+                        var amount = parseFloat(el.querySelector(".tra_invoice_price input").value).toFixed(2);
+                        var qty = parseFloat(el.querySelector(".tra_invoice_qty input").value).toFixed(2) || 1;
+                        var boxAmount = el.querySelector(".tra_invoice_fields_right span");
+                        var itemCalc = amount * qty;
+                        itemCalc = itemCalc || 0;
+                        subTotal += itemCalc;
+                        boxAmount.innerHTML = formatter(itemCalc);
+
+                        /* convert btc */
+                        var hBTCPr = document.getElementById("hToPrice");
+                        var hBTCc = document.getElementById("hToCoin");
+                        if (hBTCPr) {
+                            var bv = hBTCPr.value;
+                            if (bv != "") {
+                                var place = (".tra_invoice_fields_right");
+                                var fmtr = new Intl.NumberFormat('us-us', {
+                                    style: 'decimal',
+                                    useGrouping: false,
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 5
+                                });
+                                var result = fmtr.format(itemCalc / parseFloat(bv).toFixed(2));
+                                el.querySelector(".tra_invoice_fields_right .tra_item_conv").innerHTML = hBTCc.value + " " + result;
                             }
                         }
-                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
-                        errorBox.scrollIntoView({ behavior: 'smooth' });
+                    });
+
+                    var discount = parseFloat(parent.querySelector(".tra_invoice_discount").value) || 0;
+                    var shipping = parseFloat(parent.querySelector(".tra_invoice_shipping").value) || 0;
+                    var tax = parent.querySelector(".tra_invoice_tax").value || 0;
+
+                    var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
+                    var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
+                    var minFee = parseFloat(document.getElementById("hMinFee").value) || 0; 
+                    var exFeeValue = Math.floor((parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee) / 100;
+                    //exFeeValue = Math.round(exFeeValue * 100) / 100;
+                    exFeeValue = Math.floor(Math.fixRounding(exFeeValue * 100,2)) / 100;
+
+                    if (exFeeValue + netFee < minFee) { //anton needs for fees
+                        netFee = minFee;//netFee + minFee - exFeeValue;
                     }
+                    netFeeInputBox.value = netFee;
+                    exFeeInUSD.innerHTML = formatter(exFeeValue);
+                    var fees = exFeeValue + parseFloat(netFee);
+
+                    //var subWFee = subTotal + fees;
+                    //var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
+                    var subWFeePlus = (subTotal + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) + fees;
+                    var total = subWFeePlus.toFixed(2);
+                    parent.querySelector(".tra_invoice_total").innerHTML = formatter(total);
+                    parent.querySelector(".tra_invoice_subtotal").value = formatter(subTotal);
+                    parent.querySelector(".tra_invoice_subtotal").setAttribute("data-sub", subTotal);
+
                 }
-            });
-        });
-    } else {
-        var errorBox = document.querySelector(".divError");
-        if (errorBox) {
-            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>Please select a profile with existing previous invoice.</div>";
-            errorBox.scrollIntoView({ behavior: 'smooth' });
+            }, 250);
         }
-    }
-}
+
+        function invoiceResetItems(x) {
+            event.stopPropagation();
+            var parent = x.closest(".tra_invoice");
+            var fBody = x.closest(".tra_invoice").querySelector(".tra_invoice_body");
+            var c = 0;
+            fBody.querySelectorAll(".tra_invoice_fields").forEach((el) => {
+                if (c > 0) {
+                    el.remove();
+                } else {
+                    el.querySelector(".tra_invoice_item input").value = "";
+                    el.querySelector(".tra_invoice_price input").value = "";
+                    el.querySelector(".tra_invoice_qty input").value = "";
+                    el.querySelector(".tra_invoice_desc").value = "";
+                }
+                c += 1;
+            });
+            hRowCount(parent);
+            parent.classList.add("active");
+            traInvoiceAmountCalc("all");
+            if (x0(".OverlayBoxWrapper")) {
+                overlayBox.setsize();
+            }
+        }
+
+        function invoiceCopyLastPaid(x) {
+            event.stopPropagation();
+            var lblDate = x0(".lblLastPaidDate");
+            if (lblDate && lblDate.innerHTML != "n/a" && lblDate.innerHTML != "") {
+                var id = x0(".cboProfile").value;
+                head.ready(["jquery"], function () {
+                    $.ajax({
+                        type: "POST",
+                        url: "/api/Site/transferRenderLastInvoice?" + "profileID=" + id,
+                        data: "",
+                        success: function (data) {
+                            var privateInvoice = document.getElementById("traInvoice1");
+                            if (privateInvoice) {
+                                $(privateInvoice).replaceWith(data);
+                                var privateInvoice = document.getElementById("traInvoice1");
+                                privateInvoice.classList.add("active");
+                                privateInvoice.querySelector(".copyLastPaid").classList.remove("d-none");
+                                traInvoiceAmountCalc("all");
+                            }
+                        },
+                        error: function (data) {
+                            var errorBox = document.querySelector(".divError");
+                            var errorData = data;
+                            if (errorBox) {
+                                var text = "";
+                                for (let i = 0; i < errorData.length; i++) {
+                                    text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                                    var eID = errorData[i].ID;
+                                    if (eID != null && eID != "critical") {
+                                        document.getElementsByName(eID)[0].classList.add("error");
+                                    }
+                                }
+                                errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                                errorBox.scrollIntoView({ behavior: 'smooth' });
+                            }
+                        }
+                    });
+                });
+            } else {
+                var errorBox = document.querySelector(".divError");
+                if (errorBox) {
+                    errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>Please select a profile with existing previous invoice.</div>";
+                    errorBox.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        }
 
 
 
@@ -753,11 +755,11 @@ function invoiceCopyLastPaid(x) {
 
         function getWalletAddress() {
             content = "<div class='editModuleBody'>" +
-                  "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
-                  "<form name='frmWallet' id='frmWallet'>" +
-                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Destination Address:</label><div class='col-sm-8'><input type='text' id='txtWallet' name='txtWallet' class='form-control' placeholder='Wallet Address' value=''/></div></div>" +
+                    "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                    "<form name='frmWallet' id='frmWallet'>" +
+                    "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Destination Address:</label><div class='col-sm-8'><input type='text' id='txtWallet' name='txtWallet' class='form-control' placeholder='Wallet Address' value=''/></div></div>" +
                     "</form>" +
-                  "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='captureWallet()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                    "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='captureWallet()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
 
             overlayBox.setup({
                 content: content,
@@ -1129,401 +1131,241 @@ function invoiceCopyLastPaid(x) {
             });
         }
 
-        let ettmr;
-        function estimateTotal(f, t) {
-            if (typeof event != "undefined" && event.type == "change") { return false; } //prevent input blur to retrigger this function
-            clearTimeout(ettmr);
-
-            /* universal, do on all estimate functions */
-            body.classList.add("pca");
-            let txtAmount = x0("#txtAmount");
-            if (!txtAmount) {
-                txtAmount = x0("#txtInvoiceID");
-            }
-            let cboCurrency = x0("#cboCurrency") || "";
-            let decimals = 2;
-            let isSwitch = false;
-            let selectedAssetObj = "";
-
-            /* check function arguments and extract asset switcher case */
-            for (var i = 0; i < arguments.length; i++) {
-                if (arguments[i] == "switch") {
-                    isSwitch = true;
-                }
-                if (typeof arguments[i] == "object" && arguments[i].getAttribute("data-decimals")) {
-                    selectedAssetObj = arguments[i];
-                }
-            }
-
-            if (isSwitch && cboCurrency != "" && selectedAssetObj != "") {
-                if (selectedAssetObj.getAttribute("data-decimals")) {
-                    cboCurrency.setAttribute("data-decimals", selectedAssetObj.getAttribute("data-decimals"))
-                }
-            }
-            if (txtAmount) {
-                if (cboCurrency != "" && cboCurrency.getAttribute("data-decimals")) {
-                    /* get decimals from selected asset */
-                    decimals = parseInt(cboCurrency.getAttribute("data-decimals"));
-                }
-
-                let currentAmount = txtAmount.getAttribute("data-val") || "";
-                let newAmount = Math.fixRounding(parseFloat(txtAmount.value).toFixed(decimals), decimals);
-                if (!isSwitch) {
-                    /* check current value to avoid double request */
-                    if (currentAmount == newAmount) { body.classList.remove("pca"); return false; }
-                }
-                if (txtAmount.value == "") {
-                    let feeTerm = document.querySelector(".feeTerm");
-                    let feeTermEst = document.querySelector(".feeTermEst");
-                    resetEstimate();
-                    if (feeTerm && feeTermEst) {
-                        feeTerm.innerHTML = feeTerm.getAttribute("data-init");
-                        feeTermEst.innerHTML = "";
-                    }
-                    body.classList.remove("pca");
-                    return false;
-                }
-                //if ((txtAmount.value != "" && txtAmount.value > 0) || isSwitch && txtAmount.value != "") {
-                //    txtAmount.setAttribute("data-val", newAmount);
-                //    //txtAmount.blur();
-                //}
-
-            } else { console.log("Missing txtAmount Element"); body.classList.remove("pca"); return false;}
-            /* end universal, do on all estimate functions */
-            
-            ettmr = setTimeout(function () {
-                body.classList.remove("pca");
-                if (txtAmount.value != "") {
-                    executePost({
-                        send: [{ action: "transferTransferETA" }],
-                        data: $(document.forms['frmEditQP']).serialize(),
-                        success: [{ "renderTotal": "data" }]
-                    });
-                }
-            }, 500);
-        }
-
-        function renderTotal(data) {
-            const d = data || "";
-            if (d != "") {
-                let f = d.fees;
-                let eta = d.eta;
-                let amount = d.amount;
-                let total = d.total || "";
-                let bitpayMessage = d.bitpayMessage || "";
-                let bitpayAmount = d.bitpayAmount || "";
-                let bpAmountBox = document.querySelector(".bp_amnt");
-                let bpMsgBox = document.querySelector(".bp_msg");
-                let b = document.querySelector(".feeTermEst");
-                let b1 = document.querySelector(".feeTerm");
-                let txtInvID = document.getElementById("txtInvoiceID");
-                let txtAmount = document.getElementById("txtAmount");
-
-                /* populate extra fields */
-                document.getElementById("fromID").value = d.fromID;
-                document.getElementById("toID").value = d.toID;
-                document.getElementById("CoinFrom").value = d.CoinFrom;
-                document.getElementById("CoinTo").value = d.CoinTo;
-                document.getElementById("CoinCurrency").value = d.CoinCurrency;
-
-                /* save amount in local storage for confirmation/2fa */
-                localStorage.setItem("sendAmount", amount);
-
-                if (x0(".popupError")) {
-                    x0(".popupError").style.display = "none";
-                }
-
-                if (txtInvID) {
-                    txtInvID.click();
-                    txtInvID.focus();
-                    txtInvID.classList.remove("error");
-                } else if (txtAmount) {
-                    txtAmount.click();
-                    txtAmount.focus();
-                    txtAmount.classList.remove("error");
-                }
-
-                if (bitpayAmount != "") {
-                    bpAmountBox.innerHTML = "BitPay Amount: " + d.bitpayAsset + " " + bitpayAmount;
-                    bpAmountBox.style.display = "block";
-                } else if (bpAmountBox) {
-                    bpAmountBox.style.display = "";
-                }
-                if (bitpayMessage != "") {
-                    bpMsgBox.innerHTML = bitpayMessage;
-                    bpMsgBox.style.display = "block";
-                } else if (bpMsgBox) {
-                    bpMsgBox.style.display = "";
-                }
-
-                if (b) {
-                    b.classList.remove("d-none");
-                    b.innerHTML = "Estimated fee: " + formatter(f) + "<br>Completion ETA: " + eta;
-                }
-
-                if (total != "") {
-                    b1.innerHTML = "<strong>Total Amount: " + formatter(total) + "</strong>";
-                } else {
-                    let feeTerm = document.querySelector(".feeTerm");
-                    if (feeTerm) {
-                        feeTerm.innerHTML = "";
-                    }
-                }
-
-                if (amount == 0 || amount == "") {
-                    let feeTerm = document.querySelector(".feeTerm");
-                    let feeTermEst = document.querySelector(".feeTermEst");
-                    if (feeTerm && feeTermEst) {
-                        feeTerm.innerHTML = feeTerm.getAttribute("data-init");
-                        feeTermEst.innerHTML = "";
-                    }
-                }
-
-                overlayBox.setsize();
-                document.querySelectorAll("#hFee").forEach(function (el) {
-                    el.value = f;
-                });
-                document.querySelectorAll("#hTransactionAmount").forEach(function (el) {
-                    el.value = amount;
-                });
-            }
-        }
-
         /* invoice page amount estimate */
         var enTtl;
-    function enterTotalAmountInvoice() {
-        body.classList.add("pc");
-        const ev = event || "";
-        if (ev != "") {
-            if (ev.Key == "Enter") { return false; }
-        }
-        clearTimeout(enTtl);
-        enTtl = setTimeout(function () {
-            loading ? loading.classList.add("visible") : void 0;
-            var c = x0(".lblTransferComplete");
-            var element = x0(".txtAmountInvoice");
-            let cboSpeedInvoice = x0("#cboSpeedInvoice").value || 0;
-            element.blur();
-            if (element.value == "") {
-                c.innerHTML = "n/a";
-                loading ? loading.classList.remove("visible") : void 0;
-                body.classList.remove("pc");
-            } else {
-                let coin = x0("#hToCoin").value;
-                let profile = x0(".cboProfile").value;
-                head.ready(["jquery"], function () {
-                    if (c) {
-                        $.ajax({
-                            type: "POST",
-                            url: "/api/Site/transferTransferETA",
-                            data: "txtAmount=" + element.value + "&hProfileID=" + profile + "&cboSpeed=" + cboSpeedInvoice,
-                            success: function (data) {
-                                let comp = data.eta;
-                                let total = data.total || "";
-                                c.innerHTML = comp;
-                                /* save amount in local storage for confirmation/2fa */
-                                localStorage.setItem("sendAmount", data.amount);
+        function enterTotalAmountInvoice() {
+            body.classList.add("pc");
+            const ev = event || "";
+            if (ev != "") {
+                if (ev.Key == "Enter") { return false; }
+            }
+            clearTimeout(enTtl);
+            enTtl = setTimeout(function () {
+                loading ? loading.classList.add("visible") : void 0;
+                var c = x0(".lblTransferComplete");
+                var element = x0(".txtAmountInvoice");
+                let cboSpeedInvoice = x0("#cboSpeedInvoice").value || 0;
+                element.blur();
+                if (element.value == "") {
+                    c.innerHTML = "n/a";
+                    loading ? loading.classList.remove("visible") : void 0;
+                    body.classList.remove("pc");
+                } else {
+                    let coin = x0("#hToCoin").value;
+                    let profile = x0(".cboProfile").value;
+                    head.ready(["jquery"], function () {
+                        if (c) {
+                            $.ajax({
+                                type: "POST",
+                                url: "/api/Site/transferTransferETA",
+                                data: "txtAmount=" + element.value + "&hProfileID=" + profile + "&cboSpeed=" + cboSpeedInvoice,
+                                success: function (data) {
+                                    let comp = data.eta;
+                                    let total = data.total || "";
+                                    c.innerHTML = comp;
+                                    /* save amount in local storage for confirmation/2fa */
+                                    localStorage.setItem("sendAmount", data.amount);
 
-                                element.click();
-                                element.focus();
+                                    element.click();
+                                    element.focus();
 
-                                if (total != "") {
-                                    x0("#trTotalAmount").innerHTML = "Total Amount: <b>" + formatter(total) + "</b>";
+                                    if (total != "") {
+                                        x0("#trTotalAmount").innerHTML = "Total Amount: <b>" + formatter(total) + "</b>";
+                                    }
+                                    x0("#hFee").value = data.fees;
+                                    x0("#hTransactionAmount").value = data.amount;
+                                    x0("#trEstimateTotal").innerHTML = "Estimated Fee: <b>" + formatter(data.fees) + "</b>";
+
+                                    /* populate extra fields */
+                                    document.getElementById("fromID").value = data.fromID;
+                                    document.getElementById("toID").value = data.toID;
+                                    document.getElementById("CoinFrom").value = data.CoinFrom;
+                                    document.getElementById("CoinTo").value = data.CoinTo;
+                                    document.getElementById("CoinCurrency").value = data.CoinCurrency;
+
+                                    loading ? loading.classList.remove("visible") : void 0;
+                                    body.classList.remove("pc");
+                                },
+                                error: function (data) {
+                                    body.classList.remove("pc");
+                                    loading ? loading.classList.remove("visible") : void 0;
+                                    ajaxErrorMulti(data, true);
+                                    return false;
                                 }
-                                x0("#hFee").value = data.fees;
-                                x0("#hTransactionAmount").value = data.amount;
-                                x0("#trEstimateTotal").innerHTML = "Estimated Fee: <b>" + formatter(data.fees) + "</b>";
+                            });
+                        }
+                    });
+                }
+            }, 800);
+        }
 
-                                /* populate extra fields */
-                                document.getElementById("fromID").value = data.fromID;
-                                document.getElementById("toID").value = data.toID;
-                                document.getElementById("CoinFrom").value = data.CoinFrom;
-                                document.getElementById("CoinTo").value = data.CoinTo;
-                                document.getElementById("CoinCurrency").value = data.CoinCurrency;
 
-                                loading ? loading.classList.remove("visible") : void 0;
-                                body.classList.remove("pc");
+
+        /* invoice page speed slider */
+        head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
+            var stepSliderInvoice = document.getElementById('sliderSpeedInvoice');
+
+            let cboSpeed = x0("#cboSpeedInvoice");
+            if (cboSpeed) {
+                let cboSpeedValue = cboSpeed.value;
+                noUiSlider.create(stepSliderInvoice, {
+                    start: [cboSpeedValue],
+                    connect: 'lower',
+                    step: 1,
+                    range: {
+                        'min': [1],
+                        'max': [4]
+                    },
+                    pips: {
+                        mode: 'positions',
+                        values: [0, 25, 50, 75, 100],
+                        density: 100,
+                        stepped: true,
+                        format: {
+                            to: function(value) {
+                                    return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
                             },
-                            error: function (data) {
-                                body.classList.remove("pc");
-                                loading ? loading.classList.remove("visible") : void 0;
-                                ajaxErrorMulti(data, true);
-                                return false;
-                            }
-                        });
+                            from: Number
+                        }
                     }
                 });
-            }
-        }, 800);
-    }
 
-
-
-    /* invoice page speed slider */
-    head.load({ sliderjs: "/Scripts/nouiSlider/nouislider.min.js" }, { slidercss: "/Scripts/nouiSlider/nouislider.min.css" }, function () {
-        var stepSliderInvoice = document.getElementById('sliderSpeedInvoice');
-
-        let cboSpeed = x0("#cboSpeedInvoice");
-        if (cboSpeed) {
-            let cboSpeedValue = cboSpeed.value;
-            noUiSlider.create(stepSliderInvoice, {
-                start: [cboSpeedValue],
-                connect: 'lower',
-                step: 1,
-                range: {
-                    'min': [1],
-                    'max': [4]
-                },
-                pips: {
-                    mode: 'positions',
-                    values: [0, 25, 50, 75, 100],
-                    density: 100,
-                    stepped: true,
-                    format: {
-                        to: function(value) {
-                                return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
-                        },
-                        from: Number
+                var ssldr1;
+                stepSliderInvoice.noUiSlider.on("set", function (a) {
+                    if (typeof a[0] != "undefined") {
+                        let n = parseInt(a[0]) || 0;
+                        if (typeof n == "number") {
+                            cboSpeed.value = n;
+                            clearTimeout(ssldr1);
+                            ssldr1 = setTimeout(function() {
+                                enterTotalAmountInvoice();
+                            }, 300);
+                        }
                     }
+                });
+
+                var pips = stepSliderInvoice.querySelectorAll('.noUi-value');
+                function clickOnPip() {
+                    var value = Number(this.getAttribute('data-value'));
+                    stepSliderInvoice.noUiSlider.set(value);
                 }
-            });
-
-            var ssldr1;
-            stepSliderInvoice.noUiSlider.on("set", function (a) {
-                if (typeof a[0] != "undefined") {
-                    let n = parseInt(a[0]) || 0;
-                    if (typeof n == "number") {
-                        cboSpeed.value = n;
-                        clearTimeout(ssldr1);
-                        ssldr1 = setTimeout(function() {
-                            enterTotalAmountInvoice();
-                        }, 300);
-                    }
+                for (var i = 0; i < pips.length; i++) {
+                    pips[i].addEventListener('click', clickOnPip);
                 }
-            });
-
-            var pips = stepSliderInvoice.querySelectorAll('.noUi-value');
-            function clickOnPip() {
-                var value = Number(this.getAttribute('data-value'));
-                stepSliderInvoice.noUiSlider.set(value);
             }
-            for (var i = 0; i < pips.length; i++) {
-                pips[i].addEventListener('click', clickOnPip);
-            }
-        }
 
-    });
-
-    head.ready(["jquery"], function () {
-        $(document).bind('gsContextMenuClose', function () { payeeToggle(0); });
-    });
-
-    function componentToHex(c) {
-        var hex = c.toString(16);
-        return hex.length == 1 ? "0" + hex : hex;
-    }
-
-    function hexToRgb(hex) {
-        var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-        return result ? {
-            r: parseInt(result[1], 16),
-            g: parseInt(result[2], 16),
-            b: parseInt(result[3], 16)
-        } : null;
-    }
-
-    function rgbToHex(r, g, b) {
-        return componentToHex(r) + componentToHex(g) + componentToHex(b);
-    }
-
-    function luminanace(r, g, b) {
-        var a = [r, g, b].map(function (v) {
-            v /= 255;
-            return v <= 0.03928
-                ? v / 12.92
-                : Math.pow( (v + 0.055) / 1.055, 2.4 );
         });
-        return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
-    }
 
-    function checkContrast(rgb2) {
-        var lum = luminanace(rgb2[0], rgb2[1], rgb2[2]);
-        var brightest = Math.max(1, lum);
-        var darkest = Math.min(1, lum);
-        return (brightest + 0.05)
-             / (darkest + 0.05) >= 3;
-    }
+        head.ready(["jquery"], function () {
+            $(document).bind('gsContextMenuClose', function () { payeeToggle(0); });
+        });
 
-    function hashCode(str) {
-        var hash = 0;
-        for (var i = 0; i < str.length; i++) {
-            hash = str.charCodeAt(i) + ((hash << 5) - hash);
-        }
-        return hash;
-    } 
-
-    function adjustContrast(value) {
-        var r = value[0];
-        var g = value[1];
-        var b = value[2];
-        var newColor = [r !== 0 ? parseInt(r/1.05, 10) : r, g !== 0 ? parseInt(g/1.05, 10): g, b];
-
-        if (checkContrast(newColor) ) {
-            return rgbToHex(newColor[0], newColor[1], newColor[2] );
-        } else {
-            return adjustContrast(newColor);
-        }
-    }
-
-
-    function intToRGB(i){
-        var c = (i & 0x00FFFFFF)
-            .toString(16)
-            .toUpperCase();
-        var color = "00000".substring(0, 6 - c.length) + c;
-        var rgb = hexToRgb(color);
-        var rgbArray = [rgb.r, rgb.g, rgb.b];
-
-        if (!checkContrast(rgbArray)) {
-            color = adjustContrast(rgbArray);
+        function componentToHex(c) {
+            var hex = c.toString(16);
+            return hex.length == 1 ? "0" + hex : hex;
         }
 
-        return "#" + color;
-    }
+        function hexToRgb(hex) {
+            var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
 
-    function paintPayees(sequence){
-        let seq = sequence;
-        var payeeBox = document.querySelectorAll(".payeeBox");
-        var elID = "";
-        var ele = "";
-        var count = 0;
-        payeeBox.forEach(function (el) {
-            if (seq == false) {
-                count = 0;
+        function rgbToHex(r, g, b) {
+            return componentToHex(r) + componentToHex(g) + componentToHex(b);
+        }
+
+        function luminanace(r, g, b) {
+            var a = [r, g, b].map(function (v) {
+                v /= 255;
+                return v <= 0.03928
+                    ? v / 12.92
+                    : Math.pow( (v + 0.055) / 1.055, 2.4 );
+            });
+            return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
+        }
+
+        function checkContrast(rgb2) {
+            var lum = luminanace(rgb2[0], rgb2[1], rgb2[2]);
+            var brightest = Math.max(1, lum);
+            var darkest = Math.min(1, lum);
+            return (brightest + 0.05)
+                 / (darkest + 0.05) >= 3;
+        }
+
+        function hashCode(str) {
+            var hash = 0;
+            for (var i = 0; i < str.length; i++) {
+                hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return hash;
+        } 
+
+        function adjustContrast(value) {
+            var r = value[0];
+            var g = value[1];
+            var b = value[2];
+            var newColor = [r !== 0 ? parseInt(r/1.05, 10) : r, g !== 0 ? parseInt(g/1.05, 10): g, b];
+
+            if (checkContrast(newColor) ) {
+                return rgbToHex(newColor[0], newColor[1], newColor[2] );
             } else {
-                count += 8;
-                if (count > 700) {
-                    count = 0;
-                }
+                return adjustContrast(newColor);
             }
-            setTimeout(function () {
-                if (el.querySelector(".payee_circle div").style.borderColor == "") {
-                    elID = el.getAttribute("data-name");
-                    var color = intToRGB(hashCode(elID));
-                    el.querySelector(".payee_circle div").style.borderColor = color;
-                    el.querySelector(".payee_circle span").style.color = color;
-                }
-            }, count);
-        });
-    }
-
-    paintPayees();
-
-    window.addEventListener('popstate', function (e) {
-        if (window.location.search == "") {
-            window.location.reload();
         }
-    });
+
+
+        function intToRGB(i){
+            var c = (i & 0x00FFFFFF)
+                .toString(16)
+                .toUpperCase();
+            var color = "00000".substring(0, 6 - c.length) + c;
+            var rgb = hexToRgb(color);
+            var rgbArray = [rgb.r, rgb.g, rgb.b];
+
+            if (!checkContrast(rgbArray)) {
+                color = adjustContrast(rgbArray);
+            }
+
+            return "#" + color;
+        }
+
+        function paintPayees(sequence){
+            let seq = sequence;
+            var payeeBox = document.querySelectorAll(".payeeBox");
+            var elID = "";
+            var ele = "";
+            var count = 0;
+            payeeBox.forEach(function (el) {
+                if (seq == false) {
+                    count = 0;
+                } else {
+                    count += 8;
+                    if (count > 700) {
+                        count = 0;
+                    }
+                }
+                setTimeout(function () {
+                    if (el.querySelector(".payee_circle div").style.borderColor == "") {
+                        elID = el.getAttribute("data-name");
+                        var color = intToRGB(hashCode(elID));
+                        el.querySelector(".payee_circle div").style.borderColor = color;
+                        el.querySelector(".payee_circle span").style.color = color;
+                    }
+                }, count);
+            });
+        }
+
+        paintPayees();
+
+        window.addEventListener('popstate', function (e) {
+            if (window.location.search == "") {
+                window.location.reload();
+            }
+        });
 
     </script>
 </asp:Content>

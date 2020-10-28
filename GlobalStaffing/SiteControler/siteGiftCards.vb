@@ -76,11 +76,11 @@ Public Class siteGiftCards
         For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
             'allow only USDC for now...
             If C.Key = "USDC" Then
-                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & C.Value.RoundingDigits & "' onclick='tc(""paybill"", ""switch"", this)'>" & C.Key & "</a>"
+                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & C.Value.RoundingDigits & "' onclick='tc(""giftcard"", ""switch"", this)'>" & C.Key & "</a>"
                 Exit For
             End If
         Next
-        'dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "' data-assetType='fiat' data-decimals='" & CryptoCoin.RoundingDigits(SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode) & "' onclick='tc(""paybill"", ""switch"", this)'>" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "</a>"
+        'dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "' data-assetType='fiat' data-decimals='" & CryptoCoin.RoundingDigits(SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode) & "' onclick='tc(""giftcard"", ""switch"", this)'>" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "</a>"
         dd = "<div class='gsContextMenu transAssetsMenu hasTitle minwa' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-update2='CoinCurrency' data-open-pos='left middle' data-selectclose>
                 <span>" & fromCurrency & "</span>
                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast transAssetsOpt'>
@@ -111,7 +111,7 @@ Public Class siteGiftCards
                                         <a href='javascript:void(0)' value='2' class='gs_cm_item'>Monero</a>
                                     </div>
                                 </div>")
-            gExtraHTML.Append(" <select class='form-control dn' id='cboAnonymous' name='cboAnonymous'>
+            gExtraHTML.Append(" <select class='form-control dn' id='cboAnonymous' name='cboAnonymous' onchange='tc(""giftcard"", ""switch"")'>
                                     <option value='0' selected>Off</option>
                                     <option value='1'>Exchange</option>
                                     <option value='2'>Monero</option>
@@ -132,7 +132,7 @@ Public Class siteGiftCards
                                     <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Very Fast") & "</a>
                                 </div>
                             </div>
-                            <select id='cboSpeed' name='cboSpeed' class='d-none' onchange='tc(""paybill"", ""switch"")'>
+                            <select id='cboSpeed' name='cboSpeed' class='d-none' onchange='tc(""giftcard"", ""switch"")'>
                                 <option value='1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Slow") & "</option>
                                 <option value='2'>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Average") & "</option>
                                 <option value='3' selected>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "</option>
