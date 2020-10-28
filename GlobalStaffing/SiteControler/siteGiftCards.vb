@@ -192,7 +192,7 @@ Public Class siteGiftCards
                 <div id='gcCardInfo' class='gcCardInfo'>
                     <div class='p-r cardImgWrapBox'>
                         <img class='gc_cardimg' src='" + card.cardImage + "' />
-                        <img class='gc_cardlogoimg' src='" + card.cardImage + "' />
+                        <img class='gc_cardlogoimg' src='" + card.icon + "' />
                         <div class='p-a cardInfoBar'><a href='javascript:void(0)' onclick='gcPopupMoreInfo()' class='h-primary'>More Information</a><a href='https://www." + card.website + "' target='_blank' class='h-primary'>Website</a></div>
                     </div>
                         <div class='cardInfoBar_name'><span class='h3'>" + card.name + "</span>")
@@ -406,45 +406,73 @@ Public Class siteGiftCards
 
     Public Shared Function GetFees(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
 
-        Dim inputWallet As Account = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
-        Dim inputCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = inputWallet.CoinCode).Value
-
-        Dim outputCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
-
-        Dim usdcAmount As Decimal
-        If SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode = "USD" Then
-            usdcAmount = ReqParams("txtAmount")
+        Dim WalletFrom As Account = Nothing
+        If ReqParams("cboFrom") <> "" Then
+            WalletFrom = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
         Else
-            usdcAmount = CDec(CoinRates.GetAmountFromFiatAsync("USDC", SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, ReqParams("txtAmount")).GetAwaiter.GetResult)
+            WalletFrom = ActiveCustomer.EntryWallet
+        End If
+
+        Dim CoinFrom = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
+
+        Dim CoinTo = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
+
+        Dim CoinCurrency = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
+        If CoinCurrency Is Nothing Then
+            CoinCurrency = New CryptoCoin With {.CoinCode = ReqParams("cboCurrency")}
+        End If
+
+        Dim amount As Decimal = ReqParams("txtAmount")
+        Dim fiatFees As Decimal
+        Dim fiatAmount As Decimal
+        Dim usdAmount As Decimal
+        If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
+            usdAmount = Val(ReqParams("txtAmount"))
+        Else
+            usdAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", ReqParams("txtAmount")).GetAwaiter.GetResult())
         End If
 
 
         Dim fees As Decimal = SessionBasket.GetTransferFee(
-                                        SessionBasket.CurrentVisitor.ActiveCustomer,
-                                        inputWallet,
+                                        ActiveCustomer,
+                                        WalletFrom,
                                         Nothing,
                                         GetProfile.ID,
-                                        inputCoin,
-                                        ReqParams("txtAmount"),
-                                        outputCoin,
-                                        outputCoin,
-                                        usdcAmount,
+                                        CoinFrom,
+                                        amount,
+                                        CoinCurrency,
+                                        CoinTo,
+                                        usdAmount,
                                         True,
                                         Val(ReqParams("cboSpeed")),
                                         2, False)
 
+        If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
+            fiatAmount = usdAmount
+            fiatFees = fees
+        Else
+            fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, usdAmount).GetAwaiter.GetResult())
+            fiatFees = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees).GetAwaiter.GetResult())
+        End If
 
         Dim output As New Dictionary(Of String, String)
 
-        output.Add("amount", usdcAmount)
-        output.Add("fees", fees)
-        output.Add("total", usdcAmount + fees)
-        output.Add("fromID", inputWallet.ID)
-        output.Add("toID", "")
-        output.Add("CoinFrom", "USDC")
-        output.Add("CoinTo", "USDC")
-        output.Add("CoinCurrency", "USDC")
+        output.Add("fromAmountFiat", fiatAmount)
+        output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
+        output.Add("fromAmountFiatTotal", fiatAmount + fiatFees)
+
+        output.Add("toAmountFiat", fiatAmount)
+        output.Add("toAmount", amount)
+
+        output.Add("fees", fiatFees)
+        output.Add("fromID", WalletFrom.ID)
+        output.Add("toID", "0")
+        output.Add("CoinFrom", CoinFrom.CoinCode)
+        output.Add("CoinTo", CoinTo.CoinCode)
+        output.Add("CoinCurrency", CoinCurrency.CoinCode)
+        output.Add("maxCoinCurrency", 0)
 
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
