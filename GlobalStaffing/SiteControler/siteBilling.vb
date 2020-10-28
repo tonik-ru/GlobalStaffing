@@ -14,7 +14,7 @@ Public Class siteBilling
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
-        html.Append("<h2 Class='mSleek_title'" & LabelMgr.GetText(LabelMgr.eType.Label, "Manual Fee Replenishment") & "></h2>
+        html.Append("<h2 Class='mSleek_title'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Manual Fee Replenishment") & "</h2>
             <span class='db mb-3'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Replenish Packages") & ":</span>
             <div class='manReplOptions modRadioCards'>
                 <input type='radio' id='chkFund1' name='chkFund' value='100'/> <label for='chkFund1'><span class='db'>$100</span><span class='db manReplDscnt'>&nbsp;</span></label>

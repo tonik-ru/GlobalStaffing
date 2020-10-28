@@ -861,7 +861,7 @@ Public Class siteTransfer
 
             amount = result.Amount
         Else
-            amount = ReqParams("txtAmount")
+            amount = Val(ReqParams("txtAmount"))
         End If
 
         Dim usdcAmount As Decimal
