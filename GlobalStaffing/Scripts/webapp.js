@@ -3966,6 +3966,7 @@ function tcPopulate(data) {
     let fromAmountFiat = data['fromAmountFiat'] || "";
     let fromAmount = data['fromAmount'] || "";
     let toAmountFiat = data['toAmountFiat'] || "";
+    let toAmountFiatTotal = data['toAmountFiatTotal'] || "";
     let toAmount = data['toAmount'] || "";
     let el_cboCurrency = x0("#cboCurrency");
     let decimalLength = 2; 
@@ -3973,7 +3974,7 @@ function tcPopulate(data) {
         decimalLength = cboCurrency.getAttribute("data-decimals");
     }
 
-    /* save amount in local storage for confirmation/2fa */
+/* save amount in local storage for confirmation/2fa */
     localStorage.setItem("sendAmount", fromAmountFiat);
 
     if (fromFees != "") {
@@ -4017,7 +4018,7 @@ function tcPopulate(data) {
 
     /* populate to estimate */
     if (transfers_receive_est) {
-        x0(".transfers_receive_est_fiat").innerText = formatter(toAmountFiat);
+        x0(".transfers_receive_est_fiat").innerText = formatter(toAmountFiatTotal);
         x0(".transfers_receive_est_coin").innerText = formatterCrypto(toAmount, CoinTo, decimalLength);
         x0(".transfers_receive_est_coin").style.display = "";
     }    
