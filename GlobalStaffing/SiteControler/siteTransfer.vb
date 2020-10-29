@@ -906,6 +906,7 @@ Public Class siteTransfer
             output.Add("fromAmountFiat", 0)
             output.Add("fromAmount", 0)
             output.Add("fromAmountFiatTotal", 0)
+            output.Add("fromFees", 0)
 
             output.Add("toAmountFiat", 0)
             output.Add("toAmount", 0)
@@ -916,10 +917,13 @@ Public Class siteTransfer
             Else
                 output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
             End If
-            output.Add("fromAmountFiatTotal", fiatAmount + fiatFees)
+            output.Add("fromAmountFiatTotal", fiatAmount)
+            output.Add("fromFees", 0)
 
             output.Add("toAmountFiat", fiatAmount)
-            output.Add("toAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
+            output.Add("toAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fiatFees).GetAwaiter.GetResult()))
+            output.Add("toAmountFiatTotal", fiatAmount - fiatFees)
+            output.Add("toFees", fiatFees)
         End If
 
 

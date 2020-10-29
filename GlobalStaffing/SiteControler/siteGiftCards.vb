@@ -462,9 +462,12 @@ Public Class siteGiftCards
         output.Add("fromAmountFiat", fiatAmount)
         output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
         output.Add("fromAmountFiatTotal", fiatAmount + fiatFees)
+        output.Add("fromFees", fiatFees)
 
         output.Add("toAmountFiat", fiatAmount)
         output.Add("toAmount", amount)
+        output.Add("toAmountFiatTotal", fiatAmount)
+        output.Add("toFees", 0)
 
         output.Add("fees", fiatFees)
         output.Add("fromID", WalletFrom.ID)

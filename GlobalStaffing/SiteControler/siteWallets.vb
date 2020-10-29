@@ -591,9 +591,12 @@ Public Class siteWallets
                 output.Add("fromAmountFiat", 0)
                 output.Add("fromAmount", 0)
                 output.Add("fromAmountFiatTotal", 0)
+                output.Add("fromFees", 0)
 
                 output.Add("toAmountFiat", 0)
                 output.Add("toAmount", 0)
+                output.Add("toAmountFiatTotal", 0)
+                output.Add("toFees", 0)
             ElseIf Direction = 1 Then
                 output.Add("fromAmountFiat", fiatAmount)
                 If CoinFrom.CoinCode = CoinCurrency.CoinCode Then
@@ -601,21 +604,26 @@ Public Class siteWallets
                 Else
                     output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
                 End If
-                output.Add("fromAmountFiatTotal", fiatAmount + fiatFees)
+                output.Add("fromAmountFiatTotal", fiatAmount)
+                output.Add("fromFees", 0)
 
                 output.Add("toAmountFiat", fiatAmount)
-                output.Add("toAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
+                output.Add("toAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fiatFees).GetAwaiter.GetResult()))
+                output.Add("toAmountFiatTotal", fiatAmount - fiatFees)
+                output.Add("toFees", fiatFees)
             Else
                 output.Add("fromAmountFiat", fiatAmount)
                 output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
                 output.Add("fromAmountFiatTotal", fiatAmount + fiatFees)
+                output.Add("fromFees", fiatFees)
 
                 output.Add("toAmountFiat", fiatAmount)
                 output.Add("toAmount", amount)
+                output.Add("toAmountFiatTotal", fiatAmount)
+                output.Add("toFees", 0)
             End If
 
 
-            output.Add("fees", fiatFees)
             output.Add("fromID", WalletFrom.ID)
             output.Add("toID", WalletTo.ID)
             output.Add("CoinFrom", CoinFrom.CoinCode)
