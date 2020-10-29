@@ -1999,16 +1999,28 @@ function updateContextMenu(eID, value) {
         /* Dropdown */
         if (matchContext1.getAttribute("data-dropdown") != null) {
             let ddLabelSpan = matchContext1.querySelectorAll("span")[0];
+            let ddOptAll = matchContext1.querySelectorAll(".gs_cm_item");
+            let ddOpt = matchContext1.querySelector(".gs_cm_item[value='" + value + "']");
             if (ddLabelSpan) {
                 ddLabelSpan.innerHTML = value;
+            }
+            ddOptAll.forEach(function (ddopt) { ddopt.classList.remove("active") });
+            if (ddOpt) {
+                ddOpt.classList.add("active");
             }
         }
     } else if (matchContext2) {
         /* Dropdown */
         if (matchContext2.getAttribute("data-dropdown") != null) {
             let ddLabelSpan = matchContext2.querySelectorAll("span")[0];
+            let ddOptAll = matchContext2.querySelectorAll(".gs_cm_item");
+            let ddOpt = matchContext2.querySelector(".gs_cm_item[value='" + value + "']");
             if (ddLabelSpan) {
                 ddLabelSpan.innerHTML = value;
+            }
+            ddOptAll.forEach(function (ddopt) { ddopt.classList.remove("active") });
+            if (ddOpt) {
+                ddOpt.classList.add("active");
             }
         }
     }
@@ -3980,8 +3992,9 @@ function tcPopulate(data) {
     if (fromFees != "") {
         x0("#hFee").value = fromFees;
     } else if (toFees != "") {
-        x0("#hFee").value = toFees;
+       // x0("#hFee").value = toFees;
     }
+
     x0("#fromID").value = fromIDdata;
     x0("#toID").value = toID;
     x0("#CoinFrom").value = CoinFrom;
