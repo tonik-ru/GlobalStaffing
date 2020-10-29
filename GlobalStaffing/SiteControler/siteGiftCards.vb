@@ -266,7 +266,7 @@ Public Class siteGiftCards
         html.Append("       <span class='p-a transfers_info'>" & LabelMgr.GetText(LabelMgr.eType.Help, "estimateFeeInfo") & "</span>")
         html.Append("       <div class='transfers_send_est w50 fl cl text-center'>")
         html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
-        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount + fee") & "</label>")
+        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount") & "</label>")
         html.Append("           <span class='transfers_send_est_fiat db'>0.00</span>")
         html.Append("           <span class='transfers_send_est_coin db' style='display:none;'>0.00</span>")
         html.Append("           <span class='transfers_send_fee' style='display:none;'>--</span>")
@@ -277,6 +277,7 @@ Public Class siteGiftCards
         html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Receiving Amount") & "</label>")
         html.Append("           <span class='transfers_receive_est_fiat db'>0.00</span>")
         html.Append("           <span class='transfers_receive_est_coin db' style='display:none;'>0.00</span>")
+        html.Append("           <span class='transfers_receive_fee' style='display:none;'>--</span>")
         html.Append("       </div>") 'end transfers_receive_est
         html.Append("   </div>") 'end transfers_summary
 

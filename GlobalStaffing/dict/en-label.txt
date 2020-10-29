@@ -60,6 +60,7 @@ cboSpeed.Fast	Fast
 cboSpeed.Very Fast	Very Fast
 Your Account	Your Account
 Estimated Amount + fee	Estimated Amount + fee
+Estimated Amount	Estimated Amount
 Recipient	Recipient
 Receiving Amount	Receiving Amount
 

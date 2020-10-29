@@ -248,7 +248,7 @@ Public Class siteWallets
         html.Append("<span class='transferFunds_lbl fl cl disabled'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Send Amount") & "
                         <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "SendAmount") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                     </span>")
-        html.Append("<div class='transferFunds_afill fr cr db mt--1  disabled'>
+        html.Append("<div class='transferFunds_afill fr cr db mt--1 mmt--2-5 disabled'>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""25"")' class='btn btn-default btn-xxs'>25%</a>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""50"")' class='btn btn-default btn-xxs'>50%</a>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""75"")' class='btn btn-default btn-xxs'>75%</a>
@@ -336,7 +336,7 @@ Public Class siteWallets
         html.Append("       <span class='p-a transfers_info'>" & LabelMgr.GetText(LabelMgr.eType.Help, "estimateFeeInfo") & "</span>")
         html.Append("       <div class='transfers_send_est w50 fl cl text-center'>")
         html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
-        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount + fee") & "</label>")
+        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount") & "</label>")
         html.Append("           <span class='transfers_send_est_fiat db'>0.00</span>")
         html.Append("           <span class='transfers_send_est_coin db' style='display:none;'>0.00</span>")
         html.Append("           <span class='transfers_send_fee' style='display:none;'>--</span>")
@@ -347,6 +347,7 @@ Public Class siteWallets
         html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Receiving Amount") & "</label>")
         html.Append("           <span class='transfers_receive_est_fiat db'>0.00</span>")
         html.Append("           <span class='transfers_receive_est_coin db' style='display:none;'>0.00</span>")
+        html.Append("           <span class='transfers_receive_fee' style='display:none;'>--</span>")
         html.Append("       </div>") 'end transfers_receive_est
         html.Append("   </div>") 'end transfers_summary
 
@@ -747,7 +748,7 @@ Public Class siteWallets
         html.Append("<span class='transferFunds_lbl fl cl disabled'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Send Amount") & "
                         <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "SendAmount") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                     </span>")
-        html.Append("<div class='transferFunds_afill fr cr db mt--1  disabled'>
+        html.Append("<div class='transferFunds_afill fr cr db mt--1 mmt--2-5 disabled'>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""25"")' class='btn btn-default btn-xxs'>25%</a>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""50"")' class='btn btn-default btn-xxs'>50%</a>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""75"")' class='btn btn-default btn-xxs'>75%</a>
@@ -835,7 +836,7 @@ Public Class siteWallets
         html.Append("       <span class='p-a transfers_info'>" & LabelMgr.GetText(LabelMgr.eType.Help, "estimateFeeInfo") & "</span>")
         html.Append("       <div class='transfers_send_est w50 fl cl text-center'>")
         html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
-        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount + fee") & "</label>")
+        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount") & "</label>")
         html.Append("           <span class='transfers_send_est_fiat db'>0.00</span>")
         html.Append("           <span class='transfers_send_est_coin db' style='display:none;'>0.00</span>")
         html.Append("           <span class='transfers_send_fee' style='display:none;'>--</span>")
@@ -846,6 +847,7 @@ Public Class siteWallets
         html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Receiving Amount") & "</label>")
         html.Append("           <span class='transfers_receive_est_fiat db'>0.00</span>")
         html.Append("           <span class='transfers_receive_est_coin db' style='display:none;'>0.00</span>")
+        html.Append("           <span class='transfers_receive_fee' style='display:none;'>--</span>")
         html.Append("       </div>") 'end transfers_receive_est
         html.Append("   </div>") 'end transfers_summary
 

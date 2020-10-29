@@ -56,6 +56,13 @@ function selectOptionByValue(element, value) {
     });
 }
 
+function dispatchEvent(eventtype, element) {
+    let dspEvent = new Event(eventtype);
+    if (element) {
+        element.dispatchEvent(dspEvent);
+    }
+}
+
 var getAJAXRequests = (function () {
     var oldSend = XMLHttpRequest.prototype.send,
         currentRequests = [];
@@ -1985,6 +1992,28 @@ function gsContextMenu(element, event) {
     }, 50);
 }
 
+function updateContextMenu(eID, value) {
+    let matchContext1 = x0(".gsContextMenu[data-update='" + eID + "']");
+    let matchContext2 = x0(".gsContextMenu[data-update2='" + eID + "']");
+    if (matchContext1) {
+        /* Dropdown */
+        if (matchContext1.getAttribute("data-dropdown") != null) {
+            let ddLabelSpan = matchContext1.querySelectorAll("span")[0];
+            if (ddLabelSpan) {
+                ddLabelSpan.innerHTML = value;
+            }
+        }
+    } else if (matchContext2) {
+        /* Dropdown */
+        if (matchContext2.getAttribute("data-dropdown") != null) {
+            let ddLabelSpan = matchContext2.querySelectorAll("span")[0];
+            if (ddLabelSpan) {
+                ddLabelSpan.innerHTML = value;
+            }
+        }
+    }
+}
+
 function showMoreRecentTransactions(btn) {
     const tBodyEl = x0('.grid_regular.w_recenttbl table tbody');
     delete tBodyEl.dataset.showAll;
@@ -3374,7 +3403,7 @@ var transfersCalculate = {
         let transfers_receiveFiat = x0(".transfers_receive_est_fiat");
         let transfers_receiveCoin = x0(".transfers_receive_est_coin");
         let transfers_send_fee = x0(".transfers_send_fee");
-        
+        let transfers_receive_fee = x0(".transfers_receive_fee");
 
         if (isMobile) {
             reFocusInput = false;
@@ -3524,6 +3553,30 @@ var transfersCalculate = {
                     }
                 }
 
+                let toCoinAsset = x0("#CoinTo").value || "";
+                let fromCoinAsset = x0("#CoinFrom").value || "";
+                /* default asset to TO account if receiving method */
+                if (hSendType == "2" && toCoinAsset != "") {
+                    if (el_cboCurrency) {
+                        el_cboCurrency.value = toCoinAsset;
+                        updateContextMenu(el_cboCurrency.id, el_cboCurrency.value)
+                    }
+                    if (el_CoinCurrency) {
+                        el_CoinCurrency.value = toCoinAsset;
+                        updateContextMenu(el_CoinCurrency.id, el_CoinCurrency.value)
+                    }
+                } else if (hSendType == "1" && fromCoinAsset != "") {
+                    if (el_cboCurrency) {
+                        el_cboCurrency.value = fromCoinAsset;
+                        updateContextMenu(el_cboCurrency.id, el_cboCurrency.value)
+                    }
+                    if (el_CoinCurrency) {
+                        el_CoinCurrency.value = fromCoinAsset;
+                        updateContextMenu(el_CoinCurrency.id, el_CoinCurrency.value)
+                    }
+                }
+
+
                 break;
             case "sendamounttype":
                 assetDDItems = assetDD.querySelectorAll(".gs_cm_item");
@@ -3555,6 +3608,7 @@ var transfersCalculate = {
                 if (transfers_receiveFiat) { transfers_receiveFiat.innerText = "0.00"; }
                 if (transfers_receiveCoin) { transfers_receiveCoin.innerText = "0.00"; transfers_receiveCoin.style.display = "none"; }
                 if (transfers_send_fee) { transfers_send_fee.innerText = "--"; transfers_send_fee.style.display = "none"; }
+                if (transfers_receive_fee) { transfers_receive_fee.innerText = "--"; transfers_receive_fee.style.display = "none"; }
                 break;
 
             case "setmaximums":
@@ -3745,7 +3799,7 @@ var transfersCalculate = {
         let transfers_receiveFiat = x0(".transfers_receive_est_fiat");
         let transfers_receiveCoin = x0(".transfers_receive_est_coin");
         let transfers_send_fee = x0(".transfers_send_fee");
-
+        let transfers_receive_fee = x0(".transfers_receive_fee");
 
         let serverTimer = 800;
 
@@ -3846,6 +3900,7 @@ var transfersCalculate = {
             transfers_receiveFiat ? transfers_receiveFiat.innerHTML = "<span class='small'>Calculating...</span>" : void 0;
             transfers_receiveCoin ? transfers_receiveCoin.style.display = "none" : void 0;
             transfers_send_fee ? transfers_send_fee.style.display = "none" : void 0;
+            transfers_receive_fee ? transfers_receive_fee.style.display = "none" : void 0;
 
             clearTimeout(transCalcTmr);
             transCalcTmr = setTimeout(function () {
@@ -3900,7 +3955,8 @@ var transfersCalculate = {
 
 
 function tcPopulate(data) {
-    let fees = data['fees'] || "";
+    let fromFees = data['fromFees'] || "";
+    let toFees = data['toFees'] || "";
     let fromIDdata = data['fromID'] || "";
     let toID = data['toID'] || "";
     let CoinFrom = data['CoinFrom'] || "";
@@ -3920,7 +3976,11 @@ function tcPopulate(data) {
     /* save amount in local storage for confirmation/2fa */
     localStorage.setItem("sendAmount", fromAmountFiat);
 
-    x0("#hFee").value = fees;
+    if (fromFees != "") {
+        x0("#hFee").value = fromFees;
+    } else if (toFees != "") {
+        x0("#hFee").value = toFees;
+    }
     x0("#fromID").value = fromIDdata;
     x0("#toID").value = toID;
     x0("#CoinFrom").value = CoinFrom;
@@ -3932,6 +3992,7 @@ function tcPopulate(data) {
     let transfers_send_est = x0(".transfers_send_est");
     let transfers_send_fee = x0(".transfers_send_fee");
     let transfers_receive_est = x0(".transfers_receive_est");
+    let transfers_receive_fee = x0(".transfers_receive_fee");
 
     /* populate from estimate */
     if (transfers_send_est) {
@@ -3946,8 +4007,12 @@ function tcPopulate(data) {
         }
     }
     if (transfers_send_fee) {
-        transfers_send_fee.innerText = "Fee: " + formatter(fees);
+        transfers_send_fee.innerText = "Fee: " + formatter(fromFees);
         transfers_send_fee.style.display = "block";
+    }
+    if (transfers_receive_fee) {
+        transfers_receive_fee.innerText = "Fee: " + formatter(toFees);
+        transfers_receive_fee.style.display = "block";
     }
 
     /* populate to estimate */

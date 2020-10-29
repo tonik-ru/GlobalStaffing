@@ -105,7 +105,7 @@ body.mobileSleek .editModuleBody .trans_speed { height: 40px; margin-top: 0; }
 .transfers_summary label.small { font-weight:400; font-size:11px; line-height:14px; margin:0;}
 .transfers_send_est_fiat, .transfers_receive_est_fiat { margin: 10px 0 2px 0; font-size: 20px; font-weight: 600; line-height: 22px; padding: 0 15px; white-space: nowrap; overflow: hidden; }
 .transfers_send_est_coin, .transfers_receive_est_coin { font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; }
-.transfers_send_fee { font-size:12px; line-height:15px; font-style:italic;}
+.transfers_send_fee, .transfers_receive_fee { font-size: 12px; line-height: 15px; font-style: italic; }
 .transfers_divide { width: 1px; height: 100%; top: 0; left: 50%; background: #eaedef; }
 .transfers_divide:after { content: ""; width: 24px; height: 24px; border-radius: 50%; z-index: 2; background: url(/Content/icons/arrow-point-right.svg) center center no-repeat #dee3e6; background-size:12px 12px; position:absolute; top:calc(50% - 12px); left:-12px;}
 /* Header Company List Switch */
@@ -480,6 +480,13 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
     .dashAccPin svg { width:19px; height:19px;}
 
     /* ALL TYPES OF TRANSFERS POPUPS */
+    .gc-popenter { padding:20px;}
+    .gcCardInfo { padding:20px;}
+    .mod_input_w_dd.s__2.transfers_amount_box .gsContextMenu:first-of-type { width: 106px; min-width: 106px; }
+    .transfers_ob .mod_input_w_dd.s__2 .form-control { padding-left:15px; padding-right:15px;}
+
+    /* gift cards*/
+    .gc_cardimg { display:block;}
 }
 
 
@@ -581,4 +588,14 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 @keyframes load8 {
     0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
     100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
+}
+
+@-webkit-keyframes opacity03 {
+    0% { opacity:0; }
+    100% { opacity:0.3; }
+}
+
+@keyframes opacity03 {
+    0% { opacity: 0; }
+    100% { opacity: 0.3; }
 }
