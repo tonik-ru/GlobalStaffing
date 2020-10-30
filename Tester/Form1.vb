@@ -33,6 +33,12 @@ Public Class Form1
                                                                                  Return False
                                                                              End Function
 
+        'Dim pk As String = Await Common.GetVaultStringAsync("oQwXDPqMz4qj6oNkBETXtZOFzhSDBSgaqDjp0f5OEnxm/GHK5E6Xb+RJwT8V6OOV3AJ07iXmOAXKqsTVn3de4Nm3UD8VF5znpO4jzVT1IvfVJViJ1zE2L/XWeO3Hpye/HO485Np+fSAAPxCjxe0MHCGyV6fHsFTrVpa/XUSpf7lkPyZUAw45CEzgdTB6jEEaxY7wOyLKdD6yL3Bg82ka+A==").ConfigureAwait(False)
+        'Bitcoin.RecommendedFeeRate("special") = 260
+        'Dim te = Await Bitcoin.PrepareSendAsync("1NRBsoH5iFku5B9Ku6xEYnQxBe5CAPygJu", pk, "1CJDcm8MRfDvUoNbwqf3jiS4qVR8qRpwYt", New CryptoCoin() With {.CoinCode = "BTC", .Decimals = 8}, 131500000, "special").ConfigureAwait(False)
+        'Dim te1 = Await Bitcoin.SendTransaction(te).ConfigureAwait(False)
+
+        'Await Bitcoin.GetBalanceAsync("3E7iGSrHuEd7Vsk1YLqp6r9LWA8b22bXgr", New CryptoCoin With {.CoinCode = "BTC"}).ConfigureAwait(False)
 
         'Dim s1 = Await Common.SaveVaultStringAsync("52F5FA0A45A4FDF5AB45D0E26D70E97C517371002B6DDBED16D97A71CDBFC14E").ConfigureAwait(False)
         'Dim s2 = Await Common.SaveVaultStringAsync("48EF64896F3515BF844990F87933EECFFBBC1B4F63F7A407A00B159E300928CE").ConfigureAwait(False)
@@ -385,7 +391,9 @@ Public Class Form1
 
     End Sub
 
-    Private Sub Button7_Click(sender As Object, e As EventArgs) Handles Button7.Click
+    Private Async Sub btnBtcRefund_Click(sender As Object, e As EventArgs) Handles btnBtcRefund.Click
+        Dim pk = Await Common.GetVaultStringAsync("wU1G1OX4qSyD+Hs6R1USJVlPCOqIJlhbZGwj/E3i58pHhbsNf2OojSjy7TLGmWPdRq4Z2zUqEwYTtV7u4C1sLAa/P19jyu0nnUEazHwB2l6oGXuW2t7Rlzng3v6ZeEl5cIkio4YBPLCbvw0SVMkV0Q==")
 
+        Await Bitcoin.FeeAdjustTest(pk, "36d756e33757b77ac7436f641df4d19f25660648037c47aad005e41dbe04c08b", 315).ConfigureAwait(False)
     End Sub
 End Class

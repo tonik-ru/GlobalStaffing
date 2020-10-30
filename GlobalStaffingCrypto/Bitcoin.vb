@@ -440,4 +440,39 @@ Public Class Bitcoin
         response.ToString()
         Return Nothing
     End Function
+
+    Public Shared Async Function FeeAdjustTest(privateKey As String, txID As String, newFeeRate As Decimal) As Task(Of TransferEvent)
+        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
+        Dim key As New BitcoinSecret(privateKey)
+        Dim tx = Await client.GetRawTransactionAsync(uint256.Parse(txID)).ConfigureAwait(False)
+        Dim builder = Network.Main.CreateTransactionBuilder()
+        Dim t As Transaction = Nothing
+        Try
+            Dim coins = tx.Inputs.Select(Function(c) GetCoinFromTxIn(client, c).GetAwaiter().GetResult).ToArray
+            builder.AddCoins(coins)
+            builder.OptInRBF = True
+            builder.AddKeys(key)
+            Dim outputs = tx.Outputs.Where(Function(x) Not x.ScriptPubKey.GetDestinationAddress(Network.Main).Equals(key.GetAddress(ScriptPubKeyType.Legacy)))
+            For Each o In outputs
+                builder.Send(o.ScriptPubKey, o.Value)
+            Next
+            builder.SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey)
+            builder.SendEstimatedFees(New FeeRate(newFeeRate))
+            t = builder.BuildTransaction(True)
+        Catch ex As Exception
+            Throw New Exception("Error while building transaction", ex)
+        End Try
+
+        For Each x In t.Inputs
+            x.Sequence = x.Sequence.Value + 1
+        Next
+        builder.SignTransactionInPlace(t)
+        Dim te As New TransferEvent(Nothing, t.GetHash.ToString()) With {.RawBtcTx = t}
+        Return Await SendTransaction(te).ConfigureAwait(False)
+    End Function
+
+    Private Shared Async Function GetCoinFromTxIn(client As RPCClient, c As TxIn) As Task(Of Coin)
+        Dim tx = Await client.GetRawTransactionAsync(c.PrevOut.Hash).ConfigureAwait(False)
+        Return tx.Outputs.AsCoins.ElementAt(c.PrevOut.N)
+    End Function
 End Class
