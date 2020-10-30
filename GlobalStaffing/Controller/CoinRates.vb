@@ -107,8 +107,9 @@ Public Class CoinRates
     Public Shared Async Function GetAmountFromFiatAsync(coinCode As String, fiatCode As String, fiatAmount As Decimal) As Task(Of Decimal)
         If (coinCode.ToLower = "usdc" OrElse coinCode.ToLower = "usd") AndAlso (fiatCode.ToLower = "usdc" OrElse fiatCode.ToLower = "usd") Then Return fiatAmount
         If fiatCode.ToLower = "usd" Then fiatCode = "USDC"
-        Dim rate As Decimal = Await GetRateCoinMarketCapAsync(coinCode, fiatCode).ConfigureAwait(False)
-        Return fiatAmount / rate
+        'Dim rate As Decimal = Await GetRateCoinMarketCapAsync(coinCode, fiatCode).ConfigureAwait(False)
+        'Return fiatAmount / rate
+        Return Await ConvertAmountAsync(fiatCode, coinCode, fiatAmount).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function GetAmountFromCoinAsync(coinCode As String, fiatCode As String, Amount As Decimal) As Task(Of Decimal)
@@ -119,8 +120,97 @@ Public Class CoinRates
         If String.Compare(coinCode, fiatCode, True) = 0 Then Return Amount
 
         If fiatCode.ToLower = "usd" Then fiatCode = "USDC"
-        Dim rate As Decimal = Await GetRateCoinMarketCapAsync(coinCode, fiatCode).ConfigureAwait(False)
-        Return Math.Floor(Amount * rate * 100) / 100
+        'Dim rate As Decimal = Await GetRateCoinMarketCapAsync(coinCode, fiatCode).ConfigureAwait(False)
+        'Return Math.Floor(Amount * rate * 100) / 100
+        Return Await ConvertAmountAsync(coinCode, fiatCode, Amount).ConfigureAwait(False)
     End Function
+
+    Public Shared Async Function ConvertAmountAsync(fromCoinCode As String, toCoinCode As String, fromAmount As Decimal) As Task(Of Decimal)
+        If fromAmount = 0 Then Return 0
+        If fromCoinCode.ToLower = toCoinCode.ToLower Then Return fromAmount
+
+        If fromCoinCode.ToLower = "usd" AndAlso toCoinCode.ToLower = "usdc" OrElse
+                fromCoinCode.ToLower = "usdc" AndAlso toCoinCode.ToLower = "usd" Then Return fromAmount
+
+        Dim rate As Decimal = 1
+
+        Select Case fromCoinCode.ToLower
+            Case "btc"
+                If toCoinCode.ToLower <> "eth" Then
+                    'BTCUSDC
+                    'BTCUSDT
+                    'BTCGBP
+                    'BTCEUR
+                    rate = Await GetRateCoinMarketCapAsync(fromCoinCode, toCoinCode).ConfigureAwait(False)
+                Else
+                    'BTCETH
+                    rate = 1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
+                End If
+            Case "eth"
+                'ETHBTC
+                'ETHUSDC
+                'ETHUSDT
+                'ETHGBP
+                'ETHEUR
+                rate = Await GetRateCoinMarketCapAsync(fromCoinCode, toCoinCode).ConfigureAwait(False)
+            Case "usdc"
+                If toCoinCode.ToLower = "usdt" Then
+                    'USDCUSDT
+                    rate = Await GetRateCoinMarketCapAsync(fromCoinCode, toCoinCode).ConfigureAwait(False)
+                Else
+                    If toCoinCode.ToLower = "btc" OrElse toCoinCode.ToLower = "eth" Then
+                        'USDCBTC
+                        'USDCETH
+                        rate = 1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
+                    ElseIf toCoinCode.ToLower = "gbp" OrElse toCoinCode.ToLower = "eur" Then
+                        'USDCGBP
+                        'USDCEUR
+                        rate = Await GetRateCoinMarketCapAsync("ETH", toCoinCode).ConfigureAwait(False) / Await GetRateCoinMarketCapAsync("ETH", fromCoinCode).ConfigureAwait(False)
+                    End If
+                End If
+            Case "usdt"
+                If toCoinCode.ToLower = "usdc" Then
+                    'USDTUSDC
+                    rate = 1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
+                Else
+                    If toCoinCode.ToLower = "btc" OrElse toCoinCode.ToLower = "eth" Then
+                        'USDTBTC
+                        'USDTETH
+                        rate = 1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
+                    ElseIf toCoinCode.ToLower = "gbp" OrElse toCoinCode.ToLower = "eur" Then
+                        'USDTGBP
+                        'USDTEUR
+                        rate = Await GetRateCoinMarketCapAsync("ETH", toCoinCode).ConfigureAwait(False) / Await GetRateCoinMarketCapAsync("ETH", fromCoinCode).ConfigureAwait(False)
+                    End If
+                End If
+            Case "gbp", "eth"
+                If toCoinCode.ToLower = "btc" OrElse toCoinCode.ToLower = "eth" Then
+                    'GBPBTC
+                    'GBPETH
+                    'EURBTC
+                    'EURETH
+                    rate = 1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
+                Else
+                    'GBPUSDC
+                    'GBPUSDT
+                    'GBPEUR
+                    'EURUSDC
+                    'EURUSDT
+                    'EURGBP
+                    rate = Await GetRateCoinMarketCapAsync("ETH", toCoinCode).ConfigureAwait(False) / Await GetRateCoinMarketCapAsync("ETH", fromCoinCode).ConfigureAwait(False)
+                End If
+        End Select
+
+        Select Case toCoinCode.ToLower
+            Case "btc" '1e8
+                Return Math.Floor(fromAmount * rate * 100000000D) / 100000000D
+            Case "eth" '1e18
+                Return Math.Floor(fromAmount * rate * 1000000000000000000D) / 1000000000000000000D
+            Case Else '1e2
+                Return Math.Floor(fromAmount * rate * 100D) / 100D
+        End Select
+    End Function
+
+
 
 End Class
