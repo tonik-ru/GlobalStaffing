@@ -426,7 +426,8 @@ Public Class siteGiftCards
         End If
 
         Dim amount As Decimal = ReqParams("txtAmount")
-        Dim fiatFees As Decimal
+        Dim fiatFeesSending As Decimal
+        Dim fiatFeesReceiving As Decimal
         Dim fiatAmount As Decimal
         Dim usdAmount As Decimal
         If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
@@ -436,7 +437,7 @@ Public Class siteGiftCards
         End If
 
 
-        Dim fees As Decimal = SessionBasket.GetTransferFee(
+        Dim fees As FeeInfo = SessionBasket.GetTransferFee(
                                         ActiveCustomer,
                                         WalletFrom,
                                         Nothing,
@@ -448,29 +449,30 @@ Public Class siteGiftCards
                                         usdAmount,
                                         True,
                                         Val(ReqParams("cboSpeed")),
-                                        2, False)
+                                        eTransferDirection.Receiving, False)
 
         If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
             fiatAmount = usdAmount
-            fiatFees = fees
+            fiatFeesSending = fees.SendingFee
+            fiatFeesReceiving = fees.ReceivingFee
         Else
             fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, usdAmount).GetAwaiter.GetResult())
-            fiatFees = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees).GetAwaiter.GetResult())
+            fiatFeesSending = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees.SendingFee).GetAwaiter.GetResult())
+            fiatFeesReceiving = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees.ReceivingFee).GetAwaiter.GetResult())
         End If
 
         Dim output As New Dictionary(Of String, String)
 
         output.Add("fromAmountFiat", fiatAmount)
         output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
-        output.Add("fromAmountFiatTotal", fiatAmount + fiatFees)
-        output.Add("fromFees", fiatFees)
+        output.Add("fromAmountFiatTotal", fiatAmount + fiatFeesSending)
+        output.Add("fromFees", fiatFeesSending)
 
         output.Add("toAmountFiat", fiatAmount)
         output.Add("toAmount", amount)
-        output.Add("toAmountFiatTotal", fiatAmount)
-        output.Add("toFees", 0)
+        output.Add("toAmountFiatTotal", fiatAmount - fiatFeesReceiving)
+        output.Add("toFees", fiatFeesReceiving)
 
-        output.Add("fees", fiatFees)
         output.Add("fromID", WalletFrom.ID)
         output.Add("toID", "0")
         output.Add("CoinFrom", CoinFrom.CoinCode)

@@ -474,16 +474,18 @@ Public Class siteTransfer
 
         Dim profileRow As DataRow = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
         Dim Profile As DestinationProfile = New DestinationProfile(profileRow)
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim toAddress As String = ""
         Dim currencyCode As String = ReqParams("cboCurrency")
         Dim toCoinCode As String = profileRow("toCoinCode").ToString
         Dim amount As Decimal = Val(ReqParams("txtAmount"))
+        Dim WalletFrom As Account = Nothing
 
         Dim fiatAmount As Decimal
         If currencyCode = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode Then
             fiatAmount = amount
         Else
-            fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(currencyCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, amount).GetAwaiter.GetResult())
+            fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(currencyCode, ActiveCustomer.fiatCode, amount).GetAwaiter.GetResult())
         End If
 
 
@@ -492,7 +494,12 @@ Public Class siteTransfer
             Return errorResponse
         End If
 
-
+        If String.IsNullOrEmpty(ReqParams("cboFrom")) = False Then
+            WalletFrom = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
+        End If
+        If WalletFrom Is Nothing Then
+            WalletFrom = ActiveCustomer.EntryWallet
+        End If
 
         If ReqParams.AllKeys.FirstOrDefault(Function(x) x = "txtInvoiceID") IsNot Nothing Then
             'bitpay invoice
@@ -542,9 +549,13 @@ Public Class siteTransfer
                 End If
             End If
 
-            Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, fiatAmount, Val(ReqParams("hFee")))
-            If avail < 0 Then
-                errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(fiatAmount + avail)})
+            If WalletFrom.Type = eAccountType.IncomeWallet Then
+                Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, fiatAmount, Val(ReqParams("hFee")))
+                If avail < 0 Then
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(fiatAmount + avail)})
+                End If
+            Else
+
             End If
 
             If errors.Count = 0 Then
@@ -865,7 +876,11 @@ Public Class siteTransfer
         End If
 
         Dim usdcAmount As Decimal
-        Dim fees As Decimal
+        Dim fees As FeeInfo = Nothing
+
+        Dim fiatAmount As Decimal
+        Dim fiatFeesSending As Decimal
+        Dim fiatFeesReceiving As Decimal
 
         If errors.Count = 0 Then
             If CoinCurrency.CoinCode = "USDC" Then
@@ -886,48 +901,44 @@ Public Class siteTransfer
                                         CoinTo,
                                         usdcAmount,
                                         True,
-                                        Val(ReqParams("cboSpeed")), 1, False)
+                                        Val(ReqParams("cboSpeed")), eTransferDirection.Sending, False)
 
+            If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
+                fiatAmount = usdcAmount
+                fiatFeesSending = fees.SendingFee
+                fiatFeesReceiving = fees.ReceivingFee
+            Else
+                fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, usdcAmount).GetAwaiter.GetResult())
+                fiatFeesSending = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fiatFeesSending).GetAwaiter.GetResult())
+                fiatFeesReceiving = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fiatFeesReceiving).GetAwaiter.GetResult())
+            End If
         End If
 
-        Dim fiatAmount As Decimal
-        Dim fiatFees As Decimal
 
-        If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
-            fiatAmount = usdcAmount
-            fiatFees = fees
-        Else
-            fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, usdcAmount).GetAwaiter.GetResult())
-            fiatFees = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees).GetAwaiter.GetResult())
-        End If
-
-
-        If amount <= 0 Then
+        If amount <= 0 OrElse fees Is Nothing Then
             output.Add("fromAmountFiat", 0)
             output.Add("fromAmount", 0)
             output.Add("fromAmountFiatTotal", 0)
-            output.Add("fromFees", 0)
 
             output.Add("toAmountFiat", 0)
             output.Add("toAmount", 0)
-        Else ' Direction = 1 
+        Else ' Direction = Sending
             output.Add("fromAmountFiat", fiatAmount)
             If CoinFrom.CoinCode = CoinCurrency.CoinCode Then
                 output.Add("fromAmount", amount)
             Else
                 output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
             End If
-            output.Add("fromAmountFiatTotal", fiatAmount)
-            output.Add("fromFees", 0)
+            output.Add("fromAmountFiatTotal", fiatAmount - fiatFeesSending)
 
             output.Add("toAmountFiat", fiatAmount)
-            output.Add("toAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fiatFees).GetAwaiter.GetResult()))
-            output.Add("toAmountFiatTotal", fiatAmount - fiatFees)
-            output.Add("toFees", fiatFees)
+            output.Add("toAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fiatFeesReceiving).GetAwaiter.GetResult()))
+            output.Add("toAmountFiatTotal", fiatAmount - fiatFeesReceiving)
         End If
 
 
-        output.Add("fees", fiatFees)
+        output.Add("fromFees", fiatFeesSending)
+        output.Add("toFees", fiatFeesReceiving)
         output.Add("fromID", WalletFrom.ID)
         output.Add("toID", "")
         output.Add("CoinFrom", CoinFrom.CoinCode)

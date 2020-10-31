@@ -111,7 +111,9 @@
     <Compile Include="eTransactionStatus.vb" />
     <Compile Include="eTransactionType.vb" />
     <Compile Include="eTransactrionFeeType.vb" />
+    <Compile Include="eTransferDirection.vb" />
     <Compile Include="eTransferSpeed.vb" />
+    <Compile Include="FeeInfo.vb" />
     <Compile Include="IntermediateInfo.vb" />
     <Compile Include="IntermediateProfile.vb" />
     <Compile Include="IntermediateTransaction.vb" />

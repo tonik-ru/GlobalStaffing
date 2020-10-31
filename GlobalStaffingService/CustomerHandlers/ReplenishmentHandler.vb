@@ -224,7 +224,7 @@ Public Class ReplenishmentHandler
             params.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
 
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
-            params.Add(New SqlParameter("@estimateFee", estimatedFee))
+            params.Add(New SqlParameter("@estimateFee", estimatedFee.SendingFee))
 
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
             Dim transactionID As Integer = DT.Rows(0).Item("id")

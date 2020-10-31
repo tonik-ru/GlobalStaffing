@@ -275,7 +275,7 @@ Public Class BalanceTrackingHandler
                                         eTransferSpeed.Auto,
                                         1, False)
 
-        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Amount, fees)
+        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Amount, fees.SendingFee)
         If avail < 0 Then
             Return False
         End If

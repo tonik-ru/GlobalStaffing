@@ -13,7 +13,7 @@ Public Class Bitcoin
     Shared Property RpcUsername As String
     Shared Property RpcPassword As String
     Shared Property InsightUrl As String
-    Private Shared defaultFeeRate As String = "average"
+    Private Shared defaultFeeRate As String = "averageBTC"
     Private Shared _RecommendedFeeRate As New Dictionary(Of String, Decimal)
     Private Shared NodeAccessLimit As New SemaphoreSlim(1, 10)
     Private Shared blockDates As Dictionary(Of BigInteger, DateTime)
@@ -30,10 +30,10 @@ Public Class Bitcoin
         InsightUrl = reader.GetValue("InsightBtcUrl", GetType(String)) ' "https://insight.bitpay.com/api/"
 
         ReferenceDate = New Date(1970, 1, 1)
-        _RecommendedFeeRate("safeLow") = 60
-        _RecommendedFeeRate("average") = 80
-        _RecommendedFeeRate("fast") = 86
-        _RecommendedFeeRate("fastest") = 90
+        _RecommendedFeeRate("safeLowBTC") = 60
+        _RecommendedFeeRate("averageBTC") = 80
+        _RecommendedFeeRate("fastBTC") = 86
+        _RecommendedFeeRate("fastestBTC") = 90
         defaultFeeRate = reader.GetValue("BtcSelectFeeRate", GetType(String))
         'Load from cache
     End Sub
@@ -88,10 +88,10 @@ Public Class Bitcoin
         'Dim list = DirectCast(o, Newtonsoft.Json.Linq.JArray).Where(Function(x) CInt(x("confirmations")) > 1).Select(Function(x) New Coin(uint256.Parse(x("txid")), CUInt(x("vout")), New Money(CLng(x("satoshis"))), Script.FromHex(x("scriptPubKey".ToString())))).ToList
         If list.Count = 0 OrElse list.Count >= 20 Then Return list
         Dim fr As Decimal = 0
-        If String.IsNullOrEmpty(feeRate) Then feeRate = "average"
+        If String.IsNullOrEmpty(feeRate) Then feeRate = "averageBTC"
         _RecommendedFeeRate.TryGetValue(feeRate, fr)
         If fr = 0 Then
-            fr = _RecommendedFeeRate("average")
+            fr = _RecommendedFeeRate("averageBTC")
         End If
         Dim fee = fr * 226D
         Dim targetAmount = amount + fee
@@ -107,7 +107,11 @@ Public Class Bitcoin
     Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, feeRate As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing) As Task(Of TransferEvent)
         If coin.CoinCode.ToLower <> "btc" Then Return Nothing
         Dim key As New BitcoinSecret(privateKey)
-        If String.IsNullOrEmpty(feeRate) Then feeRate = "average"
+        If String.IsNullOrEmpty(feeRate) Then
+            feeRate = "averageBTC"
+        ElseIf feeRate.ToLower.EndsWith("btc") = False Then
+            feeRate &= "BTC"
+        End If
         Dim Coins = (Await GetUtxoList(key.GetAddress(ScriptPubKeyType.Legacy).ToString, amount, feeRate).ConfigureAwait(False)).ToList
         Dim AvailableAmount = Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.Satoshi))
         If AvailableAmount < amount Then
@@ -126,12 +130,15 @@ Public Class Bitcoin
             'Dim Missing = DirectCast(ex.Missing, NBitcoin.Money).ToDecimal(MoneyUnit.Satoshi)
             'If Missing <= _RecommendedFeeRate(feeRate) * 226 Then
             builder = Network.Main.CreateTransactionBuilder()
-                Try
-                    t = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network.Main), New Money(amount, MoneyUnit.Satoshi)) _
-                        .SubtractFees().SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
-                        .BuildTransaction(True)
-                Catch expt As Exception
-                    Throw New Exception("Error while building transaction with reduced amount", expt)
+            Try
+                t = builder.AddCoins(Coins).AddKeys(key) _
+                    .SetChange(BitcoinAddress.Create(toAddress, Network.Main)) _
+                    .SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
+                    .BuildTransaction(True)
+            Catch ex2 As NBitcoin.NotEnoughFundsException
+                Throw New Exception("Not enough funds to send full transaction + fee. Available amount: " & Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString())
+            Catch expt As Exception
+                Throw New Exception("Error while building transaction with reduced amount", expt)
                 End Try
             'Else
             '    Throw New Exception("Error while building transaction", ex)

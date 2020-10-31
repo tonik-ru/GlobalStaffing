@@ -808,7 +808,6 @@
       <DependentUpon>Transactions.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
-    <Compile Include="Controller\Common.vb" />
     <Compile Include="Controller\PageBase.vb">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>

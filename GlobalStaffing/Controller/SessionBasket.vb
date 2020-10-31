@@ -2136,8 +2136,8 @@ Public Class SessionBasket
         Return cards
     End Function
 
-    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed, Direction As Integer, Guarantee As Boolean) As Decimal
-        Dim output As Decimal = 0
+    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed, Direction As eTransferDirection, Guarantee As Boolean) As FeeInfo
+        Dim output As New FeeInfo
         Dim RequestRequired As Boolean = False
 
         Dim outputAmountAsset As ExchangeService.Asset
@@ -2380,13 +2380,13 @@ Public Class SessionBasket
 
             Dim client As New ExchangeService.TokensExchangeServiceClient
             Dim req As New ExchangeService.EstimateTransferRequest With {
-                .Input = New ExchangeService.AssetAmount With {.Amount = If(Direction = 1, OutputAmount, 0),
+                .Input = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Sending, OutputAmount, 0),
                                                                 .Asset = New ExchangeService.AssetInfo With {
                                                                                                     .Asset = inputAsset,
                                                                                                     .ContractAddress = InputCoin.ContractAddress}
                                                                 },
                 .Output = New ExchangeService.AssetOutput With {.OutputAddress = toAddress,
-                                                                .Amount = New ExchangeService.AssetAmount With {.Amount = If(Direction = 2, OutputAmount, 0),
+                                                                .Amount = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Receiving, OutputAmount, -1),
                                                                                                                 .Asset = New ExchangeService.AssetInfo With {
                                                                                                                                         .Asset = outputAmountAsset,
                                                                                                                                         .ContractAddress = OutputAmountCurrency.ContractAddress}
@@ -2411,25 +2411,41 @@ Public Class SessionBasket
             Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
             Dim gas = GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed) * transfers
             If IncludeProfit Then
-                output = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + gas
+                If Direction = eTransferDirection.Sending Then
+                    output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) 'true exchange cost
+                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + gas - output.ReceivingFee
+                ElseIf Direction = eTransferDirection.Receiving Then
+                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + gas
+                    output.ReceivingFee = 0
+                End If
             Else
-                output = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + gas
+                If Direction = eTransferDirection.Sending Then
+                    output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode)
+                    output.SendingFee = gas
+                Else
+                    output.ReceivingFee = 0
+                    output.SendingFee = gas
+                End If
             End If
 
         Else
             Dim gas = GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed) * transfers
             If IncludeProfit Then
-                output = Customer.TotalFee(Customer.eFee.Wallet, gas, usdAmount)
+                output.ReceivingFee = 0
+                output.SendingFee = Customer.TotalFee(Customer.eFee.Wallet, gas, usdAmount)
             Else
-                output = gas
+                output.ReceivingFee = 0
+                output.SendingFee = gas
             End If
         End If
 
         If Guarantee Then
-            output += usdAmount * 0.02
+            output.SendingFee += usdAmount * 0.02
         End If
 
-        Return Math.Ceiling(output * 100) / 100
+        output.ReceivingFee = Math.Ceiling(output.ReceivingFee * 100) / 100
+        output.SendingFee = Math.Ceiling(output.SendingFee * 100) / 100
+        Return output
     End Function
 
     Public Shared Property AvailableFeeFunds(CustomerID As Integer) As DataItem
@@ -2550,28 +2566,23 @@ Public Class SessionBasket
     Public Shared Function CheckAvailableFunds(Customer As Customer, Wallet As Account, TransactionAmount As Decimal, Fees As Decimal) As Decimal
         Fees = Fees * 1.15
 
-        Dim availFiat As Decimal = CDec(SessionBasket.AvailableFunds(Customer.ID, Wallet.Address, Wallet.CoinCode).availableFiat)
-        If availFiat < TransactionAmount Then
-            Return availFiat - TransactionAmount
-        End If
+        Dim availCoin As Decimal = CDec(SessionBasket.AvailableFunds(Customer.ID, Wallet.Address, Wallet.CoinCode).availableCoin)
 
-        Dim availFeeFund As Decimal = CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value)
-        If Fees > availFeeFund Then
-            If Customer.feeReplenishAmount > 0 Then
-                Fees = Math.Max(Fees, Customer.feeReplenishAmount)
+        If availCoin >= TransactionAmount Then
+            Dim availFeeFund As Decimal = CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value)
+            If Fees > availFeeFund Then
+                If Customer.feeReplenishAmount > 0 Then
+                    Fees = Math.Max(Fees, Customer.feeReplenishAmount)
+                End If
+
+                If Fees > 0 AndAlso Wallet.CoinCode <> "USDC" Then
+                    Fees = CoinRates.GetAmountFromFiatAsync(Wallet.CoinCode, "USD", Fees).GetAwaiter.GetResult
+                    TransactionAmount += Fees
+                End If
             End If
         End If
 
-        Dim avail As Decimal = availFiat + CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value)
-
-        'If Fees < 10 Then Fees = 10
-
-        Return avail - TransactionAmount - Fees
-        'If avail - TransactionAmount - Fees < 0 Then
-        '    Return False
-        'Else
-        '    Return True
-        'End If
+        Return availCoin - TransactionAmount
     End Function
 
 

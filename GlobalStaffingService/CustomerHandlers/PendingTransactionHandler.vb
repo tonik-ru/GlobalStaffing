@@ -68,9 +68,10 @@ Public Class PendingTransactionHandler
         If Not GasPriceHandler.GasPriceReady Then Return
 
         Try
+            Dim walletsInProgress As New HashSet(Of String)
+
             Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
             Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
-
             Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.SentToDestination)}).ConfigureAwait(False)
             DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
             If DS.Tables(0).Rows.Count > 0 Then
@@ -102,11 +103,12 @@ Public Class PendingTransactionHandler
             If DS.Tables(0).Rows.Count > 0 Then
                 For Each R As DataRow In DS.Tables(0).Select("", "id")
                     If Service1.isPaused(CustomerID) Then Return
+                    If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
                         Dim result = Await ProcessStep6(currentTransaction).ConfigureAwait(False)
                         If result = False Then
-                            Return
+                            walletsInProgress.Add(R("fromWallet").ToString.ToLower)
                         End If
                     End If
                 Next
@@ -118,11 +120,12 @@ Public Class PendingTransactionHandler
             If DS.Tables(0).Rows.Count > 0 Then
                 For Each R As DataRow In DS.Tables(0).Select("", "id")
                     If Service1.isPaused(CustomerID) Then Return
+                    If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
                         Dim result = Await ProcessStep5(currentTransaction).ConfigureAwait(False)
                         If result = False Then
-                            Return
+                            walletsInProgress.Add(R("fromWallet").ToString.ToLower)
                         End If
                     End If
                 Next
@@ -134,11 +137,12 @@ Public Class PendingTransactionHandler
             If DS.Tables(0).Rows.Count > 0 Then
                 For Each R As DataRow In DS.Tables(0).Select("", "id")
                     If Service1.isPaused(CustomerID) Then Return
+                    If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
                         Dim result = Await ProcessStep4(currentTransaction).ConfigureAwait(False)
                         If result = False Then
-                            Return
+                            walletsInProgress.Add(R("fromWallet").ToString.ToLower)
                         End If
                     End If
                 Next
@@ -165,10 +169,11 @@ Public Class PendingTransactionHandler
 
                     For Each T As Transaction In transactions
                         If Service1.isPaused(CustomerID) Then Return
+                        If walletsInProgress.Contains(T.fromAddress.ToLower) Then Continue For
                         currentTransaction = T
                         Dim result = Await ProcessStep1(T).ConfigureAwait(False)
                         If result = False Then
-                            Return
+                            walletsInProgress.Add(T.fromAddress.ToString.ToLower)
                         End If
                     Next
                     currentTransaction = Nothing
@@ -1634,7 +1639,7 @@ Public Class PendingTransactionHandler
                     If wFrom IsNot Nothing AndAlso wFrom.typeID = eAccountType.Exchange Then
                         fromWallet = Nothing
                         fromAmount = 0
-                    ElseIf (P.Anonymous = eAnonymousType.None AndAlso wFrom.App.useIntermediate = eChoice.No) OrElse (wFrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) Then
+                    ElseIf (P.Anonymous = eAnonymousType.None AndAlso wFrom.App.useIntermediate = eChoice.No) OrElse (wFrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) OrElse Wfrom.typeID <> eAccountType.IncomeWallet Then
                         fromWallet = New WalletAccount With {
                         .address = T.fromAddress,
                         .coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower),

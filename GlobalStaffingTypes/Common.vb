@@ -474,4 +474,14 @@ Public Class Common
         Return Nothing
     End Function
 
+    Public Shared Function FormatAmount(CoinCode As String, Amount As Decimal) As String
+        Select Case CoinCode.ToUpper
+            Case "USD", "USDC", "USDT"
+                Return FormatCurrency(Amount)
+            Case "BTC", "ETH"
+                Return Amount & " " & CoinCode
+            Case Else
+                Return "--"
+        End Select
+    End Function
 End Class
