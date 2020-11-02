@@ -1241,38 +1241,51 @@ function toggleActive(el, parnt, closeonblur, run, slidetoview) {
         }
 
         if (parent != null && parent != "") {
-            if (parent == "-1") {
-                element = element.parent();
-            } else if (parent == "-2") {
-                element = element.parent().parent();
-            } else if (parent == "-3") {
-                element = element.parent().parent().parent();
-            } else if (parent == "-4") {
-                element = element.parent().parent().parent().parent();
-            } else if (parent == "-5") {
-                element = element.parent().parent().parent().parent().parent();
-            } else if (parent == "-6") {
-                element = element.parent().parent().parent().parent().parent().parent();
+            if (parent.startsWith("-")) {
+                if (parent == "-1") {
+                    element = element.parent();
+                } else if (parent == "-2") {
+                    element = element.parent().parent();
+                } else if (parent == "-3") {
+                    element = element.parent().parent().parent();
+                } else if (parent == "-4") {
+                    element = element.parent().parent().parent().parent();
+                } else if (parent == "-5") {
+                    element = element.parent().parent().parent().parent().parent();
+                } else if (parent == "-6") {
+                    element = element.parent().parent().parent().parent().parent().parent();
+                } else {
+                    element = element;
+                }
             } else {
-                element = element;
+                /* where trigger button is not a part of the same wrapper, parent lookup not possible */
+                element = $("#" + parent);
+                if (!element) {
+                    element = $("." + parent);
+                }
+                $(el).addClass("active");
             }
         }
-
         if (group) {
             groupEl.forEach(function (gel) {
                 if (parent != null && parent != "") {
-                    if (parent == "-1") {
-                        $(gel).parent().removeClass("active");
-                    } else if (parent == "-2") {
-                        $(gel).parent().parent().removeClass("active");
-                    } else if (parent == "-3") {
-                        $(gel).parent().parent().removeClass("active");
-                    } else if (parent == "-4") {
-                        $(gel).parent().parent().parent().removeClass("active");
-                    } else if (parent == "-5") {
-                        $(gel).parent().parent().parent().parent().removeClass("active");
-                    } else if (parent == "-6") {
-                        $(gel).parent().parent().parent().parent().parent().removeClass("active");
+                    if (parent.startsWith("-")) {
+                        if (parent == "-1") {
+                            $(gel).parent().removeClass("active");
+                        } else if (parent == "-2") {
+                            $(gel).parent().parent().removeClass("active");
+                        } else if (parent == "-3") {
+                            $(gel).parent().parent().removeClass("active");
+                        } else if (parent == "-4") {
+                            $(gel).parent().parent().parent().removeClass("active");
+                        } else if (parent == "-5") {
+                            $(gel).parent().parent().parent().parent().removeClass("active");
+                        } else if (parent == "-6") {
+                            $(gel).parent().parent().parent().parent().parent().removeClass("active");
+                        }
+                    } else {
+                        element.removeClass("active");
+                        $(el).removeClass("active");
                     }
                 } else {
                     gel.classList.remove("active");
@@ -1280,10 +1293,28 @@ function toggleActive(el, parnt, closeonblur, run, slidetoview) {
             });
             element.addClass("active");
         } else {
-            if (element.hasClass("active")) {
-                element.removeClass("active");
+            if (parent != null && parent != "") {
+                if (parent.startsWith("-")) {
+                    if (element.hasClass("active")) {
+                        element.removeClass("active");
+                    } else {
+                        element.addClass("active");
+                    }
+                } else {
+                    if (element.hasClass("active")) {
+                        element.removeClass("active");
+                        $(el).removeClass("active");
+                    } else {
+                        element.addClass("active");
+                        $(el).add("active");
+                    }
+                }
             } else {
-                element.addClass("active");
+                if (element.hasClass("active")) {
+                    element.removeClass("active");
+                } else {
+                    element.addClass("active");
+                }
             }
         }
 
@@ -1299,7 +1330,16 @@ function toggleActive(el, parnt, closeonblur, run, slidetoview) {
                 $("body").unbind("click.toggleActiveFunction").bind("click.toggleActiveFunction", function (e) {
                     var target = $(e.target);
                     if (target != element && target.closest(element).length <= 0) {
-                        element.removeClass("active");
+                        if (parent != null && parent != "") {
+                            if (parent.startsWith("-")) {
+                                element.removeClass("active");
+                            } else {
+                                element.removeClass("active");
+                                $(el).removeClass("active");
+                            }
+                        } else {
+                            element.removeClass("active");
+                        }
                         $("body").unbind("click.toggleActiveFunction");
                         //$("body").unbind("resize.contextmenu");
                     }

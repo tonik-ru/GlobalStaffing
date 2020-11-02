@@ -505,12 +505,12 @@ Public Class siteTransactions
             html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
-                    "            <th Class=""d-none d-sm-table-cell""></th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
+                    "            <th Class="""">Date</th>" &
+                    "            <th Class=""text-center"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Status") & "</th>" &
                     "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Description") & "</th>" &
                     "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Marchant") & "</th>" &
-                    "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</th>" &
+                    "            <th Class="""">" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</th>" &
                     "        </thead>" &
                     "        <tbody>")
 
@@ -550,13 +550,13 @@ Public Class siteTransactions
                 ElseIf x.Type = "SE" Then
                     desciption = LabelMgr.GetText(LabelMgr.eType.Label, "Settlement")
                 End If
-                html.Append("<tr Class=""gridRow " & If(x.Status = "PENDING", "pending", "") & """>" &
-                    "                <td>" & dt.ToShortDateString & "<br/>" & dt.ToShortTimeString & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
+                html.Append("<tr Class=""gridRow " & If(x.Status = "PENDING", "pending", "") & """ onclick=""gridToggleRow(this)"">" &
+                    "                <td>" & dt.ToShortDateString & "<span class='mdn'><br/>" & dt.ToShortTimeString & "</span></td>" &
+                    "                <td Class=""text-center"">" & type & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & desciption & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & x.Merchant.Name & "<br/><span class='muted'>" & x.Merchant.City & " " & x.Merchant.State & "</span></td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"" style='font-weight:600'>" & amount & "</td>" &
+                    "                <td Class=""text-center nowrap"" style='font-weight:600'>" & amount & "</td>" &
                     "           </tr>")
             Next
             html.Append(

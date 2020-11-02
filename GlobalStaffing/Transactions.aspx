@@ -34,7 +34,7 @@
                     <a class="switch_tab <%=If(hTabActive.Value = "Schedule", "active", "")%>" data-id="sw_schedule">Scheduled</a>
                     <%If qbExists Then%><a class="switch_tab <%=If(hTabActive.Value = "QB", "active", "")%>" data-id="sw_qb">Quickbooks</a><%end If%>
                 <%else %>
-                    &nbsp;
+                    <a class="switch_tab active" data-id="">Transactions</a>
                 <%End If%>
                 </div>
             </div>
@@ -66,7 +66,7 @@
                             </div>
                         </div>
 
-                        <button type="button" value="Search" onclick="search(1);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
+                        <button type="button" value="Search" onclick="search(1);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100">Search</button>
                         <div id="divResultScheduled" class="trans_results"></div>
                     </div>
 
@@ -80,7 +80,7 @@
                             </div>
                         </div>
 
-                        <button type="button" value="Search" onclick="search(3);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
+                        <button type="button" value="Search" onclick="search(3);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100">Search</button>
                         <div id="divResultQB" class="trans_results"></div>
                     </div>
 
@@ -92,6 +92,9 @@
                                     <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
+                            <% if isMobile Then%>
+                            <div class="row">
+                            <%End if %>
                             <div class="col col-sm-3">
                                 <div class="form-group">
                                     <label for="exampleInputEmail1">From:</label>
@@ -104,14 +107,29 @@
                                     <asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
+                            <% if isMobile Then%>
+                            </div>
+                            <%End if %>
+
+                            <% if isMobile = False Then%>
                             <div class="col col-sm-3">
                                 <div class="form-group">
                                     <label for="exampleInputEmail1">ID:</label>
                                     <asp:TextBox ID="txtID" runat="server" CssClass="form-control" placeholder="Transaction ID" autocomplete="off" TextMode="Number" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
+                            <%End if %>
                         </div>
-                        <div class="row tight scheduleBoxWrp">
+                        
+                        <div class="row tight scheduleBoxWrp" id="trans_advtfilters1">
+                            <% if isMobile Then%>
+                            <div class="col col-sm-3">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">ID:</label>
+                                    <asp:TextBox ID="txtIDMobile" runat="server" CssClass="form-control" placeholder="Transaction ID" autocomplete="off" TextMode="Number" ClientIDMode="Static"></asp:TextBox>
+                                </div>
+                            </div>
+                            <%End if %>
                             <div class="col col-sm-3">
                                 <div class="form-group">
                                     <label for="exampleInputEmail1">Vendor:</label>
@@ -131,7 +149,11 @@
                                 </div>
                             </div>
                         </div>
-                        <button type="button" value="Search" onclick="search(2);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
+                        <% if isMobile Then%>
+                        <a href="javascript:void(0)" class="btn round btn-sm btn-default AlignCenter s__2 trans_toggleAdvFilters mb-3 mt-1" onclick="toggleActive(this, 'trans_advtfilters1')"> <svg class='icon-plus svg-20'><use xlink:href='/Content/icons/icons.svg#icon-plus'></use></svg> Advanced Filters</a>
+                        <%End if %>
+
+                        <button type="button" value="Search" onclick="search(2);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100">Search</button>
                         <div id="divResultDebit" class="trans_results"></div>    
                     </div>
                 </div>

@@ -225,7 +225,7 @@ body.mobileSleek .editModuleBody .trans_speed { height: 40px; margin-top: 0; }
 
 
 .dp-below { z-index: 1005; }
-.dp-modal { z-index: 1005; background: none !important; }
+.dp-modal { z-index: 1005; background: #00000040 !important; }
 
 /* PAY BILL - INVOICE PAGE VERSION */
 .divTransWrp { display:block; }
@@ -487,6 +487,10 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 
     /* gift cards*/
     .gc_cardimg { display:block;}
+
+    /* TRANSACTIONS */
+    .trans_toggleAdvFilters svg { transform:rotate(0deg); transition:all 0.3s ease; }
+    .trans_toggleAdvFilters.active svg { transform:rotate(45deg);}
 }
 
 

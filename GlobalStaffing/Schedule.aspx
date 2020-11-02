@@ -29,6 +29,8 @@
                 <br><br>--%>
             </div>
         </div>
+
+        <asp:PlaceHolder ID="phRemoved" runat="server"></asp:PlaceHolder>
     </div>
 
     <script>

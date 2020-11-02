@@ -170,12 +170,11 @@ Public Class siteSchedule
 
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
-            "                <td>" & SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value & "</td>" &
+            "                <td class='d-none d-lg-table-cell'>" & SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value & "</td>" &
             "                <td>" & profile & "</td>" &
-            "                <td>" & CDate(R("startDate")).ToShortDateString & "</td>" &
-            "                <td>" & endDate & "</td>" &
+            "                <td>" & CDate(R("startDate")).ToShortDateString & " - " & endDate & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, interval) & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & R("amount").ToString & "</td>" &
+            "                <td Class=""text-center nowrap"">" & R("amount").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("coinCode").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & lastTransaction & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & nextTransaction & "</td>" &

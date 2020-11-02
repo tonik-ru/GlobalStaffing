@@ -10,6 +10,7 @@ Public Class Transactions
     Public targetWalletAddress As String = ""
     Public targetWallet As Account
     Public qbExists As Boolean = False
+    Public isMobile As Boolean = False
 
 
     Private Sub Transactions_Load(sender As Object, e As EventArgs) Handles Me.Load
@@ -17,6 +18,9 @@ Public Class Transactions
             If Context.Items("ajaxProcessed") = 1 Then
                 Exit Sub
             End If
+
+            Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
+            isMobile = myBrowserCaps.IsMobileDevice
 
             If String.IsNullOrEmpty(Request.Params("aid")) Then
                 Dim label As String = ""
@@ -151,7 +155,11 @@ Public Class Transactions
                 If Request.Params("cboProfile") <> "" Then params.Add(New SqlParameter("@profileID", Request.Params("cboProfile")))
                 If Request.Params("cboStatus") <> "" Then params.Add(New SqlParameter("@status", Request.Params("cboStatus")))
                 If Request.Params("cboInvoice") <> "" Then params.Add(New SqlParameter("@invoice", Request.Params("cboInvoice")))
-                If Request.Params("txtID") <> "" Then params.Add(New SqlParameter("@id", Request.Params("txtID")))
+                If isMobile Then
+                    If Request.Params("txtIDMobile") <> "" Then params.Add(New SqlParameter("@id", Request.Params("txtIDMobile")))
+                Else
+                    If Request.Params("txtID") <> "" Then params.Add(New SqlParameter("@id", Request.Params("txtID")))
+                End If
 
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)

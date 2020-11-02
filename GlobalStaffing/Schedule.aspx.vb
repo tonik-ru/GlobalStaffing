@@ -16,12 +16,11 @@ Public Class Schedule
                 html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
-                    "            <th>Type</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
                     "            <th>Profile</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Start Date</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Stop Date</th>" &
+                    "            <th>Period</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Interval</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
+                    "            <th Class=""text-center"">Amount</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Last Transfer</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Next Transfer</th>" &
@@ -41,15 +40,17 @@ Public Class Schedule
 
                 Dim rows As DataRow() = DT.Select("status=2")
                 If rows.Count > 0 Then
-                    html.Append(
-                        "    <Table Class=""cell-valignMiddle removed"">" &
+                    Dim html2 As New StringBuilder
+
+                    html2.Append("<h3 class='mb-4'>Expired Payments</h3>")
+                    html2.Append(
+                        "    <Table Class=""cell-valignMiddle styled tiny removed"">" &
                         "        <thead>" &
-                        "            <th>Type</th>" &
+                        "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
                         "            <th>Profile</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Start Date</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Stop Date</th>" &
+                        "            <th>Period</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Interval</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
+                        "            <th Class=""text-center"">Amount</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Last Transfer</th>" &
                         "            <th Class=""text-center d-none d-lg-table-cell"">Removed</th>" &
@@ -84,20 +85,26 @@ Public Class Schedule
                             lastTransaction = CDate(R("lastTransaction")).ToShortDateString
                         End If
 
-                        html.Append(
+                        html2.Append(
                             "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-                            "                <td>" & SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value & "</td>" &
+                            "                <td Class=""d-none d-lg-table-cell"">" & SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value & "</td>" &
                             "                <td>" & profile & "</td>" &
-                            "                <td>" & CDate(R("startDate")).ToShortDateString & "</td>" &
-                            "                <td>" & endDate & "</td>" &
+                            "                <td>" & CDate(R("startDate")).ToShortDateString & " - " & endDate & "</td>" &
                             "                <td Class=""text-center d-none d-lg-table-cell"">" & interval & "</td>" &
-                            "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & R("amount").ToString & "</td>" &
+                            "                <td Class=""text-center nowrap"">" & R("amount").ToString & "</td>" &
                             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("coinCode").ToString & "</td>" &
                             "                <td Class=""text-center d-none d-lg-table-cell"">" & lastTransaction & "</td>" &
                             "                <td Class=""text-center d-none d-lg-table-cell"">" & CDate(R("nextTransaction")).ToShortDateString & "</td>" &
-                            "                <td Class=""action"">" &
+                            "                <td Class=""action""></td>" &
                             "</tr>")
                     Next
+
+                    html2.Append(
+                    "        </tbody>" &
+                    "    </table>")
+
+                    phRemoved.Controls.Add(New LiteralControl(html2.ToString))
+
                 End If
 
                 If count > 0 Then
