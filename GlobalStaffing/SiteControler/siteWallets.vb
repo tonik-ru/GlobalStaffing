@@ -994,8 +994,8 @@ Public Class siteWallets
         If validateResponse.StatusCode = Net.HttpStatusCode.OK Then
             Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
             Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
-            Dim Direction = Val(ReqParams("hSendType"))
-            Dim Gurantee = (ReqParams("hGuarantee") = "2")
+            Dim Direction As eTransferDirection = Val(ReqParams("hSendType"))
+            Dim Gurantee As Boolean = (ReqParams("hGuarantee") = "2")
 
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim Profile As DataRow = SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0)
@@ -1025,12 +1025,11 @@ Public Class siteWallets
             Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
             Dim fiatAmount As Decimal
             Dim amount As Decimal = Val(ReqParams("txtAmount"))
-            If CoinCurrency.CoinCode = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode Then
-                fiatAmount = Val(ReqParams("txtAmount"))
+            If CoinCurrency.CoinCode = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode Then
+                fiatAmount = amount
             Else
                 fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, amount).GetAwaiter.GetResult())
             End If
-
 
             'Select Case WalletFrom.Type
             '    Case eAccountType.IncomeWallet, eAccountType.StorageWallet
@@ -1069,13 +1068,25 @@ Public Class siteWallets
             params.Add(New SqlParameter("@fromWallet", fromAddress))
             params.Add(New SqlParameter("@toWallet", toAddress))
             params.Add(New SqlParameter("@fromCoinCode", fromCoin))
-            If CoinCurrency.isFiat = False AndAlso (Direction = 1 OrElse Gurantee) Then
-                params.Add(New SqlParameter("@fromAmount", amount))
+            If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Sending OrElse Gurantee) Then
+                Dim convertedAmount As Decimal
+                If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
+                    convertedAmount = amount
+                Else
+                    convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, amount).GetAwaiter.GetResult)
+                End If
+                params.Add(New SqlParameter("@fromAmount", convertedAmount))
                 params.Add(New SqlParameter("@fromAmountFixed", 1))
                 params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
             End If
-            If CoinCurrency.isFiat = False AndAlso (Direction = 2 OrElse Gurantee) Then
-                params.Add(New SqlParameter("@toAmount", amount))
+            If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Receiving OrElse Gurantee) Then
+                Dim convertedAmount As Decimal
+                If CoinCurrency.CoinCode = WalletTo.CoinCode Then
+                    convertedAmount = amount
+                Else
+                    convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletTo.CoinCode, amount).GetAwaiter.GetResult)
+                End If
+                params.Add(New SqlParameter("@toAmount", convertedAmount))
                 params.Add(New SqlParameter("@toAmountFixed", 1))
                 params.Add(New SqlParameter("@fromAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
             End If
