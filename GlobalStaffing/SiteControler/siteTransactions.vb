@@ -55,19 +55,19 @@ Public Class siteTransactions
             Case 3
                 html.AppendLine("<div class='trans_db_floatHdr borderRadius d-none'>
                     <span id='dbCkhCntr' class='fl cl fs120 mt-2'></span>
-                    <a href='javascript:void(0)' onclick='dbListApprove(""list"")' class='dbApproveList btn btn-primary wire round white t-6 fr cr'>Approve Selected</a>
+                    <a href='javascript:void(0)' onclick='dbListApprove(""list"")' class='dbApproveList btn btn-primary wire round white t-6 fr cr'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Approve Selected") & "</a>
                 </div>")
         End Select
         html.AppendLine("<div class='trans_resultsHead'>")
-        html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span><span class='trans_res_value'>~totalTransactions~</span></span></div>")
+        html.Append("<div class='trans_resLine left'><span><span class='muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transactions") & "</span><span class='trans_res_value'>~totalTransactions~</span></span></div>")
         Select Case ReqParams("type")
             Case 1 'schedule 
-                html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span><span class='trans_res_value'>~totalMoney~</span></span></div>")
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & "</span><span class='trans_res_value'>~totalMoney~</span></span></div>")
             Case 2 'transactions
-                html.Append("<div class='trans_resLine left'><span><span class='muted'>Credits</span><span class='trans_res_value'>~totalCredits~</span></span></div><div class='trans_resLine left'><span><span class='muted'>Debits</span><span class='trans_res_value'>~totalDebits~</span></span><span></div>")
-                html.Append("<div class='trans_resLine left'><span><span class='muted'>Pending Refund</span><span class='trans_res_value'>" & FormatCurrency(pendingRefund) & "</span></span></div>")
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Credits") & "</span><span class='trans_res_value'>~totalCredits~</span></span></div><div class='trans_resLine left'><span><span class='muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Debits") & "</span><span class='trans_res_value'>~totalDebits~</span></span><span></div>")
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pending Refund") & "</span><span class='trans_res_value'>" & FormatCurrency(pendingRefund) & "</span></span></div>")
         End Select
-        html.Append("<div class='trans_resLine right'><a href=""javascript:void(download('" & ReqParams("type") & "'))"" class='btn btn-secondary btn-sm black wire downloadCSV'>Download</a></div>")
+        html.Append("<div class='trans_resLine right'><a href=""javascript:void(download('" & ReqParams("type") & "'))"" class='btn btn-secondary btn-sm black wire downloadCSV'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Download") & "</a></div>")
         html.AppendLine("</div>")
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -85,12 +85,12 @@ Public Class siteTransactions
                 html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Receipient</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Next Payment</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Last Payment</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Receipient") & "</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Next Payment") & "</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & "</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Payment") & "</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -115,7 +115,7 @@ Public Class siteTransactions
                     "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                             <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                                 <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                                <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ")"">Remove</a>
+                                                <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ")"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                             </div>
                                          </div>" &
                     "                </td>" &
@@ -164,7 +164,7 @@ Public Class siteTransactions
                         "    <Table Class=""cell-valignMiddle"">
                                 <thead>
                                 <tbody>
-                                    <th>No records were found</th>
+                                    <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "No records were found") & "</th>
                                 </tbody>
                             </table>")
                 Else
@@ -172,17 +172,17 @@ Public Class siteTransactions
                     html.Append(
                         "    <Table id='transactionsView' Class=""cell-valignMiddle"">" &
                         "        <thead>" &
-                        "            <th>Date</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Invoice</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">PO</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Recipient</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
-                        "            <th Class=""text-center"">Sent</th>" &
-                        "            <th Class=""text-center"">Received</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Balance</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Note</th>" &
+                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Date") & "</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Invoice") & "</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "PO") & "</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Status") & "</th>" &
+                        "            <th Class=""text-center"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Sent") & "</th>" &
+                        "            <th Class=""text-center"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Received") & "</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & "</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Balance") & "</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Note") & "</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -228,12 +228,12 @@ Public Class siteTransactions
                         status = SessionBasket.ProcessingState(R, True, True)
 
                         If inputNeeded OrElse inputResetNeeded Then
-                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>Cancel Invoice <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
+                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Invoice") & " <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
                         ElseIf cancelAllowed Then
-                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>Cancel <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
+                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel") & " <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
                         End If
                         If inputResetNeeded Then
-                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 mb-1 btn btn-default btn-xxxs round' onclick='transStatusReset(" & R("id") & ")'>Reset Invoice <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-ccw'></use></svg></a></div>"
+                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 mb-1 btn btn-default btn-xxxs round' onclick='transStatusReset(" & R("id") & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Reset Invoice") & " <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-ccw'></use></svg></a></div>"
                         End If
                         If R("lastError").ToString <> "" Then
                             status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
@@ -244,12 +244,12 @@ Public Class siteTransactions
 
                         If confirmStatus = eTransactionStatus.Complete Then 'complete
                             If R("publicInvoiceStatus").ToString = "error" OrElse R("salesInvoiceStatus").ToString = "error" OrElse R("privateInvoiceStatus").ToString = "error" Then
-                                status &= "<span class='gridErrorSymb' data-tooltip='QBO Sync Error'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+                                status &= "<span class='gridErrorSymb' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "QBO Sync Error") & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
                             ElseIf R("withdrawBankName").ToString <> "" AndAlso R("type") <> 8 Then
-                                status &= "<span class='btn btn-default btn-xxxs round' data-tooltip='" & R("withdrawBankName").ToString & "'>Details <span class='icon-exclamation-triangle' style='height: 13px;width: 13px;top: 1px;position: relative;'><svg class='icon-exclamation-triangle' style='height:13px;width: 13px;' ><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></span> </span>"
+                                status &= "<span class='btn btn-default btn-xxxs round' data-tooltip='" & R("withdrawBankName").ToString & "'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Details") & " <span class='icon-exclamation-triangle' style='height: 13px;width: 13px;top: 1px;position: relative;'><svg class='icon-exclamation-triangle' style='height:13px;width: 13px;' ><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></span> </span>"
                             ElseIf R("profileType") = 4 Then 'wallet / bitpay
                                 If R("exchangeData").ToString <> "" Then
-                                    status &= "<a href='javascript:void(0)' class='copyClipSmall mb-1 btn btn-default btn-xxxs round' style='display: inline-block;' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg>Card To Clipoard</a>"
+                                    status &= "<a href='javascript:void(0)' class='copyClipSmall mb-1 btn btn-default btn-xxxs round' style='display: inline-block;' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "Card To Clipoard") & "</a>"
                                 End If
                             End If
                         End If
@@ -265,26 +265,26 @@ Public Class siteTransactions
                                         Dim span As New TimeSpan(Now.Ticks)
                                         span = span.Subtract(New TimeSpan(CDate(R("createDate")).Ticks))
                                         If span.TotalDays >= 1 Then
-                                            status &= "<br/>Started:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hr ago"
+                                            status &= "<br/>" & LabelMgr.GetText(LabelMgr.eType.Label, "Started") & ":" & Math.Floor(span.TotalDays) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "days") & " " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "hr") & " " & LabelMgr.GetText(LabelMgr.eType.Label, "ago")
                                         ElseIf span.TotalHours >= 1 Then
-                                            status &= "<br/>Started:" & Math.Floor(span.TotalHours) & " hr " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " min ago"
+                                            status &= "<br/>" & LabelMgr.GetText(LabelMgr.eType.Label, "Started") & ":" & Math.Floor(span.TotalHours) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "hr") & " " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "min") & " " & LabelMgr.GetText(LabelMgr.eType.Label, "ago")
                                         ElseIf span.TotalMinutes >= 0 Then
-                                            status &= "<br/>Started:" & Math.Floor(span.TotalMinutes) & " min"
+                                            status &= "<br/>" & LabelMgr.GetText(LabelMgr.eType.Label, "Started") & ":" & Math.Floor(span.TotalMinutes) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "min")
                                         Else
-                                            status &= "<br/>Just started"
+                                            status &= "<br/>" & LabelMgr.GetText(LabelMgr.eType.Label, "Just started")
                                         End If
                                     ElseIf Not cancelling Then
                                         Dim span As New TimeSpan(CLng(R("timeToComplete").ToString))
                                         Dim d As DateTime = CDate(R("createDate")).Add(span)
                                         span = d.Subtract(Now)
                                         If span.TotalDays >= 1 Then
-                                            status &= "<span class='t_status_eta muted'>ETA:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours</span>"
+                                            status &= "<span Class='t_status_eta muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "ETA") & ":" & Math.Floor(span.TotalDays) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "days") & " " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "hr") & "</span>"
                                         ElseIf span.TotalHours >= 1 Then
-                                            status &= "<span class='t_status_eta muted'>ETA:" & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes</span>"
+                                            status &= "<span class='t_status_eta muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "ETA") & ":" & Math.Floor(span.TotalHours) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "hr") & " " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "min") & "</span>"
                                         ElseIf span.TotalMinutes >= 0 Then
-                                            status &= "<span class='t_status_eta muted'>ETA:" & Math.Floor(span.TotalMinutes) & " minutes</span>"
+                                            status &= "<span class='t_status_eta muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "ETA") & ":" & Math.Floor(span.TotalMinutes) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "min") & "</span>"
                                         Else
-                                            status &= "<span class='t_status_eta muted'>ETA: EXPIRED</span>"
+                                            status &= "<span class='t_status_eta muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "ETA") & ": " & LabelMgr.GetText(LabelMgr.eType.Label, "EXPIRED") & "</span>"
                                         End If
                                     End If
 
@@ -323,19 +323,19 @@ Public Class siteTransactions
                         "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                             <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                                 <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                                <a href = ""javascript:void(0)"" class='gs_cm_item' onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ", this)'>Edit Note</a>" &
-                        If(U.AllowInvoices, "<hr/><a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt" & If(HasPublicInvoice, " (private)", "") & "</a>", "") &
-                        If(U.AllowInvoices AndAlso HasPublicInvoice, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt" & If(HasPublicInvoice, " (public)", "") & "</a>", "") &
-                        If(U.AllowInvoices AndAlso HasPublicInvoice, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(3," & Val(R("externalSalesInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Sales Invoice</a>", "") &
-                        If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(4," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Internal Invoice</a>", "") &
+                                                <a href = ""javascript:void(0)"" class='gs_cm_item' onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ", this)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit Note") & "</a>" &
+                        If(U.AllowInvoices, "<hr/><a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Receipt") & If(HasPublicInvoice, " (" & LabelMgr.GetText(LabelMgr.eType.Label, "private") & ")", "") & "</a>", "") &
+                        If(U.AllowInvoices AndAlso HasPublicInvoice, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Receipt") & If(HasPublicInvoice, " (" & LabelMgr.GetText(LabelMgr.eType.Label, "public") & ")", "") & "</a>", "") &
+                        If(U.AllowInvoices AndAlso HasPublicInvoice, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(3," & Val(R("externalSalesInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Sales Invoice") & "</a>", "") &
+                        If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(4," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Internal Invoice") & "</a>", "") &
                         "                            <hr/>" &
-                        If(R("txID").ToString <> "", "<a class='gs_cm_item' href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
-                        "                            <a class='gs_cm_item' href = '" & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
-                        If((R("toCoinCode").ToString = "BTC" OrElse R("toCoinCode").ToString = "ETH") AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False AndAlso R("toWallet").ToString.StartsWith("accID:") = False, " <a class='gs_cm_item' href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
-                        If(openSendWyre <> "", "     <a class='gs_cm_item' href = ""javascript:void(0)"" onclick='transferStatus(""" & openSendWyre & """, " & R("ID") & ", this)'>SendWyre Status</a>", "") &
+                        If(R("txID").ToString <> "", "<a class='gs_cm_item' href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Transaction Details") & "</a>", "") &
+                        "                            <a class='gs_cm_item' href = '" & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("fromWallet") & "' target='_blank'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Source Wallet") & "</a>" &
+                        If((R("toCoinCode").ToString = "BTC" OrElse R("toCoinCode").ToString = "ETH") AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False AndAlso R("toWallet").ToString.StartsWith("accID:") = False, " <a class='gs_cm_item' href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Destination Wallet") & "</a>", "") &
+                        If(openSendWyre <> "", "     <a class='gs_cm_item' href = ""javascript:void(0)"" onclick='transferStatus(""" & openSendWyre & """, " & R("ID") & ", this)'>SendWyre " & LabelMgr.GetText(LabelMgr.eType.Label, "Status") & "</a>", "") &
                         "                            <hr/>" &
-                        If(R("exchangeTicketID").ToString <> "", "<a class='gs_cm_item'>Exchange ID: " & R("exchangeTicketID") & "</a>", "") &
-                        If(R("createByName").ToString <> "", "<a class='gs_cm_item'>Created by: " & R("createByName").ToString & "</a>", "") &
+                        If(R("exchangeTicketID").ToString <> "", "<a class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Exchange ID") & ": " & R("exchangeTicketID") & "</a>", "") &
+                        If(R("createByName").ToString <> "", "<a class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Created by") & ": " & R("createByName").ToString & "</a>", "") &
                         "                       </div>
                                          </div>" &
                         "                </td>" &
@@ -374,7 +374,7 @@ Public Class siteTransactions
                         "    <Table Class=""cell-valignMiddle"">
                                 <thead>
                                 <tbody>
-                                    <th>No records were found</th>
+                                    <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "No records were found") & "</th>
                                 </tbody>
                             </table>")
                 Else
@@ -382,14 +382,14 @@ Public Class siteTransactions
                         "    <Table id='transactionsView' Class=""cell-valignMiddle"">" &
                         "        <thead>" &
                         If(status = InvoiceBase.eApproveStatus.Pending, "<th></th>", "") &
-                        "            <th>Date</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
-                        "            <th Class=""d-none d-lg-table-cell"">Description</th>" &
-                        "            <th Class=""d-none d-lg-table-cell"">Recipient</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Vendor</th>" &
-                        "            <th Class=""d-none d-lg-table-cell"">Category</th>" &
-                        "            <th>Synced</th>" &
-                        "            <th Class=""text-center"">Amount</th>" &
+                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Date") & "</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Description") & "</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Vendor") & "</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Category") & "</th>" &
+                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Synced") & "</th>" &
+                        "            <th Class=""text-center"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</th>" &
                         If(status = InvoiceBase.eApproveStatus.Pending, "<th Class=""action""></th>", "") &
                         "        </thead>" &
                         "        <tbody>")
@@ -453,7 +453,7 @@ Public Class siteTransactions
                         "                <td Class=""d-none d-lg-table-cell"">" & category & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & If(R("accountingSyncDate").ToString <> "", CDate(R("accountingSyncDate")).ToShortDateString, "") & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(total) & "</td>" &
-                        If(status = InvoiceBase.eApproveStatus.Pending, "<td Class=""action""><a href='javascript:void(approveSync(" & R("id") & ")' class='btn btn-xs btn-primary'>Approve</a></td>", "") &
+                        If(status = InvoiceBase.eApproveStatus.Pending, "<td Class=""action""><a href='javascript:void(approveSync(" & R("id") & ")' class='btn btn-xs btn-primary'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Approve") & "</a></td>", "") &
                         "           </tr>")
                     Next
                     html.Append(
@@ -498,19 +498,19 @@ Public Class siteTransactions
                         "    <Table Class=""cell-valignMiddle"">
                                 <thead>
                                 <tbody>
-                                    <th>No records were found</th>
+                                    <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "No records were found") & "</th>
                                 </tbody>
                             </table>")
         Else
             html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
-                    "            <th Class=""d-none d-lg-table-cell"">Description</th>" &
-                    "            <th Class=""d-none d-lg-table-cell"">Marchant</th>" &
-                    "            <th Class=""d-none d-lg-table-cell"">Amount</th>" &
+                    "            <th Class=""d-none d-sm-table-cell""></th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Status") & "</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Description") & "</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Marchant") & "</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</th>" &
                     "        </thead>" &
                     "        <tbody>")
 
@@ -535,20 +535,20 @@ Public Class siteTransactions
                     dt = x.Timestamp.DateTime.AddHours(3)
                 End If
 
-                Dim type As String = If(Val(x.Amount) < 0, "Debit", "Credit")
+                Dim type As String = If(Val(x.Amount) < 0, LabelMgr.GetText(LabelMgr.eType.Label, "Debit"), LabelMgr.GetText(LabelMgr.eType.Label, "Credit"))
                 Dim amount As String = FormatCurrency(Math.Abs(Val(x.Amount)))
                 Dim status As String = x.Status
                 If x.Amount > 0 Then
                     amount = "<span class='text-primary'>" & amount & "</span>"
                 End If
                 If status = "PENDING" Then
-                    status = "<span class='muted'>" & status & "</span>"
+                    status = "<span class='muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pending") & "</span>"
                 End If
                 Dim desciption As String = x.Description(0)
                 If x.Type = "DA" Then
-                    desciption = "Decline"
+                    desciption = LabelMgr.GetText(LabelMgr.eType.Label, "Decline")
                 ElseIf x.Type = "SE" Then
-                    desciption = "Settlement"
+                    desciption = LabelMgr.GetText(LabelMgr.eType.Label, "Settlement")
                 End If
                 html.Append("<tr Class=""gridRow " & If(x.Status = "PENDING", "pending", "") & """>" &
                     "                <td>" & dt.ToShortDateString & "<br/>" & dt.ToShortTimeString & "</td>" &
@@ -592,17 +592,17 @@ Public Class siteTransactions
                         "    <Table Class=""cell-valignMiddle"">
                                 <thead>
                                 <tbody>
-                                    <th>No records were found</th>
+                                    <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "No records were found") & "</th>
                                 </tbody>
                             </table>")
         Else
             html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
-                    "            <th Class=""d-none d-lg-table-cell"">Description</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Date") & "</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Description") & "</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</th>" &
                     "        </thead>" &
                     "        <tbody>")
 

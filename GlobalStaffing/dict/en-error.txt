@@ -25,11 +25,13 @@ firstRequired	First Name is required
 lastRequired	Last Name is required
 phoneRequired	Phone is required
 companyRequired	Company is required
+companyTypeRequired	Company Type is required
 einRequired	EIN is required
 landlineRequired	Landline is required
 emailRequired	Email is required
 accountRequired	Account # is required
 routingRequired	Routing # is required
+accountTypeRequired	Account Type is required
 pinFailed	Pin Validation failed
 tokenFailed	Token Validation failed
 tokenWait	Token was already used. Wait for new Token
@@ -54,3 +56,10 @@ invalidWallet	Destination Wallet is not valid
 qbInvalidCoin	Sales QB is available for non-Anonymous with ETH based tokens
 exchangeMissing	Anonymous Feature requires secondary exchange app
 activeSchedules	XXX Active Payment Schedule(s) exists for [YYY] payee
+privateWire	Bany Wire Information available only for [Private] type
+currencyRequired	Currency is required
+startRequired	Start Date is required
+stopRequired	Stop Date is required
+stopGreaterStart	Stop Date must be greater than Start Date
+stopGreaterToday	Stop Date must be greater than Today
+paymentDateFuture	Payment Date must be in the future

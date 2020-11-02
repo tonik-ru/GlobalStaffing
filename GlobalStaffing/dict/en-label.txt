@@ -20,6 +20,21 @@ Pay	Pay
 Withdraw	Withdraw
 Wire	Wire
 View blockchain	View blockchain
+Approve	Approve
+Approve Selected	Approve Selected
+Reschedule	Reschedule
+Cancel Invoice	Cancel Invoice
+Reset Invoice	Reset Invoice
+Details	Details
+Card To Clipoard	Card To Clipoard
+Cancel Payment	Cancel Payment
+Edit Note	Edit Note
+Receipt	Receipt
+Sales Invoice	Sales Invoice
+Internal Invoice	Internal Invoice
+Transaction Details	Transaction Details
+Source Wallet	Source Wallet
+Destination Wallet	Destination Wallet
 
 
 #placeholders
@@ -80,9 +95,13 @@ Default	Default
 Beneficiary	Beneficiary
 Company	Company
 Country	Country
+Address 1	Address 1
 Address 2	Address 2
 City	City
+State	State
+Zip	Zip
 EIN / TIN	EIN / TIN
+EIN	EIN
 Phone	Phone
 Landline Phone	Landline Phone
 Email	Email
@@ -149,12 +168,12 @@ Add New Deposit	Add New Deposit
 Bank	Bank
 Transfer Amount	Transfer Amount
 Every	Every
-days	days
 
 
 #profiles
 Private	Private
 Public	Public
+Internal	Internal
 Transfer Limits	Transfer Limits
 Settings	Settings
 Transfer Privacy	Transfer Privacy
@@ -175,6 +194,60 @@ Pay a Bill	Pay a Bill
 Anonymous Transfer (Semi)	Anonymous Transfer (Semi)
 Anonymous Transfer (Full)	Anonymous Transfer (Full)
 
+#recipients
+Agreement	Agreement
+Wire Type	Wire Type
+ERROR RETRIEVING	ERROR RETRIEVING
+Accounting	Accounting
+missing	missing
+
+
+#schedule
+Start Date	Start Date
+Stop Date	Stop Date
+
+
+#transactions
+Credits	Credits
+Credit	Credit
+Debits	Debits
+Debit	Debit
+Pending Refund	Pending Refund
+Started	Started
+days	days
+hr	hr
+min	min
+ago	ago
+Just started	Just started
+ETA	ETA
+EXPIRED	EXPIRED
+QBO Sync Error	QBO Sync Error
+Scheduled	Scheduled
+Cancelling	Cancelling
+Transfer Started	Transfer Started
+Preparing Wallet	Preparing Wallet
+Preparing Transfer	Preparing Transfer
+Transferring to Wallet	Transferring to Wallet
+Confirming Transfer	Confirming Transfer
+Transferring to Exchange	Transferring to Exchange
+Exchanging	Exchanging
+Withdrawing from Exchange	Withdrawing from Exchange
+Waiting to Withdraw to Bank	Waiting to Withdraw to Bank
+Withdrawing to Bank	Withdrawing to Bank
+Completing Transfer	Completing Transfer
+Cancelled	Cancelled
+Complete	Complete
+Processing	Processing
+Processing Int	Processing Int
+Preparing Reserve	Preparing Reserve
+Almost Complete	Almost Complete
+unknown	unknown
+Waiting Admin Confirmation	Waiting Admin Confirmation
+Exchange ID	Exchange ID
+Created by	Created by
+Decline	Decline
+Settlement	Settlement
+
 
 #grid
 Transactions	Transactions
@@ -189,14 +262,18 @@ Auto	Auto
 On	On
 Off	Off
 None	None
+new record	new record
 No	No
 Yes	Yes
 couldn't retrieve	couldn't retrieve
 Monthly	Monthly
 Weekly	Weekly
+one-time	one-time
+Daily	Daily
 No Limit	No Limit
 Exchange	Exchange
 Monero	Monero
+
 
 #table labels
 Name	Name
@@ -224,5 +301,19 @@ App	App
 Status	Status
 Description	Description
 Limit	Limit
+Receipient	Receipient
+Next Payment	Next Payment
+Last Payment	Last Payment
+No records were found	No records were found
+Date	Date
+Invoice	Invoice
+PO	PO
+Sent	Sent
+Received	Received
+Vendor	Vendor
+Category	Category
+Synced	Synced
+Marchant	Marchant
+
 
 

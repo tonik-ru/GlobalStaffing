@@ -20,8 +20,8 @@ Public Class siteSchedule
         Dim stopDate As String = If(R("endDate").ToString <> "", CDate(R("endDate").ToString).ToShortDateString, "")
 
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Start Date:</label><div class='col-sm-9'><input type='text' id='txtStartDate' name='txtStartDate' class='dlhistfld form-control' value='" & CDate(R("startDate")).ToShortDateString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Stop Date:</label><div class='col-sm-9'><input type='text' id='txtStopDate' name='txtStopDate' class='dlhistfld form-control' placeholder='none' value='" & stopDate & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Start Date") & ":</label><div class='col-sm-9'><input type='text' id='txtStartDate' name='txtStartDate' class='dlhistfld form-control' value='" & CDate(R("startDate")).ToShortDateString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Stop Date") & ":</label><div class='col-sm-9'><input type='text' id='txtStopDate' name='txtStopDate' class='dlhistfld form-control' placeholder='none' value='" & stopDate & "'/></div></div>")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent("<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>")
@@ -42,21 +42,21 @@ Public Class siteSchedule
         Dim newRow As Boolean = id = -1
 
         If Not Delete AndAlso type = "schedule" Then
-            If String.IsNullOrEmpty(StartDate) OrElse DateTime.TryParse(StartDate, New DateTime) = False Then errors.Add(New DataItem With {.ID = "txtStartDate", .Value = "Start Date is required"})
+            If String.IsNullOrEmpty(StartDate) OrElse DateTime.TryParse(StartDate, New DateTime) = False Then errors.Add(New DataItem With {.ID = "txtStartDate", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "startRequired")})
             If String.IsNullOrEmpty(EndDate) = False Then
                 If DateTime.TryParse(EndDate, New DateTime) = False Then
-                    errors.Add(New DataItem With {.ID = "txtStopDate", .Value = "Stop Date is required"})
+                    errors.Add(New DataItem With {.ID = "txtStopDate", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "stopRequired")})
                 Else
                     If EndDate > DateTime.MinValue AndAlso StartDate > EndDate Then
-                        errors.Add(New DataItem With {.ID = "txtStopDate", .Value = "Stop Date must be greater than Start Date"})
+                        errors.Add(New DataItem With {.ID = "txtStopDate", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "stopGreaterStart")})
                     ElseIf EndDate > DateTime.MinValue AndAlso Today >= EndDate Then
-                        errors.Add(New DataItem With {.ID = "txtStopDate", .Value = "Stop Date must be greater than Today"})
+                        errors.Add(New DataItem With {.ID = "txtStopDate", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "stopGreaterToday")})
                     End If
                 End If
             End If
         ElseIf type = "transaction" Then
             If StartDate <= Today Then
-                errors.Add(New DataItem With {.ID = "txtStartDate", .Value = "Payment Date must be in the future"})
+                errors.Add(New DataItem With {.ID = "txtStartDate", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "paymentDateFuture")})
             End If
         End If
 
@@ -132,7 +132,7 @@ Public Class siteSchedule
     End Function
 
     Public Shared Function BuildGridRow(R As DataRow, IncludeRow As Boolean) As String
-        Dim profile As String = "-- missing --"
+        Dim profile As String = "-- " & LabelMgr.GetText(LabelMgr.eType.Label, "missing") & " --"
         Dim rows As DataRow() = SessionBasket.Profiles.Select("id = " & R("destinationProfileID"))
         If rows.Count > 0 Then
             profile = rows(0)("name")
@@ -174,7 +174,7 @@ Public Class siteSchedule
             "                <td>" & profile & "</td>" &
             "                <td>" & CDate(R("startDate")).ToShortDateString & "</td>" &
             "                <td>" & endDate & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & interval & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, interval) & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & R("amount").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("coinCode").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & lastTransaction & "</td>" &
@@ -183,9 +183,9 @@ Public Class siteSchedule
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>" &
-            If(R("interval") = 0, "     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""reschedulePayment(this, '" & R("transactionID") & "')"">Reschedule</a>", "") &
-            If(R("interval") > 0, "     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, 's" & R("id") & "', 0, 400)"" data-title='Schedule' data-load='loadCal()'>Edit</a>", "") &
-            "                           <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & If(R("interval") = 0, "t" & R("transactionID"), "s" & R("id")) & "',undefined,undefined,'Schedule Removal')"">Remove</a>
+            If(R("interval") = 0, "     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""reschedulePayment(this, '" & R("transactionID") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Reschedule") & "</a>", "") &
+            If(R("interval") > 0, "     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, 's" & R("id") & "', 0, 400)"" data-title='Schedule' data-load='loadCal()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>", "") &
+            "                           <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & If(R("interval") = 0, "t" & R("transactionID"), "s" & R("id")) & "',undefined,undefined,'Schedule Removal')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                     </div>
                                  </div>" &
             "                </td>" &

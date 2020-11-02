@@ -2677,15 +2677,15 @@ Public Class SessionBasket
 
         If CDate(R("createDate")) > Now Then
             If OutputText Then
-                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Scheduled - " & Common.DateText(CDate(R("createDate")), 2) & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a>", "") & "</div>"
+                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Scheduled") & " - " & Common.DateText(CDate(R("createDate")), 2) & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "</a>", "") & "</div>"
             Else
-                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Scheduled - " & Common.DateText(CDate(R("createDate")), 2) & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a>", "") & "</div>"}
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Scheduled") & " - " & Common.DateText(CDate(R("createDate")), 2) & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "</a>", "") & "</div>"}
             End If
         ElseIf Common.ConvertInteger(R("cancelBy")) > 0 AndAlso Not finished Then
             If OutputText Then
-                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Cancelling ...</span></div>"
+                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancelling") & " ...</span></div>"
             Else
-                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>Cancelling ...</span></div>"}
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancelling") & " ...</span></div>"}
             End If
         ElseIf (confirmStatus = eTransactionStatus.Processing _
                                     OrElse confirmStatus = eTransactionStatus.ProcessingInt _
@@ -2696,35 +2696,35 @@ Public Class SessionBasket
 
             Select Case State
                 Case GlobalStaffingCrypto.ExchangeTaskState.New
-                    output = New DataItem With {.ID = ID, .Value = "5", .Value2 = "Transfer Started"}
+                    output = New DataItem With {.ID = ID, .Value = "5", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Started")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.PreparingIntermediate
-                    output = New DataItem With {.ID = ID, .Value = "10", .Value2 = "Preparing Wallet"}
+                    output = New DataItem With {.ID = ID, .Value = "10", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Preparing Wallet")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.PreparingDone
-                    output = New DataItem With {.ID = ID, .Value = "15", .Value2 = "Preparing Transfer"}
+                    output = New DataItem With {.ID = ID, .Value = "15", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Preparing Transfer")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.ReadyForWalletTransfer
-                    output = New DataItem With {.ID = ID, .Value = "20", .Value2 = "Transferring to Wallet"}
+                    output = New DataItem With {.ID = ID, .Value = "20", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Transferring to Wallet")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWallet
-                    output = New DataItem With {.ID = ID, .Value = "30", .Value2 = "Confirming Transfer"}
+                    output = New DataItem With {.ID = ID, .Value = "30", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Confirming Transfer")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWalletNetConfirmed
-                    output = New DataItem With {.ID = ID, .Value = "40", .Value2 = "Transferring to Exchange"}
+                    output = New DataItem With {.ID = ID, .Value = "40", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Transferring to Exchange")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToExchange
-                    output = New DataItem With {.ID = ID, .Value = "50", .Value2 = "Exchanging"}
+                    output = New DataItem With {.ID = ID, .Value = "50", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Exchanging")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDone
-                    output = New DataItem With {.ID = ID, .Value = "60", .Value2 = "Withdrawing from Exchange"}
+                    output = New DataItem With {.ID = ID, .Value = "60", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Withdrawing from Exchange")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.WitdrawnFromExchange, GlobalStaffingCrypto.ExchangeTaskState.AwaitingConsolidation, GlobalStaffingCrypto.ExchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange
-                    output = New DataItem With {.ID = ID, .Value = "70", .Value2 = "Withdrawing from Exchange"}
+                    output = New DataItem With {.ID = ID, .Value = "70", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Withdrawing from Exchange")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
-                    output = New DataItem With {.ID = ID, .Value = "80", .Value2 = "Waiting to Withdraw to Bank"}
+                    output = New DataItem With {.ID = ID, .Value = "80", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Waiting to Withdraw to Bank")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange, GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
-                    output = New DataItem With {.ID = ID, .Value = "90", .Value2 = "Withdrawing to Bank"}
+                    output = New DataItem With {.ID = ID, .Value = "90", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Withdrawing to Bank")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.Complete
-                    output = New DataItem With {.ID = ID, .Value = "95", .Value2 = "Completing Transfer"}
+                    output = New DataItem With {.ID = ID, .Value = "95", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Completing Transfer")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.FinalSendingFromImmediate
-                    output = New DataItem With {.ID = ID, .Value = "95", .Value2 = "Completing Transfer"}
+                    output = New DataItem With {.ID = ID, .Value = "95", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Completing Transfer")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.Cancelled
-                    output = New DataItem With {.ID = ID, .Value = "0", .Value2 = "Cancelled"}
+                    output = New DataItem With {.ID = ID, .Value = "0", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Cancelled")}
                 Case Else
-                    output = New DataItem With {.ID = ID, .Value = "0", .Value2 = "unknown"}
+                    output = New DataItem With {.ID = ID, .Value = "0", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "unknown")}
             End Select
 
             If OutputText Then
@@ -2735,15 +2735,15 @@ Public Class SessionBasket
             End If
         ElseIf confirmStatus = eTransactionStatus.AdminConfirmation Then
             If OutputText Then
-                Return "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>Waiting Admin Confirmation</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a>", "") & "</div>"
+                Return "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Waiting Admin Confirmation") & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "</a>", "") & "</div>"
             Else
-                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>Waiting Admin Confirmation</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a>", "") & "</div>"}
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Waiting Admin Confirmation") & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "</a>", "") & "</div>"}
             End If
         Else
             If OutputText Then
-                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value & "</span></div>"
+                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value) & "</span></div>"
             Else
-                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value & "</span></div>"}
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value) & "</span></div>"}
             End If
         End If
     End Function
