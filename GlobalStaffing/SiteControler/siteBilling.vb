@@ -8,12 +8,6 @@ Public Class siteBilling
         Dim errors As String = ""
         Dim html As New StringBuilder
 
-        If errors = "" Then
-            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
-        Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
-        End If
-
         html.Append("<h2 Class='mSleek_title'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Manual Fee Replenishment") & "</h2>
             <span class='db mb-3'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Replenish Packages") & ":</span>
             <div class='manReplOptions modRadioCards'>
