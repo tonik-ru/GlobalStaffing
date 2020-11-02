@@ -590,12 +590,12 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
     100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
 }
 
-@-webkit-keyframes opacity03 {
-    0% { opacity:0; }
-    100% { opacity:0.3; }
+@-webkit-keyframes opacityMedium {
+    0% { opacity:0;}
+    100% { opacity:0.4; }
 }
 
-@keyframes opacity03 {
+@keyframes opacityMedium {
     0% { opacity: 0; }
-    100% { opacity: 0.3; }
+    100% { opacity: 0.4; }
 }

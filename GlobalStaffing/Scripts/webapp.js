@@ -3539,7 +3539,7 @@ var transfersCalculate = {
                     let assetType = asset.getAttribute("data-assettype");
                     var assetV = asset.getAttribute("value");
                     if (assetArray.includes(assetV)) {
-                        if ((assetType == "fiat" && hSendType == "2") || (hSendType == "1" && assetType == "fiat" && assetV == currencyAbbr && assetArray.includes(hCryptoDefault) )) {
+                        if ((assetType == "fiat" && hSendType == "2") || (hSendType == "1" && assetType == "fiat" && assetV == currencyAbbr && assetArray.includes(hCryptoDefault))) {
                             asset.style.display = "none";
                         } else {
                             asset.style.display = "";
