@@ -28,31 +28,31 @@ Public Class siteUsers
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Email Address:</label><div class='col-sm-8'><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & R("emailAddress").ToString & "' autocomplete='new' onkeyup='gsContextMenu(this, event)' onpaste='gsContextMenu(this, event)' data-search='true' data-fetch='usersLookup()' data-update-sec='usersLookupApply()' data-selectclose='true'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & R("fname").ToString & "' autocomplete='new'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & R("lname").ToString & "' autocomplete='new'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Email Address") & ":</label><div class='col-sm-8'><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & R("emailAddress").ToString & "' autocomplete='new' onkeyup='gsContextMenu(this, event)' onpaste='gsContextMenu(this, event)' data-search='true' data-fetch='usersLookup()' data-update-sec='usersLookupApply()' data-selectclose='true'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "First Name") & ":</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & R("fname").ToString & "' autocomplete='new'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Name") & ":</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & R("lname").ToString & "' autocomplete='new'/></div></div>")
         If newRow = False Then
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Username:</label><div class='col-sm-8'><input type='text' id='txtUsername' name='txtUsername' class='form-control' " & readonlyMode & " value='" & R("username").ToString & "'/></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Username") & ":</label><div class='col-sm-8'><input type='text' id='txtUsername' name='txtUsername' class='form-control' " & readonlyMode & " value='" & R("username").ToString & "'/></div></div>")
         Else
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Invite Expires After:</label><div class='col-sm-8'>
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Invite Expires After") & ":</label><div class='col-sm-8'>
                                 <select id='cboExpire' name='cboExpire' class='form-control'>
-                                    <option value='15'>15 min</option>
-                                    <option value='30'>30 min</option>
-                                    <option value='60'>1 hour</option>
-                                    <option value='120'>2 hour</option>
-                                    <option value='180'>3 hour</option>
-                                    <option value='1440'>1 day</option>
-                                    <option value='2880'>2 day</option>
+                                    <option value='15'>15 " & LabelMgr.GetText(LabelMgr.eType.Label, "min") & "</option>
+                                    <option value='30'>30 " & LabelMgr.GetText(LabelMgr.eType.Label, "min") & "</option>
+                                    <option value='60'>1 " & LabelMgr.GetText(LabelMgr.eType.Label, "hr") & "</option>
+                                    <option value='120'>2 " & LabelMgr.GetText(LabelMgr.eType.Label, "hr") & "</option>
+                                    <option value='180'>3 " & LabelMgr.GetText(LabelMgr.eType.Label, "hr") & "</option>
+                                    <option value='1440'>1 " & LabelMgr.GetText(LabelMgr.eType.Label, "day") & "</option>
+                                    <option value='2880'>2 " & LabelMgr.GetText(LabelMgr.eType.Label, "day") & "</option>
                                 </select></div></div>")
         End If
         html.Append("<hr/>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Transfers:</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowTransfer' name='chkAllowTransfer' value='1' " & If(Common.ConvertBoolean(R("allowTransfer")), " checked='checked' ", "") & " /><label for='chkAllowTransfer'></label></div></div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Profiles:</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowProfiles' name='chkAllowProfiles' value='1' " & If(Common.ConvertBoolean(R("allowProfiles")), " checked='checked' ", "") & " /><label for='chkAllowProfiles'></label></div></div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Recipients:</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowRecipient' name='chkAllowRecipient' value='1' " & If(Common.ConvertBoolean(R("allowRecipient")), " checked='checked' ", "") & " /><label for='chkAllowRecipient'></label></div></div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Transactions:</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowInvoices' name='chkAllowInvoices' value='1' " & If(Common.ConvertBoolean(R("allowInvoices")), " checked='checked' ", "") & " /><label for='chkAllowInvoices'></label></div></div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Users:</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowUsers' name='chkAllowUsers' value='1' " & If(Common.ConvertBoolean(R("allowUsers")), " checked='checked' ", "") & " /><label for='chkAllowUsers'></label></div></div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Deposits:</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowDepositSchedule' name='chkAllowDepositSchedule' value='1' " & If(Common.ConvertBoolean(R("allowDepositSchedule")), " checked='checked' ", "") & " /><label for='chkAllowDepositSchedule'></label></div></div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Internal:</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowInternal' name='chkAllowInternal' value='1' " & If(Common.ConvertBoolean(R("allowInternalInvoices")), " checked='checked' ", "") & " /><label for='chkAllowInternal'></label></div></div></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Transfers") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowTransfer' name='chkAllowTransfer' value='1' " & If(Common.ConvertBoolean(R("allowTransfer")), " checked='checked' ", "") & " /><label for='chkAllowTransfer'></label></div></div></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Profiles") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowProfiles' name='chkAllowProfiles' value='1' " & If(Common.ConvertBoolean(R("allowProfiles")), " checked='checked' ", "") & " /><label for='chkAllowProfiles'></label></div></div></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Recipients") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowRecipient' name='chkAllowRecipient' value='1' " & If(Common.ConvertBoolean(R("allowRecipient")), " checked='checked' ", "") & " /><label for='chkAllowRecipient'></label></div></div></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Transactions") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowInvoices' name='chkAllowInvoices' value='1' " & If(Common.ConvertBoolean(R("allowInvoices")), " checked='checked' ", "") & " /><label for='chkAllowInvoices'></label></div></div></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Users") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowUsers' name='chkAllowUsers' value='1' " & If(Common.ConvertBoolean(R("allowUsers")), " checked='checked' ", "") & " /><label for='chkAllowUsers'></label></div></div></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Deposits") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowDepositSchedule' name='chkAllowDepositSchedule' value='1' " & If(Common.ConvertBoolean(R("allowDepositSchedule")), " checked='checked' ", "") & " /><label for='chkAllowDepositSchedule'></label></div></div></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Internal") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowInternal' name='chkAllowInternal' value='1' " & If(Common.ConvertBoolean(R("allowInternalInvoices")), " checked='checked' ", "") & " /><label for='chkAllowInternal'></label></div></div></div></div>")
 
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -84,10 +84,10 @@ Public Class siteUsers
         Dim newRow As Boolean = ID = -1
 
         If newRow Then
-            If String.IsNullOrEmpty(Fname) Then errors.Add(New DataItem With {.ID = "txtFname", .Value = "First Name is required"})
-            If String.IsNullOrEmpty(Email) Then errors.Add(New DataItem With {.ID = "txtEmail", .Value = "Email Address is required"})
+            If String.IsNullOrEmpty(Fname) Then errors.Add(New DataItem With {.ID = "txtFname", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "firstRequired")})
+            If String.IsNullOrEmpty(Email) Then errors.Add(New DataItem With {.ID = "txtEmail", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "emailRequired")})
         Else
-            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "UserPermission", 0, "Authentication Needed")
+            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "UserPermission", 0, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"))
             If errorResponse IsNot Nothing Then
                 Return errorResponse
             End If
@@ -187,12 +187,12 @@ Public Class siteUsers
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                        <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0)"">Edit</a>
-                                        " & If(master, "", "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""restrictPayees(this, " & R("id") & ", 0)"">Restrict Payees</a>") & "
-                                        <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""editPassword(this, " & R("id") & ")"">Change Password</a>
-                                        <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditSave(this, " & R("id") & ", document.forms[0].id, 'usersReset2fa')"">Reset 2FA</a>
-                                       " & If((master AndAlso Not myself) OrElse (super AndAlso Not master), "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",0, '', 'User Removal')"">Remove From Here</a>", "") & "
-                                       " & If(super AndAlso Not myself, "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",1, '', 'User Removal')"">Remove From All</a>", "") & "
+                                        <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
+                                        " & If(master, "", "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""restrictPayees(this, " & R("id") & ", 0)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Restrict Payees") & "</a>") & "
+                                        <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""editPassword(this, " & R("id") & ")"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Change Password") & "</a>
+                                        <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditSave(this, " & R("id") & ", document.forms[0].id, 'usersReset2fa')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Reset 2FA") & "</a>
+                                       " & If((master AndAlso Not myself) OrElse (super AndAlso Not master), "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",0, '', 'User Removal')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove From Here") & "</a>", "") & "
+                                       " & If(super AndAlso Not myself, "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",1, '', 'User Removal')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove From All") & "</a>", "") & "
                                     </div>
                                  </div>" &
             "                </td>" &
@@ -217,19 +217,19 @@ Public Class siteUsers
 
 
         Dim errors As New List(Of DataItem)
-        If itself AndAlso Encryptor.EncryptString128Bit(SessionBasket.CurrentVisitor.User.Password, Common.Key) <> PasswordOld Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Old Password is not correct"})
-        If String.IsNullOrEmpty(NewPassword) Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password cannot be blank"})
-        If NewPassword <> ConfirmPassword Then errors.Add(New DataItem With {.ID = "txtPasswordC", .Value = "Password don't match"})
-        If Common.ValidatePassword(NewPassword) = False Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit"})
+        If itself AndAlso Encryptor.EncryptString128Bit(SessionBasket.CurrentVisitor.User.Password, Common.Key) <> PasswordOld Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "invalidOldPassword")})
+        If String.IsNullOrEmpty(NewPassword) Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "blankPassword")})
+        If NewPassword <> ConfirmPassword Then errors.Add(New DataItem With {.ID = "txtPasswordC", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notMathcedPassword")})
+        If Common.ValidatePassword(NewPassword) = False Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "strongPassword")})
 
         If errors.Count = 0 Then
             If itself Then
-                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "ResetPassword", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "ResetPassword", 0, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"), SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
                 If errorResponse IsNot Nothing Then
                     Return errorResponse
                 End If
             Else
-                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "ResetPassword", 0, "Authentication Needed")
+                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "ResetPassword", 0, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"))
                 If errorResponse IsNot Nothing Then
                     Return errorResponse
                 End If
@@ -251,7 +251,7 @@ Public Class siteUsers
             Dim js As New Script.Serialization.JavaScriptSerializer()
             js.RecursionLimit = 500
             Dim message As New List(Of DataItem)
-            message.Add(New DataItem With {.ID = "info", .Value = "Password", .Value2 = "Password was reset successfully"})
+            message.Add(New DataItem With {.ID = "info", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Password"), .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "passwordConfrimed")})
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             res.Content = New StringContent(js.Serialize(message), Encoding.UTF8, "application/json")
@@ -277,14 +277,14 @@ Public Class siteUsers
 
         Dim errors As New List(Of DataItem)
         If SessionBasket.CurrentVisitor.User.Pin <> txtPinOld Then
-            errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Old PIN is incorrect"})
+            errors.Add(New DataItem With {.ID = "txtPassword", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "invalidOldPin")})
         End If
         If txtPinNew <> txtPinConfirm Then
-            errors.Add(New DataItem With {.ID = "txtPinNew", .Value = "PIN didn't match"})
+            errors.Add(New DataItem With {.ID = "txtPinNew", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notMatchedPin")})
         End If
 
         If errors.Count = 0 Then
-            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "ResetPin", 0, "Authentication Needed", Pin:=siteCommon.eAuthenticateRequest.Skip, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "ResetPin", 0, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"), Pin:=siteCommon.eAuthenticateRequest.Skip, SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
             If errorResponse IsNot Nothing Then
                 Return errorResponse
             End If
@@ -308,7 +308,7 @@ Public Class siteUsers
             Dim js As New Script.Serialization.JavaScriptSerializer()
             js.RecursionLimit = 500
             Dim message As New List(Of DataItem)
-            message.Add(New DataItem With {.ID = "info", .Value = "Pin", .Value2 = "Pin was reset successfully"})
+            message.Add(New DataItem With {.ID = "info", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "PIN code"), .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "pinConfirmed")})
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             res.Content = New StringContent(js.Serialize(message), Encoding.UTF8, "application/json")
@@ -324,7 +324,7 @@ Public Class siteUsers
     End Function
 
     Public Shared Function Reset2fa(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "Reset2fa", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "Reset2fa", 0, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"), SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
         If errorResponse IsNot Nothing Then
             Return errorResponse
         End If
@@ -354,7 +354,7 @@ Public Class siteUsers
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
         Dim message As New List(Of DataItem)
-        message.Add(New DataItem With {.ID = "info", .Value = "Two-Factore Authontication", .Value2 = "2fa code was reset successfully"})
+        message.Add(New DataItem With {.ID = "info", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Two-Factore Authontication"), .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "2faConfirmed")})
 
         If ReqParams("id") = "-1" Then
             If SessionBasket.CurrentVisitor.User.TwoFactorKeyID <> "" Then
@@ -437,7 +437,7 @@ Public Class siteUsers
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
         Dim message As New List(Of DataItem)
-        message.Add(New DataItem With {.ID = "info", .Value = "Master User", .Value2 = "Master User was changed successfully"})
+        message.Add(New DataItem With {.ID = "info", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Master User"), .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "masterConfirmed")})
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(js.Serialize(message), Encoding.UTF8, "application/json")
@@ -514,18 +514,18 @@ Public Class siteUsers
         If C.Tag <> "" Then
             text &= "<div class='log_cmpt_grp'>"
             If count > 10 Then
-                text &= "<a href='javascript:void(0)' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, "Unpin User", "Pin User") & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this, " & CInt(PopupView) & ");'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
+                text &= "<a href='javascript:void(0)' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, LabelMgr.GetText(LabelMgr.eType.Label, "Unpin User"), LabelMgr.GetText(LabelMgr.eType.Label, "Pin User")) & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this, " & CInt(PopupView) & ");'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
             End If
             text &= "<span class='log_cmpt_comp'>" & C.Tag & "</span><span class='log_cmpt_name'>" & name & "</span>"
         Else
             text &= "<div class='log_cmpt_grp no_group'>"
             If count > 10 Then
-                text &= "<a href='javascript:void(0)' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, "Unpin User", "Pin User") & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this, " & CInt(PopupView) & ");'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
+                text &= "<a href='javascript:void(0)' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, LabelMgr.GetText(LabelMgr.eType.Label, "Unpin User"), LabelMgr.GetText(LabelMgr.eType.Label, "Pin User")) & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this, " & CInt(PopupView) & ");'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
             End If
             text &= "<span class='log_cmpt_name'>" & name & "</span>"
         End If
         If PopupView = False AndAlso C.MasterUserID = UserID Then
-            text &= "<a href='javascript:void(0)' class='log_cmpt_edit' data-tooltip='Edit group name' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """, this);'><svg class='icon-pencil-square-o'><use xlink:href='/Content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>"
+            text &= "<a href='javascript:void(0)' class='log_cmpt_edit' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit group name") & "' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """, this);'><svg class='icon-pencil-square-o'><use xlink:href='/Content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>"
         End If
         text &= "</div>" 'end log_cmpt_grp
 
@@ -594,7 +594,7 @@ Public Class siteUsers
     End Function
 
     Public Shared Function ResetQuestions(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "ResetQuestions", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Skip)
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "ResetQuestions", 0, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"), SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Skip)
         If errorResponse IsNot Nothing Then
             Return errorResponse
         End If
@@ -683,18 +683,18 @@ Public Class siteUsers
                                     chkNotifyPaymentCompleteSMS OrElse
                                     chkNotifyIncomeSMS OrElse
                                     chkNotifyNewPayeeSMS) Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = "Mobile Phone number is required in order to activate SMS Notifications"})
+            errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "mobileMissing")})
         End If
         If U.Email = "" AndAlso (chkNotifyPaymentEmail OrElse
                                                                     chkNotifyPaymentCompleteEmail OrElse
                                                                     chkNotifyIncomeEmail OrElse
                                                                     chkNotifyNewPayeeEmail) Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = "Email Addreess is required in order to activate Email Notifications"})
+            errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "emailMissing")})
         End If
 
         If errors.Count = 0 Then
             If verificationNeeded Then
-                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "SaveNotifications", 0, "Authentication Needed", SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
+                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "SaveNotifications", 0, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"), SMS:=siteCommon.eAuthenticateRequest.Force, Email:=siteCommon.eAuthenticateRequest.Force, Questions:=siteCommon.eAuthenticateRequest.Force)
                 If errorResponse IsNot Nothing Then
                     Return errorResponse
                 End If
@@ -739,7 +739,7 @@ Public Class siteUsers
             Dim js As New Script.Serialization.JavaScriptSerializer()
             js.RecursionLimit = 500
             Dim message As New List(Of DataItem)
-            message.Add(New DataItem With {.ID = "info", .Value = "Notifications", .Value2 = "Notifications saved successfully"})
+            message.Add(New DataItem With {.ID = "info", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Notifications"), .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "notificationConfirmed")})
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             If saveUserNotification OrElse saveCustomerNotification Then
@@ -771,9 +771,9 @@ Public Class siteUsers
         html.Append("<table id='uPayeeRestrict' class='w100 styled tiny noAction'>
                 <thead>
                     <Tr>
-                        <th>Restricted</th>
-                        <th>Payee</th>
-                        <th>Type</th>
+                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Restricted") & "</th>
+                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Payee") & "</th>
+                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>
                     </tr>
                 </thead>")
 

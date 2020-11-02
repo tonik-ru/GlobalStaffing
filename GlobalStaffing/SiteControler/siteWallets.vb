@@ -184,7 +184,7 @@ Public Class siteWallets
 
         html.Append("<div class='app_pop_hdr'>")
         html.Append("<svg class='icon-giftcards mSleek_appIcon'><use xlink:href='/content/icons/icons.svg#icon-giftcards'></use></svg>")
-        html.Append("<h2 class='mSleek_title'>Fund Debit Card</h2>")
+        html.Append("<h2 class='mSleek_title'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Fund Debit Card") & "</h2>")
         html.Append("</div>") 'end app_pop_hdr
         html.Append("<div class='app_pop_content'>")
 
@@ -296,7 +296,7 @@ Public Class siteWallets
         html.Append("       <input type='hidden' name='hGuarantee' id='hGuarantee' value='1' onchange='tc(""transferfunds"", ""switch"")'/>")
         html.Append("   </div>") 'end col_Guarantee
         html.Append("   <div class='col col-6 col_Speed'>")
-        html.Append("       <span class='transferFunds_lbl'>Transfer Speed:
+        html.Append("       <span class='transferFunds_lbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Speed") & ":
                                 <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "Transfer Speed") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                             </span>
 
@@ -795,7 +795,7 @@ Public Class siteWallets
         html.Append("       <input type='hidden' name='hGuarantee' id='hGuarantee' value='1' onchange='tc(""transferfunds"", ""switch"")'/>")
         html.Append("   </div>") 'end col_Guarantee
         html.Append("   <div class='col col-6 col_Speed'>")
-        html.Append("       <span class='transferFunds_lbl'>Transfer Speed:
+        html.Append("       <span class='transferFunds_lbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Speed") & ":
                                 <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "Transfer Speed") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                             </span>
 
@@ -919,7 +919,7 @@ Public Class siteWallets
                 End If
             Else
                 If (WalletTo Is Nothing OrElse WalletTo.Type <> eAccountType.IncomeWallet) AndAlso fees > 0 Then
-                    Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, 0, fees)
+                    Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, 0, fees)
                     If avail < 0 Then
                         errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(fees))})
                     End If

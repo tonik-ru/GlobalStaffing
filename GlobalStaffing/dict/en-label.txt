@@ -35,12 +35,26 @@ Internal Invoice	Internal Invoice
 Transaction Details	Transaction Details
 Source Wallet	Source Wallet
 Destination Wallet	Destination Wallet
+Restrict Payees	Restrict Payees
+Change Password	Change Password
+Reset 2FA	Reset 2FA
+Remove From Here	Remove From Here
+Remove From All	Remove From All
+Edit group name	Edit group name
+
+Add Bank	Add Bank
+Add Wallet	Add Wallet
+Add App	Add App
+Add Card	Link New Debit Card
+Add Account	Add Account
+
 
 
 #placeholders
 pName	Name...
 pSendWyre Mask	SendWyre Mask
 pWalletAddress	Wallet Address...
+pWalletAddress2	Destination Addresss...
 pWalletBitpay	Bitpay Invoice
 pWalletDynamic	Dynamic Wallets
 pAccount Name	Account Name
@@ -48,6 +62,11 @@ hidden	hidden
 pSearch	Search...
 pOptional	optional
 pLimitAmount	Limit Amount...
+pSearchBanks	Search Banks...
+pSearchWallets	Search Wallets...
+pSearchApps	Search Apps...
+pSearchCards	Search Cards...
+
 
 
 #dashboard
@@ -62,6 +81,8 @@ enterwallet	Please enter a name for this wallet.
 #tranfer/pay popup
 Authentication Needed	Authentication Needed
 Transfer Funds	Transfer Funds
+Pay Bill	Pay Bill
+Fund Debit Card	Fund Debit Card
 From Account	From Account
 Select account	Select account
 Send Amount	Send Amount
@@ -69,6 +90,7 @@ hSendType.Sending	Sending
 hSendType.Receiving	Receiving
 Select an Asset	Select an Asset
 Guarantee Rate	Guarantee Rate
+Transfer Speed	Transfer Speed
 cboSpeed.Slow	Slow
 cboSpeed.Average	Average
 cboSpeed.Fast	Fast
@@ -78,6 +100,9 @@ Estimated Amount + fee	Estimated Amount + fee
 Estimated Amount	Estimated Amount
 Recipient	Recipient
 Receiving Amount	Receiving Amount
+Processing fee will apply	Processing fee will apply
+Last Paid Date	Last Paid Date
+Last Paid Amount	Last Paid Amount
 
 #account
 removeAccount	Are you sure you want to remove your account?
@@ -140,6 +165,11 @@ Pin on Dashbard	Pin on Dashbard
 Track Balances	Track Balances
 Wallet Export	Wallet Export
 Wallet	Wallet
+Add Your Bank Account	Add Your Bank Account
+Add Your First Wallet	Add Your First Wallet
+Add Your First App	Add Your First App
+Link Your Debit Card	Link Your Debit Card
+Add Your First Account	Add Your First Account
 
 
 #billing
@@ -153,6 +183,7 @@ Password	Password
 Email Code	Email Code
 SMS Code	SMS Code
 Token	Token
+Two-Factore Authontication	Two-Factore Authontication
 two-Factor authentication token	two-Factor authentication token
 security questions	security questions
 SMS Verification code	SMS Verification code
@@ -174,6 +205,7 @@ Every	Every
 Private	Private
 Public	Public
 Internal	Internal
+Sales	Sales
 Transfer Limits	Transfer Limits
 Settings	Settings
 Transfer Privacy	Transfer Privacy
@@ -214,6 +246,7 @@ Debits	Debits
 Debit	Debit
 Pending Refund	Pending Refund
 Started	Started
+day	day
 days	days
 hr	hr
 min	min
@@ -247,6 +280,32 @@ Exchange ID	Exchange ID
 Created by	Created by
 Decline	Decline
 Settlement	Settlement
+estimated based on	estimated based on 
+Note	Note
+
+
+#users
+Username	Username
+Invite Expires After	Invite Expires After
+Allow Transfers	Allow Transfers
+Allow Profiles	Allow Profiles
+Allow Recipients	Allow Recipients
+Allow Transactions	Allow Transactions
+Allow Users	Allow Users
+Allow Deposits	Allow Deposits
+Allow Internal	Allow Internal
+Master User	Master User
+passwordConfrimed	Password was reset successfully
+pinConfirmed	Pin was reset successfully
+2faConfirmed	Two-Factore Authontication code was reset successfully
+masterConfirmed	Master User was changed successfully
+Pin User	Pin User
+Unpin User	Unpin User
+Notifications	Notifications
+notificationConfirmed	Notifications saved successfully
+Restricted	Restricted
+Payee	Payee
+
 
 
 #grid

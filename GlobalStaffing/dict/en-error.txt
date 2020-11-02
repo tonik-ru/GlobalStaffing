@@ -8,7 +8,7 @@ transferToItself	Cannot tfransfer money to itself
 tranferBetweenEx	Cannot transfer money between Exchanges
 amountMustBeMin	Amount must be greater than $11
 amountMustBeMin2	Transfer Amount must be greater than 11 or Minimum Balance must be defined
-amountRequired	Amount required
+amountRequired	Amount is required
 NameRequired	Name is required
 accountNameRequired	Account Name is required
 appRequired	App is required
@@ -16,7 +16,9 @@ appNameRequired	App Name is required
 anotherAccount	Another Account already mapped to this wallet
 earnInterestedRequired	Earn Intrest selection is required
 walletRequired	Wallet Address is required
+walletRequired2	Destination Wallet Address is required
 walletInvalid	Wallet Address is not valid
+walletInvalid2	Destination Wallet Address is not valid
 walletExists	This Wallet already exists
 coinRequired	Coin is required
 coinRequired2	To Coin is required
@@ -54,6 +56,7 @@ invalidCoin	Only USDC allowed with withdrawal
 invalidCoin2	Only USDC allowed with Coinbase or SendWyre
 invalidWallet	Destination Wallet is not valid
 qbInvalidCoin	Sales QB is available for non-Anonymous with ETH based tokens
+qbNotLinked	Profile Is Not linked to Quickbooks. Sales Receipt cannot be synced
 exchangeMissing	Anonymous Feature requires secondary exchange app
 activeSchedules	XXX Active Payment Schedule(s) exists for [YYY] payee
 privateWire	Bany Wire Information available only for [Private] type
@@ -63,3 +66,24 @@ stopRequired	Stop Date is required
 stopGreaterStart	Stop Date must be greater than Start Date
 stopGreaterToday	Stop Date must be greater than Today
 paymentDateFuture	Payment Date must be in the future
+profileRequired	Profile Is required
+transferTypeRequired	Transfer Type Is required
+profileTypeRequired	Profile Type Is required
+invoiceRequired	Invoice Is required
+invalidSaleInvoiceAmount	total must equal Private Invoice total
+invalidInvoice	Not valid invoice ID
+invalidInvoiceAmount	Invoice Amount [XXX] should equal Transfer Amount [YYY]
+amountExceedsLimit	Amount exceeds allowed limit For XXX days
+salesRecieptRequired	Sales Receipt is required
+agreementRequired	Agreement URL Is missing
+timeExpired	Time expired.  Please try again
+invalidOldPassword	Old Password is not correct
+blankPassword	Password cannot be blank
+notMathcedPassword	Password don't match
+strongPassword	Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit
+invalidOldPin	Old PIN is incorrect
+notMatchedPin	PIN didn't match
+mobileMissing	Mobile Phone number is required in order to activate SMS Notifications
+emailMissing	Email Addreess is required in order to activate Email Notifications
+
+

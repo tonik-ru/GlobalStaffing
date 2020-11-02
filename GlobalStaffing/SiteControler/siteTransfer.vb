@@ -45,19 +45,19 @@ Public Class siteTransfer
             Select Case invCount
                 Case eInvoiceType.Private
                     If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice = False Then
-                        invName = "Invoice"
+                        invName = LabelMgr.GetText(LabelMgr.eType.Label, "Invoice")
                     Else
-                        invName = "Private Invoice"
+                        invName = LabelMgr.GetText(LabelMgr.eType.Label, "Private") & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Invoice")
                     End If
                     invoice = T.PrivateInvoice
                 Case eInvoiceType.Public
-                    invName = "Public Invoice"
+                    invName = LabelMgr.GetText(LabelMgr.eType.Label, "Public") & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Invoice")
                     invoice = T.PublicInvoice
                 Case eInvoiceType.Sale
-                    invName = "Sale Invoice"
+                    invName = LabelMgr.GetText(LabelMgr.eType.Label, "Sales") & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Invoice")
                     invoice = T.SaleInvoice
                 Case eInvoiceType.Internal
-                    invName = "Internal Invoice"
+                    invName = LabelMgr.GetText(LabelMgr.eType.Label, "Internal") & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Invoice")
                     invoice = T.InternalInvoice
                     If SessionBasket.CurrentVisitor.ActiveCustomer.Permission.AllowInternalInvoices = False Then
                         Continue For
@@ -111,7 +111,7 @@ Public Class siteTransfer
 
 
         If T.ProfileID <= 0 Then
-            errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Is required"})
+            errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "profileRequired")})
         Else
             Dim ProfileRow As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
             Dim Profile As DestinationProfile = New DestinationProfile(ProfileRow)
@@ -120,7 +120,7 @@ Public Class siteTransfer
             'End If
 
             If T.DestinationWallet <> "123" AndAlso Profile.Type <> 4 AndAlso Common.isValidCoinAddress(Profile.toCoinCode, T.DestinationWallet) = False Then
-                errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Destination Wallet is not valid"})
+                errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "invalidWallet")})
             End If
 
             If errors.Count = 0 Then
@@ -130,30 +130,29 @@ Public Class siteTransfer
                     PopulateInvoice(3, T)
                 End If
 
-                If T.TypeID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboType"), .Value = "Transfer Type Is required"})
-                If T.ProfileID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Type Is required"})
-                If T.PrivateInvoice.TotalNoFees = 0 Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Private Invoice Is required"})
+                If T.TypeID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboType"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "transferTypeRequired")})
+                If T.ProfileID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "profileTypeRequired")})
+                If T.PrivateInvoice.TotalNoFees = 0 Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "private") & " " & LabelMgr.GetText(LabelMgr.eType.Err, "invoiceRequired")})
             End If
 
             If errors.Count = 0 Then
                 If T.Amount = 0 Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount Is required"})
-                ElseIf T.Amount < 12 AndAlso ReservePoolMgr.ReserveType(Profile.Type, eTransactionType.Vendor, T.DestinationWallet, T.FromCoinCode, Profile.toCoinCode, Profile.Anonymous, Profile.withdrawExchangeID) <> ReservePoolMgr.eReserveType.NoReserve Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be greater than 11"})
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
+                ElseIf T.Amount <= 11 AndAlso ReservePoolMgr.ReserveType(Profile.Type, eTransactionType.Vendor, T.DestinationWallet, T.FromCoinCode, Profile.toCoinCode, Profile.Anonymous, Profile.withdrawExchangeID) <> ReservePoolMgr.eReserveType.NoReserve Then
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
                 Else
                     Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, T.Amount, T.EstimatedFees)
                     If avail < 0 Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(T.Amount + avail)})
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & " " & FormatCurrency(T.Amount + avail)})
                     End If
                 End If
             End If
             If errors.Count = 0 Then
-                If T.PrivateInvoice.Total >= SessionBasket.AvailableFunds Then errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds"})
-                If T.Amount <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = $"Private Invoice Amount ({T.PrivateInvoice.Total}) should equal Transfer Amount ({T.Amount})"})
+                If T.Amount <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "private") & " " & LabelMgr.GetText(LabelMgr.eType.Err, "invalidInvoiceAmount").Replace("XXX", T.PrivateInvoice.Total).Replace("YYY", T.Amount)})
             End If
             If errors.Count = 0 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
-                If T.PublicInvoice.Items.Count > 0 AndAlso T.PublicInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice2.1"), .Value = "Public Invoice total must equal Private Invoice total"})
-                If T.SaleInvoice.Items.Count > 0 AndAlso T.SaleInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Sale Invoice total must equal Private Invoice total"})
+                If T.PublicInvoice.Items.Count > 0 AndAlso T.PublicInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice2.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "public") & " " & LabelMgr.GetText(LabelMgr.eType.Err, "invalidSaleInvoiceAmount")})
+                If T.SaleInvoice.Items.Count > 0 AndAlso T.SaleInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "sale") & " " & LabelMgr.GetText(LabelMgr.eType.Err, "invalidSaleInvoiceAmount")})
             End If
             If errors.Count = 0 Then
 
@@ -161,30 +160,30 @@ Public Class siteTransfer
 
                     Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", T.ProfileID)})
                     If Profile.fiatLimit7Day > 0 AndAlso Profile.fiatLimit7Day < DT.Rows(0).Item("7Day") + T.Amount Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit For 7 days"})
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountExceedsLimit").Replace("XXX", 7)})
                     ElseIf Profile.fiatLimit30Day > 0 AndAlso Profile.fiatLimit30Day < DT.Rows(0).Item("30Day") + T.Amount Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit For 30 days"})
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds").Replace("XXX", 30)})
                     End If
                 End If
 
-                If errors.Count = 0 Then
-                    If Profile.Type = eDestinationProfileType.BitPay Then 'binance / bitpay
-                        If T.DestinationWallet.StartsWith("card:") Then
-                            Dim Card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = T.DestinationWallet.Replace("card:", ""))
-                            If Card.type = "fixed" Then
-                                If Card.amount.FirstOrDefault(Function(x) x = T.PrivateInvoice.TotalNoFees()) = 0 Then
-                                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be one of the following: $" & Join(Card.amount.Select(Function(x) x.ToString).ToArray, ", ")})
-                                End If
-                            Else
-                                If T.PrivateInvoice.TotalNoFees() < Card.minAmount OrElse T.PrivateInvoice.TotalNoFees() > Card.maxAmount Then
-                                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be between $" & Card.minAmount & " and $" & Card.maxAmount})
-                                End If
-                            End If
-                        ElseIf T.PrivateInvoice.TotalNoFees < 25 Then
-                            errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 25"})
-                        End If
-                    End If
-                End If
+                'If errors.Count = 0 Then
+                '    If Profile.Type = eDestinationProfileType.BitPay Then 'binance / bitpay
+                '        If T.DestinationWallet.StartsWith("card:") Then
+                '            Dim Card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = T.DestinationWallet.Replace("card:", ""))
+                '            If Card.type = "fixed" Then
+                '                If Card.amount.FirstOrDefault(Function(x) x = T.PrivateInvoice.TotalNoFees()) = 0 Then
+                '                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be one of the following: $" & Join(Card.amount.Select(Function(x) x.ToString).ToArray, ", ")})
+                '                End If
+                '            Else
+                '                If T.PrivateInvoice.TotalNoFees() < Card.minAmount OrElse T.PrivateInvoice.TotalNoFees() > Card.maxAmount Then
+                '                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be between $" & Card.minAmount & " and $" & Card.maxAmount})
+                '                End If
+                '            End If
+                '        ElseIf T.PrivateInvoice.TotalNoFees < 25 Then
+                '            errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 25"})
+                '        End If
+                '    End If
+                'End If
                 'If errors.Count = 0 Then
                 '    If Common.ConvertBoolean(Profile("useIntermediate")) = True AndAlso T.Amount > 11000 AndAlso Profile("type") <> 1 Then
                 '        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds $11,000 for selected Profile"})
@@ -192,15 +191,15 @@ Public Class siteTransfer
                 'End If
                 If errors.Count = 0 Then
                     If Profile.accountingCompanySale = "" AndAlso T.SaleInvoice.Items.Count > 0 Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Profile Is Not linked to Quickbooks. Sales Receipt cannot be synced"})
+                        errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "qbNotLinked")})
                     ElseIf Profile.accountingCompanySale <> "" AndAlso T.SaleInvoice.Items.Count = 0 Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Sales Receipt is required"})
+                        errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "salesRecieptRequired")})
                     End If
                 End If
                 If errors.Count = 0 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.IsAgreementNeeded AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements Then
                     Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & Profile.addressID)
                     If rows(0)("triggerID").ToString = "" Then
-                        errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Agreement URL Is missing"})
+                        errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "agreementRequired")})
                     End If
                 End If
                 If errors.Count = 0 Then
@@ -212,7 +211,7 @@ Public Class siteTransfer
                             AndAlso Profile.Type <> eDestinationProfileType.Withdraw Then 'not bitpay and not withdrawal -  needs valid wallet
 
                         If Common.isValidCoinAddress(Profile.toCoinCode, T.DestinationWallet) = False Then
-                            errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address Is invalid"})
+                            errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletInvalid")})
                         End If
                     End If
                 End If
@@ -222,7 +221,7 @@ Public Class siteTransfer
                                                                                                     New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
                                                                                                     New SqlParameter("@amount", T.Amount)})
                     If tierDT.Rows(0).Item(0).ToString <> "" Then
-                        errors.Add(New DataItem With {.ID = "critical", .Value = "Account Tier Error - " & tierDT.Rows(0).Item(0).ToString})
+                        errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTierError") & tierDT.Rows(0).Item(0).ToString})
                     End If
                 End If
 
@@ -333,11 +332,11 @@ Public Class siteTransfer
         Dim pRow As DataRow = Nothing
 
         If T Is Nothing Then
-            errors.Add(New DataItem With {.ID = "", .Value = "Time expired.  Please try again"})
+            errors.Add(New DataItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "timeExpired")})
         End If
 
         If errors.Count = 0 Then
-            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "invoicePay", T.Amount, "Authentication Needed")
+            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "invoicePay", T.Amount, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"))
             If errorResponse IsNot Nothing Then
                 Return errorResponse
             End If
@@ -347,7 +346,7 @@ Public Class siteTransfer
         If holdPayment Then
             Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
             If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = "Admin must confirm previous transcation before new transaction can be initiated"})
+                errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "adminMustConfirm")})
             End If
         End If
 
@@ -510,7 +509,7 @@ Public Class siteTransfer
             fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, ActiveCustomer.fiatCode, enteredAmount).GetAwaiter.GetResult())
         End If
 
-        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "quickPay", usdcAmount, "Authentication Needed")
+        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "quickPay", usdcAmount, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"))
         If errorResponse IsNot Nothing Then
             Return errorResponse
         End If
@@ -525,7 +524,7 @@ Public Class siteTransfer
                 info = Nothing
             End Try
             If info Is Nothing Then
-                errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = "Not valid invoice ID"})
+                errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "invalidInvoice")})
             Else
                 enteredAmount = info.Price
                 toCoin = info.Asset
@@ -535,32 +534,32 @@ Public Class siteTransfer
                 If Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw Then
                     'wallet not needed
                 Else
-                    errors.Add(New DataItem With {.ID = "txtToAddress", .Value = "Destination Wallet is required"})
+                    errors.Add(New DataItem With {.ID = "txtToAddress", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletRequired2")})
                 End If
             ElseIf Profile.toAddress.Replace("123", "") <> "" Then
                 toAddress = Profile.toAddress
             Else
                 toAddress = ReqParams("txtToAddress").Replace("123", "")
                 If toAddress <> "123" AndAlso Profile.Type <> eDestinationProfileType.BitPay AndAlso Common.isValidCoinAddress(toCoin, toAddress) = False Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtToAddress"), .Value = "Destination Wallet is not valid"})
+                    errors.Add(New DataItem With {.ID = FindKey("txtToAddress"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletInvalid2")})
                 End If
             End If
         End If
 
 
         If usdcAmount = 0 Then
-            errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount Is required"})
-        ElseIf usdcAmount < 11 Then
-            errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 11"})
+            errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
+        ElseIf usdcAmount <= 11 Then
+            errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
         Else
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             If Profile.fiatLimit7Day > 0 OrElse Profile.fiatLimit30Day > 0 Then
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", Profile.ID)})
                 If Profile.fiatLimit7Day > 0 AndAlso Profile.fiatLimit7Day < DT.Rows(0).Item("7Day") + usdcAmount Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit For 7 days"})
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountExceedsLimit").Replace("XXX", 7)})
                 ElseIf Profile.fiatLimit30Day > 0 AndAlso Profile.fiatLimit30Day < DT.Rows(0).Item("30Day") + usdcAmount Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit For 30 days"})
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountExceedsLimit").Replace("XXX", 30)})
                 End If
             End If
 
@@ -568,7 +567,7 @@ Public Class siteTransfer
                 If WalletFrom.Type = eAccountType.IncomeWallet Then
                     Dim avail As Decimal = SessionBasket.CheckAvailableFunds(ActiveCustomer, WalletFrom, fromAmount, Val(ReqParams("hFee")))
                     If avail < 0 Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer. Maximum Amount: " & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail)})
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail)})
                     End If
                 Else
                     Dim avail As Decimal = SessionBasket.CheckAvailableFunds(ActiveCustomer, WalletFrom, 0, fees)
@@ -611,7 +610,7 @@ Public Class siteTransfer
                                                                                                     New SqlParameter("@customerID", ActiveCustomer.ID),
                                                                                                     New SqlParameter("@amount", usdcAmount)})
                 If tierDT.Rows(0).Item(0).ToString <> "" Then
-                    errors.Add(New DataItem With {.ID = "critical", .Value = "Account Tier Error - " & tierDT.Rows(0).Item(0).ToString})
+                    errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTierError") & tierDT.Rows(0).Item(0).ToString})
                 End If
             End If
 
@@ -651,7 +650,7 @@ Public Class siteTransfer
         If holdPayment Then
             Dim mobileNumber As String = SessionBasket.SMSNotifications(ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
             If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = "Admin must confirm previous transcation before new transaction can be initiated"})
+                errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "adminMustConfirm")})
             End If
         End If
 
@@ -662,7 +661,7 @@ Public Class siteTransfer
             Dim fromCoin As String
 
             If WalletFrom.Type = eAccountType.Exchange Then
-                fromAddress = "accID:" & WalletFrom.ID
+                fromAddress = "accID: " & WalletFrom.ID
                 fromCoin = toCoin
             Else
                 fromAddress = WalletFrom.Address
@@ -800,7 +799,7 @@ Public Class siteTransfer
 
             Dim disclaimer As String = ""
             If ReqParams("cboCurrency") <> ActiveCustomer.coinCode Then
-                disclaimer = "<br/><span class='muted smaller'>(estimated based on " & enteredAmount & " " & ReqParams("cboCurrency") & ")</span>"
+                disclaimer = "<br/><span class='muted smaller'>(" & LabelMgr.GetText(LabelMgr.eType.Label, "estimated based on") & enteredAmount & " " & ReqParams("cboCurrency") & ")</span>"
             End If
             'Dim data As String = "[{""wallet"":""" & T.DestinationWallet & """,""walletname"":""" & Profile("name").ToString & """, ""walletdesc"":""" & Left(Profile("description").ToString, 25) & """, ""amount"":""" & FormatCurrency(T.Amount) & """}]"
             Dim out As New Confirmation With {.wallet = toAddress, .walletname = Profile.Name, .walletdesc = Left(profileRow("description").ToString, 25), .amount = FormatCurrency(fiatAmount) & disclaimer, .sourcewallet = WalletFrom.Address, .blockchain = "https://etherscan.io/address/" & WalletFrom.Address}
@@ -834,7 +833,7 @@ Public Class siteTransfer
             info = Nothing
         End Try
         If info Is Nothing Then
-            output.Errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = "Not valid invoice ID"})
+            output.Errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "invalidInvoice")})
         Else
             output.Amount = info.Price
             output.Asset = info.Asset
@@ -846,11 +845,11 @@ Public Class siteTransfer
                 usdcAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", output.Amount).GetAwaiter.GetResult())
             End If
             If SessionBasket.AvailableFunds(WalletFrom.Address, WalletFrom.CoinCode) < output.Amount Then
-                output.Errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = "Amount is required"})
+                output.Errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
             Else
                 Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, usdcAmount, Val(ReqParams("hFee")))
                 If avail < 0 Then
-                    output.Errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(usdcAmount + avail)})
+                    output.Errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & FormatCurrency(usdcAmount + avail)})
                 End If
             End If
 
@@ -1039,11 +1038,11 @@ Public Class siteTransfer
                 span = span.Subtract(New TimeSpan(Now.Ticks))
 
                 If span.TotalDays >= 1 Then
-                    output.Add("eta", Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours")
+                    output.Add("eta", Math.Floor(span.TotalDays) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "days") & " " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "hr"))
                 ElseIf span.TotalHours >= 1 Then
-                    output.Add("eta", Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes")
+                    output.Add("eta", Math.Floor(span.TotalHours) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "hr") & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "min"))
                 Else
-                    output.Add("eta", Math.Floor(span.TotalMinutes) & " minutes")
+                    output.Add("eta", Math.Floor(span.TotalMinutes) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "min"))
                 End If
             Else
                 output.Add("eta", "NOT VALID")
@@ -1118,7 +1117,7 @@ Public Class siteTransfer
             dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>" & Profile.toCoinCode & "</span>
                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                    <span class='gs_cm_title'>Select an Asset</span>" & dd & "
+                    <span class='gs_cm_title'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Select an Asset") & "</span>" & dd & "
                 </div>
               </div>"
         End If
@@ -1138,7 +1137,7 @@ Public Class siteTransfer
         html.Append("<div class='editModuleBody transfers_ob widget ns no-edge'>")
         html.Append("   <form name='frmEditQP' id='frmEditQP'>")
         html.Append("   <div class='app_pop_wrap'>")
-        html.Append("       <div class='app_pop_hdr d-none mdb'><img src='/Content/icons/app/pay-bill.svg' alt='Pay Bill' class='mSleek_appIcon' style='max-height:25px; max-width:20px;' /><h2 class='mSleek_title'>Pay Bill</h2></div>")
+        html.Append("       <div class='app_pop_hdr d-none mdb'><img src='/Content/icons/app/pay-bill.svg' alt='" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay Bill") & "' class='mSleek_appIcon' style='max-height:25px; max-width:20px;' /><h2 class='mSleek_title'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay Bill") & "</h2></div>")
 
         html.Append("           <div class='app_pop_content'>")
 
@@ -1157,10 +1156,10 @@ Public Class siteTransfer
                     </span>
                     <table class='lpiWrp AlignCenter'>
                     <tr>
-                        <td>Last Paid Date: <span class='lblLastPaidDate lpiamt'>" & If(Profile.lastTransaction > DateTime.MinValue, Profile.lastTransaction.ToShortDateString, "n/a") & "</span></td>
+                        <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Paid Date") & ": <span class='lblLastPaidDate lpiamt'>" & If(Profile.lastTransaction > DateTime.MinValue, Profile.lastTransaction.ToShortDateString, "n/a") & "</span></td>
                     </tr>
                     <tr>
-                        <td>Last Paid Amount: <span class='lpiamt'>" & If(Profile.lastTransaction > DateTime.MinValue, FormatCurrency(Profile.lastAmount), "n/a") & "</span></td>
+                        <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Paid Amount") & ": <span class='lpiamt'>" & If(Profile.lastTransaction > DateTime.MinValue, FormatCurrency(Profile.lastAmount), "n/a") & "</span></td>
                     </tr>
                     </table>
                 </div>
@@ -1173,26 +1172,18 @@ Public Class siteTransfer
                 </div>
                 
                 <div class='d-flex flex-vm gc_anonymdd mt-4_5 mb-5'>
-                    <Label Class='dt w100 text-left muted'>Transfer Speed:
-                        <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='Faster transaction will require more fee.<table class=""w100 styled tiny pl0 pr0 mt-2 mb-2""><tr><td><b>Slow</b></td><td>up to 12 hours</td></tr><tr><td><b>Average</b></td><td>up to 6 hours</td></tr><tr><td><b>Fast</b></td><td>up to 2 hour</td></tr><tr><td><b>Fastest</b></td><td>up to 30 min</td></tr></table>' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+                    <Label Class='dt w100 text-left muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Speed") & ":
+                        <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "Transfer Speed") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                     </label>
                     <div id ='sliderSpeed' class='dt cb'></div>
 
                     <select id ='cboSpeed' name='cboSpeed' class='d-none'>
-                        <option value='1'>Slow</option>
-                        <option value='2'>Average</option>
-                        <option value='3' selected>Fast</option>
-                        <option value='4'>Very Fast</option>
+                        <option value='1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Slow") & "</option>
+                        <option value='2'>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Average") & "</option>
+                        <option value='3' " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "></option>
+                        <option value='4'>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Very Fast") & "</option>
                     </select>
                 </div>
-
-                    <select id ='cboFixed' name='cboFixed'>
-                        <option value='0'>Fiat</option>
-                        <option value='1'>Fixed</option>
-                        <option value='2'>From Amount locked</option>
-                        <option value='3'>To Amount locked</option>
-                    </select>
-
             </div>
 
             
@@ -1211,12 +1202,12 @@ Public Class siteTransfer
             </div>
 
             <div class='transfers_sumBox dt w100 cb'>
-                <span class='feeTerm' data-init='*Processing fee will apply.'>*Processing fee will apply.</span>
+                <span class='feeTerm' data-init='*Processing fee will apply.'>*" & LabelMgr.GetText(LabelMgr.eType.Label, "Processing fee will apply") & ".</span>
                 <span class='bp_amnt'></span>
                 <span class='feeTermEst'></span>
                 <span class='bp_msg'></span>
             </div>")
-            html.Append("<Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='" & securityType & "' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this, true);'>Pay</button>")
+            html.Append("<Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='" & securityType & "' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this, true);'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay") & "</button>")
 
         Else
             html.Append("     
@@ -1233,11 +1224,11 @@ Public Class siteTransfer
                     </span>
                     <table class='lpiWrp AlignCenter'>
                     <tr>
-                        <td>Last Paid Date: <span class='lblLastPaidDate lpiamt'>" & If(Profile.lastTransaction > DateTime.MinValue, Profile.lastTransaction.ToShortDateString, "n/a") & "</span></td>
-                        <td>Anonymous: <span class='lpiamt'>" & If(Profile.Anonymous <> eAnonymousType.None, "Yes", "No") & "</span></td>
+                        <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Paid Date") & ": <span class='lblLastPaidDate lpiamt'>" & If(Profile.lastTransaction > DateTime.MinValue, Profile.lastTransaction.ToShortDateString, "--") & "</span></td>
+                        <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous") & ": <span class='lpiamt'>" & If(Profile.Anonymous <> eAnonymousType.None, LabelMgr.GetText(LabelMgr.eType.Label, "Yes"), LabelMgr.GetText(LabelMgr.eType.Label, "No")) & "</span></td>
                     </tr>
                     <tr>
-                        <td>Last Paid Amount: <span class='lpiamt'>" & If(Profile.lastTransaction > DateTime.MinValue, FormatCurrency(Profile.lastAmount), "n/a") & "</span></td>
+                        <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Paid Amount") & ": <span class='lpiamt'>" & If(Profile.lastTransaction > DateTime.MinValue, FormatCurrency(Profile.lastAmount), "--") & "</span></td>
                     </tr>
                     </table>
                 </div>
@@ -1287,12 +1278,12 @@ Public Class siteTransfer
 
 
             html.Append(If(Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw, "",
-                If(Profile.toAddress.Replace("123", "") = "", "<span class='transferFunds_lbl'>Destination Wallet</span> <input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control s__2 mb-4 req'/>", "")) & "
+                If(Profile.toAddress.Replace("123", "") = "", "<span class='transferFunds_lbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Destination Wallet") & "</span> <input type='text' id='txtToAddress' name='txtToAddress' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletAddress2") & "' class='form-control s__2 mb-4 req'/>", "")) & "
                 ")
 
 
             html.Append("<span class='transferFunds_lbl fl cl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Send Amount") & "
-                        <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='Set send type to receiving to...' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+                        <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "sendDirectionInfo") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                     </span>")
             html.Append("<div class='transferFunds_afill fr cr db mt--1 mmt--2-5'>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""25"")' class='btn btn-default btn-xxs'>25%</a>
@@ -1318,12 +1309,12 @@ Public Class siteTransfer
             dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-update2='CoinCurrency' data-open-pos='left middle' data-selectclose>
                 <span>" & fromCurrency & "</span>
                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast transAssetsOpt'>
-                    <span class='gs_cm_title'>Select an Asset</span>" & dd & "
+                    <span class='gs_cm_title'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Select an Asset") & "</span>" & dd & "
                 </div>
               </div>"
             html.Append("<div class='mod_input_w_dd s__2 transfers_amount_box mb-4'>")
             html.Append(sendAmount)
-            html.Append("<span class='txtAmountWrap'><input inputmode='decimal' name='txtAmount' id='txtAmount' autocomplete='off' type='number' class='form-control req' placeholder='Amount' onkeyup='tc(""paybill"", event)' onchange='tc(""paybill"", event)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'></span>
+            html.Append("<span class='txtAmountWrap'><input inputmode='decimal' name='txtAmount' id='txtAmount' autocomplete='off' type='number' class='form-control req' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "' onkeyup='tc(""paybill"", event)' onchange='tc(""paybill"", event)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'></span>
                     " & dd & "
                 </div>")
 
@@ -1331,20 +1322,20 @@ Public Class siteTransfer
             html.Append("<div class='row mb-4'>")
             html.Append("   <div class='col col-6 col_Guarantee'>")
             html.Append("       <span class='transferFunds_lbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Guarantee Rate") & "
-                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='Guaranteed rate is...' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "Guarantee") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                             </span>")
             html.Append("       <div class='gsContextMenu transAssetsMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='hGuarantee' data-selectclose>
-                                <span><svg class='icon-unlock-alt svg-18 muted mr-1'><use xlink:href='/Content/icons/icons.svg#icon-unlock-alt'></use></svg> No</span>
+                                <span><svg class='icon-unlock-alt svg-18 muted mr-1'><use xlink:href='/Content/icons/icons.svg#icon-unlock-alt'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "No") & "</span>
                                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                    <a href='javascript:void(0)' value='1' class='gs_cm_item'><svg class='icon-unlock-alt svg-18 muted mr-1'><use xlink:href='/Content/icons/icons.svg#icon-unlock-alt'></use></svg> No</a>
-                                    <a href='javascript:void(0)' value='2' class='gs_cm_item'><svg class='icon-lock svg-18 mr-1'><use xlink:href='/Content/icons/icons.svg#icon-lock'></use></svg> Yes</a>
+                                    <a href='javascript:void(0)' value='1' class='gs_cm_item'><svg class='icon-unlock-alt svg-18 muted mr-1'><use xlink:href='/Content/icons/icons.svg#icon-unlock-alt'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "No") & "</a>
+                                    <a href='javascript:void(0)' value='2' class='gs_cm_item'><svg class='icon-lock svg-18 mr-1'><use xlink:href='/Content/icons/icons.svg#icon-lock'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Yes") & "</a>
                                 </div>
                             </div>")
             html.Append("       <input type='hidden' name='hGuarantee' id='hGuarantee' value='1' onchange='tc(""paybill"", ""switch"")'/>")
             html.Append("   </div>") 'end col_Guarantee
             html.Append("   <div class='col col-6 col_Speed'>")
-            html.Append("       <span class='transferFunds_lbl'>Transfer Speed
-                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='Faster transaction will require more fee.<table class=""w100 styled tiny pl0 pr0 mt-2 mb-2""><tr><td><b>Slow</b></td><td>up to 12 hours</td></tr><tr><td><b>Average</b></td><td>up to 6 hours</td></tr><tr><td><b>Fast</b></td><td>up to 2 hour</td></tr><tr><td><b>Fastest</b></td><td>up to 30 min</td></tr></table>' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+            html.Append("       <span class='transferFunds_lbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Speed") & "
+                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "Transfer Speed") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                             </span>
 
                             <div class='gsContextMenu transAssetsMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboSpeed' data-selectclose>
@@ -1415,7 +1406,7 @@ Public Class siteTransfer
         html.Append("</div>") 'end editModuleBody
 
         html.Append("<div class='editModuleFooter widget minimal'>")
-        html.Append("<a href='javascript:void(0)' id='initiateTransferBtn' Class='btn btn-primary' onclick='pa(""quickpay"")'>Pay</a>")
+        html.Append("<a href='javascript:void(0)' id='initiateTransferBtn' Class='btn btn-primary' onclick='pa(""quickpay"")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay") & "</a>")
         html.Append("<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel") & "</a>")
         html.Append("</div>") 'end editModuleFooter
 

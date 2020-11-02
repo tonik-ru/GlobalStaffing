@@ -725,8 +725,12 @@ Public Class SessionBasket
                     Using CN
                         Dim DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
 
-                        Dim value As Decimal = DT.Rows(0)("availableFiat")
+                        Dim value As Decimal = Math.Floor(DT.Rows(0)("availableFiat") * 100) / 100
                         Dim coin = New CryptoCoin With {.CoinCode = CoinCode}
+
+                        If coin.isStableCoin Then
+                            value = Math.Floor(value * 100) / 100
+                        End If
 
                         Item = New WalletBalance() With {.CoinCode = CoinCode,
                                                         .availableCoin = DT.Rows(0)("availableCoin"), 'value3
