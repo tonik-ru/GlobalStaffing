@@ -3379,6 +3379,7 @@ var transfersCalculate = {
         let el_toID = "";
         let AMOUNT = "";
         let CoinFromV = "";
+        let el_coinFrom = "";
         let el_coinTo = "";
         let CoinToV = "";
         let el_cboCurrency = "";
@@ -3390,6 +3391,7 @@ var transfersCalculate = {
             AMOUNT = x0(".OverlayBox #txtAmount");
             CoinFromV = x0(".OverlayBox #CoinFrom").value;
             el_coinTo = x0(".OverlayBox #CoinTo");
+            el_coinFrom = x0(".OverlayBox #CoinFrom");
             CoinToV = x0(".OverlayBox #CoinTo").value;
             el_cboCurrency = x0(".OverlayBox #cboCurrency");
             el_CoinCurrency = x0(".OverlayBox #CoinCurrency");
@@ -3400,6 +3402,7 @@ var transfersCalculate = {
             AMOUNT = x0(".pageWrap .txtAmountInvoice");
             CoinFromV = x0(".pageWrap #CoinFrom").value;
             el_coinTo = x0(".pageWrap #CoinTo");
+            el_coinFrom = x0(".pageWrap #CoinFrom");
             CoinToV = x0(".pageWrap #CoinTo").value;
             el_cboCurrency = x0(".pageWrap #cboCurrency");
             el_CoinCurrency = x0(".pageWrap #CoinCurrency");
@@ -3477,9 +3480,8 @@ var transfersCalculate = {
                 let cboFromSelected = cboFrom.options[cboFrom.selectedIndex];
                 // Update Server Fields
 
-                CoinFrom.value = cboFromSelected.getAttribute("data-asset");
+                el_coinFrom.value = cboFromSelected.getAttribute("data-asset");
                 el_fromID.value = cboFromSelected.value;
-
                 tc("clearamount");
                 tc("matchassets", "switch");
                 tc("setmaximums");
