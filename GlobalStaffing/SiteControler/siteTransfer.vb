@@ -996,23 +996,37 @@ Public Class siteTransfer
 
 
         If amount <= 0 OrElse fees Is Nothing Then
+
             output.Add("fromAmountFiat", 0)
             output.Add("fromAmount", 0)
             output.Add("fromAmountFiatTotal", 0)
 
             output.Add("toAmountFiat", 0)
             output.Add("toAmount", 0)
-        Else ' Direction = Sending
+            output.Add("toAmountFiatTotal", 0)
+        ElseIf Direction = eTransferDirection.Sending Then
             output.Add("fromAmountFiat", fiatAmount)
             If CoinFrom.CoinCode = CoinCurrency.CoinCode Then
                 output.Add("fromAmount", amount)
             Else
                 output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
             End If
-            output.Add("fromAmountFiatTotal", fiatAmount - fiatFeesSending)
+            output.Add("fromAmountFiatTotal", fiatAmount + fiatFeesSending)
 
             output.Add("toAmountFiat", fiatAmount)
             output.Add("toAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fiatFeesReceiving).GetAwaiter.GetResult()))
+            output.Add("toAmountFiatTotal", fiatAmount - fiatFeesReceiving)
+        Else
+            output.Add("fromAmountFiat", fiatAmount)
+            output.Add("fromAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
+            output.Add("fromAmountFiatTotal", fiatAmount + fiatFeesSending)
+
+            output.Add("toAmountFiat", fiatAmount)
+            If CoinTo.CoinCode = CoinCurrency.CoinCode Then
+                output.Add("toAmount", amount)
+            Else
+                output.Add("toAmount", CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult()))
+            End If
             output.Add("toAmountFiatTotal", fiatAmount - fiatFeesReceiving)
         End If
 
