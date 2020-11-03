@@ -107,9 +107,9 @@ Public Class Wallets
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
         html.Append("<span class='h6 t-6 mb-3 db mh5 mAlignCenter scaleInSlight'>Recent Transactions</span>")
-        html.Append("<div class='grid_regular w_recenttbl shadow-normal scaleInSlight_2'>")
+        html.Append("<div class='grid_regular w_recenttbl scaleInSlight_2'>")
         html.Append(
-                    "    <Table Class=""cell-valignMiddle"">" &
+                    "    <Table Class=""cell-valignMiddle shadow-normal"">" &
                     "        <thead>" &
                     "            <th >Date</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Account</th>" &

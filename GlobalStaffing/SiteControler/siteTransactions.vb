@@ -495,7 +495,7 @@ Public Class siteTransactions
 
         If res.Data.TransactionList.Count = 0 Then
             html.Append(
-                        "    <Table Class=""cell-valignMiddle"">
+                        "    <Table Class=""cell-valignMiddle shadow-normal"">
                                 <thead>
                                 <tbody>
                                     <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "No records were found") & "</th>
@@ -503,7 +503,7 @@ Public Class siteTransactions
                             </table>")
         Else
             html.Append(
-                    "    <Table Class=""cell-valignMiddle"">" &
+                    "    <Table Class=""cell-valignMiddle shadow-normal"">" &
                     "        <thead>" &
                     "            <th Class="""">Date</th>" &
                     "            <th Class=""text-center"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
@@ -564,7 +564,7 @@ Public Class siteTransactions
              "    </table>")
         End If
 
-        Return "<div Class='grid_regular w_recenttbl borderRadius shadow-normal'>" &
+        Return "<div Class='grid_regular w_recenttbl borderRadius'>" &
             html.ToString &
             "</div>"
     End Function

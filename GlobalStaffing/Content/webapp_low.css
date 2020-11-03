@@ -166,7 +166,7 @@ body.mobileSleek .editModuleBody .trans_speed { height: 40px; margin-top: 0; }
 .newAccTypeBox a svg { display: table; margin: 5px auto 15px; fill: #9da1ca; width: 30px; height: 30px; }
 
 /* DASHBOARD */
-.dashAccPin { display: none; position: absolute; top: calc(50% - 10px); right: 53px; color: #92a0b1; transition: none !important; }
+.dashAccPin { display: none; position: absolute; top: calc(50% - 8px); right: 53px; color: #92a0b1; transition: none !important; }
 .dashAccPin svg { transition: none !important; width:18px; height:18px;}
 .unpinned .dashAccPin { color: #d6dbe2; }
 .dashAccountsList.reodering .dashAccPin { display: block; }
@@ -175,7 +175,7 @@ body.mobileSleek .editModuleBody .trans_speed { height: 40px; margin-top: 0; }
 .dashAccountsList.reodering .dashAcc .walletBox { margin-bottom: 0; }
 .dashAccountsList.reodering .w_top_right { display: none; }
 .dashAccountsList.reodering .walletBox .title-bar { padding: 10px; min-height: 61px; }
-.dashAccountsList.reodering .dashAcc:after { content: ""; background: url(/Content/icons/move-updown.svg) center center no-repeat; background-size: 18px 18px; display: block; width: 20px; height: 35px; position: absolute; top: calc(50% - 20px); right: 15px; z-index: 10; }
+.dashAccountsList.reodering .dashAcc:after { content: "::"; background-size: 18px 18px; display: block; width: 20px; height: 35px; position: absolute; top: calc(50% - 20px); right: 15px; z-index: 10; font-size: 16px; color: #a1abc1; font-weight: 600; letter-spacing: 2px; top: calc(50% - 13px); display: block; height: 27px; vertical-align: middle; } }
 .dashAccountsList.reodering .edit-wallet-name-icon { display: block; }
 
 /* TRANSACTIONS */
@@ -471,12 +471,13 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 
 
     /* DASHBOARD */
-    .dashAccountsList.reodering .walletBox .title-bar .w_icon { display:none; }
+    .dashAccountsList.reodering .dashAcc:after { right: auto; left: 18px;}
+    .dashAccountsList.reodering .walletBox .title-bar .w_icon { display: none; }
     .dashAccountsList.reodering .w_currency svg { display: inline-block; width: 14px; height: 14px; margin-right: 5px; position: relative; top: -1px; }
-    .dashAccountsList.reodering .walletBox .title-bar .dash_wal_hdr { padding-left: 38px; }
-    .dashAccountsList.reodering .walletBox.checking .title-bar .dash_wal_hdr, .dashAccountsList.reodering .walletBox.rewardsaccount .title-bar .dash_wal_hdr { padding-left: 10px; }
+    .dashAccountsList.reodering .walletBox .title-bar .dash_wal_hdr { padding-left: 30px; }
+    .dashAccountsList.reodering .walletBox.checking .title-bar .dash_wal_hdr, .dashAccountsList.reodering .walletBox.rewardsaccount .title-bar .dash_wal_hdr { padding-left: 30px; }
 
-    .dashAccPin { right: auto; left: 15px; }
+    .dashAccPin { right: 15px; left: auto; }
     .dashAccPin svg { width:19px; height:19px;}
 
     /* ALL TYPES OF TRANSFERS POPUPS */

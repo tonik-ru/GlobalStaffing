@@ -3465,6 +3465,8 @@ var transfersCalculate = {
         let transfers_send_fee = x0(".transfers_send_fee");
         let transfers_receive_fee = x0(".transfers_receive_fee");
 
+        let dataDecimals = "2";
+
         if (isMobile) {
             reFocusInput = false;
             if (event instanceof KeyboardEvent) {
@@ -3582,7 +3584,7 @@ var transfersCalculate = {
                 hSendType = x0("#hSendType").value || "1";
 
                 let avAssetsList = [];
-                let cryptoElement = "";
+                let activeAsset = "";
                 assetDDItems.forEach(function (asset) {
                     let assetType = asset.getAttribute("data-assettype");
                     var assetV = asset.getAttribute("value");
@@ -3599,6 +3601,7 @@ var transfersCalculate = {
                     }
                 });
 
+                /* remove crypto coin when fiat default 1:1 to crypto */
                 if (avAssetsList.includes(currencyAbbr) && avAssetsList.includes(hCryptoDefault)) {
                     assetDDItems.forEach(function (asset) {
                         var assetV = asset.getAttribute("value");
@@ -3633,6 +3636,13 @@ var transfersCalculate = {
                         el_CoinCurrency.value = CoinToV;
                         updateContextMenu(el_CoinCurrency.id, el_CoinCurrency.value)
                     }
+                    // populate dataDecimals to be applied to cboCurrency for later rounding
+                    if (CoinToV != "") {
+                        activeAsset = assetDD.querySelector(".gs_cm_item[value='" + CoinToV + "']");
+                        if (activeAsset) {
+                            dataDecimals = activeAsset.getAttribute("data-decimals");
+                        }
+                    }
                 } else if (hSendType == "1" && CoinFromV != "") {
                     if (el_cboCurrency) {
                         el_cboCurrency.value = CoinFromV;
@@ -3642,8 +3652,17 @@ var transfersCalculate = {
                         el_CoinCurrency.value = CoinFromV;
                         updateContextMenu(el_CoinCurrency.id, el_CoinCurrency.value)
                     }
+                    // populate dataDecimals to be applied to cboCurrency for later rounding
+                    if (CoinFromV != "") {
+                        activeAsset = assetDD.querySelector(".gs_cm_item[value='" + CoinFromV + "']");
+                        if (activeAsset) {
+                            dataDecimals = activeAsset.getAttribute("data-decimals");
+                        }
+                    }
                 }
-
+                if (el_cboCurrency) {
+                    el_cboCurrency.setAttribute("data-decimals", dataDecimals);
+                }
 
                 break;
             case "sendamounttype":
@@ -4076,7 +4095,6 @@ function tcPopulate(data) {
     if (el_cboCurrency) {
         decimalLength = cboCurrency.getAttribute("data-decimals");
     }
-
 
     /* save amount in local storage for confirmation/2fa */
     localStorage.setItem("sendAmount", fromAmountFiat);
