@@ -2416,15 +2416,15 @@ Public Class SessionBasket
             Dim gas = GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed) * transfers
             If IncludeProfit Then
                 If Direction = eTransferDirection.Sending Then
-                    output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) 'true exchange cost
-                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + gas - output.ReceivingFee
+                    output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction) 'true exchange cost
+                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction) + gas
                 ElseIf Direction = eTransferDirection.Receiving Then
-                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + gas
+                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction) + gas
                     output.ReceivingFee = 0
                 End If
             Else
                 If Direction = eTransferDirection.Sending Then
-                    output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode)
+                    output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction)
                     output.SendingFee = gas
                 Else
                     output.ReceivingFee = 0
@@ -2591,7 +2591,7 @@ Public Class SessionBasket
 
 
 
-    Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), fiatGrossAmount As Decimal, fiatReserveAmount As Decimal, Anonymous As eAnonymousType, CardFill As Boolean, TransactionID As Integer, WithdrawExchange As ExchangeService.Exchange, toCoinCode As String) As Decimal
+    Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), fiatGrossAmount As Decimal, fiatReserveAmount As Decimal, Anonymous As eAnonymousType, CardFill As Boolean, TransactionID As Integer, WithdrawExchange As ExchangeService.Exchange, toCoinCode As String, Direction As eTransferDirection) As Decimal
         Dim tempFees As Decimal = fiatReserveAmount
         Dim withdrawFees As Decimal = 0
 
@@ -2664,7 +2664,11 @@ Public Class SessionBasket
                     End If
             End Select
 
-            Return Math.Ceiling((output + outputWithdrawl + withdrawFees) * 100) / 100
+            If Direction = eTransferDirection.Sending Then
+                Return Math.Ceiling((output + outputWithdrawl) * 100) / 100
+            Else
+                Return Math.Ceiling((output + outputWithdrawl + withdrawFees) * 100) / 100
+            End If
         End If
     End Function
 

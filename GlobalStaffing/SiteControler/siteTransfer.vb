@@ -692,7 +692,9 @@ Public Class siteTransfer
                 End If
                 params.Add(New SqlParameter("@fromAmount", convertedAmount))
                 params.Add(New SqlParameter("@fromAmountFixed", 1))
-                params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
+                If Direction = eTransferDirection.Sending Then
+                    params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
+                End If
             End If
             If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Receiving OrElse Gurantee) Then
                 Dim convertedAmount As Decimal
@@ -703,7 +705,13 @@ Public Class siteTransfer
                 End If
                 params.Add(New SqlParameter("@toAmount", convertedAmount))
                 params.Add(New SqlParameter("@toAmountFixed", 1))
-                params.Add(New SqlParameter("@fromAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
+                If Direction = eTransferDirection.Receiving Then
+                    params.Add(New SqlParameter("@fromAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
+                End If
+            End If
+            If CoinCurrency.isFiat Then
+                params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
+                params.Add(New SqlParameter("@fromAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
             End If
 
             params.Add(New SqlParameter("@fromAmountFiat", fiatAmount))
@@ -910,6 +918,8 @@ Public Class siteTransfer
         Dim CoinTo As GlobalStaffingCrypto.CryptoCoin
         Dim CoinCurrency As GlobalStaffingCrypto.CryptoCoin
         Dim Profile As DataRow = Nothing
+        Dim Direction As eTransferDirection = Val(ReqParams("hSendType"))
+        Dim Gurantee As Boolean = (ReqParams("hGuarantee") = "2")
 
         If ReqParams("hProfileID") <> "" Then
             Profile = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
@@ -951,6 +961,7 @@ Public Class siteTransfer
         Dim fiatFeesSending As Decimal
         Dim fiatFeesReceiving As Decimal
 
+
         If errors.Count = 0 Then
             If CoinCurrency.CoinCode = "USDC" Then
                 usdcAmount = amount
@@ -970,7 +981,7 @@ Public Class siteTransfer
                                         CoinTo,
                                         usdcAmount,
                                         True,
-                                        Val(ReqParams("cboSpeed")), eTransferDirection.Sending, False)
+                                        Val(ReqParams("cboSpeed")), Direction, Gurantee)
 
             If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
                 fiatAmount = usdcAmount
@@ -978,8 +989,8 @@ Public Class siteTransfer
                 fiatFeesReceiving = fees.ReceivingFee
             Else
                 fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, usdcAmount).GetAwaiter.GetResult())
-                fiatFeesSending = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fiatFeesSending).GetAwaiter.GetResult())
-                fiatFeesReceiving = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fiatFeesReceiving).GetAwaiter.GetResult())
+                fiatFeesSending = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees.SendingFee).GetAwaiter.GetResult())
+                fiatFeesReceiving = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees.ReceivingFee).GetAwaiter.GetResult())
             End If
         End If
 
