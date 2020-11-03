@@ -3768,7 +3768,8 @@ var transfersCalculate = {
                             let dMax = data["maxCoinCurrency"] || "";
                             let dLength = el_cboCurrency.getAttribute("data-decimals") || 8;
                             if (dMax != "" && passAmount) {
-                                AMOUNT.value = Math.fixRounding(dMax, dLength) * parseInt(passAmount) / 100;
+                                let number = dMax * parseInt(passAmount) / 100
+                                AMOUNT.value = Math.fixRounding(number, dLength);
                                 let newEvent = new Event('keyup');
                                 AMOUNT.dispatchEvent(newEvent);
                             }
