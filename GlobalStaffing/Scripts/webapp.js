@@ -4020,27 +4020,61 @@ function tcPopulate(data) {
     let toAmountFiat = data['toAmountFiat'] || "";
     let toAmountFiatTotal = data['toAmountFiatTotal'] || "";
     let toAmount = data['toAmount'] || "";
-    let el_cboCurrency = x0("#cboCurrency");
     let decimalLength = 2; 
+
+    let ob = x0(".OverlayBox");
+    let isPopup = true;
+    if (x0(".txtAmountInvoice") && !ob) {
+        isPopup = false;
+    }
+
+    let el_fromID = "";
+    let el_toID = "";
+    let el_coinFrom = "";
+    let el_coinTo = "";
+    let el_cboCurrency = "";
+    let el_CoinCurrency = "";
+    let el_transAmount = "";
+    let el_hFee = "";
+
+    if (isPopup) {
+        el_fromID = x0(".OverlayBox #fromID");
+        el_toID = x0(".OverlayBox #toID");
+        el_coinTo = x0(".OverlayBox #CoinTo");
+        el_coinFrom = x0(".OverlayBox #CoinFrom");
+        el_cboCurrency = x0(".OverlayBox #cboCurrency");
+        el_CoinCurrency = x0(".OverlayBox #CoinCurrency");
+        el_transAmount = x0(".OverlayBox #hTransactionAmount");
+        el_hFee = x0(".OverlayBox #hFee");
+    } else {
+        el_fromID = x0(".pageWrap #fromID");
+        el_toID = x0(".pageWrap #toID");
+        el_coinTo = x0(".pageWrap #CoinTo");
+        el_coinFrom = x0(".pageWrap #CoinFrom");
+        el_cboCurrency = x0(".pageWrap #cboCurrency");
+        el_CoinCurrency = x0(".pageWrap #CoinCurrency");
+        el_transAmount = x0(".pageWrap #hTransactionAmount");
+        el_hFee = x0(".pageWrap #hFee");
+    }
+
     if (el_cboCurrency) {
         decimalLength = cboCurrency.getAttribute("data-decimals");
     }
 
-/* save amount in local storage for confirmation/2fa */
+
+    /* save amount in local storage for confirmation/2fa */
     localStorage.setItem("sendAmount", fromAmountFiat);
 
-    if (fromFees != "") {
-        x0("#hFee").value = fromFees;
-    } else if (toFees != "") {
-       // x0("#hFee").value = toFees;
+    if (fromFees != "" && el_hFee) {
+        el_hFee.value = fromFees;
     }
 
-    x0("#fromID").value = fromIDdata;
-    x0("#toID").value = toID;
-    x0("#CoinFrom").value = CoinFrom;
-    x0("#CoinTo").value = CoinTo;
-    x0("#CoinCurrency").value = CoinCurrency;
-    x0("#hTransactionAmount").value = fromAmountFiat;
+    el_fromID.value = fromIDdata;
+    el_toID.value = toID;
+    el_coinFrom.value = CoinFrom;
+    el_coinTo.value = CoinTo;
+    el_CoinCurrency.value = CoinCurrency;
+    el_transAmount.value = fromAmountFiat;
 
     /* Render Summary Box */
     let transfers_send_est = x0(".transfers_send_est");
@@ -4076,7 +4110,6 @@ function tcPopulate(data) {
         x0(".transfers_receive_est_coin").style.display = "";
     }    
 
-    let ob = x0(".OverlayBox");
     if (ob) {
         overlayBox.resize();
         overlayBox.setsize();
