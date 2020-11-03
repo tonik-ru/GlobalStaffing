@@ -1158,10 +1158,10 @@
                             $.ajax({
                                 type: "POST",
                                 url: "/api/Site/transferTransferETA",
-                                data: "txtAmount=" + element.value + "&hProfileID=" + profile + "&cboSpeed=" + cboSpeedInvoice,
+                                data: "txtAmount=" + element.value + "&hProfileID=" + profile + "&cboSpeed=" + cboSpeedInvoice + "&hSendType=1",
                                 success: function (data) {
                                     let comp = data.eta;
-                                    let total = data.total || "";
+                                    let total = data.fromAmountFiat || "";
                                     c.innerHTML = comp;
                                     /* save amount in local storage for confirmation/2fa */
                                     localStorage.setItem("sendAmount", data.amount);
@@ -1172,9 +1172,10 @@
                                     if (total != "") {
                                         x0("#trTotalAmount").innerHTML = "Total Amount: <b>" + formatter(total) + "</b>";
                                     }
-                                    x0("#hFee").value = data.fees;
-                                    x0("#hTransactionAmount").value = data.amount;
-                                    x0("#trEstimateTotal").innerHTML = "Estimated Fee: <b>" + formatter(data.fees) + "</b>";
+
+                                    x0("#hFee").value = data.fromFees;
+                                    x0("#hTransactionAmount").value = data.fromAmountFiat;
+                                    x0("#trEstimateTotal").innerHTML = "Estimated Fee: <b>" + formatter(data.fromFees) + "</b>";
 
                                     /* populate extra fields */
                                     document.getElementById("fromID").value = data.fromID;
