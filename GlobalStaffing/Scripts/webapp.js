@@ -3425,6 +3425,7 @@ var transfersCalculate = {
         let el_cboCurrency = "";
         let el_CoinCurrency = "";
         let el_hProfileID = "";
+        let el_hProfileIDV = "";
         if (isPopup) {
             el_fromID = x0(".OverlayBox #fromID");
             el_toID = x0(".OverlayBox #toID");
@@ -3447,6 +3448,10 @@ var transfersCalculate = {
             el_cboCurrency = x0(".pageWrap #cboCurrency");
             el_CoinCurrency = x0(".pageWrap #CoinCurrency");
             el_hProfileID = x0(".pageWrap #hProfileID");
+        }
+
+        if (el_hProfileID) {
+            el_hProfileIDV = el_hProfileID.value;
         }
 
         let assetDDItems = "";
@@ -3781,10 +3786,10 @@ var transfersCalculate = {
                     txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
                     body.classList.remove("pca");
 
-                    if (AMOUNT.value == "" || AMOUNT.value == "0" || el_fromID.value == "" || el_toID.value == "" || el_fromID.value == el_toID.value) {
+                    if (AMOUNT.value == "" || AMOUNT.value == "0" || el_fromID.value == "" || (el_toID.value == "" && el_hProfileIDV == "") || el_fromID.value == el_toID.value) {
                         AMOUNT.setAttribute("data-val", "") // clear previous AMOUNT amount
                         tc("resetEstimate");
-                        return false;
+                        return false; el_toID
                     }
 
                 }
@@ -3928,8 +3933,8 @@ var transfersCalculate = {
                 decimals = parseInt(el_cboCurrency.getAttribute("data-decimals"));
             }
             let amountInclDecimal = Math.fixRounding(parseFloat(AMOUNT.value).toFixed(decimals), decimals);
-
-            if (AMOUNT.value == "" || AMOUNT.value == "0" || el_fromID.value == "" || el_toID.value == "" || el_fromID.value == el_toID.value) {
+            
+            if (AMOUNT.value == "" || AMOUNT.value == "0" || el_fromID.value == "" || (el_toID.value == "" && el_hProfileIDV == "") || el_fromID.value == el_toID.value) {
                 AMOUNT.setAttribute("data-val", "") // clear previous AMOUNT amount
                 tc("resetEstimate");
                 tc("loading", false);
