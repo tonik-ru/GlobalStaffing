@@ -1020,7 +1020,7 @@ Public Class siteTransfer
         output.Add("fromFees", fiatFeesSending)
         output.Add("toFees", fiatFeesReceiving)
         output.Add("fromID", WalletFrom.ID)
-        output.Add("toID", "")
+        output.Add("toID", "0")
         output.Add("CoinFrom", CoinFrom.CoinCode)
         output.Add("CoinTo", CoinTo.CoinCode)
         output.Add("CoinCurrency", CoinCurrency.CoinCode)
