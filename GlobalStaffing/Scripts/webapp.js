@@ -3582,11 +3582,13 @@ var transfersCalculate = {
                 hSendType = x0("#hSendType").value || "1";
 
                 let avAssetsList = [];
+                let cryptoElement = "";
                 assetDDItems.forEach(function (asset) {
                     let assetType = asset.getAttribute("data-assettype");
                     var assetV = asset.getAttribute("value");
                     if (assetArray.includes(assetV)) {
-                        if ((assetType == "fiat" && hSendType == "2") || (hSendType == "1" && assetType == "fiat" && assetV == currencyAbbr && assetArray.includes(hCryptoDefault))) {
+                        if ((assetType == "fiat" && hSendType == "2") ||
+                            (hSendType == "1" && assetType == "fiat" && assetV == currencyAbbr && (CoinFromV == hCryptoDefault || CoinToV == hCryptoDefault))) {
                             asset.style.display = "none";
                         } else {
                             asset.style.display = "";
@@ -3596,6 +3598,15 @@ var transfersCalculate = {
                         asset.style.display = "none";
                     }
                 });
+
+                if (avAssetsList.includes(currencyAbbr) && avAssetsList.includes(hCryptoDefault)) {
+                    assetDDItems.forEach(function (asset) {
+                        var assetV = asset.getAttribute("value");
+                        if (assetV == hCryptoDefault) {
+                            asset.style.display = "none";
+                        }
+                    });
+                }
 
                 /* clear bad asset from previous selected accounts if not in the new list of assets */
                 if (!avAssetsList.includes(el_cboCurrency.value)) {
