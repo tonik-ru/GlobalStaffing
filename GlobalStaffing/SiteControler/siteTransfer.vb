@@ -1009,23 +1009,23 @@ Public Class siteTransfer
             If CoinFrom.CoinCode = CoinCurrency.CoinCode Then
                 output.Add("fromAmount", amount)
             Else
-                output.Add("fromAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fiatFeesSending).GetAwaiter.GetResult()), CoinFrom.Decimals))
+                output.Add("fromAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fiatFeesSending).GetAwaiter.GetResult()), CoinFrom.RoundingDigits))
             End If
             output.Add("fromAmountFiatTotal", fiatAmount + fiatFeesSending)
 
             output.Add("toAmountFiat", fiatAmount)
-            output.Add("toAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fiatFeesReceiving).GetAwaiter.GetResult()), CoinTo.Decimals))
+            output.Add("toAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fiatFeesReceiving).GetAwaiter.GetResult()), CoinTo.RoundingDigits))
             output.Add("toAmountFiatTotal", fiatAmount - fiatFeesReceiving)
         Else
             output.Add("fromAmountFiat", fiatAmount)
-            output.Add("fromAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fiatFeesSending).GetAwaiter.GetResult()), CoinFrom.Decimals))
+            output.Add("fromAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fiatFeesSending).GetAwaiter.GetResult()), CoinFrom.RoundingDigits))
             output.Add("fromAmountFiatTotal", fiatAmount + fiatFeesSending)
 
             output.Add("toAmountFiat", fiatAmount)
             If CoinTo.CoinCode = CoinCurrency.CoinCode Then
                 output.Add("toAmount", amount)
             Else
-                output.Add("toAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fiatFeesReceiving).GetAwaiter.GetResult()), CoinTo.Decimals))
+                output.Add("toAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fiatFeesReceiving).GetAwaiter.GetResult()), CoinTo.RoundingDigits))
             End If
             output.Add("toAmountFiatTotal", fiatAmount - fiatFeesReceiving)
         End If
