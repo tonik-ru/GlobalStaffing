@@ -3429,10 +3429,10 @@ var transfersCalculate = {
             el_fromID = x0(".OverlayBox #fromID");
             el_toID = x0(".OverlayBox #toID");
             AMOUNT = x0(".OverlayBox #txtAmount");
-            CoinFromV = x0(".OverlayBox #CoinFrom").value;
             el_coinTo = x0(".OverlayBox #CoinTo");
-            el_coinFrom = x0(".OverlayBox #CoinFrom");
             CoinToV = x0(".OverlayBox #CoinTo").value;
+            el_coinFrom = x0(".OverlayBox #CoinFrom");
+            CoinFromV = x0(".OverlayBox #CoinFrom").value;
             el_cboCurrency = x0(".OverlayBox #cboCurrency");
             el_CoinCurrency = x0(".OverlayBox #CoinCurrency");
             el_hProfileID = x0(".OverlayBox #hProfileID");
@@ -3440,10 +3440,10 @@ var transfersCalculate = {
             el_fromID = x0(".pageWrap #fromID");
             el_toID = x0(".pageWrap #toID");
             AMOUNT = x0(".pageWrap .txtAmountInvoice");
-            CoinFromV = x0(".pageWrap #CoinFrom").value;
             el_coinTo = x0(".pageWrap #CoinTo");
-            el_coinFrom = x0(".pageWrap #CoinFrom");
             CoinToV = x0(".pageWrap #CoinTo").value;
+            el_coinFrom = x0(".pageWrap #CoinFrom");
+            CoinFromV = x0(".pageWrap #CoinFrom").value;
             el_cboCurrency = x0(".pageWrap #cboCurrency");
             el_CoinCurrency = x0(".pageWrap #CoinCurrency");
             el_hProfileID = x0(".pageWrap #hProfileID");
@@ -3575,7 +3575,7 @@ var transfersCalculate = {
                 assetDDItems = assetDD.querySelectorAll(".gs_cm_item");
                 assetArray = [CoinFromV, CoinToV, hCryptoDefault, currencyAbbr];
                 hSendType = x0("#hSendType").value || "1";
-                
+
                 let avAssetsList = [];
                 assetDDItems.forEach(function (asset) {
                     let assetType = asset.getAttribute("data-assettype");
@@ -3607,25 +3607,23 @@ var transfersCalculate = {
                     }
                 }
 
-                let toCoinAsset = x0("#CoinTo").value || "";
-                let fromCoinAsset = x0("#CoinFrom").value || "";
                 /* default asset to TO account if receiving method */
-                if (hSendType == "2" && toCoinAsset != "") {
+                if (hSendType == "2" && CoinToV != "") {
                     if (el_cboCurrency) {
-                        el_cboCurrency.value = toCoinAsset;
+                        el_cboCurrency.value = CoinToV;
                         updateContextMenu(el_cboCurrency.id, el_cboCurrency.value)
                     }
                     if (el_CoinCurrency) {
-                        el_CoinCurrency.value = toCoinAsset;
+                        el_CoinCurrency.value = CoinToV;
                         updateContextMenu(el_CoinCurrency.id, el_CoinCurrency.value)
                     }
-                } else if (hSendType == "1" && fromCoinAsset != "") {
+                } else if (hSendType == "1" && CoinFromV != "") {
                     if (el_cboCurrency) {
-                        el_cboCurrency.value = fromCoinAsset;
+                        el_cboCurrency.value = CoinFromV;
                         updateContextMenu(el_cboCurrency.id, el_cboCurrency.value)
                     }
                     if (el_CoinCurrency) {
-                        el_CoinCurrency.value = fromCoinAsset;
+                        el_CoinCurrency.value = CoinFromV;
                         updateContextMenu(el_CoinCurrency.id, el_CoinCurrency.value)
                     }
                 }

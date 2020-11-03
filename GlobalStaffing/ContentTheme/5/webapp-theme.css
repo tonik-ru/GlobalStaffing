@@ -38,7 +38,6 @@ a:hover { color: #191727; }
 .btn.white.wire:hover { background: white; border-color: white; color: black; }
 
 .btn-default { background: #F2F4F6; color: #212529; }
-.btn-default:hover { background: #e2e2e2; }
 
 .btn-info { background: White; border-color: white; color: #FFD527; box-shadow: 0 4px 7px -2px rgba(0, 0, 0, 0.09); }
 .btn-info:hover, .btn-info:not(:disabled):not(.disabled):active, .btn-info:not(:disabled):not(.disabled).active, .show > .btn-info.dropdown-toggle { color: white; background-color: #FFD527; border-color: #FFD527; }
@@ -202,6 +201,8 @@ body.notReady .switch_tabs:not(.side) > a  { border-color: transparent !importan
 
     a.hamTgl { background: #161524; }
     a.hamTgl:hover { background: #FFD527; color: #191727; }
+
+    .btn-default:hover { background: #e2e2e2; }
 
 }
 
