@@ -1004,19 +1004,17 @@ Public Class PendingTransactionHandler
 
         If T.fromCoinCode = T.toCoinCode Then
             If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax AndAlso newConfirmStatus = eTransactionStatus.Complete Then
-                Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
-                Dim gasUsedFiat As Decimal = 0
-                If coin.isBtcBlockchain Then
-                    gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("btc", FiatCode, details.gasUsedBtc).ConfigureAwait(False)
-                ElseIf coin.isEthBlockchain Then
-                    gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
+                If coin.isEthBlockchain Then
+                    Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
+                    Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
+
+                    If T.type = eTransactionType.ServiceReplenish Then
+                        Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
+                    ElseIf gasUsedFiat <> 0 Then
+                        Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat) * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
+                    End If
                 End If
 
-                If T.type = eTransactionType.ServiceReplenish Then
-                    Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
-                ElseIf gasUsedFiat <> 0 Then
-                    Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat) * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
-                End If
                 resetCache = True
 
                 Try
@@ -1139,14 +1137,12 @@ Public Class PendingTransactionHandler
             'fake refund will be done later
         ElseIf newConfirmStatus = eTransactionStatus.Complete Then
             resetCache = True
-            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(info.it.txID, coin).ConfigureAwait(False)
-            Dim gasUsedFiat As Decimal
-            If T.fromCoinCode.ToLower <> "btc" Then
-                gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
-            Else
-                gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("btc", FiatCode, details.gasUsedBtc).ConfigureAwait(False)
+            If coin.isEthBlockchain Then
+                Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
+                Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
+
+                Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat * 2, -gasUsedFiat * 2, eTransactrionFeeType.Transaction, info.it.txID, 0).ConfigureAwait(False)
             End If
-            Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat * 2, -gasUsedFiat * 2, eTransactrionFeeType.Transaction, info.it.txID, 0).ConfigureAwait(False)
 
             If (T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id)) AndAlso info IsNot Nothing Then
                 Await Refund(T, coin, info.ip).ConfigureAwait(False)
@@ -2016,6 +2012,17 @@ Public Class PendingTransactionHandler
                 ElseIf newConfirmStatus = eTransactionStatus.Complete Then
                     Await GlobalStaffingCrypto.Crypto.SetExchangeTaskDepositDetails(T.exchangeTicketID, T.txID)
                     newConfirmStatus = eTransactionStatus.SentToDestination
+
+                    If coin.isEthBlockchain Then
+                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
+                        Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
+
+                        If T.type = eTransactionType.ServiceReplenish Then
+                            Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
+                        ElseIf gasUsedFiat <> 0 Then
+                            Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat) * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
+                        End If
+                    End If
                 ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then
                     ' check if Anton really didn't get coins
                     If String.IsNullOrEmpty(T.txID) Then
@@ -2237,6 +2244,9 @@ Public Class PendingTransactionHandler
 
                         Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0, P.withdrawExchangeID, T.toCoinCode, Direction)
                         Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction)
+                        If Direction = eTransferDirection.Sending Then
+                            filedFee -= realFee
+                        End If
                         Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
 
                         'If result.Fees IsNot Nothing Then

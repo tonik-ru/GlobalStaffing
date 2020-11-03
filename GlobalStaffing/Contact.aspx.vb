@@ -10,7 +10,8 @@
             Exit Sub
         End If
 
-        If txtName.Text.Trim = "" OrElse txtFrom.Text.Trim = "" OrElse txtMessage.Text.Trim = "" OrElse Common.isValidEmailPattern(txtFrom.Text) = False Then
+        Dim txtFrom As String = Request.Form("txtFrom")
+        If txtName.Text.Trim = "" OrElse txtFrom.Trim = "" OrElse txtMessage.Text.Trim = "" OrElse Common.isValidEmailPattern(txtFrom) = False Then
             Master.ShowError("Required fields are missing")
             Exit Sub
         End If
@@ -21,7 +22,7 @@
             Email.CC.Add(New Net.Mail.MailAddress("r0cket.null@gmail.com"))
             Email.Subject = "Global Staffing Message"
             Email.IsBodyHtml = True
-            Email.Body = "<p>Message From " & txtName.Text & " " & txtFrom.Text & "</p>" & txtMessage.Text
+            Email.Body = "<p>Message From " & txtName.Text & " " & txtFrom & "</p>" & txtMessage.Text
             Email.From = New Net.Mail.MailAddress("noreply@shoppingcartelite.com")
 
             Dim mailClient As New System.Net.Mail.SmtpClient()

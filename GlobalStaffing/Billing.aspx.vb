@@ -39,6 +39,7 @@
 
                 Dim C = SessionBasket.CurrentVisitor.ActiveCustomer
 
+                cboAutoReplenish.Items.Add(New ListItem(GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Off"), "0"))
                 For Each x In New Integer() {5, 10, 20, 50, 100}
                     cboAutoReplenish.Items.Add(New ListItem(FormatCurrency(x), x))
                     If x = C.feeReplenishAmount Then

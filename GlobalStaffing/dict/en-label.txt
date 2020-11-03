@@ -41,6 +41,7 @@ Reset 2FA	Reset 2FA
 Remove From Here	Remove From Here
 Remove From All	Remove From All
 Edit group name	Edit group name
+Fund Manually	Fund Manually
 
 Add Bank	Add Bank
 Add Wallet	Add Wallet
@@ -176,6 +177,19 @@ Add Your First Account	Add Your First Account
 Manual Fee Replenishment	Manual Fee Replenishment
 Available Replenish Packages	Available Replenish Packages
 free	free
+Billing Information	Billing Information
+Fee Account	Fee Account
+Fee Details	Fee Details
+Fee Account Balance	Fee Account Balance
+Available	Available
+Transaction History	Transaction History
+
+
+#contact
+Contact Us	Contact Us
+Your Name	Your Name
+Your Email Address	Your Email Address
+Your Message	Your Message
 
 #common
 PIN code	PIN code

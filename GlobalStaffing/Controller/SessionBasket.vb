@@ -2413,11 +2413,11 @@ Public Class SessionBasket
             }
 
             Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
-            Dim gas = GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed) * transfers
+            Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
             If IncludeProfit Then
                 If Direction = eTransferDirection.Sending Then
                     output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction) 'true exchange cost
-                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction) + gas
+                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction) - output.ReceivingFee + gas
                 ElseIf Direction = eTransferDirection.Receiving Then
                     output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction) + gas
                     output.ReceivingFee = 0
@@ -2427,8 +2427,8 @@ Public Class SessionBasket
                     output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction)
                     output.SendingFee = gas
                 Else
+                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction) + gas
                     output.ReceivingFee = 0
-                    output.SendingFee = gas
                 End If
             End If
 
@@ -2664,11 +2664,7 @@ Public Class SessionBasket
                     End If
             End Select
 
-            If Direction = eTransferDirection.Sending Then
-                Return Math.Ceiling((output + outputWithdrawl) * 100) / 100
-            Else
-                Return Math.Ceiling((output + outputWithdrawl + withdrawFees) * 100) / 100
-            End If
+            Return Math.Ceiling((output + outputWithdrawl + withdrawFees) * 100) / 100
         End If
     End Function
 

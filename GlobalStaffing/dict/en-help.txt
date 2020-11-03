@@ -30,3 +30,5 @@ addWalletInfo	Please add a wallet by clicking on the "Add Wallet" button.
 addAppInfo	Please add an app by clicking on the "Add App" button.
 addCardInfo	Please link your debit cards by clicking on the "Link New Debit Card" button.
 addAccountInfo	Please add an account by clicking on the "Add an Account" button.
+billingPendingInfo	Estimated fee reserved until all your pending transactions are complete
+billingFundInfo	In order not to delay settlement of transactions, system needs to have available funds in Fee Account. Otherwise your transaction will take longer to complete.
