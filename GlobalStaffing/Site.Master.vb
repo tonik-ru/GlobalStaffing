@@ -135,10 +135,10 @@ Public Class SiteMaster
                                            "</a>"
                 WelcomeText = "<div id='WelcomeName'>" & userAction & "</div>"
                 'phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
-                divAvailableFunds.InnerHtml = "<span class='span_hdr_avLbl'>Available Balance: </span><span class='span_hdr_funds'>" & availText & "</span>" &
-                "<a href='/Deposits' class='hdr_depo_icn d-none' title='Deposit'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
-                divAvailableFundsHam.InnerHtml = "Available: <span class='span_hdr_funds'>" & availText & "</span>" &
-                "<a href='/Deposits' class='hdr_depo_icn d-none' title='Deposit'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
+                divAvailableFunds.InnerHtml = "<span class='span_hdr_avLbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Balance") & ": </span><span class='span_hdr_funds'>" & availText & "</span>" &
+                "<a href='/Deposits' class='hdr_depo_icn d-none' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & "'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
+                divAvailableFundsHam.InnerHtml = "" & LabelMgr.GetText(LabelMgr.eType.Label, "Available") & ": <span class='span_hdr_funds'>" & availText & "</span>" &
+                "<a href='/Deposits' class='hdr_depo_icn d-none' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & "'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
                 divAvailableFunds.Visible = True
                 divAvailableFundsHam.Visible = True
                 menu.Visible = True
@@ -150,20 +150,20 @@ Public Class SiteMaster
                     hamAdditional &= "<a href='/Exchanges'>Exchanges</a><a href='/Proxies'>Proxies</a>"
                 End If
                 If SessionBasket.CurrentVisitor?.Customers.Count > 1 Then
-                    hamAdditional &= "<a href='/?switchcompany=1' class='logoff'>Switch Account</a>"
+                    hamAdditional &= "<a href='/?switchcompany=1' class='logoff'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Switch Account") & "</a>"
                 End If
-                hamAdditional &= "<a href='/?logoff=1' class='logoff'>Logoff</a>"
+                hamAdditional &= "<a href='/?logoff=1' class='logoff'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Logoff") & "</a>"
                 hamAddMenus.Controls.Add(New LiteralControl(hamAdditional.ToString))
 
                 If SessionBasket.CurrentVisitor?.ActiveCustomer?.ActiveStatus <> Customer.eActiveStatus.Active Then
-                    ShowError("Account is in " & SessionBasket.CurrentVisitor?.ActiveCustomer.ActiveStatus.ToString & " state")
+                    ShowError(LabelMgr.GetText(LabelMgr.eType.Help, "accountState").Replace("XXX", LabelMgr.GetText(LabelMgr.eType.Label, SessionBasket.CurrentVisitor?.ActiveCustomer.ActiveStatus.ToString)))
                 End If
 
                 If SessionBasket.CurrentVisitor.User.MobileVerified = False AndAlso Request.Url.AbsolutePath.ToLower <> "/login" Then
                     topAnnoncement = "<a href='javascript:void(0)' onclick=""redirectStorage('/settings', 'switchTabsClick', 'security:verify')"" class='tn_msg'>
                                     <div class='dt align-vt'>
-                                        <div class='dtc align-vt'><p>Please verify your phone number in case we detect suspicious activity.</p></div>
-                                        <div class='dtc align-vt'><span class='btn btn-default btn-xs'>Verify</span></div>
+                                        <div class='dtc align-vt'><p>" & LabelMgr.GetText(LabelMgr.eType.Help, "verifyMobileRequest") & "</p></div>
+                                        <div class='dtc align-vt'><span class='btn btn-default btn-xs'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Verify") & "</span></div>
                                     </div>
                                  </a>"
                 End If
@@ -267,14 +267,14 @@ Public Class SiteMaster
             Context.Response.StatusCode = 300
             Context.Response.End()
         Else
-            divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert' style='word-break: break-all'><strong>Unexpected Error!</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
-            End If
+            divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert' style='word-break: break-all'><strong>" & LabelMgr.GetText(LabelMgr.eType.Label, "Unexpected Error") & "</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>"))
+        End If
     End Sub
     Public Sub ShowError(text As String)
-        divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert' style='word-break: break-all'><strong>Error!</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
+        divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert' style='word-break: break-all'><strong>" & LabelMgr.GetText(LabelMgr.eType.Label, "Error") & "</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>"))
     End Sub
     Public Sub ShowInfo(text As String)
-        divError.Controls.Add(New LiteralControl("<div class='alert alert-success alert-dismissible fade show' role='alert'>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
+        divError.Controls.Add(New LiteralControl("<div class='alert alert-success alert-dismissible fade show' role='alert'>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>"))
     End Sub
     Public Sub PopError(success As Boolean, title As String, text As String)
         Dim st As String = "danger"

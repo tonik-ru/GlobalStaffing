@@ -9,9 +9,9 @@
             </div>
 
             <div class="switch_tabs">
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/bill"), "active", "") %>" data-id="sw_ab" href="/Pay/Bill">Pay Bills</a>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("schedule"), "active", "") %>" data-id="sw_ab" href="/Schedule">Scheduled</a>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/vendor"), "active", "") %>" data-id="sw_profile" href="/Profile/Vendor">Manage<span class="dn mdi"> Payees</span></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/bill"), "active", "") %>" data-id="sw_ab" href="/Pay/Bill"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay Bills") %></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("schedule"), "active", "") %>" data-id="sw_ab" href="/Schedule"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Scheduled") %></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/vendor"), "active", "") %>" data-id="sw_profile" href="/Profile/Vendor"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Manage") %><span class="dn mdi"> <%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payees") %></span></a>
             </div>
         </div>
     </div>
@@ -23,7 +23,7 @@
             
             <div class="missingDataMessage mis_payee" id="noSchPMsg" runat="server" visible="false">
                 <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
-                <span class="messageTitle">No Scheduled Payments.</span>
+                <span class="messageTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "No Scheduled Payments.") %></span>
 <%--                <span class="messageText">To add a new scheduled payment, create an invoice and set a desired frequency of payments.</span>
                 <a href='/Pay/Bill' class="btn btn-lg btn-primary round btn-glow AlignCenter">Create a new invoice</a>
                 <br><br>--%>

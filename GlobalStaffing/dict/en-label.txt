@@ -50,6 +50,20 @@ Logoff	Logoff
 Continue	Continue
 Register	Register
 Agree and Continue	Agree and Continue
+Verify	Verify
+Reset Secret Questions	Reset Secret Questions
+Save	Save
+Refresh Token	Refresh Token
+Get Token	Get Token
+New Income Category	New Income Category
+Reset QuickBooks Cache	Reset QuickBooks Cache
+Save Settings	Save Settings
+Change PIN	Change PIN
+Create PIN	Create PIN
+Rename	Rename
+Invalidate	Invalidate
+Save Successful	Save Successful
+
 
 Add Bank	Add Bank
 Add Wallet	Add Wallet
@@ -61,7 +75,7 @@ Add a Payee	Add a Payee
 Add a Customer	Add a Customer
 Add a Withdrawal	Add a Withdrawal
 Add a Wire	Add a Wire
-
+Add Recipient	Add Recipient
 
 
 #placeholders
@@ -229,7 +243,7 @@ Your Message	Your Message
 PIN code	PIN code
 Password	Password
 Email Code	Email Code
-SMS Code	SMS Code
+SMS Code	SMS CodVerifye
 Token	Token
 Two-Factor Authentication	Two-Factor Authentication
 two-Factor authentication token	two-Factor authentication token
@@ -238,6 +252,19 @@ SMS Verification code	SMS Verification code
 Email Verification code	Email Verification code
 Paying amount	Paying amount
 Please enter	Please enter 
+Dashboard	Dashboard
+Pay & Transfer	Pay & Transfer
+Deposit	Deposit
+Onetime Deposit	Onetime Deposit
+Recipients	Recipients
+Gift Cards	Gift Cards
+Quick Access	Quick Access
+Withdrawal	Withdrawal
+Switch Account	Switch Account
+Available Balance	Available Balance
+Unexpected Error	Unexpected Error!
+Error	Error!
+
 
 
 #depositSchedule
@@ -247,7 +274,6 @@ Add New Deposit	Add New Deposit
 Transfer Amount	Transfer Amount
 Every	Every
 Recurring Deposits	Recurring Deposits
-Activity	Activity
 Debit / Gift Cards	Debit / Gift Cards
 FIAT Withdrawal Coinbase	FIAT Withdrawal Coinbase
 FIAT Withdrawal SendWyre (USD)	FIAT Withdrawal SendWyre (USD)
@@ -271,8 +297,6 @@ Payee Name	Payee Name
 QuickBooks	QuickBooks
 Sales Company	Sales Company
 Sales Proxy	Sales Proxy
-Refresh Token	Refresh Token
-Get Token	Get Token
 Gift Cards Available	Gift Cards Available
 30day	30day
 7day	7day
@@ -309,6 +333,9 @@ button	button
 #schedule
 Start Date	Start Date
 Stop Date	Stop Date
+No Scheduled Payments.	No Scheduled Payments.
+Expired Payments	Expired Payments
+
 
 
 #transactions
@@ -357,6 +384,7 @@ Note	Note
 From	From
 
 
+
 #users
 Username	Username
 Invite Expires After	Invite Expires After
@@ -380,6 +408,7 @@ Restricted	Restricted
 Payee	Payee
 Password Change	Password Change
 New Password	New Password
+Old Password	Old Password
 Scan QR Code	Scan QR Code
 Manual Setup	Manual Setup
 Copy the Code	Copy the Code
@@ -401,6 +430,49 @@ Privacy Policy	Privacy Policy
 Your Account Recovery Secure Questions	Your Account Recovery Secure Questions
 Secret Question	Secret Question
 Filter Groups	Filter Groups
+
+
+#settings
+Access	Access
+History	History
+Devices	Devices
+Activity	Activity
+Old PIN	Old PIN
+New PIN	New PIN
+Confirm PIN	Confirm PIN
+Email Secret Code	Email Secret Code
+Self-Destructing History	Self-Destructing History
+Events	Events
+Recent Activity	Recent Activity
+Accounting Information	Accounting Information
+Billing	Billing
+Invoice bill to block	Invoice bill to block
+Name / Address	Name / Address
+Quickbooks Information	Quickbooks Information
+Accounting Company Public ID	Accounting Company Public ID
+Outgoing Payment	Outgoing Payment
+Outgoing Payment Complete	Outgoing Payment Complete
+Incoming Payment	Incoming Payment
+New Entity Created	New Entity Created (Payee, Wallet, App, etc)
+User Sign-in	User Sign-in
+Additional SMS Verifications	Additional SMS Verifications
+Outgoing payments	Outgoing payments
+SMS	SMS
+Customer Information	Customer Information
+Customer Settings	Customer Settings
+Title	Title
+Group	Group
+Max ETH Transaction Cost $	Max ETH Transaction Cost $
+Backup Wallets	Backup Wallets
+VERIFIED	VERIFIED
+NOT VERIFIED	NOT VERIFIED
+Default Proxy	Default Proxy
+Unrecognized Device	Unrecognized Device
+Recent Sign in	Recent Sign in
+First Sign in	First Sign in
+Browser	Browser
+IP Address	IP Address
+Location	Location
 
 
 #grid
@@ -428,6 +500,15 @@ No Limit	No Limit
 Exchange	Exchange
 Monero	Monero
 All	All
+Keep All History	Keep All History
+1 Week	1 Week
+1 Month	1 Month
+3 Months	3 Months
+6 Months	6 Months
+1 Year	1 Year
+Active	Active
+Locked	Locked
+View Only	View Only
 
 
 #table labels
@@ -471,6 +552,16 @@ Synced	Synced
 Marchant	Marchant
 ID	ID
 Fee	Fee
+Profile	Profile
+Period	Period
+Interval	Interval
+Last Transfer	Last Transfer
+Next Transfer	Next Transfer
+Removed	Removed
+Customer	Customer
+User	User
+Detail	Detail
+Score	Score
 
 
 

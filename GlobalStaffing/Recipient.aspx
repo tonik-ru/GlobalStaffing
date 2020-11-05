@@ -5,13 +5,13 @@
     <div class="page_top_wTabs">
         <div class="container">
             <div class="content_title wBtn">
-                <h2><%: Title %></h2>
-                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 800)" data-title="Add a Recipient" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn" data-load="autocompleteActions"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Add Recipient</span></a>
+                <h2><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address Book") %></h2>
+                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 800)" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Recipient") %>" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn" data-load="autocompleteActions"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Recipient") %></span></a>
             </div>
 
             <div class="switch_tabs">
-                <a class="switch_tab active" data-id="sw_ab" href="/Recipient">Address Book</a>
-                <a class="switch_tab" data-id="sw_customers" href="/Profile/Income">Customers</a>
+                <a class="switch_tab active" data-id="sw_ab" href="/Recipient"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address Book") %></a>
+                <a class="switch_tab" data-id="sw_customers" href="/Profile/Income"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Customers") %></a>
             </div>
         </div>
     </div>
@@ -23,7 +23,7 @@
                     <div Class="grid_regular borderRadius shadow-normal">
                         <div class="recSearchWrp mt-4">
                             <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                            <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('recipientsTable')" onpaste="searchTable('recipientsTable')" placeholder="Search Addresses..." autocomplete="off">
+                            <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('recipientsTable')" onpaste="searchTable('recipientsTable')" placeholder="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pAddress") %>" autocomplete="off">
                         </div>
 
                         <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        

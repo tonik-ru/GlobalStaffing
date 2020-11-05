@@ -14,13 +14,13 @@ Public Class Settings
     Protected emailVerified As String
 
 
-    Const VerifySuccess As String = "<span class='verify_check'>
+    Private VerifySuccess As String = "<span class='verify_check'>
                                                 <svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg>
-                                                <span>VERIFIED</span>
+                                                <span>" & LabelMgr.GetText(LabelMgr.eType.Label, "VERIFIED") & "</span>
                                             </span>"
-    Const VerifyFail As String = "<span class='verify_check'>
+    Private VerifyFail As String = "<span class='verify_check'>
                                                 <svg class='icon-exclamation-triangle text-danger'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg>
-                                                <span class='mdn'>NOT VERIFIED</span>
+                                                <span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "NOT VERIFIED") & "</span>
                                             </span>"
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
@@ -70,6 +70,28 @@ Public Class Settings
 
             If Page.IsPostBack = False Then
                 BuildCustomer()
+                txtQuestion1.Attributes.Add("placeholder", "pAnswer")
+                txtQuestion2.Attributes.Add("placeholder", "pAnswer")
+                txtQuestion3.Attributes.Add("placeholder", "pAnswer")
+                txtCompanyPublic.Attributes.Add("data-tooltip", "qbInfo")
+                txtCompanyPrivate.Attributes.Add("data-tooltip", "qbInfo")
+                cboProxyPrivate.Attributes.Add("placeholder", "Proxy")
+                cboProxyPublic.Attributes.Add("placeholder", "Proxy")
+                txtMaxEthGasPrice.Attributes.Add("placeholder", "none")
+                txtMaxEthGasPrice.Attributes.Add("data-tooltip", "maxETHPriceInfo")
+
+                cboHistory.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Keep All History"), 0))
+                cboHistory.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "1 Week"), 7))
+                cboHistory.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "1 Month"), 30))
+                cboHistory.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "3 Months"), 90))
+                cboHistory.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "6 Months"), 180))
+                cboHistory.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "1 Year"), 365))
+
+                cboStatus.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Active"), 1))
+                cboStatus.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Locked"), 2))
+                cboStatus.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "View Only"), 3))
+
+
             Else
                 Select Case hAction.Value
                     Case "customer"
@@ -273,30 +295,30 @@ Public Class Settings
         Dim phoneInfo As siteKyc.PhoneDetail = Nothing
 
         If txtFirst.Text.Trim = "" Then
-            Master.PopError(False, "First Name Is required", "")
+            Master.PopError(False, LabelMgr.GetText(LabelMgr.eType.Err, "firstRequired"), "")
             Return False
         End If
         If txtUserEmail.Text.Trim = "" Then
-            Master.PopError(False, "Email Address Is required", "")
+            Master.PopError(False, LabelMgr.GetText(LabelMgr.eType.Err, "emailRequired"), "")
             Return False
         End If
         If txtQuestion1.ReadOnly = False AndAlso (txtQuestion1.Text.Trim = "" OrElse cboQuestion1.SelectedIndex <= 0) Then
-            Master.PopError(False, "Security Questions are required", "")
+            Master.PopError(False, LabelMgr.GetText(LabelMgr.eType.Err, "quetionRequired"), "")
             Return False
         End If
         If txtQuestion2.ReadOnly = False AndAlso (txtQuestion2.Text.Trim = "" OrElse cboQuestion2.SelectedIndex <= 0) Then
-            Master.PopError(False, "Security Questions are required", "")
+            Master.PopError(False, LabelMgr.GetText(LabelMgr.eType.Err, "quetionRequired"), "")
             Return False
         End If
         If txtQuestion3.ReadOnly = False AndAlso (txtQuestion3.Text.Trim = "" OrElse cboQuestion3.SelectedIndex <= 0) Then
-            Master.PopError(False, "Security Questions are required", "")
+            Master.PopError(False, LabelMgr.GetText(LabelMgr.eType.Err, "quetionRequired"), "")
             Return False
         End If
 
 
         If txtUserMobile.Text <> SessionBasket.CurrentVisitor.User.Mobile Then
             If txtUserMobile.Text.Trim = "" OrElse cboPhoneCountry.SelectedValue = "" Then
-                Master.PopError(False, "Mobile phone Is required", "")
+                Master.PopError(False, LabelMgr.GetText(LabelMgr.eType.Err, "mobileRequired"), "")
                 Return False
             End If
 
@@ -428,7 +450,7 @@ Public Class Settings
         Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
 
         cboProxyPublic.Items.Clear()
-        cboProxyPublic.Items.Add(New ListItem("Default Proxy", "-1"))
+        cboProxyPublic.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Default Proxy"), "-1"))
         For Each R As DataRow In SessionBasket.ProxyZones(C.ID).Select("proxyZoneId <> 1")
             cboProxyPublic.Items.Add(New ListItem(R("name"), R("id")))
             If String.Compare(R("proxy"), C.AccountingProxyPublic, True) = 0 Then
@@ -436,7 +458,7 @@ Public Class Settings
             End If
         Next
         cboProxyPrivate.Items.Clear()
-        cboProxyPrivate.Items.Add(New ListItem("Default Proxy", "-1"))
+        cboProxyPrivate.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Default Proxy"), "-1"))
         For Each R As DataRow In SessionBasket.ProxyZones(C.ID).Select("proxyZoneId <> 1")
             cboProxyPrivate.Items.Add(New ListItem(R("name"), R("id")))
             If String.Compare(R("proxy"), C.AccountingProxyPrivate, True) = 0 Then
@@ -466,19 +488,19 @@ Public Class Settings
         txtWallet.Text = C.EntryWallet.Address
         txtPrivateKey.Text = ""
         If C.EntryWallet.PrivateKeyID <> "" Then
-            txtPrivateKey.Attributes("placeholder") = "<hidden>"
+            txtPrivateKey.Attributes("placeholder") = "<" & LabelMgr.GetText(LabelMgr.eType.Label, "hidden") & ">"
         End If
         txtTempWallet.Text = C.TempWallet
         txtTempWalletPrivateKey.Text = ""
         If C.TempWalletPrivateKeyID <> "" Then
-            txtTempWalletPrivateKey.Attributes("placeholder") = "<hidden>"
+            txtTempWalletPrivateKey.Attributes("placeholder") = "<" & LabelMgr.GetText(LabelMgr.eType.Label, "hidden") & ">"
         End If
         txtTempWalletAgreementHook.Text = C.TempWalletAgreementHook
         txtTempWalletRightSignatureAPI.Text = C.TempWalletRightSignatureAPI
         txtRefundWallet.Text = C.RefundWallet
         txtRefundWalletPrivateKey.Text = ""
         If C.RefundWalletPrivateKeyID <> "" Then
-            txtRefundWalletPrivateKey.Attributes("placeholder") = "<hidden>"
+            txtRefundWalletPrivateKey.Attributes("placeholder") = "<" & LabelMgr.GetText(LabelMgr.eType.Label, "hidden") & ">"
         End If
         txtServiceWallet.Text = C.ServiceWallet
         txtServiceFee.Text = C.ServiceFee
@@ -534,10 +556,10 @@ Public Class Settings
         End If
 
         txtPinOld.Enabled = (SessionBasket.CurrentVisitor.User.Pin <> "")
-        butPin.Value = "Change PIN"
+        butPin.Value = LabelMgr.GetText(LabelMgr.eType.Label, "Change PIN")
         If SessionBasket.CurrentVisitor.User.Pin = "" Then
             oldPINF.Attributes("class") &= " d-none"
-            butPin.Value = "Create PIN"
+            butPin.Value = LabelMgr.GetText(LabelMgr.eType.Label, "Create PIN")
         End If
         PopulateQBO()
 
@@ -566,35 +588,35 @@ Public Class Settings
             For Each item In SessionBasket.SecretQuestions(1)
                 cboQuestion1.Items.Add(New ListItem(item.Value, item.Key))
             Next
-            cboQuestion1.Items.Insert(0, New ListItem("Choose one", 0))
+            cboQuestion1.Items.Insert(0, New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), 0))
             cboQuestion1.SelectedIndex = 0
 
             For Each item In SessionBasket.SecretQuestions(2)
                 cboQuestion2.Items.Add(New ListItem(item.Value, item.Key))
             Next
-            cboQuestion2.Items.Insert(0, New ListItem("Choose one", 0))
+            cboQuestion2.Items.Insert(0, New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), 0))
             cboQuestion2.SelectedIndex = 0
 
             For Each item In SessionBasket.SecretQuestions(3)
                 cboQuestion3.Items.Add(New ListItem(item.Value, item.Key))
             Next
-            cboQuestion3.Items.Insert(0, New ListItem("Choose one", 0))
+            cboQuestion3.Items.Insert(0, New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), 0))
             cboQuestion3.SelectedIndex = 0
         Else
             cboQuestion1.Visible = False
             txtQuestion1.Text = ""
             txtQuestion1.ReadOnly = True
-            txtQuestion1.Attributes("placeholder") = "hidden..."
+            txtQuestion1.Attributes("placeholder") = LabelMgr.GetText(LabelMgr.eType.Label, "hidden")
 
             cboQuestion2.Visible = False
             txtQuestion2.Text = ""
             txtQuestion2.ReadOnly = True
-            txtQuestion2.Attributes("placeholder") = "hidden..."
+            txtQuestion2.Attributes("placeholder") = LabelMgr.GetText(LabelMgr.eType.Label, "hidden")
 
             cboQuestion3.Visible = False
             txtQuestion3.Text = ""
             txtQuestion3.ReadOnly = True
-            txtQuestion3.Attributes("placeholder") = "hidden..."
+            txtQuestion3.Attributes("placeholder") = LabelMgr.GetText(LabelMgr.eType.Label, "hidden")
         End If
 
         cboStatusColor()
@@ -629,17 +651,17 @@ Public Class Settings
         Dim html As New StringBuilder
         html.Append("<table class='w100 cell-valignMiddle noAction styled tiny mz85'>
                     <tr>
-                        <th>Date</th>
-                        <th>Customer</th>
-                        <th>User</th>
-                        <th Class=""d-none d-lg-table-cell"">Type</th>
-                        <th Class=""d-none d-lg-table-cell"">Detail</th>
-                        <th Class=""d-none d-lg-table-cell"">Score</th>
+                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Date") & "</th>
+                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Customer") & "</th>
+                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "User") & "</th>
+                        <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>
+                        <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Detail") & "</th>
+                        <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Score") & "</th>
                     </tr>
                    ")
         Dim count As Integer = 0
         If DT.Rows.Count = 0 Then
-            html.Append("<tr><td colspan=5>No Records found</td></tr>")
+            html.Append("<tr><td colspan=5>" & LabelMgr.GetText(LabelMgr.eType.Label, "No records were found") & "</td></tr>")
         Else
             For Each R As DataRow In DT.Rows
                 count += 1
@@ -688,7 +710,7 @@ Public Class Settings
 
         Dim count As Integer = 0
         If DS.Tables("Device").Rows.Count = 0 Then
-            html.Append("<div class='p15 db text-center t-6'>No Records found</td></div>")
+            html.Append("<div class='p15 db text-center t-6'>" & LabelMgr.GetText(LabelMgr.eType.Label, "No records were found") & "</td></div>")
         Else
             For Each R As DataRow In DS.Tables("Device").Rows
                 count += 1
@@ -698,7 +720,7 @@ Public Class Settings
                     Dim lR As DataRow = R.GetChildRows("Location").First
                     ipAddress = lR("ipAddress")
                 Catch
-                    ipAddress = "unknown"
+                    ipAddress = LabelMgr.GetText(LabelMgr.eType.Label, "unknown")
                 End Try
 
                 Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(ipAddress)
@@ -723,7 +745,7 @@ Public Class Settings
                     deviceIcon = "android.svg"
                 End If
 
-                Dim deviceName As String = "Unrecognized Device"
+                Dim deviceName As String = LabelMgr.GetText(LabelMgr.eType.Label, "Unrecognized Device")
                 If (R("name").ToString <> "") Then
                     deviceName = R("name")
                 ElseIf (R("fpOs").ToString <> "") Then
@@ -738,23 +760,23 @@ Public Class Settings
                 html.Append("       <div class='devices_info'>")
                 html.Append("           <div class='row'>")
                 html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
-                html.Append("               <label class='small muted'>Recent Sign in</label>")
+                html.Append("               <label class='small muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recent Sign in") & "</label>")
                 html.Append("               <span class='db'>" & Common.DateText(CDate(R("lastLogin")), 2) & "</span>")
                 html.Append("           </div>")
                 html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
-                html.Append("               <label class='small muted'>First Sign in</label>")
+                html.Append("               <label class='small muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "First Sign in") & "</label>")
                 html.Append("               <span class='db'>" & CDate(R("createDate")).ToShortDateString & "</span>")
                 html.Append("           </div>")
                 html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
-                html.Append("               <label class='small muted'>Browser</label>")
+                html.Append("               <label class='small muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Browser") & "</label>")
                 html.Append("               <span class='db'>" & R("fpBrowser") & " " & R("fpBrowserVersions") & "</span>")
                 html.Append("           </div>")
                 html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
-                html.Append("               <label class='small muted'>IP Address</label>")
+                html.Append("               <label class='small muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "IP Address") & "</label>")
                 html.Append("               <span class='db'>" & ipAddress & "</span>")
                 html.Append("           </div>")
                 html.Append("           <div class='col-12'>")
-                html.Append("               <label class='small muted'>Location</label>")
+                html.Append("               <label class='small muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Location") & "</label>")
                 html.Append("               <span class='db'>" & location & "</span>")
                 html.Append("           </div>")
                 html.Append("           </div>") 'end row
@@ -764,8 +786,8 @@ Public Class Settings
                 html.Append("   <div class='dc-cntx'>")
                 html.Append("<div class='gsContextMenu' onclick='gsContextMenu(this,event)'>
                                 <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""renameDevice(this, '" & R("id") & "')"">Rename</a>
-                                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""removeDevice(this, '" & R("id") & "')"">Invalidate</a>
+                                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""renameDevice(this, '" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Rename") & "</a>
+                                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""removeDevice(this, '" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Invalidate") & "</a>
                                 </div>
                             </div>")
                 html.Append("   </div>") 'end dc-context
@@ -979,7 +1001,7 @@ Public Class Settings
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
         C.TimeStamp = DT.Rows(0).Item("timeStamp")
 
-        CType(Page.Master, SiteMaster).PopError(True, "Save Successful", "")
+        CType(Page.Master, SiteMaster).PopError(True, LabelMgr.GetText(LabelMgr.eType.Label, "Save Successful"), "")
 
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
@@ -997,7 +1019,7 @@ Public Class Settings
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
         C.TimeStamp = DT.Rows(0).Item("timeStamp")
 
-        CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
+        CType(Page.Master, SiteMaster).ShowInfo(LabelMgr.GetText(LabelMgr.eType.Label, "Save Successful"))
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
         cboStatusColor()
@@ -1023,7 +1045,7 @@ Public Class Settings
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
         C.TimeStamp = DT.Rows(0).Item("timeStamp")
 
-        CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
+        CType(Page.Master, SiteMaster).ShowInfo(LabelMgr.GetText(LabelMgr.eType.Label, "Save Successful"))
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
     End Sub

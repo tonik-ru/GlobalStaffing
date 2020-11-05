@@ -126,53 +126,53 @@
                     <div class="switch_tabs_component side">
                         <div class="switch_tabs_content dt w100 m0 bg-white mbg-none">
                             <div id="security" class="switch_tab_box">
-                                <h4 class="t-6 p30 m0 mdn">Security</h4>
+                                <h4 class="t-6 p30 m0 mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Security") %></h4>
 
                                 <div class="switch_tabs w100 sub">
                                     <!-- data-id variation of a sub menu > parent:sub -->
-                                    <a class="switch_tab active" data-id="security:access" id="securityAccess">Access</a>
-                                    <a class="switch_tab" data-id="security:verify" id="securityVerify">Verification</a>
-                                    <a class="switch_tab" data-id="security:history" id="securityHistory">History</a>
-                                    <a class="switch_tab" data-id="security:devices" id="securityDevices">Devices</a>
-                                    <a class="switch_tab" data-id="security:eventlog" id="securityEventLog">Activity</a>
+                                    <a class="switch_tab active" data-id="security:access" id="securityAccess"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Access") %></a>
+                                    <a class="switch_tab" data-id="security:verify" id="securityVerify"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Verification") %></a>
+                                    <a class="switch_tab" data-id="security:history" id="securityHistory"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "History") %></a>
+                                    <a class="switch_tab" data-id="security:devices" id="securityDevices"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Devices") %></a>
+                                    <a class="switch_tab" data-id="security:eventlog" id="securityEventLog"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Activity") %></a>
                                 </div>
 
                                 <div class="switch_tabs_component sub">
                                     <div id="access" class="switch_tab_box active">
-                                        <a href="javascript:void(0)" class="switch_tab_sub_mobTitle">Access</a>
+                                        <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Access") %></a>
                                         <div class="switch_tab_box_inr">
                                             <div id="rstPass" class="form_regular fl cb mb0 mp0 mpb30">
-                                                <h5 class="mb-4">Password</h5>
+                                                <h5 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Password") %></h5>
                                                 <div class="form-group">
-                                                    <label for="txtPassOld">Old Password</label>
+                                                    <label for="txtPassOld"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Old Password") %></label>
                                                     <asp:TextBox ID="txtPassOld" runat="server" CssClass="form-control req" TextMode="Password" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                                 </div>
                                                 <div class="form-group">
-                                                    <label for="txtPassNew">New Password</label>
+                                                    <label for="txtPassNew"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New Password") %></label>
                                                     <asp:TextBox ID="txtPassNew" runat="server" CssClass="form-control req" TextMode="Password" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                                 </div>
                                                 <div class="form-group">
-                                                    <label for="txtPassConfirm">Confirm Password</label>
+                                                    <label for="txtPassConfirm"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pConfirmPass") %></label>
                                                     <asp:TextBox ID="txtPassConfirm" runat="server" CssClass="form-control req" TextMode="Password" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                                 </div>
 
-                                                <input id="butPassword" type="button" value="Change Password" onclick="pa('resetpass')" class="btn btn-primary btn-wide fl cl" />
+                                                <input id="butPassword" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Change Password") %>" onclick="pa('resetpass')" class="btn btn-primary btn-wide fl cl" />
                                             </div>
 
                                             <hr class="fl cb dt w100 p0 m0">
                                         
                                             <div id="rstPin"  class="form_regular fl cb mb0 mp0 mpb30 mpt30">
-                                                <h5 class="mb-4">PIN code</h5>
+                                                <h5 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "PIN code") %></h5>
                                                 <div class="form-group" id="oldPINF" runat="server">
-                                                    <label for="txtPinOld">Old PIN</label>
+                                                    <label for="txtPinOld"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Old PIN") %></label>
                                                     <asp:TextBox ID="txtPinOld" runat="server" CssClass="form-control req" TextMode="Password" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                                 </div>
                                                 <div class="form-group">
-                                                    <label for="txtPinNew">New PIN</label>
+                                                    <label for="txtPinNew"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New PIN") %></label>
                                                     <asp:TextBox ID="txtPinNew" runat="server" CssClass="form-control req" TextMode="Password" pattern="[0-9]*" ClientIDMode="Static" AutoCompleteType="Disabled" MaxLength="10"></asp:TextBox>
                                                 </div>
                                                 <div class="form-group">
-                                                    <label for="txtPinNew">Confirm PIN</label>
+                                                    <label for="txtPinNew"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Confirm PIN") %></label>
                                                     <asp:TextBox ID="txtPinConfirm" runat="server" CssClass="form-control req" TextMode="Password" pattern="[0-9]*" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                                 </div>
 
@@ -182,8 +182,8 @@
                                             <hr class="fl cb dt w100 p0 m0">
 
                                             <div class="form_regular fl cb mb0 mp0 mpt30">
-                                                <h5 class="mb-4">Two Factor Authentication</h5>
-                                                <p>Once reset, you will be prompted to relogin.</p>
+                                                <h5 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Two-Factor Authentication") %></h5>
+                                                <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "2faResetInfo") %></p>
                                                 <input id="but2fa" type="button" value="Reset Code" onclick="pa('reset2fa')" class="btn btn-primary btn-wide fl cl" />
                                             </div>
                                         </div>
@@ -192,24 +192,24 @@
                                         <a href="javascript:void(0)" class="switch_tab_sub_mobTitle">Verify</a>
                                         <div class="switch_tab_box_inr">
                                             <div id="security-verify" class="form_regular fl cb mb0 mp0">
-                                                <h5 class="mb-4">Verification</h5>
-                                                <p>Below information will be used to verify your identity in case you need to regain access to your account.</p>
+                                                <h5 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Verification") %></h5>
+                                                <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "verificationInfo") %></p>
                                                 <div class="form-group">
-                                                    <label for="txtFirst">First Name:</label>
+                                                    <label for="txtFirst"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "First Name") %>:</label>
                                                     <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
-                                                    <label for="txtLast">Last Name:</label>
+                                                    <label for="txtLast"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Last Name") %>:</label>
                                                     <asp:TextBox ID="txtLast" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
-                                                    <label for="txtUserEmail">Email Address:</label>
+                                                    <label for="txtUserEmail"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Email Address") %>:</label>
 
                                                     <div class="input-group mb-3 accver_verify emailVerify <%=emailVerifiedCls %>">
                                                         <asp:TextBox ID="txtUserEmail" runat="server" CssClass="form-control" TextMode="SingleLine" ClientIDMode="static"></asp:TextBox>
                                                         <div class="input-group-append valbox_email">
                                                             <%=emailVerified %>
-                                                            <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="preVerify('email')"><span>Verify</span></a>
+                                                            <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="preVerify('email')"><span><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Verify") %></span></a>
                                                         </div>
                                                     </div>
 
-                                                    <label for="txtUserMobile">Mobile Phone:</label>
+                                                    <label for="txtUserMobile"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Mobile Phone") %>:</label>
                                                     <div class="input-group mb-3 accver_verify phoneVerify <%=phoneVerifiedCls %>">
                                                         <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
                                                         <asp:TextBox ID="txtUserMobile" runat="server" CssClass="form-control" TextMode="SingleLine" onkeydown="phInput(this)" ClientIDMode="static"></asp:TextBox>
@@ -221,30 +221,30 @@
 
                                                     <br>
 
-                                                    <label for="txtFirst">Secret Question 1:</label>
+                                                    <label for="txtFirst"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 1:</label>
                                                     <asp:DropDownList ID="cboQuestion1" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
-                                                    <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+                                                    <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
 
-                                                    <label for="txtFirst">Secret Question 2:</label>
+                                                    <label for="txtFirst"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 2:</label>
                                                     <asp:DropDownList ID="cboQuestion2" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
-                                                    <asp:TextBox ID="txtQuestion2" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+                                                    <asp:TextBox ID="txtQuestion2" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
 
-                                                    <label for="txtFirst">Secret Question 3:</label>
+                                                    <label for="txtFirst"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 3:</label>
                                                     <asp:DropDownList ID="cboQuestion3" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
-                                                    <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control mb-3" TextMode="SingleLine" placeholder="Answer..."></asp:TextBox>
+                                                    <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
 
-                                                    <a href="javascript:void(0)" onclick='pa("resetq")' class="link-icon"><svg class="icon-refresh"><use xlink:href="/Content/icons/icons.svg#icon-refresh"></use></svg>Reset Secret Questions</a>
+                                                    <a href="javascript:void(0)" onclick='pa("resetq")' class="link-icon"><svg class="icon-refresh"><use xlink:href="/Content/icons/icons.svg#icon-refresh"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Reset Secret Questions") %></a>
                                                 
                                                 </div>                
                                             
                                                 <br>
 
                                                 <div class="form-group">
-                                                    <label for="txtEmailSecretCode">Email Secret Code:</label>
+                                                    <label for="txtEmailSecretCode"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Email Secret Code") %>:</label>
                                                     <asp:TextBox ID="txtUserEmailSecretCode" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    <small>Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.</small>
+                                                    <small><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "verificationInfo2") %></small>
                                                 </div>
-                                                <input id="butSaveUser" type="button" value="Save" onclick="saveUser()" class="btn btn-primary btn-wide" />
+                                                <input id="butSaveUser" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="saveUser()" class="btn btn-primary btn-wide" />
                                             </div>
                                         </div>
                                     </div>
@@ -252,34 +252,28 @@
                                         <a href="javascript:void(0)" class="switch_tab_sub_mobTitle">History</a>
                                         <div class="switch_tab_box_inr">
                                             <div class="form_regular fl cb mb0 mp0">
-                                                <h5 class="mb-4">Self-Destructing History</h5>
-                                                <p>Specify how long you would like to keep history of your payment transactions</p>
+                                                <h5 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Self-Destructing History") %></h5>
+                                                <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "eraseHistoryInfo") %></p>
                                                 <asp:DropDownList ID="cboHistory" runat="server" CssClass="form-control" AutoPostBack="True">
-                                                    <asp:ListItem Value="0" Text="Keep All History" />
-                                                    <asp:ListItem Value="7" Text="1 Week" />
-                                                    <asp:ListItem Value="30" Text="1 Month" />
-                                                    <asp:ListItem Value="90" Text="3 Months" />
-                                                    <asp:ListItem Value="180" Text="6 Months" />
-                                                    <asp:ListItem Value="365" Text="1 Year" />
                                                 </asp:DropDownList>
                                             </div>
                                         </div>
                                     </div>
                                     <div id="devices" class="switch_tab_box">
-                                        <a href="javascript:void(0)" class="switch_tab_sub_mobTitle">Devices</a>
+                                        <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Devices") %></a>
                                         <div class="switch_tab_box_inr">
                                             <div class="p30 dt w100 mp0">
-                                                <h5 class="mb-4">Devices</h5>
-                                                <p>Review devices where you have signed in.</p>
+                                                <h5 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Devices") %></h5>
+                                                <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "devicesInfo") %></p>
                                                 <asp:PlaceHolder ID="phDevices" runat="server" ></asp:PlaceHolder>
                                             </div>
                                         </div>
                                     </div>
                                     <div id="eventlog" class="switch_tab_box">
-                                        <a href="javascript:void(0)" class="switch_tab_sub_mobTitle">Events</a>
+                                        <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Events") %></a>
                                         <div class="switch_tab_box_inr">
                                             <div class="p30 dt w100 mp0">
-                                                <h5 class="mb-4">Recent Activity</h5>
+                                                <h5 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recent Activity") %></h5>
                                                 <asp:PlaceHolder ID="phEventLog" runat="server" ></asp:PlaceHolder>
                                             </div>
                                         </div>
@@ -288,22 +282,22 @@
                             </div>
 
                             <div id="accounting" class="switch_tab_box">
-                                <h4 class="t-6 p30 m0 mdn">Accounting Information</h4>
+                                <h4 class="t-6 p30 m0 mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Accounting Information") %></h4>
 
                                 <div class="switch_tabs w100 sub">
                                     <!-- data-id variation of a sub menu > parent:sub -->
-                                    <a class="switch_tab active" data-id="accounting:billing" id="accountingBilling">Billing</a>
-                                    <a class="switch_tab" data-id="accounting:quickbooks" id="accountingQuickBooks">Quickbooks</a>
+                                    <a class="switch_tab active" data-id="accounting:billing" id="accountingBilling"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Billing") %></a>
+                                    <a class="switch_tab" data-id="accounting:quickbooks" id="accountingQuickBooks"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Quickbooks") %></a>
                                 </div>
 
                                 <div class="switch_tabs_component sub">
                                         <div id="billing" class="switch_tab_box active">
-                                            <a href="javascript:void(0)" class="switch_tab_sub_mobTitle">Billing</a>
+                                            <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Billing") %></a>
                                             <div class="switch_tab_box_inr">
                                                 <div class="form_regular fl cb mb0 mp0">
-                                                    <h5 class="mb-4">Billing Information</h5>
+                                                    <h5 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Billing Information") %></h5>
                                                     <div class="form-group">
-                                                        <label for="txtBillToHTML">Invoice bill to block (<small>Name / Address</small>):</label>
+                                                        <label for="txtBillToHTML"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Invoice bill to block") %> (<small><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Name / Address") %></small>):</label>
                                                         <asp:TextBox ID="txtBillToHTML" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="3" Columns="40"></asp:TextBox>
                                                         <br>
                                                         <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide fl cl" />
@@ -313,21 +307,21 @@
                                         </div>
 
                                         <div id="quickbooks" class="switch_tab_box">
-                                            <a href="javascript:void(0)" class="switch_tab_sub_mobTitle">Quickbooks</a>
+                                            <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Quickbooks") %></a>
                                             <div class="switch_tab_box_inr">
                                                 <div class="form_regular fl cb mb0 mp0">     
-                                                <h5 class="mb-4">Quickbooks Information</h5>
+                                                <h5 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Quickbooks Information") %></h5>
                                                <%If HasPublicInvoice Then %>
                                                 <div class="form-group">
-                                                    <label for="txtCompanyPublic">Accounting Company Public ID:</label>
+                                                    <label for="txtCompanyPublic"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Accounting Company Public ID") %>:</label>
                                                     <br />
-                                                    <asp:TextBox ID="txtCompanyPublic" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
-                                                    <asp:DropDownList ID="cboProxyPublic" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:DropDownList>
+                                                    <asp:TextBox ID="txtCompanyPublic" runat="server" style="width:33%;display:inline;" CssClass="form-control" ></asp:TextBox> 
+                                                    <asp:DropDownList ID="cboProxyPublic" runat="server" style="width:66%;display:inline;" CssClass="form-control"></asp:DropDownList>
                                                     <%If txtCompanyPublic.Text = "" Then  %>
-                                                    <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
+                                                    <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Get Token") %></button>
                                                     <%else %>
-                                                    <button id="butPublicToken2" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Refresh Token</button>
-                                                    <button id="butPublicIncome" type="button" onclick="newIncomeCategory(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
+                                                    <button id="butPublicToken2" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Refresh Token") %></button>
+                                                    <button id="butPublicIncome" type="button" onclick="newIncomeCategory(2)" class="btn btn-primary btn-sm" style="margin-top:10px;"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New Income Category") %></button>
                                                     <%End if %>
                                                 </div>
                                                 <hr>
@@ -335,18 +329,18 @@
                                                 <div class="form-group">
                                                     <label for="txtCompanyPrivate">Accounting Company <%if HasPublicInvoice Then %>Private <%end if%>ID:</label>
                                                     <br />
-                                                    <asp:TextBox ID="txtCompanyPrivate" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
-                                                    <asp:DropDownList ID="cboProxyPrivate" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:DropDownList>
+                                                    <asp:TextBox ID="txtCompanyPrivate" runat="server" style="width:33%;display:inline;" CssClass="form-control"></asp:TextBox> 
+                                                    <asp:DropDownList ID="cboProxyPrivate" runat="server" style="width:66%;display:inline;" CssClass="form-control"></asp:DropDownList>
                                                     <%If txtCompanyPrivate.Text = "" Then  %>
-                                                    <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-secondary btn-sm" style="margin-top:10px;">Get Token</button>
+                                                    <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-secondary btn-sm" style="margin-top:10px;"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Get Token") %></button>
                                                     <%else %>
-                                                    <button id="butPrivateToken2" type="button" onclick="getQBURL(2)" class="btn btn-secondary btn-sm" style="margin-top:10px;">Refresh Token</button>
-                                                    <button id="butPrivateIncome" type="button" onclick="newIncomeCategory(1)" class="btn btn-secondary btn-sm" style="margin-top:10px;">New Income Category</button>
+                                                    <button id="butPrivateToken2" type="button" onclick="getQBURL(2)" class="btn btn-secondary btn-sm" style="margin-top:10px;"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Refresh Token") %></button>
+                                                    <button id="butPrivateIncome" type="button" onclick="newIncomeCategory(1)" class="btn btn-secondary btn-sm" style="margin-top:10px;"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New Income Category") %></button>
                                                     <%End if %>
                                                 </div>
                                                 <hr>
-                                                <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide fl cl" />
-                                                <a href="javascript:void(qbReset())" class="btn btn-default fr cr">Reset QuickBooks Cache</a>
+                                                <input id="butSaveCustomer" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="saveCustomer()" class="btn btn-primary btn-wide fl cl" />
+                                                <a href="javascript:void(qbReset())" class="btn btn-default fr cr"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Reset QuickBooks Cache") %></a>
                                             </div>
                                             </div>
                                         </div>
@@ -355,72 +349,72 @@
 
                             </div>
                             <div id="notify" class="switch_tab_box">
-                                <h4 class="t-6 p30 m0 mdn">Notifications</h4>
+                                <h4 class="t-6 p30 m0 mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Notifications") %></h4>
                                 <div id="divNotify" runat="server" class="divNotify w100">
                                     <div class="p30 pt0 mbg-white mp30">        
-                                        <p>Below information will be used for security alerts and notifications regarding your account.</p>
+                                        <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "notificationInfo") %></p>
 
                                         <hr>
                                         <div class='form-group row'>
-                                            <Label Class='col-12 col-md-3 col-form-label'>Outgoing Payment:</label>
+                                            <Label Class='col-12 col-md-3 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Outgoing Payment") %>:</label>
                                             <div class='col-9 modCheckBoxesWrp'>
                                                 <div class='modCheckBox'>
                                                     <asp:CheckBox runat="server" ID="chkNotifyPaymentSMS" ClientIDMode="Static" />
-                                                    <label for='chkNotifyPaymentSMS'>SMS</label>
+                                                    <label for='chkNotifyPaymentSMS'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "SMS") %></label>
                                                 </div>
                                                 <div class='modCheckBox'>
                                                     <asp:CheckBox runat="server" ID="chkNotifyPaymentEmail" ClientIDMode="Static" />
-                                                    <label for='chkNotifyPaymentEmail'>Email</label>
+                                                    <label for='chkNotifyPaymentEmail'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Email") %></label>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class='form-group row'>
-                                            <Label Class='col-12 col-md-3 col-form-label'>Outgoing Payment Complete:</label>
+                                            <Label Class='col-12 col-md-3 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Outgoing Payment Complete") %>:</label>
                                             <div class='col-9 modCheckBoxesWrp'>
                                                 <div class='modCheckBox'>
                                                     <asp:CheckBox runat="server" ID="chkNotifyPaymentCompleteSMS" ClientIDMode="Static" />
-                                                    <label for='chkNotifyPaymentCompleteSMS'>SMS</label>
+                                                    <label for='chkNotifyPaymentCompleteSMS'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "SMS") %></label>
                                                 </div>
                                                 <div class='modCheckBox'>
                                                     <asp:CheckBox runat="server" ID="chkNotifyPaymentCompleteEmail" ClientIDMode="Static" />
-                                                    <label for='chkNotifyPaymentCompleteEmail'>Email</label>
+                                                    <label for='chkNotifyPaymentCompleteEmail'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Email") %></label>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class='form-group row'>
-                                            <Label Class='col-12 col-md-3 col-form-label'>Incoming Payment:</label>
+                                            <Label Class='col-12 col-md-3 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Incoming Payment") %>:</label>
                                             <div class='col-9 modCheckBoxesWrp'>
                                                 <div class='modCheckBox'>
                                                     <asp:CheckBox runat="server" ID="chkNotifyIncomeSMS" ClientIDMode="Static" />
-                                                    <label for='chkNotifyIncomeSMS'>SMS</label>
+                                                    <label for='chkNotifyIncomeSMS'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "SMS") %></label>
                                                 </div>
                                                 <div class='modCheckBox'>
                                                     <asp:CheckBox runat="server" ID="chkNotifyIncomeEmail" ClientIDMode="Static" />
-                                                    <label for='chkNotifyIncomeEmail'>Email</label>
+                                                    <label for='chkNotifyIncomeEmail'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Email") %></label>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class='form-group row'>
-                                            <Label Class='col-12 col-md-3 col-form-label'>New Entity Created (Payee, Wallet, App, etc):</label>
+                                            <Label Class='col-12 col-md-3 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New Entity Created") %>:</label>
                                             <div class='col-9 modCheckBoxesWrp'>
                                                 <div class='modCheckBox'>
                                                     <asp:CheckBox runat="server" ID="chkNotifyNewPayeeSMS" ClientIDMode="Static" />
-                                                    <label for='chkNotifyNewPayeeSMS'>SMS</label>
+                                                    <label for='chkNotifyNewPayeeSMS'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "SMS") %></label>
                                                 </div>
                                                 <div class='modCheckBox'>
                                                     <asp:CheckBox runat="server" ID="chkNotifyNewPayeeEmail" ClientIDMode="Static" />
-                                                    <label for='chkNotifyNewPayeeEmail'>Email</label>
+                                                    <label for='chkNotifyNewPayeeEmail'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Email") %></label>
                                                 </div>
                                             </div>
                                         </div>
 
                                         <div id="divAdminNotify" runat="server">
                                             <div class='form-group row'>
-                                                <Label Class='col-12 col-md-3 col-form-label'>User Sign-in:</label>
+                                                <Label Class='col-12 col-md-3 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "User Sign-in") %>:</label>
                                                 <div class='col-9 modCheckBoxesWrp'>
                                                     <div class='modCheckBox'>
                                                         <asp:CheckBox runat="server" ID="chkSigninAlertSMS" ClientIDMode="Static" />
-                                                        <label for='chkSigninAlertSMS'>SMS</label>
+                                                        <label for='chkSigninAlertSMS'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "SMS") %></label>
                                                     </div>
                                                 </div>
                                             </div>
@@ -428,18 +422,18 @@
                                             <hr>
 
                                             <div class="form-group">
-                                                <h5 class="db mb-1">Additional SMS Verifications</h5>
-                                                <p>All outgoing payments will require Admin to confirm via SMS</p>
+                                                <h5 class="db mb-1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Additional SMS Verifications") %></h5>
+                                                <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "adminSMSInfo") %></p>
                                                 <div class='modCheckBox'>
                                                     <asp:CheckBox runat="server" ID="chkConfirmOutgoing" ClientIDMode="Static" />
-                                                    <label for='chkConfirmOutgoing'>Outgoing payments:</label>
+                                                    <label for='chkConfirmOutgoing'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Outgoing payments") %>:</label>
                                                 </div>
                                             </div>                                        
                                         </div>
 
                                         <hr>
 
-                                        <input id="butSaveNotification" type="button" value="Save" onclick="pa('changenotify')" class="btn btn-primary btn-wide" />
+                                        <input id="butSaveNotification" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="pa('changenotify')" class="btn btn-primary btn-wide" />
                                     </div>
 
                                 </div>
@@ -447,49 +441,46 @@
                             <div id="cus" class="switch_tab_box">
                                 <div id="divCustomer" runat="server" class="w100">
 
-                                    <h4 class="t-6 p30 m0 mdn">Customer Information</h4>
+                                    <h4 class="t-6 p30 m0 mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Customer Information") %></h4>
 
                                     <div class="switch_tabs w100 sub">
                                         <!-- data-id variation of a sub menu > parent:sub -->
-                                        <a class="switch_tab active" data-id="cus:customer" id="cusCustomer">Customer Settings</a>
+                                        <a class="switch_tab active" data-id="cus:customer" id="cusCustomer"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Customer Settings") %></a>
                                         <a class="switch_tab" data-id="cus:fee" id="cusFee" runat="server">Fee Settings</a>
                                     </div>
 
                                     <div class="switch_tabs_component sub">
                                     
                                         <div id="customer" class="switch_tab_box active">
-                                            <a href="javascript:void(0)" class="switch_tab_sub_mobTitle">Customer Settings</a>
+                                            <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Customer Settings") %></a>
                                             <div class="switch_tab_box_inr">
                                                 <div class="form_regular fl cb mb0 mp0">
 
-                                                    <h5 class="db mb-4">Customer Information</h5>
+                                                    <h5 class="db mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Customer Information") %></h5>
 
                                                     <div class="form-group">
-                                                        <label for="cboStatus">Status:</label>
+                                                        <label for="cboStatus"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Status") %>:</label>
                                                         <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" AutoPostBack="True">
-                                                            <asp:ListItem Value="1" Text="Active"></asp:ListItem>
-                                                            <asp:ListItem Value="2" Text="Locked"></asp:ListItem>
-                                                            <asp:ListItem Value="3" Text="View Only"></asp:ListItem>
                                                         </asp:DropDownList>
                                                     </div>
                                                     <div class="form-group">
-                                                        <label for="txtName">Title:</label>
+                                                        <label for="txtName"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Title") %>:</label>
                                                         <asp:TextBox ID="txtName" runat="server" CssClass="form-control"></asp:TextBox>
                                                     </div>
                                                     <div class="form-group">
-                                                        <label for="txtGroup">Group:</label>
+                                                        <label for="txtGroup"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Group") %>:</label>
                                                         <asp:TextBox ID="txtGroup" runat="server" CssClass="form-control"></asp:TextBox>
                                                     </div>
                                                     <div class="form-group">
-                                                        <label for="txtGroup">Max ETH Transaction Cost $:</label>
-                                                        <asp:TextBox ID="txtMaxEthGasPrice" runat="server" CssClass="form-control" placeholder='none' data-tooltip='Maximum dollar amount allowed to pay for each ETH blockchain transaction.  Each transfer may consist of multiple blockchain transations.  Transfer will be on-hold if maximum amount is not sufficient'></asp:TextBox>
+                                                        <label for="txtGroup"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Max ETH Transaction Cost $") %>:</label>
+                                                        <asp:TextBox ID="txtMaxEthGasPrice" runat="server" CssClass="form-control"></asp:TextBox>
                                                     </div>
 
 
 
                                                     <br>
 
-                                                    <h5 class="db mb-4">Backup Wallets</h5>
+                                                    <h5 class="db mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Backup Wallets") %></h5>
                                                     <div class="form-group">
                                                         <label for="txtDumpETH">Eth / Erc20:</label>
                                                         <asp:TextBox ID="txtDumpETH" runat="server" CssClass="form-control"></asp:TextBox>
@@ -580,7 +571,7 @@
                                                 <hr class="fl cb w100 dt p0 m0">
 
                                                 <div class="form_regular fl cb">
-                                                    <input id="butSaveCustomer" type="button" value="Save Settings" onclick="saveCustomer()" class="btn btn-primary btn-wide" />
+                                                    <input id="butSaveCustomer" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save Settings") %>" onclick="saveCustomer()" class="btn btn-primary btn-wide" />
                                                 </div>
                                             </div>
                                         </div>

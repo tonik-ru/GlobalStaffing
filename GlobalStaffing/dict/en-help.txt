@@ -40,3 +40,14 @@ emailSent	Email sent. If an account with that email address exists, you'll recei
 emailCodeInfo	We have sent you two security codes, one into your inbox and the other by SMS. Please enter both of them below to finish your registartion.
 termsInfo	Terms of Service are rules by which one must agree to abide in order to use a service.
 privacyInfo	Discloses all of the ways we gather, use, disclose and manage a customer or client's data.
+2faResetInfo	Once reset, you will be prompted to relogin.
+verificationInfo	Below information will be used to verify your identity in case you need to regain access to your account.
+verificationInfo2	Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.
+eraseHistoryInfo	Specify how long you would like to keep history of your payment transactions
+devicesInfo	Review devices where you have signed in.
+notificationInfo	Below information will be used for security alerts and notifications regarding your account.
+qbInfo	Once inside your Quickbooks account press CTRL + ALT + ?
+adminSMSInfo	All outgoing payments will require Admin to confirm via SMS
+maxETHPriceInfo	Maximum dollar amount allowed to pay for each ETH blockchain transaction.  Each transfer may consist of multiple blockchain transations.  Transfer will be on-hold if maximum amount is not sufficient
+accountState	Account is in XXX state
+verifyMobileRequest	Please verify your phone number in case we detect suspicious activity.

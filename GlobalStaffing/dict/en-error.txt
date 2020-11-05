@@ -41,6 +41,7 @@ passFailed	Password Validation failed
 eamilFailed	Email Validation failed
 mobileFailed	Mobile Validation failed
 identityFailed	Identity Validation failed
+mobileRequired	Mobile phone Is required
 fromRequired	From is required
 frequencyRequired	Frequency is required
 bankRequired	From Bank is required. No matching bank found
@@ -95,4 +96,4 @@ loginCaptcha	Captcha didn't match
 loginPass1	Password cannot be blank
 loginPass2	Password don't match
 loginPass3	Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit
-
+quetionRequired	Security Questions are required

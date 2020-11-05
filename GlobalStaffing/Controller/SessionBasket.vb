@@ -491,7 +491,7 @@ Public Class SessionBasket
                 Catch ex As Soss.Client.ObjectExistsException
                     doPoll = True
                 Catch ex As Exception
-                    Throw New Exception("Error getting Profiles", ex)
+                    Throw New Exception("Error getting Profiles. CustomerID: " & CustomerID, ex)
                 End Try
                 If doPoll Then DS = TryCast(Await PollForCachedObjAsync(key), DataSet)
             End If
@@ -2348,9 +2348,15 @@ Public Class SessionBasket
                                         }
             End If
 
-            If OutputAmountCurrency.isFiat Then
-                OutputAmount = CoinRates.GetAmountFromFiatAsync("USDC", OutputAmountCurrency.CoinCode, OutputAmount).GetAwaiter.GetResult
-                OutputAmountCurrency = New CryptoCoin With {.CoinCode = "USDC"}
+            If OutputAmountCurrency.CoinCode <> InputCoin.CoinCode Then
+                Dim tempAmount As Decimal
+                If OutputAmountCurrency.isFiat Then
+                    tempAmount = CoinRates.GetAmountFromFiatAsync("USDC", OutputAmountCurrency.CoinCode, OutputAmount).GetAwaiter.GetResult
+                    OutputAmountCurrency = New CryptoCoin With {.CoinCode = "USDC"}
+                Else
+                    tempAmount = OutputAmount
+                End If
+                OutputAmount = CDec(CoinRates.ConvertAmountAsync(OutputAmountCurrency.CoinCode, InputCoin.CoinCode, tempAmount).GetAwaiter.GetResult)
             End If
 
             Select Case (OutputCoin.CoinCode.ToLower)

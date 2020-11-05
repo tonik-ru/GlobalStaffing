@@ -16,14 +16,14 @@ Public Class Schedule
                 html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
-                    "            <th>Profile</th>" &
-                    "            <th>Period</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Interval</th>" &
-                    "            <th Class=""text-center"">Amount</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Last Transfer</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Next Transfer</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
+                    "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Profile") & "</th>" &
+                    "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Period") & "</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Interval") & "</th>" &
+                    "            <th Class=""text-center"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & "</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Transfer") & "</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Next Transfer") & "</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -42,31 +42,31 @@ Public Class Schedule
                 If rows.Count > 0 Then
                     Dim html2 As New StringBuilder
 
-                    html2.Append("<h3 class='mb-4'>Expired Payments</h3>")
+                    html2.Append("<h3 class='mb-4'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expired Payments") & "</h3>")
                     html2.Append(
                         "    <Table Class=""cell-valignMiddle styled tiny removed"">" &
                         "        <thead>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
-                        "            <th>Profile</th>" &
-                        "            <th>Period</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Interval</th>" &
-                        "            <th Class=""text-center"">Amount</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Last Transfer</th>" &
-                        "            <th Class=""text-center d-none d-lg-table-cell"">Removed</th>" &
+                        "            <th Class=""d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
+                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Profile") & "</th>" &
+                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Period") & "</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Interval") & "</th>" &
+                        "            <th Class=""text-center"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & "</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Transfer") & "</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Removed") & "</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
 
                     For Each R As DataRow In rows
-                        Dim profile As String = "-- missing --"
+                        Dim profile As String = "-- " & LabelMgr.GetText(LabelMgr.eType.Label, "missing") & " --"
                         Dim rowsP As DataRow() = SessionBasket.Profiles.Select("id = " & R("destinationProfileID"))
                         If rowsP.Count > 0 Then
                             profile = rowsP(0)("name")
                         End If
                         Dim interval As String
                         If R("interval") = 0 Then
-                            interval = "one-time"
+                            interval = LabelMgr.GetText(LabelMgr.eType.Label, "one-time")
                         Else
                             interval = SessionBasket.Intervals.FirstOrDefault(Function(x) x.Key = R("interval")).Value
                         End If

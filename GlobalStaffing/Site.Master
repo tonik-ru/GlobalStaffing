@@ -247,7 +247,7 @@
                             <span class='hdr_userName df flex-vm flex-hc <%If isCompany Then %>isCmpny <%End If %>'>
                             <%=WelcomeText %>  
                             </span>
-                            <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available: $0.00</span>
+                            <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available $0.00</span>
                         </div>
                     </div>
                 </div>
@@ -259,42 +259,42 @@
                             </div>
                             <%If AllowInvoices Then %>
                             <div class="nav_item">
-                                <a href="/Wallets">Dashboard</a>
+                                <a href="/Wallets"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Dashboard") %></a>
                             </div>
                             <%End if%>
                             <%If AllowTransfer Then %>
                             <div class="nav_item">
-                                <a href="javascript:void(0)">Pay & Transfer <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
+                                <a href="javascript:void(0)"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay & Transfer") %> <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                    <a class="dropdown-item" href="/Pay/Bill">Pay Bills</a>
-                                    <a class="dropdown-item" href="/Wallets?tb=1">Transfer Funds</a>
-                                    <a class="dropdown-item" href="/Pay/Withdraw">Withdraw To Bank</a>
-                                    <a class="dropdown-item" href="/Pay/Wire">Send Wire Transfer</a>
+                                    <a class="dropdown-item" href="/Pay/Bill"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay Bills") %></a>
+                                    <a class="dropdown-item" href="/Wallets?tb=1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer Funds") %></a>
+                                    <a class="dropdown-item" href="/Pay/Withdraw"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Withdraw To Bank") %></a>
+                                    <a class="dropdown-item" href="/Pay/Wire"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Send Wire Transfer") %></a>
                                 </div>
                             </div>
                             <%End if%>
                             <%If AllowTransfer OrElse AllowDepositSchedule Then %>
                             <div class="nav_item">
-                                <a href="javascript:void(0)">Deposit <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
+                                <a href="javascript:void(0)"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Deposit") %> <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                    <%If AllowTransfer Then %><a class="dropdown-item" href="/Deposits">Onetime Deposit</a><%end if%>
-                                    <%If AllowDepositSchedule Then %><a class="dropdown-item" href="/DepositSchedule">Recurring Deposits</a><%End if%>
+                                    <%If AllowTransfer Then %><a class="dropdown-item" href="/Deposits"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Onetime Deposit") %></a><%end if%>
+                                    <%If AllowDepositSchedule Then %><a class="dropdown-item" href="/DepositSchedule"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recurring Deposits") %></a><%End if%>
                                 </div>
                             </div>
                             <%End if%>
                             <%If AllowRecipient Then %>
                                 <div class="nav_item">
-                                    <a href="/Recipient">Recipients</a>
+                                    <a href="/Recipient"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recipients") %></a>
                                 </div>
                             <%End if%>
                             <%If AllowTransfer Then %>
                                 <div class="nav_item">
-                                    <a href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '1')">Accounts</a>
+                                    <a href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '1')"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Accounts") %></a>
                                 </div>
                             <%End If %>
                             <%If AllowProfiles AndAlso AllowTransfer Then %>
                             <div class="nav_item">
-                                <a href="/GiftCards">Gift Cards</a>
+                                <a href="/GiftCards"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Gift Cards") %></a>
                             </div>
                             <%End if%>
                             <%If IsMaster Then%>
@@ -351,7 +351,11 @@
                 <div class="container cont_footer">
                     <footer class="w100">
                         <span class="AlignLeft mAlignCenter mfn text-left fl cl">&copy; <%: DateTime.Now.Year %> - Global Staffing</span>
-                        <span class="AlignRight mAlignCenter text-right mfn fr cr foot-termLinks"><a href="/terms" class="text-default">Terms Of Use</a> <a href="/privacy" class="text-default">Privacy Policy</a> <a href="/contact" class="text-default">Contact Us</a></span>
+                        <span class="AlignRight mAlignCenter text-right mfn fr cr foot-termLinks">
+                            <a href="/terms" class="text-default"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Terms Of Use") %></a> 
+                            <a href="/privacy" class="text-default"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Privacy Policy") %></a> 
+                            <a href="/contact" class="text-default"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Contact Us") %></a>
+                        </span>
                     </footer>
                 </div>
             </div>
@@ -371,42 +375,42 @@
                     <div class="hamMid">
                         <%If AllowInvoices Then %>
                         <div class="hm_mP">
-                            <a href="/Wallets">Dashboard</a>
+                            <a href="/Wallets"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Dashboard") %></a>
                         </div>
                         <% End if%>
                         <%If AllowTransfer Then %>
                         <div class="hm_mP">
-                            <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Pay & Transfer</a>
+                            <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay & Transfer") %></a>
                             <div class="hm_mC animated animated-fast slideInDown">
-                                <a href="/Pay/Bill">Pay Bills</a>
-                                <a href="/Wallets?tb=1">Transfer Funds</a>
-                                <a href="/Pay/Withdraw">Withdraw To Bank</a>
-                                <a href="/Pay/Wire">Send Wire Transfer</a>
+                                <a href="/Pay/Bill"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay Bills") %></a>
+                                <a href="/Wallets?tb=1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer Funds") %></a>
+                                <a href="/Pay/Withdraw"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Withdraw To Bank") %></a>
+                                <a href="/Pay/Wire"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Send Wire Transfer") %></a>
                             </div>
                         </div>
                         <% End if%>
                         <%If AllowTransfer OrElse AllowDepositSchedule Then %>
                         <div class="hm_mP">
-                            <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Deposit</a>
+                            <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Deposit") %></a>
                             <div class="hm_mC animated animated-fast slideInDown">
-                                <%If AllowTransfer Then %><a href="/Deposits">Onetime Deposit</a><%End if%>
-                                <%If AllowDepositSchedule Then %><a href="/DepositSchedule">Recurring Deposits</a><%End if%>
+                                <%If AllowTransfer Then %><a href="/Deposits"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Onetime Deposit") %></a><%End if%>
+                                <%If AllowDepositSchedule Then %><a href="/DepositSchedule"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recurring Deposits") %></a><%End if%>
                             </div>
                         </div>
                         <%End if%>
                         <div class="hm_mP">
-                            <a href="/Recipient">Recipients</a>
+                            <a href="/Recipient"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recipients") %></a>
                         </div>
                         <div class="hm_mP">
-                            <a  href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '1')" class="fn_arw">Accounts</a>
+                            <a  href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '1')" class="fn_arw"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Accounts") %></a>
                         </div>
                         <%If AllowProfiles AndAlso AllowTransfer Then %>
                         <div class="hm_mP">
-                            <a href="/GiftCards">Gift Cards</a>
+                            <a href="/GiftCards"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Gift Cards") %></a>
                         </div>
                         <%End if%>
                         <div class="hm_mP">
-                            <a href="/settings">Settings</a>
+                            <a href="/settings"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Settings") %></a>
                         </div>
                         <%If AllowProfiles AndAlso AllowTransfer Then %>
                         <div class="hm_mP">
@@ -419,14 +423,14 @@
 
                     <div class="hamBtm">
                         <div class="quickAccess">
-                            <span class="h5">Quick Access</span>
+                            <span class="h5"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Quick Access") %></span>
                             <div class="qacinr">
-                                <a href="/Pay/Bill"><span><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Pay Bills</span></a>
-                                <a href="/Deposits"><span><svg class="icon-payees"><use xlink:href="/content/icons/icons.svg#icon-payees"></use></svg>Deposit</span></a>
-                                <a href="/Pay/Withdraw"><span><svg class="icon-transfer"><use xlink:href="/content/icons/icons.svg#icon-transfer"></use></svg>Withdrawal</span></a>
-                                <a href="/GiftCards"><span><svg class="icon-giftcards" style="transform: scale(1.4);"><use xlink:href="/content/icons/icons.svg#icon-giftcards"></use></svg>Gift Cards</span></a>
-                                <a href="/?switchcompany=1"><span><svg class="icon-refresh"><use xlink:href="/content/icons/icons.svg#icon-refresh"></use></svg>Switch Account</span></a>
-                                <a href="/?logoff=1"><span><svg class="icon-power-off"><use xlink:href="/content/icons/icons.svg#icon-power-off"></use></svg>Logoff</span></a>
+                                <a href="/Pay/Bill"><span><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay Bills") %></span></a>
+                                <a href="/Deposits"><span><svg class="icon-payees"><use xlink:href="/content/icons/icons.svg#icon-payees"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Deposit") %></span></a>
+                                <a href="/Pay/Withdraw"><span><svg class="icon-transfer"><use xlink:href="/content/icons/icons.svg#icon-transfer"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Withdrawal") %></span></a>
+                                <a href="/GiftCards"><span><svg class="icon-giftcards" style="transform: scale(1.4);"><use xlink:href="/content/icons/icons.svg#icon-giftcards"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Gift Cards") %></span></a>
+                                <a href="/?switchcompany=1"><span><svg class="icon-refresh"><use xlink:href="/content/icons/icons.svg#icon-refresh"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Switch Account") %></span></a>
+                                <a href="/?logoff=1"><span><svg class="icon-power-off"><use xlink:href="/content/icons/icons.svg#icon-power-off"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Logoff") %></span></a>
                             </div>
                         </div>
                     </div>
