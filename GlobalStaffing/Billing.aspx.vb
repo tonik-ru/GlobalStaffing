@@ -54,16 +54,16 @@
                 Dim html As New StringBuilder
                 html.Append("<table class='cell-valignMiddle noAction'>
                     <tr>
-                        <th>Date</td>
-                        <th Class=""d-none d-lg-table-cell"">ID</td>
-                        <th Class=""d-none d-lg-table-cell"">Type</td>
-                        <th Class=""d-none d-lg-table-cell"">Recipient</td>
-                        <th>Amount</td>
-                        <th>Fee</td>
+                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Date") & "</td>
+                        <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "ID") & "</td>
+                        <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</td>
+                        <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</td>
+                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</td>
+                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Fee") & "</td>
                    ")
                 Dim count As Integer = 0
                 If DT.Rows.Count = 0 Then
-                    html.Append("<tr><td colspan=5>No Records found</td></tr>")
+                    html.Append("<tr><td colspan=5>" & LabelMgr.GetText(LabelMgr.eType.Label, "No Records found") & "</td></tr>")
                 Else
                     For Each R As DataRow In DT.Rows
                         count += 1
@@ -78,12 +78,12 @@
 
                         If R("amount") > 0 Then
                             amount = "<b>" & FormatCurrency(R("amount")) & "</b>"
-                            type = "Credit"
-                            name = "Fee Replenishment"
+                            type = LabelMgr.GetText(LabelMgr.eType.Label, "Credit")
+                            name = LabelMgr.GetText(LabelMgr.eType.Label, "Fee Replenishment")
                             transactionAmount = ""
                         ElseIf R("type") = 9 AndAlso Val(R("fromAmountFiat").ToString) = 0 Then
                             amount = FormatCurrency(R("amount"))
-                            type = "Archive"
+                            type = LabelMgr.GetText(LabelMgr.eType.Label, "Archive")
                             name = R("description").ToString
                             transactionAmount = ""
                         Else
@@ -113,39 +113,39 @@
                 html.Clear()
                 html.Append("<table class='cell-valignMiddle noAction'>
                     <tr>
-                        <th>Type</th>
+                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>
                         <th>Fee</th>
                     </tr>
                     <tr>
-                        <td>Base Transaction Fee</td>
+                        <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Base Transaction Fee") & "</td>
                         <td>" & C.ExchangeFee & "%</td>
                     </tr>
                     <tr>
-                        <td>Wallet To Wallet in same currency</td>
+                        <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet To Wallet in same currency") & "</td>
                         <td>" & FeeDescription(C.feeWalletType, C.feeWallet, C.feeWalletMin, C.feeWalletMax) & "</td>
                     </tr>
                     <tr>
-                        <td>Other Exchange Operations</td>
+                        <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Other Exchange Operations") & "</td>
                         <td>" & FeeDescription(C.feeExchangeType, C.feeExchange, C.feeExchangeMin, C.feeExchangeMax) & "</td>
                     </tr>
                     <tr>
-                        <td>Anonymous</td>
+                        <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous") & "</td>
                         <td>" & FeeDescription(C.feeAnonymousType, C.feeAnonymous, C.feeAnonymousMin, C.feeAnonymousMax) & "</td>
                     </tr>
                     <tr>
-                        <td>Debit / Gift Cards</td>
+                        <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Debit / Gift Cards") & "</td>
                         <td>" & FeeDescription(C.feeCardType, C.feeCard, 0, 0) & "</td>
                     </tr>
                     <tr>
-                        <td>FIAT Withdrawal Coinbase</td>
+                        <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "FIAT Withdrawal Coinbase") & "</td>
                         <td>" & FeeDescription(C.feeWithdrawCBType, C.feeWithdrawCB, C.feeWithdrawCBMin, C.feeWithdrawCBMax) & "</td>
                     </tr>
                     <tr>
-                        <td>FIAT Withdrawal SendWyre (USD)</td>
+                        <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "FIAT Withdrawal SendWyre (USD)") & "</td>
                         <td>" & FeeDescription(C.feeWithdrawSWusdcType, C.feeWithdrawSWusdc, C.feeWithdrawSWusdcMin, C.feeWithdrawSWusdcMax) & "</td>
                     </tr>
                     <tr>
-                        <td>FIAT Withdrawal SendWyre (Other)</td>
+                        <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "FIAT Withdrawal SendWyre (USD)") & "</td>
                         <td>" & FeeDescription(C.feeWithdrawSWothType, C.feeWithdrawSWoth, C.feeWithdrawSWothMin, C.feeWithdrawSWothMax) & "</td>
                     </tr>
                     </table>
@@ -162,29 +162,29 @@
         Dim output As String = ""
         Select Case Type
             Case Customer.eFeeType.None
-                output = "Gas Price"
+                output = LabelMgr.GetText(LabelMgr.eType.Label, "Gas Price")
             Case Customer.eFeeType.Free
-                output = "Free"
+                output = LabelMgr.GetText(LabelMgr.eType.Label, "Free")
             Case Customer.eFeeType.GlossBased
-                output = Amount & "% from transaction amount"
+                output = Amount & LabelMgr.GetText(LabelMgr.eType.Label, "% from transaction amount")
             Case Customer.eFeeType.Flat
-                output = FormatCurrency(Amount) & " per transaction"
+                output = FormatCurrency(Amount) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "per transaction")
             Case Customer.eFeeType.CostBased
-                output = "Blockchain cost"
+                output = LabelMgr.GetText(LabelMgr.eType.Label, "Blockchain cost")
         End Select
         If Min > 0 AndAlso Max > 0 Then
-            output &= " with minimum of " & FormatCurrency(Min) & " and capped at " & FormatCurrency(Max)
+            output &= " " & LabelMgr.GetText(LabelMgr.eType.Label, "with minimum of") & " " & FormatCurrency(Min) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "and capped at") & " " & FormatCurrency(Max)
         ElseIf Min > 0 Then
-            output &= " with minimum of " & FormatCurrency(Min)
+            output &= " " & LabelMgr.GetText(LabelMgr.eType.Label, "with minimum of") & " " & FormatCurrency(Min)
         ElseIf Max > 0 Then
-            output &= " with cap of " & FormatCurrency(Max)
+            output &= " " & LabelMgr.GetText(LabelMgr.eType.Label, "with cap of") & " " & FormatCurrency(Max)
         End If
 
         Return output
     End Function
 
     Private Sub Download()
-        Dim parts As String() = Split(HttpUtility.UrlDecode(Request.QueryString("date")), "-")
+        Dim parts As String() = Split(HttpUtility.UrlDecode(Request.QueryString("Date")), "-")
         Dim fromDt As DateTime
         Dim toDt As DateTime
 

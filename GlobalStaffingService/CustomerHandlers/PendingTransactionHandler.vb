@@ -642,7 +642,7 @@ Public Class PendingTransactionHandler
                         Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
                         Dim fromAddress As String = GlobalStaffingCrypto.Crypto.GetWalletAddress(Wfrom.PrivateKey, fromCoin)
                         Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode, T.toAddress).ConfigureAwait(False)
-                        If fromCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
+                        If fromCoin.CoinCode.ToLower <> "btc" AndAlso fromCoin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
                             Return True
                         End If
                     End If
@@ -1648,7 +1648,7 @@ Public Class PendingTransactionHandler
                         }
                         Dim reserve As Decimal = If(T.fromCoinCode.ToLower = "eth", T.fromAmount, 0)
                         Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, T.fromAddress, FiatCode, reserve, fromCoin.CoinCode, T.toAddress).ConfigureAwait(False)
-                        If fromCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
+                        If fromCoin.CoinCode.ToLower <> "btc" AndAlso fromCoin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
                             Return False
                         End If
                     Else
@@ -2496,7 +2496,7 @@ Public Class PendingTransactionHandler
         Dim fT As Transaction
         If txID = "" Then
             Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, IncomingAddress, FiatCode, 0, CheckingWallet.CoinCode, T.toAddress).ConfigureAwait(False)
-            If CheckingWallet.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
+            If CheckingWallet.CoinCode.ToLower <> "btc" AndAlso CheckingWallet.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
                 Return False
             End If
 

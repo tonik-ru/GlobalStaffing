@@ -11,18 +11,18 @@
 
             <div class="switch_tabs">
                 <%If screenMode = "vendor" Then %>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/bill"), "active", "") %>" data-id="sw_ab" href="/Pay/Bill">Pay Bills</a>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("schedule"), "active", "") %>" data-id="sw_ab" href="/Schedule">Scheduled</a>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/vendor"), "active", "") %>" data-id="sw_profile" href="/Profile/Vendor">Manage</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/bill"), "active", "") %>" data-id="sw_ab" href="/Pay/Bill"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay Bills") %></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("schedule"), "active", "") %>" data-id="sw_ab" href="/Schedule"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Scheduled") %></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/vendor"), "active", "") %>" data-id="sw_profile" href="/Profile/Vendor"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Manage") %></a>
                 <%ElseIf screenMode = "bank" Then %>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/withdraw"), "active", "") %>" data-id="sw_ab" href="/Pay/Withdraw">Withdraw To Bank</a>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/bank"), "active", "") %>" data-id="sw_profile" href="/Profile/Bank">Manage</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/withdraw"), "active", "") %>" data-id="sw_ab" href="/Pay/Withdraw"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Withdraw To Bank") %></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/bank"), "active", "") %>" data-id="sw_profile" href="/Profile/Bank"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Manage") %></a>
                 <%ElseIf screenMode = "wire" Then %>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/wire"), "active", "") %>" data-id="sw_ab" href="/Pay/Wire">Send Wire Transfer</a>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/wire"), "active", "") %>" data-id="sw_profile" href="/Profile/Wire">Manage</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/wire"), "active", "") %>" data-id="sw_ab" href="/Pay/Wire"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Send Wire Transfer") %></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/wire"), "active", "") %>" data-id="sw_profile" href="/Profile/Wire"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Manage") %></a>
                 <%ElseIf screenMode = "income" Then %>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("recipient"), "active", "") %>" data-id="sw_ab" href="/Recipient">Address Book</a>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/income"), "active", "") %>" data-id="sw_profile" href="/Profile/Income">Customers</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("recipient"), "active", "") %>" data-id="sw_ab" href="/Recipient"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address Book") %></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/income"), "active", "") %>" data-id="sw_profile" href="/Profile/Income"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Customers") %></a>
 
                 <%end if %>
 <!--

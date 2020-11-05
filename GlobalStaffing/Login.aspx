@@ -20,10 +20,10 @@
             <asp:View ID="viewLogin" runat="server">
                 <div class="login_box_wrp">
                     <div class="login_fields">
-                        <asp:TextBox ID="txtUsername" runat="server" type="text" AutoCompleteType="None" name="Username" CssClass="form-control un" aria-describedby="emailHelp" placeholder="Username"></asp:TextBox>
-                        <asp:TextBox ID="txtPassword" runat="server" type="password" name="Password" CssClass="form-control pass" aria-describedby="emailHelp" placeholder="Password" TextMode="Password"></asp:TextBox>
+                        <asp:TextBox ID="txtUsername" runat="server" type="text" AutoCompleteType="None" name="Username" CssClass="form-control un" aria-describedby="emailHelp"></asp:TextBox>
+                        <asp:TextBox ID="txtPassword" runat="server" type="password" name="Password" CssClass="form-control pass" aria-describedby="emailHelp" TextMode="Password"></asp:TextBox>
                     </div>
-                    <small id="emailHelp" class="login_pass_note">Never share your login credentials with anyone else.</small>
+                    <small id="emailHelp" class="login_pass_note"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "loginInfo") %></small>
                     <asp:HiddenField ID="hFinger" runat="server" ClientIDMode="Static" />
                     <asp:PlaceHolder ID="phCaptcha" runat="server"></asp:PlaceHolder>
                     <asp:Button ID="butLogin" runat="server" Text="Login" CssClass="btn btn-primary btn-lg btn-block login_btn" />
@@ -35,40 +35,40 @@
 
             <asp:View ID="viewResetPass" runat="server">
                 <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp" style="max-width:400px;">
-                    <h5 class="mb-4">Password Change</h5>
+                    <h5 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Password Change") %></h5>
                     <div class="form-group">
-                        <asp:TextBox ID="txtPasswordN" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="Password" placeholder="New Password"></asp:TextBox>
-                        <small id="emailHelp" class="form-text text-muted text-left smaller">At least 8 characters long and include at least one Upper Case, Lower Case, and Digit</small>
+                        <asp:TextBox ID="txtPasswordN" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="Password"></asp:TextBox>
+                        <small id="emailHelp" class="form-text text-muted text-left smaller"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "loginInfo2") %></small>
                     </div>
                     <div class="form-group">
-                        <asp:TextBox ID="txtPasswordC" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="Password" placeholder="Confirm Password"></asp:TextBox>
+                        <asp:TextBox ID="txtPasswordC" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="Password"></asp:TextBox>
                     </div>
                     <asp:Button ID="butPass" runat="server" Text="Proceed" CssClass="btn btn-primary btn-block btn-lg mt-4 mb-3" />
-                    <a href="/login" class="btn-default btn btn-xs">Cancel</a>
+                    <a href="/login" class="btn-default btn btn-xs"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cancel") %></a>
                 </div>
             </asp:View>
 
             <asp:View ID="viewauthenticate" runat="server">
                 <div class="login_box_wrp wide">
                     <div class="loginBox2FAWrp <%=If(qrNeeded = False, "qrNotNeeded", "") %>">
-                        <h5>Two-Factor Authentication</h5>
+                        <h5><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Two-Factor Authentication") %></h5>
                         <div class="login2FA_left">
                             <div class="login2FAQRImg">
-                                <span class="h4">Scan the QR Code</span>
+                                <span class="h4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Scan QR Code") %></span>
                                 <asp:Image runat="server" ID="imgQR" />
                             </div>
-                            <a href="javascript:void(0)" onclick="twofaManualSet(0)" id="2faManual" class="btn btn-xs btn-primary black round wire AlignCenter">Manual Setup</a>
+                            <a href="javascript:void(0)" onclick="twofaManualSet(0)" id="2faManual" class="btn btn-xs btn-primary black round wire AlignCenter"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Manual Setup") %></a>
                             <div class="login2FAManual d-none">
-                                <span class="h4">Copy the Code</span>
-                                <p>Use this code in your Google Authenticator App to generate a token.</p>
+                                <span class="h4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Copy the Code") %></span>
+                                <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Copy the Code") %></p>
                                 <input type="text" readonly value="" runat="server" id="lblManualSecret" class="lblManualSecret form-control" />
                             </div>
-                            <a href="javascript:void(0)" onclick="twofaManualSet(1)" id="2faQR" class="btn btn-xs btn-primary black round wire d-none AlignCenter">Scan QR Code</a>
+                            <a href="javascript:void(0)" onclick="twofaManualSet(1)" id="2faQR" class="btn btn-xs btn-primary black round wire d-none AlignCenter"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Scan QR Code") %></a>
                         </div>
                         <div class="login2FA_right">
                             <div class="login2FAAction">
-                                <span class="h4">Enter Your Token</span>
-                                <p>Enter a token generated by your Google Authenticator App.</p>
+                                <span class="h4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Enter Your Token") %></span>
+                                <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "loginInfo3") %></p>
                                 <div class="fa2AuthAct">
                                     <asp:TextBox runat="server" ID="txtToken" CssClass="form-control"  placeholder="Token" TextMode="Number" pattern="[0-9]*" autocomplete="off"></asp:TextBox>
                                     <asp:Button ID="butauthenticate" runat="server" Text="Login" CssClass="btn btn-primary butauthenticate" />
@@ -86,7 +86,7 @@
             <asp:View ID="viewCompany" runat="server">
                 <div Class="grid_regular borderRadius shadow-normal loginBoxWrp p0 bg-blur">
                     <div id="login_selcomp_hdr" runat="server" class="p30 pb15 pt20 mp15 login_selcomp_hdr bg-blur p-r z5">
-                        <h5 class="mb-0">Choose a Company</h5>
+                        <h5 class="mb-0"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Choose a Company") %></h5>
                         <div class="loginCompanySelect">
                             <asp:PlaceHolder ID="phCompany" runat="server">
                                 <div class="d-flex">
@@ -94,7 +94,7 @@
 
                                     <div id="recSearchWrp" runat="server" class="recSearchWrp p0 w65 mw55 small-text">
                                         <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                        <input type="text" id="recSearch" class="recSearch form-control small-text" onkeyup="searchUsers()" onpaste="searchUsers()" placeholder="Search..." autocomplete="off">
+                                        <input type="text" id="recSearch" class="recSearch form-control small-text" onkeyup="searchUsers()" onpaste="searchUsers()" placeholder="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pSearch") %>" autocomplete="off">
                                     </div>
                                 </div>
                             </asp:PlaceHolder>
@@ -106,23 +106,23 @@
                         </div>
                     </div>
                     <asp:Button ID="lnkCompany" runat="server" Text="Proceed" CssClass="btn btn-primary btn-sm btn-wide ch_comp_proc" />
-                    <a href='/?logoff=1' class='logoff btn btn-default AlignCenter btn-sm btn-widi mb-4 mt-3' style='font-size:12px; line-height:24px;'>Logoff</a>
+                    <a href='/?logoff=1' class='logoff btn btn-default AlignCenter btn-sm btn-widi mb-4 mt-3' style='font-size:12px; line-height:24px;'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Logoff") %></a>
                 </div>
             </asp:View>
 
             <asp:View ID="viewRegister" runat="server">
                 <div class="registerSteps ni ns bbl0 bbr0">
-                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-payees svg-21"><use xlink:href="/Content/icons/icons.svg#icon-payees"></use></svg>Personal</a>
-                    <a href="javascript:void(0)"><svg class="icon-shield svg-24"><use xlink:href="/Content/icons/icons.svg#icon-shield"></use></svg>Security</a>
-                    <a href="javascript:void(0)"><svg class="icon-unlock-alt svg-24"><use xlink:href="/Content/icons/icons.svg#icon-unlock-alt"></use></svg>Verification</a>
+                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-payees svg-21"><use xlink:href="/Content/icons/icons.svg#icon-payees"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Personal") %></a>
+                    <a href="javascript:void(0)"><svg class="icon-shield svg-24"><use xlink:href="/Content/icons/icons.svg#icon-shield"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Security") %></a>
+                    <a href="javascript:void(0)"><svg class="icon-unlock-alt svg-24"><use xlink:href="/Content/icons/icons.svg#icon-unlock-alt"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Verification") %></a>
                 </div>
 
                 <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox btl0 btr0">
 
                     <div class="db w100 p30 pb10 text-left">
-                        <h5 class="mb-4 t-6 text-left">New User Information</h5>
+                        <h5 class="mb-4 t-6 text-left"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New User Information") %></h5>
                         <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Email Address:</label>
+                            <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Email Address") %>:</label>
                             <div class='col-sm-8'>
                                 <asp:TextBox runat="server" ID="txtNewEmail" CssClass="form-control"  placeholder="Email"></asp:TextBox>
                             </div>
@@ -140,7 +140,7 @@
                             </div>
                         </div>
                         <div class='form-group row'>
-                            <label Class='col-sm-4 col-form-label' for="txtUserMobile">Mobile Phone:</label>
+                            <label Class='col-sm-4 col-form-label' for="txtUserMobile"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Mobile Phone") %>:</label>
                             <div class='col-sm-8'>
                                 <div class="input-group mb-3 accver_verify phoneVerify">
                                     <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
@@ -149,13 +149,13 @@
                             </div>
                         </div>
                         <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Username:</label>
+                            <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Username") %>:</label>
                             <div class='col-sm-8'>
                                 <asp:TextBox runat="server" ID="txtNewUser" CssClass="form-control"  placeholder="Username"></asp:TextBox>
                             </div>
                         </div>
                         <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Password:</label>
+                            <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Password") %>:</label>
                             <div class='col-sm-8'>
                                 <asp:TextBox ID="txtNewPassword" runat="server" CssClass="form-control" placeholder="Password" TextMode="Password"></asp:TextBox>
                             </div>
@@ -172,45 +172,45 @@
                         </div>
                     </div>
                     <hr>
-                    <span class="db cb t-6 mb-2">Already have an account?</span>
+                    <span class="db cb t-6 mb-2"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "haveaccount") %></span>
                     <asp:Button ID="butSignupLogin" runat="server" Text="Login" CssClass="btn btn-link t-6 btn-sm regbox_loginbtn"/>
                 </div>
             </asp:View>
 
             <asp:View ID="viewForgot" runat="server">
                 <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp" style="max-width:400px;">
-                    <h5 class="mb-3">Recover Your Password</h5>
-                    <p class="mb-4">Enter the email address<br>associated with your account.</p>
+                    <h5 class="mb-3"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recover Your Password") %></h5>
+                    <p class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "recoverPass") %></p>
                     <div class="form-group">
                         <asp:TextBox ID="txtForgonEmail" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="SingleLine" placeholder="Email Address..."></asp:TextBox>
                     </div>
                     <asp:PlaceHolder ID="phCaptcha2" runat="server"></asp:PlaceHolder>
 
                     <asp:Button ID="butForgot" runat="server" Text="Proceed" CssClass="btn btn-primary btn-block btn-lg mb-3" />
-                    <a href="/login" class="btn-default btn btn-xs">Cancel</a>
+                    <a href="/login" class="btn-default btn btn-xs"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cancel") %></a>
                 </div>
             </asp:View>
 
             <asp:View ID="viewConfirmation" runat="server">
                 <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
-                    <h4 class="mb-3">Check Your Inbox</h4>
-                    <p class="mb-4">Email sent. If an account with that email address exists, you'll receive an email with a link to reset your password.</p>
+                    <h4 class="mb-3"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Check Your Inbox") %></h4>
+                    <p class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "emailSent") %></p>
 
-                    <a href ="/Login" Class="btn btn-default">Close</a>
+                    <a href ="/Login" Class="btn btn-default"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Close") %></a>
                 </div>
             </asp:View>
 
             <asp:View ID="viewVerify" runat="server">
                 <div class="registerSteps ni ns">
-                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg>Personal</a>
-                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg>Security</a>
-                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-unlock-alt svg-24"><use xlink:href="/Content/icons/icons.svg#icon-unlock-alt"></use></svg>Verification</a>
+                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Personal") %></a>
+                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Security") %></a>
+                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-unlock-alt svg-24"><use xlink:href="/Content/icons/icons.svg#icon-unlock-alt"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Verification") %></a>
                 </div>
 
                 <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox btl0 btr0">
                     <div class="db w100 p30 pb10 text-left">
-                        <h5 class="mb-4 t-6 text-left">Enter Your Verification Codes</h5>
-                        <p class="mb-4">We have sent you two security codes, one into your inbox and the other by SMS. Please enter both of them below to finish your registartion.</p>
+                        <h5 class="mb-4 t-6 text-left"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Enter Your Verification Codes") %></h5>
+                        <p class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "emailCodeInfo") %></p>
 
                         <asp:TextBox ID="txtEmailCode" runat="server" CssClass="form-control mb-3 s__2 text-center AlignCenter" TextMode="SingleLine" placeholder="Email code" autocomplete="off"></asp:TextBox>
                         <asp:TextBox ID="txtMobileCode" runat="server" CssClass="form-control mb-5 s__2 text-center AlignCenter" TextMode="SingleLine" placeholder="SMS code" autocomplete="off"></asp:TextBox>
@@ -224,60 +224,60 @@
 
             <asp:View ID="viewTerms" runat="server">
                 <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
-                    <h4 class="mb-4">Terms of Use</h4>
+                    <h4 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Terms of Use") %></h4>
                     <div class="mb-4 text-left w100 AlignCenter" style="max-width:300px;">
                         <div class="reg_s1_policy db mb-3">
-                            <a href="javascript:void(0)" class="db h6 t-6 p0 mb-1" onclick="showPolicy('Terms of Use','hTerms')">Terms of Use</a>
-                            <span class="db">Terms of Service are rules by which one must agree to abide in order to use a service.</span>
+                            <a href="javascript:void(0)" class="db h6 t-6 p0 mb-1" onclick="showPolicy('Terms of Use','hTerms')"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Terms of Use") %></a>
+                            <span class="db"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "termsInfo") %></span>
                         </div>
                         <div class="reg_s1_policy db">
-                            <a href="javascript:void(0)" class="db h6 t-6 p0 mb-1" onclick="showPolicy('Privacy Policy','hPrivacy')">Privacy Policy</a>
-                            <span class="db">Discloses all of the ways we gather, use, disclose and manage a customer or client's data.</span>
+                            <a href="javascript:void(0)" class="db h6 t-6 p0 mb-1" onclick="showPolicy('Privacy Policy','hPrivacy')"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Privacy Policy") %></a>
+                            <span class="db"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "privacyInfo") %></span>
                         </div>
                     </div>
 
                     <asp:PlaceHolder ID="phCaptcha3" runat="server"></asp:PlaceHolder>
 
                     <div class="loginBoxWrp nb mt-4">
-                        <asp:Button ID="butStartRegister" runat="server" Text="Agree and Continue" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                        <asp:Button ID="butStartRegister" runat="server" Text="" CssClass="btn btn-primary btn-lg btn-block register_proc" />
                     </div>
                 </div>
             </asp:View>
 
             <asp:View ID="viewSecurity" runat="server">
                 <div class="registerSteps ni ns">
-                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg>Personal</a>
-                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-shield svg-24"><use xlink:href="/Content/icons/icons.svg#icon-shield"></use></svg>Security</a>
-                    <a href="javascript:void(0)"><svg class="icon-unlock-alt svg-24"><use xlink:href="/Content/icons/icons.svg#icon-unlock-alt"></use></svg>Verification</a>
+                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Personal") %></a>
+                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-shield svg-24"><use xlink:href="/Content/icons/icons.svg#icon-shield"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Security") %></a>
+                    <a href="javascript:void(0)"><svg class="icon-unlock-alt svg-24"><use xlink:href="/Content/icons/icons.svg#icon-unlock-alt"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Verification") %></a>
                 </div>
 
 
                 <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox btl0 btr0">
                     <div class="db w100 p30 pb10 text-left">
-                        <h5 class="mb-4 t-6 text-left">Your Account Recovery Secure Questions</h5>
+                        <h5 class="mb-4 t-6 text-left"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Your Account Recovery Secure Questions") %></h5>
                         <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Secret Question 1:</label>
+                            <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 1:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion1" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
                                 <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
                             </div>
                         </div>
                         <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Secret Question 2:</label>
+                            <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 2:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion2" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
                                 <asp:TextBox ID="txtQuestion2" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
                             </div>
                         </div>
                         <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Secret Question 3:</label>
+                            <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 3:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion3" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
                                 <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
                             </div>
                         </div>
                         <div class="loginBoxWrp nb mt-4">
-                            <asp:Button ID="butPreRegister2" runat="server" Text="Continue" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                            <asp:Button ID="butPreRegister2" runat="server" Text="" CssClass="btn btn-primary btn-lg btn-block register_proc" />
                         </div>
                     </div>
 
@@ -287,30 +287,30 @@
             <asp:View ID="viewMissingSecurity" runat="server">
                 <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox">
                     <div class="db w100 p30 pb10 text-left">
-                        <h5 class="mb-4 t-6 text-left">Your Account Recovery Secure Questions</h5>
+                        <h5 class="mb-4 t-6 text-left"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Your Account Recovery Secure Questions") %></h5>
                         <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Secret Question 1:</label>
+                            <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 1:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion1m" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
-                                <asp:TextBox ID="txtQuestion1m" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
+                                <asp:TextBox ID="txtQuestion1m" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder=""></asp:TextBox>
                             </div>
                         </div>
                         <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Secret Question 2:</label>
+                            <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 2:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion2m" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
-                                <asp:TextBox ID="txtQuestion2m" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
+                                <asp:TextBox ID="txtQuestion2m" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder=""></asp:TextBox>
                             </div>
                         </div>
                         <div class='form-group row'>
-                            <Label Class='col-sm-4 col-form-label'>Secret Question 3:</label>
+                            <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 3:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion3m" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
-                                <asp:TextBox ID="txtQuestion3m" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
+                                <asp:TextBox ID="txtQuestion3m" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder=""></asp:TextBox>
                             </div>
                         </div>
                         <div class="loginBoxWrp nb mt-4">
-                            <asp:Button ID="butSecurity" runat="server" Text="Continue" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                            <asp:Button ID="butSecurity" runat="server" Text="" CssClass="btn btn-primary btn-lg btn-block register_proc" />
                         </div>
                     </div>
 

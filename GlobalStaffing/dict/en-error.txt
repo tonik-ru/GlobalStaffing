@@ -85,5 +85,14 @@ invalidOldPin	Old PIN is incorrect
 notMatchedPin	PIN didn't match
 mobileMissing	Mobile Phone number is required in order to activate SMS Notifications
 emailMissing	Email Addreess is required in order to activate Email Notifications
-
+loginHold	For security reasons your account was placed on-hold.  Please contact us for further assistance
+loginHold2	For security reasons your account was placed on-hold.  Please check your mobile phone, or contact us for further assistance
+loginBlock	For security reasons your access was blocked
+loginBlock1h	Access was blocked for 1 hour
+loginBlock5m	Access was blocked for 5 min
+loginRestrict	Your access was restricted until XXX EST due to excessive login attempts
+loginCaptcha	Captcha didn't match
+loginPass1	Password cannot be blank
+loginPass2	Password don't match
+loginPass3	Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit
 

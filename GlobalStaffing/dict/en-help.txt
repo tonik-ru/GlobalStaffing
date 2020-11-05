@@ -32,3 +32,11 @@ addCardInfo	Please link your debit cards by clicking on the "Link New Debit Card
 addAccountInfo	Please add an account by clicking on the "Add an Account" button.
 billingPendingInfo	Estimated fee reserved until all your pending transactions are complete
 billingFundInfo	In order not to delay settlement of transactions, system needs to have available funds in Fee Account. Otherwise your transaction will take longer to complete.
+loginInfo	Never share your login credentials with anyone else.
+loginInfo2	At least 8 characters long and include at least one Upper Case, Lower Case, and Digit
+loginInfo3	Use this code in your Google Authenticator App to generate a token.
+recoverPass	Enter the email address<br>associated with your account.
+emailSent	Email sent. If an account with that email address exists, you'll receive an email with a link to reset your password.
+emailCodeInfo	We have sent you two security codes, one into your inbox and the other by SMS. Please enter both of them below to finish your registartion.
+termsInfo	Terms of Service are rules by which one must agree to abide in order to use a service.
+privacyInfo	Discloses all of the ways we gather, use, disclose and manage a customer or client's data.

@@ -28,6 +28,9 @@ Public Class DepositSchedule
                 End If
 
                 txtTransferFromDate.Text = Today.AddMonths(-3)
+                txtTransferFromDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pFromDate"))
+                txtTransferToDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pToDate"))
+
             End If
         Catch ex As Exception
             Master.ShowSystemError(ex)

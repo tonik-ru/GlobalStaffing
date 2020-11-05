@@ -279,8 +279,8 @@ Public Class Notifications
                     subject = accountName & " pin changed"
                     body = "<h4>Your " & accountName & " account pin has been changed! </h4>"
                 Case "2fa"
-                    subject = accountName & " two-factor authontication changed"
-                    body = "<h4>Your " & accountName & " account two-factor authontication has been changed! </h4>"
+                    subject = accountName & " two-factor authentication changed"
+                    body = "<h4>Your " & accountName & " account two-factor authentication has been changed! </h4>"
             End Select
             body = body &
                                     "<p>If you did not initiate this change, please contact our support team immediately.</p>
@@ -304,7 +304,7 @@ Public Class Notifications
                 Case "pin"
                     text = accountName & " pin changed"
                 Case "2fa"
-                    text = accountName & " two-factor authontication changed"
+                    text = accountName & " two-factor authentication changed"
             End Select
 
             Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & U.MobileCountryCode & "'")(0)

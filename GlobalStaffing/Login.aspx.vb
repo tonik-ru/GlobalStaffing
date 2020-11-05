@@ -36,7 +36,7 @@ Public Class Login
 
         If BadLogin Then
             If visitorAttemps >= 7 OrElse V.BlockLevel = 2 OrElse V.NewBlockLevel = 2 Then
-                blockMessage = "For security reasons your account was placed on-hold.  Please contact us for further assistance"
+                blockMessage = LabelMgr.GetText(LabelMgr.eType.Err, "loginHold")
                 If V.BlockLevel <> 2 Then
                     blockReason = "password 7 attemps"
                     blockLevel = 2
@@ -48,15 +48,15 @@ Public Class Login
 
                 If C IsNot Nothing OrElse C2 IsNot Nothing Then 'known device
                     If V.BlockLevel = 1 Then
-                        blockMessage = "For security reasons your account was placed on-hold.  Please contact us for further assistance"
+                        blockMessage = LabelMgr.GetText(LabelMgr.eType.Err, "loginHold")
                     Else
-                        blockMessage = "For security reasons your account was placed on-hold.  Please check your mobile phone, or contact us for further assistance"
+                        blockMessage = LabelMgr.GetText(LabelMgr.eType.Err, "loginHold2")
                         blockReason = "password 5 attemps"
                         blockLevel = 1
                         smsMessage = visitorAttemps & " invalid login attempts detected"
                     End If
                 Else
-                    blockMessage = "For security reasons your access was blocked"
+                    blockMessage = LabelMgr.GetText(LabelMgr.eType.Err, "loginBlock")
                     SessionBasket.SetIPBlock(V.IPAddress, 1000)
                 End If
 
@@ -66,9 +66,9 @@ Public Class Login
         If Bad2fa AndAlso blockMessage = "" Then
             If visitorAttemps >= 3 Then
                 If V.BlockLevel = 1 Then
-                    blockMessage = "For security reasons your account was placed on-hold.  Please contact us for further assistance"
+                    blockMessage = LabelMgr.GetText(LabelMgr.eType.Err, "loginHold")
                 Else
-                    blockMessage = "For security reasons your account was placed on-hold.  Please check your mobile phone, or contact us for further assistance"
+                    blockMessage = LabelMgr.GetText(LabelMgr.eType.Err, "loginHold2")
                     blockReason = "2fa 3 attemps"
                     blockLevel = 1
                     smsMessage = visitorAttemps & " invalid authentication attempts detected"
@@ -81,13 +81,13 @@ Public Class Login
 
             If attempts.Where(Function(x) x.AddHours(1) >= Now).Count >= 6 Then
                 SessionBasket.SetIPBlock(V.IPAddress, 60)
-                blockMessage = "Access was blocked for 1 hour"
+                blockMessage = LabelMgr.GetText(LabelMgr.eType.Err, "loginBlock1h")
                 If visitorAttemps = 5 Then
                     smsMessage = visitorAttemps & " captcha attempts detected"
                 End If
             ElseIf attempts.Where(Function(x) x.AddMinutes(5) >= Now).Count >= 5 Then
                 SessionBasket.SetIPBlock(V.IPAddress, 5)
-                blockMessage = "Access was blocked for 5 min"
+                blockMessage = LabelMgr.GetText(LabelMgr.eType.Err, "loginBlock5m")
                 If visitorAttemps = 5 Then
                     smsMessage = visitorAttemps & " invalid login attempts detected"
                 End If
@@ -96,7 +96,7 @@ Public Class Login
 
         If SessionBasket.IsIpBlockedUntil() > DateTime.MinValue AndAlso blockMessage = "" Then
             Dim until As String = SessionBasket.IsIpBlockedUntil().ToShortDateString & " " & SessionBasket.IsIpBlockedUntil().ToShortTimeString
-            blockMessage = "Your access was restricted until " & until & " EST due to excessive login attempts"
+            blockMessage = LabelMgr.GetText(LabelMgr.eType.Err, "loginRestrict").Replace("XXX", until)
             If visitorAttemps = 5 Then
                 smsMessage = visitorAttemps & " invalid login attempts detected"
             End If
@@ -241,6 +241,32 @@ Public Class Login
 
                 hTempID.Value = SessionBasket.RandomNumber(100, 99999999) * -1
 
+                txtUsername.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "Username"))
+                txtPassword.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "Password"))
+                txtPasswordN.Attributes.Add("placehoder", LabelMgr.GetText(LabelMgr.eType.Label, "New Password"))
+                txtPasswordC.Attributes.Add("placehoder", LabelMgr.GetText(LabelMgr.eType.Label, "pConfirmPass"))
+                butauthenticate.Text = LabelMgr.GetText(LabelMgr.eType.Label, "Login")
+                butSignupLogin.Text = LabelMgr.GetText(LabelMgr.eType.Label, "Login")
+                lnkRetry.Text = LabelMgr.GetText(LabelMgr.eType.Label, "Retry")
+                chkRememberCode.Text = LabelMgr.GetText(LabelMgr.eType.Label, "Remember This Device")
+                lnkCompany.Text = LabelMgr.GetText(LabelMgr.eType.Label, "Proceed")
+                txtNewEmail.Attributes.Add("placehoder", LabelMgr.GetText(LabelMgr.eType.Label, "Email Address"))
+                txtNewFirst.Attributes.Add("placehoder", LabelMgr.GetText(LabelMgr.eType.Label, "First Name"))
+                txtNewLast.Attributes.Add("placehoder", LabelMgr.GetText(LabelMgr.eType.Label, "Last Name"))
+                txtNewUser.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "Username"))
+                txtNewPassword.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "Password"))
+                txtNewCofirm.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "Password"))
+                butPreRegister.Text = LabelMgr.GetText(LabelMgr.eType.Label, "Continue")
+                txtForgonEmail.Attributes.Add("placehoder", LabelMgr.GetText(LabelMgr.eType.Label, "Email Address"))
+                txtEmailCode.Attributes.Add("placehoder", LabelMgr.GetText(LabelMgr.eType.Label, "pEmailCode"))
+                txtMobileCode.Attributes.Add("placehoder", LabelMgr.GetText(LabelMgr.eType.Label, "pSMSCode"))
+                butRegister.Text = LabelMgr.GetText(LabelMgr.eType.Label, "Register")
+                txtQuestion1m.Attributes.Add("placehoder", LabelMgr.GetText(LabelMgr.eType.Label, "pAnswer"))
+                txtQuestion2m.Attributes.Add("placehoder", LabelMgr.GetText(LabelMgr.eType.Label, "pAnswer"))
+                txtQuestion3m.Attributes.Add("placehoder", LabelMgr.GetText(LabelMgr.eType.Label, "pAnswer"))
+                butSecurity.Text = LabelMgr.GetText(LabelMgr.eType.Label, "Continue")
+                butPreRegister2.Text = LabelMgr.GetText(LabelMgr.eType.Label, "Continue")
+                butStartRegister.Text = LabelMgr.GetText(LabelMgr.eType.Label, "Agree and Continue")
             ElseIf Request.Form("g-Recaptcha-Response") <> "" AndAlso mvLogin.ActiveViewIndex <> eTab.ForgotPass AndAlso mvLogin.ActiveViewIndex <> eTab.Terms Then
                 butLogin_Click(sender, e)
             Else
@@ -312,13 +338,13 @@ Public Class Login
             If attempts.Count >= captchaAttempts AndAlso hCaptchaFlag.Value = "1" Then
                 If Request.Form("g-Recaptcha-Response") = "" Then
                     If BlockCheck(True, False, False, "", "", "") = True Then
-                        softError = New DataItem() With {.ID = 10, .Value = "Captcha didn't match"}
+                        softError = New DataItem() With {.ID = 10, .Value = LabelMgr.GetText(LabelMgr.eType.Err, "loginCaptcha")}
                     Else
                         blocked = True
                     End If
                 ElseIf ReCaptchaClassGS.Validate(Request.Form("g-Recaptcha-Response")) = False Then
                     If BlockCheck(True, False, False, "", "", "") = True Then
-                        softError = New DataItem() With {.ID = 10, .Value = "Captcha didn't match"}
+                        softError = New DataItem() With {.ID = 10, .Value = LabelMgr.GetText(LabelMgr.eType.Err, "loginCaptcha")}
                     Else
                         blocked = True
                     End If
@@ -436,11 +462,11 @@ Public Class Login
             Dim errors As String = ""
 
             If String.IsNullOrEmpty(txtPasswordN.Text) Then
-                errors = "Password cannot be blank"
+                errors = LabelMgr.GetText(LabelMgr.eType.Err, "loginPass1")
             ElseIf txtPasswordN.Text <> txtPasswordC.Text Then
-                errors = "Password don't match"
+                errors = LabelMgr.GetText(LabelMgr.eType.Err, "loginPass2")
             ElseIf Common.ValidatePassword(txtPasswordN.Text) = False Then
-                errors = "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit"
+                errors = LabelMgr.GetText(LabelMgr.eType.Err, "loginPass3")
             End If
 
             If errors = "" Then
@@ -629,17 +655,17 @@ Public Class Login
             RenderCode(V)
             mvLogin.ActiveViewIndex = eTab.Authenticate
         ElseIf V.User IsNot Nothing AndAlso V.User.SecretQuestionsID = "" Then
-            cboQuestion1m.Items.Insert(0, New ListItem("Choose one", 0))
+            cboQuestion1m.Items.Insert(0, New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), 0))
             cboQuestion1m.SelectedIndex = 0
             For Each item In SessionBasket.SecretQuestions(1)
                 cboQuestion1m.Items.Add(New ListItem(item.Value, item.Key))
             Next
-            cboQuestion2m.Items.Insert(0, New ListItem("Choose one", 0))
+            cboQuestion2m.Items.Insert(0, New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), 0))
             cboQuestion2m.SelectedIndex = 0
             For Each item In SessionBasket.SecretQuestions(2)
                 cboQuestion2m.Items.Add(New ListItem(item.Value, item.Key))
             Next
-            cboQuestion3m.Items.Insert(0, New ListItem("Choose one", 0))
+            cboQuestion3m.Items.Insert(0, New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), 0))
             cboQuestion3m.SelectedIndex = 0
             For Each item In SessionBasket.SecretQuestions(3)
                 cboQuestion3m.Items.Add(New ListItem(item.Value, item.Key))
@@ -696,9 +722,9 @@ Public Class Login
 
 
                 If V.Customers.Count > 7 Then
-                    cboGroup.Items.Add(New ListItem("Filter Groups", ""))
+                    cboGroup.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Filter Groups"), ""))
                     cboGroup.Items(0).Attributes.Add("disabled selected", "")
-                    cboGroup.Items.Add(New ListItem("All", "0"))
+                    cboGroup.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "All"), "0"))
                     Dim groups As String() = V.Customers.Where(Function(x) x.Tag <> "").Select(Function(x) x.Tag.ToUpper).Distinct.ToArray
                     For Each G As String In groups
                         cboGroup.Items.Add(New ListItem(G, G))
@@ -750,17 +776,17 @@ Public Class Login
     End Sub
 
     Private Sub PrepareRegistration()
-        cboQuestion1.Items.Insert(0, New ListItem("Choose one", 0))
+        cboQuestion1.Items.Insert(0, New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), 0))
         cboQuestion1.SelectedIndex = 0
         For Each item In SessionBasket.SecretQuestions(1)
             cboQuestion1.Items.Add(New ListItem(item.Value, item.Key))
         Next
-        cboQuestion2.Items.Insert(0, New ListItem("Choose one", 0))
+        cboQuestion2.Items.Insert(0, New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), 0))
         cboQuestion2.SelectedIndex = 0
         For Each item In SessionBasket.SecretQuestions(2)
             cboQuestion2.Items.Add(New ListItem(item.Value, item.Key))
         Next
-        cboQuestion3.Items.Insert(0, New ListItem("Choose one", 0))
+        cboQuestion3.Items.Insert(0, New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), 0))
         cboQuestion3.SelectedIndex = 0
         For Each item In SessionBasket.SecretQuestions(3)
             cboQuestion3.Items.Add(New ListItem(item.Value, item.Key))

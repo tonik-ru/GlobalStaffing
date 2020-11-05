@@ -132,7 +132,7 @@ Public Class siteTransfer
 
                 If T.TypeID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboType"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "transferTypeRequired")})
                 If T.ProfileID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "profileTypeRequired")})
-                If T.PrivateInvoice.TotalNoFees = 0 Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "private") & " " & LabelMgr.GetText(LabelMgr.eType.Err, "invoiceRequired")})
+                If T.PrivateInvoice.TotalNoFees = 0 Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Label, "private") & " " & LabelMgr.GetText(LabelMgr.eType.Err, "invoiceRequired")})
             End If
 
             If errors.Count = 0 Then
@@ -148,11 +148,11 @@ Public Class siteTransfer
                 End If
             End If
             If errors.Count = 0 Then
-                If T.Amount <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "private") & " " & LabelMgr.GetText(LabelMgr.eType.Err, "invalidInvoiceAmount").Replace("XXX", T.PrivateInvoice.Total).Replace("YYY", T.Amount)})
+                If T.Amount <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Label, "private") & " " & LabelMgr.GetText(LabelMgr.eType.Err, "invalidInvoiceAmount").Replace("XXX", T.PrivateInvoice.Total).Replace("YYY", T.Amount)})
             End If
             If errors.Count = 0 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
-                If T.PublicInvoice.Items.Count > 0 AndAlso T.PublicInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice2.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "public") & " " & LabelMgr.GetText(LabelMgr.eType.Err, "invalidSaleInvoiceAmount")})
-                If T.SaleInvoice.Items.Count > 0 AndAlso T.SaleInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "sale") & " " & LabelMgr.GetText(LabelMgr.eType.Err, "invalidSaleInvoiceAmount")})
+                If T.PublicInvoice.Items.Count > 0 AndAlso T.PublicInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice2.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Label, "public") & " " & LabelMgr.GetText(LabelMgr.eType.Err, "invalidSaleInvoiceAmount")})
+                If T.SaleInvoice.Items.Count > 0 AndAlso T.SaleInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Label, "sale") & " " & LabelMgr.GetText(LabelMgr.eType.Err, "invalidSaleInvoiceAmount")})
             End If
             If errors.Count = 0 Then
 

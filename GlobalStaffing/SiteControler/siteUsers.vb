@@ -354,7 +354,7 @@ Public Class siteUsers
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
         Dim message As New List(Of DataItem)
-        message.Add(New DataItem With {.ID = "info", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Two-Factore Authontication"), .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "2faConfirmed")})
+        message.Add(New DataItem With {.ID = "info", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Two-Factor Authentication"), .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "2faConfirmed")})
 
         If ReqParams("id") = "-1" Then
             If SessionBasket.CurrentVisitor.User.TwoFactorKeyID <> "" Then

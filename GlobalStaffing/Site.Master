@@ -297,14 +297,14 @@
                                 <a href="/GiftCards">Gift Cards</a>
                             </div>
                             <%End if%>
-                            <%If IsMaster AndAlso AllowUsers Then%>
+                            <%If IsMaster Then%>
                             <div class="nav_item">
                                 <a href="javascript:void(0)">Backoffice <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn col-2">
                                     <div class="dt w100">
                                         <div class="fl cl w50">
                                             <label>System</label>
-                                            <a class="dropdown-item" href="/NewCustomer">New Customer</a>
+                                            <%If AllowUsers Then %><a class="dropdown-item" href="/NewCustomer">New Customer</a><%End if%>
                                             <%If IsSuperUser Then %><a class="dropdown-item" href="/KYC">KYCs</a><%End if%>
                                             <%If IsSuperUser Then %><a class="dropdown-item" href="/Reserves">Reserves</a><%End if%>
                                             <%If IsSuperUser Then %><a class="dropdown-item" href="Exchanges">Exchanges</a><%End if%>

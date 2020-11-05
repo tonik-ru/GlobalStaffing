@@ -42,12 +42,25 @@ Remove From Here	Remove From Here
 Remove From All	Remove From All
 Edit group name	Edit group name
 Fund Manually	Fund Manually
+Search	Search
+Login	Login
+Retry	Retry
+Proceed	Proceed
+Logoff	Logoff
+Continue	Continue
+Register	Register
+Agree and Continue	Agree and Continue
 
 Add Bank	Add Bank
 Add Wallet	Add Wallet
 Add App	Add App
 Add Card	Link New Debit Card
 Add Account	Add Account
+Add Deposit	Add Deposit
+Add a Payee	Add a Payee
+Add a Customer	Add a Customer
+Add a Withdrawal	Add a Withdrawal
+Add a Wire	Add a Wire
 
 
 
@@ -67,6 +80,17 @@ pSearchBanks	Search Banks...
 pSearchWallets	Search Wallets...
 pSearchApps	Search Apps...
 pSearchCards	Search Cards...
+pSearchDeposit	Search Deposits...
+pFromDate	From date...
+pToDate	To date...
+pConfirmPass	Confirm Password
+pEmailCode	Email Code
+pSMSCode	SMS Code
+pAnswer	Answer...
+pPayee	Search Payees...
+pCustomer	Search Customers...
+pAddress	Search Addresses...
+pWire	Search Wires...
 
 
 
@@ -165,7 +189,6 @@ Terms Of Contract	Terms Of Contract
 Pin on Dashbard	Pin on Dashbard
 Track Balances	Track Balances
 Wallet Export	Wallet Export
-Wallet	Wallet
 Add Your Bank Account	Add Your Bank Account
 Add Your First Wallet	Add Your First Wallet
 Add Your First App	Add Your First App
@@ -183,6 +206,17 @@ Fee Details	Fee Details
 Fee Account Balance	Fee Account Balance
 Available	Available
 Transaction History	Transaction History
+Fee Replenishment	Fee Replenishment
+Archive	Archive
+Base Transaction Fee	Base Transaction Fee
+Wallet To Wallet in same currency	Wallet To Wallet in same currency
+Other Exchange Operations	Other Exchange Operations
+% from transaction amount	% from transaction amount
+per transaction	per transaction
+Blockchain cost	Blockchain cost
+with minimum of	with minimum of
+and capped at	and capped at
+with cap of	with cap of
 
 
 #contact
@@ -197,7 +231,7 @@ Password	Password
 Email Code	Email Code
 SMS Code	SMS Code
 Token	Token
-Two-Factore Authontication	Two-Factore Authontication
+Two-Factor Authentication	Two-Factor Authentication
 two-Factor authentication token	two-Factor authentication token
 security questions	security questions
 SMS Verification code	SMS Verification code
@@ -210,9 +244,15 @@ Please enter	Please enter
 Not Active - Amount needed	Not Active - Amount needed
 One time Transfer	One time Transfer
 Add New Deposit	Add New Deposit
-Bank	Bank
 Transfer Amount	Transfer Amount
 Every	Every
+Recurring Deposits	Recurring Deposits
+Activity	Activity
+Debit / Gift Cards	Debit / Gift Cards
+FIAT Withdrawal Coinbase	FIAT Withdrawal Coinbase
+FIAT Withdrawal SendWyre (USD)	FIAT Withdrawal SendWyre (USD)
+FIAT Withdrawal SendWyre (Other)	FIAT Withdrawal SendWyre (Other)
+Gas Price	Gas Price
 
 
 #profiles
@@ -246,6 +286,24 @@ Wire Type	Wire Type
 ERROR RETRIEVING	ERROR RETRIEVING
 Accounting	Accounting
 missing	missing
+
+#pay
+Payees	Payees
+Customers	Customers
+Bank Withdrawal	Bank Withdrawal
+Wire Transfer	Wire Transfer
+Pay Bills	Pay Bills
+Manage	Manage
+Withdraw To Bank	Withdraw To Bank
+Send Wire Transfer	Send Wire Transfer
+Address Book	Address Book
+To Coin	To Coin
+Bank	Bank
+Wallet	Wallet
+Add Your First	Add Your First
+Please add a	Please add a
+by clicking on the 'Add	by clicking on the 'Add
+button	button
 
 
 #schedule
@@ -296,6 +354,7 @@ Decline	Decline
 Settlement	Settlement
 estimated based on	estimated based on 
 Note	Note
+From	From
 
 
 #users
@@ -311,7 +370,7 @@ Allow Internal	Allow Internal
 Master User	Master User
 passwordConfrimed	Password was reset successfully
 pinConfirmed	Pin was reset successfully
-2faConfirmed	Two-Factore Authontication code was reset successfully
+2faConfirmed	Two-Factor Authentication code was reset successfully
 masterConfirmed	Master User was changed successfully
 Pin User	Pin User
 Unpin User	Unpin User
@@ -319,7 +378,29 @@ Notifications	Notifications
 notificationConfirmed	Notifications saved successfully
 Restricted	Restricted
 Payee	Payee
-
+Password Change	Password Change
+New Password	New Password
+Scan QR Code	Scan QR Code
+Manual Setup	Manual Setup
+Copy the Code	Copy the Code
+Enter Your Token	Enter Your Token
+Remember This Device	Remember This Device
+Choose a Company	Choose a Company
+Personal	Personal
+Security	Security
+Verification	Verification
+New User Information	New User Information
+Email Address	Email Address
+Mobile Phone	Mobile Phone
+haveaccount	Already have an account?
+Recover Your Password	Recover Your Password
+Check Your Inbox	Check Your Inbox
+Enter Your Verification Codes	Enter Your Verification Codes
+Terms of Use	Terms of Use
+Privacy Policy	Privacy Policy
+Your Account Recovery Secure Questions	Your Account Recovery Secure Questions
+Secret Question	Secret Question
+Filter Groups	Filter Groups
 
 
 #grid
@@ -346,6 +427,7 @@ Daily	Daily
 No Limit	No Limit
 Exchange	Exchange
 Monero	Monero
+All	All
 
 
 #table labels
@@ -387,6 +469,8 @@ Vendor	Vendor
 Category	Category
 Synced	Synced
 Marchant	Marchant
+ID	ID
+Fee	Fee
 
 
 

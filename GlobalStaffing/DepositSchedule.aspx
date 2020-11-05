@@ -9,11 +9,11 @@
          <div class="page_top_wTabs">
             <div class="container">
                 <div class="content_title wBtn">
-                    <h2><%: Title %></h2>
+                    <h2><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recurring Deposits") %></h2>
                 </div>
                 <div class="switch_tabs w100">
-                    <a class="switch_tab <%=If(hTabActive.Value = "Transfers", "active", "")%>" data-id="sw_Transfers" href="javascript:void(search(2))">Activity</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "Deposits", "active", "")%>" data-id="sw_Deposits" href="javascript:void(search(1))">Deposits</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Transfers", "active", "")%>" data-id="sw_Transfers" href="javascript:void(search(2))"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Activity") %></a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Deposits", "active", "")%>" data-id="sw_Deposits" href="javascript:void(search(1))"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Deposits") %></a>
                 </div>
             </div>
         </div>
@@ -24,12 +24,12 @@
                     <div id="sw_Deposits" class="switch_tab_box <%=If(hTabActive.Value = "Deposits", "active", "")%>">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn">
-                                <h2>Deposits</h2>
-                                <a href="javascript:void(0)" id="butAddNewDeposit" onclick="gridEditRow(this, '-1', 0, 600, '', 'Add New Deposit');" data-title="Add Deposit" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Add Deposit</span></a>
+                                <h2><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Deposits") %></h2>
+                                <a href="javascript:void(0)" id="butAddNewDeposit" onclick="gridEditRow(this, '-1', 0, 600, '', '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Deposit") %>');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Deposit") %>" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Deposit") %></span></a>
                             </div>
                             <div class="recSearchWrp">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="Search Deposits..." autocomplete="off">
+                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pSearchDeposit") %>" autocomplete="off">
                             </div>
                             <div id="divResultDeposits" class="trans_results wSearch"></div>
                         </div>
@@ -39,18 +39,18 @@
                          <div class="row tight scheduleBoxWrp">
                             <div class="col col-sm-4">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1">From:</label>
-                                    <asp:TextBox ID="txtTransferFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                    <label for="exampleInputEmail1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "From") %>:</label>
+                                    <asp:TextBox ID="txtTransferFromDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="col col-sm-4">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1">To:</label>
-                                    <asp:TextBox ID="txtTransferToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                    <label for="exampleInputEmail1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "To") %>:</label>
+                                    <asp:TextBox ID="txtTransferToDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
                         </div>
-                        <button type="button" value="Search" onclick="search(2);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
+                        <button type="button" value="Search" onclick="search(2);" class="btn btn-primary round btn-lg btn-glow trans_acBtn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
 
                         <div id="divResultTransfers" class="trans_results"></div>
                     </div>

@@ -296,7 +296,7 @@ Public Class Global_asax
                             End Select
                         End If
 
-                        If U.SuperUser = False Then
+                        If SessionBasket.CurrentVisitor.ActiveCustomer.IsMaster = False AndAlso U.SuperUser = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
                                 Case "/exchanges", "/proxies", "/reserves", "/kyc", "/blockedips", "/reportadhoc"
                                     If Request.Params("action") <> "" Then

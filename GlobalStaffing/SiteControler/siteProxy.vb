@@ -212,7 +212,7 @@ Public Class siteProxy
         Dim ret As Boolean = SessionBasket.ProxyCheck(ReqParams("proxy"))
         If ret Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-            DB.ExecuteDT(CN, "spSaveProxyStatus", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@proxy", ReqParams("proxy")), New SqlClient.SqlParameter("@status", 1)})
+            DB.ExecuteDT(CN, "spSaveProxyStatus", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@proxy", ReqParams("proxy")), New SqlClient.SqlParameter("@status", 0), New SqlClient.SqlParameter("@id", ReqParams("id"))})
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

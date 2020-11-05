@@ -12,7 +12,7 @@ Public Class Profiles
 
     Public screenTitle As String
     Public addButton As String
-    Public Shared searchPlaceholder As String = "Search..."
+    Public searchPlaceholder As String = LabelMgr.GetText(LabelMgr.eType.Label, "pSearch")
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -32,21 +32,21 @@ Public Class Profiles
 
             Select Case screenMode
                 Case "vendor"
-                    screenTitle = "Payees"
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'vendor-1', 0, 600);"" data-title='Add a Payee' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Payee</span></a>"
-                    searchPlaceholder = "Search Payees..."
+                    screenTitle = LabelMgr.GetText(LabelMgr.eType.Label, "Payees")
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'vendor-1', 0, 600);"" data-title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Payee") & "' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Payee") & "</span></a>"
+                    searchPlaceholder = LabelMgr.GetText(LabelMgr.eType.Label, "pPayee")
                 Case "income"
-                    screenTitle = "Customers"
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'income-1', 0, 600);"" data-title='Add a Customer' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Customer</span></a>"
-                    searchPlaceholder = "Search Customers..."
+                    screenTitle = LabelMgr.GetText(LabelMgr.eType.Label, "Customers")
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'income-1', 0, 600);"" data-title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Customer") & "' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Customer") & "</span></a>"
+                    searchPlaceholder = LabelMgr.GetText(LabelMgr.eType.Label, "pCustomer")
                 Case "bank"
-                    screenTitle = "Bank Withdrawal"
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'bank-1', 0, 600);"" data-title='Add a Withdrawal' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Withdrawal</span></a>"
-                    searchPlaceholder = "Search Addresses..."
+                    screenTitle = LabelMgr.GetText(LabelMgr.eType.Label, "Bank Withdrawal")
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'bank-1', 0, 600);"" data-title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Withdrawal") & "' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Withdrawal") & "</span></a>"
+                    searchPlaceholder = LabelMgr.GetText(LabelMgr.eType.Label, "pAddress")
                 Case "wire"
-                    screenTitle = "Wire Transfer"
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'wire-1', 0, 600);"" data-title='Add a Wire' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>Add a Wire</span></a>"
-                    searchPlaceholder = "Search Addresses..."
+                    screenTitle = LabelMgr.GetText(LabelMgr.eType.Label, "Wire Transfer")
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'wire-1', 0, 600);"" data-title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Wire") & "' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add a Wire") & "</span></a>"
+                    searchPlaceholder = LabelMgr.GetText(LabelMgr.eType.Label, "pWire")
             End Select
 
             If Page.IsPostBack = False Then
@@ -71,13 +71,13 @@ Public Class Profiles
                     "    <Table id='profilesTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th>Name</th>" &
-                    "            <th Class=""d-none d-lg-table-cell"">Recipient</th>" &
-                    "            <th Class=""d-none d-lg-table-cell"">Description</th>" &
-                    If(screenMode = "vendor", "            <th class=""text-center d-none d-lg-table-cell"">To Coin</th>", "") &
-                    If(screenMode = "vendor", "            <th class=""d-none d-lg-table-cell"">Limit</th>", "") &
-                    If(screenMode = "bank" OrElse screenMode = "wire", "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>", "") &
-                    "            <th Class=""d-none d-lg-table-cell"">Activity</th>" &
-                    "            <th style='display:none'>Wallet</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Description") & "</th>" &
+                    If(screenMode = "vendor", "            <th class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "To Coin") & "</th>", "") &
+                    If(screenMode = "vendor", "            <th class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Limit") & "</th>", "") &
+                    If(screenMode = "bank" OrElse screenMode = "wire", "            <th Class=""text-center d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Bank") & "</th>", "") &
+                    "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Activity") & "</th>" &
+                    "            <th style='display:none'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet") & "</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -94,8 +94,8 @@ Public Class Profiles
                     profileSearch.Visible = False
                     html.Append("<div class='missingDataMessage mis_payee' id='noWalletsMsg' runat='server'>
                                     <img src='/Content/images/modules/missingWallet@2x.png' width='102' alt='Missing " & screenTitle & "s' />
-                                    <span class='messageTitle'>Add Your First " & screenTitle & ".</span>
-                                    <span class='messageText'>Please add a " & screenTitle & " by clicking on the 'Add " & screenTitle & "' button.</span>
+                                    <span class='messageTitle'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add Your First") & " " & screenTitle & ".</span>
+                                    <span class='messageText'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Please add a") & " " & screenTitle & " " & LabelMgr.GetText(LabelMgr.eType.Label, "by clicking on the 'Add") & " " & screenTitle & "' " & LabelMgr.GetText(LabelMgr.eType.Label, "button") & ".</span>
                                     " & addButton & "
                                 </div>")
                 End If
