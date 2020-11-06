@@ -261,7 +261,7 @@ Public Class BalanceTrackingHandler
 
         Dim usdcAmount As Decimal = Amount
 
-        Dim fees = SessionBasket.GetTransferFee(
+        Dim fees As FeeInfo = SessionBasket.GetTransferFee(
                                         Customer,
                                         walletFrom,
                                         walletTo,
@@ -350,7 +350,7 @@ Public Class BalanceTrackingHandler
         params.Add(New SqlParameter("@confirmStatus", 1))
         params.Add(New SqlParameter("@confirmDate", Now))
         params.Add(New SqlParameter("@createBy", DBNull.Value))
-        params.Add(New SqlParameter("@estimateFee", fees))
+        params.Add(New SqlParameter("@estimateFee", fees.SendingFee))
         params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Auto))
 
 

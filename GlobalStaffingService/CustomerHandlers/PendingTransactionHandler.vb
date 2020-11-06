@@ -1138,7 +1138,7 @@ Public Class PendingTransactionHandler
         ElseIf newConfirmStatus = eTransactionStatus.Complete Then
             resetCache = True
             If coin.isEthBlockchain Then
-                Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
+                Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(info.it.txID, coin).ConfigureAwait(False)
                 Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
 
                 Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat * 2, -gasUsedFiat * 2, eTransactrionFeeType.Transaction, info.it.txID, 0).ConfigureAwait(False)

@@ -19,7 +19,22 @@ Public Class Transfer
 
             If Page.IsPostBack = False Then
 
-                cboProfile.Items.Add(New ListItem("< choose one >", ""))
+                cboFrequency.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Single Transfer"), 0))
+                cboFrequency.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Daily"), 1))
+                cboFrequency.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Weekly"), 2))
+                cboFrequency.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Monthly"), 3))
+
+                cboPayTime.Items(0).Text = LabelMgr.GetText(LabelMgr.eType.Label, "Anytime")
+                cboPayTime.Items(1).Text = LabelMgr.GetText(LabelMgr.eType.Label, "Anytime")
+
+                cboPayDate.Attributes.Add("placeholder", "Today")
+                txtInvoice.Attributes.Add("placeholder", "pOptional2")
+                txtDate.Attributes.Add("placeholder", "pOptional2")
+                txtReference.Attributes.Add("placeholder", "pOptional2")
+                txtBankInvoiceID.Attributes.Add("placeholder", "pInvoice")
+                txtAmount.Attributes.Add("placeholder", "amount")
+
+                cboProfile.Items.Add(New ListItem("< " & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & " >", ""))
 
                 Dim rowsRaw As DataRow() = Nothing
                 Dim rows As List(Of DataRow) = Nothing
@@ -328,22 +343,22 @@ Public Class Transfer
                 Next
 
                 If screenMode = "bill" Then
-                    recentTitle = "Recently Paid"
-                    allTitle = "All Payees"
+                    recentTitle = LabelMgr.GetText(LabelMgr.eType.Label, "Recently Paid")
+                    allTitle = LabelMgr.GetText(LabelMgr.eType.Label, "All Payees")
                 ElseIf screenMode = "wire" Then
-                    recentTitle = "Recent Wires"
-                    allTitle = "All Wires"
+                    recentTitle = LabelMgr.GetText(LabelMgr.eType.Label, "Recent Wires")
+                    allTitle = LabelMgr.GetText(LabelMgr.eType.Label, "All Wires")
                 ElseIf screenMode = "withdraw" Then
-                    recentTitle = "Recent Withdrawals"
-                    allTitle = "All Withdrawals"
+                    recentTitle = LabelMgr.GetText(LabelMgr.eType.Label, "Recent Withdrawals")
+                    allTitle = LabelMgr.GetText(LabelMgr.eType.Label, "All Withdrawals")
                 End If
             ElseIf rows.Count > 0 Then
                 If screenMode = "bill" Then
-                    recentTitle = "All Payees"
+                    recentTitle = LabelMgr.GetText(LabelMgr.eType.Label, "All Payees")
                 ElseIf screenMode = "wire" Then
-                    recentTitle = "All Wires"
+                    recentTitle = LabelMgr.GetText(LabelMgr.eType.Label, "All Wires")
                 ElseIf screenMode = "withdraw" Then
-                    recentTitle = "All Withdrawals"
+                    recentTitle = LabelMgr.GetText(LabelMgr.eType.Label, "All Withdrawals")
                 End If
             End If
 
@@ -385,13 +400,13 @@ Public Class Transfer
         If Profile.toAddress.StartsWith("card:") Then
             wallet = Profile.toAddress
         ElseIf Profile.Type = eDestinationProfileType.Withdraw OrElse Profile.withdrawExchangeID > ExchangeService.Exchange.None Then 'wallet / withdrawal
-            wallet = "Withdraw - " & Profile.withdrawBankName
+            wallet = LabelMgr.GetText(LabelMgr.eType.Label, "Withdraw") & " - " & Profile.withdrawBankName
         ElseIf Profile.Type = eDestinationProfileType.BitPay Then 'binance / bitpay
             coin = Profile.toCoinCode
             wallet = "BitPay Invoice"
         ElseIf Profile.toAddress = "123" OrElse Profile.toAddress = "" Then
             coin = Profile.toCoinCode
-            wallet = "Dynamic Wallet"
+            wallet = LabelMgr.GetText(LabelMgr.eType.Label, "Dynamic Wallet")
         Else
             coin = Profile.toCoinCode
             wallet = "<a href='" & If(Profile.toCoinCode.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & Profile.toAddress & "' target='_blank' class='db'>" & Microsoft.VisualBasic.Right(Profile.toAddress, 4) & "</a>"
@@ -400,20 +415,20 @@ Public Class Transfer
         Dim hint As String = "<div class='pInfoTip'>" &
             "<table>
             <tr>
-                <td>Receipient:</td>
+                <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Receipient") & ":</td>
                 <td>" & name & If(desc = "", "", "<br/>" & desc) & "</td>
             </tr>
             <tr>
-                <td>Wallet:</td>
+                <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet") & ":</td>
                 <td>" & wallet & "</td>
             </tr>
             <tr>
-                <td>Currency:</td>
+                <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Currency") & ":</td>
                 <td>" & coin & "</td>
             </tr>
             <tr>
-                <td>Anonymous:</td>
-                <td>" & If(Profile.Anonymous <> eAnonymousType.None, "Yes", "No") & "</td>
+                <td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous") & ":</td>
+                <td>" & If(Profile.Anonymous <> eAnonymousType.None, LabelMgr.GetText(LabelMgr.eType.Label, "Yes"), LabelMgr.GetText(LabelMgr.eType.Label, "No")) & "</td>
             </tr></table>" &
             "</div>"
 
@@ -424,11 +439,11 @@ Public Class Transfer
         If Profile.lastTransaction > DateTime.MinValue Then
             Select Case screenMode
                 Case "bill"
-                    label = "Paid"
+                    label = LabelMgr.GetText(LabelMgr.eType.Label, "Paid")
                 Case "withdraw"
-                    label = "Withdrew"
+                    label = LabelMgr.GetText(LabelMgr.eType.Label, "Withdrew")
                 Case "wire"
-                    label = "Used"
+                    label = LabelMgr.GetText(LabelMgr.eType.Label, "Used")
             End Select
         End If
 
@@ -440,17 +455,17 @@ Public Class Transfer
         End If
         payeesHTML.Append("<span class='gs_cm_ni pb_c_paydtl'>" & hint & "</span>")
         payeesHTML.Append("<hr>")
-        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='selectProfile(" & Profile.ID & ", event)' data-tooltip='Create an Invoice' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg> Create an Invoice</a></span>")
-        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='payeeEdit(" & Profile.ID & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Payee</a></span>")
-        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='removePayee(this, ""vendor" & Profile.ID & """)' data-tooltip='Remove' data-tfixed='false'><svg class='icon-trash-o'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg> Remove Payee</a></span>")
+        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='selectProfile(" & Profile.ID & ", event)' data-tooltip='Create an Invoice' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Create an Invoice") & "</a></span>")
+        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='payeeEdit(" & Profile.ID & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Edit Payee") & "</a></span>")
+        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='removePayee(this, ""vendor" & Profile.ID & """)' data-tooltip='Remove' data-tfixed='false'><svg class='icon-trash-o'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Remove Payee") & "</a></span>")
 
         payeesHTML.Append("</div>") 'end gs_cmw
         payeesHTML.Append("</div>") 'end gsContextMenu
 
 
         payeesHTML.Append("<div class='gcBoxOptions'>")
-        payeesHTML.Append("<a href='javascript:void(0)' onclick='selectProfile(" & Profile.ID & ", event)' data-tooltip='Create an Invoice' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg></a>")
-        payeesHTML.Append("<a href='javascript:void(0)' onclick='payeeEdit(" & Profile.ID & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>")
+        payeesHTML.Append("<a href='javascript:void(0)' onclick='selectProfile(" & Profile.ID & ", event)' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Create an Invoice") & "' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg></a>")
+        payeesHTML.Append("<a href='javascript:void(0)' onclick='payeeEdit(" & Profile.ID & ")' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>")
         payeesHTML.Append("<a href='javascript:void(0)' data-tooltip=""" & hint & """><svg class='icon-payees'><use xlink:href='/content/icons/icons.svg#icon-payees'></use></svg></a>")
         payeesHTML.Append("</div>") 'end gcBoxOptions
         payeesHTML.Append("<div class='gcContent'>")

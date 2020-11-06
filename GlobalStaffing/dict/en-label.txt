@@ -62,7 +62,9 @@ Change PIN	Change PIN
 Create PIN	Create PIN
 Rename	Rename
 Invalidate	Invalidate
-Save Successful	Save Successful
+Initiate Transfer	Initiate Transfer
+Edit Payee	Edit Payee
+Remove Payee	Remove Payee
 
 
 Add Bank	Add Bank
@@ -76,6 +78,7 @@ Add a Customer	Add a Customer
 Add a Withdrawal	Add a Withdrawal
 Add a Wire	Add a Wire
 Add Recipient	Add Recipient
+Link a Bank Account	Link a Bank Account
 
 
 #placeholders
@@ -89,6 +92,7 @@ pAccount Name	Account Name
 hidden	hidden
 pSearch	Search...
 pOptional	optional
+pOptional2	(optional)
 pLimitAmount	Limit Amount...
 pSearchBanks	Search Banks...
 pSearchWallets	Search Wallets...
@@ -105,8 +109,8 @@ pPayee	Search Payees...
 pCustomer	Search Customers...
 pAddress	Search Addresses...
 pWire	Search Wires...
-
-
+pTranID	Transaction ID
+pInvoice	Invoice ID
 
 #dashboard
 Fund Card	Fund Card
@@ -130,10 +134,6 @@ hSendType.Receiving	Receiving
 Select an Asset	Select an Asset
 Guarantee Rate	Guarantee Rate
 Transfer Speed	Transfer Speed
-cboSpeed.Slow	Slow
-cboSpeed.Average	Average
-cboSpeed.Fast	Fast
-cboSpeed.Very Fast	Very Fast
 Your Account	Your Account
 Estimated Amount + fee	Estimated Amount + fee
 Estimated Amount	Estimated Amount
@@ -264,6 +264,8 @@ Switch Account	Switch Account
 Available Balance	Available Balance
 Unexpected Error	Unexpected Error!
 Error	Error!
+Save Successful	Save Successful
+	
 
 
 
@@ -328,6 +330,31 @@ Add Your First	Add Your First
 Please add a	Please add a
 by clicking on the 'Add	by clicking on the 'Add
 button	button
+Choose a Payee	Choose a Payee
+Create an Invoice	Create an Invoice
+Wire Address	Wire Address
+Payee Information	Payee Information
+Choose a different payee	Choose a different payee
+Switch to	Switch to
+Quick Pay	Quick Pay
+Payment date	Payment date
+Invoice Number	Invoice Number
+Invoice Date	Invoice Date
+Reference	Reference
+Bank Invoice ID	Bank Invoice ID
+Total Amount	Total Amount
+Maximum allowed total amount	Maximum allowed total amount
+Estimated Transfer Completion	Estimated Transfer Completion
+Recently Paid	Recently Paid
+Recent Wires	Recent Wires
+Recent Withdrawals	Recent Withdrawals
+All Payees	All Payees
+All Wires	All Wires
+All Withdrawals	All Withdrawals
+Dynamic Wallet	Dynamic Wallet
+Paid	Paid
+Withdrew	Withdrew
+Used	Used
 
 
 #schedule
@@ -382,6 +409,9 @@ Settlement	Settlement
 estimated based on	estimated based on 
 Note	Note
 From	From
+Missing Records	Missing Records
+Credit/Debits	Credit/Debits
+
 
 
 
@@ -509,6 +539,14 @@ Keep All History	Keep All History
 Active	Active
 Locked	Locked
 View Only	View Only
+Single Transfer	Single Transfer
+Anytime	Anytime
+Today	Today
+Slow	Slow
+Average	Average
+Fast	Fast
+Very Fast	Very Fast
+
 
 
 #table labels

@@ -303,10 +303,10 @@ Public Class siteWallets
                             <div class='gsContextMenu transAssetsMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboSpeed' data-selectclose>
                                 <span><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "</span>
                                 <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                    <a href ='javascript:void(0)' class='gs_cm_item' value='1'><img src='/Content/icons/speed-slow.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Slow") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/Content/icons/speed-average.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Average") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='3'><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Very Fast") & "</a>
+                                    <a href ='javascript:void(0)' class='gs_cm_item' value='1'><img src='/Content/icons/speed-slow.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Slow") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/Content/icons/speed-average.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Average") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='3'><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Fast") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Very Fast") & "</a>
                                 </div>
                             </div>
                             <select id='cboSpeed' name='cboSpeed' class='d-none' onchange='tc(""transferfunds"", ""switch"")'>
@@ -802,10 +802,10 @@ Public Class siteWallets
                             <div class='gsContextMenu transAssetsMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboSpeed' data-selectclose>
                                 <span><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "</span>
                                 <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                    <a href ='javascript:void(0)' class='gs_cm_item' value='1'><img src='/Content/icons/speed-slow.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Slow") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/Content/icons/speed-average.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Average") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='3'><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Very Fast") & "</a>
+                                    <a href ='javascript:void(0)' class='gs_cm_item' value='1'><img src='/Content/icons/speed-slow.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Slow") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/Content/icons/speed-average.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Average") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='3'><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Fast") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Very Fast") & "</a>
                                 </div>
                             </div>
                             <select id='cboSpeed' name='cboSpeed' class='d-none' onchange='tc(""transferfunds"", ""switch"")'>

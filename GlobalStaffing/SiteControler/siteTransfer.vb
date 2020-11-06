@@ -1203,10 +1203,10 @@ Public Class siteTransfer
                     <div id ='sliderSpeed' class='dt cb'></div>
 
                     <select id ='cboSpeed' name='cboSpeed' class='d-none'>
-                        <option value='1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Slow") & "</option>
-                        <option value='2'>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Average") & "</option>
-                        <option value='3' " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "></option>
-                        <option value='4'>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Very Fast") & "</option>
+                        <option value='1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Slow") & "</option>
+                        <option value='2'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Average") & "</option>
+                        <option value='3' " & LabelMgr.GetText(LabelMgr.eType.Label, "Fast") & "></option>
+                        <option value='4'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Very Fast") & "</option>
                     </select>
                 </div>
             </div>
@@ -1366,17 +1366,17 @@ Public Class siteTransfer
                             <div class='gsContextMenu transAssetsMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboSpeed' data-selectclose>
                                 <span><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "</span>
                                 <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                    <a href ='javascript:void(0)' class='gs_cm_item' value='1'><img src='/Content/icons/speed-slow.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Slow") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/Content/icons/speed-average.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Average") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='3'><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Very Fast") & "</a>
+                                    <a href ='javascript:void(0)' class='gs_cm_item' value='1'><img src='/Content/icons/speed-slow.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Slow") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/Content/icons/speed-average.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Average") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='3'><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Fast") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Very Fast") & "</a>
                                 </div>
                             </div>
                             <select id='cboSpeed' name='cboSpeed' class='d-none' onchange='tc(""paybill"", ""switch"")'>
-                                <option value='1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Slow") & "</option>
-                                <option value='2'>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Average") & "</option>
-                                <option value='3' selected>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "</option>
-                                <option value='4'>" & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Very Fast") & "</option>
+                                <option value='1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Slow") & "</option>
+                                <option value='2'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Average") & "</option>
+                                <option value='3' selected>" & LabelMgr.GetText(LabelMgr.eType.Label, "Fast") & "</option>
+                                <option value='4'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Very Fast") & "</option>
                             </select>
                             ")
             html.Append("   </div>") 'end col_Speed

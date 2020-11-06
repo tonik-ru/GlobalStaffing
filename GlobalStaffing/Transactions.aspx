@@ -21,20 +21,20 @@
             <div class="container">
                 <div class="content_title wMod">
                     <div class="fl cl">
-                        <h2 class="fl cl"><%: Title %></h2>
+                        <h2 class="fl cl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transactions") %></h2>
                                 <asp:PlaceHolder ID="divAccounts" runat="server"></asp:PlaceHolder>
 
                     </div>
-                    <span class="wModWrp"><span class="addTtl">Available:</span><b><%=availableFunds.ToString.Replace("(", "").Replace(")", "") %></b> <%If walletFunds <> "" Then %>(<%=walletFunds %>)<%end if%> <a id="lnkMissingRecords" runat="server" href="javascript:void(0)" class="badge small" onclick="missingTransactions()">Missing Records</a></span>
+                    <span class="wModWrp"><span class="addTtl">Available:</span><b><%=availableFunds.ToString.Replace("(", "").Replace(")", "") %></b> <%If walletFunds <> "" Then %>(<%=walletFunds %>)<%end if%> <a id="lnkMissingRecords" runat="server" href="javascript:void(0)" class="badge small" onclick="missingTransactions()"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Missing Records") %></a></span>
 
                 </div>
                 <div class="switch_tabs w100">
                 <%If String.IsNullOrEmpty(Request.QueryString("aid")) Then %>
-                    <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_debit">Credit/Debits</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "Schedule", "active", "")%>" data-id="sw_schedule">Scheduled</a>
-                    <%If qbExists Then%><a class="switch_tab <%=If(hTabActive.Value = "QB", "active", "")%>" data-id="sw_qb">Quickbooks</a><%end If%>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_debit"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Credit/Debits") %></a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Schedule", "active", "")%>" data-id="sw_schedule"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Scheduled") %></a>
+                    <%If qbExists Then%><a class="switch_tab <%=If(hTabActive.Value = "QB", "active", "")%>" data-id="sw_qb"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Quickbooks") %></a><%end If%>
                 <%else %>
-                    <a class="switch_tab active" data-id="">Transactions</a>
+                    <a class="switch_tab active" data-id=""><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transactions") %></a>
                 <%End If%>
                 </div>
             </div>
@@ -48,25 +48,25 @@
                         <div class="row tight scheduleBoxWrp">
                             <div class="col col-sm-4">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1">From:</label>
-                                    <asp:TextBox ID="txtScheduleFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox>
+                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "From") %>:</label>
+                                    <asp:TextBox ID="txtScheduleFromDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="col col-sm-4">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1">To:</label>
-                                    <asp:TextBox ID="txtScheduleToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox>
+                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "To") %>:</label>
+                                    <asp:TextBox ID="txtScheduleToDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="col col-sm-4">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1">Recipient:</label>
+                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recipient") %>:</label>
                                     <asp:DropDownList ID="choScheduleProfile" runat="server" class="form-control"></asp:DropDownList>
                                 </div>
                             </div>
                         </div>
 
-                        <button type="button" value="Search" onclick="search(1);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100">Search</button>
+                        <button type="button" value="Search" onclick="search(1);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
                         <div id="divResultScheduled" class="trans_results"></div>
                     </div>
 
@@ -74,13 +74,13 @@
                         <div class="row tight scheduleBoxWrp">
                             <div class="col col-sm-3">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1">Status:</label>
+                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Status") %>:</label>
                                     <asp:DropDownList ID="cboQBStatus" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
                         </div>
 
-                        <button type="button" value="Search" onclick="search(3);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100">Search</button>
+                        <button type="button" value="Search" onclick="search(3);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
                         <div id="divResultQB" class="trans_results"></div>
                     </div>
 
@@ -88,7 +88,7 @@
                         <div class="row tight scheduleBoxWrp">
                             <div class="col col-sm-3">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1">Type:</label>
+                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Type") %>:</label>
                                     <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
@@ -97,14 +97,14 @@
                             <%End if %>
                             <div class="col col-sm-3">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1">From:</label>
-                                    <asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "From") %>:</label>
+                                    <asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="col col-sm-3">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1">To:</label>
-                                    <asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "To") %>:</label>
+                                    <asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
                             <% if isMobile Then%>
@@ -114,8 +114,8 @@
                             <% if isMobile = False Then%>
                             <div class="col col-sm-3">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1">ID:</label>
-                                    <asp:TextBox ID="txtID" runat="server" CssClass="form-control" placeholder="Transaction ID" autocomplete="off" TextMode="Number" ClientIDMode="Static"></asp:TextBox>
+                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "ID") %>:</label>
+                                    <asp:TextBox ID="txtID" runat="server" CssClass="form-control" autocomplete="off" TextMode="Number" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
                             <%End if %>
@@ -125,26 +125,26 @@
                             <% if isMobile Then%>
                             <div class="col col-sm-3">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1">ID:</label>
-                                    <asp:TextBox ID="txtIDMobile" runat="server" CssClass="form-control" placeholder="Transaction ID" autocomplete="off" TextMode="Number" ClientIDMode="Static"></asp:TextBox>
+                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "ID") %>:</label>
+                                    <asp:TextBox ID="txtIDMobile" runat="server" CssClass="form-control" autocomplete="off" TextMode="Number" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
                             <%End if %>
                             <div class="col col-sm-3">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1">Vendor:</label>
+                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Vendor") %>:</label>
                                     <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control"  ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
                             <div class="col col-sm-3">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1">Status:</label>
+                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Status") %>:</label>
                                     <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control"  ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
                             <div class="col col-sm-3">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1">Invoice:</label>
+                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Invoice") %>:</label>
                                     <asp:DropDownList ID="cboInvoice" runat="server" CssClass="form-control"  ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
@@ -153,7 +153,7 @@
                         <a href="javascript:void(0)" class="btn round btn-sm btn-default AlignCenter s__2 trans_toggleAdvFilters mb-3 mt-1" onclick="toggleActive(this, 'trans_advtfilters1')"> <svg class='icon-plus svg-20'><use xlink:href='/Content/icons/icons.svg#icon-plus'></use></svg> Advanced Filters</a>
                         <%End if %>
 
-                        <button type="button" value="Search" onclick="search(2);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100">Search</button>
+                        <button type="button" value="Search" onclick="search(2);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
                         <div id="divResultDebit" class="trans_results"></div>    
                     </div>
                 </div>

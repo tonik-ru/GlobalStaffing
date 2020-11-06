@@ -51,3 +51,5 @@ adminSMSInfo	All outgoing payments will require Admin to confirm via SMS
 maxETHPriceInfo	Maximum dollar amount allowed to pay for each ETH blockchain transaction.  Each transfer may consist of multiple blockchain transations.  Transfer will be on-hold if maximum amount is not sufficient
 accountState	Account is in XXX state
 verifyMobileRequest	Please verify your phone number in case we detect suspicious activity.
+addPayeeInfo	You can add a new payee in payees management settings<br>or by clicking the button below
+addWireIfno	You can add a wire address in payees management settings<br>or by clicking the button below.

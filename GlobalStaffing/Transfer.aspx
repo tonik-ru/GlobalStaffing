@@ -3,28 +3,28 @@
     <div class="page_top_wTabs">
         <div class="container">
             <div class="content_title wBtn">
-                <h2><%=Me.Title %></h2>
+                <h2><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer") %></h2>
 
                 <%If screenMode = "bill" Then%>
-                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> Add a Payee</span></a>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Payee") %></span></a>
                 <%elseIf screenMode = "withdraw" Then%>
-                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> Add a Withdrawal</span></a>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Withdrawal") %></span></a>
                 <%else%>
-                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> Add a Wire</span></a>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Wire") %></span></a>
                 <%End if%>
             </div>
 
             <div class="switch_tabs">
                 <%If screenMode = "bill" Then%>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/bill"), "active", "") %>" data-id="sw_ab" href="/Pay/Bill">Pay Bills</a>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("schedule"), "active", "") %>" data-id="sw_ab" href="/Schedule">Scheduled</a>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/vendor"), "active", "") %>" data-id="sw_profile" href="/Profile/Vendor">Manage<span class="dn mdi"> Payees</span></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/bill"), "active", "") %>" data-id="sw_ab" href="/Pay/Bill"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay Bills") %></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("schedule"), "active", "") %>" data-id="sw_ab" href="/Schedule"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Scheduled") %></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/vendor"), "active", "") %>" data-id="sw_profile" href="/Profile/Vendor"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Manage") %><span class="dn mdi"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payees") %></span></a>
                 <%elseIf screenMode = "withdraw" Then%>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/withdraw"), "active", "") %>" data-id="sw_ab" href="/Pay/Withdraw">Withdraw To Bank</a>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/bank"), "active", "") %>" data-id="sw_profile" href="/Profile/Bank">Manage<span class="dn mdi"> Accounts</span></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/withdraw"), "active", "") %>" data-id="sw_ab" href="/Pay/Withdraw"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Withdraw To Bank") %></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/bank"), "active", "") %>" data-id="sw_profile" href="/Profile/Bank"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Manage") %><span class="dn mdi"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Accounts") %> </span></a>
                 <%elseIf screenMode = "wire" Then%>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/wire"), "active", "") %>" data-id="sw_ab" href="/Pay/Wire">Send Wire Transfer</a>
-                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/wire"), "active", "") %>" data-id="sw_profile" href="/Profile/Wire">Manage<span class="dn mdi"> Accounts</span></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("pay/wire"), "active", "") %>" data-id="sw_ab" href="/Pay/Wire"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Send Wire Transfer") %></a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/wire"), "active", "") %>" data-id="sw_profile" href="/Profile/Wire"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Manage") %><span class="dn mdi"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Accounts") %> </span></a>
                 <%End if %>
             </div>
         </div>
@@ -33,8 +33,8 @@
     <div class="container page_main clearfix">
         <div class="content_title m2 ns">
             <div class="paySteps fr cr d-none">
-                <a href="javascript:void(0)" onclick="switchStep()" class="payStepLnk step1">Choose a Payee</a>
-                <a href="javascript:void(0)" class="payStepLnk step2 disabled">Create an Invoice</a>
+                <a href="javascript:void(0)" onclick="switchStep()" class="payStepLnk step1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Choose a Payee") %></a>
+                <a href="javascript:void(0)" class="payStepLnk step2 disabled"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Create an Invoice") %></a>
             </div>
         </div>
 
@@ -46,7 +46,7 @@
                     <div id="payeeTlbr" class="mod_toolbar tb_payBill walTopTool mmt-1 mmb-4" runat="server" visible="true">
                         <div id="payeeSearch" runat="server" visible="true" class="recSearchWrp gCards toolbar_item mode_icon">
                             <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                            <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search Payees..." autocomplete="off">
+                            <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="<%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pPayee") %>" autocomplete="off">
                         </div>
                     </div>
 
@@ -62,22 +62,22 @@
                             <asp:PlaceHolder id="divPayeesAZ" runat="server"></asp:PlaceHolder>
                         </div>
                     </div>
-                    <div class="divPayeesNoRes" style="display:none;">No search results found.</div>
+                    <div class="divPayeesNoRes" style="display:none;"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "No records were found") %></div>
 
                     <div class="missingDataMessage mis_payee" id="mis_payee" runat="server" visible="false">
                         <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
                         <%If screenMode = "bill" Then%>
-                            <span class="messageTitle">Add Your First Payee.</span>
-                            <span class="messageText">You can add a new payee in payees management settings<br>or by clicking the button below.</span>
-                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> Add a Payee</a>
+                            <span class="messageTitle"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Your First") %> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payee") %>.</span>
+                            <span class="messageText"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addPayeeInfo") %>.</span>
+                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Payee") %></a>
                         <%elseIf screenMode = "wire" Then%>
-                            <span class="messageTitle">Add Your First Wire Address.</span>
-                            <span class="messageText">You can add a wire address in payees management settings<br>or by clicking the button below.</span>
-                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> Add a Wire</a>
+                            <span class="messageTitle"<%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Your First") %> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Wire Address") %>.</span>
+                            <span class="messageText"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addWireIfno") %></span>
+                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Wire") %></a>
                         <%else%>
                             <span class="messageTitle">Link Your First Withdrawal Address.</span>
                             <span class="messageText">You can create a link to your bank in the bank management settings<br>or by clicking the button below.</span>
-                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> Link a Bank Account</a>
+                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Link a Bank Account") %></a>
                         <%End if%>
                     </div>
 
@@ -115,35 +115,35 @@
                         <div class="tra_b2 mfn mw100 tfn tw100">
                             <div class="selectedPayeeWrp dt w100">
                                 <div class="payee_box_info shadow-normal fl cb borderRadius">
-                                    <span class="payee_title">Payee Information</span>
+                                    <span class="payee_title"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payee Information") %></span>
                                     <div class="payee_to dt">
                                         <div class="dtc m">
                                             <div id="divCoin" runat="server" class="divCoin"></div>
                                         </div>
                                         <div class="dtc r">
-                                            <a id="lnkWalletAddress" runat="server" class="btn btn-primary btn-xxs wire black round">View</a>
+                                            <a id="lnkWalletAddress" runat="server" class="btn btn-primary btn-xxs wire black round"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "View") %></a>
                                         </div>
                                     </div>
                                     <div id="selectedPayee" class="selectedPayee" runat="server"></div>
 
                                     <table class="lpiWrp">
                                         <tr>
-                                            <td>Last Paid Date: </span><asp:Label ID="lblLastPaidDate" runat="server" Text="n/a" CssClass="lblLastPaidDate lpiamt"></asp:Label></td>
-                                            <td>Anonymous: </span><asp:Label ID="lblIntermediate" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></td>
+                                            <td><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Last Paid Date") %>: </span><asp:Label ID="lblLastPaidDate" runat="server" Text="n/a" CssClass="lblLastPaidDate lpiamt"></asp:Label></td>
+                                            <td><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Anonymous") %>: </span><asp:Label ID="lblIntermediate" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></td>
                                         </tr>
                                         <tr>
-                                            <td>Last Paid Amount: </span><asp:Label ID="lblLastPaidAmount" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></td>
+                                            <td><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Last Paid Amount") %>: </span><asp:Label ID="lblLastPaidAmount" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></td>
                                             <td><!--Transfer Type:</span><asp:Label ID="lblProfileType" runat="server" Text="n/a" CssClass="lpiamt"></asp:Label> --></td>
                                         </tr>
                                     </table>
                                 </div>
-                                <a href="javascript:void(0)" onclick="switchStep()" class="link-icon animate fl cb switchStpBtn"><svg class="icon-angle-down r90"><use xlink:href="/content/icons/icons.svg#icon-angle-down"></use></svg> Choose a different payee</a>
-                                <a href="javascript:void(0)" onclick="quickPay('<%=selPrfileID %>',event)" class="link-icon animate fl cb switchStpBtn quickpay"><svg class="icon-angle-down r90"><use xlink:href="/content/icons/icons.svg#icon-angle-down"></use></svg> Switch to <svg class="icon-bolt" style="position: relative;left: 0 !important;width: 14px;height: 14px;display: inline-block;margin-right: -4px;"><use xlink:href="/content/icons/icons.svg#icon-bolt"></use></svg> <span class="t-6">Quick Pay</span></a>
+                                <a href="javascript:void(0)" onclick="switchStep()" class="link-icon animate fl cb switchStpBtn"><svg class="icon-angle-down r90"><use xlink:href="/content/icons/icons.svg#icon-angle-down"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Choose a different payee") %></a>
+                                <a href="javascript:void(0)" onclick="quickPay('<%=selPrfileID %>',event)" class="link-icon animate fl cb switchStpBtn quickpay"><svg class="icon-angle-down r90"><use xlink:href="/content/icons/icons.svg#icon-angle-down"></use></svg> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Switch to") %> <svg class="icon-bolt" style="position: relative;left: 0 !important;width: 14px;height: 14px;display: inline-block;margin-right: -4px;"><use xlink:href="/content/icons/icons.svg#icon-bolt"></use></svg> <span class="t-6"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Quick Pay") %></span></a>
 
                             </div>
 
                             <div class="form-group row d-none">
-	                            <label for="colFormLabel" class="col-sm-2 col-form-label">Payee:</label>
+	                            <label for="colFormLabel" class="col-sm-2 col-form-label"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payee") %>:</label>
 	                            <div class="col-sm-10">
                                     <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control cboProfile" onchange="profileChange(this)" AutoPostBack="false"></asp:DropDownList>
                                 </div>
@@ -151,7 +151,7 @@
 
 
                             <div class="form-group row d-none">
-	                            <label for="colFormLabel" class="col-sm-2 col-form-label">From:</label>
+	                            <label for="colFormLabel" class="col-sm-2 col-form-label"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "From") %>:</label>
 	                            <div class="col-sm-10">
                                     <asp:DropDownList ID="cboFromCoin" runat="server" CssClass="form-control" ClientIDMode="static"></asp:DropDownList>
 	                            </div>
@@ -159,7 +159,7 @@
 
 
                             <div class="form-group row d-none">
-	                            <label for="colFormLabel" class="col-sm-2 col-form-label">Type:</label>
+	                            <label for="colFormLabel" class="col-sm-2 col-form-label"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Type") %>:</label>
 	                            <div class="col-sm-10">
                                     <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" Enabled="False"></asp:DropDownList>
 	                            </div>
@@ -171,15 +171,11 @@
 
                     <div class="tra_b1 mfn mw100 tfn tw100 mmt-3">
                         <div class="form-group row">
-	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl">Frequency:</label>
+	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Frequency") %>:</label>
 	                        <div class="col-sm-7">
                                 <asp:UpdatePanel runat="server">
                                 <ContentTemplate >
                                     <asp:DropDownList ID="cboFrequency" cssClass="form-control" runat="server" onchange="freqFields()" disabled>
-                                        <asp:ListItem Value="0">Single Transfer</asp:ListItem>
-                                        <asp:ListItem Value="1">Daily</asp:ListItem>
-                                        <asp:ListItem Value="2">Weekly</asp:ListItem>
-                                        <asp:ListItem Value="3">Monthly</asp:ListItem>
                                     </asp:DropDownList>
                                 </ContentTemplate>
                                 </asp:UpdatePanel>
@@ -187,9 +183,9 @@
                         </div>
 
                         <div class="form-group row">
-	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl">Payment date:</label>
+	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payment date") %>:</label>
 	                        <div class="col-sm-7 tra_payDateWrp">
-                                <asp:TextBox ID="cboPayDate" CssClass="tinydatepicker-init form-control" disabled runat="server" placeholder="Today" ></asp:TextBox>
+                                <asp:TextBox ID="cboPayDate" CssClass="tinydatepicker-init form-control" disabled runat="server" ></asp:TextBox>
                                 <asp:DropDownList ID="cboPayTime" CssClass="form-control" runat="server" disabled placeholder="Time" >
                                     <asp:ListItem Value="" class="d-none">Anytime</asp:ListItem>
                                     <asp:ListItem Value="">Anytime</asp:ListItem>
@@ -246,23 +242,23 @@
                         </div>
 
                         <div class="form-group row">
-	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl">Invoice Number:</label>
+	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Invoice Number") %>:</label>
 	                        <div class="col-sm-7">
-                                <asp:TextBox ID="txtInvoice" CssClass="form-control" runat="server" disabled placeholder="(optional)" ></asp:TextBox>
+                                <asp:TextBox ID="txtInvoice" CssClass="form-control" runat="server" disabled ></asp:TextBox>
 	                        </div>
                         </div>
 
                         <div class="form-group row">
-	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl">Invoice Date:</label>
+	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Invoice Date") %>:</label>
 	                        <div class="col-sm-7">
-                                <asp:TextBox ID="txtDate" CssClass="tinydatepicker-init form-control" runat="server" disabled placeholder="(optional)" ></asp:TextBox>
+                                <asp:TextBox ID="txtDate" CssClass="tinydatepicker-init form-control" runat="server" disabled ></asp:TextBox>
 	                        </div>
                         </div>
 
                         <div class="form-group row">
-	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl">Reference:</label>
+	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Reference") %>:</label>
 	                        <div class="col-sm-7">
-                                <asp:TextBox ID="txtReference" CssClass="form-control" runat="server" placeholder="(optional)" disabled></asp:TextBox>
+                                <asp:TextBox ID="txtReference" CssClass="form-control" runat="server" disabled></asp:TextBox>
 	                        </div>
                         </div>
                     </div>
@@ -277,41 +273,41 @@
                         <asp:UpdatePanel runat="server">
                         <ContentTemplate>
                             <div id="divInvoiceID" runat="server" class="txtBankInvoiceBox">
-                                <span class="tra_btm_totalLbl">Bank Invoice ID:</span>
+                                <span class="tra_btm_totalLbl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Bank Invoice ID") %>:</span>
                                 <div class="input-group">
-                                    <asp:TextBox ID="txtBankInvoiceID" runat="server" CssClass="form-control txtBankInvoiceID" placeholder="Invoice ID"></asp:TextBox> 
+                                    <asp:TextBox ID="txtBankInvoiceID" runat="server" CssClass="form-control txtBankInvoiceID"></asp:TextBox> 
                                 </div>
                             </div>
 
-                            <span class="tra_btm_totalLbl">Total Amount:</span>
+                            <span class="tra_btm_totalLbl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Total Amount") %>:</span>
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <div class="input-group-text">$</div>
                                 </div>
-                                <asp:TextBox ID="txtAmount" type="number" inputmode="decimal" runat="server" CssClass="form-control txtAmountInvoice" onkeyup="enterTotalAmountInvoice()" onpaste="enterTotalAmountInvoice()" Enabled="False" placeholder="Amount"></asp:TextBox> 
+                                <asp:TextBox ID="txtAmount" type="number" inputmode="decimal" runat="server" CssClass="form-control txtAmountInvoice" onkeyup="enterTotalAmountInvoice()" onpaste="enterTotalAmountInvoice()" Enabled="False"></asp:TextBox> 
                             </div>
-                            <span id="maxTotalAmountLbl" runat="server" class="d-block text-center" style="position: relative; top: -11px; font-size: 12px; font-style: italic;">Maximum allowed total amount = <strong>2BTC</strong></span>
+                            <span id="maxTotalAmountLbl" runat="server" class="d-block text-center" style="position: relative; top: -11px; font-size: 12px; font-style: italic;"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Maximum allowed total amount") %> = <strong>2BTC</strong></span>
                         </ContentTemplate>
                         </asp:UpdatePanel>
 
                         <div class='dt pSpeedSlider_v2 pg_invoice'>
-                            <Label Class='dt w100 text-left muted'>Transfer Speed:
-                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='Faster transaction will require more fee.<table class="w100 styled tiny pl0 pr0 mt-2 mb-2"><tr><td><b>Slow</b></td><td>up to 12 hours</td></tr><tr><td><b>Average</b></td><td>up to 6 hours</td></tr><tr><td><b>Fast</b></td><td>up to 2 hour</td></tr><tr><td><b>Fastest</b></td><td>up to 30 min</td></tr></table>' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
+                            <Label Class='dt w100 text-left muted'><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer Speed") %>:
+                                <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='<%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "Transfer Speed") %>' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                             </label>
                             <div id='sliderSpeedInvoice' class='dt cb w100'></div>
 
                             <select id='cboSpeedInvoice' name='cboSpeedInvoice' class='d-none'>
-                                <option value='1'>Slow</option>
-                                <option value='2'>Average</option>
-                                <option value='3' selected>Fast</option>
-                                <option value='4'>Very Fast</option>
+                                <option value='1'><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Slow") %></option>
+                                <option value='2'><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Average") %></option>
+                                <option value='3' selected><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fast") %></option>
+                                <option value='4'><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Very Fast") %></option>
                             </select>
                         </div>
 
-                        <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
+                        <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Initiate Transfer") %></button>
                         <span id="trTotalAmount"></span>
                         <span id="trEstimateTotal"></span>
-                        <span class="tra_btm_estTransComp">Estimated Transfer Completion: <asp:Label ID="lblTransferComplete" runat="server" Text="n/a" CssClass="lblTransferComplete badge badge-secondary"></asp:Label></span>
+                        <span class="tra_btm_estTransComp"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Estimated Transfer Completion") %>: <asp:Label ID="lblTransferComplete" runat="server" Text="n/a" CssClass="lblTransferComplete badge badge-secondary"></asp:Label></span>
                     </div>
                 </div>
 
