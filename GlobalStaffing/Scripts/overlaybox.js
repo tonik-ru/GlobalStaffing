@@ -223,7 +223,6 @@ var overlayBox = {
                     settings.onOpen.call(this);
                 }
                 overlayBox.setsize(settings.width);
-
                 $('.OverlayBoxWrapper').css({ "opacity": "1", "transform": "none" });
 
                 if (typeof Blazy != "undefined") {
@@ -338,7 +337,6 @@ var overlayBox = {
 
     },
     setsize: function (width) {
-        console.log("ob setsize");
         if (settings.height == null) {
             contentHeight = $('.OverlayBoxWrapper').outerHeight(true);
         } else {
@@ -359,7 +357,7 @@ var overlayBox = {
         } else {
             extraTop = 37;
         }
-
+        
         /* If OverlayBox is in popup mode, not full screen - format */
         if (settings.format == "popup" || ((settings.format != "mobilefull" && isMobile) || settings.format == "mobilefull" && !isMobile)) {
             /* If Resize is NOT allowed */
@@ -402,31 +400,33 @@ var overlayBox = {
                     } else {
                         /* popup bigger than screen */
                         bodyhtml.removeClass('hideScrollBar');
-                        $('.OverlayBoxWrapper').width(setWidth);
-                        if (settings.height == null) {
-                            $('.OverlayBoxWrapper').css({ "position": "absolute", "top": $(window).scrollTop() + extraTop, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
-                        } else {
-                            $('.OverlayBoxWrapper').css({ "position": "absolute", "top": $(window).scrollTop() + extraTop, "left": (WW / 2) - (setWidth / 2), "height": contentHeight + "px" });
-                            //$('.OverlayBoxWrapper').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2), "left": (WW / 2) - (setWidth / 2), "height": contentHeight + "px" });
-                            if ($('body').hasClass('mobile')) {
-                                $('.OverlayBoxWrapperInner, .OverlayBox').css({ "height": "100%" });
+                        setTimeout(function () {
+                            $('.OverlayBoxWrapper').width(setWidth);
+                            if (settings.height == null) {
+                                $('.OverlayBoxWrapper').css({ "position": "absolute", "top": $(window).scrollTop() + extraTop, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
                             } else {
-                                $('.OverlayBoxWrapperInner, .OverlayBox').height(contentHeight);
-                            }
-                        }
-                        if (WW <= 767) {
-                            $('.OverlayBoxWrapper').css({ "marginBottom": "40px" });
-                        }
-                        if (isMobile) {
-
-                        } else {
-                            var scrollTop = $(window).scrollTop();
-                            $(window).bind("scroll.mobileSleek", function () {
-                                if ($(window).scrollTop() < scrollTop) {
-                                    $(window).scrollTop(scrollTop);
+                                $('.OverlayBoxWrapper').css({ "position": "absolute", "top": $(window).scrollTop() + extraTop, "left": (WW / 2) - (setWidth / 2), "height": contentHeight + "px" });
+                                //$('.OverlayBoxWrapper').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2), "left": (WW / 2) - (setWidth / 2), "height": contentHeight + "px" });
+                                if ($('body').hasClass('mobile')) {
+                                    $('.OverlayBoxWrapperInner, .OverlayBox').css({ "height": "100%" });
+                                } else {
+                                    $('.OverlayBoxWrapperInner, .OverlayBox').height(contentHeight);
                                 }
-                            });
-                        }
+                            }
+                            if (WW <= 767) {
+                                $('.OverlayBoxWrapper').css({ "marginBottom": "40px" });
+                            }
+                            if (isMobile) {
+
+                            } else {
+                                var scrollTop = $(window).scrollTop();
+                                $(window).bind("scroll.mobileSleek", function () {
+                                    if ($(window).scrollTop() < scrollTop) {
+                                        $(window).scrollTop(scrollTop);
+                                    }
+                                });
+                            }
+                        }, 10);
                     }
                 }
             }

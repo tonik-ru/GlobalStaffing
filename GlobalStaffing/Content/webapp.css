@@ -639,7 +639,7 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .OverlayBoxWrapper.gridEdit .form-group.row .btn, .s2fa_box.widget-form .form-group.row .btn { white-space: nowrap; }
 
 .OverlayBoxWrapper .popupError { display:block; max-width:100%; width:100%;}
-.OverlayBoxWrapper .popupError .alert, .s2fa_box .popupError .alert  { padding: 20px; zoom:0.85; border-bottom-left-radius:0; border-bottom-right-radius:0; margin:0; text-align:left !important; }
+.OverlayBoxWrapper .popupError .alert, .s2fa_box .popupError .alert { padding: 20px; zoom: 0.85; border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin: 0; text-align: left !important; overflow: auto; font-size: 13px; width: 100%; max-width: 100%; max-height: 120px; -webkit-overflow-scrolling: touch; user-select: all; }
 .OverlayBoxWrapper .errorBoxLine, .s2fa_box .errorBoxLine, .OverlayBoxWrapper .popupError .alert span, .s2fa_box .popupError .alert span {display:block; overflow: auto; font-size: 13px; width: 100%; max-width: 100%; max-height: 120px; -webkit-overflow-scrolling: touch; user-select:all; }
 .OverlayBoxWrapper .popupError > span { display: block; font-size: 12px; color: #7d0000; }
 
@@ -1654,18 +1654,23 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .grid_regular.w_recenttbl table th { font-size: 12px; padding: 10px 4px; }
 .grid_regular.w_recenttbl table th:first-of-type { padding-left: 13px; border-top-left-radius:5px; }
 .grid_regular.w_recenttbl table th:last-of-type { padding-right: 13px;  border-top-right-radius:5px; }
-.grid_regular.w_recenttbl table tr td { font-size: 12px; padding: 10px 4px; }
+.grid_regular.w_recenttbl table tr td { font-size: 12px; padding: 10px 4px; vertical-align: top; }
 .grid_regular.w_recenttbl table tr td:first-of-type { padding-left: 13px; }
-.grid_regular.w_recenttbl table tr td:last-of-type { padding-right: 13px; font-weight: 600; }
+.grid_regular.w_recenttbl table tr td:last-of-type { padding-right: 13px; font-weight: 600; position:relative; }
 .grid_regular.w_recenttbl table tr:last-of-type td { border-bottom: none; }
 .grid_regular.w_recenttbl table tr:last-of-type td:first-of-type { border-bottom-left-radius:5px; }
 .grid_regular.w_recenttbl table tr:last-of-type td:last-of-type { border-bottom-right-radius: 5px; }
 
-.w_recenttbl .gridRow td { background:White; }
-.w_recenttbl .gridRow.pending td { background:none; }
-.w_recenttbl .gridRow.pending td { position:relative; }
-.w_recenttbl .gridRow.pending td:last-child:before { content: "Pending"; background: #e1e1e8; font-size: 10px; line-height:10px; font-weight: 600; padding: 3px 5px;white-space: nowrap; float:right; clear:both; display:block; border-radius:5px; text-align:center;}
-.w_recenttbl .gridRow.pending td:last-child span { float:right; clear:both; text-align:right; }
+.w_rcnt_pendinglbl { display:none;}
+.w_recenttbl .gridRow td { background: White; }
+.w_recenttbl .gridRow .w_rcnt_pendinglbl {display:block; background: #e1e1e8; font-size: 10px; line-height: 10px; font-weight: 600; padding: 3px 5px; white-space: nowrap; float: right; clear: none; display: block; border-radius: 5px; text-align: center; }
+.grid_regular.w_recenttbl table tr td:last-of-type > div { display:none;}
+.grid_regular.w_recenttbl table tr td:last-of-type .tStatus { display: none;}
+.grid_regular.w_recenttbl table tr td:last-of-type .tStatus.w_progrs { display: block; position: absolute; top: 8px; right: 10px; width: 17px; height: 17px; border: 2px solid #c2c2cc; border-radius: 50%; }
+.grid_regular.w_recenttbl table tr td:last-of-type .tStatus.w_progrs .progress { width: 11px; height: 11px; background: none; border-radius: 50%; margin: 0; padding: 0; display: block; position: absolute; top: 1px; left: 1px; }
+.grid_regular.w_recenttbl table tr td:last-of-type .tStatus.w_progrs .progress .progress-bar { display: block; height: 19px; background: #327ad2; }
+.grid_regular.w_recenttbl table tr td:last-of-type .tStatus.w_progrs > span { display: none !important; }
+
 .w_recenttbl table th { background: #ececec; }
 .w_recenttbl tbody[data-show-all="0"] tr { display: none; }
 .w_recenttbl tbody[data-show-all="0"] tr:nth-child(-n + 13) { display: table-row; }
@@ -2041,7 +2046,7 @@ div.pac-container { z-index: 1001; }
     body.mobileSleek.mobilefull .app_pop_hdr { display: block; flex-grow:0; text-align:center; padding: 20px; background: white; box-shadow: 0px -4px 36px -4px rgb(17 71 167 / 17%); position:relative; z-index:3;}
     body.mobileSleek.mobilefull .app_pop_hdr .mSleek_appIcon { width: 30px !important; height: 29px !important; max-height: 30px; margin: 0; display: inline-block; position: relative; margin-right: 10px; margin-top: -10px; }
     body.mobileSleek.mobilefull .app_pop_hdr h2.mSleek_title { font-size: 20px; font-weight: 600; display: inline-block; margin: 0; }
-    body.mobileSleek.mobilefull .app_pop_content { margin: auto auto; overflow-y: auto; overflow-x: hidden; width: 100%; padding: 0 20px; }
+    body.mobileSleek.mobilefull .app_pop_content { margin: auto auto; overflow-y: auto; overflow-x: hidden; width: 100%; padding: 20px 20px 0 20px; }
     body.mobileSleek.mobilefull .editModuleBody.no-edge .app_pop_content { padding:0;}
     body.mobileSleek.mobilefull .app_pop_bottom { display: block; }
     body.mobileSleek.mobilefull .OverlayBox form, body.mobileSleek.mobilefull .s2fa_box.widget-form form { display:block; }

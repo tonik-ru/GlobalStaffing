@@ -158,11 +158,17 @@ Public Class Wallets
                                 "           </tr>")
                         End If
                 End Select
-                html.Append("<tr Class=""gridRow " & If(pending, "pending"" data-tooltip=""" & SessionBasket.ProcessingState(R, True, False) & """", """") & " onclick=""gridToggleRow(this)"">" &
+                html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
-                    "                <td Class=""d-none d-sm-table-cell"">" & W.DisplayName & "</td>" &
-                    "                <td >" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
-                    "                <td Class=""nowrap text-right""><span>" & amount & "</span></td>" &
+                    "                <td Class= ""d-none d-sm-table-cell"">" & W.DisplayName & "</td>" &
+                    "                <td><span Class='w_rcnt_ac_n'>" & R("name").ToString & "</span>" & If(R("description").ToString <> "", "<span class='w_rcnt_ac_v muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
+                    "                <td Class=""nowrap text-right""" & If(pending, "data-tooltip=""" & SessionBasket.ProcessingState(R, True, False) & """", """") & ">")
+                If pending Then
+                    html.Append("<span class='w_rcnt_pendinglbl mr-3'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pending") & "</span>")
+                End If
+                html.Append(SessionBasket.ProcessingState(R, True, False) &
+                    "                    <span class='fr cb'>" & amount & "</span>" &
+                    "               </td>" &
                     "           </tr>")
 
             Next
@@ -172,7 +178,7 @@ Public Class Wallets
                       "        </tbody>" &
                       "    </table>")
         If DT.Rows.Count > 15 Then
-            html.Append("<div class=""AlignCenter p10 rcntTrBtn""><a href=""javascript:void(0)"" class=""btn btn-info btn-xxs round t-6"" onclick=""showMoreRecentTransactions(this)"">See more</a></div>")
+            html.Append("<div class=""AlignCenter p10 rcntTrBtn""><a href=""javascript:Void(0)"" class=""btn btn-info btn-xxs round t-6"" onclick=""showMoreRecentTransactions(this)"">See more</a></div>")
         End If
         html.Append("</div>") 'end grid_regular
 
