@@ -1011,7 +1011,7 @@ Public Class PendingTransactionHandler
                     If T.type = eTransactionType.ServiceReplenish Then
                         Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
                     ElseIf gasUsedFiat <> 0 Then
-                        Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat) * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
+                        Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
                     End If
                 End If
 
@@ -1051,7 +1051,7 @@ Public Class PendingTransactionHandler
                     Dim gasTxID = Await SendGasToReserve(EthReplenishment, fromWallet.address, fromWallet.PrivateKey, fromWallet.SignerKey, fromWallet.PrivateKeyID, fromWallet.SignerKeyID, T.fromCoinCode, CustomerID, CN).ConfigureAwait(False)
                     If gasTxID <> "" AndAlso fromWallet.App.clearGas = eChoice.Yes Then
                         Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier("ETH")).ConfigureAwait(False)
-                        Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat) * -1, eTransactrionFeeType.Transaction, gasTxID, 0).ConfigureAwait(False)
+                        Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount * -1, eTransactrionFeeType.Transaction, gasTxID, 0).ConfigureAwait(False)
                     End If
                 End If
             End If
@@ -2243,8 +2243,8 @@ Public Class PendingTransactionHandler
                             reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve - T.reserveAmount).ConfigureAwait(False)
                         End If
 
-                        Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0, P.withdrawExchangeID, T.toCoinCode, Direction)
-                        Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction)
+                        Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
+                        Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
                         If Direction = eTransferDirection.Sending Then
                             filedFee -= realFee
                         End If
@@ -2314,8 +2314,8 @@ Public Class PendingTransactionHandler
                         reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve - T.reserveAmount).ConfigureAwait(False)
                     End If
 
-                    Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0, P.withdrawExchangeID, T.toCoinCode, Direction)
-                    Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction)
+                    Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
+                    Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
                     Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
 
                     Try

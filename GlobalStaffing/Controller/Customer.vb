@@ -270,13 +270,7 @@ Public Class Customer
         End Get
     End Property
 
-    Public Enum eFeeType As Integer
-        None = 0
-        Free = 1
-        CostBased = 2
-        GlossBased = 3
-        Flat = 4
-    End Enum
+
     Public Enum eFee As Integer
         None = 0
         Wallet = 1
@@ -295,102 +289,111 @@ Public Class Customer
         ViewOnly = 3
     End Enum
 
-    Public Function TotalFee(Fee As eFee, FeeAmount As Decimal, Gloss As Decimal) As Decimal
-        FeeAmount = Math.Abs(FeeAmount)
+    Public Function TotalFee(Fee As eFee, FeeTotalAmount As Decimal, Gloss As Decimal) As FeeAmount
+        FeeTotalAmount = Math.Abs(FeeTotalAmount)
+
+        Dim output As New FeeAmount
         Dim x As Decimal
         Select Case Fee
             Case eFee.Anonymous
                 Select Case feeAnonymousType
-                    Case Customer.eFeeType.CostBased
-                        x = Math.Ceiling(FeeAmount * feeAnonymous / 100)
-                    Case Customer.eFeeType.Flat
+                    Case eFeeType.CostBased
+                        x = Math.Ceiling(FeeTotalAmount * feeAnonymous / 100)
+                    Case eFeeType.Flat
                         x = feeAnonymous
-                    Case Customer.eFeeType.GlossBased
-                        x = Math.Ceiling(Gloss * feeAnonymous) / 100 - FeeAmount
+                    Case eFeeType.GlossBased
+                        x = Math.Ceiling(Gloss * feeAnonymous) / 100 - FeeTotalAmount
                     Case eFeeType.Free
-                        x = -FeeAmount
+                        x = -FeeTotalAmount
                 End Select
                 If feeAnonymousType > eFeeType.Free AndAlso feeAnonymousMin > x Then x = feeAnonymousMin
                 If feeAnonymousType > eFeeType.Free AndAlso feeAnonymousMax > 0 AndAlso feeAnonymousMax < x Then x = feeAnonymousMax
+                output.Type = feeAnonymousType
             Case eFee.Exchange
                 Select Case feeExchangeType
-                    Case Customer.eFeeType.CostBased
-                        x = Math.Ceiling(FeeAmount * feeExchange / 100)
-                    Case Customer.eFeeType.Flat
+                    Case eFeeType.CostBased
+                        x = Math.Ceiling(FeeTotalAmount * feeExchange / 100)
+                    Case eFeeType.Flat
                         x = feeExchange
-                    Case Customer.eFeeType.GlossBased
-                        x = Math.Ceiling(Gloss * feeExchange) / 100 - FeeAmount
+                    Case eFeeType.GlossBased
+                        x = Math.Ceiling(Gloss * feeExchange) / 100 - FeeTotalAmount
                     Case eFeeType.Free
-                        x = -FeeAmount
+                        x = -FeeTotalAmount
                 End Select
                 If feeExchangeType > eFeeType.Free AndAlso feeExchangeMin > x Then x = feeExchangeMin
                 If feeExchangeType > eFeeType.Free AndAlso feeExchangeMax > 0 AndAlso feeExchangeMax < x Then x = feeExchangeMax
+                output.Type = feeExchangeType
             Case eFee.Wallet
                 Select Case feeWalletType
-                    Case Customer.eFeeType.CostBased
-                        x = Math.Ceiling(FeeAmount * feeWallet / 100)
-                    Case Customer.eFeeType.Flat
+                    Case eFeeType.CostBased
+                        x = Math.Ceiling(FeeTotalAmount * feeWallet / 100)
+                    Case eFeeType.Flat
                         x = feeWallet
-                    Case Customer.eFeeType.GlossBased
-                        x = Math.Ceiling(Gloss * feeWallet) / 100 - FeeAmount
+                    Case eFeeType.GlossBased
+                        x = Math.Ceiling(Gloss * feeWallet) / 100 - FeeTotalAmount
                     Case eFeeType.Free
-                        x = -FeeAmount
+                        x = -FeeTotalAmount
                 End Select
                 If feeWalletType > eFeeType.Free AndAlso feeWalletMin > x Then x = feeWalletMin
                 If feeWalletType > eFeeType.Free AndAlso feeWalletMax > 0 AndAlso feeWalletMax < x Then x = feeWalletMax
+                output.Type = feeWalletType
             Case eFee.Card
                 Select Case feeCardType
-                    Case Customer.eFeeType.CostBased
-                        x = Math.Ceiling(FeeAmount * feeCard / 100)
-                    Case Customer.eFeeType.Flat
+                    Case eFeeType.CostBased
+                        x = Math.Ceiling(FeeTotalAmount * feeCard / 100)
+                    Case eFeeType.Flat
                         x = feeCard
-                    Case Customer.eFeeType.GlossBased
-                        x = Math.Ceiling(Gloss * feeCard) / 100 - FeeAmount
+                    Case eFeeType.GlossBased
+                        x = Math.Ceiling(Gloss * feeCard) / 100 - FeeTotalAmount
                     Case eFeeType.Free
-                        x = -FeeAmount
+                        x = -FeeTotalAmount
                 End Select
+                output.Type = feeCardType
             Case eFee.WithdrawCoinbase
                 Select Case feeWithdrawCBType
                     Case eFeeType.CostBased
-                        x = Math.Ceiling(FeeAmount * feeWithdrawCB / 100)
+                        x = Math.Ceiling(FeeTotalAmount * feeWithdrawCB / 100)
                     Case eFeeType.Flat
-                        x = FeeAmount
+                        x = FeeTotalAmount
                     Case eFeeType.GlossBased
-                        x = Math.Ceiling(Gloss * feeWithdrawCB) / 100 - FeeAmount
+                        x = Math.Ceiling(Gloss * feeWithdrawCB) / 100 - FeeTotalAmount
                     Case eFeeType.Free
-                        x = -FeeAmount
+                        x = -FeeTotalAmount
                 End Select
                 If feeWithdrawCBType > eFeeType.Free AndAlso feeWithdrawCBMin > x Then x = feeWithdrawCBMin
                 If feeWithdrawCBType > eFeeType.Free AndAlso feeWithdrawCBMax > 0 AndAlso feeWithdrawCBMax < x Then x = feeWithdrawCBMax
+                output.Type = feeWithdrawCBType
             Case eFee.WithdrawSendWyreUSD
                 Select Case feeWithdrawSWusdcType
                     Case eFeeType.CostBased
-                        x = Math.Ceiling(FeeAmount * feeWithdrawSWusdc / 100)
+                        x = Math.Ceiling(FeeTotalAmount * feeWithdrawSWusdc / 100)
                     Case eFeeType.Flat
-                        x = FeeAmount
+                        x = FeeTotalAmount
                     Case eFeeType.GlossBased
-                        x = Math.Ceiling(Gloss * feeWithdrawSWusdc) / 100 - FeeAmount
+                        x = Math.Ceiling(Gloss * feeWithdrawSWusdc) / 100 - FeeTotalAmount
                     Case eFeeType.Free
-                        x = -FeeAmount
+                        x = -FeeTotalAmount
                 End Select
                 If feeWithdrawSWusdcType > eFeeType.Free AndAlso feeWithdrawSWusdcMin > x Then x = feeWithdrawSWusdcMin
                 If feeWithdrawSWusdcType > eFeeType.Free AndAlso feeWithdrawSWusdcMax > 0 AndAlso feeWithdrawSWusdcMax < x Then x = feeWithdrawSWusdcMax
+                output.Type = feeWithdrawSWusdcType
             Case eFee.WithdrawSyndWyreOTH
                 Select Case feeWithdrawSWothType
                     Case eFeeType.CostBased
-                        x = Math.Ceiling(FeeAmount * feeWithdrawSWoth / 100)
+                        x = Math.Ceiling(FeeTotalAmount * feeWithdrawSWoth / 100)
                     Case eFeeType.Flat
-                        x = FeeAmount
+                        x = FeeTotalAmount
                     Case eFeeType.GlossBased
-                        x = Math.Ceiling(Gloss * feeWithdrawSWoth) / 100 - FeeAmount
+                        x = Math.Ceiling(Gloss * feeWithdrawSWoth) / 100 - FeeTotalAmount
                     Case eFeeType.Free
-                        x = -FeeAmount
+                        x = -FeeTotalAmount
                 End Select
                 If feeWithdrawSWothType > eFeeType.Free AndAlso feeWithdrawSWothMin > x Then x = feeWithdrawSWothMin
                 If feeWithdrawSWothType > eFeeType.Free AndAlso feeWithdrawSWothMax > 0 AndAlso feeWithdrawSWothMax < x Then x = feeWithdrawSWothMax
-
+                output.Type = feeWithdrawSWothType
         End Select
 
-        Return Math.Ceiling((FeeAmount + x) * 100) / 100
+        output.Amount = Math.Ceiling((FeeTotalAmount + x) * 100) / 100
+        Return output
     End Function
 End Class

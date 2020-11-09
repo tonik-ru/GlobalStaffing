@@ -960,7 +960,7 @@ Public Class siteTransfer
         Dim fiatAmount As Decimal
         Dim fiatFeesSending As Decimal
         Dim fiatFeesReceiving As Decimal
-
+        Dim feeType As eFeeType = eFeeType.None
 
         If errors.Count = 0 Then
             If CoinCurrency.CoinCode = "USDC" Then
@@ -992,6 +992,8 @@ Public Class siteTransfer
                 fiatFeesSending = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees.SendingFee).GetAwaiter.GetResult())
                 fiatFeesReceiving = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees.ReceivingFee).GetAwaiter.GetResult())
             End If
+
+            feeType = fees.Type
         End If
 
 
@@ -1033,6 +1035,7 @@ Public Class siteTransfer
 
         output.Add("fromFees", fiatFeesSending)
         output.Add("toFees", fiatFeesReceiving)
+        output.Add("feeType", feeType)
         output.Add("fromID", WalletFrom.ID)
         output.Add("toID", "0")
         output.Add("CoinFrom", CoinFrom.CoinCode)
@@ -1323,7 +1326,8 @@ Public Class siteTransfer
                     <a href='javascript:void(0)' value='2' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "hSendType.Receiving") & "</a>
                 </div>
               </div>"
-            sendAmount &= "<input type='hidden' name='hSendType' id='hSendType' value='1' onchange=""tc('sendamounttype', 'switch')""/>"
+            sendAmount &= "<input type='hidden' name='hSendType' id='hSendType' value='1' onchange=""tc('sendamounttype', 'switch')""/>
+                            <input type='hidden' name='hFeeType' id='hFeeType' value=''/>"
             ' 1 = sending 2 = receiving
 
             dd = ""

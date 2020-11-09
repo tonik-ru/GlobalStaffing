@@ -2340,7 +2340,6 @@ Public Class SessionBasket
         End If
 
 
-
         If RequestRequired Then
             If ExchangeInfo1 Is Nothing Then
                 ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
@@ -2388,15 +2387,18 @@ Public Class SessionBasket
                     outputAmountAsset = ExchangeService.Asset.ERC20Token
             End Select
 
+            Dim feetype As eFeeType = GetTransferFeeWithProfit(Customer, Nothing, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Type
+
             Dim client As New ExchangeService.TokensExchangeServiceClient
+
             Dim req As New ExchangeService.EstimateTransferRequest With {
-                .Input = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Sending, OutputAmount, 0),
+                .Input = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Sending OrElse feetype = eFeeType.GlossBased, OutputAmount, 0),
                                                                 .Asset = New ExchangeService.AssetInfo With {
                                                                                                     .Asset = inputAsset,
                                                                                                     .ContractAddress = InputCoin.ContractAddress}
                                                                 },
                 .Output = New ExchangeService.AssetOutput With {.OutputAddress = toAddress,
-                                                                .Amount = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Receiving, OutputAmount, -1),
+                                                                .Amount = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Receiving OrElse feetype = eFeeType.GlossBased, OutputAmount, -1),
                                                                                                                 .Asset = New ExchangeService.AssetInfo With {
                                                                                                                                         .Asset = outputAmountAsset,
                                                                                                                                         .ContractAddress = OutputAmountCurrency.ContractAddress}
@@ -2421,32 +2423,41 @@ Public Class SessionBasket
             Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
             Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
             If IncludeProfit Then
-                If Direction = eTransferDirection.Sending Then
-                    output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None) 'true exchange cost
-                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None) - output.ReceivingFee + gas
-                ElseIf Direction = eTransferDirection.Receiving Then
-                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None) + gas
+                If feetype = eFeeType.GlossBased Then
+                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
                     output.ReceivingFee = 0
+                Else
+                    If Direction = eTransferDirection.Sending Then
+                        output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount  'true exchange cost
+                        output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount - output.ReceivingFee + gas
+                    ElseIf Direction = eTransferDirection.Receiving Then
+                        output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount + gas
+                        output.ReceivingFee = 0
+                    End If
                 End If
             Else
                 If Direction = eTransferDirection.Sending Then
-                    output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None)
+                    output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
                     output.SendingFee = gas
                 Else
-                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None) + gas
+                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount + gas
                     output.ReceivingFee = 0
                 End If
             End If
 
+            output.Type = feetype
         Else
             Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
+            Dim x = Customer.TotalFee(Customer.eFee.Wallet, gas, usdAmount)
+
             If IncludeProfit Then
                 output.ReceivingFee = 0
-                output.SendingFee = Customer.TotalFee(Customer.eFee.Wallet, gas, usdAmount)
+                output.SendingFee = x.Amount
             Else
                 output.ReceivingFee = 0
                 output.SendingFee = gas
             End If
+            output.Type = x.Type
         End If
 
         If Guarantee Then
@@ -2455,6 +2466,7 @@ Public Class SessionBasket
 
         output.ReceivingFee = Math.Ceiling(output.ReceivingFee * 100) / 100
         output.SendingFee = Math.Ceiling(output.SendingFee * 100) / 100
+
         Return output
     End Function
 
@@ -2601,70 +2613,74 @@ Public Class SessionBasket
 
 
 
-    Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), fiatGrossAmount As Decimal, fiatReserveAmount As Decimal, Anonymous As eAnonymousType, CardFill As Boolean, TransactionID As Integer, WithdrawExchange As ExchangeService.Exchange, toCoinCode As String, Direction As eTransferDirection) As Decimal
+    Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), fiatGrossAmount As Decimal, fiatReserveAmount As Decimal, Anonymous As eAnonymousType, CardFill As Boolean, TransactionID As Integer, WithdrawExchange As ExchangeService.Exchange, toCoinCode As String, Direction As eTransferDirection) As FeeAmount
         Dim tempFees As Decimal = fiatReserveAmount
         Dim withdrawFees As Decimal = 0
 
-        For Each fee In Fees
-            If fee.FeeType = ExchangeService.FeeType.ReplenishmentWithdrawal Then
-                If fiatGrossAmount >= 3000 Then '3000 is withdrawal trigger set in Anton's service
-                    tempFees += fee.AmountUSD
+        If Fees IsNot Nothing Then
+            For Each fee In Fees
+                If fee.FeeType = ExchangeService.FeeType.ReplenishmentWithdrawal Then
+                    If fiatGrossAmount >= 3000 Then '3000 is withdrawal trigger set in Anton's service
+                        tempFees += fee.AmountUSD
+                    Else
+                        tempFees += fee.AmountUSD / 3000 * fiatGrossAmount
+                    End If
                 Else
-                    tempFees += fee.AmountUSD / 3000 * fiatGrossAmount
+                    If fee.FeeType = ExchangeService.FeeType.Withdrawal Then
+                        withdrawFees += fee.AmountUSD
+                    Else
+                        tempFees += fee.AmountUSD
+                    End If
                 End If
-            Else
-                If fee.FeeType = ExchangeService.FeeType.Withdrawal Then
-                    withdrawFees += fee.AmountUSD
-                Else
-                    tempFees += fee.AmountUSD
-                End If
-            End If
-        Next
+            Next
+        End If
         Dim spent As Decimal = Math.Max(0, tempFees + withdrawFees)
 
         If fiatGrossAmount = 0 Then 'show actual fees.  don't include profits
-            Return Math.Ceiling((tempFees + withdrawFees) * 100) / 100
+            Return New FeeAmount() With {.Amount = Math.Ceiling((tempFees + withdrawFees) * 100) / 100}
         Else
-            Dim output As Decimal = 0
-            Dim outputWithdrawl As Decimal = 0
+            Dim output As New FeeAmount
+            Dim outputWithdrawl As New FeeAmount
             Dim padding As Decimal = 0
 
 
             If Anonymous > eAnonymousType.None AndAlso Customer.feeAnonymous > 0 Then
-                output += Customer.TotalFee(Customer.eFee.Anonymous, spent, fiatGrossAmount)
+                output.Add(Customer.TotalFee(Customer.eFee.Anonymous, spent, fiatGrossAmount))
             ElseIf CardFill Then
-                output += Customer.TotalFee(Customer.eFee.Card, spent, fiatGrossAmount)
+                output.Add(Customer.TotalFee(Customer.eFee.Card, spent, fiatGrossAmount))
             ElseIf WithdrawExchange <> ExchangeService.Exchange.Coinbase AndAlso WithdrawExchange <> ExchangeService.Exchange.SendWyre Then
-                output += Customer.TotalFee(Customer.eFee.Exchange, spent, fiatGrossAmount)
+                output.Add(Customer.TotalFee(Customer.eFee.Exchange, spent, fiatGrossAmount))
             End If
 
-            If TransactionID > 0 Then 'find all intermediate transactions in case then need to be counted toward total fee
-                Dim feeNeeded As Boolean = False
-                If Anonymous > eAnonymousType.None Then
-                    If Customer.feeAnonymousType <> Customer.eFeeType.GlossBased Then
+            If output.Type <> eFeeType.GlossBased Then
+                If TransactionID > 0 Then 'find all intermediate transactions in case then need to be counted toward total fee
+                    Dim feeNeeded As Boolean = False
+                    If Anonymous > eAnonymousType.None Then
+                        If Customer.feeAnonymousType <> eFeeType.GlossBased Then
+                            feeNeeded = True
+                        End If
+                    ElseIf CardFill Then
+                        If Customer.feeCardType <> eFeeType.GlossBased Then
+                            feeNeeded = True
+                        End If
+                    ElseIf Customer.feeExchangeType <> eFeeType.GlossBased Then
                         feeNeeded = True
                     End If
-                ElseIf CardFill Then
-                    If Customer.feeCardType <> Customer.eFeeType.GlossBased Then
-                        feeNeeded = True
-                    End If
-                ElseIf Customer.feeExchangeType <> Customer.eFeeType.GlossBased Then
-                    feeNeeded = True
-                End If
 
-                If feeNeeded Then
-                    Dim CN As SqlConnection = SessionBasket.CN
-                    Using CN
-                        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFeesSpent", New SqlParameter() {New SqlParameter("@transactionID", TransactionID)})
-                        output += Customer.TotalFee(Customer.eFee.Wallet, DT.Rows(0).Item("amount"), fiatGrossAmount)
-                    End Using
+                    If feeNeeded Then
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFeesSpent", New SqlParameter() {New SqlParameter("@transactionID", TransactionID)})
+                            output.Add(Customer.TotalFee(Customer.eFee.Wallet, DT.Rows(0).Item("amount"), fiatGrossAmount))
+                        End Using
+                    End If
+                Else
+                    padding = Math.Floor(output.Amount * 0.15 * 100) / 100
                 End If
-            Else
-                padding = Math.Floor(output * 0.15 * 100) / 100
             End If
 
             If Customer.ExchangeFee > 0 Then
-                output += Math.Ceiling(fiatGrossAmount * Customer.ExchangeFee) / 100
+                output.Amount += Math.Ceiling(fiatGrossAmount * Customer.ExchangeFee) / 100
             End If
 
             Select Case WithdrawExchange
@@ -2678,11 +2694,17 @@ Public Class SessionBasket
                     End If
             End Select
 
-            If Direction = eTransferDirection.Sending Then
-                Return Math.Ceiling((padding + output + outputWithdrawl) * 100) / 100
+            If output.Type = eFeeType.GlossBased Then
+                output.Amount = Math.Ceiling(output.Amount * 100) / 100
             Else
-                Return Math.Ceiling((padding + output + outputWithdrawl + withdrawFees) * 100) / 100
+                If Direction = eTransferDirection.Sending Then
+                    output.Amount = Math.Ceiling((padding + output.Amount + outputWithdrawl.Amount) * 100) / 100
+                Else
+                    output.Amount = Math.Ceiling((padding + output.Amount + outputWithdrawl.Amount + withdrawFees) * 100) / 100
+                End If
             End If
+
+            Return output
         End If
     End Function
 

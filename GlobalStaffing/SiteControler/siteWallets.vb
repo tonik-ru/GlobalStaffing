@@ -262,7 +262,8 @@ Public Class siteWallets
                     <a href='javascript:void(0)' value='2' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "hSendType.Receiving") & "</a>
                 </div>
               </div>"
-        sendAmount &= "<input type='hidden' name='hSendType' id='hSendType' value='1' onchange=""tc('sendamounttype', 'switch')""/>"
+        sendAmount &= "<input type='hidden' name='hSendType' id='hSendType' value='1' onchange=""tc('sendamounttype', 'switch')""/>
+        <input type='hidden' name='hFeeType' id='hFeeType' value='' />"
         ' 1 = sending 2 = receiving
         For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In ActiveCustomer.Coins
             dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & C.Value.RoundingDigits & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & C.Key & "</a>"
@@ -538,6 +539,7 @@ Public Class siteWallets
             Dim fiatFeesSending As Decimal
             Dim fiatFeesReceiving As Decimal
             Dim fiatAmount As Decimal
+            Dim feeType As eFeeType = eFeeType.None
             Dim Direction As eTransferDirection
             Dim Gurantee As Boolean
 
@@ -582,6 +584,7 @@ Public Class siteWallets
                     fiatFeesSending = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees.SendingFee).GetAwaiter.GetResult())
                     fiatFeesReceiving = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees.ReceivingFee).GetAwaiter.GetResult())
                 End If
+                feeType = fees.Type
             End If
 
 
@@ -624,6 +627,7 @@ Public Class siteWallets
 
             output.Add("fromFees", fiatFeesSending)
             output.Add("toFees", fiatFeesReceiving)
+            output.Add("feeType", feeType)
             output.Add("fromID", WalletFrom.ID)
             output.Add("toID", WalletTo.ID)
             output.Add("CoinFrom", CoinFrom.CoinCode)
@@ -761,7 +765,8 @@ Public Class siteWallets
                     <a href='javascript:void(0)' value='2' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "hSendType.Receiving") & "</a>
                 </div>
               </div>"
-        sendAmount &= "<input type='hidden' name='hSendType' id='hSendType' value='1' onchange=""tc('sendamounttype', 'switch')""/>"
+        sendAmount &= "<input type='hidden' name='hSendType' id='hSendType' value='1' onchange=""tc('sendamounttype', 'switch')""/>
+                    <input type='hidden' name='hFeeType' id='hFeeType' value='' />"
         ' 1 = sending 2 = receiving
         For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In ActiveCustomer.Coins
             dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & C.Value.RoundingDigits & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & C.Key & "</a>"

@@ -1,7 +1,7 @@
-﻿Public Enum eFeeType
-    Unknown = 0
-    Network = 1
-    Conversion = 2
-    Withdraw = 3
-    Replinishment = 4
+﻿Public Enum eFeeType As Integer
+    None = 0
+    Free = 1
+    CostBased = 2
+    GlossBased = 3
+    Flat = 4
 End Enum

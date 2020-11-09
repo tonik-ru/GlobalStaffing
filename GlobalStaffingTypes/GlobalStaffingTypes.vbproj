@@ -102,6 +102,7 @@
     <Compile Include="eChoice.vb" />
     <Compile Include="eDestinationProfileType.vb" />
     <Compile Include="eExchangeType.vb" />
+    <Compile Include="eFeeTransactionType.vb" />
     <Compile Include="eFeeType.vb" />
     <Compile Include="eInvestAccountType.vb" />
     <Compile Include="eInvestTransactionType.vb" />
@@ -113,6 +114,7 @@
     <Compile Include="eTransactrionFeeType.vb" />
     <Compile Include="eTransferDirection.vb" />
     <Compile Include="eTransferSpeed.vb" />
+    <Compile Include="FeeAmount.vb" />
     <Compile Include="FeeInfo.vb" />
     <Compile Include="IntermediateInfo.vb" />
     <Compile Include="IntermediateProfile.vb" />

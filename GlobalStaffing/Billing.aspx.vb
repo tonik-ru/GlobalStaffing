@@ -158,18 +158,18 @@
         End Try
     End Sub
 
-    Private Function FeeDescription(Type As Customer.eFeeType, Amount As Decimal, Min As Decimal, Max As Decimal) As String
+    Private Function FeeDescription(Type As eFeeType, Amount As Decimal, Min As Decimal, Max As Decimal) As String
         Dim output As String = ""
         Select Case Type
-            Case Customer.eFeeType.None
+            Case eFeeType.None
                 output = LabelMgr.GetText(LabelMgr.eType.Label, "Gas Price")
-            Case Customer.eFeeType.Free
+            Case eFeeType.Free
                 output = LabelMgr.GetText(LabelMgr.eType.Label, "Free")
-            Case Customer.eFeeType.GlossBased
+            Case eFeeType.GlossBased
                 output = Amount & LabelMgr.GetText(LabelMgr.eType.Label, "% from transaction amount")
-            Case Customer.eFeeType.Flat
+            Case eFeeType.Flat
                 output = FormatCurrency(Amount) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "per transaction")
-            Case Customer.eFeeType.CostBased
+            Case eFeeType.CostBased
                 output = LabelMgr.GetText(LabelMgr.eType.Label, "Blockchain cost")
         End Select
         If Min > 0 AndAlso Max > 0 Then
