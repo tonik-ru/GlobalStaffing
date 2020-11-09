@@ -121,7 +121,7 @@ Public Class siteGiftCards
                             </span>
 
                             <div class='gsContextMenu transAssetsMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboSpeed' data-selectclose>
-                                <span><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "cboSpeed.Fast") & "</span>
+                                <span><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Fast") & "</span>
                                 <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                     <a href ='javascript:void(0)' class='gs_cm_item' value='1'><img src='/Content/icons/speed-slow.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Slow") & "</a>
                                     <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/Content/icons/speed-average.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Average") & "</a>

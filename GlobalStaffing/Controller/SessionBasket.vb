@@ -2422,24 +2422,24 @@ Public Class SessionBasket
             Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
             If IncludeProfit Then
                 If Direction = eTransferDirection.Sending Then
-                    output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction) 'true exchange cost
-                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction) - output.ReceivingFee + gas
+                    output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None) 'true exchange cost
+                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None) - output.ReceivingFee + gas
                 ElseIf Direction = eTransferDirection.Receiving Then
-                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction) + gas
+                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None) + gas
                     output.ReceivingFee = 0
                 End If
             Else
                 If Direction = eTransferDirection.Sending Then
-                    output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction)
+                    output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None)
                     output.SendingFee = gas
                 Else
-                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, Direction) + gas
+                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None) + gas
                     output.ReceivingFee = 0
                 End If
             End If
 
         Else
-            Dim gas = GasMgr.NetworkFee(Customer.EntryWallet.CoinCode, Speed) * transfers
+            Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
             If IncludeProfit Then
                 output.ReceivingFee = 0
                 output.SendingFee = Customer.TotalFee(Customer.eFee.Wallet, gas, usdAmount)
@@ -2522,16 +2522,21 @@ Public Class SessionBasket
         Dim availableForFee As Decimal = SessionBasket.AvailableFeeFunds(Customer.ID).Value
         Dim output As New Dictionary(Of String, String)
         Dim fromWallet As Account = Customer.EntryWallet ' Customer.Accounts.FirstOrDefault(Function(x) x.ID = FromAccountID)
-        Dim fees As Decimal = Math.Floor(EstimateFees * 1.15 * 100) / 100
+        Dim fees As Decimal = EstimateFees 'Math.Floor(EstimateFees * 1.15 * 100) / 100
 
         If FromAccountID <> fromWallet.ID Then
             TransactionAmount = 0 'only check if enough fee in primary, if fromAccount is not primary
         End If
 
         Dim need As Decimal = 0
+        Dim availableWallet As Decimal = SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat
+        Dim availableUSDC As Decimal = CoinRates.ConvertAmountAsync(fromWallet.CoinCode, "USDC", availableWallet).GetAwaiter.GetResult
+
         If availableForFee - fees < Customer.feeReplenishMin Then
             If fees - availableForFee >= Customer.feeReplenishAmount Then
                 need = Math.Ceiling((fees - availableForFee) * 100) / 100
+            ElseIf Customer.feeReplenishAmount > availableUSDC Then
+                need = availableUSDC
             Else
                 need = Customer.feeReplenishAmount
             End If
@@ -2542,7 +2547,6 @@ Public Class SessionBasket
             need = gasPrice * 2
         End If
 
-        Dim availableWallet As Decimal = SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat
         'ElseIf fromWallet?.Type = 1 AndAlso need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat Then
         If need + TransactionAmount > availableWallet Then
             If TransactionAmount > availableWallet Then
@@ -2616,17 +2620,16 @@ Public Class SessionBasket
                 End If
             End If
         Next
-        Dim spent As Decimal = Math.Max(0, tempFees)
+        Dim spent As Decimal = Math.Max(0, tempFees + withdrawFees)
 
         If fiatGrossAmount = 0 Then 'show actual fees.  don't include profits
             Return Math.Ceiling((tempFees + withdrawFees) * 100) / 100
         Else
             Dim output As Decimal = 0
             Dim outputWithdrawl As Decimal = 0
+            Dim padding As Decimal = 0
 
-            If Customer.ExchangeFee > 0 Then
-                output = Math.Ceiling(fiatGrossAmount * Customer.ExchangeFee) / 100
-            End If
+
             If Anonymous > eAnonymousType.None AndAlso Customer.feeAnonymous > 0 Then
                 output += Customer.TotalFee(Customer.eFee.Anonymous, spent, fiatGrossAmount)
             ElseIf CardFill Then
@@ -2656,8 +2659,13 @@ Public Class SessionBasket
                         output += Customer.TotalFee(Customer.eFee.Wallet, DT.Rows(0).Item("amount"), fiatGrossAmount)
                     End Using
                 End If
+            Else
+                padding = Math.Floor(output * 0.15 * 100) / 100
             End If
 
+            If Customer.ExchangeFee > 0 Then
+                output += Math.Ceiling(fiatGrossAmount * Customer.ExchangeFee) / 100
+            End If
 
             Select Case WithdrawExchange
                 Case ExchangeService.Exchange.Coinbase
@@ -2670,7 +2678,11 @@ Public Class SessionBasket
                     End If
             End Select
 
-            Return Math.Ceiling((output + outputWithdrawl + withdrawFees) * 100) / 100
+            If Direction = eTransferDirection.Sending Then
+                Return Math.Ceiling((padding + output + outputWithdrawl) * 100) / 100
+            Else
+                Return Math.Ceiling((padding + output + outputWithdrawl + withdrawFees) * 100) / 100
+            End If
         End If
     End Function
 

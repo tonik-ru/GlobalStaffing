@@ -2020,7 +2020,8 @@ Public Class PendingTransactionHandler
                         If T.type = eTransactionType.ServiceReplenish Then
                             Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
                         ElseIf gasUsedFiat <> 0 Then
-                            Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat) * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
+                            'tokenExchange service will include gas fee on step8
+                            '    Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat) * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
                         End If
                     End If
                 ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then

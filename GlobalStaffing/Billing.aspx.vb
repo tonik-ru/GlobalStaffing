@@ -63,7 +63,7 @@
                    ")
                 Dim count As Integer = 0
                 If DT.Rows.Count = 0 Then
-                    html.Append("<tr><td colspan=5>" & LabelMgr.GetText(LabelMgr.eType.Label, "No Records found") & "</td></tr>")
+                    html.Append("<tr><td colspan=5>" & LabelMgr.GetText(LabelMgr.eType.Label, "No records were found") & "</td></tr>")
                 Else
                     For Each R As DataRow In DT.Rows
                         count += 1
