@@ -94,12 +94,12 @@ Public Class Transactions
                 cboInvoice.Items.Add(New ListItem("Pending Public", "6"))
                 cboInvoice.Items.Add(New ListItem("Pending Private", "7"))
 
-                txtScheduleFromDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Help, "pFromDate"))
-                txtScheduleToDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Help, "pToDate"))
-                txtID.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Help, "pToDate"))
-                txtIDMobile.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Help, "pToDate"))
-                txtFromDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Help, "pTranID"))
-                txtToDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Help, "pTranID"))
+                txtScheduleFromDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pFromDate"))
+                txtScheduleToDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pToDate"))
+                txtID.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pToDate"))
+                txtIDMobile.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pToDate"))
+                txtFromDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pTranID"))
+                txtToDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pTranID"))
                 txtFromDate.Text = Today.AddDays(-3)
 
                 hTabActive.Value = "Debit"
