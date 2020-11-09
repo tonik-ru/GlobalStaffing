@@ -266,6 +266,15 @@ Partial Public Class Transfer
     Protected WithEvents CoinCurrency As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hFeeType control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hFeeType As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''divCoin control.
     '''</summary>
     '''<remarks>

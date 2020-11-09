@@ -111,6 +111,7 @@
                         <asp:HiddenField id="CoinFrom" Value="" ClientIDMode="Static" runat="server"/>
                         <asp:HiddenField id="CoinTo" value="" ClientIDMode="Static" runat="server"/>
                         <asp:HiddenField id="CoinCurrency" ClientIDMode="Static" runat="server"/>
+                        <asp:HiddenField id="hFeeType" ClientIDMode="Static" runat="server"/>
 
                         <div class="tra_b2 mfn mw100 tfn tw100">
                             <div class="selectedPayeeWrp dt w100">
@@ -1158,6 +1159,7 @@
                                 success: function (data) {
                                     let comp = data.eta;
                                     let total = data.fromAmountFiat || "";
+                                    let feeType = data.feeType || "";
                                     c.innerHTML = comp;
                                     /* save amount in local storage for confirmation/2fa */
                                     localStorage.setItem("sendAmount", data.amount);
@@ -1179,6 +1181,7 @@
                                     document.getElementById("CoinFrom").value = data.CoinFrom;
                                     document.getElementById("CoinTo").value = data.CoinTo;
                                     document.getElementById("CoinCurrency").value = data.CoinCurrency;
+                                    document.getElementById("hFeeType").value = feeType;
 
                                     loading ? loading.classList.remove("visible") : void 0;
                                     body.classList.remove("pc");
