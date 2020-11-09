@@ -165,9 +165,11 @@ Public Class Wallets
                     "                <td Class=""nowrap text-right""" & If(pending, "data-tooltip=""" & SessionBasket.ProcessingState(R, True, False) & """", """") & ">")
                 If pending Then
                     html.Append("<span class='w_rcnt_pendinglbl mr-3'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pending") & "</span>")
+                    html.Append(SessionBasket.ProcessingState(R, True, False))
+                ElseIf R("confirmStatus").ToString() = "3" Then
+                    html.Append("<span class='w_rcnt_pendinglbl mr-3'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancelled") & "</span>")
                 End If
-                html.Append(SessionBasket.ProcessingState(R, True, False) &
-                    "                    <span class='fr cb'>" & amount & "</span>" &
+                html.Append("                    <span class='fr cb'>" & amount & "</span>" &
                     "               </td>" &
                     "           </tr>")
 
