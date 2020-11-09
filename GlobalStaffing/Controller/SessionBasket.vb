@@ -2772,9 +2772,9 @@ Public Class SessionBasket
             End Select
 
             If OutputText Then
-                Return "<div class='tStatus'><div Class='progress thin'><div Class='progress-bar' data-id='" & ID & "' style='width:" & output.Value & "%;'>&nbsp;</div></div> <span class='stat_prog_txt mt-1 mb-1' style='font-size: 11px;display: block;line-height: 12px;'>" & output.Value2 & "</span></div>"
+                Return "<div class='tStatus w_progrs'><div Class='progress thin'><div Class='progress-bar' data-id='" & ID & "' style='width:" & output.Value & "%;'>&nbsp;</div></div> <span class='stat_prog_txt mt-1 mb-1' style='font-size: 11px;display: block;line-height: 12px;'>" & output.Value2 & "</span></div>"
             Else
-                output.Value2 = "<div class='tStatus'><div Class='progress thin'><div Class='progress-bar' data-id='" & ID & "' style='width:" & output.Value & "%;'>&nbsp;</div></div> <span class='stat_prog_txt mt-1 mb-1' style='font-size: 11px;display: block;line-height: 12px;'>" & output.Value2 & "</span></div>"
+                output.Value2 = "<div class='tStatus w_progrs'><div Class='progress thin'><div Class='progress-bar' data-perc='" & output.Value & "' data-id='" & ID & "' style='width:" & output.Value & "%;'>&nbsp;</div></div> <span class='stat_prog_txt mt-1 mb-1' style='font-size: 11px;display: block;line-height: 12px;'>" & output.Value2 & "</span></div>"
                 Return output
             End If
         ElseIf confirmStatus = eTransactionStatus.AdminConfirmation Then
@@ -3392,7 +3392,7 @@ Public Class SessionBasket
 
         theme = List.FirstOrDefault(Function(x) String.Compare(x.URL, URL, True) = 0)
         If theme Is Nothing Then
-            theme = List(1)
+            theme = List(0)
             '0 = Blockchain
             '1 = GS
             '2 = Waave
