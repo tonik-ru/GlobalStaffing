@@ -3426,6 +3426,8 @@ var transfersCalculate = {
         let el_CoinCurrency = "";
         let el_hProfileID = "";
         let el_hProfileIDV = "";
+        let el_error = "";
+        let el_hFeeType = "";
         if (isPopup) {
             el_fromID = x0(".OverlayBox #fromID");
             el_toID = x0(".OverlayBox #toID");
@@ -3437,6 +3439,8 @@ var transfersCalculate = {
             el_cboCurrency = x0(".OverlayBox #cboCurrency");
             el_CoinCurrency = x0(".OverlayBox #CoinCurrency");
             el_hProfileID = x0(".OverlayBox #hProfileID");
+            el_error = x0(".OverlayBox .popupError");
+            el_hFeeType = x0(".OverlayBox #hFeeType");
         } else {
             el_fromID = x0(".pageWrap #fromID");
             el_toID = x0(".pageWrap #toID");
@@ -3448,6 +3452,12 @@ var transfersCalculate = {
             el_cboCurrency = x0(".pageWrap #cboCurrency");
             el_CoinCurrency = x0(".pageWrap #CoinCurrency");
             el_hProfileID = x0(".pageWrap #hProfileID");
+            el_error = x0(".pageWrap .divError");
+            el_hFeeType = x0(".pageWrap #hFeeType");
+        }
+
+        if (el_error) {
+            el_error.style.display = "none";
         }
 
         if (el_hProfileID) {
@@ -3689,7 +3699,11 @@ var transfersCalculate = {
                 let hTransactionAmount = x("#hTransactionAmount");
                 hfee.forEach(function (hfe) { hfe.value = "0"; });
                 hTransactionAmount.forEach(function (hta) { hta.value = "0"; });
-                
+
+                if (el_hFeeType) {
+                    el_hFeeType.value = "";
+                }
+
                 if (transfers_sendFiat) { transfers_sendFiat.innerText = "0.00"; }
                 if (transfers_sendCoin) { transfers_sendCoin.innerText = "0.00"; transfers_sendCoin.style.display = "none";}
                 if (transfers_receiveFiat) { transfers_receiveFiat.innerText = "0.00"; }
@@ -4045,6 +4059,7 @@ var transfersCalculate = {
 function tcPopulate(data) {
     let fromFees = data['fromFees'] || "";
     let toFees = data['toFees'] || "";
+    let feeType = data['feeType'] || "";
     let fromIDdata = data['fromID'] || "";
     let toID = data['toID'] || "";
     let CoinFrom = data['CoinFrom'] || "";
@@ -4072,6 +4087,7 @@ function tcPopulate(data) {
     let el_CoinCurrency = "";
     let el_transAmount = "";
     let el_hFee = "";
+    let el_hFeeType = "";
 
     if (isPopup) {
         el_fromID = x0(".OverlayBox #fromID");
@@ -4082,6 +4098,7 @@ function tcPopulate(data) {
         el_CoinCurrency = x0(".OverlayBox #CoinCurrency");
         el_transAmount = x0(".OverlayBox #hTransactionAmount");
         el_hFee = x0(".OverlayBox #hFee");
+        el_hFeeType = x0(".OverlayBox #hFeeType");
     } else {
         el_fromID = x0(".pageWrap #fromID");
         el_toID = x0(".pageWrap #toID");
@@ -4091,10 +4108,15 @@ function tcPopulate(data) {
         el_CoinCurrency = x0(".pageWrap #CoinCurrency");
         el_transAmount = x0(".pageWrap #hTransactionAmount");
         el_hFee = x0(".pageWrap #hFee");
+        el_hFeeType = x0(".pageWrap #hFeeType");
     }
 
     if (el_cboCurrency) {
         decimalLength = cboCurrency.getAttribute("data-decimals");
+    }
+
+    if (el_hFeeType) {
+        el_hFeeType.value = feeType;
     }
 
     /* save amount in local storage for confirmation/2fa */
