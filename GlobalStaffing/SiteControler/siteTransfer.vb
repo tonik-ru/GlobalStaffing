@@ -100,6 +100,7 @@ Public Class siteTransfer
         T.TypeID = Val(ReqParams(FindKey("cboType")))
         T.Amount = Val(ReqParams(FindKey("txtAmount")))
         T.EstimatedFees = Val(ReqParams(FindKey("hFee")))
+        T.FeeType = Val(ReqParams(FindKey("hFeeType")))
         T.Speed = Val(ReqParams(FindKey("cboSpeed")))
         T.FrequencyID = ReqParams(FindKey("cboFrequency"))
         T.InvoiceNumber = ReqParams(FindKey("txtInvoce"))
@@ -406,6 +407,12 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
             params.Add(New SqlParameter("@estimateFee", T.EstimatedFees))
 
+            If T.FeeType = eFeeType.GlossBased Then
+                params.Add(New SqlParameter("@fromAmountFixed", 1))
+                params.Add(New SqlParameter("@toAmountFixed", 1))
+            End If
+
+
             If T.ExecuteDate > Now Then params.Add(New SqlParameter("@createDate", T.ExecuteDate))
             If T.ReplenishAmount > 0 Then params.Add(New SqlParameter("@replenishAmountFiat", T.ReplenishAmount))
             If T.WithdrawInvoiceID <> "" Then params.Add(New SqlParameter("@withdrawInvoiceID", T.WithdrawInvoiceID))
@@ -481,6 +488,7 @@ Public Class siteTransfer
         Dim enteredAmount As Decimal = Val(ReqParams("txtAmount"))
         Dim fees As Decimal = Val(ReqParams(FindKey("hFee")))
         Dim Direction As eTransferDirection = Val(ReqParams("hSendType"))
+        Dim feeType As eFeeType = Val(ReqParams("hFeeType"))
         Dim Gurantee As Boolean = (ReqParams("hGuarantee") = "2")
 
         Dim WalletFrom As Account = Nothing
@@ -683,7 +691,7 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@toCoinCode", toCoin))
 
 
-            If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Sending OrElse Gurantee) Then
+            If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Sending OrElse Gurantee OrElse feeType = eFeeType.GlossBased) Then
                 Dim convertedAmount As Decimal
                 If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
                     convertedAmount = enteredAmount
@@ -692,8 +700,12 @@ Public Class siteTransfer
                 End If
                 params.Add(New SqlParameter("@fromAmount", convertedAmount))
                 params.Add(New SqlParameter("@fromAmountFixed", 1))
-                If Direction = eTransferDirection.Sending Then
+                If Direction = eTransferDirection.Sending OrElse feeType = eFeeType.GlossBased Then
                     params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
+
+                    If feeType = eFeeType.GlossBased Then
+                        params.Add(New SqlParameter("@toAmountFixed", 1))
+                    End If
                 End If
             End If
             If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Receiving OrElse Gurantee) Then
