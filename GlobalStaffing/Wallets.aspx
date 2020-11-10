@@ -321,15 +321,22 @@
             }
         }
 
-        function walletRemovePre(x, id) {
+        function walletRemovePre(element, id) {
             const lblText = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAccount")%>';
+            const lblTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAccountTitle")%>';
 
-            var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>" + lblText + "</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(\"" + id + "\")' class='btn btn-danger danger'>" + lblRemove + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + lblCancel + "</a> </div>";
+            let dataName = "";
+            if (element) {
+                if (element.getAttribute("data-name") != null && element.getAttribute("data-name") != "") {
+                    dataName = "<span class='h6 bg-lightgrey p5 px-3 borderRadius t-6 dt AlignCenter fs100 mb-3 mt--2'>" + element.getAttribute("data-name") + "</span>";
+                }
+            }
+
+            var content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + lblTitle + "</h2> " + dataName +" <span class='h6 db'>"+ lblText +"</span> </div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(\"" + id + "\")' class='btn btn-danger danger'>" + lblRemove + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + lblCancel + "</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 500,
-                customclass: "editModule text-center",
-                title: "Account Removal",
+                customclass: "widget-form text-center",
                 modal: false,
                 mobileSleek: true,
                 hideX: true

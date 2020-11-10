@@ -182,7 +182,7 @@ Public Class siteAccounts
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & A.ID & "</span>
                                         <a id='lnkAccountEdit" & A.ID & "' class='gs_cm_item' href = ""javascript:void(0)"" onclick=""walletEdit(this, '" & aID & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>" &
-            If(A.Type <> eAccountType.IncomeWallet AndAlso A.Type <> eAccountType.InterestWalet, "                            <a class='gs_cm_item text-danger' href=""javascript:void(0)"" onclick=""walletRemovePre(this, '" & aID & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>", "") &
+            If(A.Type <> eAccountType.IncomeWallet AndAlso A.Type <> eAccountType.InterestWalet, "                            <a class='gs_cm_item text-danger' href=""javascript:void(0)"" data-name='" & A.DisplayName & "' onclick=""walletRemovePre(this, '" & aID & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>", "") &
             "                        </div>
                                  </div>" &
             "                </td>" &
@@ -208,9 +208,11 @@ Public Class siteAccounts
         Dim allowExport As Boolean = Common.ConvertBoolean(R("locked")) = False AndAlso SessionBasket.CurrentVisitor.User.SuperUser OrElse SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID
         Dim primaryAccount As Boolean = R("id") = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.AppID
 
-        Dim name As String = "<span class='dib dt_cl_name'>" & R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID").ToString, 5)), "", " " & Right(R("bankID").ToString, 5)) & "</span>"
+        Dim nakedName As String = R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID").ToString, 5)), "", " " & Right(R("bankID").ToString, 5))
+        Dim name As String = "<span class='dib dt_cl_name'>" & nakedName & "</span>"
         If R.Table.DataSet.Tables("Archives").Select("groupID = " & Val(R("groupID").ToString)).Count > 0 Then
-            name = "<span class='dib dt_cl_name w_arch_incl p-r'>" & R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID").ToString, 5)), "", " " & Right(R("bankID").ToString, 5)) & "<a href='javascript:void(0)' onclick='showArchive(" & R("id") & ", """ & R("name").ToString & """)' class='dib dt_cl_name_a btn btn-default btn-xs p-a' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet Address Archive") & "'><svg class='icon-wallet-money svg-14'><use xlink:href='/Content/icons/icons.svg#icon-wallet-money'></use></svg></a></span>"
+            nakedName = R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID").ToString, 5)), "", " " & Right(R("bankID").ToString, 5))
+            name = "<span class='dib dt_cl_name w_arch_incl p-r'>" & nakedName & "<a href='javascript:void(0)' onclick='showArchive(" & R("id") & ", """ & R("name").ToString & """)' class='dib dt_cl_name_a btn btn-default btn-xs minwa p-a' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet Address Archive") & "'><svg class='icon-wallet-money svg-14'><use xlink:href='/Content/icons/icons.svg#icon-wallet-money'></use></svg></a></span>"
         End If
 
         Return _
@@ -229,7 +231,7 @@ Public Class siteAccounts
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'wallet" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
                                         " & If(allowExport AndAlso Not primaryAccount, "<a class='gs_cm_item' id='lnkExport" & R("id") & "' href = ""javascript:void(0)"" onclick='pa(""accountsexport"", " & R("id") & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Export") & "</a>", "") & "
-                                        " & If(Common.ConvertBoolean(R("locked")) = False, "<a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'wallet" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>", "") & "
+                                        " & If(Common.ConvertBoolean(R("locked")) = False, "<a class='gs_cm_item text-danger' href = ""javascript:void(0)"" data-name='" & nakedName & "' onclick=""gridRowRemove(this, 'wallet" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>", "") & "
                                     </div>
                                  </div>", "") &
             "                </td>" &
@@ -259,7 +261,7 @@ Public Class siteAccounts
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
                                         <a class='gs_cm_item' id='lnkAppClone" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app-1', " & R("id") & ", 700, '', 'Add App')"" data-load='accountsEditProp()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Clone") & "</a>
-                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
+                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" data-name='" & R("name").ToString & "' onclick=""gridRowRemove(this, 'app" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                     </div>
                                  </div>",
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
@@ -282,7 +284,7 @@ Public Class siteAccounts
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a class='gs_cm_item' id='lnkLinkEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'link" & R("id") & "', 0, 600)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
-                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'link" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
+                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" data-name='" & R("name").ToString & "' onclick=""gridRowRemove(this, 'link" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                     </div>
                                  </div>" &
             "                </td>" &
@@ -304,7 +306,7 @@ Public Class siteAccounts
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'debit" & R("id") & "', 0, 600)"" data-load='accountsEditProp()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
-                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
+                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" data-name='" & R("name").ToString & "' onclick=""gridRowRemove(this, 'app" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                     </div>
                                  </div>", "") &
             "                </td>" &

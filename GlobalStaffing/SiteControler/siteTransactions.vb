@@ -115,7 +115,7 @@ Public Class siteTransactions
                     "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                             <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                                 <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                                <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ")"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
+                                                <a href=""javascript:void(0)"" class='gs_cm_item text-danger' data-name='" & Profile("name") & "' onclick=""gridRowRemove(this, " & R("id") & ")"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                             </div>
                                          </div>" &
                     "                </td>" &

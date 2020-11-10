@@ -127,7 +127,7 @@ Public Class siteDepositSchedule
                                             <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
                                             <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '-1'," & R("id") & ", 600, '', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Add New Deposit") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Clone") & "</a>
                                             <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""changeActive(this, 'd', " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), LabelMgr.GetText(LabelMgr.eType.Label, "Deactivate"), LabelMgr.GetText(LabelMgr.eType.Label, "Activate")) & "</a>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' data-name='" & R("fromName").ToString & "' onclick=""gridRowRemove(this, '" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                         </div>
                                      </div>" &
                 "                </td>" &
@@ -150,7 +150,7 @@ Public Class siteDepositSchedule
                                             <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
                                             <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '-1'," & R("id") & ", 600, '', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Add New Deposit") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Clone") & "</a>
                                             <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""changeActive(this, 'd'," & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), LabelMgr.GetText(LabelMgr.eType.Label, "Deactivate"), LabelMgr.GetText(LabelMgr.eType.Label, "Activate")) & "</a>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' data-name='" & R("fromBankName").ToString & "' onclick=""gridRowRemove(this, '" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                         </div>
                                      </div>" &
                 "                </td>" &

@@ -184,7 +184,7 @@ Public Class siteSchedule
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>" &
             If(R("interval") = 0, "     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""reschedulePayment(this, '" & R("transactionID") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Reschedule") & "</a>", "") &
             If(R("interval") > 0, "     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, 's" & R("id") & "', 0, 400)"" data-title='Schedule' data-load='loadCal()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>", "") &
-            "                           <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & If(R("interval") = 0, "t" & R("transactionID"), "s" & R("id")) & "',undefined,undefined,'Schedule Removal')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
+            "                           <a href=""javascript:void(0)"" class='gs_cm_item text-danger' data-name='" & profile & "' onclick=""gridRowRemove(this, '" & If(R("interval") = 0, "t" & R("transactionID"), "s" & R("id")) & "',undefined,undefined,'Schedule Removal')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                     </div>
                                  </div>" &
             "                </td>" &

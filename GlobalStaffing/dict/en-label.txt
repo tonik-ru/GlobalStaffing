@@ -145,6 +145,7 @@ Last Paid Amount	Last Paid Amount
 
 #account
 removeAccount	Are you sure you want to remove your account?
+removeAccountTitle	Account Removal
 Dependancies	Dependancies
 Wallet Address Archive	Wallet Address Archive
 Profiles	Profiles

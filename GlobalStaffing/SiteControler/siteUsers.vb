@@ -191,8 +191,8 @@ Public Class siteUsers
                                         " & If(master, "", "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""restrictPayees(this, " & R("id") & ", 0)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Restrict Payees") & "</a>") & "
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""editPassword(this, " & R("id") & ")"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Change Password") & "</a>
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditSave(this, " & R("id") & ", document.forms[0].id, 'usersReset2fa')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Reset 2FA") & "</a>
-                                       " & If((master AndAlso Not myself) OrElse (super AndAlso Not master), "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",0, '', 'User Removal')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove From Here") & "</a>", "") & "
-                                       " & If(super AndAlso Not myself, "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",1, '', 'User Removal')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove From All") & "</a>", "") & "
+                                       " & If((master AndAlso Not myself) OrElse (super AndAlso Not master), "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' data-name='" & R("username").ToString & "' onclick=""gridRowRemove(this, " & R("id") & ",0, '', 'User Removal')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove From Here") & "</a>", "") & "
+                                       " & If(super AndAlso Not myself, "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' data-name='" & R("username").ToString & "' onclick=""gridRowRemove(this, " & R("id") & ",1, '', 'User Removal')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove From All") & "</a>", "") & "
                                     </div>
                                  </div>" &
             "                </td>" &

@@ -699,7 +699,7 @@ Public Class siteProfiles
                     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & screenMode & R("id") & "', 0, " & edithWidth & ")"" data-load=""profilesEditXtra()"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
                     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & screenMode & "-1'," & R("id") & ", " & edithWidth & ", '', 'Add New')"" data-load=""profilesEditXtra()"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Clone") & "</a>
                     <a href=""javascript:void(0)""  class='gs_cm_item' onclick=""changeActive(this, 'p', '" & screenMode & R("id") & "'," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), LabelMgr.GetText(LabelMgr.eType.Label, "Deactivate"), LabelMgr.GetText(LabelMgr.eType.Label, "Activate")) & "</a>
-                    <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & screenMode & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>" &
+                    <a href=""javascript:void(0)"" class='gs_cm_item text-danger' data-name='" & name & "' onclick=""gridRowRemove(this, '" & screenMode & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>" &
                     If(R("destinationWallet").ToString <> "" AndAlso R("destinationWallet").ToString.StartsWith("card") = False, "<hr> <a href = 'https://etherscan.io/address/" & R("destinationWallet").ToString & "' class='gs_cm_item' target='_blank'>" & LabelMgr.GetText(LabelMgr.eType.Label, "View blockchain") & "</a>", "") &
             "   </div>" &
             "</div>" & 'end gsContextMenu

@@ -575,8 +575,15 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
     }
 }
 
-function gridRowRemove(x, id, arg1, arg2, ttl) {
-    mark = x;
+function gridRowRemove(element, id, arg1, arg2, ttl) {
+    mark = element;
+    let dataName = "";
+    if (element) {
+        if (element.getAttribute("data-name") != null && element.getAttribute("data-name") != "") {
+            dataName = "<span class='h6 bg-lightgrey p5 px-3 borderRadius t-6 dt AlignCenter fs100 mb-3 mt--2'>" + element.getAttribute("data-name") + "</span>";
+        }
+    }
+
     if (arg1 == undefined)
         var arg1 = '';
     if (arg2 == undefined)
@@ -592,12 +599,11 @@ function gridRowRemove(x, id, arg1, arg2, ttl) {
         title = ttl;
     }
 
-    var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to proceed?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridRowRemoveCall(\"" + id + "\", \"" + arg1 + "\", \"" + arg2 + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+    let content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2> " + dataName +" <span class='h6 db'>Are you sure you want to proceed?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridRowRemoveCall(\"" + id + "\", \"" + arg1 + "\", \"" + arg2 + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
     overlayBox.setup({
         content: content,
         width: 500,
-        customclass: "editModule text-center",
-        title: title,
+        customclass: "widget-form text-center",
         modal: false,
         hideX: true,
         mobileSleek: true

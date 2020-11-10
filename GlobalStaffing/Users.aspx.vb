@@ -101,7 +101,7 @@ Public Class Users
                                         <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                             <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                             <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""emailInvite(this, " & R("id") & ")"">Email Invite</a>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridRowRemove(this, " & R("id") & ", 'invite', '', 'User Invite Removal')"">Remove</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' data-name='" & R("fname").ToString & "' onclick=""gridRowRemove(this, " & R("id") & ", 'invite', '', 'User Invite Removal')"">Remove</a>
                                          </div>
                                     </div>
                                  </td>
