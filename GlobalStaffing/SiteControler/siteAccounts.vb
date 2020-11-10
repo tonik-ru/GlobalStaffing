@@ -130,22 +130,25 @@ Public Class siteAccounts
         Dim id As String = ReqParams("id")
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
 
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+
         If id.StartsWith("link") Then
-            res.Content = New StringContent(BuildEditLink(id.Replace("link", "")))
+            res.Content = New StringContent(js.Serialize(BuildEditLink(id.Replace("link", ""))), Encoding.UTF8, "application/json")
         ElseIf id.StartsWith("app") Then
-            res.Content = New StringContent(BuildEditApp(id.Replace("app", "")))
+            res.Content = New StringContent(js.Serialize(BuildEditApp(id.Replace("app", ""))), Encoding.UTF8, "application/json")
         ElseIf id.StartsWith("debit") Then
-            res.Content = New StringContent(BuildEditDebit(id.Replace("debit", "")))
+            res.Content = New StringContent(js.Serialize(BuildEditDebit(id.Replace("debit", ""))), Encoding.UTF8, "application/json")
         ElseIf id.StartsWith("wallet") Then
-            res.Content = New StringContent(BuildEditWalletPopup(id.Replace("wallet", "")))
+            res.Content = New StringContent(js.Serialize(BuildEditWalletPopup(id.Replace("wallet", ""))), Encoding.UTF8, "application/json")
         ElseIf id.StartsWith("accountW") Then
-            res.Content = New StringContent(BuildEditAccountPopup(id))
+            res.Content = New StringContent(js.Serialize(BuildEditAccountPopup(id)), Encoding.UTF8, "application/json")
         ElseIf id.StartsWith("accountC") Then
-            res.Content = New StringContent(BuildEditAccountPopup(id))
+            res.Content = New StringContent(js.Serialize(BuildEditAccountPopup(id)), Encoding.UTF8, "application/json")
         ElseIf id.StartsWith("accountD") Then
-            res.Content = New StringContent(BuildEditAccountPopup(id))
+            res.Content = New StringContent(js.Serialize(BuildEditAccountPopup(id)), Encoding.UTF8, "application/json")
         ElseIf id.StartsWith("accountB") Then
-            res.Content = New StringContent(BuildEditAccountPopup(id))
+            res.Content = New StringContent(js.Serialize(BuildEditAccountPopup(id)), Encoding.UTF8, "application/json")
         End If
 
         Return res
@@ -365,7 +368,7 @@ Public Class siteAccounts
         End If
         Return output
     End Function
-    Private Shared Function BuildEditLink(ID As String) As String
+    Private Shared Function BuildEditLink(ID As String) As Dictionary(Of String, String)
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim DT As DataTable = SessionBasket.Plaids.Tables("Plaid")
@@ -380,8 +383,7 @@ Public Class siteAccounts
         End If
         Dim html As New StringBuilder
 
-        Dim errors As String = ""
-
+        Dim out As New Dictionary(Of String, String)
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
@@ -394,11 +396,13 @@ Public Class siteAccounts
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
 
+        out.Add("errors", "")
+        out.Add("content", "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>")
 
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
+        Return out
 
     End Function
-    Private Shared Function BuildEditApp(ID As String) As String
+    Private Shared Function BuildEditApp(ID As String) As Dictionary(Of String, String)
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim secretKey As String = ""
         Dim secretKeyText As String = ""
@@ -511,11 +515,6 @@ Public Class siteAccounts
         html2.Append("</div>") 'end profileAddBankFormInr
         html2.Append("</div>") 'end profileAddBankForm
 
-        If errors = "" Then
-            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
-        Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
-        End If
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
@@ -560,13 +559,15 @@ Public Class siteAccounts
             html.Append("<script>getProfileBankAccounts(""" & ReqParams("id") & """);</script>")
         End If
 
+        Dim out As New Dictionary(Of String, String)
+        out.Add("errors", errors)
+        out.Add("content", "<form name='frmEdit' id='frmEdit'>" & html.ToString & html2.ToString & "<div class='profileBankAccWrp'></div></form><script>showDescriptor();</script>")
 
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & html2.ToString & "<div class='profileBankAccWrp'></div></form><script>showDescriptor();</script>"
+        Return out
     End Function
-    Private Shared Function BuildEditDebit(ID As String) As String
+    Private Shared Function BuildEditDebit(ID As String) As Dictionary(Of String, String)
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim newRow As Boolean = False
-        Dim errors As String = ""
         Dim html As New StringBuilder
 
         Dim DT As DataTable = SessionBasket.Apps
@@ -578,12 +579,6 @@ Public Class siteAccounts
             R = DT.NewRow
             R("id") = -1
             newRow = True
-        End If
-
-        If errors = "" Then
-            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
-        Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
         html.Append("<div class='row gEditPopMainRow'>")
@@ -634,9 +629,13 @@ Public Class siteAccounts
         'html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
 
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
+        Dim out As New Dictionary(Of String, String)
+        out.Add("errors", "")
+        out.Add("content", "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form><script>showDescriptor();</script>")
+
+        Return out
     End Function
-    Private Shared Function BuildEditWalletPopup(ID As String)
+    Private Shared Function BuildEditWalletPopup(ID As String) As Dictionary(Of String, String)
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim secretKey As String = ""
@@ -668,15 +667,9 @@ Public Class siteAccounts
         End If
         Dim primaryAccount As Boolean = R("id") = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.AppID
 
-        Dim errors As String = ""
         Dim html As New StringBuilder
         Dim regenerateDays As Integer() = {1, 3, 7, 30, 60, 90}
 
-        If errors = "" Then
-            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
-        Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
-        End If
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
@@ -746,9 +739,13 @@ Public Class siteAccounts
         'html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
 
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
+        Dim out As New Dictionary(Of String, String)
+        out.Add("errors", "")
+        out.Add("content", "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>")
+
+        Return out
     End Function
-    Private Shared Function BuildEditAccountPopup(ID As String)
+    Private Shared Function BuildEditAccountPopup(ID As String) As Dictionary(Of String, String)
         Dim W As Account
         Dim mode As String = ""
         Dim readOnlyMode As String = ""
@@ -800,14 +797,8 @@ Public Class siteAccounts
                 readOnlyMode = " disabled readonly "
         End Select
 
-        Dim errors As String = ""
         Dim html As New StringBuilder
 
-        If errors = "" Then
-            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
-        Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
-        End If
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
@@ -885,7 +876,11 @@ Public Class siteAccounts
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
 
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
+        Dim out As New Dictionary(Of String, String)
+        out.Add("errors", "")
+        out.Add("content", "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>")
+
+        Return out
     End Function
 
 
@@ -1153,6 +1148,7 @@ Public Class siteAccounts
             ID = DT.Rows(0).Item("id") 'refresh if new record
 
             If Delete = False Then
+                Dim exchangeID As eExchangeType = eExchangeType.None
                 If cboApp <> "" Then
                     Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & cboApp)
                     W.Address = rows(0)("bankID").ToString
@@ -1161,14 +1157,15 @@ Public Class siteAccounts
                     W.CoinCode = rows(0)("bankName").ToString
                     W.PrivateKeyID = rows(0)("secretKeyID").ToString
                     If cboBank <> "" Then W.PlaidID = cboBank
+                    exchangeID = Common.ConvertInteger(rows(0)("exchangeID"))
                 End If
                 W.ID = ID
                 W.Name = txtWalletName
                 W.Favorite = chkPinned = "1"
                 W.CheckBalance = chkBalance = "1"
-                If W.CoinCode = "" Then
+                If W.CoinCode = "" And exchangeID = eExchangeType.None Then
                     'W.CoinCode = "USDC"
-                    Throw New Exception("Accoint CoinCode is missing")
+                    Throw New Exception("Account CoinCode is missing")
                 End If
 
                 If newRecord Then
