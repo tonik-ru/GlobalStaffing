@@ -276,7 +276,6 @@
         }
 
         function testPlaid() {
-
         }
 
         function newPlaidAccount(chainFunctionCall) {
@@ -287,15 +286,8 @@
                 product: ['auth'],
                 // Optional – use webhooks to get transaction and error updates
                 //webhook: 'https://requestb.in',
-                onLoad: function () {
-                  // Optional, called when Link loads
-                },
+                onLoad: function () {},
                 onSuccess: function(public_token, metadata) {
-                  // Send the public_token to your app server.
-                  // The metadata object contains info about the institution the
-                  // user selected and the account ID or IDs, if the
-                    // Select Account view is enabled.
-
                     popIt("form", "single", 500, "Bank name", {
                         text: "Enter name for selected bank",
                         input: [{ id: "bankAddName", value: metadata["institution"].name, class: "form-control s__2 AlignCenter", style: "width:100%;" }],
@@ -303,33 +295,9 @@
                         toggle: [{ id: "createAcc", class: "AlignCenter", label: "Create a New Account", checked: false, runAfter: "bridgeNewAccount()" }],
                         passObject: metadata
                     });
-
-                    //var name = prompt('Enter Name for Selected Bank', metadata["institution"].name);
-                    //if (name != null)
-                        
                 },
-              onExit: function (err, metadata) {
-                  console.log(err);
-                  // The user exited the Link flow.
-                  if (err != null) {
-                    // The user encountered a Plaid API error prior to exiting.
-                  }
-                  // metadata contains information about the institution
-                  // that the user selected and the most recent API request IDs.
-                  // Storing this information can be helpful for support.
-                },
-                onEvent: function(eventName, metadata) {
-                  // Optionally capture Link flow events, streamed through
-                  // this callback as your users connect an Item to Plaid.
-                  // For example:
-                  // eventName = "TRANSITION_VIEW"
-                  // metadata  = {
-                  //   link_session_id: "123-abc",
-                  //   mfa_type:        "questions",
-                  //   timestamp:       "2017-09-14T14:42:19.350Z",
-                  //   view_name:       "MFA",
-                  // }
-                }
+              onExit: function (err, metadata) {},
+                onEvent: function(eventName, metadata) {}
             })
 
             handler.open();
@@ -367,7 +335,6 @@
                 popIt("message", "danger", 350, "Plaid Error", "Plaid could not be added. Please try again or contact our support team.");
             }
         }
-
         function walletAutoEarn(link) {
             var chkInvest = document.getElementById("cboInterest");
             var earnTerms = document.getElementById("hEarnInterestTerms").value;
@@ -380,7 +347,6 @@
                 }
             }
         }
-
         function earnTermsAction(a) {
             var chkInvest = document.getElementById("cboInterest");
             if (a == 1) {
@@ -390,8 +356,6 @@
             }
             overlayBoxInnerPopupClose();
         }
-
-
         function markNewWallet(x) {
             document.getElementById("cboBank").setAttribute("readonly", "readonly");
             document.getElementById("cboBank").value = '< NEW >';
@@ -399,33 +363,8 @@
             document.getElementById("txtSecretKey").value = '< NEW >';
         }
         function markExistingWallet(box) {
-
             overlayBoxInnerPopup("<p class='text-center'>Please enter a private key of a wallet you would like to import.</p> <input id='importWKey' class='form-control s__2 text-center mt-4 mb-4' style='width:100%;' placeholder='Private key' />" + "<div class='profileNewBankAction'><button id='lnkSave' class='btn btn-primary round btn-wide' onclick='importWKey()'>Done</button></div>", "Private Key", false, 260, true);
-
-            //var val = prompt("Enter Private Key");
-            //if (val == null || val == '')
-            //    return false
-
-
-            //head.ready(["jquery"], function () {
-            //    if (val != "") {
-            //        $.ajax({
-            //            type: "POST",
-            //            url: window.location.pathname + "?action=getWallet&key=" + val,
-            //            data: null,
-            //            success: function (data) {
-            //                document.getElementById("cboBank").value = data;
-            //                document.getElementById("txtSecretKey").value = val;
-            //            }, error: function (data) {
-            //                alert('Error retrieving wallet address');
-            //            }
-            //        });
-            //    }
-            //});
-            //document.getElementById("cboBank").setAttribute("readonly", "readonly");
-            //document.getElementById("txtSecretKey").setAttribute("readonly", "readonly");
         }
-
         function importWKey() {
             var keyi = document.getElementById("importWKey");
             var key = "";
@@ -1013,9 +952,6 @@
                     }
                 }
             });
-
         });
-
-
     </script>
 </asp:Content>
