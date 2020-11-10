@@ -399,7 +399,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
 
     postAjax("/api/Site/" + requestAjaxEditUrl(), { id: id, cloneFromId: cloneFromId }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
-        content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null," + requestAjaxSaveUrl() + "," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+        content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null," + requestAjaxSaveUrl() + "," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel +"</a> </div>";
         overlayBox.setup({
             content: content,
             width: popSize,
@@ -589,17 +589,17 @@ function gridRowRemove(element, id, arg1, arg2, ttl) {
     if (arg2 == undefined)
         var arg2 = '';
     
-    var title = "Wallet Removal";
+    var title = gl_removeWalletTitle;
     if (id && id.toString().startsWith("app")) {
-        title = "App Removal";
+        title = gl_removeAppTitle;
     } else if (id && id.toString().startsWith("link")) {
-        title = "Bank Removal";
+        title = gl_removeBankTitle;
     }
     if (ttl != undefined && ttl != "" && ttl != null) {
         title = ttl;
     }
 
-    let content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2> " + dataName +" <span class='h6 db'>Are you sure you want to proceed?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridRowRemoveCall(\"" + id + "\", \"" + arg1 + "\", \"" + arg2 + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+    let content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2> " + dataName + " <span class='h6 db'>" + gl_removeAccount + "</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridRowRemoveCall(\"" + id + "\", \"" + arg1 + "\", \"" + arg2 + "\")' class='btn btn-danger danger'>" + gl_Remove + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel +"</a> </div>";
     overlayBox.setup({
         content: content,
         width: 500,
@@ -634,7 +634,7 @@ function gridRowRemoveCall(id, arg1, arg2) {
 
 function removePayee(context, id) {
     mark = $(context).closest('.payeeBox').parent();
-    var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to proceed?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='removePayeeCall(\"" + id + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+    var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to proceed?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='removePayeeCall(\"" + id + "\")' class='btn btn-danger danger'>" + gl_Remove +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
     overlayBox.setup({
         content: content,
         width: 500,

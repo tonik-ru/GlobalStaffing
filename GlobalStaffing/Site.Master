@@ -560,6 +560,20 @@
         <link rel="stylesheet" href="/Content/animate.css">
     </noscript>
 
+    <script>
+        /* DICTIONARY FOR SCRIPT FILES */
+        /* general */
+        const gl_Remove = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Remove")%>';
+        const gl_Cancel = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cancel")%>';
+
+
+        /* accounts */
+        const gl_removeAccount = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAccount")%>';
+        const gl_removeWalletTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeWalletTitle")%>';
+        const gl_removeAppTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAppTitle")%>';
+        const gl_removeBankTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeBankTitle")%>';
+    </script>
+
     <asp:PlaceHolder runat="server" ID="phCSSBottom">
     </asp:PlaceHolder>
 </body>

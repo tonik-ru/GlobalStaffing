@@ -520,7 +520,7 @@
                 }
             }
 
-            let content = "<div class='editModuleBody'> <h2 class='mSleek_title'>Wallet Removal</h2> " + dataName +" <span class='h6 mt-3 db'>Are you sure you want to remove your account?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(\"" + id + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+            let content = "<div class='editModuleBody'> <h2 class='mSleek_title'>Wallet Removal</h2> " + dataName +" <span class='h6 mt-3 db'>"+ lblText +"</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(\"" + id + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 500,
