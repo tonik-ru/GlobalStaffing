@@ -585,9 +585,11 @@ Public Class PendingTransactionHandler
             If T.toAmountFixed Then
                 T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False), 2)
             End If
-            If Not T.fromAmountFixed AndAlso (T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee) Then
+            If Not T.fromAmountFixed AndAlso T.toAmountFixed AndAlso T.type > eTransactionType.ExchangeFee Then
                 amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False)
                 If fromCoin.isStableCoin Then amount = Math.Ceiling(amount * 100) / 100
+            ElseIf T.toAmountFixed AndAlso toCoin.CoinCode.ToLower = fromCoin.CoinCode.ToLower Then
+                amount = T.toAmount
             Else
                 T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
             End If
@@ -1988,25 +1990,6 @@ Public Class PendingTransactionHandler
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Step7
             If Wfrom.typeID <> eAccountType.Exchange AndAlso P.Type <> eDestinationProfileType.BitPay Then
                 newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
-                'If newConfirmStatus = eTransactionStatus.Processing AndAlso Not coin.isBtcBlockchain AndAlso (Now - T.sendTxDate).TotalMinutes > 2 Then
-                '    Dim fromAddress As String, PK As String, SK As String
-                '    Dim detail = T.Details?.LastOrDefault(Function(x) x.txID = T.txID)
-                '    If (P.Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) Then
-                '        fromAddress = Wfrom.address
-                '        PK = Wfrom.PrivateKey
-                '        SK = Wfrom.SignerKey
-                '    Else
-                '        Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
-                '        fromAddress = info.ip.entryWallet
-                '        PK = info.ip.privateKey
-                '        SK = Nothing
-                '    End If
-                '    Dim newTxID = Await AdjustGasPriceAsync(CN, T.txID, T, 0, 0, 0, fromAddress, PK, SK, detail.toWallet, coin, detail.fromAmount, False, Nothing)
-                '    If newTxID.ToLower <> T.txID.ToLower Then
-                '        pList.Add(New SqlParameter("@txID", newTxID))
-                '    End If
-                '    pList.Add(New SqlParameter("@sendTxDate", Now))
-                'End If
                 If newConfirmStatus = eTransactionStatus.Processing Then
                     newConfirmStatus = eTransactionStatus.Step7
                 ElseIf newConfirmStatus = eTransactionStatus.Complete Then
@@ -2026,28 +2009,28 @@ Public Class PendingTransactionHandler
                     End If
                 ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then
                     ' check if Anton really didn't get coins
-                    If String.IsNullOrEmpty(T.txID) Then
-                        Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
-                        If info.ip IsNot Nothing Then
-                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, info?.it?.ID, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
+                    Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
+                    If info.ip IsNot Nothing Then
+                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, info?.it?.ID, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
+                        If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
+                            Return
+                        End If
+
+                        Await Refund(T, coin, info.ip).ConfigureAwait(False)
+                        Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                    Else
+                        Await FakeRefund(T.id).ConfigureAwait(False)
+                    End If
+                    If T.reserveProfileID <> 0 Then
+                        Dim dtip = Await GetIntermediateProfile(T.reserveProfileID).ConfigureAwait(False)
+                        If dtip.Rows.Count > 0 Then
+                            info.ip = New IntermediateProfile(dtip.Rows(0))
+                            Dim reserveCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
+                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
                             If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                 Return
                             End If
-
-                            Await Refund(T, coin, info.ip).ConfigureAwait(False)
-                            Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
-                        End If
-                        If T.reserveProfileID <> 0 Then
-                            Dim dtip = Await GetIntermediateProfile(T.reserveProfileID).ConfigureAwait(False)
-                            If dtip.Rows.Count > 0 Then
-                                info.ip = New IntermediateProfile(dtip.Rows(0))
-                                Dim reserveCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
-                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
-                                If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
-                                    Return
-                                End If
-                                Await SendChangeToReserve(info.ip, reserveCoin).ConfigureAwait(False)
-                            End If
+                            Await SendChangeToReserve(info.ip, reserveCoin).ConfigureAwait(False)
                         End If
                     End If
                 End If
