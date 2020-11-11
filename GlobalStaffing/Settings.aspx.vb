@@ -91,6 +91,8 @@ Public Class Settings
                 cboStatus.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Locked"), 2))
                 cboStatus.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "View Only"), 3))
 
+                cboLanguage.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "English"), "en"))
+
 
             Else
                 Select Case hAction.Value
@@ -577,6 +579,13 @@ Public Class Settings
             End If
         Next
 
+        For Each item As ListItem In cboLanguage.Items
+            If item.Value = C.DefaultLanguage OrElse C.DefaultLanguage = "" Then
+                cboLanguage.SelectedValue = item.Value
+                Exit For
+            End If
+        Next
+
         For Each item As ListItem In cboTier.Items
             If item.Value = C.TierID Then
                 cboTier.SelectedValue = item.Value
@@ -1024,6 +1033,24 @@ Public Class Settings
         SessionBasket.Visitor = SessionBasket.Visitor
         cboStatusColor()
     End Sub
+
+    Private Sub cboLanguage_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboLanguage.SelectedIndexChanged
+        Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        C.DefaultLanguage = cboLanguage.SelectedValue
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", C.ID))
+        params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
+        params.Add(New SqlParameter("@language", C.DefaultLanguage))
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+        C.TimeStamp = DT.Rows(0).Item("timeStamp")
+
+        CType(Page.Master, SiteMaster).ShowInfo(LabelMgr.GetText(LabelMgr.eType.Label, "Save Successful"))
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+    End Sub
+
     Private Sub cboStatusColor()
         Select Case SessionBasket.CurrentVisitor?.ActiveCustomer.ActiveStatus
             Case Customer.eActiveStatus.Active

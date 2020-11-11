@@ -22,6 +22,14 @@ Public Class LabelMgr
         Return GetText(session, Type, ID)
     End Function
 
+    Public Shared Function GetText(Type As eType, ID As String, DefaultValue As String) As String
+        Try
+            Return GetText(Type, ID)
+        Catch ex As Exception
+            Return DefaultValue
+        End Try
+    End Function
+
     Public Shared Function GetText(Language As String, Type As eType, ID As String) As String
         Dim t As String = ""
 
@@ -61,7 +69,7 @@ Public Class LabelMgr
                 Catch ex As Soss.Client.ObjectExistsException
                     doPoll = True
                 Catch ex As Exception
-                    Throw New Exception("Error getting Profiles", ex)
+                    Throw New Exception("Error getting GetText", ex)
                 End Try
                 If doPoll Then dictLang = TryCast(SessionBasket.PollForCachedObj(key), Dictionary(Of String, String))
             End If

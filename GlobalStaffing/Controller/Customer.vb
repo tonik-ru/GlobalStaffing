@@ -47,6 +47,7 @@ Public Class Customer
     Public Property BackupWalletETH As String
     Public Property BackupWalletBTC As String
     Public Property MaxEthGasPrice As Decimal
+    Public Property DefaultLanguage As String
 
     Public Property Permission As UserPermission
     Public Property PreferedCustomer As Boolean
@@ -171,7 +172,9 @@ Public Class Customer
             .SigninAlertSMS = Common.ConvertBoolean(R("signinAlertSMS"))
             .BackupWalletETH = R("backupWalletETH").ToString
             .BackupWalletBTC = R("backupWalletBTC").ToString
-            .maxEthGasPrice = Common.ConvertDecimal(R("maxEthGasPrice"))
+            .MaxEthGasPrice = Common.ConvertDecimal(R("maxEthGasPrice"))
+            .DefaultLanguage = If(R("language").ToString = "", "en", R("language").ToString)
+
 
             If R.Table.Columns.Contains("PreferedCustomer") Then
                 .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer"))

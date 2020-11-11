@@ -63,16 +63,19 @@ Public Class SiteMaster
             '        Exit Sub
             'End Select
 
+            Dim U As User = SessionBasket.CurrentVisitor.User
+
             ThemePath = "/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
             lnkFavIcon.Href = ThemePath & "/favicon/favicon.ico"
 
             If Request.Cookies("language") IsNot Nothing AndAlso Request.Cookies("language").Value <> "" Then
                 Web.HttpContext.Current.Items("dictlanguage") = Request.Cookies("language").Value.ToString.ToLower
+            ElseIf U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
+                Web.HttpContext.Current.Items("dictlanguage") = SessionBasket.CurrentVisitor.ActiveCustomer.DefaultLanguage
             Else
                 Web.HttpContext.Current.Items("dictlanguage") = "en"
             End If
 
-            Dim U As User = SessionBasket.CurrentVisitor.User
             If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
                 Dim UP As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
                 AllowInvoices = U.SuperUser OrElse UP.AllowInvoices

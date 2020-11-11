@@ -475,6 +475,11 @@
                                                         <label for="txtGroup"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Max ETH Transaction Cost $") %>:</label>
                                                         <asp:TextBox ID="txtMaxEthGasPrice" runat="server" CssClass="form-control"></asp:TextBox>
                                                     </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGroup"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Language") %>:</label>
+                                                        <asp:DropDownList ID="cboLanguage" runat="server" CssClass="form-control" AutoPostBack="True">
+                                                        </asp:DropDownList>
+                                                    </div>
 
 
 

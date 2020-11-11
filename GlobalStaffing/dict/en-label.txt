@@ -269,7 +269,12 @@ Available Balance	Available Balance
 Unexpected Error	Unexpected Error!
 Error	Error!
 Save Successful	Save Successful
-	
+Service Fee	Service Fee
+Tax Fee	Tax Fee
+Fee Escrow	Fee Escrow
+
+Language	Language
+English	English	
 
 
 
