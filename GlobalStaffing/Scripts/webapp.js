@@ -399,7 +399,22 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
 
     postAjax("/api/Site/" + requestAjaxEditUrl(), { id: id, cloneFromId: cloneFromId }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
-        content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null," + requestAjaxSaveUrl() + "," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel +"</a> </div>";
+        let d = data;
+        var error = "";
+        let bodyContent = "";
+        if (typeof d == "string" && d.startsWith("{")) {
+            d = JSON.parse(data);
+            if (typeof d.errors != "undefined") {
+                error = d.errors;
+            }
+            if (typeof d.content != "undefined") {
+                bodyContent = d.content;
+            }
+        } else {
+            bodyContent = data;
+        }
+
+        content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2>" + bodyContent + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null," + requestAjaxSaveUrl() + "," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel +"</a> </div>";
         overlayBox.setup({
             content: content,
             width: popSize,
@@ -408,6 +423,9 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
             hideX: true,
             mobileSleek: true,
             onOpen: function () {
+                if (error != "") {
+                    ajaxErrorMulti(error);
+                }
                 if (el != -1) {
                     var load = el.getAttribute("data-load");
                     if (load != undefined && load != null) {
@@ -799,7 +817,7 @@ function gridToggleRow(x) {
                 $("tr.tempTR").remove();
                 row.addClass("gridRowToggled");
                 tbl.addClass("tbl_row_focused");
-                let con = "<table class='grid_extraFieldsWrap w100'>";
+                let con = "<table class='grid_extraFieldsWrap'>";
                 let hid = row.parents("table").find("th");
                 let act = row.find("td.action");
                 hid.each(function (index) {
@@ -993,7 +1011,7 @@ function ajaxErrorMulti(data, scroll) {
                 let eb = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>";
                 switch (popType) {
                     case 1:
-                        let form = $(".OverlayBox form:visible");
+                        let form = $(".OverlayBox");
                         let oedit = $(".OverlayBox .editModuleBody");
                         if (isAppPop) {
                             /* if app pop always append errorbox inside app_pop_wrap */
@@ -2038,6 +2056,7 @@ function gsContextMenu(element, event) {
     }, 50);
 }
 
+/* update styled context with real control values */
 function updateContextMenu(eID, value) {
     let matchContext1 = x0(".gsContextMenu[data-update='" + eID + "']");
     let matchContext2 = x0(".gsContextMenu[data-update2='" + eID + "']");

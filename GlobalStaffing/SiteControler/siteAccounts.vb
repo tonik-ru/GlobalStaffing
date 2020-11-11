@@ -3,6 +3,7 @@ Imports System.Net.Http
 Imports System.Web.Script.Serialization
 Imports VaultClient
 
+
 Public Class siteAccounts
     Public Shared Function Search(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
@@ -38,7 +39,7 @@ Public Class siteAccounts
                         "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</th>" &
                         "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & "</th>" &
                         "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Address") & "</th>" &
-                        "            <th Class=""d-none d-lg-table-cell"" style='width:130px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Usage") & "</th>" &
+                        "            <th Class=""d-none d-lg-table-cell text-center"" style='width:85px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Usage") & "</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -59,7 +60,7 @@ Public Class siteAccounts
                         "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</th>" &
                         "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
                         "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "API Key") & "</th>" &
-                        "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Usage") & "</th>" &
+                        "            <th Class=""d-none d-lg-table-cell text-center"" style='width:85px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Usage") & "</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -105,7 +106,7 @@ Public Class siteAccounts
                         "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</th>" &
                         "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
                         "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Number") & "</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Usage") & "</th>" &
+                        "            <th Class=""d-none d-lg-table-cell text-center"" style='width:85px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Usage") & "</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -194,15 +195,22 @@ Public Class siteAccounts
 
     Private Shared Function DependancyText(R As DataRow, Type As Integer) As String
         Dim rows As DataRow() = R.GetChildRows("Relation").Where(Function(z) z("type") = Type).ToArray
+        Dim label As String = LabelMgr.GetText(LabelMgr.eType.Label, "Profiles")
+        If Type = 2 Then
+            label = LabelMgr.GetText(LabelMgr.eType.Label, "Accounts")
+        ElseIf Type = 3 Then
+            label = LabelMgr.GetText(LabelMgr.eType.Label, "Deposits")
+        End If
         If rows.Count = 0 Then
-            Return "0"
+            Return ""
         Else
             Dim profiles As New StringBuilder
-            profiles.Append("<strong class='d-block'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Dependancies") & ":</strong>")
+            profiles.Append("<span class='db t-6 fs100 mb-1'>" & label & ": " & rows.Count.ToString & "</span>")
             For Each x As DataRow In rows
-                profiles.Append(x("name") & "<br/>")
+                profiles.Append("<span class='smaller p2 pl-2 pr-2 bg-lightgrey dib fl cb mb-1'>" & x("name") & "</span>")
             Next
-            Return "<span data-tooltip=""" & profiles.ToString & """>" & rows.Count & "</span>"
+            'Return "<span data-tooltip=""" & profiles.ToString & """>" & rows.Count & "</span>"
+            Return "<div class='dt w100 mb-2'>" & profiles.ToString & "</div>"
         End If
     End Function
     Private Shared Function BuildWalletRow(R As DataRow, IncludeRow As Boolean) As String
@@ -218,15 +226,29 @@ Public Class siteAccounts
             name = "<span class='dib dt_cl_name w_arch_incl p-r'>" & nakedName & "<a href='javascript:void(0)' onclick='showArchive(" & R("id") & ", """ & R("name").ToString & """)' class='dib dt_cl_name_a btn btn-default btn-xs minwa p-a' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet Address Archive") & "'><svg class='icon-wallet-money svg-14'><use xlink:href='/Content/icons/icons.svg#icon-wallet-money'></use></svg></a></span>"
         End If
 
+
+        Dim cRelations As Integer = R.GetChildRows("Relation").Count
+        Dim relationDisplay As String = "--"
+        Dim relationTable As String
+
+        relationTable = "<div class='db'>"
+        relationTable &= "<div>"
+        relationTable &= DependancyText(R, 1)
+        relationTable &= DependancyText(R, 2)
+        relationTable &= DependancyText(R, 3)
+        relationTable &= "</div></div>"
+
+        If cRelations > 0 Then
+            relationDisplay = "<span class='dgrid_usage_rel' data-tooltip=""" & relationTable & """ data-tfixed='false'>" & cRelations.ToString & "</span>"
+        End If
+
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ data-rowname=""" & R("name").ToString & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & name & "</td>" &
             "                <td class='nowrap'>" & R("bankName").ToString & "</td>" &
             "                <td class='nowrap d-none d-lg-table-cell'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a></td>" &
-            "                <td class='nowrap d-none d-lg-table-cell'>
-                                    " & LabelMgr.GetText(LabelMgr.eType.Label, "Profiles") & ": " & DependancyText(R, 1) & "<br>
-                                    " & LabelMgr.GetText(LabelMgr.eType.Label, "Accounts") & ": " & DependancyText(R, 2) & "<br>
-                                    " & LabelMgr.GetText(LabelMgr.eType.Label, "Deposits") & ": " & DependancyText(R, 3) & "</td>" &
+            "                <td class='nowrap d-none d-lg-table-cell text-center'>" &
+                                    relationDisplay &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False OrElse primaryAccount,
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
@@ -248,15 +270,28 @@ Public Class siteAccounts
             ExchangeID &= " (" & LabelMgr.GetText(LabelMgr.eType.Label, "anonymous-exchange") & ")"
         End If
 
+        Dim cRelations As Integer = R.GetChildRows("Relation").Count
+        Dim relationDisplay As String = "--"
+        Dim relationTable As String
+
+        relationTable = "<div class='db'>"
+        relationTable &= "<div>"
+        relationTable &= DependancyText(R, 1)
+        relationTable &= DependancyText(R, 2)
+        relationTable &= DependancyText(R, 3)
+        relationTable &= "</div></div>"
+
+        If cRelations > 0 Then
+            relationDisplay = "<span class='dgrid_usage_rel' data-tooltip=""" & relationTable & """ data-tfixed='false'>" & cRelations.ToString & "</span>"
+        End If
+
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ data-rowname=""" & R("name").ToString & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & ExchangeID.ToString & "</td>" &
             "                <td class='wrap d-none d-lg-table-cell'>" & R("apiKey").ToString & "</td>" &
-            "                <td class='nowrap d-none d-lg-table-cell'>
-                                " & LabelMgr.GetText(LabelMgr.eType.Label, "Profiles") & ": " & DependancyText(R, 1) & "<br>
-                                " & LabelMgr.GetText(LabelMgr.eType.Label, "Accounts") & ": " & DependancyText(R, 2) & "<br>
-                                " & LabelMgr.GetText(LabelMgr.eType.Label, "Deposits") & ": " & DependancyText(R, 3) & "</td>" &
+            "                <td class='nowrap d-none d-lg-table-cell text-center'>" &
+                                relationDisplay &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
@@ -294,15 +329,29 @@ Public Class siteAccounts
             If(IncludeRow, "</tr>", "")
     End Function
     Private Shared Function BuildDebitRow(R As DataRow, IncludeRow As Boolean) As String
+
+        Dim cRelations As Integer = R.GetChildRows("Relation").Count
+        Dim relationDisplay As String = "--"
+        Dim relationTable As String
+
+        relationTable = "<div class='db'>"
+        relationTable &= "<div>"
+        relationTable &= DependancyText(R, 1)
+        relationTable &= DependancyText(R, 2)
+        relationTable &= DependancyText(R, 3)
+        relationTable &= "</div></div>"
+
+        If cRelations > 0 Then
+            relationDisplay = "<span class='dgrid_usage_rel' data-tooltip=""" & relationTable & """ data-tfixed='false'>" & cRelations.ToString & "</span>"
+        End If
+
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Debit Card") & " " & R("bankName").ToString & "</td>" &
             "                <td class='wrap'>" & R("bankID").ToString & "</td>" &
-            "                <td class='nowrap d-none d-lg-table-cell'>
-                                " & LabelMgr.GetText(LabelMgr.eType.Label, "Profiles") & ": " & DependancyText(R, 1) & "<br>
-                                " & LabelMgr.GetText(LabelMgr.eType.Label, "Accounts") & ": " & DependancyText(R, 2) & "<br>
-                                " & LabelMgr.GetText(LabelMgr.eType.Label, "Deposits") & ": " & DependancyText(R, 3) & "</td>" &
+            "                <td class='nowrap d-none d-lg-table-cell text-center'>" &
+                                relationDisplay &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>

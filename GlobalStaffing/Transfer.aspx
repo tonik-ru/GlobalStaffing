@@ -695,7 +695,7 @@
 
             postAjax("/api/Site/profilesEdit", { id: vendor }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                let content = "<div class='editModuleBody'><h2 class='mSleek_title'>Edit </h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='payeeSave(\"" + vendor +"\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                let content = "<div class='editModuleBody'><h2 class='mSleek_title'>Edit </h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='payeeSave(\"" + vendor + "\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
 
                 overlayBox.setup({
                     content: content,

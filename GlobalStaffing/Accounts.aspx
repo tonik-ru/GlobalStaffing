@@ -425,7 +425,23 @@
 
             postAjax("/api/Site/accountsEdit", { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody'><h2 class='mSleek_title'>"+ title +"</h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletSave(\"" + id + "\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+
+                let d = data;
+                var error = "";
+                let bodyContent = "";
+                if (typeof d == "string" && d.startsWith("{")) {
+                    d = JSON.parse(data);
+                    if (typeof d.errors != "undefined") {
+                        error = d.errors;
+                    }
+                    if (typeof d.content != "undefined") {
+                        bodyContent = d.content;
+                    }
+                } else {
+                    bodyContent = data;
+                }
+
+                content = "<div class='editModuleBody'><h2 class='mSleek_title'>"+ title +"</h2>" + bodyContent + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletSave(\"" + id + "\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: popSize,
@@ -435,7 +451,9 @@
                     hideX: true,
                     mobileSleek: true,
                     onOpen: function () {
-                        //qTipLoad();
+                        if (error != "") {
+                            ajaxErrorMulti(error);
+                        }
                     },
                     onClose: function () {
                         if (document.querySelector(".gridRow.editing")) {

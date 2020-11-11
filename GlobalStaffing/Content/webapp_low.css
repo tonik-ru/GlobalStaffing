@@ -320,10 +320,11 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .cache-update { position: fixed; top: 20%; right: 0; width: 375px; background: #323165; padding: 25px; color: #fff; text-align: center; }
 
 
-
-
 /* OVERLAYBOX POPUP POPOVER*/
 .editModuleFooter.widget a.btn-danger { height: auto; padding: 4px 11px; min-width: 1px; font-size: 13px; line-height: 13px; }
+
+.qtip { max-width: 400px; }
+
 
 /* CSS Animations */
 .success-area { animation: sa-shadow 2.5s ease; position: relative; }
@@ -457,12 +458,12 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 
     /* PAGE */
     .pageWrap { }
-
     /* OVERLAYBOX */
-    body.mobilefull .pageWrap { -webkit-animation-name: pageWrapMoveDownUp; animation-name: pageWrapMoveDownUp; -webkit-animation-duration: 1s; animation-duration: 1s; }
+    body.mobilefull .pageWrap { animation: pageWrapMoveDownUp 2.2s ease forwards; -webkit-animation: pageWrapMoveDownUp 2.2s ease forwards; }
+    body.mobilefull header { animation: pageWrapMoveDownUp 2.2s ease forwards; -webkit-animation: pageWrapMoveDownUp 2.2s ease forwards; }
 
     /* SUB MENUS */
-    .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(1) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.2s; animation-timing-function: ease; -webkit-animation-duration: 0.2s; -webkit-animation-timing-function: ease; }
+    .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(1) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.2s; animation-timing-function: ease; -webkit-animation-timing-function: ease; -webkit-animation-duration: 0.2s; }
     .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(2) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.4s; animation-timing-function: ease; -webkit-animation-duration: 0.4s; -webkit-animation-timing-function: ease; }
     .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(3) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.6s; animation-timing-function: ease; -webkit-animation-duration: 0.6s; -webkit-animation-timing-function: ease; }
     .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(4) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.8s; animation-timing-function: ease; -webkit-animation-duration: 0.8s; -webkit-animation-timing-function: ease; }
@@ -492,6 +493,16 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
     /* TRANSACTIONS */
     .trans_toggleAdvFilters svg { transform:rotate(0deg); transition:all 0.3s ease; }
     .trans_toggleAdvFilters.active svg { transform:rotate(45deg);}
+
+    /* DATA GRIDS */
+    tr.gridRowToggled, .tempTR { background: white; }
+    .tbl_row_focused > tbody > tr { opacity: 0.5; transition: opacity 0.2s ease; }
+    .tbl_row_focused tr.gridRowToggled, .tbl_row_focused tr.tempTR { opacity: 1; }
+    .tbl_row_focused tr.gridRowToggled td { background: white !important; }
+    .tbl_row_focused tr.gridRowToggled td:first-of-type { border-top-left-radius: 5px; }
+    .tbl_row_focused tr.gridRowToggled td:last-of-type { border-top-right-radius: 5px; }
+    .tbl_row_focused tr.tempTR { -webkit-animation: shadowbiganimate 0.4s forwards ease; animation: shadowbiganimate 0.4s forwards ease; position: relative; z-index: 5; }
+    .grid_regular .gridRowToggled .gsContextMenu, .gridRowToggled td.action .gsContextMenu { background: #EFF2F8;}
 }
 
 
@@ -603,4 +614,15 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 @keyframes opacityMedium {
     0% { opacity: 0; }
     100% { opacity: 0.4; }
+}
+
+
+@-webkit-keyframes shadowbiganimate {
+    0% { box-shadow: 0px 0px 50px 20px rgb(15 27 73 / 0%); }
+    100% { box-shadow: 0px -14px 130px 55px rgb(15 27 73 / 9%); }
+}
+
+@keyframes shadowbiganimate {
+    0% { box-shadow: 0px 0px 50px 20px rgb(15 27 73 / 0%); }
+    100% { box-shadow: 0px -14px 130px 55px rgb(15 27 73 / 9%); }
 }
