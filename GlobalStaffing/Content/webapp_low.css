@@ -471,6 +471,12 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
     .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(n+5) { -webkit-animation-name: a; animation-name: a; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
 
 
+
+    #swTabsMobile_dd { background: rgba(250, 250, 250, 0.969); position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 1000; display: table; }
+    /*html.chrome #swTabsMobile_dd { background: rgba(255, 255, 255, 0.49); -webkit-backdrop-filter: blur(50px); backdrop-filter: blur(50px); }*/
+    #swTabsMobile_dd_i { display: table-cell; height: 100%; vertical-align: middle; padding: 20px 0; }
+
+
     /* DASHBOARD */
     .dashAccountsList.reodering .dashAcc:after { right: auto; left: 18px;}
     .dashAccountsList.reodering .walletBox .title-bar .w_icon { display: none; }
@@ -626,3 +632,7 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
     0% { box-shadow: 0px 0px 50px 20px rgb(15 27 73 / 0%); }
     100% { box-shadow: 0px -14px 130px 55px rgb(15 27 73 / 9%); }
 }
+
+
+/* BAD ANIMATION BROWSERS OPTIMIZATIONS */
+html.ff body.altStyle .altStyle_bg { animation: none !important; -webkit-animation: none !important; }

@@ -414,7 +414,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
             bodyContent = data;
         }
 
-        content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2>" + bodyContent + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null," + requestAjaxSaveUrl() + "," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel +"</a> </div>";
+        content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2>" + bodyContent + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null," + requestAjaxSaveUrl() + "," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>" + gl_Save +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel +"</a> </div>";
         overlayBox.setup({
             content: content,
             width: popSize,
@@ -539,7 +539,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
                     }
 
                     if (action && action == "2fa") {
-                        popIt("message", "success", 400, "Two-factor Authentication Restarted.");
+                        popIt("message", "success", 400, gl_2faRestarted);
                         return true;
                     }
 
@@ -652,12 +652,12 @@ function gridRowRemoveCall(id, arg1, arg2) {
 
 function removePayee(context, id) {
     mark = $(context).closest('.payeeBox').parent();
-    var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to proceed?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='removePayeeCall(\"" + id + "\")' class='btn btn-danger danger'>" + gl_Remove +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+    var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>" + gl_proceedQuestion +"</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='removePayeeCall(\"" + id + "\")' class='btn btn-danger danger'>" + gl_Remove + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel + "</a> </div>";
     overlayBox.setup({
         content: content,
         width: 500,
         customclass: "editModule text-center",
-        title: "Payee Removal",
+        title: gl_payeeRemoval,
         modal: false,
         mobileSleek: true,
         hideX: true
@@ -724,10 +724,10 @@ function profilesEditXtra(x) {
                 if (clicked != "") {
                     if (cboDynamicWallet) {
                         if (cboDynamicWallet.value == "1") {
-                            txtWallet.setAttribute("placeholder", "< Dynamic Wallets >");
+                            txtWallet.setAttribute("placeholder", "< " + gl_pWalletDynamic +" >");
                             txtWallet.setAttribute("readonly", "readonly");
                         } else {
-                            txtWallet.setAttribute("placeholder", "Wallet Address...");
+                            txtWallet.setAttribute("placeholder", gl_pWalletAddress);
                             txtWallet.removeAttribute("readonly");
                             txtWallet.value = "";
                         }
@@ -739,14 +739,14 @@ function profilesEditXtra(x) {
                 }
             }
             else if (selType == "5") {
-                txtWallet.setAttribute("placeholder", "< not applicable >");
+                txtWallet.setAttribute("placeholder", "< " + gl_notapplicable +" >");
                 txtWallet.setAttribute("readonly", "readonly");
             } else if (selType == "4") {
                 /* Bitpay */
                 txtWallet.setAttribute("readonly", "readonly");
                 if (typeof x != "undefined") {
                     // means call was on click not load and should clear a field
-                    txtWallet.setAttribute("placeholder", "< Bitpay Invoice >");
+                    txtWallet.setAttribute("placeholder", "< " + gl_pWalletBitpay +" >");
                 }
             } else {
                 txtWallet.removeAttribute("readonly");
@@ -919,7 +919,7 @@ function overlayBoxInnerPopup(text, title, hideClose, minHeight, hideOriginal) {
     box.append("<div id='innerPopupErrorBox' class='innerPopupErrorBox'></div>");
 
     if (hideClose == undefined || hideClose == false) {
-        box.prepend("<a href='javascript:void(0)' class='gc-info-close b-primary h-primary " + noTitle +"' onclick='overlayBoxInnerPopupClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> Close</a>")
+        box.prepend("<a href='javascript:void(0)' class='gc-info-close b-primary h-primary " + noTitle + "' onclick='overlayBoxInnerPopupClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> " + gl_Close +"</a>")
     }
     box.append("<div class='inr_pop_content'>" + text + "</div>");
     setTimeout(function () {

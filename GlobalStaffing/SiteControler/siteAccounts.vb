@@ -16,7 +16,7 @@ Public Class siteAccounts
                 html.Append(
                         "    <Table id='appsTable' Class=""cell-valignMiddle"">" &
                         "        <thead>" &
-                        "            <th style='width:40%;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</th>" &
+                        "            <th class='w40 mw100'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</th>" &
                         "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
                         "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfers") & "</th>" &
                         "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Balances") & "</th>" &
@@ -55,9 +55,9 @@ Public Class siteAccounts
                 Dim DT As DataTable = SessionBasket.Apps
                 Dim rows As DataRow() = DT.Select("isnull(exchangeID,0)>0")
                 html.Append(
-                        "    <Table id='appsTable2' Class=""cell-valignMiddle tlf " & If(rows.Count = 0, "d-none", "") & """>" &
+                        "    <Table id='appsTable2' Class=""cell-valignMiddle dtlf" & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
-                        "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</th>" &
+                        "            <th class='mw100'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</th>" &
                         "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
                         "            <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "API Key") & "</th>" &
                         "            <th Class=""d-none d-lg-table-cell text-center"" style='width:85px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Usage") & "</th>" &

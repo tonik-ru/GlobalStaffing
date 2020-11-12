@@ -565,6 +565,18 @@
         /* general */
         const gl_Remove = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Remove")%>';
         const gl_Cancel = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cancel")%>';
+        const gl_Save = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save")%>';
+        const gl_Close = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Close")%>';
+
+        /* common */
+        const gl_2faRestarted = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Two-factor Authentication Restarted")%>';
+        const gl_proceedQuestion = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Are you sure you want to proceed")%>';
+        const gl_notapplicable = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "not applicable")%>';
+
+        /* placeholders */
+        const gl_pWalletDynamic = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pWalletDynamic")%>';
+        const gl_pWalletAddress = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pWalletAddress")%>';
+        const gl_pWalletBitpay = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pWalletBitpay")%>';
 
 
         /* accounts */
@@ -572,6 +584,9 @@
         const gl_removeWalletTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeWalletTitle")%>';
         const gl_removeAppTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAppTitle")%>';
         const gl_removeBankTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeBankTitle")%>';
+
+        /* pay */
+        const gl_payeeRemoval = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payee Removal")%>';
     </script>
 
     <asp:PlaceHolder runat="server" ID="phCSSBottom">

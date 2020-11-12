@@ -856,6 +856,22 @@
             /* accounts screen popup to create a new account (QUICK) */
             postAjax("/api/Site/accountsEdit", { id: type }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
+
+                let d = data;
+                var error = "";
+                let bodyContent = "";
+                if (typeof d == "string" && d.startsWith("{")) {
+                    d = JSON.parse(data);
+                    if (typeof d.errors != "undefined") {
+                        error = d.errors;
+                    }
+                    if (typeof d.content != "undefined") {
+                        bodyContent = d.content;
+                    }
+                } else {
+                    bodyContent = data;
+                }
+
                 let preTitle = "Create";
                 let title = "";
                 if (type.startsWith("wallet")) {
@@ -867,10 +883,17 @@
                     preTitle = "Link";
                 }
                 popIt("form", "widget-form", 660, ""+ preTitle +" a New <span style='text-transform: capitalize;'>" + title + "</span>", {
-                    content: data,
+                    content: bodyContent,
                     onopen: "accountsEditProp()",
                     footlink: [{ name: "Save", onclick: "accountsNewSave(\"" + type +"\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
                 }, "", true);
+
+                setTimeout(function () {
+                    if (error != "") {
+                        ajaxErrorMulti(error);
+                    }
+                }, 400);
+
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 ajaxErrorMulti(data, true);
