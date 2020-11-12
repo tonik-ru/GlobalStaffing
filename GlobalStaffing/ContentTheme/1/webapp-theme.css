@@ -135,10 +135,10 @@ body.accver { background: linear-gradient(153deg, rgb(255, 255, 255) 0%, rgb(245
 
 /* data styles */
 /*grid*/
-.grid_regular table th, table.styled th { border-top: 1px solid #dfe2ef; border-bottom: 1px solid #dfe2ef; background: #fcfcfc; color: #6a7286; }
+.grid_regular table th, table.styled th { border-top: 1px solid #dfe2ef; border-bottom: 1px solid #dfe2ef; background: #f7f8fa; color: #6a7286; }
 .grid_regular table th a, table.styled th a { color: #13171E; }
 /* modv2 table */
-table.modv2 > thead > tr > th { border-top: 1px solid #dfe2ef; border-bottom: 1px solid #dfe2ef; background: #fcfcfc; color: #6a7286; }
+table.modv2 > thead > tr > th { border-top: 1px solid #dfe2ef; border-bottom: 1px solid #dfe2ef; background: #f7f8fa; color: #6a7286; }
 
 /* content */
 .content_title.wMod span.wModWrp b { color: #13171E; }
