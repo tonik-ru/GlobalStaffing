@@ -1,4 +1,7 @@
-﻿notEnoughFunds	Not enough funds to initiate transfer.<br/>Maximum Amount: 
+﻿#common
+Oops	Oops!
+
+notEnoughFunds	Not enough funds to initiate transfer.<br/>Maximum Amount: 
 notEnoughFundsExt	Trying to initiate: 
 notEnoughForFees	Not enough funds to cover ~FEE~ in fees
 notEnoughFundsWFee	Not enough funds to initiate transfer and cover the fee.<br/>Maximum Amount: 

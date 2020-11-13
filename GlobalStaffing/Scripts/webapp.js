@@ -1088,7 +1088,7 @@ function ajaxErrorMulti(data, scroll) {
                 text = errorData.toString();
             } 
         }
-        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>" + ge_Oops +"</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
         if (isPopup) {
             errorBox.style.display = 'block';
             if (isOverlaybox) {
@@ -1640,8 +1640,8 @@ function gsContextMenu(element, event) {
                                                 ${companyTitle ? `<span class="subTitle">${ companyTitle }</span>`: ''}
                                             </div>
                                             <div class='df flex-hc'>
-                                                <a class="menu-header-icon settings df flex-hc flex-vm" href='/settings' style="margin-right: 5px;" data-tooltip='Settings'><svg class='icon-settings'><use xlink:href='/content/icons/icons.svg#icon-settings'></use></svg></a>
-                                                <a class="menu-header-icon logoff df flex-hc flex-vm"href='/?logoff=1' data-tooltip='Sign out'><svg class='icon-power-off'><use xlink:href='/content/icons/icons.svg#icon-power-off'></use></svg></a>
+                                                <a class="menu-header-icon settings df flex-hc flex-vm" href='/settings' style="margin-right: 5px;" data-tooltip='` + gl_Settings +`'><svg class='icon-settings'><use xlink:href='/content/icons/icons.svg#icon-settings'></use></svg></a>
+                                                <a class="menu-header-icon logoff df flex-hc flex-vm"href='/?logoff=1' data-tooltip='` + gl_Signout + `'><svg class='icon-power-off'><use xlink:href='/content/icons/icons.svg#icon-power-off'></use></svg></a>
                                             </div>    
                                         </div>`;
 
@@ -1649,9 +1649,9 @@ function gsContextMenu(element, event) {
                         context.prepend(`
                             ${gsMenuHeader}
                             <div class='w100 menuSwitchCompanyActions df flex-dc'>
-                                <a class='db link' href='/settings'>Settings</a>
-                                <a class='db link' href='/Billing'>Billing</a>
-                                <a class='db link logoff' href='/?logoff=1'>Sign Out</a>
+                                <a class='db link' href='/settings'>` + gl_Settings +`</a>
+                                <a class='db link' href='/Billing'>` + gl_Billing + `</a>
+                                <a class='db link logoff' href='/?logoff=1'>` + gl_Signout + `</a>
                             </div>`);
 
                         context.find('.menuCompanyTitle, .menuSwitchCompanyActions').css({'position': 'relative', 'top': 0});
@@ -1732,20 +1732,20 @@ function gsContextMenu(element, event) {
 
                                             }
                                             if (recent.length > 0) {
-                                                $(".hdr_companyList_mod").prepend("<span id='cSwitchListTtl' class='hdr_c_l_ttl dt w100 text-default text-left'>All Accounts</span>");
-                                                contextPh.prepend("<div class='dt w100 hdr_companyList_mod recent'><span class='hdr_c_l_ttl fl cl text-default'>Recent Accounts</span><a href='javascript:void(0)' onclick='cSwitchClearRecent()' class='cSwitchClear'>Clear All</a> <ul id='hdrCompRcnt' class='hdr_c_l_recent m0 p0 dt w100 text-left'></ul> </div>");
+                                                $(".hdr_companyList_mod").prepend("<span id='cSwitchListTtl' class='hdr_c_l_ttl dt w100 text-default text-left'>" + gl_AllAccounts +"</span>");
+                                                contextPh.prepend("<div class='dt w100 hdr_companyList_mod recent'><span class='hdr_c_l_ttl fl cl text-default'>" + gl_RecentAccounts + "</span><a href='javascript:void(0)' onclick='cSwitchClearRecent()' class='cSwitchClear'>" + gl_ClearAll +"</a> <ul id='hdrCompRcnt' class='hdr_c_l_recent m0 p0 dt w100 text-left'></ul> </div>");
                                                 recent.forEach(function (rar) {
                                                     $("#hdrCompRcnt").append(rar);
                                                 });
                                             } else {
-                                                $(".hdr_companyList_mod").prepend("<span id='cSwitchListTtl' class='hdr_c_l_ttl dt w100 text-default text-left'>All Accounts</span>");
+                                                $(".hdr_companyList_mod").prepend("<span id='cSwitchListTtl' class='hdr_c_l_ttl dt w100 text-default text-left'>" + gl_AllAccounts +"</span>");
                                             }
 
                                         }
 
                                         if (search) {
                                             if (groups.length > 1) {
-                                                groups.unshift('<div class="gsSubMenuItem"  onclick="filterGroup(this)"  data-group="">All</div>');
+                                                groups.unshift('<div class="gsSubMenuItem"  onclick="filterGroup(this)"  data-group="">' + gl_All +'</div>');
                                                 context.prepend('<div class="p-a df p15 w100 bg-blur z2 shadow_m" style="top: 59px;">' +
                                                 '<div class="recGroupWrp w20">' +
                                                 '<div class="gsSubMenu p5 w100" onclick="toggleSubMenu(this)">' +
@@ -1755,8 +1755,8 @@ function gsContextMenu(element, event) {
                                                 
                                                 '<div class="recSearchWrp p-r w80" style="top: 0;">' +
                                                 '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
-                                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search Accounts..." autocomplete="off">' +
-                                                "<a href='/?switchcompany=1' title='Leave account' class='leave-account fr cn text-danger'><svg class='icon-sign-in'><use xlink:href='/Content/icons/icons.svg#icon-sign-in'></use></svg></a>" +
+                                                    '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + gl_Search + ' ' + gl_Accounts +'..." autocomplete="off">' +
+                                                    "<a href='/?switchcompany=1' title='" + gl_Leaveaccount +"' class='leave-account fr cn text-danger'><svg class='icon-sign-in'><use xlink:href='/Content/icons/icons.svg#icon-sign-in'></use></svg></a>" +
                                                 '</div>' +
                                                 '</div>');
 
@@ -1779,7 +1779,7 @@ function gsContextMenu(element, event) {
                                             } else {
                                                 context.prepend('<div class="recSearchWrp w100">' +
                                                     '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
-                                                    '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
+                                                    '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + gl_Search +'..." autocomplete="off">' +
                                                     '</div>');
                                             }
                                         }
@@ -1808,7 +1808,7 @@ function gsContextMenu(element, event) {
                         if (search) {
                             context.prepend('<div id="hdrAccSrch" class="recSearchWrp shadow-popup">' +
                                 '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
-                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
+                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + gl_Search +'..." autocomplete="off">' +
                                 '</div>');
                         }
                     }
@@ -2101,8 +2101,6 @@ function toggleSubMenu() {
     document.querySelector('.gs_sub_cmw').classList.toggle("active");
 }
 
-const defaultGroupTitle = "All Accounts";
-
 function filterGroup(x) {
     clearTimeout(cMoutTmr);
     let group = (x.value || x.dataset.group).toString().toLocaleLowerCase();
@@ -2128,7 +2126,7 @@ function filterGroup(x) {
         if (recent) {
             recent.style.display = "";
         }
-        listTitle.innerText = defaultGroupTitle;
+        listTitle.innerText = gl_AllAccounts;
         li.forEach(function (ele) {
             ele.style.display = "";
         });
@@ -2210,12 +2208,10 @@ var hamHandleClick = function (e2) {
     }
 };
 
-
 function redirectStorage(url, key, val) {
     localStorage.setItem(key, val);
     window.location.replace(url);
 }
-
 
 function refreshHeadAmount() {
     if (document.getElementById("WelcomeName")) {
@@ -2240,8 +2236,8 @@ function refreshHeadAmount() {
                 if (parseFloat(prevAmount) > 0 && parseFloat(newAmount) > parseFloat(prevAmount)) {
                     head.load({ gs: "/Scripts/growl/growl-notification.min.js" }, { gc: "/Scripts/growl/light-theme.min.css" }, function () {
                         GrowlNotification.notify({
-                            title: 'Balance Updated.',
-                            description: 'Your new account balance: <b>' + formatter(newAmount) + "</b>.<br/><span class='smaller'>Your old account balance: " + formatter.format(prevAmount) + "</span>",
+                            title: gl_BalanceUpdated,
+                            description: gl_balancenew + ': <b>' + formatter(newAmount) + "</b>.<br/><span class='smaller'>" + gl_balanceold +": " + formatter.format(prevAmount) + "</span>",
                             type: 'alert',
                             image: {
                                 visible: true,
@@ -2261,7 +2257,6 @@ function refreshHeadAmount() {
 
             },
             error: function (data) {
-                console.log(data)
                 if (data.responseText == "Session Expired" || data.responseText == '{"Message":"Session Expired"}') {
                     window.location.href = "/Login?timeout=1";
                 }
@@ -2782,13 +2777,6 @@ function switchTabsClick(a, parent, scroll) {
                 mobileHeaderPopulate(parentTab);
             }
 
-            //if (p != "" && cTab.classList.contains("active") && isMobile) {
-            //    /* mobile sub menu is displayed as accordion, this will allow to toggle it show/hide */
-            //    cTab.classList.remove("active");
-            //} else {
-            //}
-
-
             if (p != "") {
                 component.closest(".switch_tabs_component").querySelector("#" + p).classList.add("active");
             }
@@ -2820,10 +2808,6 @@ function switchTabsClick(a, parent, scroll) {
                         } else {
                             tb.first().addClass("active");
                         }
-                        //if (!isSide && !isMobile) {
-                        //    /* open first sub if not side and not mobile (side menu like in settings etc) */
-                        //    tb.first().addClass("active");
-                        //}
                     }
                 }
             }
@@ -2874,9 +2858,9 @@ function showAddressQR(address, url, displayname) {
         '   <h2>' + dn +'</h2>' +
         '    <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/api/Site/qrimg?wallet=' + address +'" width="205" height="205"/></div>' +
         '        <div class="qrDepoInfo">' +
-        '            <span class="qrDepoInst d-none">Scan the QR-code to deposit the funds or use the address below.</span>' +
+        '            <span class="qrDepoInst d-none">' + gh_hScanDepositToFund +'</span>' +
         '            <span class="qrDepoAddressTtl">' +
-        '               <b id="pAddLbl" data-text="Wallet Address">Wallet Address</b>' +
+        '               <b id="pAddLbl" data-text="Wallet Address">' + gl_pWalletAddress +'</b>' +
         '               <a href="' + url + '" class="link-icon" target="_blank"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>View Blockchain</a>' +
         '            </span>' +
         '            <div class="qrinput_clip_wrp"><input id="divAddress" class="qrDepoAddress mfs70" value="' + address + '" onclick="selectAll()" readonly /><a href="javascript:void(0)" onclick="copyTextToClipboard(this,\'' + address +'\')"><svg class="icon-files"><use xlink:href="/content/icons/icons.svg#icon-files"></use></svg></a></div>' +
@@ -4840,7 +4824,7 @@ function contextHoverMenuSearch(x) {
 
             if (!!x.value) {
                 let listTitle = x0("#cSwitchListTtl");
-                listTitle.innerText = defaultGroupTitle;
+                listTitle.innerText = gl_AllAccounts;
             }
         
         }

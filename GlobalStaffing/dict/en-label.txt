@@ -1,4 +1,50 @@
-﻿#buttons
+﻿#common
+Settings	Settings
+Sign out	Sign out
+PIN code	PIN code
+Password	Password
+Email Code	Email Code
+SMS Code	SMS CodVerifye
+Token	Token
+Two-Factor Authentication	Two-Factor Authentication
+two-Factor authentication token	two-Factor authentication token
+Two-factor Authentication Restarted	Two-factor Authentication Restarted.
+security questions	security questions
+SMS Verification code	SMS Verification code
+Email Verification code	Email Verification code
+Paying amount	Paying amount
+Please enter	Please enter 
+Dashboard	Dashboard
+Pay & Transfer	Pay & Transfer
+Deposit	Deposit
+Onetime Deposit	Onetime Deposit
+Recipients	Recipients
+Gift Cards	Gift Cards
+Quick Access	Quick Access
+Withdrawal	Withdrawal
+Switch Account	Switch Account
+All Accounts	All Accounts
+Recent Accounts	Recent Accounts
+Leave account	Leave account
+Available Balance	Available Balance
+Unexpected Error	Unexpected Error!
+Error	Error!
+Save Successful	Save Successful
+Service Fee	Service Fee
+Tax Fee	Tax Fee
+Fee Escrow	Fee Escrow
+Are you sure you want to proceed	Are you sure you want to proceed?
+Clear All	Clear All
+Balance Updated	Balance Updated
+Your new account balance	Your new account balance
+Your old account balance	Your old account balance
+
+
+Language	Language
+English	English	
+
+
+#buttons
 Transfer	Transfer
 Cancel	Cancel
 Close	Close
@@ -84,8 +130,8 @@ Link a Bank Account	Link a Bank Account
 #placeholders
 pName	Name...
 pSendWyre Mask	SendWyre Mask
-pWalletAddress	Wallet Address...
-pWalletAddress2	Destination Addresss...
+pWalletAddress	Wallet Address
+pWalletAddress2	Destination Addresss
 pWalletBitpay	Bitpay Invoice
 pWalletDynamic	Dynamic Wallets
 pAccount Name	Account Name
@@ -93,22 +139,22 @@ hidden	hidden
 pSearch	Search...
 pOptional	optional
 pOptional2	(optional)
-pLimitAmount	Limit Amount...
-pSearchBanks	Search Banks...
-pSearchWallets	Search Wallets...
-pSearchApps	Search Apps...
-pSearchCards	Search Cards...
-pSearchDeposit	Search Deposits...
-pFromDate	From date...
-pToDate	To date...
+pLimitAmount	Limit Amount
+pSearchBanks	Search Banks
+pSearchWallets	Search Wallets
+pSearchApps	Search Apps
+pSearchCards	Search Cards
+pSearchDeposit	Search Deposits
+pFromDate	From Date
+pToDate	To Date
 pConfirmPass	Confirm Password
 pEmailCode	Email Code
 pSMSCode	SMS Code
-pAnswer	Answer...
-pPayee	Search Payees...
-pCustomer	Search Customers...
-pAddress	Search Addresses...
-pWire	Search Wires...
+pAnswer	Answer
+pPayee	Search Payees
+pCustomer	Search Customers
+pAddress	Search Addresses
+pWire	Search Wires
 pTranID	Transaction ID
 pInvoice	Invoice ID
 
@@ -243,42 +289,6 @@ Your Name	Your Name
 Your Email Address	Your Email Address
 Your Message	Your Message
 
-#common
-PIN code	PIN code
-Password	Password
-Email Code	Email Code
-SMS Code	SMS CodVerifye
-Token	Token
-Two-Factor Authentication	Two-Factor Authentication
-two-Factor authentication token	two-Factor authentication token
-Two-factor Authentication Restarted	Two-factor Authentication Restarted.
-security questions	security questions
-SMS Verification code	SMS Verification code
-Email Verification code	Email Verification code
-Paying amount	Paying amount
-Please enter	Please enter 
-Dashboard	Dashboard
-Pay & Transfer	Pay & Transfer
-Deposit	Deposit
-Onetime Deposit	Onetime Deposit
-Recipients	Recipients
-Gift Cards	Gift Cards
-Quick Access	Quick Access
-Withdrawal	Withdrawal
-Switch Account	Switch Account
-Available Balance	Available Balance
-Unexpected Error	Unexpected Error!
-Error	Error!
-Save Successful	Save Successful
-Service Fee	Service Fee
-Tax Fee	Tax Fee
-Fee Escrow	Fee Escrow
-Are you sure you want to proceed	Are you sure you want to proceed?
-
-Language	Language
-English	English	
-
-
 
 #depositSchedule
 Not Active - Amount needed	Not Active - Amount needed
@@ -300,7 +310,6 @@ Public	Public
 Internal	Internal
 Sales	Sales
 Transfer Limits	Transfer Limits
-Settings	Settings
 Transfer Privacy	Transfer Privacy
 Anonymous	Anonymous
 Split Transfers	Split Transfers

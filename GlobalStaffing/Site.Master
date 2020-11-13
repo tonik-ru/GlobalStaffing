@@ -562,22 +562,35 @@
 
     <script>
         /* DICTIONARY FOR SCRIPT FILES */
-        /* general */
+
+        /* ****LABELS*****/
+        /* common */
         const gl_Remove = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Remove")%>';
         const gl_Cancel = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cancel")%>';
         const gl_Save = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save")%>';
         const gl_Close = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Close")%>';
-
-        /* common */
         const gl_2faRestarted = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Two-factor Authentication Restarted")%>';
         const gl_proceedQuestion = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Are you sure you want to proceed")%>';
         const gl_notapplicable = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "not applicable")%>';
+        const gl_Settings = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Settings")%>';
+        const gl_Signout = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Sign out")%>';
+        const gl_AllAccounts = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "All Accounts")%>';
+        const gl_RecentAccounts = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recent Accounts")%>';
+        const gl_ClearAll = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Clear All")%>';
+        const gl_Search = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search")%>';
+        const gl_Accounts = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Accounts")%>';
+        const gl_Leaveaccount = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Leave account")%>';
+        const gl_BalanceUpdated = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Balance Updated")%>';
+        const gl_balancenew = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Your new account balance")%>';
+        const gl_balanceold = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Your old account balance")%>';
+
+        /* choices */
+        const gl_All = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "All")%>';
 
         /* placeholders */
         const gl_pWalletDynamic = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pWalletDynamic")%>';
         const gl_pWalletAddress = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pWalletAddress")%>';
         const gl_pWalletBitpay = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pWalletBitpay")%>';
-
 
         /* accounts */
         const gl_removeAccount = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAccount")%>';
@@ -587,6 +600,17 @@
 
         /* pay */
         const gl_payeeRemoval = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payee Removal")%>';
+
+        /* Billing */
+        const gl_Billing = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Billing")%>';
+
+        /* Deposit */
+        const gh_hScanDepositToFund = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "hScanDepositToFund")%>';
+
+
+        /* ****ERRORS*****/
+        const ge_Oops = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Err, "Oops")%>';
+
     </script>
 
     <asp:PlaceHolder runat="server" ID="phCSSBottom">

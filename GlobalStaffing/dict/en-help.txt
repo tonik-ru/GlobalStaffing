@@ -53,3 +53,6 @@ accountState	Account is in XXX state
 verifyMobileRequest	Please verify your phone number in case we detect suspicious activity.
 addPayeeInfo	You can add a new payee in payees management settings<br>or by clicking the button below
 addWireIfno	You can add a wire address in payees management settings<br>or by clicking the button below.
+
+#deposit
+hScanDepositToFund	Scan the QR-code to deposit the funds or use the address below.
