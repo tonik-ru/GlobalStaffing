@@ -108,10 +108,10 @@ Public MustInherit Class HandlerBase
                     End If
 
                     Await instance.RunAsync().ConfigureAwait(False)
-                    instance.Dispose()
                 Finally
                     If instance IsNot Nothing Then
                         TaskList.Remove(instance)
+                        instance.Dispose()
                     End If
                     Service1.DecrementWorkingThreads(id)
                 End Try
