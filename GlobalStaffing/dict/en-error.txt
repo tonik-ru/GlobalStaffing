@@ -100,3 +100,5 @@ loginPass1	Password cannot be blank
 loginPass2	Password don't match
 loginPass3	Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit
 quetionRequired	Security Questions are required
+Your transfer request couldn't get processed	Your transfer request couldn't get processed
+Not Enough Funds	Not Enough Funds

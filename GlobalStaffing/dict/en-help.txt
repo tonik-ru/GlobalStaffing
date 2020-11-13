@@ -53,6 +53,14 @@ accountState	Account is in XXX state
 verifyMobileRequest	Please verify your phone number in case we detect suspicious activity.
 addPayeeInfo	You can add a new payee in payees management settings<br>or by clicking the button below
 addWireIfno	You can add a wire address in payees management settings<br>or by clicking the button below.
+h2faEnter	Please enter a 2FA token key
 
 #deposit
 hScanDepositToFund	Scan the QR-code to deposit the funds or use the address below.
+
+#pay
+hConfirmChargePT1	Please confirm a charge of
+hConfirmChargePT2	to replenish your Fee Account and complete this transaction.
+
+#misc
+hDontWorryMinute	Don't worry, this may take a minute.

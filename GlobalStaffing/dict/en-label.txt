@@ -6,6 +6,7 @@ Password	Password
 Email Code	Email Code
 SMS Code	SMS CodVerifye
 Token	Token
+Confirm	Confirm
 Two-Factor Authentication	Two-Factor Authentication
 two-Factor authentication token	two-Factor authentication token
 Two-factor Authentication Restarted	Two-factor Authentication Restarted.
@@ -128,7 +129,7 @@ Link a Bank Account	Link a Bank Account
 
 
 #placeholders
-pName	Name...
+pName	Name
 pSendWyre Mask	SendWyre Mask
 pWalletAddress	Wallet Address
 pWalletAddress2	Destination Addresss
@@ -136,7 +137,7 @@ pWalletBitpay	Bitpay Invoice
 pWalletDynamic	Dynamic Wallets
 pAccount Name	Account Name
 hidden	hidden
-pSearch	Search...
+pSearch	Search
 pOptional	optional
 pOptional2	(optional)
 pLimitAmount	Limit Amount
@@ -157,6 +158,7 @@ pAddress	Search Addresses
 pWire	Search Wires
 pTranID	Transaction ID
 pInvoice	Invoice ID
+pChooseState	Choose a state
 
 #dashboard
 Fund Card	Fund Card
@@ -188,6 +190,7 @@ Receiving Amount	Receiving Amount
 Processing fee will apply	Processing fee will apply
 Last Paid Date	Last Paid Date
 Last Paid Amount	Last Paid Amount
+Transfer Failed	Transfer Failed
 
 #account
 removeAccount	Are you sure you want to remove your account?
@@ -200,6 +203,7 @@ Wallet Address Archive	Wallet Address Archive
 Profiles	Profiles
 Accounts	Accounts
 Deposits	Deposits
+Account Activity	Account Activity
 coin-exchange	coin-exchange
 anonymous-exchange	anonymous-exchange
 Debit Card	Debit Card
@@ -376,8 +380,8 @@ Paid	Paid
 Withdrew	Withdrew
 Used	Used
 Payee Removal	Payee Removal
-
-
+Recipient Confirmation	Recipient Confirmation
+Fee Charge Confirmation	Fee Charge Confirmation
 #schedule
 Start Date	Start Date
 Stop Date	Stop Date
@@ -622,5 +626,6 @@ User	User
 Detail	Detail
 Score	Score
 
-
+#misc
+clipboardSuccess	Copied to Clipboard
 

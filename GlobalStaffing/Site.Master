@@ -198,7 +198,7 @@
         });
 
     </script>
-    <div class="loadingAnimation animated fadeIn"></div>
+    <div class="loadingAnimation animated fadeIn" data-text="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "hDontWorryMinute") %>"></div>
     <div class="progress-line"></div>
     <form runat="server">
 
@@ -534,25 +534,25 @@
             }
         });
 
-        window['isUpdateAvailable']
-            .then(isAvailable => {
+        //window['isUpdateAvailable']
+        //    .then(isAvailable => {
                 
-                if (isAvailable) {
-                    let deviceClass = 'cache-update slideInRight';
-                    if(isMobile) {
-                        deviceClass = 'mcache-update slideInUp'
-                    }
+        //        if (isAvailable) {
+        //            let deviceClass = 'cache-update slideInRight';
+        //            if(isMobile) {
+        //                deviceClass = 'mcache-update slideInUp'
+        //            }
 
-                    const gsMenu = `<div class="${deviceClass} animated-fast">
-                                            <div class="df flex-dc flex-hc">
-                                                <h5>New Update Available! Reload the webapp or click Update button to see the latest changes</h5>
-                                                <a class="btn btn-primary" onclick="location.reload()">Update</a>
-                                            </div>
-                                        </div>`;
+        //            const gsMenu = `<div class="${deviceClass} animated-fast">
+        //                                    <div class="df flex-dc flex-hc">
+        //                                        <h5>New Update Available! Reload the webapp or click Update button to see the latest changes</h5>
+        //                                        <a class="btn btn-primary" onclick="location.reload()">Update</a>
+        //                                    </div>
+        //                                </div>`;
 
-                    body.insertAdjacentHTML('beforeend', gsMenu);
-                }
-            });
+        //            body.insertAdjacentHTML('beforeend', gsMenu);
+        //        }
+        //    });
     </script>
 
     <link rel="stylesheet" href="/Content/animate.css" media="print" onload="this.media='all'">

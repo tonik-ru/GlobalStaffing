@@ -253,7 +253,9 @@ Public Class mergeResource
             out.Append("const gl_Remove = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Remove") & """; ")
             out.Append("const gl_Cancel = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cancel") & """; ")
             out.Append("const gl_Save = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") & """; ")
+            out.Append("const gl_Confirm = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Confirm") & """; ")
             out.Append("const gl_Close = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Close") & """; ")
+            out.Append("const gl_2fa = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Two-Factor Authentication") & """; ")
             out.Append("const gl_2faRestarted = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Two-factor Authentication Restarted") & """; ")
             out.Append("const gl_proceedQuestion = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Are you sure you want to proceed") & """; ")
             out.Append("const gl_notapplicable = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "not applicable") & """; ")
@@ -268,30 +270,54 @@ Public Class mergeResource
             out.Append("const gl_BalanceUpdated = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Balance Updated") & """; ")
             out.Append("const gl_balancenew = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Your new account balance") & """; ")
             out.Append("const gl_balanceold = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Your old account balance") & """; ")
+            out.Append("const gl_Fee = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fee") & """; ")
+            out.Append("const gl_Activate = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Activate") & """; ")
+            out.Append("const gl_Deactivate = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Deactivate") & """; ")
+            out.Append("const gl_PayingAmount = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Paying amount") & """; ")
+            out.Append("const gl_Token = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Token") & """; ")
+
+
             'choices 
             out.Append("const gl_All = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "All") & """; ")
+
+            'buttons 
+            out.Append("const gl_ViewBlockchain = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "View Blockchain") & """; ")
 
             'placeholders 
             out.Append("const gl_pWalletDynamic = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pWalletDynamic") & """; ")
             out.Append("const gl_pWalletAddress = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pWalletAddress") & """; ")
             out.Append("const gl_pWalletBitpay = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pWalletBitpay") & """; ")
+            out.Append("const gl_pChooseState = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pChooseState") & """; ")
 
             'accounts 
             out.Append("const gl_removeAccount = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAccount") & """; ")
             out.Append("const gl_removeWalletTitle = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeWalletTitle") & """; ")
             out.Append("const gl_removeAppTitle = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAppTitle") & """; ")
             out.Append("const gl_removeBankTitle = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeBankTitle") & """; ")
+            out.Append("const gl_AccountActivity = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Account Activity") & """; ")
 
             'pay
             out.Append("const gl_payeeRemoval = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payee Removal") & """; ")
+            out.Append("const gl_RecipientConfirmation = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recipient Confirmation") & """; ")
+            out.Append("const gl_TransferFailed = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer Failed") & """; ")
+            out.Append("const gl_feeChargeConfirm = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fee Charge Confirmation") & """; ")
+            out.Append("const gh_hConfirmChargePT1 = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "hConfirmChargePT1") & """; ")
+            out.Append("const gh_hConfirmChargePT2 = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "hConfirmChargePT2") & """; ")
+
             'Billing 
             out.Append("const gl_Billing = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Billing") & """; ")
+
+            'Misc 
+            out.Append("const gl_clipboardSuccess = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "clipboardSuccess") & """; ")
+            out.Append("const gh_h2faEnter = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "h2faEnter") & """; ")
 
             'Deposit 
             out.Append("const gh_hScanDepositToFund = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "hScanDepositToFund") & """; ")
 
             'ERRORS
             out.Append("const ge_Oops = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Err, "Oops") & """; ")
+            out.Append("const ge_transferReqFailed = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Err, "Your transfer request couldn't get processed") & """; ")
+            out.Append("const ge_NotEnoughFunds = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Err, "Not Enough Funds") & """; ")
             out.AppendLine("")
         Catch ex As Exception
             Debug.Print(ex.ToString)

@@ -2861,12 +2861,12 @@ function showAddressQR(address, url, displayname) {
         '            <span class="qrDepoInst d-none">' + gh_hScanDepositToFund +'</span>' +
         '            <span class="qrDepoAddressTtl">' +
         '               <b id="pAddLbl" data-text="Wallet Address">' + gl_pWalletAddress +'</b>' +
-        '               <a href="' + url + '" class="link-icon" target="_blank"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>View Blockchain</a>' +
+        '               <a href="' + url + '" class="link-icon" target="_blank"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>' + gl_ViewBlockchain +'</a>' +
         '            </span>' +
         '            <div class="qrinput_clip_wrp"><input id="divAddress" class="qrDepoAddress mfs70" value="' + address + '" onclick="selectAll()" readonly /><a href="javascript:void(0)" onclick="copyTextToClipboard(this,\'' + address +'\')"><svg class="icon-files"><use xlink:href="/content/icons/icons.svg#icon-files"></use></svg></a></div>' +
         '    </div>' +
         '</div></div>' +
-        '<div class="editModuleFooter widget"> <a href="/Transactions?w=' + address +'" class="btn btn-primary minw40">Account Activity</a> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-danger">Close</a> </div>';
+        '<div class="editModuleFooter widget"> <a href="/Transactions?w=' + address + '" class="btn btn-primary minw40">' + gl_AccountActivity + '</a> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-danger">' + gl_Cancel +'</a> </div>';
 
     overlayBox.setup({
         content: content,
@@ -2883,8 +2883,6 @@ function showAddressQR(address, url, displayname) {
 
     return false
 }
-
-
 
 function feeValidateV2(data) {
     head.ready(["jquery"], function () {
@@ -2923,10 +2921,10 @@ function feeValidateV2(data) {
                 }
                 localStorage.setItem("confirmMessage", JSON.stringify(cStore));
 
-                popIt("form", "single", 420, "Recipient Confirmation", {
+                popIt("form", "single", 420, gl_RecipientConfirmation, {
                     icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                     text: "<span class='db text-center'>" + d1.confirmMessage + "</span>",
-                    footlink: [{ name: "Confirm", onclick: "feeValidateV2(\"confirmedMessage\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
+                    footlink: [{ name: gl_Confirm, onclick: "feeValidateV2(\"confirmedMessage\")" }, { name: gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
                 }, "", true);
 
                 return false;
@@ -2950,22 +2948,19 @@ function feeValidateV2(data) {
             return true;
         } else if (result == "fail") {
             if (message != "")
-                popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. " + message);
+                popIt("message", "danger", 430, gl_TransferFailed, ge_transferReqFailed + " " + message);
             else
-                popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Not Enough Funds.");
+                popIt("message", "danger", 430, gl_TransferFailed, ge_transferReqFailed + ". " + ge_NotEnoughFunds + ".");
         } else if (result == "confirm") {
-            popIt("form", "single", 440, "Fee Charge Confirmation", {
+            popIt("form", "single", 440, gl_feeChargeConfirm, {
                 icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
-                text: "<span class='db text-center'>Please confirm a charge of <b>" + formatter(needed) + "</b> to replenish your Fee Account and complete this transaction.</span>",
-                footlink: [{ name: "Confirm", onclick: "pa(\"" + pass + "\", true)" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
+                text: "<span class='db text-center'>" + gh_hConfirmChargePT1 + " <b>" + formatter(needed) + "</b> " + gh_hConfirmChargePT2 +"</span>",
+                footlink: [{ name: gl_Confirm, onclick: "pa(\"" + pass + "\", true)" }, { name: gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
             }, "", true);
         }
 
     });
 }
-
-
-
 
 
 
@@ -2995,10 +2990,10 @@ function feeValidate(a) {
                 }
                 localStorage.setItem("confirmMessage", JSON.stringify(cStore));
 
-                popIt("form", "single", 440, "Recipient Confirmation", {
+                popIt("form", "single", 440, gl_RecipientConfirmation, {
                     icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
-                    text: "<span class='db text-center'>" + a.confirmMessage +"</span>",
-                    footlink: [{ name: "Confirm", onclick: "feeValidate(\"confirmedMessage\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
+                    text: "<span class='db text-center'>" + a.confirmMessage + "</span>",
+                    footlink: [{ name: gl_Confirm, onclick: "feeValidate(\"confirmedMessage\")" }, { name: gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
                 }, "", true);
 
                 return false;
@@ -3019,14 +3014,14 @@ function feeValidate(a) {
             return true;
         } else if (result == "fail") {
             if (a.message != "")
-                popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. " + a.message);
+                popIt("message", "danger", 430, gl_TransferFailed, ge_transferReqFailed + ". " + a.message);
             else
-                popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Not Enough Funds.");
+                popIt("message", "danger", 430, gl_TransferFailed, ge_transferReqFailed + ". " + ge_NotEnoughFunds);
         } else if (result == "confirm") {
-            popIt("form", "single", 440, "Fee Charge Confirmation", {
+            popIt("form", "single", 440, gl_feeChargeConfirm, {
                 icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
-                text: "<span class='db text-center'>Please confirm a charge of <b>" + formatter(needed) + "</b> to replenish your Fee Account and complete this transaction.</span>",
-                footlink: [{ name: "Confirm", onclick: "show2fa(\"popItPassObject\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }],
+                text: "<span class='db text-center'>" + hConfirmChargePT1 + " <b>" + formatter(needed) + "</b> " + hConfirmChargePT2 + "</span>",
+                footlink: [{ name: gl_Confirm, onclick: "show2fa(\"popItPassObject\")" }, { name: gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }],
                 passObject: btnDataset
             }, "", true);
         }
@@ -3057,8 +3052,6 @@ function validateForm(element) {
     }
     return pass;
 }
-
-
 
 /* PROCESS ACTION */
 var s2fatmr;
@@ -4161,11 +4154,11 @@ function tcPopulate(data) {
         }
     }
     if (transfers_send_fee) {
-        transfers_send_fee.innerText = "Fee: " + formatter(fromFees);
+        transfers_send_fee.innerText = gl_Fee + ": " + formatter(fromFees);
         transfers_send_fee.style.display = "block";
     }
     if (transfers_receive_fee) {
-        transfers_receive_fee.innerText = "Fee: " + formatter(toFees);
+        transfers_receive_fee.innerText = gl_Fee + ": " + formatter(toFees);
         transfers_receive_fee.style.display = "block";
     }
 
@@ -4249,7 +4242,7 @@ function clipBoard(x) {
     }
     navigator.clipboard.writeText(x.value).then(function () {
         var saveVal = x.value;
-        x.value = "Copied to Clipboard";
+        x.value = gl_clipboardSuccess;
         x.classList.add("copied");
         setTimeout(function () {
             x.value = saveVal;
@@ -4267,7 +4260,7 @@ function copyTextToClipboard(obj, text) {
     }
     var saveVal = obj.innerHTML;
     navigator.clipboard.writeText(text).then(function () {
-        //obj.innerHTML = 'Copied';
+        obj.setAttribute("data-cliptext", gl_clipboardSuccess)
         obj.classList.add("clipCopied");
         setTimeout(function () {
             obj.classList.remove("clipCopied");
@@ -4275,7 +4268,7 @@ function copyTextToClipboard(obj, text) {
             //obj.innerHTML = saveVal;
         }, 1500);
     }, function (err) {
-        alert('Could not copy');
+        //alert('Could not copy');
     });
 }
 
@@ -4385,11 +4378,11 @@ function changeActive(o, type, id, flag) {
             success: function (data) {
                 if (flag == 0) {
                     o.closest(".gridRow").classList.add("deactive");
-                    o.innerHTML = "Activate";
+                    o.innerHTML = gl_Activate;
                     o.setAttribute("onclick", "changeActive(this,'" + type + "', '" + id + "',1)");
                 } else {
                     o.closest(".gridRow").classList.remove("deactive");
-                    o.innerHTML = "Deactivate";
+                    o.innerHTML = gl_Deactivate;
                     o.setAttribute("onclick", "changeActive(this,'" + type + "', '" + id + "',0)");
                 }
                 loading ? loading.classList.remove("visible") : void 0;
@@ -4520,7 +4513,7 @@ function popIt(type, style, size, title, content, extra, inner) {
         }
     }
 
-    var pFoot = "<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>Close</a>";
+    var pFoot = "<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>" + gl_Close + "</a>";
     if (content && typeof content == "object") {
         if (content.footlink) {
             pFoot = "";
@@ -4587,7 +4580,6 @@ function popIt(type, style, size, title, content, extra, inner) {
         });
     }
 }
-
 
 var recSearchTmr;
 function searchTable(x) {
@@ -5023,7 +5015,7 @@ function renderStates(data) {
         } else {
             var opt = document.createElement('option');
             opt.value = "";
-            opt.innerHTML = "Choose a state";
+            opt.innerHTML = gl_pChooseState;
             cboState.appendChild(opt);
             cboState.removeAttribute("readonly");
             for (var i = 0; i < states.length; i++) {
@@ -5587,7 +5579,7 @@ var show2faPopup = {
                     form +
                     "</form>" +
                     "</div>" +
-                    "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>" +
+                    "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>" + gl_Confirm + "</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>" + gl_Cancel + "</a> </div>" +
                     "</div>";
                 "</div>";
                 $("body").append(ob + obc);
@@ -5611,129 +5603,129 @@ var show2faPopup = {
                 formatCurrency();
                 activeLoad();
             } else {
-                const type = set2fa.type || "";
-                const sendAmount = localStorage.getItem('sendAmount') || "";
-                let saCnfrm = "";
-                if (sendAmount != "") {
-                    saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + formatter(sendAmount) + "</b></span>"
-                }
+                //const type = set2fa.type || "";
+                //const sendAmount = localStorage.getItem('sendAmount') || "";
+                //let saCnfrm = "";
+                //if (sendAmount != "") {
+                //    saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>" + gl_PayingAmount +" <b class='db text-center'>" + formatter(sendAmount) + "</b></span>"
+                //}
 
-                if (type != "none") {
-                    var text = "<h2>Two-Factor Authentication</h2>" + saCnfrm + "<p>Please enter a 2FA token key</p>";
-                    var form = "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='Token...' value='' autocomplete='off'/>";
-                    var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
+                //if (type != "none") {
+                //    var text = "<h2>" + gl_2fa + "</h2>" + saCnfrm + "<p>" + gh_h2faEnter +"</p>";
+                //    var form = "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='" + gl_Token +"' value='' autocomplete='off'/>";
+                //    var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
 
-                    $(".s2fa_bg").remove();
-                    $(".s2fa_box").remove();
+                //    $(".s2fa_bg").remove();
+                //    $(".s2fa_box").remove();
 
-                    /* hide overlaybox */
-                    $(".OverlayBoxBG").addClass("d-none");
-                    $(".OverlayBoxWrapper").addClass("d-none");
+                //    /* hide overlaybox */
+                //    $(".OverlayBoxBG").addClass("d-none");
+                //    $(".OverlayBoxWrapper").addClass("d-none");
 
-                    if (set2fa.content == "") {
-                        if (type == "password") {
-                            text = "<h2>Password Required</h2>" + saCnfrm + "<p>Please enter your password</p>";
-                            form = "<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round s__2' placeholder='Password' value='' autocomplete='off'/>";
-                        } else if (type == "pin") {
-                            text = "<h2>Pin Required</h2>" + saCnfrm + "<p>Please enter your PIN code</p>";
-                            form = "<input type='password' pattern='[0 - 9] *' id='txtPin' name='txtPin' class='form-control AlignCenter border-round s__2' placeholder='Pin Code' value='' autocomplete='off'/>";
-                        } else if (type == "2fa-pin") {
-                            text = "<h2>Authentication Needed</h2>" + saCnfrm + "<p>Please enter your two-Factor authentication token and your PIN code</p>";
-                            form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                "<input type='password'  pattern='[0 - 9] *' id='txtPin' name='txtPin' class='form-control AlignCenter border-round s__2' placeholder='Pin Code' value='' autocomplete='off'/>";
-                        } else if (type == "resetQuestions") {
-                            set2fa.width = 420;
-                            let hkyc = x0("#hkyc");
-                            let kycID = 1;
-                            if (hkyc) {
-                                kycID = hkyc.value;
-                            }
+                //    if (set2fa.content == "") {
+                //        if (type == "password") {
+                //            text = "<h2>Password Required</h2>" + saCnfrm + "<p>Please enter your password</p>";
+                //            form = "<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round s__2' placeholder='Password' value='' autocomplete='off'/>";
+                //        } else if (type == "pin") {
+                //            text = "<h2>Pin Required</h2>" + saCnfrm + "<p>Please enter your PIN code</p>";
+                //            form = "<input type='password' pattern='[0 - 9] *' id='txtPin' name='txtPin' class='form-control AlignCenter border-round s__2' placeholder='Pin Code' value='' autocomplete='off'/>";
+                //        } else if (type == "2fa-pin") {
+                //            text = "<h2>Authentication Needed</h2>" + saCnfrm + "<p>Please enter your two-Factor authentication token and your PIN code</p>";
+                //            form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                //                "<input type='password'  pattern='[0 - 9] *' id='txtPin' name='txtPin' class='form-control AlignCenter border-round s__2' placeholder='Pin Code' value='' autocomplete='off'/>";
+                //        } else if (type == "resetQuestions") {
+                //            set2fa.width = 420;
+                //            let hkyc = x0("#hkyc");
+                //            let kycID = 1;
+                //            if (hkyc) {
+                //                kycID = hkyc.value;
+                //            }
 
-                            text = "<h2>Security Questions Reset</h2><p>To continue, please enter the codes sent to you by SMS and Email, and provide our 2FA token.</p>";
-                            form = "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round s__2 req' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtToken' name='txtToken' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
-                        } else if (type == "accountsExport") {
+                //            text = "<h2>Security Questions Reset</h2><p>To continue, please enter the codes sent to you by SMS and Email, and provide our 2FA token.</p>";
+                //            form = "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round s__2 req' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                //                "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                //                "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtToken' name='txtToken' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
+                //        } else if (type == "accountsExport") {
 
-                            icon = "";
-                            set2fa.width = 450;
+                //            icon = "";
+                //            set2fa.width = 450;
 
-                            text = "<h2>Wallet Export</h2><p>To continue, please answer security questions, enter the codes sent to you by SMS and Email, and provide your 2FA token.</p>";
-                            form = "";
-                            if (localStorage.getItem("qFields")) {
-                                let qFields = JSON.parse(localStorage.getItem("qFields"));
-                                form += "<hr><div class='qFields mt-4 dt w100 mb-4'>"
-                                qFields.forEach(function (q, index) {
-                                    form += "<label class='fs90 t-6'>" + q + "</label>";
-                                    form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round s__2 tiny req mb-3' autocomplete='new-password' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
-                                });
-                                form += "</div><hr class='mb-4 mt--1 p-r'>";
-                                localStorage.removeItem("qFields");
-                            }
-                            form += "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtToken' name='txtToken' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
-                        } else if (type == "reset2fa") {
+                //            text = "<h2>Wallet Export</h2><p>To continue, please answer security questions, enter the codes sent to you by SMS and Email, and provide your 2FA token.</p>";
+                //            form = "";
+                //            if (localStorage.getItem("qFields")) {
+                //                let qFields = JSON.parse(localStorage.getItem("qFields"));
+                //                form += "<hr><div class='qFields mt-4 dt w100 mb-4'>"
+                //                qFields.forEach(function (q, index) {
+                //                    form += "<label class='fs90 t-6'>" + q + "</label>";
+                //                    form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round s__2 tiny req mb-3' autocomplete='new-password' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
+                //                });
+                //                form += "</div><hr class='mb-4 mt--1 p-r'>";
+                //                localStorage.removeItem("qFields");
+                //            }
+                //            form += "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                //                "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                //                "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtToken' name='txtToken' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
+                //        } else if (type == "reset2fa") {
 
-                            icon = "";
-                            set2fa.width = 450;
+                //            icon = "";
+                //            set2fa.width = 450;
 
-                            text = "<h2>2FA Reset</h2><p>To continue, please answer security questions and enter the codes sent to you by SMS and Email.</p>";
-                            if (localStorage.getItem("qFields")) {
-                                let qFields = JSON.parse(localStorage.getItem("qFields"));
-                                form = "<hr><div class='qFields mt-4 dt w100 mb-4'>"
-                                qFields.forEach(function (q, index) {
-                                    form += "<label class='fs90 t-6'>" + q + "</label>";
-                                    form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round s__2 tiny req mb-3' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
-                                });
-                                form += "</div><hr class='mb-4 mt--1 p-r'>";
-                                localStorage.removeItem("qFields");
-                            }
-                            form += "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                                "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round s__2 req' placeholder='Email Code' value='' autocomplete='off'/>";
-                        }
-                        content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
-                            "<div class='s2fa_content text-center'>" +
-                            icon +
-                            text +
-                            "<form name='frm2fa' id='frm2fa' autocomplete='off'>" +
-                            form +
-                            "</form>" +
-                            "</div>" +
-                            "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
-                    } else {
-                        content = set2fa.content;
-                    }
-
-
-                    var ob = "<div class='s2fa_bg'></div>";
-                    var obc = "<div class='s2fa_box animated zoomIn animated-fast  " + set2fa.customclass + "'>" +
-                        "<div class='s2fa_boxinr'>" +
-                        content +
-                        "</div>";
-                    "</div>";
-                    $("body").append(ob + obc);
-
-                    if ($.isFunction(set2fa.onOpen)) {
-                        set2fa.onOpen.call(this);
-                    }
-
-                    setTimeout(function () {
-                        show2faPopup.resize();
-                        show2faPopup.setsize();
-                        show2faPopup.resize();
-                        show2faPopup.setsize();
-                    }, 0);
+                //            text = "<h2>2FA Reset</h2><p>To continue, please answer security questions and enter the codes sent to you by SMS and Email.</p>";
+                //            if (localStorage.getItem("qFields")) {
+                //                let qFields = JSON.parse(localStorage.getItem("qFields"));
+                //                form = "<hr><div class='qFields mt-4 dt w100 mb-4'>"
+                //                qFields.forEach(function (q, index) {
+                //                    form += "<label class='fs90 t-6'>" + q + "</label>";
+                //                    form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round s__2 tiny req mb-3' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
+                //                });
+                //                form += "</div><hr class='mb-4 mt--1 p-r'>";
+                //                localStorage.removeItem("qFields");
+                //            }
+                //            form += "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                //                "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round s__2 req' placeholder='Email Code' value='' autocomplete='off'/>";
+                //        }
+                //        content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                //            "<div class='s2fa_content text-center'>" +
+                //            icon +
+                //            text +
+                //            "<form name='frm2fa' id='frm2fa' autocomplete='off'>" +
+                //            form +
+                //            "</form>" +
+                //            "</div>" +
+                //            "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
+                //    } else {
+                //        content = set2fa.content;
+                //    }
 
 
-                    catchEnterKey(true);
-                    qTipLoad();
-                    fancyScroll();
-                    formatCurrency();
-                    activeLoad();
-                } else {
-                    close2fa(true);
-                }
+                //    var ob = "<div class='s2fa_bg'></div>";
+                //    var obc = "<div class='s2fa_box animated zoomIn animated-fast  " + set2fa.customclass + "'>" +
+                //        "<div class='s2fa_boxinr'>" +
+                //        content +
+                //        "</div>";
+                //    "</div>";
+                //    $("body").append(ob + obc);
+
+                //    if ($.isFunction(set2fa.onOpen)) {
+                //        set2fa.onOpen.call(this);
+                //    }
+
+                //    setTimeout(function () {
+                //        show2faPopup.resize();
+                //        show2faPopup.setsize();
+                //        show2faPopup.resize();
+                //        show2faPopup.setsize();
+                //    }, 0);
+
+
+                //    catchEnterKey(true);
+                //    qTipLoad();
+                //    fancyScroll();
+                //    formatCurrency();
+                //    activeLoad();
+                //} else {
+                //    close2fa(true);
+                //}
             }
 
 
@@ -5915,14 +5907,6 @@ function close2fa(run) {
     if ($.isFunction(set2fa.onClose)) {
         set2fa.onClose.call(this, r);
     }
-    //if ($(".OverlayBoxWrapper").length == 0) {
-    //    $('body, html').removeClass('hideScrollBar');
-    //    localStorage.removeItem('sendAmount');
-    //}
-    //$(window).unbind("resize.s2faResizing");
-    //$(window).unbind("scroll.s2faScroll");
-    //catchEnterKey($(".OverlayBox").length > 0);
-
 }
 
 function autocompleteActions() {
