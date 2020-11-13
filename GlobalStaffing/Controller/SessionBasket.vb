@@ -2544,9 +2544,11 @@ Public Class SessionBasket
         Dim availableWallet As Decimal = SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat
         Dim availableUSDC As Decimal = CoinRates.ConvertAmountAsync(fromWallet.CoinCode, "USDC", availableWallet).GetAwaiter.GetResult
 
-        If availableForFee - fees < Customer.feeReplenishMin Then
-            If fees - availableForFee >= Customer.feeReplenishAmount Then
-                need = Math.Ceiling((fees - availableForFee) * 100) / 100
+        Dim gasPrice As Decimal = GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)
+
+        If availableForFee - fees - (gasPrice * 2) < Customer.feeReplenishMin Then
+            If fees + (gasPrice * 2) - availableForFee >= Customer.feeReplenishAmount Then
+                need = Math.Ceiling((fees + (gasPrice * 2) - availableForFee) * 100) / 100
             ElseIf Customer.feeReplenishAmount > availableUSDC Then
                 need = availableUSDC
             Else
@@ -2554,7 +2556,6 @@ Public Class SessionBasket
             End If
         End If
 
-        Dim gasPrice As Decimal = GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)
         If need > 0 AndAlso need < gasPrice * 2 Then
             need = gasPrice * 2
         End If
