@@ -114,6 +114,7 @@ Public Class mergeResource
                 End If
             Next
             If resourceType = ResourceType.TopJS Then
+                Web.HttpContext.Current.Items("dictlanguage") = langCode
                 output.Append(LanguageConstants(langCode))
             End If
 
