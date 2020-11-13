@@ -11,6 +11,7 @@ Public Class ScheduleHandler
     Private Property Profiles As List(Of DestinationProfile)
 
     Protected Overrides Async Function RunAsync() As Task
+        SubTask.Enter("RunAsync")
         Try
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetSchedules", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
@@ -24,10 +25,13 @@ Public Class ScheduleHandler
             End If
         Catch ex As Exception
             Logger.Log("ScheduleHandler.RunAsync", ex)
+        Finally
+            SubTask.Exit()
         End Try
     End Function
 
     Private Async Function ProcessScheduleAsync(S As Schedule) As Task
+        SubTask.Enter("ProcessScheduleAsync")
         Try
             If S.NextTransaction <= Now Then
                 Dim P = Profiles.FirstOrDefault(Function(x) x.ID = S.ProfileID)
@@ -127,6 +131,8 @@ Public Class ScheduleHandler
             End If
         Catch ex As Exception
             Logger.Log("ScheduleHandler.ProcessScheduleAsync", ex)
+        Finally
+            SubTask.Exit()
         End Try
     End Function
 

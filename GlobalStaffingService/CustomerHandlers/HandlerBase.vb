@@ -85,6 +85,8 @@ Public MustInherit Class HandlerBase
     Protected Shared ReadOnly Property LastRun As New Dictionary(Of String, Long)
     Protected Shared ReadOnly Property LastDateRun As New Dictionary(Of String, Date)
 
+    Public Shared ReadOnly TaskList As New List(Of HandlerBase)
+
     Private Shared Async Function RunAsync(Of T As {HandlerBase, New})(R As DataRow) As Task
         Await RunAsync(GetType(T), R).ConfigureAwait(False)
     End Function
@@ -93,8 +95,11 @@ Public MustInherit Class HandlerBase
             Dim id As Integer = GlobalStaffing.Common.ConvertInteger(R("id"))
             If Not Service1.isPaused(id) Then
                 Service1.IncrementWorkingThreads(id)
+                Dim instance As HandlerBase = Nothing
                 Try
-                    Dim instance As HandlerBase = Activator.CreateInstance(T)
+                    instance = Activator.CreateInstance(T)
+                    TaskList.Add(instance)
+                    instance.StartTime = Now
                     instance.Init(R)
 
                     If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
@@ -105,6 +110,9 @@ Public MustInherit Class HandlerBase
                     Await instance.RunAsync().ConfigureAwait(False)
                     instance.Dispose()
                 Finally
+                    If instance IsNot Nothing Then
+                        TaskList.Remove(instance)
+                    End If
                     Service1.DecrementWorkingThreads(id)
                 End Try
             End If
@@ -389,6 +397,24 @@ Public MustInherit Class HandlerBase
         End Try
     End Function
 
+    Public Property TaskName As String
+    Public Property StartTime As Date
+    Friend Property SubTask As New TaskStack
+
+    Friend Class TaskStack
+        Public itemList As List(Of String)
+        Public Function Enter(subTask As String) As Integer
+            itemList.Add(subTask)
+            Return itemList.Count
+        End Function
+        Public Sub [Exit]()
+            itemList.RemoveAt(itemList.Count - 1)
+        End Sub
+        Public Overrides Function ToString() As String
+            Return String.Join(" > ", itemList)
+        End Function
+
+    End Class
 
 #Region "IDisposable Support"
     Private disposedValue As Boolean ' To detect redundant calls

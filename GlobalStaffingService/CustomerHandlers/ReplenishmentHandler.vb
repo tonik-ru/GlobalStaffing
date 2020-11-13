@@ -15,8 +15,9 @@ Public Class ReplenishmentHandler
     Shared sendLock As New Threading.SemaphoreSlim(1, 1)
 
     Protected Overrides Async Function RunAsync() As Task
-        If Not GasPriceHandler.GasPriceReady Then Return
+        SubTask.Enter("RunAsync")
         Try
+            If Not GasPriceHandler.GasPriceReady Then Return
 
             If isIntermediateReplenishmentAvailable Then
                 For Each App In Apps.Where(Function(x) x.autoReplinish = True AndAlso x.bankName <> "BTC" AndAlso x.exchangeID = ExchangeService.Exchange.None AndAlso x.cardExternalID = "")
@@ -51,6 +52,8 @@ Public Class ReplenishmentHandler
 
         Catch ex As Exception
             Logger.Log("ReplenishmentHandler.RunAsync", ex)
+        Finally
+            SubTask.Exit()
         End Try
     End Function
 
@@ -138,16 +141,135 @@ Public Class ReplenishmentHandler
     End Function
 
     Private Async Function CheckGasWallet(TargetAddress As String, SourceProfileID As Integer) As Task(Of Boolean)
-        If exchangeReplenishTime > DateTime.MinValue AndAlso exchangeReplenishTime.AddMinutes(20) > Now Then
-            Return False
-        End If
+        SubTask.Enter("CheckGasWallet")
+        Try
+            If exchangeReplenishTime > DateTime.MinValue AndAlso exchangeReplenishTime.AddMinutes(20) > Now Then
+                Return False
+            End If
 
-        Dim reader = New AppSettingsReader()
+            Dim reader = New AppSettingsReader()
 
-        Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(TargetAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
-        Dim fiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethBalance).ConfigureAwait(False)
+            Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(TargetAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
+            Dim fiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethBalance).ConfigureAwait(False)
 
-        If fiatAmount < 300 Then
+            If fiatAmount < 300 Then
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+                Dim DT As DataTable
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@customerID", CustomerID))
+                params.Add(New SqlParameter("@type", -1))
+                params.Add(New SqlParameter("@fromDt", Now.AddHours(-3)))
+                params.Add(New SqlParameter("@toWallet", TargetAddress))
+                DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", params.ToArray).ConfigureAwait(False)
+
+                If DT.Select("confirmStatus in (1,4,5,6,7,8)").Count > 0 Then
+                    'another replenish transaction already in progress
+                    Return True
+                End If
+
+                fiatAmount = 600
+                'ethBalance = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, fiatAmount)
+
+                Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
+                Dim Profile = dsProfiles.Tables(0).Select("id = " & SourceProfileID).Select(Function(x) New GlobalStaffing.DestinationProfile(x)).First
+
+
+                Dim client As New ExchangeService.TokensExchangeServiceClient
+                Dim res As DateTime = Await client.GetEstimatedFinishDateAsync(fiatAmount, 1).ConfigureAwait(False)
+
+                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower)
+                Dim fromAccount As New GlobalStaffing.Account With {.Type = CheckingWallet.typeID, .AppID = CheckingWallet.appID}
+                Dim estimatedFee = GlobalStaffing.SessionBasket.GetTransferFee(Customer, fromAccount, Nothing, Profile.ID, coin, ethBalance, ethcoin, ethcoin, fiatAmount, False, GlobalStaffing.eTransferSpeed.Auto, 1, False)
+
+                Dim span As New TimeSpan(res.Ticks)
+                span = span.Subtract(New TimeSpan(Now.Ticks))
+
+
+
+                'Dim reserveAmount As GlobalStaffing.DataItem = GlobalStaffing.ReservePoolMgr.CalculateReserveAmount(fiatAmount,
+                '                                                                         "USD",
+                '                                                                         estimatedFee,
+                '                                                                         Profile.Type,
+                '                                                                         GlobalStaffing.eTransactionType.Vendor,
+                '                                                                         Profile.toAddress,
+                '                                                                         CheckingWallet.CoinCode,
+                '                                                                         "ETH",
+                '                                                                         Profile.Anonymous,
+                '                                                                         Profile.withdrawExchangeID)
+
+                'If reserveAmount.Value > 0 Then
+                '    Dim ress As List(Of GlobalStaffing.ReserveAmount) = Await GlobalStaffing.ReservePoolMgr.GetReserve(CustomerID, reserveID, reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0).ConfigureAwait(False)
+
+                '    If ress Is Nothing Then
+                '        Throw New Exception("Not enough reserve to replenish gas wallet.")
+                '    End If
+                'End If
+
+
+                params.Clear()
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", 0))
+                params.Add(New SqlParameter("@customerID", CustomerID))
+                params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor)) 'vendor
+                params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+                params.Add(New SqlParameter("@fromWallet", CheckingWallet.address))
+                params.Add(New SqlParameter("@toWallet", Profile.toAddress))
+                params.Add(New SqlParameter("@fromCoinCode", CheckingWallet.CoinCode))
+                params.Add(New SqlParameter("@toCoinCode", "ETH"))
+
+                params.Add(New SqlParameter("@fromAmountFiat", fiatAmount))
+                'params.Add(New SqlParameter("@toAmount", Math.Round(ethBalance, 8)))
+                'params.Add(New SqlParameter("@toAmountFixed", 1))
+
+
+                params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
+                params.Add(New SqlParameter("@confirmStatus", 1))
+                params.Add(New SqlParameter("@confirmDate", Now))
+                params.Add(New SqlParameter("@createBy", DBNull.Value))
+                params.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
+
+                params.Add(New SqlParameter("@timeToComplete", span.Ticks))
+                params.Add(New SqlParameter("@estimateFee", estimatedFee.SendingFee))
+
+                DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
+                Dim transactionID As Integer = DT.Rows(0).Item("id")
+
+                'Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GlobalStaffing.ReservePoolMgr.ReserveLock(CustomerID, reserveID)
+                'If reserves IsNot Nothing Then
+                '    Await GlobalStaffing.ReservePoolMgr.SaveReserveLock(CustomerID, transactionID, reserves).ConfigureAwait(False)
+                '    GlobalStaffing.ReservePoolMgr.ReserveLock(CustomerID, 0) = Nothing
+                'End If
+
+
+                Dim PrivateInvoice = New GlobalStaffing.Invoice With {.Items = New List(Of GlobalStaffing.InvoiceItem)}
+
+                PrivateInvoice.AddressID = Profile.addressID
+                PrivateInvoice.ExchangeFee = 0 'reqParams("hExchangeFee")
+                PrivateInvoice.NetworkFee = 0 'reqParams("hNetworkFee")
+                Dim newItem As New GlobalStaffing.InvoiceItem
+                newItem.Item = Profile.Name
+                newItem.Price = fiatAmount
+                newItem.Qty = 1
+                newItem.Description = ""
+                PrivateInvoice.Items.Add(newItem)
+
+                PrivateInvoice.Save(CN, 1, transactionID, CustomerID)
+
+                exchangeReplenishTime = Now
+            End If
+
+            Return True
+        Finally
+            SubTask.Exit()
+        End Try
+
+    End Function
+
+    Private Async Function CheckExchangeReserve(SourceProfileID As Integer) As Task(Of Boolean)
+        SubTask.Enter("CheckExchangeReserve")
+        Try
+
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
             Dim DT As DataTable
@@ -155,252 +277,145 @@ Public Class ReplenishmentHandler
             params.Add(New SqlParameter("@customerID", CustomerID))
             params.Add(New SqlParameter("@type", -1))
             params.Add(New SqlParameter("@fromDt", Now.AddHours(-3)))
-            params.Add(New SqlParameter("@toWallet", TargetAddress))
+            params.Add(New SqlParameter("@profileID", SourceProfileID))
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", params.ToArray).ConfigureAwait(False)
 
             If DT.Select("confirmStatus in (1,4,5,6,7,8)").Count > 0 Then
                 'another replenish transaction already in progress
                 Return True
+            ElseIf DT.Select("confirmStatus = 2 and createDate > '" & Now.AddMinutes(-30) & "'").Count > 0 Then
+                'another replenishment finished but binance might not reflect the new balance yet
+                Return True
             End If
 
-            fiatAmount = 600
-            'ethBalance = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, fiatAmount)
-
-            Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
-            Dim Profile = dsProfiles.Tables(0).Select("id = " & SourceProfileID).Select(Function(x) New GlobalStaffing.DestinationProfile(x)).First
-
-
-            Dim client As New ExchangeService.TokensExchangeServiceClient
-            Dim res As DateTime = Await client.GetEstimatedFinishDateAsync(fiatAmount, 1).ConfigureAwait(False)
-
-            Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower)
-            Dim fromAccount As New GlobalStaffing.Account With {.Type = CheckingWallet.typeID, .AppID = CheckingWallet.appID}
-            Dim estimatedFee = GlobalStaffing.SessionBasket.GetTransferFee(Customer, fromAccount, Nothing, Profile.ID, coin, ethBalance, ethcoin, ethcoin, fiatAmount, False, GlobalStaffing.eTransferSpeed.Auto, 1, False)
-
-            Dim span As New TimeSpan(res.Ticks)
-            span = span.Subtract(New TimeSpan(Now.Ticks))
-
-
-
-            'Dim reserveAmount As GlobalStaffing.DataItem = GlobalStaffing.ReservePoolMgr.CalculateReserveAmount(fiatAmount,
-            '                                                                         "USD",
-            '                                                                         estimatedFee,
-            '                                                                         Profile.Type,
-            '                                                                         GlobalStaffing.eTransactionType.Vendor,
-            '                                                                         Profile.toAddress,
-            '                                                                         CheckingWallet.CoinCode,
-            '                                                                         "ETH",
-            '                                                                         Profile.Anonymous,
-            '                                                                         Profile.withdrawExchangeID)
-
-            'If reserveAmount.Value > 0 Then
-            '    Dim ress As List(Of GlobalStaffing.ReserveAmount) = Await GlobalStaffing.ReservePoolMgr.GetReserve(CustomerID, reserveID, reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0).ConfigureAwait(False)
-
-            '    If ress Is Nothing Then
-            '        Throw New Exception("Not enough reserve to replenish gas wallet.")
-            '    End If
-            'End If
+            Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = CheckingWallet.CoinCode)
 
 
             params.Clear()
-            params = New List(Of SqlParameter)
-            params.Add(New SqlParameter("@id", 0))
             params.Add(New SqlParameter("@customerID", CustomerID))
-            params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor)) 'vendor
-            params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
-            params.Add(New SqlParameter("@fromWallet", CheckingWallet.address))
-            params.Add(New SqlParameter("@toWallet", Profile.toAddress))
-            params.Add(New SqlParameter("@fromCoinCode", CheckingWallet.CoinCode))
-            params.Add(New SqlParameter("@toCoinCode", "ETH"))
+            DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetReserveExchanges", params.ToArray).ConfigureAwait(False)
 
-            params.Add(New SqlParameter("@fromAmountFiat", fiatAmount))
-            'params.Add(New SqlParameter("@toAmount", Math.Round(ethBalance, 8)))
-            'params.Add(New SqlParameter("@toAmountFixed", 1))
+            Dim subjects As New Dictionary(Of String, ExchangeService.BalanceInfo)
+            Dim dsProfiles As DataSet = Nothing
+            Dim Profile As GlobalStaffing.DestinationProfile = Nothing
 
+            Dim fiatAmount As Decimal = 1500
 
-            params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
-            params.Add(New SqlParameter("@confirmStatus", 1))
-            params.Add(New SqlParameter("@confirmDate", Now))
-            params.Add(New SqlParameter("@createBy", DBNull.Value))
-            params.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
-
-            params.Add(New SqlParameter("@timeToComplete", span.Ticks))
-            params.Add(New SqlParameter("@estimateFee", estimatedFee.SendingFee))
-
-            DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
-            Dim transactionID As Integer = DT.Rows(0).Item("id")
-
-            'Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GlobalStaffing.ReservePoolMgr.ReserveLock(CustomerID, reserveID)
-            'If reserves IsNot Nothing Then
-            '    Await GlobalStaffing.ReservePoolMgr.SaveReserveLock(CustomerID, transactionID, reserves).ConfigureAwait(False)
-            '    GlobalStaffing.ReservePoolMgr.ReserveLock(CustomerID, 0) = Nothing
-            'End If
-
-
-            Dim PrivateInvoice = New GlobalStaffing.Invoice With {.Items = New List(Of GlobalStaffing.InvoiceItem)}
-
-            PrivateInvoice.AddressID = Profile.addressID
-            PrivateInvoice.ExchangeFee = 0 'reqParams("hExchangeFee")
-            PrivateInvoice.NetworkFee = 0 'reqParams("hNetworkFee")
-            Dim newItem As New GlobalStaffing.InvoiceItem
-            newItem.Item = Profile.Name
-            newItem.Price = fiatAmount
-            newItem.Qty = 1
-            newItem.Description = ""
-            PrivateInvoice.Items.Add(newItem)
-
-            PrivateInvoice.Save(CN, 1, transactionID, CustomerID)
-
-            exchangeReplenishTime = Now
-        End If
-
-        Return True
-    End Function
-
-    Private Async Function CheckExchangeReserve(SourceProfileID As Integer) As Task(Of Boolean)
-
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-
-        Dim DT As DataTable
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@customerID", CustomerID))
-        params.Add(New SqlParameter("@type", -1))
-        params.Add(New SqlParameter("@fromDt", Now.AddHours(-3)))
-        params.Add(New SqlParameter("@profileID", SourceProfileID))
-        DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", params.ToArray).ConfigureAwait(False)
-
-        If DT.Select("confirmStatus in (1,4,5,6,7,8)").Count > 0 Then
-            'another replenish transaction already in progress
-            Return True
-        ElseIf DT.Select("confirmStatus = 2 and createDate > '" & Now.AddMinutes(-30) & "'").Count > 0 Then
-            'another replenishment finished but binance might not reflect the new balance yet
-            Return True
-        End If
-
-        Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = CheckingWallet.CoinCode)
-
-
-        params.Clear()
-        params.Add(New SqlParameter("@customerID", CustomerID))
-        DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetReserveExchanges", params.ToArray).ConfigureAwait(False)
-
-        Dim subjects As New Dictionary(Of String, ExchangeService.BalanceInfo)
-        Dim dsProfiles As DataSet = Nothing
-        Dim Profile As GlobalStaffing.DestinationProfile = Nothing
-
-        Dim fiatAmount As Decimal = 1500
-
-        Dim client As New ExchangeService.TokensExchangeServiceClient
-        Dim accounts As ExchangeService.BalanceAccountInfo() = client.ListBinanceBalances(True).Accounts
-        For Each A As ExchangeService.BalanceAccountInfo In accounts
-            Dim affected As Boolean = False
-            For Each B In A.Balances
-                Select Case B.Asset
-                    Case "USDC" ', "USDT", "ETH", "BTC"
-                        If subjects.ContainsKey(A.ApiKey) = False AndAlso B.BalanceUSD < fiatAmount Then
-                            subjects.Add(A.ApiKey, B)
-                            affected = True
-                        End If
-                End Select
+            Dim client As New ExchangeService.TokensExchangeServiceClient
+            Dim accounts As ExchangeService.BalanceAccountInfo() = client.ListBinanceBalances(True).Accounts
+            For Each A As ExchangeService.BalanceAccountInfo In accounts
+                Dim affected As Boolean = False
+                For Each B In A.Balances
+                    Select Case B.Asset
+                        Case "USDC" ', "USDT", "ETH", "BTC"
+                            If subjects.ContainsKey(A.ApiKey) = False AndAlso B.BalanceUSD < fiatAmount Then
+                                subjects.Add(A.ApiKey, B)
+                                affected = True
+                            End If
+                    End Select
+                Next
+                If Not affected Then
+                    subjects.Add(A.ApiKey, Nothing)
+                End If
             Next
-            If Not affected Then
-                subjects.Add(A.ApiKey, Nothing)
-            End If
-        Next
 
-        For Each R As DataRow In DT.Rows
-            If subjects.ContainsKey(R("apiKey")) = False Then
-                Dim res As ExchangeService.GetBalancesResult
+            For Each R As DataRow In DT.Rows
+                If subjects.ContainsKey(R("apiKey")) = False Then
+                    Dim res As ExchangeService.GetBalancesResult
 
-                Try
-                    Dim secretKey As String = GlobalStaffing.Common.GetVaultStringAsync(R("secretKeyID")).GetAwaiter().GetResult()
+                    Try
+                        Dim secretKey As String = GlobalStaffing.Common.GetVaultStringAsync(R("secretKeyID")).GetAwaiter().GetResult()
 
-                    res = client.GetBalances(New ExchangeService.GetBalancesRequest _
+                        res = client.GetBalances(New ExchangeService.GetBalancesRequest _
                                         With {.Exchange = ExchangeService.Exchange.Binance,
                                                 .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = R("apiKey"), .ApiSecret = secretKey},
                                                 .Proxy = New ExchangeService.ProxyAccount With {.RawData = R("proxy").ToString},
                                                 .ResolveDepositAddress = True
                                         })
 
-                    Dim affected As Boolean = False
-                    For Each B In res.Balances
-                        Select Case B.Asset
-                            Case "USDC" ', "USDT", "ETH", "BTC"
-                                If subjects.ContainsKey(R("apiKey")) = False AndAlso B.BalanceUSD < fiatAmount Then
-                                    subjects.Add(R("apiKey"), B)
-                                    affected = True
-                                End If
-                        End Select
-                    Next
-                    If Not affected Then
-                        subjects.Add(R("apiKey"), Nothing)
-                    End If
-                Catch ex As Exception
-                    Logger.Log("ReplenishmentHandler.CheckExchangeReserve", "Failed to get balance - " & R("apiKey") & " - " & ex.ToString)
-                End Try
-            End If
-        Next
+                        Dim affected As Boolean = False
+                        For Each B In res.Balances
+                            Select Case B.Asset
+                                Case "USDC" ', "USDT", "ETH", "BTC"
+                                    If subjects.ContainsKey(R("apiKey")) = False AndAlso B.BalanceUSD < fiatAmount Then
+                                        subjects.Add(R("apiKey"), B)
+                                        affected = True
+                                    End If
+                            End Select
+                        Next
+                        If Not affected Then
+                            subjects.Add(R("apiKey"), Nothing)
+                        End If
+                    Catch ex As Exception
+                        Logger.Log("ReplenishmentHandler.CheckExchangeReserve", "Failed to get balance - " & R("apiKey") & " - " & ex.ToString)
+                    End Try
+                End If
+            Next
 
-        Dim availableBalance = GlobalStaffing.SessionBasket.AvailableFunds(CustomerID, CheckingWallet.address, CheckingWallet.CoinCode).availableFiat
+            Dim availableBalance = GlobalStaffing.SessionBasket.AvailableFunds(CustomerID, CheckingWallet.address, CheckingWallet.CoinCode).availableFiat
 
-        For Each pair In subjects
-            If pair.Value Is Nothing Then
-                Continue For
-            End If
+            For Each pair In subjects
+                If pair.Value Is Nothing Then
+                    Continue For
+                End If
 
-            If dsProfiles Is Nothing Then
-                dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
-                Profile = dsProfiles.Tables(0).Select("id = " & SourceProfileID).Select(Function(x) New GlobalStaffing.DestinationProfile(x)).FirstOrDefault
-            End If
+                If dsProfiles Is Nothing Then
+                    dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
+                    Profile = dsProfiles.Tables(0).Select("id = " & SourceProfileID).Select(Function(x) New GlobalStaffing.DestinationProfile(x)).FirstOrDefault
+                End If
 
-            availableBalance -= fiatAmount
+                availableBalance -= fiatAmount
 
-            If availableBalance < 1 Then
-                Logger.Log("ReplenishmentHandler.CheckExchangeReserve", "Failed to to replenish Exchange - " & pair.Value.Account & ". wallet: " & pair.Value.DepositAddress)
-                Exit For
-            End If
+                If availableBalance < 1 Then
+                    Logger.Log("ReplenishmentHandler.CheckExchangeReserve", "Failed to to replenish Exchange - " & pair.Value.Account & ". wallet: " & pair.Value.DepositAddress)
+                    Exit For
+                End If
 
-            params.Clear()
-            params = New List(Of SqlParameter)
-            params.Add(New SqlParameter("@id", 0))
-            params.Add(New SqlParameter("@customerID", CustomerID))
-            params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor)) 'vendor
-            params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
-            params.Add(New SqlParameter("@fromWallet", CheckingWallet.address))
-            params.Add(New SqlParameter("@toWallet", pair.Value.DepositAddress))
-            params.Add(New SqlParameter("@fromCoinCode", CheckingWallet.CoinCode))
-            params.Add(New SqlParameter("@toCoinCode", pair.Value.Asset))
+                params.Clear()
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", 0))
+                params.Add(New SqlParameter("@customerID", CustomerID))
+                params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor)) 'vendor
+                params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+                params.Add(New SqlParameter("@fromWallet", CheckingWallet.address))
+                params.Add(New SqlParameter("@toWallet", pair.Value.DepositAddress))
+                params.Add(New SqlParameter("@fromCoinCode", CheckingWallet.CoinCode))
+                params.Add(New SqlParameter("@toCoinCode", pair.Value.Asset))
 
-            params.Add(New SqlParameter("@fromAmountFiat", fiatAmount))
-            'params.Add(New SqlParameter("@toAmount", Math.Round(ethBalance, 8)))
-            'params.Add(New SqlParameter("@toAmountFixed", 1))
-
-
-            params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
-            params.Add(New SqlParameter("@confirmStatus", 1))
-            params.Add(New SqlParameter("@confirmDate", Now))
-            params.Add(New SqlParameter("@createBy", DBNull.Value))
-            params.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
-
-            DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
-            Dim transactionID As Integer = DT.Rows(0).Item("id")
+                params.Add(New SqlParameter("@fromAmountFiat", fiatAmount))
+                'params.Add(New SqlParameter("@toAmount", Math.Round(ethBalance, 8)))
+                'params.Add(New SqlParameter("@toAmountFixed", 1))
 
 
-            Dim PrivateInvoice = New GlobalStaffing.Invoice With {.Items = New List(Of GlobalStaffing.InvoiceItem)}
+                params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
+                params.Add(New SqlParameter("@confirmStatus", 1))
+                params.Add(New SqlParameter("@confirmDate", Now))
+                params.Add(New SqlParameter("@createBy", DBNull.Value))
+                params.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
 
-            PrivateInvoice.AddressID = Profile.addressID
-            PrivateInvoice.ExchangeFee = 0 'reqParams("hExchangeFee")
-            PrivateInvoice.NetworkFee = 0 'reqParams("hNetworkFee")
-            Dim newItem As New GlobalStaffing.InvoiceItem
-            newItem.Item = Profile.Name
-            newItem.Price = fiatAmount
-            newItem.Qty = 1
-            newItem.Description = ""
-            PrivateInvoice.Items.Add(newItem)
+                DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
+                Dim transactionID As Integer = DT.Rows(0).Item("id")
 
-            PrivateInvoice.Save(CN, 1, transactionID, CustomerID)
-        Next
 
-        Return True
+                Dim PrivateInvoice = New GlobalStaffing.Invoice With {.Items = New List(Of GlobalStaffing.InvoiceItem)}
+
+                PrivateInvoice.AddressID = Profile.addressID
+                PrivateInvoice.ExchangeFee = 0 'reqParams("hExchangeFee")
+                PrivateInvoice.NetworkFee = 0 'reqParams("hNetworkFee")
+                Dim newItem As New GlobalStaffing.InvoiceItem
+                newItem.Item = Profile.Name
+                newItem.Price = fiatAmount
+                newItem.Qty = 1
+                newItem.Description = ""
+                PrivateInvoice.Items.Add(newItem)
+
+                PrivateInvoice.Save(CN, 1, transactionID, CustomerID)
+            Next
+
+            Return True
+        Finally
+            SubTask.Exit()
+        End Try
+
     End Function
 End Class

@@ -11,349 +11,412 @@ Public Class InterestWalletHandler
     Private Shared lastUpdated As New Dictionary(Of Integer, Date)
 
     Protected Overrides Async Function RunAsync() As Task
-        Dim currentTransaction As InvestTransaction = Nothing
-        If Not GasPriceHandler.GasPriceReady Then Return
+        SubTask.Enter("RunAsync")
         Try
-            If StartDate > Now Then Return
 
-            Dim tList = Await LoadTransactions(5).ConfigureAwait(False) ' Load interest transactions in progress step 5
-            For Each T In tList
-                If Service1.isPaused(CustomerID) Then Return
-                currentTransaction = T
-                Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
-                'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
-                If W Is Nothing Then
-                    Await CancelTransactionWithError(T, Nothing, Nothing, "Invest app not found").ConfigureAwait(False)
-                    Return
-                End If
-                Await ProcessTransaction5(currentTransaction, W.App).ConfigureAwait(False)
-            Next
+            Dim currentTransaction As InvestTransaction = Nothing
+            If Not GasPriceHandler.GasPriceReady Then Return
+            Try
+                If StartDate > Now Then Return
 
-            tList = Await LoadTransactions(4).ConfigureAwait(False) ' Load interest transactions in progress
-            For Each T In tList
-                If Service1.isPaused(CustomerID) Then Return
-                currentTransaction = T
-                Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
-                'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
-                If W Is Nothing Then
-                    Await CancelTransactionWithError(T, Nothing, Nothing, "Invest account not found").ConfigureAwait(False)
-                    Return
-                End If
-                Await ProcessTransaction4(currentTransaction, W.App).ConfigureAwait(False)
-            Next
-
-            tList = Await LoadTransactions(1).ConfigureAwait(False) ' Load pending interest transactions
-            For Each T In tList
-                If Service1.isPaused(CustomerID) Then Return
-                currentTransaction = T
-                Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
-                'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
-                If W Is Nothing Then
-                    Await CancelTransactionWithError(T, Nothing, Nothing, "Interest account not found").ConfigureAwait(False)
-                    Return
-                End If
-                Await ProcessTransaction(currentTransaction, W.App).ConfigureAwait(False)
-            Next
-
-        Catch ex As Exception
-            Logger.Log("InterestWalletHandler.RunAsync", ex)
-        End Try
-        Try
-            Dim udt As DateTime
-            If Not lastUpdated.TryGetValue(CustomerID, udt) OrElse (udt < Today AndAlso Now.Hour >= 5) Then ' Called once a day at 5am or on restart service
-                Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestBalances", New SqlParameter() {New SqlParameter("@customerID", CustomerID)})
-                Dim Accounts = DT.Select.Select(Function(x) New InvestBalance(x)).ToList
-                For Each W In Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.InterestWalet AndAlso x.App IsNot Nothing)
-                    If Not String.IsNullOrEmpty(W.App.InvestAccessKey) AndAlso Not String.IsNullOrEmpty(W.App.InvestAccountID) Then
-                        Dim acc = Accounts.FirstOrDefault(Function(x) x.accountID = W.ID)
-                        If acc Is Nothing Then
-                            acc = New InvestBalance() With {.accountID = W.ID, .id = -1, .updateDate = Today.AddDays(-1)}
-                            Accounts.Add(acc)
-                        End If
-                        Select Case W.App.InvestTypeID
-                            Case eInvestAccountType.CoinLoan
-                                Await UpdateBalanceCoinLoan(W, acc).ConfigureAwait(False)
-                        End Select
+                Dim tList = Await LoadTransactions(5).ConfigureAwait(False) ' Load interest transactions in progress step 5
+                For Each T In tList
+                    If Service1.isPaused(CustomerID) Then Return
+                    currentTransaction = T
+                    Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
+                    'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
+                    If W Is Nothing Then
+                        Await CancelTransactionWithError(T, Nothing, Nothing, "Invest app not found").ConfigureAwait(False)
+                        Return
                     End If
+                    Await ProcessTransaction5(currentTransaction, W.App).ConfigureAwait(False)
                 Next
-                lastUpdated(CustomerID) = Now
-            End If
-        Catch ex As Exception
-            Logger.Log("InterestWalletHandler.RunAsync", ex)
+
+                tList = Await LoadTransactions(4).ConfigureAwait(False) ' Load interest transactions in progress
+                For Each T In tList
+                    If Service1.isPaused(CustomerID) Then Return
+                    currentTransaction = T
+                    Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
+                    'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
+                    If W Is Nothing Then
+                        Await CancelTransactionWithError(T, Nothing, Nothing, "Invest account not found").ConfigureAwait(False)
+                        Return
+                    End If
+                    Await ProcessTransaction4(currentTransaction, W.App).ConfigureAwait(False)
+                Next
+
+                tList = Await LoadTransactions(1).ConfigureAwait(False) ' Load pending interest transactions
+                For Each T In tList
+                    If Service1.isPaused(CustomerID) Then Return
+                    currentTransaction = T
+                    Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
+                    'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
+                    If W Is Nothing Then
+                        Await CancelTransactionWithError(T, Nothing, Nothing, "Interest account not found").ConfigureAwait(False)
+                        Return
+                    End If
+                    Await ProcessTransaction(currentTransaction, W.App).ConfigureAwait(False)
+                Next
+
+            Catch ex As Exception
+                Logger.Log("InterestWalletHandler.RunAsync", ex)
+            End Try
+            Try
+                Dim udt As DateTime
+                If Not lastUpdated.TryGetValue(CustomerID, udt) OrElse (udt < Today AndAlso Now.Hour >= 5) Then ' Called once a day at 5am or on restart service
+                    Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestBalances", New SqlParameter() {New SqlParameter("@customerID", CustomerID)})
+                    Dim Accounts = DT.Select.Select(Function(x) New InvestBalance(x)).ToList
+                    For Each W In Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.InterestWalet AndAlso x.App IsNot Nothing)
+                        If Not String.IsNullOrEmpty(W.App.InvestAccessKey) AndAlso Not String.IsNullOrEmpty(W.App.InvestAccountID) Then
+                            Dim acc = Accounts.FirstOrDefault(Function(x) x.accountID = W.ID)
+                            If acc Is Nothing Then
+                                acc = New InvestBalance() With {.accountID = W.ID, .id = -1, .updateDate = Today.AddDays(-1)}
+                                Accounts.Add(acc)
+                            End If
+                            Select Case W.App.InvestTypeID
+                                Case eInvestAccountType.CoinLoan
+                                    Await UpdateBalanceCoinLoan(W, acc).ConfigureAwait(False)
+                            End Select
+                        End If
+                    Next
+                    lastUpdated(CustomerID) = Now
+                End If
+            Catch ex As Exception
+                Logger.Log("InterestWalletHandler.RunAsync", ex)
+            End Try
+        Finally
+            SubTask.Exit()
         End Try
     End Function
 
     Private Function LoadTransactions(confirmStatus As Integer) As Task(Of List(Of InvestTransaction))
-        Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@customerID", CustomerID))
-        pList.Add(New SqlParameter("@type", -1))
-        pList.Add(New SqlParameter("@status", confirmStatus))
-        Return LoadTransactions(pList)
+        SubTask.Enter("LoadTransactions(Integer)")
+        Try
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@type", -1))
+            pList.Add(New SqlParameter("@status", confirmStatus))
+            Return LoadTransactions(pList)
+        Finally
+            SubTask.Exit()
+        End Try
     End Function
     Private Async Function LoadTransactions(pList As List(Of SqlParameter)) As Task(Of List(Of InvestTransaction))
-        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestTransaction", pList.ToArray).ConfigureAwait(False)
-        Return DT.Select().Select(Function(x) New InvestTransaction(x)).ToList
+        SubTask.Enter("LoadTransactions(List)")
+        Try
+            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestTransaction", pList.ToArray).ConfigureAwait(False)
+            Return DT.Select().Select(Function(x) New InvestTransaction(x)).ToList
+        Finally
+            SubTask.Exit()
+        End Try
     End Function
 
     Private Async Function ProcessTransaction(T As InvestTransaction, A As CustomerApp) As Task
-        Select Case A.InvestTypeID
-            Case eInvestAccountType.CoinLoan
-                Await ProcessCoinLoan(T, A).ConfigureAwait(False)
-            Case Else
-                Await CancelTransactionWithError(T, A, Nothing, "Unknown interest market type").ConfigureAwait(False)
-                Return
-        End Select
+        SubTask.Enter("ProcessTransaction")
+        Try
+            Select Case A.InvestTypeID
+                Case eInvestAccountType.CoinLoan
+                    Await ProcessCoinLoan(T, A).ConfigureAwait(False)
+                Case Else
+                    Await CancelTransactionWithError(T, A, Nothing, "Unknown interest market type").ConfigureAwait(False)
+                    Return
+            End Select
+        Finally
+            SubTask.Exit()
+        End Try
     End Function
 
     Private Async Function ProcessTransaction4(T As InvestTransaction, A As CustomerApp) As Task
-        Select Case A.InvestTypeID
-            Case eInvestAccountType.CoinLoan
-                Await ProcessCoinLoan4(T, A).ConfigureAwait(False)
-            Case Else
-                Await CancelTransactionWithError(T, A, Nothing, "Unknown interest market type").ConfigureAwait(False)
-                Return
-        End Select
+        SubTask.Enter("ProcessTransaction4")
+        Try
+            Select Case A.InvestTypeID
+                Case eInvestAccountType.CoinLoan
+                    Await ProcessCoinLoan4(T, A).ConfigureAwait(False)
+                Case Else
+                    Await CancelTransactionWithError(T, A, Nothing, "Unknown interest market type").ConfigureAwait(False)
+                    Return
+            End Select
+        Finally
+            SubTask.Exit()
+        End Try
     End Function
 
     Private Async Function ProcessTransaction5(T As InvestTransaction, A As CustomerApp) As Task
-        Select Case A.InvestTypeID
-            Case eInvestAccountType.CoinLoan
-                Await ProcessCoinLoan5(T, A).ConfigureAwait(False)
-            Case Else
-                Await CancelTransactionWithError(T, A, Nothing, "Unknown interest market type").ConfigureAwait(False)
-                Return
-        End Select
+        SubTask.Enter("ProcessTransaction5")
+        Try
+            Select Case A.InvestTypeID
+                Case eInvestAccountType.CoinLoan
+                    Await ProcessCoinLoan5(T, A).ConfigureAwait(False)
+                Case Else
+                    Await CancelTransactionWithError(T, A, Nothing, "Unknown interest market type").ConfigureAwait(False)
+                    Return
+            End Select
+        Finally
+            SubTask.Exit()
+        End Try
     End Function
 
     Private Async Function CancelTransactionWithError(T As InvestTransaction, A As CustomerApp, Acc As CustomerAccount, errText As String) As Task
-        T.confirmStatus = 3
-        Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@id", T.id))
-        pList.Add(New SqlParameter("@customerID", CustomerID))
-        'If A IsNot Nothing Then
-        '    pList.Add(New SqlParameter("@appID", A.ID))
-        'Else
-        '    pList.Add(New SqlParameter("@appID", DBNull.Value))
-        'End If
-        If Acc IsNot Nothing Then
-            pList.Add(New SqlParameter("@accountID", Acc.ID))
-        Else
-            pList.Add(New SqlParameter("@accountID", DBNull.Value))
-        End If
-        pList.Add(New SqlParameter("@confirmStatus", T.confirmStatus))
-        pList.Add(New SqlParameter("@confirmDate", Now))
-        If Not String.IsNullOrEmpty(errText) Then pList.Add(New SqlParameter("@lastError", errText))
-        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
+        SubTask.Enter("CancelTransactionWithError")
+        Try
+            T.confirmStatus = 3
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@id", T.id))
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            'If A IsNot Nothing Then
+            '    pList.Add(New SqlParameter("@appID", A.ID))
+            'Else
+            '    pList.Add(New SqlParameter("@appID", DBNull.Value))
+            'End If
+            If Acc IsNot Nothing Then
+                pList.Add(New SqlParameter("@accountID", Acc.ID))
+            Else
+                pList.Add(New SqlParameter("@accountID", DBNull.Value))
+            End If
+            pList.Add(New SqlParameter("@confirmStatus", T.confirmStatus))
+            pList.Add(New SqlParameter("@confirmDate", Now))
+            If Not String.IsNullOrEmpty(errText) Then pList.Add(New SqlParameter("@lastError", errText))
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
+        Finally
+            SubTask.Exit()
+        End Try
     End Function
 
 #Region "CoinLoan part"
 
     Private Async Function ProcessCoinLoan(T As InvestTransaction, A As CustomerApp) As Task
-        Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
-        If T.typeID = eInvestTransactionType.Deposit Then
-            Dim address = Await api.DepositAddress(T.coinCode).ConfigureAwait(False)
-            Dim W = Wallets.FirstOrDefault(Function(x) x.address = T.fromWallet)
-            If W Is Nothing Then
-                Await CancelTransactionWithError(T, A, W, T.fromWallet & " wallet not found").ConfigureAwait(False)
-                Return
-            End If
-            Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.coinCode.ToLower)
-            If coin Is Nothing Then
-                Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
-                Return
-            End If
-            If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.isEthReplenishmentAvailable Then
-                Dim reserve As Decimal = 0
-                If coin.CoinCode.ToLower = "eth" Then
-                    reserve = T.amount
-                End If
-                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin.CoinCode, "", True).ConfigureAwait(False)
-                If String.IsNullOrEmpty(id) Then
+        SubTask.Enter("ProcessCoinLoan")
+        Try
+
+            Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
+            If T.typeID = eInvestTransactionType.Deposit Then
+                Dim address = Await api.DepositAddress(T.coinCode).ConfigureAwait(False)
+                Dim W = Wallets.FirstOrDefault(Function(x) x.address = T.fromWallet)
+                If W Is Nothing Then
+                    Await CancelTransactionWithError(T, A, W, T.fromWallet & " wallet not found").ConfigureAwait(False)
                     Return
                 End If
-            End If
-            Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, T.id, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing, T.lostTxID, False, False, "invest" & T.id).ConfigureAwait(False)
-            If te.LastError IsNot Nothing AndAlso TypeOf te.LastError Is LostTransactionException Then
-                Dim ex = DirectCast(te.LastError, LostTransactionException)
-                Dim pList As New List(Of SqlParameter)
-                pList.Add(New SqlParameter("@id", T.id))
-                pList.Add(New SqlParameter("@customerID", CustomerID))
-                pList.Add(New SqlParameter("@lostTxID", ex.txID))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
-            End If
-            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                Await CancelTransactionWithError(T, A, W, "Error on SendAsync: " & te?.LastError.Message).ConfigureAwait(False)
-                Return
-            Else
-                Dim pList As New List(Of SqlParameter)
-                pList.Add(New SqlParameter("@id", T.id))
-                pList.Add(New SqlParameter("@customerID", CustomerID))
-                'pList.Add(New SqlParameter("@appID", A.ID))
-                pList.Add(New SqlParameter("@accountID", W.ID))
-                pList.Add(New SqlParameter("@toWallet", address))
-                pList.Add(New SqlParameter("@txID", te.TxID))
-                pList.Add(New SqlParameter("@confirmStatus", 4))
-                pList.Add(New SqlParameter("@confirmDate", Now))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
-            End If
-        ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
-            Dim acc = Await api.GetAccount(A.InvestAccountID).ConfigureAwait(False)
-            If acc IsNot Nothing Then
-                If acc.balance >= T.amount Then
-                    T.marketTxID = Await api.Withdrawal(A.InvestAccountID, T.amount).ConfigureAwait(False)
-
+                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.coinCode.ToLower)
+                If coin Is Nothing Then
+                    Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
+                    Return
+                End If
+                If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.isEthReplenishmentAvailable Then
+                    Dim reserve As Decimal = 0
+                    If coin.CoinCode.ToLower = "eth" Then
+                        reserve = T.amount
+                    End If
+                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin.CoinCode, "", True).ConfigureAwait(False)
+                    If String.IsNullOrEmpty(id) Then
+                        Return
+                    End If
+                End If
+                Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, T.id, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing, T.lostTxID, False, False, "invest" & T.id).ConfigureAwait(False)
+                If te.LastError IsNot Nothing AndAlso TypeOf te.LastError Is LostTransactionException Then
+                    Dim ex = DirectCast(te.LastError, LostTransactionException)
                     Dim pList As New List(Of SqlParameter)
+                    pList.Add(New SqlParameter("@id", T.id))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@lostTxID", ex.txID))
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
+                End If
+                If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                    Await CancelTransactionWithError(T, A, W, "Error on SendAsync: " & te?.LastError.Message).ConfigureAwait(False)
+                    Return
+                Else
+                    Dim pList As New List(Of SqlParameter)
+                    pList.Add(New SqlParameter("@id", T.id))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    'pList.Add(New SqlParameter("@appID", A.ID))
+                    pList.Add(New SqlParameter("@accountID", W.ID))
+                    pList.Add(New SqlParameter("@toWallet", address))
+                    pList.Add(New SqlParameter("@txID", te.TxID))
+                    pList.Add(New SqlParameter("@confirmStatus", 4))
+                    pList.Add(New SqlParameter("@confirmDate", Now))
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
+                End If
+            ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
+                Dim acc = Await api.GetAccount(A.InvestAccountID).ConfigureAwait(False)
+                If acc IsNot Nothing Then
+                    If acc.balance >= T.amount Then
+                        T.marketTxID = Await api.Withdrawal(A.InvestAccountID, T.amount).ConfigureAwait(False)
+
+                        Dim pList As New List(Of SqlParameter)
+                        pList.Add(New SqlParameter("@id", T.id))
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                        'pList.Add(New SqlParameter("@appID", A.ID))
+                        pList.Add(New SqlParameter("@accountID", DBNull.Value))
+                        pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
+                        pList.Add(New SqlParameter("@confirmStatus", 4))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
+                    Else
+                        Await CancelTransactionWithError(T, A, Nothing, "Not enough coins on balance").ConfigureAwait(False)
+                        Return
+                    End If
+                End If
+            End If
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
+    Private Async Function ProcessCoinLoan4(T As InvestTransaction, A As CustomerApp) As Task
+        SubTask.Enter("ProcessCoinLoan4")
+        Try
+
+            Dim newConfirmStatus As Integer
+            Dim pList As New List(Of SqlParameter)
+            Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.coinCode.ToLower)
+            Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
+            If T.typeID = eInvestTransactionType.Deposit Then
+                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
+                If newConfirmStatus <> 4 Then
+                    pList.Add(New SqlParameter("@id", T.id))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    'pList.Add(New SqlParameter("@appID", A.ID))
+                    pList.Add(New SqlParameter("@accountID", DBNull.Value))
+                    If newConfirmStatus = 2 Then
+                        Dim payList = Await api.PaymentList().ConfigureAwait(False)
+                        Dim payment = payList.FirstOrDefault(Function(x) x?.details.hash = T.txID)
+                        If payment IsNot Nothing AndAlso payment.details.confirmations >= payment.details.confirmations_target Then
+                            Dim acc = Await PrepareCoinLoanSubAccount(A, T.coinCode).ConfigureAwait(False)
+                            T.marketTxID = Await api.Deposit(acc, T.amount).ConfigureAwait(False)
+                            pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
+                        Else
+                            Return
+                        End If
+                    ElseIf newConfirmStatus = 3 Then
+                        pList.Add(New SqlParameter("@confirmStatus", 3))
+                    Else
+                        Return
+                    End If
+                    pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
+                    pList.Add(New SqlParameter("@confirmDate", Now))
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray()).ConfigureAwait(False)
+                End If
+            ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
+                Dim mtx = Await api.GetTransaction(T.marketTxID).ConfigureAwait(False)
+                If mtx.completed_at > #1/1/2000# Then
+                    T.marketTxID = Await api.PaymentWithdrawal(T.toWallet, mtx.amount, T.coinCode).ConfigureAwait(False)
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     'pList.Add(New SqlParameter("@appID", A.ID))
                     pList.Add(New SqlParameter("@accountID", DBNull.Value))
                     pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
-                    pList.Add(New SqlParameter("@confirmStatus", 4))
+                    pList.Add(New SqlParameter("@confirmStatus", 5))
                     pList.Add(New SqlParameter("@confirmDate", Now))
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
-                Else
-                    Await CancelTransactionWithError(T, A, Nothing, "Not enough coins on balance").ConfigureAwait(False)
-                    Return
+                ElseIf mtx.cancelled_at > #1/1/2000# Then
+                    Await CancelTransactionWithError(T, A, Nothing, "Cancelled on interest market").ConfigureAwait(False)
                 End If
             End If
-        End If
-    End Function
-
-    Private Async Function ProcessCoinLoan4(T As InvestTransaction, A As CustomerApp) As Task
-        Dim newConfirmStatus As Integer
-        Dim pList As New List(Of SqlParameter)
-        Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.coinCode.ToLower)
-        Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
-        If T.typeID = eInvestTransactionType.Deposit Then
-            newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
-            If newConfirmStatus <> 4 Then
-                pList.Add(New SqlParameter("@id", T.id))
-                pList.Add(New SqlParameter("@customerID", CustomerID))
-                'pList.Add(New SqlParameter("@appID", A.ID))
-                pList.Add(New SqlParameter("@accountID", DBNull.Value))
-                If newConfirmStatus = 2 Then
-                    Dim payList = Await api.PaymentList().ConfigureAwait(False)
-                    Dim payment = payList.FirstOrDefault(Function(x) x?.details.hash = T.txID)
-                    If payment IsNot Nothing AndAlso payment.details.confirmations >= payment.details.confirmations_target Then
-                        Dim acc = Await PrepareCoinLoanSubAccount(A, T.coinCode).ConfigureAwait(False)
-                        T.marketTxID = Await api.Deposit(acc, T.amount).ConfigureAwait(False)
-                        pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
-                    Else
-                        Return
-                    End If
-                ElseIf newConfirmStatus = 3 Then
-                    pList.Add(New SqlParameter("@confirmStatus", 3))
-                Else
-                    Return
-                End If
-                pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
-                pList.Add(New SqlParameter("@confirmDate", Now))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray()).ConfigureAwait(False)
-            End If
-        ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
-            Dim mtx = Await api.GetTransaction(T.marketTxID).ConfigureAwait(False)
-            If mtx.completed_at > #1/1/2000# Then
-                T.marketTxID = Await api.PaymentWithdrawal(T.toWallet, mtx.amount, T.coinCode).ConfigureAwait(False)
-                pList.Add(New SqlParameter("@id", T.id))
-                pList.Add(New SqlParameter("@customerID", CustomerID))
-                'pList.Add(New SqlParameter("@appID", A.ID))
-                pList.Add(New SqlParameter("@accountID", DBNull.Value))
-                pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
-                pList.Add(New SqlParameter("@confirmStatus", 5))
-                pList.Add(New SqlParameter("@confirmDate", Now))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
-            ElseIf mtx.cancelled_at > #1/1/2000# Then
-                Await CancelTransactionWithError(T, A, Nothing, "Cancelled on interest market").ConfigureAwait(False)
-            End If
-        End If
+        Finally
+            SubTask.Exit()
+        End Try
     End Function
 
     Private Async Function ProcessCoinLoan5(T As InvestTransaction, A As CustomerApp) As Task
-        Dim pList As New List(Of SqlParameter)
-        Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
-        If T.typeID = eInvestTransactionType.Deposit Then
-            Await CancelTransactionWithError(T, A, Nothing, "Wrong transaction processing step for CoinLoan").ConfigureAwait(False)
-        ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
-            Dim list = Await api.PaymentList().ConfigureAwait(False)
-            Dim ph = list.FirstOrDefault(Function(x) x.id = T.marketTxID)
-            If ph IsNot Nothing Then
-                If ph.status = "completed" AndAlso ph.details.confirmations >= ph.details.confirmations_target AndAlso Not String.IsNullOrEmpty(ph.details.hash) Then
-                    pList.Add(New SqlParameter("@id", T.id))
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    'pList.Add(New SqlParameter("@appID", A.ID))
-                    pList.Add(New SqlParameter("@accountID", DBNull.Value))
-                    pList.Add(New SqlParameter("@txID", ph.details.hash))
-                    pList.Add(New SqlParameter("@confirmStatus", 2))
-                    pList.Add(New SqlParameter("@confirmDate", Now))
-                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
-                ElseIf ph.status = "cancelled" Then
-                    Await CancelTransactionWithError(T, A, Nothing, "Cancelled withdrawal from interest market")
+        SubTask.Enter("ProcessCoinLoan5")
+        Try
+            Dim pList As New List(Of SqlParameter)
+            Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
+            If T.typeID = eInvestTransactionType.Deposit Then
+                Await CancelTransactionWithError(T, A, Nothing, "Wrong transaction processing step for CoinLoan").ConfigureAwait(False)
+            ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
+                Dim list = Await api.PaymentList().ConfigureAwait(False)
+                Dim ph = list.FirstOrDefault(Function(x) x.id = T.marketTxID)
+                If ph IsNot Nothing Then
+                    If ph.status = "completed" AndAlso ph.details.confirmations >= ph.details.confirmations_target AndAlso Not String.IsNullOrEmpty(ph.details.hash) Then
+                        pList.Add(New SqlParameter("@id", T.id))
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                        'pList.Add(New SqlParameter("@appID", A.ID))
+                        pList.Add(New SqlParameter("@accountID", DBNull.Value))
+                        pList.Add(New SqlParameter("@txID", ph.details.hash))
+                        pList.Add(New SqlParameter("@confirmStatus", 2))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
+                    ElseIf ph.status = "cancelled" Then
+                        Await CancelTransactionWithError(T, A, Nothing, "Cancelled withdrawal from interest market")
+                    End If
                 End If
             End If
-        End If
+        Finally
+            SubTask.Exit()
+        End Try
 
     End Function
 
     Private Async Function PrepareCoinLoanSubAccount(A As CustomerApp, coinCode As String) As Task(Of String)
-        Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
-        Dim accList = Await api.GetAccountList(coinCode, CustomerID.ToString()).ConfigureAwait(False)
-        If accList?.results.Count > 0 Then
-            Return accList.results(0).id
-        End If
-        Dim accID = Await api.CreateAccount(CustomerID.ToString(), coinCode).ConfigureAwait(False)
-        If Not String.IsNullOrEmpty(accID) Then
-            Dim pList As New List(Of SqlParameter)
-            pList.Add(New SqlParameter("@id", A.ID))
-            pList.Add(New SqlParameter("@customerID", CustomerID))
-            pList.Add(New SqlParameter("@groupID", A.groupID))
-            pList.Add(New SqlParameter("@investAccountID", accID))
-            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray).ConfigureAwait(False)
-        End If
-        Return accID
+        SubTask.Enter("PrepareCoinLoanSubAccount")
+        Try
+            Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
+            Dim accList = Await api.GetAccountList(coinCode, CustomerID.ToString()).ConfigureAwait(False)
+            If accList?.results.Count > 0 Then
+                Return accList.results(0).id
+            End If
+            Dim accID = Await api.CreateAccount(CustomerID.ToString(), coinCode).ConfigureAwait(False)
+            If Not String.IsNullOrEmpty(accID) Then
+                Dim pList As New List(Of SqlParameter)
+                pList.Add(New SqlParameter("@id", A.ID))
+                pList.Add(New SqlParameter("@customerID", CustomerID))
+                pList.Add(New SqlParameter("@groupID", A.groupID))
+                pList.Add(New SqlParameter("@investAccountID", accID))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray).ConfigureAwait(False)
+            End If
+            Return accID
+        Finally
+            SubTask.Exit()
+        End Try
     End Function
 
     Private Async Function UpdateBalanceCoinLoan(W As CustomerAccount, A As InvestBalance) As Task
-        Dim api = New CoinLoanApi.ApiClient(W.App.InvestAccessKey, W.App.InvestSecretKey, W.App.InvestUsername, W.App.InvestPassword)
-        Dim acc = Await api.GetAccount(W.App.InvestAccountID).ConfigureAwait(False)
-        Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@id", A.id))
-        pList.Add(New SqlParameter("@accountID", W.ID))
-        A.balance = acc.balance
-        pList.Add(New SqlParameter("@balance", A.balance))
-        A.customerID = CustomerID
-        pList.Add(New SqlParameter("@customerID", CustomerID))
-        If A.updateDate < Today Then
-            A.pendingAccrual += A.dailyAccrual * Math.Floor((Today - A.updateDate.Date).TotalDays)
-        End If
-        If A.marketAccrued <> acc.total_accrued Then
-            If A.nextPayoutDt <= Today Then
-                A.lastAccrualDt = A.nextPayoutDt
-            Else
-                A.lastAccrualDt = Today
+        SubTask.Enter("UpdateBalanceCoinLoan")
+        Try
+            Dim api = New CoinLoanApi.ApiClient(W.App.InvestAccessKey, W.App.InvestSecretKey, W.App.InvestUsername, W.App.InvestPassword)
+            Dim acc = Await api.GetAccount(W.App.InvestAccountID).ConfigureAwait(False)
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@id", A.id))
+            pList.Add(New SqlParameter("@accountID", W.ID))
+            A.balance = acc.balance
+            pList.Add(New SqlParameter("@balance", A.balance))
+            A.customerID = CustomerID
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            If A.updateDate < Today Then
+                A.pendingAccrual += A.dailyAccrual * Math.Floor((Today - A.updateDate.Date).TotalDays)
             End If
-            pList.Add(New SqlParameter("@lastAccrualDt", A.lastAccrualDt))
-            A.accrued += A.pendingAccrual
-            pList.Add(New SqlParameter("@accrued", A.accrued))
-            A.pendingAccrual = 0
-        End If
-        pList.Add(New SqlParameter("@pendingAccrual", A.pendingAccrual))
-        A.marketAccrued = acc.total_accrued
-        pList.Add(New SqlParameter("@marketAccrued", A.marketAccrued))
-        A.marketDailyAccrual = acc.daily_accrual
-        pList.Add(New SqlParameter("@marketDailyAccrual", A.marketDailyAccrual))
-        A.marketPendingAccrual = acc.pending_accrual
-        pList.Add(New SqlParameter("@marketPendingAccrual", A.marketPendingAccrual))
-        A.nextPayoutDt = acc.next_payout_date
-        pList.Add(New SqlParameter("@nextPayoutDt", A.nextPayoutDt))
-        'TODO calculate daily accrual
-        A.dailyAccrual = Math.Floor(1000000 * A.balance * W.investAPR / 36600D) / 1000000D ' daily percent
-        If A.dailyAccrual > A.marketDailyAccrual Then A.dailyAccrual = A.marketDailyAccrual
-        pList.Add(New SqlParameter("@dailyAccrual", A.dailyAccrual))
+            If A.marketAccrued <> acc.total_accrued Then
+                If A.nextPayoutDt <= Today Then
+                    A.lastAccrualDt = A.nextPayoutDt
+                Else
+                    A.lastAccrualDt = Today
+                End If
+                pList.Add(New SqlParameter("@lastAccrualDt", A.lastAccrualDt))
+                A.accrued += A.pendingAccrual
+                pList.Add(New SqlParameter("@accrued", A.accrued))
+                A.pendingAccrual = 0
+            End If
+            pList.Add(New SqlParameter("@pendingAccrual", A.pendingAccrual))
+            A.marketAccrued = acc.total_accrued
+            pList.Add(New SqlParameter("@marketAccrued", A.marketAccrued))
+            A.marketDailyAccrual = acc.daily_accrual
+            pList.Add(New SqlParameter("@marketDailyAccrual", A.marketDailyAccrual))
+            A.marketPendingAccrual = acc.pending_accrual
+            pList.Add(New SqlParameter("@marketPendingAccrual", A.marketPendingAccrual))
+            A.nextPayoutDt = acc.next_payout_date
+            pList.Add(New SqlParameter("@nextPayoutDt", A.nextPayoutDt))
+            'TODO calculate daily accrual
+            A.dailyAccrual = Math.Floor(1000000 * A.balance * W.investAPR / 36600D) / 1000000D ' daily percent
+            If A.dailyAccrual > A.marketDailyAccrual Then A.dailyAccrual = A.marketDailyAccrual
+            pList.Add(New SqlParameter("@dailyAccrual", A.dailyAccrual))
 
-        Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestBalances", pList.ToArray).ConfigureAwait(False)
-        If dt.Rows.Count > 0 Then
-            A.id = CInt(dt.Rows(0)("id"))
-        End If
+            Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestBalances", pList.ToArray).ConfigureAwait(False)
+            If dt.Rows.Count > 0 Then
+                A.id = CInt(dt.Rows(0)("id"))
+            End If
+        Finally
+            SubTask.Exit()
+        End Try
     End Function
 #End Region
 

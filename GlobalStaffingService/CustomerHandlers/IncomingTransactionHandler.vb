@@ -7,6 +7,7 @@ Public Class IncomingTransactionHandler
     Inherits HandlerBase
 
     Protected Overrides Async Function RunAsync() As Task
+        SubTask.Enter("RunAsync")
         Try
             If StartDate > Now Then Return
             If Not GasPriceHandler.GasPriceReady Then Return
@@ -160,10 +161,13 @@ Public Class IncomingTransactionHandler
 
         Catch ex As Exception
             Logger.Log("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, ex)
+        Finally
+            SubTask.Exit()
         End Try
     End Function
 
     Private Async Function CreateServiceFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task
+        SubTask.Enter("CreateServiceFeeTransactionAsync")
         Try
             Dim amount As Decimal = CDec(ev.Amount) / CDec(Math.Pow(10, ev.Coin.Decimals))
             Dim fee As Decimal = Math.Ceiling(amount * ServiceFee * 100D / (100D + ServiceFee + TaxFee)) / 100D
@@ -211,10 +215,13 @@ Public Class IncomingTransactionHandler
             'invoice.Save(CN, 1, txID)
         Catch ex As Exception
             Logger.Log("IncomingTransactionHandler.CreateServiceFeeTransaction", ex)
+        Finally
+            SubTask.Exit()
         End Try
     End Function
 
     Private Async Function CreateTaxFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task
+        SubTask.Enter("CreateTaxFeeTransactionAsync")
         Try
             Dim amount As Decimal = CDec(ev.Amount) / CDec(Math.Pow(10, ev.Coin.Decimals))
             Dim fee As Decimal = Math.Ceiling(amount * TaxFee * 100D / (100D + ServiceFee + TaxFee)) / 100D
@@ -263,6 +270,8 @@ Public Class IncomingTransactionHandler
             'invoice.Save(CN, 1, txID)
         Catch ex As Exception
             Logger.Log("IncomingTransactionHandler.CreateTaxFeeTransaction", ex)
+        Finally
+            SubTask.Exit()
         End Try
     End Function
 
