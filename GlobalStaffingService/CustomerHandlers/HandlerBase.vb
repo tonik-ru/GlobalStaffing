@@ -99,6 +99,7 @@ Public MustInherit Class HandlerBase
                 Dim instance As HandlerBase = Nothing
                 Try
                     instance = Activator.CreateInstance(T)
+                    instance.TaskName = T.Name & " customerid: " & id
                     Await TaskListSync.WaitAsync()
                     Try
                         TaskList.Add(instance)
@@ -157,7 +158,7 @@ Public MustInherit Class HandlerBase
         tempWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("tempWalletPrivateKeyID"))
         TempWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("tempWalletLastBlock"))
         TempWalletAgreementHook = GlobalStaffing.Common.ConvertString(R("TempWalletAgreementHook"))
-        tempWalletRightSignatureAPI = Common.ConvertString(R("tempWalletRightSignatureAPI"))
+        TempWalletRightSignatureAPI = Common.ConvertString(R("tempWalletRightSignatureAPI"))
         SignerName = GlobalStaffing.Common.ConvertString(R("SignerName"))
         SignerEmail = GlobalStaffing.Common.ConvertString(R("SignerEmail"))
         Proxy = GlobalStaffing.Common.ConvertString(R("proxy"))

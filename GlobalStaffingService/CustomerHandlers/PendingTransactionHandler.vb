@@ -63,7 +63,6 @@ Public Class PendingTransactionHandler
     End Property
 
     Protected Overrides Async Function RunAsync() As Task
-        TaskName = "PendingTransactionHandler CustomerID:" & CustomerID.ToString()
         SubTask.Enter("RunAsync")
         Try
 
