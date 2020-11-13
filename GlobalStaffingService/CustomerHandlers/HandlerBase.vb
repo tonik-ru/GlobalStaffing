@@ -413,7 +413,7 @@ Public MustInherit Class HandlerBase
     Friend Property SubTask As New TaskStack
 
     Friend Class TaskStack
-        Public itemList As List(Of String)
+        Public itemList As New List(Of String)
         Public Function Enter(subTask As String) As Integer
             itemList.Add(subTask)
             Return itemList.Count
