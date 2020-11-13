@@ -215,6 +215,7 @@ Public Class SiteMaster
 
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
             If SessionBasket.IsLocalAccess Then
+                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=1.346'></script>"))
                 phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/bootstrap.css'/>"))
                 phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/Site.css'/>"))
                 phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/webapp.css'/>"))
@@ -226,8 +227,8 @@ Public Class SiteMaster
                 phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/overlaybox.js'></script>"))
                 phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/webapp.js'></script>"))
             Else
+                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=1.346'></script>"))
                 phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopCSS & "&v=1.346'/>"))
-                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&v=1.346'></script>"))
 
                 phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomCSS & "&v=1.346'/>"))
                 phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & "&v=1.346'></script>"))

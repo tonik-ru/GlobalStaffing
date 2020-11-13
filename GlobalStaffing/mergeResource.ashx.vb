@@ -49,9 +49,16 @@ Public Class mergeResource
 
         Dim subjects As New List(Of String)
         Dim type As ContnetType = ContnetType.None
-        Dim version As Integer
+        Dim resourceType As ResourceType
+        Dim langCode As String
+        Dim version As String
         Try
-            Select Case CType(context.Request.QueryString("type"), ResourceType)
+            version = CInt(context.Request.QueryString("v"))
+            resourceType = CType(context.Request.QueryString("type"), ResourceType)
+            langCode = context.Request.QueryString("lang")
+            If String.IsNullOrEmpty(langCode) Then langCode = "en"
+
+            Select Case resourceType
                 Case ResourceType.BottomCSS
                     type = ContnetType.CSS
                     context.Response.ContentType = ContentTypes.Css
@@ -76,14 +83,16 @@ Public Class mergeResource
                     type = ContnetType.JS
                     context.Response.ContentType = ContentTypes.Js
             End Select
-            version = CInt(context.Request.QueryString("v"))
+
+            version &= "-lng" & langCode
+
         Catch ex As Exception
             context.Response.ContentType = ContentTypes.Err
             context.Response.StatusCode = 500
             Exit Sub
         End Try
 
-        If type = ContnetType.None OrElse version = 0 Then
+        If type = ContnetType.None OrElse Val(version) = 0 Then
             context.Response.ContentType = ContentTypes.Err
             context.Response.StatusCode = 500
             Exit Sub
@@ -104,6 +113,10 @@ Public Class mergeResource
                     End If
                 End If
             Next
+            If resourceType = ResourceType.TopJS Then
+                output.Append(LanguageConstants(langCode))
+            End If
+
             context.Application.Item(cacheKey) = output
         End If
 
@@ -229,6 +242,61 @@ Public Class mergeResource
         'body = Regex.Replace(body, "/\*[\d\D]*?\*/", String.Empty)
 
         Return body
+
+    End Function
+
+    Private Function LanguageConstants(LangCode As String) As String
+        Dim out As New StringBuilder
+        Try
+            'common
+            out.Append("const gl_Remove = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Remove") & """; ")
+            out.Append("const gl_Cancel = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cancel") & """; ")
+            out.Append("const gl_Save = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") & """; ")
+            out.Append("const gl_Close = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Close") & """; ")
+            out.Append("const gl_2faRestarted = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Two-factor Authentication Restarted") & """; ")
+            out.Append("const gl_proceedQuestion = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Are you sure you want to proceed") & """; ")
+            out.Append("const gl_notapplicable = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "not applicable") & """; ")
+            out.Append("const gl_Settings = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Settings") & """; ")
+            out.Append("const gl_Signout = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Sign out") & """; ")
+            out.Append("const gl_AllAccounts = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "All Accounts") & """; ")
+            out.Append("const gl_RecentAccounts = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recent Accounts") & """; ")
+            out.Append("const gl_ClearAll = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Clear All") & """; ")
+            out.Append("const gl_Search = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") & """; ")
+            out.Append("const gl_Accounts = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Accounts") & """; ")
+            out.Append("const gl_Leaveaccount = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Leave account") & """; ")
+            out.Append("const gl_BalanceUpdated = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Balance Updated") & """; ")
+            out.Append("const gl_balancenew = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Your new account balance") & """; ")
+            out.Append("const gl_balanceold = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Your old account balance") & """; ")
+            'choices 
+            out.Append("const gl_All = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "All") & """; ")
+
+            'placeholders 
+            out.Append("const gl_pWalletDynamic = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pWalletDynamic") & """; ")
+            out.Append("const gl_pWalletAddress = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pWalletAddress") & """; ")
+            out.Append("const gl_pWalletBitpay = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pWalletBitpay") & """; ")
+
+            'accounts 
+            out.Append("const gl_removeAccount = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAccount") & """; ")
+            out.Append("const gl_removeWalletTitle = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeWalletTitle") & """; ")
+            out.Append("const gl_removeAppTitle = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAppTitle") & """; ")
+            out.Append("const gl_removeBankTitle = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeBankTitle") & """; ")
+
+            'pay
+            out.Append("const gl_payeeRemoval = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payee Removal") & """; ")
+            'Billing 
+            out.Append("const gl_Billing = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Billing") & """; ")
+
+            'Deposit 
+            out.Append("const gh_hScanDepositToFund = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "hScanDepositToFund") & """; ")
+
+            'ERRORS
+            out.Append("const ge_Oops = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Err, "Oops") & """; ")
+            out.AppendLine("")
+        Catch ex As Exception
+            Debug.Print(ex.ToString)
+        End Try
+
+        Return out.ToString
 
     End Function
 End Class
