@@ -86,6 +86,7 @@ Public MustInherit Class HandlerBase
     Protected Shared ReadOnly Property LastDateRun As New Dictionary(Of String, Date)
 
     Public Shared ReadOnly TaskList As New List(Of HandlerBase)
+    Private Shared TaskListSync As New SemaphoreSlim(1, 1)
 
     Private Shared Async Function RunAsync(Of T As {HandlerBase, New})(R As DataRow) As Task
         Await RunAsync(GetType(T), R).ConfigureAwait(False)
@@ -98,7 +99,12 @@ Public MustInherit Class HandlerBase
                 Dim instance As HandlerBase = Nothing
                 Try
                     instance = Activator.CreateInstance(T)
-                    TaskList.Add(instance)
+                    Await TaskListSync.WaitAsync()
+                    Try
+                        TaskList.Add(instance)
+                    Finally
+                        TaskListSync.Release()
+                    End Try
                     instance.StartTime = Now
                     instance.Init(R)
 
@@ -110,7 +116,12 @@ Public MustInherit Class HandlerBase
                     Await instance.RunAsync().ConfigureAwait(False)
                 Finally
                     If instance IsNot Nothing Then
-                        TaskList.Remove(instance)
+                        TaskListSync.Wait()
+                        Try
+                            TaskList.Remove(instance)
+                        Finally
+                            TaskListSync.Release()
+                        End Try
                         instance.Dispose()
                     End If
                     Service1.DecrementWorkingThreads(id)
