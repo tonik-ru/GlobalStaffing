@@ -97,6 +97,7 @@ Public MustInherit Class HandlerBase
             If Not Service1.isPaused(id) Then
                 Service1.IncrementWorkingThreads(id)
                 Dim instance As HandlerBase = Nothing
+                Dim lastError As Exception = Nothing
                 Try
                     instance = Activator.CreateInstance(T)
                     instance.TaskName = T.Name & " customerid: " & id
@@ -107,6 +108,7 @@ Public MustInherit Class HandlerBase
                         TaskListSync.Release()
                     End Try
                     instance.StartTime = Now
+                    instance.EndTime = DateTime.MinValue
                     instance.Init(R)
 
                     If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
@@ -115,9 +117,16 @@ Public MustInherit Class HandlerBase
                     End If
 
                     Await instance.RunAsync().ConfigureAwait(False)
-                Finally
+                Catch e As Exception
+                    lastError = e
+                End Try
+                instance.EndTime = Now
+
+                Service1.DecrementWorkingThreads(id)
+
+                Try
                     If instance IsNot Nothing Then
-                        TaskListSync.Wait()
+                        Await TaskListSync.WaitAsync.ConfigureAwait(False)
                         Try
                             TaskList.Remove(instance)
                         Finally
@@ -125,8 +134,12 @@ Public MustInherit Class HandlerBase
                         End Try
                         instance.Dispose()
                     End If
-                    Service1.DecrementWorkingThreads(id)
+                Catch
                 End Try
+
+                If lastError IsNot Nothing Then
+                    Throw lastError
+                End If
             End If
         Catch ex As Exception
             Logger.Log(T.Name, ex)
@@ -411,19 +424,36 @@ Public MustInherit Class HandlerBase
 
     Public Property TaskName As String
     Public Property StartTime As Date
+    Public Property EndTime As Date
     Friend Property SubTask As New TaskStack
 
     Friend Class TaskStack
         Public itemList As New List(Of String)
         Public Function Enter(subTask As String) As Integer
-            itemList.Add(subTask)
-            Return itemList.Count
+            Try
+                itemList.Add(subTask)
+                Return itemList.Count
+            Catch ex As Exception
+                IO.File.AppendAllText("c:\log\TaskStatusError.txt", Now & " " & ex.ToString)
+                Throw ex
+            End Try
+
         End Function
         Public Sub [Exit]()
-            itemList.RemoveAt(itemList.Count - 1)
+            Try
+                itemList.RemoveAt(itemList.Count - 1)
+            Catch ex As Exception
+                IO.File.AppendAllText("c:\log\TaskStatusError.txt", Now & " " & ex.ToString)
+                Throw ex
+            End Try
         End Sub
         Public Overrides Function ToString() As String
-            Return String.Join(" > ", itemList)
+            Try
+                Return String.Join(" > ", itemList)
+            Catch ex As Exception
+                IO.File.AppendAllText("c:\log\TaskStatusError.txt", Now & " " & ex.ToString)
+                Throw ex
+            End Try
         End Function
 
     End Class

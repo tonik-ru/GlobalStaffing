@@ -1057,7 +1057,8 @@ Public Class siteTransfer
         Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
         Dim balance As Decimal = item.availableCoin
         If String.Compare(WalletFrom.CoinCode, CoinCurrency.CoinCode, True) = 0 Then
-            output.Add("maxCoinCurrency", Math.Round(balance, CoinCurrency.RoundingDigits))
+            Dim multiplier = Math.Pow(10, CoinCurrency.RoundingDigits)
+            output.Add("maxCoinCurrency", Math.Floor(balance * multiplier) / multiplier)
         Else
             Dim usdAmount As Decimal
             If WalletFrom.CoinCode = "USDC" Then
