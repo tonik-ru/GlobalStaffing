@@ -22,6 +22,7 @@ walletRequired	Wallet Address is required
 walletRequired2	Destination Wallet Address is required
 walletInvalid	Wallet Address is not valid
 walletInvalid2	Destination Wallet Address is not valid
+walletAddressGetEr	Error retrieving wallet address
 walletExists	This Wallet already exists
 coinRequired	Coin is required
 coinRequired2	To Coin is required
@@ -102,3 +103,6 @@ loginPass3	Password must be at least 8 characters long and include at least one 
 quetionRequired	Security Questions are required
 Your transfer request couldn't get processed	Your transfer request couldn't get processed
 Not Enough Funds	Not Enough Funds
+Plaid Error	Plaid Error
+plaidErrorContactUs	Plaid could not be added. Please try again or contact our support team.
+Missing Records	Missing Records

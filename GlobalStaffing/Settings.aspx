@@ -4,6 +4,16 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script>
+
+        /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
+        const gl_DeviceInvalidated = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Device Invalidated") %>";
+        const gl_DeviceName = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Device Name") %>";
+        const gh_deviceNameEnter = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "deviceNameEnter") %>";
+        const gh_sentVerificationPhone = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "sentVerificationPhone") %>";
+        const gh_sentVerificationEmail = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "sentVerificationEmail") %>";
+        const gh_enterVerificationCode = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "enterVerificationCode") %>";
+
+
         function saveCustomer() {
             if (document.getElementById("divError"))
                 document.getElementById("divError").innerHTML = '';
@@ -65,7 +75,7 @@
 
             postAjax('/api/Site/usersInvalidateDevice', {ids: ids}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                popIt("message", "success", 400, "Device Invalidated")
+                popIt("message", "success", 400, gl_DeviceInvalidated)
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 ajaxErrorMulti(data, true);
@@ -74,10 +84,10 @@
         
         function renameDevice(el, ids) {
             el.closest(".dataCard").classList.add("n_prox_tmp");
-            popIt('form', 'single', 450, 'Device Name', {
-                text: "Please enter a name for this device.",
-                input: [{ id: "txtDeviceName", class: "form-control AlignCenter w100 required ", placeholder: "Name...", fancy: true }],
-                footlink: [{ name: "Confirm", onclick: "saveDevice(\"" + ids + "\")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+            popIt('form', 'single', 450, gl_DeviceName, {
+                text: gh_deviceNameEnter,
+                input: [{ id: "txtDeviceName", class: "form-control AlignCenter w100 required ", placeholder: gl_pName, fancy: true }],
+                footlink: [{ name: gl_Confirm, onclick: "saveDevice(\"" + ids + "\")" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
         }
         function saveDevice(ids) {
@@ -861,20 +871,20 @@
     function verify(flag) {
         loading ? loading.classList.add("visible") : void 0;
         var content = "";
-        let ttl = "Phone";
+        let ttl = gl_Phone;
         let icon = "phone-ver.svg";
-        let text = "We have sent a verifiction code to your phone.";
+        let text = gh_sentVerificationPhone;
         if (flag == "email") {
-            ttl = "Email Addess";
+            ttl = gl_EmailAddess;
             icon = "email-ver.svg";
-            text = "We have emailed you a verifiction code.";
+            text = gh_sentVerificationEmail;
         }
         if (flag == "phone") {
             x0(".phoneVerify").classList.add("csel");
         }
         postAjax('/api/Site/kycVerify', {id: <%=kycid%>, flag: flag}, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
-            content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/"+ icon +"' class='payBill-confirm-icon'><h2>"+ ttl +" Verification</h2><p>"+ text +" Please enter the code in the field below to complete the verification.</p><input inputmode='decimal' type='number' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='Code...'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>Verify</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
+            content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/" + icon + "' class='payBill-confirm-icon'><h2>" + ttl + " " + gl_Verification + "</h2><p>" + text + " " + gh_enterVerificationCode + "</p><input inputmode='decimal' type='number' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='" + gl_Code + "'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>" + gl_Verify + "</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>" + gl_Cancel + "</a> </div>";
             show2faPopup.setup({
                 content: content,
                 customclass: "editModule popIt text-center ",
@@ -898,13 +908,13 @@
         postAjax('/api/Site/kycValidate', { id: <%=kycid%>, flag: flag, code: document.getElementById("txtCode").value }, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
             if (validate == "phone") {
-                x0(".valbox_phone").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
+                x0(".valbox_phone").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ gl_VERIFIED +"</span></span>";
                 x0("#txtUserMobile").value = data;
                 let pwrp = x0(".phoneVerify");
                 pwrp.classList.add("ni");
                 highlightArea(true, pwrp);
             } else if (validate == "email") {
-                x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
+                x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ gl_VERIFIED +"</span></span>";
                 let pwrp = x0(".emailVerify");
                 pwrp.classList.add("ni");
                 highlightArea(true, pwrp);

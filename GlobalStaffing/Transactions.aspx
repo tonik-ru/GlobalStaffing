@@ -167,6 +167,15 @@
     </div>          
 
     <script>
+
+        /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
+        const gh_allowMinutesToProcess = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "allowMinutesToProcess") %>";
+        const gl_EnterInvoiceID = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Enter Invoice ID") %>";
+        const gh_InvoiceSubmitOK = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "InvoiceSubmitOK") %>";
+        const ge_MissingRecords = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Err, "Missing Records") %>";
+
+
+
         var loading = document.querySelector(".loadingAnimation");
 
         function download(type) {
@@ -181,27 +190,6 @@
                 + '&cboInvoice=' + encodeURI(document.getElementById('cboInvoice').value)
             );
 
-//            document.getElementById('<%=hAction.ClientID%>').value = 'download';
-//            document.getElementById('<%=hActionValue.ClientID%>').value = type;
-//            __doPostBack('','');
-/*
-            var path = '/Transactions?action=download&type=' + type;
-
-            head.ready(["jquery"], function () {
-                var frm =$(document.forms[0]).clone();
-                //$(document.body).append(frm);
-                frm.action = path;
-                frm.target = "_blank";
-                frm.name = "download";
-
-                console.log(frm.action);
-                console.log(frm.target);
-                debugger;
-                frm.submit();
-                debugger;
-                $(document.body).remove(frm);
-            });
-*/
         }
 
         function transStatusReset(id) {
@@ -235,12 +223,12 @@
                     success: function (data) {
                         overlayBoxClose();
 
-                        var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>Please allow few min for the system to process your request</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Close</a> </div>";
+                        var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>"+ gh_allowMinutesToProcess +"</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ gl_Close +"</a> </div>";
                         overlayBox.setup({
                             content: content,
                             width: 500,
                             customclass: "editModule text-center",
-                            title: "Transaction Cancelled",
+                            title: gl_TransactionCancelled,
                             hideX: true,
                             modal: false
                         });
@@ -255,12 +243,12 @@
         }
 
         function transStatusPop(id, ticketID) {
-            var content = "<div class='editModuleBody'><input placeholder='Invoice ID' id='transPopInvoiceID' class='form-control transPopInvoiceID' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transPopInvIDSend(" + id + ",\"" + ticketID + "\")' class='btn btn - primary'>Confirm</a> <a href='javascript: void (0)' onclick='overlayBoxClose()' class='btn btn - danger'>Cancel</a> </div>";
+            var content = "<div class='editModuleBody'><input placeholder='Invoice ID' id='transPopInvoiceID' class='form-control transPopInvoiceID' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transPopInvIDSend(" + id + ",\"" + ticketID + "\")' class='btn btn-primary'>"+ gl_Confirm +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ gl_Cancel +"</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 350,
                 customclass: "editModule text-center",
-                title: "Enter Invoice ID",
+                title: gl_EnterInvoiceID,
                 modal: true,
                 hideX: true,
                 onOpen: function () {
@@ -283,7 +271,7 @@
                         data: { inputID: invoiceID, tID: transID, ticketID: ticketID },
                         success: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;
-                            popIt('message','success',400,'Invoice','Invoice was submitted successfully')
+                            popIt('message','success',400,gl_Invoice,gh_InvoiceSubmitOK)
                             overlayBoxClose();
                             search(2);
                         },
@@ -309,13 +297,13 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
 
-                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this, 0, null, \"transactionsMapMissingTransactions\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
+                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this, 0, null, \"transactionsMapMissingTransactions\")' class='btn btn-primary'>"+ gl_Save +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ gl_Cancel +"</a> </div>"; 
                         overlayBox.setup({
                             modal: true,
                             content: content,
                             width: 1000,
                             customclass: "editModule gridEdit",
-                            title: "Missing Records",
+                            title: ge_MissingRecords,
                             hideX: true,
                             onOpen: function () {
                                 qTipLoad();
@@ -347,7 +335,7 @@
                         if (errorBox.querySelector(".alert")) {
                             errorBox.querySelector(".alert").remove();
                         }
-                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>"+ ge_Oops +"</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                         $(errorBox).prepend(contentEr)
                         //overlayBox.setsize();
                         }
@@ -370,7 +358,7 @@
                         if (cEl != null) {
                             cEl.closest(".gridRow").classList.add("editing");
                         }
-                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'><input type='hidden' id='hTransaction' name='hTransaction' value='" + transactionID + "'/><input type='hidden' id='hamount' name='hamount' value='" + amount + "'/><input type='hidden' id='htype' name='htype' value='" + type + "'/>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
+                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'><input type='hidden' id='hTransaction' name='hTransaction' value='" + transactionID + "'/><input type='hidden' id='hamount' name='hamount' value='" + amount + "'/><input type='hidden' id='htype' name='htype' value='" + type + "'/>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ gl_Cancel +"</a> </div>"; 
                         overlayBox.setup({
                             content: content,
                             width: 1000,
@@ -442,7 +430,7 @@
                 if (dbCkhCntr) {
                     let s = "";
                     if (dbChecked > 1) { s = "s"; }
-                    dbCkhCntr.innerText = dbChecked + " item" + s +" selected";
+                    dbCkhCntr.innerText = dbChecked + " " + gl_Item.toLowerCase() + s + " " + gl_Selected.toLowerCase();
                 }
                 window.addEventListener('scroll', dbBoxScrolling, false);
             } else {
@@ -587,7 +575,7 @@
                         if (errorBox.querySelector(".alert")) {
                             errorBox.querySelector(".alert").remove();
                         }
-                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>"+ ge_Oops +"</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                         $(errorBox).prepend(contentEr)
                         overlayBox.setsize();
                     }
@@ -604,9 +592,9 @@
             document.getElementById("<%=hTransactionID.ClientID %>").value = id;
             //document.getElementById("txtNote").value = prevNote;
 
-             popIt('form', 'single', 450, 'Add a note', {
-                input: [{ id: "txtNote", class: "form-control AlignCenter w100 required ", placeholder: "Note...", fancy: true, value: prevNote }],
-                footlink: [{ name: "Add", onclick: "saveNote()" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+             popIt('form', 'single', 450, gl_addNote, {
+                 input: [{ id: "txtNote", class: "form-control AlignCenter w100 required ", placeholder: gl_Note, fancy: true, value: prevNote }],
+                 footlink: [{ name: gl_Add, onclick: "saveNote()" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
 
             if (x != null && x) {

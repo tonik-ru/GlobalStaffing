@@ -1,6 +1,7 @@
 ﻿#common
 Settings	Settings
 Sign out	Sign out
+Code	Code
 PIN code	PIN code
 Password	Password
 Email Code	Email Code
@@ -39,7 +40,14 @@ Clear All	Clear All
 Balance Updated	Balance Updated
 Your new account balance	Your new account balance
 Your old account balance	Your old account balance
-
+Saving	Saving...
+Initiate	Initiate
+Create	Create
+URL	URL
+Send	Send
+Funds	Funds
+Item	Item
+Selected	Selected
 
 Language	Language
 English	English	
@@ -54,11 +62,16 @@ Edit	Edit
 Export	Export
 Clone	Clone
 Test	Test
+Add	Add
 Add New	Add New
 Copy	Copy
 New	New
+Link	Link
 Import	Import
 View	View
+Agree	Agree
+Disagree	Disagree
+Done	Done
 Download	Download
 Deactivate	Deactivate
 Activate	Activate
@@ -87,7 +100,8 @@ Change Password	Change Password
 Reset 2FA	Reset 2FA
 Remove From Here	Remove From Here
 Remove From All	Remove From All
-Edit group name	Edit group name
+Edit group name	Edit Group Name
+Group Name	Group Name
 Fund Manually	Fund Manually
 Search	Search
 Login	Login
@@ -112,28 +126,16 @@ Invalidate	Invalidate
 Initiate Transfer	Initiate Transfer
 Edit Payee	Edit Payee
 Remove Payee	Remove Payee
-
-
-Add Bank	Add Bank
-Add Wallet	Add Wallet
-Add App	Add App
-Add Card	Link New Debit Card
-Add Account	Add Account
-Add Deposit	Add Deposit
-Add a Payee	Add a Payee
-Add a Customer	Add a Customer
-Add a Withdrawal	Add a Withdrawal
-Add a Wire	Add a Wire
-Add Recipient	Add Recipient
-Link a Bank Account	Link a Bank Account
+Refreshing	Refreshing...
 
 
 #placeholders
 pName	Name
 pSendWyre Mask	SendWyre Mask
 pWalletAddress	Wallet Address
-pWalletAddress2	Destination Addresss
+pWalletAddress2	Destination Address
 pWalletBitpay	Bitpay Invoice
+pBitpayURL	BitPay Card URL
 pWalletDynamic	Dynamic Wallets
 pAccount Name	Account Name
 hidden	hidden
@@ -223,6 +225,7 @@ EIN	EIN
 Phone	Phone
 Landline Phone	Landline Phone
 Email	Email
+Email Addess	Email Addess
 Individual	Individual
 Corporate	Corporate
 Account	Account
@@ -234,14 +237,16 @@ Routing #	Routing #
 Swift #	Swift #
 Account Type	Account Type
 Checking	Checking
-Saving	Saving
 Connector	Connector
 Secret Key	Secret Key
 Private Key	Private Key
 Bank Account	Bank Account
 Create a New Account	Create a New Account
+Create a New App	Create a New App
 Card Auto Replenish Settings	Card Auto Replenish Settings
 Auto Replenish	Auto Replenish
+AREnabled	Auto Replenish Enabled
+ARDisabled	Auto Replenish Disabled
 Minimal Balance	Minimal Balance
 Replenish Amount	Replenish Amount
 Create a New Wallet	Create a New Wallet
@@ -262,6 +267,35 @@ Add Your First Wallet	Add Your First Wallet
 Add Your First App	Add Your First App
 Link Your Debit Card	Link Your Debit Card
 Add Your First Account	Add Your First Account
+Manage Accounts	Manage Accounts
+Manage Apps	Manage Apps
+Manage Banks	Manage Banks
+Manage Wallets	Manage Wallets
+Manage Cards	Manage Cards
+Bank Name	Bank Name
+Earn Interest Terms	Earn Interest Terms
+ArchivedWallets	Archived Wallet Addresses
+
+Add Bank	Add Bank
+Add Wallet	Add Wallet
+Add App	Add App
+Add Card	Link New Debit Card
+NewDebitCard	New Debit Card
+Add Account	Add Account
+Add Deposit	Add Deposit
+Add a Payee	Add a Payee
+Add a Customer	Add a Customer
+Add a Withdrawal	Add a Withdrawal
+Add a Wire	Add a Wire
+Add Recipient	Add Recipient
+Link a Bank Account	Link a Bank Account
+NewBankAccount	New Bank Account
+New Account	New Account
+Edit Account	Edit Account
+New Wallet	New Wallet
+New Bank Link	New Bank Link
+New App	New App
+selectAccType	Select Account Type
 
 
 #billing
@@ -285,7 +319,10 @@ Blockchain cost	Blockchain cost
 with minimum of	with minimum of
 and capped at	and capped at
 with cap of	with cap of
-
+Replenish	Replenish
+transactionSuccessful	Transaction was submitted successfully
+accountFundShortly	Account will be funded shortly.
+Transaction Cancelled	Transaction Cancelled
 
 #contact
 Contact Us	Contact Us
@@ -387,8 +424,7 @@ Start Date	Start Date
 Stop Date	Stop Date
 No Scheduled Payments.	No Scheduled Payments.
 Expired Payments	Expired Payments
-
-
+Enter Invoice ID	Enter Invoice ID
 
 #transactions
 Credits	Credits
@@ -436,6 +472,7 @@ Note	Note
 From	From
 Missing Records	Missing Records
 Credit/Debits	Credit/Debits
+addNote	Add a Note
 
 
 
@@ -464,6 +501,7 @@ Payee	Payee
 Password Change	Password Change
 New Password	New Password
 Old Password	Old Password
+PassChangeSuccess	Password Changed Successfully
 Scan QR Code	Scan QR Code
 Manual Setup	Manual Setup
 Copy the Code	Copy the Code
@@ -485,6 +523,10 @@ Privacy Policy	Privacy Policy
 Your Account Recovery Secure Questions	Your Account Recovery Secure Questions
 Secret Question	Secret Question
 Filter Groups	Filter Groups
+User Invite	User Invite
+userInviteSent	User invite was created and sent
+Restrict Payees for	Restrict Payees for
+restrictionSaved	Restriction was saved
 
 
 #settings
@@ -626,6 +668,21 @@ User	User
 Detail	Detail
 Score	Score
 
+
+#proxy
+New Proxy	New Proxy
+New Proxy Zone	New Proxy Zone
+
+
+#schedule
+New Payment Date	New Payment Date
+Shedule changed	Shedule was changed
+
+
 #misc
 clipboardSuccess	Copied to Clipboard
-
+Device Invalidated	Device Invalidated
+Device Name	Device Name
+New Passowrd	New Passowrd
+Force Reset	Force Reset
+Change Master User	Change Master User

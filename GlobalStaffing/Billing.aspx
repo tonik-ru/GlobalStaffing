@@ -94,10 +94,23 @@
 
 
         <script>
+
+            /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
+            const gh_downloadTransHistory = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "downloadTransHistory") %>";
+            const gl_FromDate = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pFromDate") %>";
+            const gl_ToDate = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pToDate") %>";
+            const gl_transactionSuccessful = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "transactionSuccessful") %>";
+            const gl_accountFundShortly = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "accountFundShortly") %>";
+            const gl_AREnabled = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "AREnabled") %>";
+            const gl_ARDisabled = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "ARDisabled") %>";
+            const gl_AREnabledText = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "AREnabledText") %>";
+            const gl_ARDisabledText = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "ARDisabledText") %>";
+
+
             function historySelect() {
-                popIt("form", "single", 400, "Download Your Transaction History", {
-                    input: [{ id: "historyFrom", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: "From", labeltop: "From Date:" }, { id: "historyTo", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: "To", labeltop: "To Date:" } ],
-                    footlink: [{ name: "Download", onclick: "downloadHis()" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                popIt("form", "single", 400, gh_downloadTransHistory, {
+                    input: [{ id: "historyFrom", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: gl_From, labeltop: gl_FromDate + ":" }, { id: "historyTo", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: gl_To, labeltop: gl_ToDate + ":" } ],
+                    footlink: [{ name: gl_Download, onclick: "downloadHis()" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
                     onopen: "loadCal()"
                 }, "", false);
             }
@@ -128,7 +141,7 @@
 
                 postAjax('/api/Site/billingEditFeeReplenish', {}, function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
-                    content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='saveReplenishSettings();' class='btn btn-primary'>Replenish</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                    content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='saveReplenishSettings();' class='btn btn-primary'>"+ gl_Replenish +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel + "</a> </div>";
                     overlayBox.setup({
                         content: content,
                         width: 550,
@@ -160,7 +173,7 @@
                             loading ? loading.classList.remove("visible") : void 0;
                             //window.location.reload();
                             //qTipLoad();
-                            popIt("message", "success", 550, "Transaction was submitted successfully", "Account will be funded shortly.");
+                            popIt("message", "success", 550, gl_transactionSuccessful, gl_accountFundShortly);
                         },
                         error: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;
@@ -172,11 +185,11 @@
 
             function autoRepl() {
                 let autoReplAm = document.getElementById("cboAutoReplenish").value;
-                let sucT = "Auto Replenish Enabled";
-                let sucM = "Auto Replenish has been enabled successfully.";
+                let sucT = gl_AREnabled;
+                let sucM = gl_AREnabledText;
                 if (autoReplAm == 0) {
-                    sucT = "Auto Replenish Disabled";
-                    sucM = "Auto Replenish has been disabled and will no longer transfer funds into fee account.";
+                    sucT = gl_ARDisabled;
+                    sucM = gl_ARDisabledText;
                 }
                 executePost({
                     send: [{ action: "billingSaveFeeReplenishAmount", feeReplenishAmount: autoReplAm }],

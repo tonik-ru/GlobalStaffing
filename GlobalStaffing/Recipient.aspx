@@ -38,11 +38,17 @@
         rajaxEditURL = "recipientsEdit";
         rajaxRemoveURL = "recipientsRemove";
 
+        /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
+        const gh_expenseCategoryName = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "expenseCategoryName") %>";
+        const gh_vedorNameNew = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "vedorNameNew") %>";
+
+
+
         function checkNewCat(box) {
             if (box.value == '-1') {
-                var res = prompt('Enter new name for EXPENSE category', '');
+                var res = prompt(gh_expenseCategoryName, '');
                 if (res != '' && res != null && res != undefined) {
-                    box.options[box.selectedIndex].text = 'new: ' + res;
+                    box.options[box.selectedIndex].text = gl_New +': ' + res;
                     hCategory.value = res;
                 }
                 else
@@ -53,9 +59,9 @@
 
         function checkNewVendor(box,text) {
             if (box.value == '-1') {
-                var res = prompt('Enter new Vendor name', text);
+                var res = prompt(gh_vedorNameNew, text);
                 if (res != '' && res != null && res != undefined) {
-                    box.options[box.selectedIndex].text = 'new: ' + res;
+                    box.options[box.selectedIndex].text = gl_New + ': ' + res;
                     hVendor.value = res;
                 }
                 else

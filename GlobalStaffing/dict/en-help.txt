@@ -54,6 +54,13 @@ verifyMobileRequest	Please verify your phone number in case we detect suspicious
 addPayeeInfo	You can add a new payee in payees management settings<br>or by clicking the button below
 addWireIfno	You can add a wire address in payees management settings<br>or by clicking the button below.
 h2faEnter	Please enter a 2FA token key
+sentVerificationPhone	We have sent a verifiction code to your phone.
+sentVerificationEmail	We have emailed you a verifiction code.
+enterVerificationCode	Please enter the code in the field below to complete the verification.
+newPasswordLogin	Your can now login using your new password.
+removeProxyText	Are you sure you want to remove this proxy?
+allowMinutesToProcess	Please allow few min for the system to process your request
+
 
 #deposit
 hScanDepositToFund	Scan the QR-code to deposit the funds or use the address below.
@@ -61,6 +68,31 @@ hScanDepositToFund	Scan the QR-code to deposit the funds or use the address belo
 #pay
 hConfirmChargePT1	Please confirm a charge of
 hConfirmChargePT2	to replenish your Fee Account and complete this transaction.
+InvoiceSubmitOK	Invoice was submitted successfully
+
+#accounts
+selectedBankName	Enter name for selected bank
+enterPrivateKey	Please enter a private key of a wallet you would like to import.
+checkingProgress	Checking...
+bitpayUrlEnter	Please enter a BitPay Card URL to add your card.
+ChromeExt	Chrome Extension
+
+#billing
+downloadTransHistory	Download Your Transaction History
+AREnabledText	Auto Replenish has been enabled successfully.
+ARDisabledText	Auto Replenish has been disabled and will no longer transfer funds into fee account.
+
+#proxy
+ProxyNameEnter	Please enter a name for new zone.
+ProxyNameURLEnter	Please enter a proxy name and URL.
+ProxyWorking	Your proxy is working correctly.
+ProxyProblem	There was a problem with your proxy. Check your proxy and try again.
 
 #misc
 hDontWorryMinute	Don't worry, this may take a minute.
+editGroupName	Enter a group name for a selected company
+expenseCategoryName	Enter a new name for expense category
+vedorNameNew	Enter a new vendor name
+deviceNameEnter	Please enter a name for this device.
+userPrivilegesTransfer	Master user privileges will be transferred to user
+pleaseConfirmAction	Please confirm the action by pressing on the Confirm button below.

@@ -5603,129 +5603,129 @@ var show2faPopup = {
                 formatCurrency();
                 activeLoad();
             } else {
-                //const type = set2fa.type || "";
-                //const sendAmount = localStorage.getItem('sendAmount') || "";
-                //let saCnfrm = "";
-                //if (sendAmount != "") {
-                //    saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>" + gl_PayingAmount +" <b class='db text-center'>" + formatter(sendAmount) + "</b></span>"
-                //}
+                const type = set2fa.type || "";
+                const sendAmount = localStorage.getItem('sendAmount') || "";
+                let saCnfrm = "";
+                if (sendAmount != "") {
+                    saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>" + gl_PayingAmount +" <b class='db text-center'>" + formatter(sendAmount) + "</b></span>"
+                }
 
-                //if (type != "none") {
-                //    var text = "<h2>" + gl_2fa + "</h2>" + saCnfrm + "<p>" + gh_h2faEnter +"</p>";
-                //    var form = "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='" + gl_Token +"' value='' autocomplete='off'/>";
-                //    var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
+                if (type != "none") {
+                    var text = "<h2>" + gl_2fa + "</h2>" + saCnfrm + "<p>" + gh_h2faEnter +"</p>";
+                    var form = "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='" + gl_Token +"' value='' autocomplete='off'/>";
+                    var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
 
-                //    $(".s2fa_bg").remove();
-                //    $(".s2fa_box").remove();
+                    $(".s2fa_bg").remove();
+                    $(".s2fa_box").remove();
 
-                //    /* hide overlaybox */
-                //    $(".OverlayBoxBG").addClass("d-none");
-                //    $(".OverlayBoxWrapper").addClass("d-none");
+                    /* hide overlaybox */
+                    $(".OverlayBoxBG").addClass("d-none");
+                    $(".OverlayBoxWrapper").addClass("d-none");
 
-                //    if (set2fa.content == "") {
-                //        if (type == "password") {
-                //            text = "<h2>Password Required</h2>" + saCnfrm + "<p>Please enter your password</p>";
-                //            form = "<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round s__2' placeholder='Password' value='' autocomplete='off'/>";
-                //        } else if (type == "pin") {
-                //            text = "<h2>Pin Required</h2>" + saCnfrm + "<p>Please enter your PIN code</p>";
-                //            form = "<input type='password' pattern='[0 - 9] *' id='txtPin' name='txtPin' class='form-control AlignCenter border-round s__2' placeholder='Pin Code' value='' autocomplete='off'/>";
-                //        } else if (type == "2fa-pin") {
-                //            text = "<h2>Authentication Needed</h2>" + saCnfrm + "<p>Please enter your two-Factor authentication token and your PIN code</p>";
-                //            form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                //                "<input type='password'  pattern='[0 - 9] *' id='txtPin' name='txtPin' class='form-control AlignCenter border-round s__2' placeholder='Pin Code' value='' autocomplete='off'/>";
-                //        } else if (type == "resetQuestions") {
-                //            set2fa.width = 420;
-                //            let hkyc = x0("#hkyc");
-                //            let kycID = 1;
-                //            if (hkyc) {
-                //                kycID = hkyc.value;
-                //            }
+                    if (set2fa.content == "") {
+                        //if (type == "password") {
+                        //    text = "<h2>Password Required</h2>" + saCnfrm + "<p>Please enter your password</p>";
+                        //    form = "<input type='password' id='txtPass' name='txtPass' class='form-control AlignCenter border-round s__2' placeholder='Password' value='' autocomplete='off'/>";
+                        //} else if (type == "pin") {
+                        //    text = "<h2>Pin Required</h2>" + saCnfrm + "<p>Please enter your PIN code</p>";
+                        //    form = "<input type='password' pattern='[0 - 9] *' id='txtPin' name='txtPin' class='form-control AlignCenter border-round s__2' placeholder='Pin Code' value='' autocomplete='off'/>";
+                        //} else if (type == "2fa-pin") {
+                        //    text = "<h2>Authentication Needed</h2>" + saCnfrm + "<p>Please enter your two-Factor authentication token and your PIN code</p>";
+                        //    form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                        //        "<input type='password'  pattern='[0 - 9] *' id='txtPin' name='txtPin' class='form-control AlignCenter border-round s__2' placeholder='Pin Code' value='' autocomplete='off'/>";
+                        //} else if (type == "resetQuestions") {
+                        //    set2fa.width = 420;
+                        //    let hkyc = x0("#hkyc");
+                        //    let kycID = 1;
+                        //    if (hkyc) {
+                        //        kycID = hkyc.value;
+                        //    }
 
-                //            text = "<h2>Security Questions Reset</h2><p>To continue, please enter the codes sent to you by SMS and Email, and provide our 2FA token.</p>";
-                //            form = "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round s__2 req' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                //                "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                //                "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtToken' name='txtToken' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
-                //        } else if (type == "accountsExport") {
+                        //    text = "<h2>Security Questions Reset</h2><p>To continue, please enter the codes sent to you by SMS and Email, and provide our 2FA token.</p>";
+                        //    form = "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round s__2 req' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                        //        "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                        //        "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtToken' name='txtToken' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
+                        //} else if (type == "accountsExport") {
 
-                //            icon = "";
-                //            set2fa.width = 450;
+                        //    icon = "";
+                        //    set2fa.width = 450;
 
-                //            text = "<h2>Wallet Export</h2><p>To continue, please answer security questions, enter the codes sent to you by SMS and Email, and provide your 2FA token.</p>";
-                //            form = "";
-                //            if (localStorage.getItem("qFields")) {
-                //                let qFields = JSON.parse(localStorage.getItem("qFields"));
-                //                form += "<hr><div class='qFields mt-4 dt w100 mb-4'>"
-                //                qFields.forEach(function (q, index) {
-                //                    form += "<label class='fs90 t-6'>" + q + "</label>";
-                //                    form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round s__2 tiny req mb-3' autocomplete='new-password' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
-                //                });
-                //                form += "</div><hr class='mb-4 mt--1 p-r'>";
-                //                localStorage.removeItem("qFields");
-                //            }
-                //            form += "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                //                "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                //                "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtToken' name='txtToken' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
-                //        } else if (type == "reset2fa") {
+                        //    text = "<h2>Wallet Export</h2><p>To continue, please answer security questions, enter the codes sent to you by SMS and Email, and provide your 2FA token.</p>";
+                        //    form = "";
+                        //    if (localStorage.getItem("qFields")) {
+                        //        let qFields = JSON.parse(localStorage.getItem("qFields"));
+                        //        form += "<hr><div class='qFields mt-4 dt w100 mb-4'>"
+                        //        qFields.forEach(function (q, index) {
+                        //            form += "<label class='fs90 t-6'>" + q + "</label>";
+                        //            form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round s__2 tiny req mb-3' autocomplete='new-password' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
+                        //        });
+                        //        form += "</div><hr class='mb-4 mt--1 p-r'>";
+                        //        localStorage.removeItem("qFields");
+                        //    }
+                        //    form += "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='Email Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                        //        "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                        //        "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtToken' name='txtToken' class='form-control AlignCenter border-round s__2 req' autocomplete='new-password' placeholder='Token' value='' autocomplete='off'/>";
+                        //} else if (type == "reset2fa") {
 
-                //            icon = "";
-                //            set2fa.width = 450;
+                        //    icon = "";
+                        //    set2fa.width = 450;
 
-                //            text = "<h2>2FA Reset</h2><p>To continue, please answer security questions and enter the codes sent to you by SMS and Email.</p>";
-                //            if (localStorage.getItem("qFields")) {
-                //                let qFields = JSON.parse(localStorage.getItem("qFields"));
-                //                form = "<hr><div class='qFields mt-4 dt w100 mb-4'>"
-                //                qFields.forEach(function (q, index) {
-                //                    form += "<label class='fs90 t-6'>" + q + "</label>";
-                //                    form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round s__2 tiny req mb-3' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
-                //                });
-                //                form += "</div><hr class='mb-4 mt--1 p-r'>";
-                //                localStorage.removeItem("qFields");
-                //            }
-                //            form += "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                //                "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round s__2 req' placeholder='Email Code' value='' autocomplete='off'/>";
-                //        }
-                //        content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
-                //            "<div class='s2fa_content text-center'>" +
-                //            icon +
-                //            text +
-                //            "<form name='frm2fa' id='frm2fa' autocomplete='off'>" +
-                //            form +
-                //            "</form>" +
-                //            "</div>" +
-                //            "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
-                //    } else {
-                //        content = set2fa.content;
-                //    }
-
-
-                //    var ob = "<div class='s2fa_bg'></div>";
-                //    var obc = "<div class='s2fa_box animated zoomIn animated-fast  " + set2fa.customclass + "'>" +
-                //        "<div class='s2fa_boxinr'>" +
-                //        content +
-                //        "</div>";
-                //    "</div>";
-                //    $("body").append(ob + obc);
-
-                //    if ($.isFunction(set2fa.onOpen)) {
-                //        set2fa.onOpen.call(this);
-                //    }
-
-                //    setTimeout(function () {
-                //        show2faPopup.resize();
-                //        show2faPopup.setsize();
-                //        show2faPopup.resize();
-                //        show2faPopup.setsize();
-                //    }, 0);
+                        //    text = "<h2>2FA Reset</h2><p>To continue, please answer security questions and enter the codes sent to you by SMS and Email.</p>";
+                        //    if (localStorage.getItem("qFields")) {
+                        //        let qFields = JSON.parse(localStorage.getItem("qFields"));
+                        //        form = "<hr><div class='qFields mt-4 dt w100 mb-4'>"
+                        //        qFields.forEach(function (q, index) {
+                        //            form += "<label class='fs90 t-6'>" + q + "</label>";
+                        //            form += "<input type='text' id='txtQ" + (parseInt(index) + 1) + "' name='txtQ" + (parseInt(index) + 1) + "' class='form-control AlignCenter border-round s__2 tiny req mb-3' placeholder='Answer " + (parseInt(index) + 1) + "' value='' style='margin-bottom:10px;' autocomplete='off'/>";
+                        //        });
+                        //        form += "</div><hr class='mb-4 mt--1 p-r'>";
+                        //        localStorage.removeItem("qFields");
+                        //    }
+                        //    form += "<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req' placeholder='SMS Code' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                        //        "<input type='text' id='txtEmail' name='txtEmail' class='form-control AlignCenter border-round s__2 req' placeholder='Email Code' value='' autocomplete='off'/>";
+                        //}
+                        //content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                        //    "<div class='s2fa_content text-center'>" +
+                        //    icon +
+                        //    text +
+                        //    "<form name='frm2fa' id='frm2fa' autocomplete='off'>" +
+                        //    form +
+                        //    "</form>" +
+                        //    "</div>" +
+                        //    "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
+                    } else {
+                        content = set2fa.content;
+                    }
 
 
-                //    catchEnterKey(true);
-                //    qTipLoad();
-                //    fancyScroll();
-                //    formatCurrency();
-                //    activeLoad();
-                //} else {
-                //    close2fa(true);
-                //}
+                    var ob = "<div class='s2fa_bg'></div>";
+                    var obc = "<div class='s2fa_box animated zoomIn animated-fast  " + set2fa.customclass + "'>" +
+                        "<div class='s2fa_boxinr'>" +
+                        content +
+                        "</div>";
+                    "</div>";
+                    $("body").append(ob + obc);
+
+                    if ($.isFunction(set2fa.onOpen)) {
+                        set2fa.onOpen.call(this);
+                    }
+
+                    setTimeout(function () {
+                        show2faPopup.resize();
+                        show2faPopup.setsize();
+                        show2faPopup.resize();
+                        show2faPopup.setsize();
+                    }, 0);
+
+
+                    catchEnterKey(true);
+                    qTipLoad();
+                    fancyScroll();
+                    formatCurrency();
+                    activeLoad();
+                } else {
+                    close2fa(true);
+                }
             }
 
 

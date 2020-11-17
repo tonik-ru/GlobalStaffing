@@ -10,10 +10,6 @@
 
     <script>
         const lblTransferLabel = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer Initiated")%>';
-        const lblTransfer = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer")%>';
-        const lblCancel = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cancel")%>';
-        const lblClose = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Close")%>';
-        const lblRemove = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Remove")%>';
 
 
         function referHelp() {
@@ -30,7 +26,7 @@
             
             postAjax('/api/Site/walletPrepareFundCard', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody transfers_ob widget ns'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"fundcard\");' class='btn btn-primary'>" + lblTitle + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + lblCancel + "</a> </div>";
+                content = "<div class='editModuleBody transfers_ob widget ns'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"fundcard\");' class='btn btn-primary'>" + lblTitle + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel + "</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: 520,
@@ -56,7 +52,7 @@
 
         function confirmCardTransfer() {
             overlayBox.setup({
-                content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>" + lblTransferLabel + "</h4><a href='/Wallets' class='btn btn-primary round mt-2'>" + lblClose + "</a></div>",
+                content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>" + lblTransferLabel + "</h4><a href='/Wallets' class='btn btn-primary round mt-2'>" + gl_Close + "</a></div>",
                 width: 400,
                 customclass: "editModule gridEdit text-center",
                 modal: true,
@@ -78,7 +74,7 @@
 
             postAjax('/api/Site/walletPrepareTransfer', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns transfers_ob'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"transfer\");' class='btn btn-primary'>" + lblTransfer + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + lblCancel + "</a> </div>";
+                content = "<div class='editModuleBody widget ns transfers_ob'>" + data + "</div><div class='editModuleFooter widget minimal'> <a href='javascript:void(0)' onclick='pa(\"transfer\");' class='btn btn-primary'>" + gl_Transfer + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel + "</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: 520,
@@ -124,7 +120,7 @@
 
         function confirmTransfer() {
             overlayBox.setup({
-                content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>" + lblTransferLabel + "</h4><a href='/Wallets' class='btn btn-primary round mt-2'>" + lblClose + "</a></div>",
+                content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>" + lblTransferLabel + "</h4><a href='/Wallets' class='btn btn-primary round mt-2'>" + gl_Close + "</a></div>",
                 width: 400,
                 customclass: "editModule gridEdit text-center",
                 modal: true,
@@ -332,7 +328,7 @@
                 }
             }
 
-            var content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + lblTitle + "</h2> " + dataName +" <span class='h6 db'>"+ lblText +"</span> </div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(\"" + id + "\")' class='btn btn-danger danger'>" + lblRemove + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + lblCancel + "</a> </div>";
+            var content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + lblTitle + "</h2> " + dataName +" <span class='h6 db'>"+ lblText +"</span> </div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(\"" + id + "\")' class='btn btn-danger danger'>" + gl_Remove + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel + "</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 500,
@@ -433,7 +429,7 @@
             popIt('form', 'single', 450, lblTitle, {
                 text: lblInstruction,
                 input: [{ id: "txtWalletName", class: "form-control AlignCenter w100 required", placeholder: lblName, fancy: true, value: wName}],
-                footlink: [{ name: "Confirm", onclick: "saveWallet(\"" + wId + "\")" }, { name: lblCancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                footlink: [{ name: gl_Confirm, onclick: "saveWallet(\"" + wId + "\")" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
         }
 

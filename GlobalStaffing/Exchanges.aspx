@@ -133,12 +133,12 @@
                 }
             });
 
-            var content = "<div class='editModuleBody'><input placeholder='Wallet Address' id='exWithdrawWallet' class='form-control exWithdrawWallet' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='exWithdrawConfirm()' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+            var content = "<div class='editModuleBody'><input placeholder='"+ gl_pWalletAddress +"' id='exWithdrawWallet' class='form-control exWithdrawWallet' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='exWithdrawConfirm()' class='btn btn-primary'>"+ gl_Confirm +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ gl_Cancel +"</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 500,
                 customclass: "editModule text-center",
-                title: "Destination Wallet Address",
+                title: gl_DestinationWallet,
                 hideX: true,
                 modal: true
             });  

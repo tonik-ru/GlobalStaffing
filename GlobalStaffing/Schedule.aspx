@@ -38,10 +38,16 @@
         rajaxEditURL = "scheduleEdit";
         rajaxRemoveURL = "scheduleRemove";
 
+        /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
+        const gl_NewPaymentDate = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New Payment Date") %>";
+        const gl_PaymentDate = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payment date") %>";
+        const gl_SheduleChanged = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Shedule changed") %>";
+
+
         function reschedulePayment(el, id) {
-            popIt("form", "single", 400, "New Payment Date", {
-                input: [{ id: "txtStartDate", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: "Date", labeltop: "Payment Date:" }],
-                footlink: [{ name: "Reschedule", onclick: "submitReschedule(" + id + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+            popIt("form", "single", 400, gl_NewPaymentDate, {
+                input: [{ id: "txtStartDate", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: gl_Date, labeltop: gl_PaymentDate + ":" }],
+                footlink: [{ name: gl_Reschedule, onclick: "submitReschedule(" + id + ")" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
                 onopen: "loadCal()"
             }, "", false);
 
@@ -58,7 +64,7 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         overlayBoxClose();
-                        popIt("message", "success", 550, "Shedule was changed");
+                        popIt("message", "success", 550, gl_SheduleChanged);
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;

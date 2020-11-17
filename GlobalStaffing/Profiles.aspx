@@ -59,6 +59,13 @@
         rajaxEditURL = "profilesEdit";
         rajaxRemoveURL = "profilesRemove";
 
+        /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
+        const gl_RefreshToken = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Refresh Token") %>";
+        const gl_AddPayee = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Payee") %>";
+        const gl_AddWithdrawal = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Withdrawal") %>";
+        const gl_AddWire = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Wire") %>";
+
+
         function prefillName(cbo) {
             if (cbo.options[cbo.selectedIndex].value != 'new') {
                 document.getElementById("txtName").value = cbo.options[cbo.selectedIndex].innerHTML;
@@ -74,7 +81,7 @@
                 var box = document.getElementById("txtSalesQB");
                 box.removeAttribute("disabled");
                 btn.setAttribute("disabled", "disabled");
-                btn.innerHTML = 'refreshing...';
+                btn.innerHTML = gl_Refreshing;
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
@@ -84,7 +91,7 @@
                             box.setAttribute("disabled", "disabled");
                             window.open(data);
                             btn.removeAttribute("disabled");
-                            btn.innerHTML = "Refresh Token";
+                            btn.innerHTML = gl_RefreshToken;
                         },
                         error: function (data) {
                             var errorBox = document.querySelector(".editModuleBody");
@@ -106,11 +113,11 @@
                                 if (errorBox.querySelector(".alert")) {
                                 errorBox.querySelector(".alert").remove();
                                 }       
-                                var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                                var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>"+ ge_Oops +"</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                                 $(errorBox).prepend(contentEr)
                             }
                             btn.removeAttribute("disabled");
-                            btn.innerHTML = "Refresh Token";
+                            btn.innerHTML = gl_RefreshToken;
                         }
                     });
                 });
@@ -172,15 +179,15 @@
             $(document).ready(function () {
                 if (localStorage.length > 0) {
                     if (localStorage.newpayee) {
-                        gridEditRow(-1, 'vendor-1', 0, 600, null, 'Add a Payee', "/pay/bill?pid=");
+                        gridEditRow(-1, 'vendor-1', 0, 600, null, gl_AddPayee, "/pay/bill?pid=");
                         localStorage.removeItem("newpayee");
                     }
                     if (localStorage.newbank) {
-                        gridEditRow(-1, 'bank-1', 0, 600, null, 'Add a Withdrawal', "/pay/Withdraw?pid=");
+                        gridEditRow(-1, 'bank-1', 0, 600, null, gl_AddWithdrawal, "/pay/Withdraw?pid=");
                         localStorage.removeItem("newbank");
                     }
                     if (localStorage.newwire) {
-                        gridEditRow(-1, 'wire-1', 0, 600, null, 'Add a Wire', "/pay/Wire?pid=");
+                        gridEditRow(-1, 'wire-1', 0, 600, null, gl_AddWire, "/pay/Wire?pid=");
                         localStorage.removeItem("newwire");
                     }
                 }

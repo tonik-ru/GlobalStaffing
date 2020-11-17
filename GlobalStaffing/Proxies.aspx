@@ -65,13 +65,26 @@
 
 
     <script>
+
+        /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
+        const gl_RefreshToken = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Refresh Token") %>";
+        const gl_lblTitle = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAccountTitle")%>';
+        const gh_removeProxyText = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "removeProxyText")%>';
+        const gl_NewProxyZone = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New Proxy Zone")%>';
+        const gl_NewProxy = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New Proxy")%>';
+        const gh_ProxyNameEnter = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "ProxyNameEnter")%>';
+        const gh_ProxyNameURLEnter = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "ProxyNameURLEnter")%>';
+        const gh_ProxyWorking = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "ProxyWorking")%>';
+        const gh_ProxyProblem = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "ProxyProblem")%>';
+
+
         function proxyRemovePre(proxID, groupID) {
-            var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove proxy</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='proxyRemove(\"" + proxID + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+            var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>"+ gh_removeProxyText +"</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='proxyRemove(\"" + proxID + "\")' class='btn btn-danger danger'>"+ gl_Remove +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ gl_Cancel +"</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 500,
                 customclass: "editModule text-center",
-                title: "Account Removal",
+                title: gl_lblTitle,
                 modal: false,
                 hideX: true,
             });
@@ -94,11 +107,11 @@
         }
 
         function addZone(customerID, defaultValue) {
-            popIt('form', 'single', 450, 'New Proxy Zone', {
+            popIt('form', 'single', 450, gl_NewProxyZone, {
                 icon: "<svg class='icon-exchange' style='fill:#214ee2;'><use xlink:href='/Content/icons/icons.svg#icon-exchange'></use></svg>",
-                text: "Please enter a name for new zone.",
-                input: [{ id: "txtZoneName", class: "form-control AlignCenter w100 required ", value: defaultValue, fancy: true, placeholder: "Name..." }],
-                footlink: [{ name: "Create", onclick: "createZone(" + customerID + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                text: gh_ProxyNameEnter,
+                input: [{ id: "txtZoneName", class: "form-control AlignCenter w100 required ", value: defaultValue, fancy: true, placeholder: gl_pName }],
+                footlink: [{ name: gl_Create, onclick: "createZone(" + customerID + ")" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
 
         }
@@ -125,11 +138,11 @@
         function addProxy(zoneID, el, customerID) {
             x0(".n_prox_tmp") ? x0(".n_prox_tmp").classList.remove("n_prox_tmp") : void 0;
             el ? el.closest("tr").classList.add("n_prox_tmp") : void 0;
-            popIt('form', 'single', 450, 'New Proxy', {
+            popIt('form', 'single', 450, gl_NewProxy, {
                 icon: "<svg class='icon-exchange' style='fill:#214ee2;'><use xlink:href='/Content/icons/icons.svg#icon-exchange'></use></svg>",
-                text: "Please enter a proxy name and URL.",
-                input: [{ id: "txtProxyName", class: "form-control AlignCenter w100 required ", placeholder: "Name...", fancy: true }, { id: "txtProxyURL", class: "form-control AlignCenter w100 required ", placeholder: "URL...", fancy: true }],
-                footlink: [{ name: "Create", onclick: "createProxy(" + zoneID + ", " + customerID + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                text: gh_ProxyNameURLEnter,
+                input: [{ id: "txtProxyName", class: "form-control AlignCenter w100 required ", placeholder: gl_pName, fancy: true }, { id: "txtProxyURL", class: "form-control AlignCenter w100 required ", placeholder: gl_URL, fancy: true }],
+                footlink: [{ name: gl_Create, onclick: "createProxy(" + zoneID + ", " + customerID + ")" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
 
         }
@@ -196,7 +209,7 @@
             box.removeAttribute("disabled");
             parentBox.classList.remove("disabled");
             obj.setAttribute("disabled", "disabled");
-            obj.innerHTML = '<span>saving...</span>';
+            obj.innerHTML = '<span>'+ gl_Saving +'</span>';
 
             head.ready(["jquery"], function () {
                 $.ajax({
@@ -205,7 +218,7 @@
                     data: null,
                     success: function (data) {
                         obj.removeAttribute("disabled");
-                        obj.innerHTML = "<span>Save</span>";
+                        obj.innerHTML = "<span>"+ gl_Save +"</span>";
                     },
                     error: function (data) {
                         var errorBox = document.querySelector(".editModuleBody");
@@ -226,13 +239,13 @@
                             if (errorBox.querySelector(".alert")) {
                             errorBox.querySelector(".alert").remove();
                             }       
-                            var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                            var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>"+ ge_Oops +"</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                             $(errorBox).prepend(contentEr)
                         }
                         parentBox.classList.remove("disabled");
                         box.removeAttribute("disabled");
                         obj.removeAttribute("disabled");
-                        obj.innerHTML = "<span>Save</span>";
+                        obj.innerHTML = "<span>" + gl_Save + "</span>";
                     }
                 });
             });
@@ -254,14 +267,14 @@
                     success: function (data) {
                         if (data == 'True') {
                             obj.innerHTML = '<svg class="icon-checkmark-round text-success"><use xlink:href="/content/icons/icons.svg#icon-checkmark-round"></use></svg>';
-                            obj.setAttribute("data-tooltip", "Your proxy is working correctly.");
+                            obj.setAttribute("data-tooltip", gh_ProxyWorking);
                             if (obj.closest("table").querySelector(".statusTD")) {
                                 obj.closest("table").querySelector(".statusTD").innerHTML = "<span class='statusBadge'><svg class='icon-circle text-success'><use xlink:href='/content/icons/icons.svg#icon-circle'></use></svg>Good</span>";
                             }
                             qTipLoad();
                         } else {
                             obj.innerHTML = '<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>';
-                            obj.setAttribute("data-tooltip", "There was a problem with your proxy. Check your proxy and try again.");
+                            obj.setAttribute("data-tooltip", gh_ProxyProblem);
                             if (obj.closest("table").querySelector(".statusTD")) {
                                 obj.closest("table").querySelector(".statusTD").innerHTML = "<span class='statusBadge'><svg class='icon-circle text-danger'><use xlink:href='/content/icons/icons.svg#icon-circle'></use></svg>Bad</span>";
                             }

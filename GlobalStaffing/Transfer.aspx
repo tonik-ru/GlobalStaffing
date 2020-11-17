@@ -921,6 +921,7 @@
         freqFields();
 
         function replenishToggle() {
+            /* don't translate for now :) */
             var hReplenishAmount = document.getElementById("hReplenishAmount");
             var traNetLine = document.querySelector(".tra_invSum_line.netFee");
             var additionalFee = document.getElementById("additionalFee");
