@@ -228,11 +228,11 @@ Public Class SiteMaster
                 phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/overlaybox.js'></script>"))
                 phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/webapp.js'></script>"))
             Else
-                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=1.346'></script>"))
-                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopCSS & "&v=1.346'/>"))
+                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=1.347'></script>"))
+                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopCSS & "&v=1.347'/>"))
 
-                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomCSS & "&v=1.346'/>"))
-                phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & "&v=1.346'></script>"))
+                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomCSS & "&v=1.347'/>"))
+                phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & "&v=1.347'></script>"))
             End If
 
             'phCSSBottom.Controls.Add(New LiteralControl(Optimization.Styles.Render("~/ContentTheme/" & Theme.ID & "/webapp_low-theme.css").ToString))
