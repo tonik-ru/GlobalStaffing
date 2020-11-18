@@ -42,6 +42,7 @@ Public Class EthBase
     Protected NodeAccessLimit As New SemaphoreSlim(1, 70)
     Protected NodeHeavyAccessLimit As New SemaphoreSlim(1, 10)
     Protected Shared FileAccessLoc As New Object
+    Protected Shared LogTransactionsFromNode As Boolean
 
     Public Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get
@@ -74,6 +75,7 @@ Public Class EthBase
         _RecommendedGasPrice("fast") = 7000000000
         _RecommendedGasPrice("fastest") = 15000000000
         defaultGasSpeed = reader.GetValue("EthSelectGasPrice", GetType(String))
+        LogTransactionsFromNode = reader.GetValue("LogTransactionsFromNode", GetType(Boolean))
         Nethereum.JsonRpc.Client.ClientBase.ConnectionTimeout = TimeSpan.FromSeconds(300)
     End Sub
 
@@ -656,6 +658,8 @@ Public Class EthBase
         Return output.Distinct.ToList
     End Function
 
+    Protected Shared NodeTransactionLogSync As New SemaphoreSlim(1, 1)
+
     Private Async Function GetAllTransactionsAsync(incomingAddress As String, startblock As BigInteger, coin As CryptoCoin, web3 As Web3, blockCount As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         Dim chkSumAddress = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(incomingAddress)
@@ -676,6 +680,16 @@ Public Class EthBase
             NodeHeavyAccessLimit.Release(1)
         End Try
 
+        If LogTransactionsFromNode Then
+            Dim txt = Now.ToString("yyyy-MM-dd HH-mm-ss.fff") + " " + url + vbCrLf + data + vbCrLf + vbCrLf
+            Await NodeTransactionLogSync.WaitAsync()
+            Try
+                IO.File.AppendAllText("c:\log\NodeTransactionLog", txt)
+            Catch
+            Finally
+                NodeTransactionLogSync.Release()
+            End Try
+        End If
 
         Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionX))()
 
@@ -701,6 +715,8 @@ Public Class EthBase
 
                 If rec.Logs.Count > 0 Then
                     ev.To = rec.Logs(0)("topics").Last.ToString().HexToByteArray().Skip(12).Take(20).ToArray().ToHex(False).ToLower
+                Else
+                    ev.To = T.ToAddress.ToLower
                 End If
             End If
 
@@ -711,7 +727,7 @@ Public Class EthBase
                 If rec.Logs.Count > 0 Then
                     ev.Value = rec.Logs(0)("data").ToString().HexToBigInteger(False)
                 Else
-                    ev.Value = 0
+                    ev.Value = T.Value
                 End If
             End If
 
@@ -757,6 +773,17 @@ Public Class EthBase
             NodeHeavyAccessLimit.Release(1)
         End Try
 
+        If LogTransactionsFromNode Then
+            Dim txt = Now.ToString("yyyy-MM-dd HH-mm-ss.fff") + " " + url + vbCrLf + data + vbCrLf + vbCrLf
+            Await NodeTransactionLogSync.WaitAsync()
+            Try
+                IO.File.AppendAllText("c:\log\NodeTransactionLog", txt)
+            Catch
+            Finally
+                NodeTransactionLogSync.Release()
+            End Try
+        End If
+
 
         Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionX))()
 
@@ -788,6 +815,8 @@ Public Class EthBase
 
                 If rec.Logs.Count > 0 Then
                     ev.To = rec.Logs(0)("topics").Last.ToString().HexToByteArray().Skip(12).Take(20).ToArray().ToHex(False).ToLower
+                Else
+                    ev.To = T.ToAddress.ToLower
                 End If
             End If
 
@@ -798,7 +827,7 @@ Public Class EthBase
                 If rec.Logs.Count > 0 Then
                     ev.Value = rec.Logs(0)("data").ToString().HexToBigInteger(False)
                 Else
-                    ev.Value = 0
+                    ev.Value = T.Value
                 End If
             End If
 
@@ -915,7 +944,7 @@ Public Class EthBase
         Return Nothing
     End Function
 
-    Public Function GetWalletAddress(pK As String) As String
+    Public Shared Function GetWalletAddress(pK As String) As String
         Dim acc As New Account(pK)
         Return acc.Address
     End Function
