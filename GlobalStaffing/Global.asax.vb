@@ -336,7 +336,7 @@ Public Class Global_asax
         Catch ex As Threading.ThreadAbortException
             'do nothing
         Catch ex As Exception
-
+            IO.File.AppendAllText("c:\log\globalError.txt", Now & " - " & ex.ToString & vbCrLf & "----------------" & vbCrLf)
         End Try
     End Sub
 

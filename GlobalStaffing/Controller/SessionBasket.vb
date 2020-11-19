@@ -212,7 +212,7 @@ Public Class SessionBasket
         End If
 
         If maxMindReader Is Nothing Then
-            maxMindReader = New MaxMind.GeoIP2.DatabaseReader("C:\GeoIP\GeoIP2-City.mmdb")
+            maxMindReader = New MaxMind.GeoIP2.DatabaseReader(ConfigurationManager.AppSettings.Item("geoIPFile"))
         End If
 
         Dim response As New MaxMind.GeoIP2.Responses.CityResponse

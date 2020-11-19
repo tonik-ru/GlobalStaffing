@@ -684,7 +684,7 @@ Public Class EthBase
             Dim txt = Now.ToString("yyyy-MM-dd HH-mm-ss.fff") + " " + url + vbCrLf + data + vbCrLf + vbCrLf
             Await NodeTransactionLogSync.WaitAsync()
             Try
-                IO.File.AppendAllText("c:\log\NodeTransactionLog", txt)
+                IO.File.AppendAllText("c:\log\NodeTransaction.log", txt)
             Catch
             Finally
                 NodeTransactionLogSync.Release()
@@ -777,7 +777,7 @@ Public Class EthBase
             Dim txt = Now.ToString("yyyy-MM-dd HH-mm-ss.fff") + " " + url + vbCrLf + data + vbCrLf + vbCrLf
             Await NodeTransactionLogSync.WaitAsync()
             Try
-                IO.File.AppendAllText("c:\log\NodeTransactionLog", txt)
+                IO.File.AppendAllText("c:\log\NodeTransaction.log", txt)
             Catch
             Finally
                 NodeTransactionLogSync.Release()

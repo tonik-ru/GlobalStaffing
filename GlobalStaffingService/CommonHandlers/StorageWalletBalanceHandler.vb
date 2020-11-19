@@ -3,7 +3,7 @@ Imports System.Data.SqlClient
 Imports System.Threading
 Imports GlobalStaffingCrypto
 
-<WorkingPeriod(60)>
+<WorkingPeriod(40)>
 Public Class StorageWalletBalanceHandler
     Inherits CommonHandlerBase
 
@@ -74,7 +74,7 @@ Public Class StorageWalletBalanceHandler
     End Function
 
     Private Async Function ethCheck(storageLastBlock As ULong) As Task
-        Dim aLastBlock As ULong = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").First).ConfigureAwait(False)) - 10
+        Dim aLastBlock As ULong = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").First).ConfigureAwait(False)) - 4
         Dim activeWallets As List(Of String) = (Await GlobalStaffingCrypto.Crypto.GetActiveWalletsAsync(addresses, storageLastBlock, aLastBlock).ConfigureAwait(False))?.Select(Function(x) x.ToLower)?.ToList
         If activeWallets Is Nothing Then
             Return

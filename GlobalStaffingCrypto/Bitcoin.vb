@@ -161,7 +161,7 @@ Public Class Bitcoin
             n.VersionHandshake()
             Await n.SendMessageAsync(New InvPayload(InventoryType.MSG_TX, TE.RawBtcTx.GetHash())).ConfigureAwait(False)
             Await n.SendMessageAsync(New TxPayload(TE.RawBtcTx)).ConfigureAwait(False)
-            Await Task.Delay(500).ConfigureAwait(False)
+            Await Task.Delay(2000).ConfigureAwait(False)
         End Using
         Return TE
     End Function

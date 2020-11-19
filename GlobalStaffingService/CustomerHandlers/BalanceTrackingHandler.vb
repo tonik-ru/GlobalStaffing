@@ -364,10 +364,14 @@ Public Class BalanceTrackingHandler
             params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
             params.Add(New SqlParameter("@fromWallet", Customer.EntryWallet.Address))
             params.Add(New SqlParameter("@toWallet", Profile.toAddress))
+
             params.Add(New SqlParameter("@fromCoinCode", "USDC"))
             params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
             params.Add(New SqlParameter("@fromAmountFiat", Amount))
-            params.Add(New SqlParameter("@fromAmount", 0))
+            params.Add(New SqlParameter("@fromAmount", Amount))
+            params.Add(New SqlParameter("@toAmountFiat", Amount))
+            params.Add(New SqlParameter("@toAmount", Amount))
+
             params.Add(New SqlParameter("@confirmStatus", 1))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", DBNull.Value))
