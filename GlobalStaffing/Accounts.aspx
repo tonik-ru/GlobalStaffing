@@ -795,7 +795,7 @@
             
             popIt('form', 'single', 450, langdict.gl_linkYourCard, {
                 icon: "<svg class='icon-credit-card' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>",
-                text: langdict.gl_bitpayUrl +" <a href='https://chrome.google.com/webstore/search/sce%20card%20qr%20generator?hl=en'>"+ langdict.gl_ChromeExt +"</a>",
+                text: langdict.gl_bitpayUrl +" <a href='https://chrome.google.com/webstore/detail/sce-card-qr-generator/kdjmkoehiambkipdblnfgdighpmlfhhk?hl=en' target='_blank'>"+ langdict.gl_ChromeExt +"</a>",
                 input: [{ id: "bcCardUrl", class: "form-control AlignCenter w100 required ", placeholder: langdict.gl_pBitpayURL, fancy: true }],
                 footlink: [{ name: langdict.gl_Link, onclick: "BPCardCreate()" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
