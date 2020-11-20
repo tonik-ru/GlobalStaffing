@@ -169,10 +169,10 @@
     <script>
 
         /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
-        const gh_allowMinutesToProcess = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "allowMinutesToProcess") %>";
-        const gl_EnterInvoiceID = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Enter Invoice ID") %>";
-        const gh_InvoiceSubmitOK = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "InvoiceSubmitOK") %>";
-        const ge_MissingRecords = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Err, "Missing Records") %>";
+        langdict.gh_allowMinutesToProcess = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "allowMinutesToProcess") %>";
+        langdict.gl_EnterInvoiceID = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Enter Invoice ID") %>";
+        langdict.gh_InvoiceSubmitOK = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "InvoiceSubmitOK") %>";
+        langdict.ge_MissingRecords = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Err, "Missing Records") %>";
 
 
 
@@ -223,12 +223,12 @@
                     success: function (data) {
                         overlayBoxClose();
 
-                        var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>"+ gh_allowMinutesToProcess +"</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ gl_Close +"</a> </div>";
+                        var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>"+ langdict.gh_allowMinutesToProcess +"</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Close +"</a> </div>";
                         overlayBox.setup({
                             content: content,
                             width: 500,
                             customclass: "editModule text-center",
-                            title: gl_TransactionCancelled,
+                            title: langdict.gl_TransactionCancelled,
                             hideX: true,
                             modal: false
                         });
@@ -243,12 +243,12 @@
         }
 
         function transStatusPop(id, ticketID) {
-            var content = "<div class='editModuleBody'><input placeholder='Invoice ID' id='transPopInvoiceID' class='form-control transPopInvoiceID' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transPopInvIDSend(" + id + ",\"" + ticketID + "\")' class='btn btn-primary'>"+ gl_Confirm +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ gl_Cancel +"</a> </div>";
+            var content = "<div class='editModuleBody'><input placeholder='Invoice ID' id='transPopInvoiceID' class='form-control transPopInvoiceID' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transPopInvIDSend(" + id + ",\"" + ticketID + "\")' class='btn btn-primary'>"+ langdict.gl_Confirm +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 350,
                 customclass: "editModule text-center",
-                title: gl_EnterInvoiceID,
+                title: langdict.gl_EnterInvoiceID,
                 modal: true,
                 hideX: true,
                 onOpen: function () {
@@ -271,7 +271,7 @@
                         data: { inputID: invoiceID, tID: transID, ticketID: ticketID },
                         success: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;
-                            popIt('message','success',400,gl_Invoice,gh_InvoiceSubmitOK)
+                            popIt('message','success',400,langdict.gl_Invoice,langdict.gh_InvoiceSubmitOK)
                             overlayBoxClose();
                             search(2);
                         },
@@ -297,13 +297,13 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
 
-                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this, 0, null, \"transactionsMapMissingTransactions\")' class='btn btn-primary'>"+ gl_Save +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ gl_Cancel +"</a> </div>"; 
+                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this, 0, null, \"transactionsMapMissingTransactions\")' class='btn btn-primary'>"+ langdict.gl_Save +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>"; 
                         overlayBox.setup({
                             modal: true,
                             content: content,
                             width: 1000,
                             customclass: "editModule gridEdit",
-                            title: ge_MissingRecords,
+                            title: langdict.ge_MissingRecords,
                             hideX: true,
                             onOpen: function () {
                                 qTipLoad();
@@ -335,7 +335,7 @@
                         if (errorBox.querySelector(".alert")) {
                             errorBox.querySelector(".alert").remove();
                         }
-                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>"+ ge_Oops +"</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>"+ langdict.ge_Oops +"</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                         $(errorBox).prepend(contentEr)
                         //overlayBox.setsize();
                         }
@@ -358,7 +358,7 @@
                         if (cEl != null) {
                             cEl.closest(".gridRow").classList.add("editing");
                         }
-                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'><input type='hidden' id='hTransaction' name='hTransaction' value='" + transactionID + "'/><input type='hidden' id='hamount' name='hamount' value='" + amount + "'/><input type='hidden' id='htype' name='htype' value='" + type + "'/>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ gl_Cancel +"</a> </div>"; 
+                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'><input type='hidden' id='hTransaction' name='hTransaction' value='" + transactionID + "'/><input type='hidden' id='hamount' name='hamount' value='" + amount + "'/><input type='hidden' id='htype' name='htype' value='" + type + "'/>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>"; 
                         overlayBox.setup({
                             content: content,
                             width: 1000,
@@ -430,7 +430,7 @@
                 if (dbCkhCntr) {
                     let s = "";
                     if (dbChecked > 1) { s = "s"; }
-                    dbCkhCntr.innerText = dbChecked + " " + gl_Item.toLowerCase() + s + " " + gl_Selected.toLowerCase();
+                    dbCkhCntr.innerText = dbChecked + " " + langdict.gl_Item.toLowerCase() + s + " " + langdict.gl_Selected.toLowerCase();
                 }
                 window.addEventListener('scroll', dbBoxScrolling, false);
             } else {
@@ -575,7 +575,7 @@
                         if (errorBox.querySelector(".alert")) {
                             errorBox.querySelector(".alert").remove();
                         }
-                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>"+ ge_Oops +"</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>"+ langdict.ge_Oops +"</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                         $(errorBox).prepend(contentEr)
                         overlayBox.setsize();
                     }
@@ -592,9 +592,9 @@
             document.getElementById("<%=hTransactionID.ClientID %>").value = id;
             //document.getElementById("txtNote").value = prevNote;
 
-             popIt('form', 'single', 450, gl_addNote, {
-                 input: [{ id: "txtNote", class: "form-control AlignCenter w100 required ", placeholder: gl_Note, fancy: true, value: prevNote }],
-                 footlink: [{ name: gl_Add, onclick: "saveNote()" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+             popIt('form', 'single', 450, langdict.gl_addNote, {
+                 input: [{ id: "txtNote", class: "form-control AlignCenter w100 required ", placeholder: langdict.gl_Note, fancy: true, value: prevNote }],
+                 footlink: [{ name: langdict.gl_Add, onclick: "saveNote()" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
 
             if (x != null && x) {

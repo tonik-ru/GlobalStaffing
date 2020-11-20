@@ -9,35 +9,35 @@
         rajaxRemoveURL = "usersRemopve";
 
         /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
-        const gl_NewPassowrd = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New Passowrd") %>";
-        const gl_pConfirmPass = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pConfirmPass") %>";
-        const gl_ForceReset = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Force Reset") %>";
-        const gl_PasswordChange = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Password Change") %>";
-        const gl_ChangeMasterUser = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Change Master User") %>";
-        const gh_userPrivilegesTransfer = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "userPrivilegesTransfer") %>";
-        const gh_pleaseConfirmAction = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "pleaseConfirmAction") %>";
-        const gl_UserInvite = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "User Invite") %>";
-        const gl_userInviteSent = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "userInviteSent") %>";
-        const gl_RestrictPayeesFor = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Restrict Payees for") %>";
-        const gl_RestrictPayees = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Restrict Payees") %>";
-        const gl_restrictionSaved = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "restrictionSaved") %>";
+        langdict.gl_NewPassowrd = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New Passowrd") %>";
+        langdict.gl_pConfirmPass = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pConfirmPass") %>";
+        langdict.gl_ForceReset = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Force Reset") %>";
+        langdict.gl_PasswordChange = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Password Change") %>";
+        langdict.gl_ChangeMasterUser = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Change Master User") %>";
+        langdict.gh_userPrivilegesTransfer = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "userPrivilegesTransfer") %>";
+        langdict.gh_pleaseConfirmAction = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "pleaseConfirmAction") %>";
+        langdict.gl_UserInvite = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "User Invite") %>";
+        langdict.gl_userInviteSent = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "userInviteSent") %>";
+        langdict.gl_RestrictPayeesFor = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Restrict Payees for") %>";
+        langdict.gl_RestrictPayees = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Restrict Payees") %>";
+        langdict.gl_restrictionSaved = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "restrictionSaved") %>";
 
 
         function editPassword(element, id) {
             content = "<div class='editModuleBody'>" +
                   "<form name='frmPass' id='frmPass'>" +
-                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>"+ gl_NewPassowrd +":</label><div class='col-sm-8'><input type='password' id='txtPassword' name='txtPassword' class='form-control' value=''/></div></div>" +
-                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>"+ gl_pConfirmPass +":</label><div class='col-sm-8'><input type='password' id='txtPasswordC' name='txtPasswordC' class='form-control' value=''/></div></div>" +
-                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>"+ gl_ForceReset +":</label><div class='col-sm-8'><input type='checkbox' id='chkReset' checked name='chkReset' value='1'/></div></div>" +
+                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>"+ langdict.gl_NewPassowrd +":</label><div class='col-sm-8'><input type='password' id='txtPassword' name='txtPassword' class='form-control' value=''/></div></div>" +
+                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>"+ langdict.gl_pConfirmPass +":</label><div class='col-sm-8'><input type='password' id='txtPasswordC' name='txtPasswordC' class='form-control' value=''/></div></div>" +
+                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>"+ langdict.gl_ForceReset +":</label><div class='col-sm-8'><input type='checkbox' id='chkReset' checked name='chkReset' value='1'/></div></div>" +
                     "<span id='errorMessage'></span>" +
                     "</form>" +
-                  "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ",\"frmPass\",\"usersPassword\")' class='btn btn-primary'>"+ gl_Save +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ gl_Cancel +"</a> </div>";
+                  "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ",\"frmPass\",\"usersPassword\")' class='btn btn-primary'>"+ langdict.gl_Save +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>";
 
             overlayBox.setup({
                 content: content,
                 width: 600,
                 customclass: "editModule passChange",
-                title: gl_PasswordChange,
+                title: langdict.gl_PasswordChange,
                 mobileSleek: true,
                 hideX: true
             });
@@ -69,14 +69,14 @@
         function changeMaster() {
             let cboMaster = document.getElementById("cboMaster");
             if (cboMaster.selectedIndex <= 0) { return false; }
-            popIt('form', 'single', 450, gl_ChangeMasterUser, {
-                text: gh_userPrivilegesTransfer + " <b>\"" + cboMaster.options[cboMaster.selectedIndex].text + "\"</b>. " + gh_pleaseConfirmAction,
-                footlink: [{ name: gl_Confirm, onclick: "gridEditSave(this, 0, document.forms[0].id, \"usersChangeMaster\")" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+            popIt('form', 'single', 450, langdict.gl_ChangeMasterUser, {
+                text: langdict.gh_userPrivilegesTransfer + " <b>\"" + cboMaster.options[cboMaster.selectedIndex].text + "\"</b>. " + langdict.gh_pleaseConfirmAction,
+                footlink: [{ name: langdict.gl_Confirm, onclick: "gridEditSave(this, 0, document.forms[0].id, \"usersChangeMaster\")" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
         }
 
         function inviteComplete() {
-            popIt('message', 'success', 350, gl_UserInvite, gl_userInviteSent, {
+            popIt('message', 'success', 350, langdict.gl_UserInvite, langdict.gl_userInviteSent, {
                 onclose: "window.location.reload()"
             });
         }
@@ -92,7 +92,7 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
 
-                        popIt('message', 'success', 350, gl_UserInvite, gl_userInviteSent, {
+                        popIt('message', 'success', 350, langdict.gl_UserInvite, langdict.gl_userInviteSent, {
                             onclose: "window.location.reload()"
                         });
 
@@ -117,9 +117,9 @@
                         loading ? loading.classList.remove("visible") : void 0;
                         let user = x0(".grid_regular table").querySelector("tr[data-rowid='" + id + "']  td").innerText;
 
-                        popIt('form', 'single', 600, gl_RestrictPayeesFor + ' "' + user.trim() + '"', {
+                        popIt('form', 'single', 600, langdict.gl_RestrictPayeesFor + ' "' + user.trim() + '"', {
                             text: data,
-                            footlink: [{ name: gl_Confirm, onclick: "saveRestrictPayees(this," + id + ")" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                            footlink: [{ name: langdict.gl_Confirm, onclick: "saveRestrictPayees(this," + id + ")" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
                         });
 
                     },
@@ -148,7 +148,7 @@
                     data: null,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        popIt('message', 'success', 350, gl_RestrictPayees, gl_restrictionSaved);
+                        popIt('message', 'success', 350, langdict.gl_RestrictPayees, langdict.gl_restrictionSaved);
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;

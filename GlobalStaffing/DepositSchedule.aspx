@@ -68,8 +68,8 @@
         rajaxRemoveURL = "depositScheduleRemove";
 
         /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
-        const gl_transactionSuccessful = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "transactionSuccessful") %>";
-        const gl_accountFundShortly = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "accountFundShortly") %>";
+        langdict.gl_transactionSuccessful = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "transactionSuccessful") %>";
+        langdict.gl_accountFundShortly = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "accountFundShortly") %>";
 
         function search(type) {
             head.ready(["jquery"], function () {
@@ -119,7 +119,7 @@
                         if (errorBox.querySelector(".alert")) {
                             errorBox.querySelector(".alert").remove();
                         }
-                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>"+ ge_Oops +"</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>"+ langdict.ge_Oops +"</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                         $(errorBox).prepend(contentEr)
                     }
                     }
@@ -168,8 +168,8 @@
 
         function showSingleTransfer(id) {
             popIt("form", "single", 400, "One Time Deposit", {
-                input: [{ id: "txtAmount", class: "form-control s__2 AlignCenter req", placeholder: gl_Amount, labeltop: gl_Amount + ":" } ],
-                footlink: [{ name: gl_Initiate, onclick: "startSingleTransfer(" + id + ")" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }]
+                input: [{ id: "txtAmount", class: "form-control s__2 AlignCenter req", placeholder: langdict.gl_Amount, labeltop: langdict.gl_Amount + ":" } ],
+                footlink: [{ name: langdict.gl_Initiate, onclick: "startSingleTransfer(" + id + ")" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }]
             }, "", false);
         }
         function startSingleTransfer(id) {
@@ -182,7 +182,7 @@
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        popIt("message", "success", 550, gl_transactionSuccessful, gl_accountFundShortly);
+                        popIt("message", "success", 550, langdict.gl_transactionSuccessful, langdict.gl_accountFundShortly);
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;

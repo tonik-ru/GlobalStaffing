@@ -145,20 +145,20 @@
         rajaxRemoveURL = "accountsRemove";
 
         /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
-        const gl_enterPrivateKey = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "enterPrivateKey") %>";
-        const gl_lblText = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAccount")%>';
-        const gl_NewBankAccount = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "NewBankAccount")%>';
-        const gl_WalletExport = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Wallet Export") %>";
-        const gl_linkYourCard = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Link Your Debit Card") %>";
-        const gl_bitpayUrl = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "bitpayUrlEnter") %>";
-        const gl_ChromeExt = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "ChromeExt") %>";
-        const gl_pBitpayURL = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pBitpayURL") %>";
-        const gl_NewDebitCard = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "NewDebitCard") %>";
-        const gl_selectAccType = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "selectAccType") %>";
-        const gl_CreateNewWallet = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Create a New Wallet") %>";
-        const gl_CreateNewApp = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Create a New App") %>";
-        const gl_AddCard = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %>";
-        const gl_ArchivedWallets = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "ArchivedWallets") %>";
+        langdict.gl_enterPrivateKey = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "enterPrivateKey") %>";
+        langdict.gl_lblText = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "removeAccount")%>';
+        langdict.gl_NewBankAccount = '<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "NewBankAccount")%>';
+        langdict.gl_WalletExport = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Wallet Export") %>";
+        langdict.gl_linkYourCard = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Link Your Debit Card") %>";
+        langdict.gl_bitpayUrl = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "bitpayUrlEnter") %>";
+        langdict.gl_ChromeExt = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "ChromeExt") %>";
+        langdict.gl_pBitpayURL = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pBitpayURL") %>";
+        langdict.gl_NewDebitCard = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "NewDebitCard") %>";
+        langdict.gl_selectAccType = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "selectAccType") %>";
+        langdict.gl_CreateNewWallet = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Create a New Wallet") %>";
+        langdict.gl_CreateNewApp = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Create a New App") %>";
+        langdict.gl_AddCard = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %>";
+        langdict.gl_ArchivedWallets = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "ArchivedWallets") %>";
 
         function search(type) {
 
@@ -174,7 +174,7 @@
                 }
                 actionBtn = document.getElementById("butAddNewAccountW").cloneNode(true);
                 ttl.appendChild(actionBtn);
-                ttl.querySelector("h2").innerHTML = gl_ManageAccounts;
+                ttl.querySelector("h2").innerHTML = langdict.gl_ManageAccounts;
             } else if (type == 2) {
                 let oBtn = x0(".content_title a");
                 let ttl = x0(".content_title");
@@ -183,7 +183,7 @@
                 }
                 actionBtn = document.getElementById("butAddNewApp").cloneNode(true);
                 ttl.appendChild(actionBtn);
-                ttl.querySelector("h2").innerHTML = gl_ManageApps;
+                ttl.querySelector("h2").innerHTML = langdict.gl_ManageApps;
             } else if (type == 3) {
                 let oBtn = x0(".content_title a");
                 let ttl = x0(".content_title");
@@ -192,7 +192,7 @@
                 }
                 actionBtn = document.getElementById("butAddNewBank").cloneNode(true);
                 ttl.appendChild(actionBtn);
-                ttl.querySelector("h2").innerHTML = gl_ManageBanks;
+                ttl.querySelector("h2").innerHTML = langdict.gl_ManageBanks;
             } else if (type == 4) {
                 let oBtn = x0(".content_title a");
                 let ttl = x0(".content_title");
@@ -201,7 +201,7 @@
                 }
                 actionBtn = document.getElementById("butAddNewWallet").cloneNode(true);
                 ttl.appendChild(actionBtn);
-                ttl.querySelector("h2").innerHTML = gl_ManageWallets;
+                ttl.querySelector("h2").innerHTML = langdict.gl_ManageWallets;
             } else if (type == 5) {
                 let oBtn = x0(".content_title a");
                 let ttl = x0(".content_title");
@@ -210,7 +210,7 @@
                 }
                 actionBtn = document.getElementById("butAddNewDebit").cloneNode(true);
                 ttl.appendChild(actionBtn);
-                ttl.querySelector("h2").innerHTML = gl_ManageCards;
+                ttl.querySelector("h2").innerHTML = langdict.gl_ManageCards;
             }
 
 
@@ -304,11 +304,11 @@
                 //webhook: 'https://requestb.in',
                 onLoad: function () {},
                 onSuccess: function(public_token, metadata) {
-                    popIt("form", "single", 500, gl_BankName, {
-                        text: gh_selectedBankName,
+                    popIt("form", "single", 500, langdict.gl_BankName, {
+                        text: langdict.gh_selectedBankName,
                         input: [{ id: "bankAddName", value: metadata["institution"].name, class: "form-control s__2 AlignCenter", style: "width:100%;" }],
-                        footlink: [{ name: "OK", onclick: "bankAddFinalize(\"" + public_token + "\", " + chainFunctionCall + ")" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
-                        toggle: [{ id: "createAcc", class: "AlignCenter", label: gl_createNewAccont, checked: false, runAfter: "bridgeNewAccount()" }],
+                        footlink: [{ name: "OK", onclick: "bankAddFinalize(\"" + public_token + "\", " + chainFunctionCall + ")" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                        toggle: [{ id: "createAcc", class: "AlignCenter", label: langdict.gl_createNewAccont, checked: false, runAfter: "bridgeNewAccount()" }],
                         passObject: metadata
                     });
                 },
@@ -348,18 +348,18 @@
                 });
             } else {
                 loading ? loading.classList.remove("visible") : void 0;
-                popIt("message", "danger", 350, ge_PlaidError, ge_plaidErrorContactUs);
+                popIt("message", "danger", 350, langdict.ge_PlaidError, langdict.ge_plaidErrorContactUs);
             }
         }
         function walletAutoEarn(link) {
             var chkInvest = document.getElementById("cboInterest");
             var earnTerms = document.getElementById("hEarnInterestTerms").value;
-            var termsAction = "<div class='w_earnTrmsAction'><a href='javascript:void(0)' onclick='earnTermsAction(1)' class='btn btn-success'>"+ gl_Agree +"</a><a href='javascript:void(0)' onclick='earnTermsAction(0)' class='btn btn-danger'>"+ gl_Disagree +"</a></div>";
+            var termsAction = "<div class='w_earnTrmsAction'><a href='javascript:void(0)' onclick='earnTermsAction(1)' class='btn btn-success'>"+ langdict.gl_Agree +"</a><a href='javascript:void(0)' onclick='earnTermsAction(0)' class='btn btn-danger'>"+ langdict.gl_Disagree +"</a></div>";
             if (link) {
-                overlayBoxInnerPopup(earnTerms.replace(/'/g, "\'") + termsAction, gl_EarnInterestTerms, true);
+                overlayBoxInnerPopup(earnTerms.replace(/'/g, "\'") + termsAction, langdict.gl_EarnInterestTerms, true);
             } else {
                 if (chkInvest.value == '1') {
-                    overlayBoxInnerPopup(earnTerms.replace(/'/g, "\'") + termsAction, gl_EarnInterestTerms, true);
+                    overlayBoxInnerPopup(earnTerms.replace(/'/g, "\'") + termsAction, langdict.gl_EarnInterestTerms, true);
                 }
             }
         }
@@ -374,12 +374,12 @@
         }
         function markNewWallet(x) {
             document.getElementById("cboBank").setAttribute("readonly", "readonly");
-            document.getElementById("cboBank").value = '< '+ gl_New.toUpperCase() +' >';
+            document.getElementById("cboBank").value = '< '+ langdict.gl_New.toUpperCase() +' >';
             document.getElementById("txtSecretKey").setAttribute("readonly", "readonly");
-            document.getElementById("txtSecretKey").value = '< '+ gl_New.toUpperCase() +' >';
+            document.getElementById("txtSecretKey").value = '< '+ langdict.gl_New.toUpperCase() +' >';
         }
         function markExistingWallet(box) {
-            overlayBoxInnerPopup("<p class='text-center'>"+ gl_enterPrivateKey +"</p> <input id='importWKey' class='form-control s__2 text-center mt-4 mb-4' style='width:100%;' placeholder='"+ gl_PrivateKey +"' />" + "<div class='profileNewBankAction'><button id='lnkSave' class='btn btn-primary round btn-wide' onclick='importWKey()'>"+ gl_Done +"</button></div>", gl_PrivateKey, false, 260, true);
+            overlayBoxInnerPopup("<p class='text-center'>"+ langdict.gl_enterPrivateKey +"</p> <input id='importWKey' class='form-control s__2 text-center mt-4 mb-4' style='width:100%;' placeholder='"+ langdict.gl_PrivateKey +"' />" + "<div class='profileNewBankAction'><button id='lnkSave' class='btn btn-primary round btn-wide' onclick='importWKey()'>"+ langdict.gl_Done +"</button></div>", langdict.gl_PrivateKey, false, 260, true);
         }
         function importWKey() {
             var keyi = document.getElementById("importWKey");
@@ -404,7 +404,7 @@
                                 document.getElementById("txtSecretKey").value = key;
                             }, error: function (data) {
                                 loading ? loading.classList.remove("visible") : void 0;
-                                ajaxErrorMulti(ge_walletAddressGetEr);
+                                ajaxErrorMulti(langdict.ge_walletAddressGetEr);
                             }
                         });
                     }
@@ -433,9 +433,9 @@
             }
 
             if (id == "accountW-1")
-                title = gl_NewAccount
+                title = langdict.gl_NewAccount
             else
-                title = gl_EditAccount
+                title = langdict.gl_EditAccount
 
             var popSize = 660;
 
@@ -457,7 +457,7 @@
                     bodyContent = data;
                 }
 
-                content = "<div class='editModuleBody'><h2 class='mSleek_title'>"+ title +"</h2>" + bodyContent + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletSave(\"" + id + "\")' class='btn btn-primary'>"+ gl_Save +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ gl_Cancel +"</a> </div>";
+                content = "<div class='editModuleBody'><h2 class='mSleek_title'>"+ title +"</h2>" + bodyContent + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletSave(\"" + id + "\")' class='btn btn-primary'>"+ langdict.gl_Save +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: popSize,
@@ -552,7 +552,7 @@
                 }
             }
 
-            let content = "<div class='editModuleBody'> <h2 class='mSleek_title'>"+ gl_removeWalletTitle +"</h2> " + dataName +" <span class='h6 mt-3 db'>"+ gl_lblText +"</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(\"" + id + "\")' class='btn btn-danger danger'>"+ gl_Remove +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ gl_Cancel +"</a> </div>";
+            let content = "<div class='editModuleBody'> <h2 class='mSleek_title'>"+ langdict.gl_removeWalletTitle +"</h2> " + dataName +" <span class='h6 mt-3 db'>"+ langdict.gl_lblText +"</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(\"" + id + "\")' class='btn btn-danger danger'>"+ langdict.gl_Remove +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 500,
@@ -645,7 +645,7 @@
             var frm = document.forms['frmEdit'];
             var btnAddBank = document.getElementById("btnAddBank");
             if (btnAddBank) {
-                btnAddBank.innerHTML = gh_checkingProgress;
+                btnAddBank.innerHTML = langdict.gh_checkingProgress;
             }
             if (bankBox == null || bankBox == undefined || bankBox == '')
                 bankBox = "cboBank";
@@ -667,7 +667,7 @@
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
                             if (btnAddBank) {
-                                btnAddBank.innerHTML = gl_AddNew;
+                                btnAddBank.innerHTML = langdict.gl_AddNew;
                             }
                             document.getElementById(bankBox).innerHTML = data;
                             var targetCbo = document.getElementById(bankBox);
@@ -730,7 +730,7 @@
             }            
 
             var frmHTML = OverlayBox.find(".profileAddBankForm").html();
-            overlayBoxInnerPopup(frmHTML + "<div class='profileNewBankAction'><button id='lnkSave' onclick='profileNewBankSave(" + profileID + ")' class='btn btn-primary round btn-wide'>"+ gl_Save +"</button></div>", NewBankAccount, false, 600 );
+            overlayBoxInnerPopup(frmHTML + "<div class='profileNewBankAction'><button id='lnkSave' onclick='profileNewBankSave(" + profileID + ")' class='btn btn-primary round btn-wide'>"+ langdict.gl_Save +"</button></div>", NewBankAccount, false, 600 );
         }
 
         function profileNewBankSave(profileID) {
@@ -746,7 +746,7 @@
 
                 var btn = document.getElementById("lnkSave");
                 btn.setAttribute("disabled", "disabled");
-                btn.innerHTML = gl_Saving;
+                btn.innerHTML = langdict.gl_Saving;
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
@@ -755,7 +755,7 @@
                         success: function (data) {
                             overlayBoxInnerPopupClose();
                             btn.removeAttribute("disabled");
-                            btn.innerHTML = gl_Save;
+                            btn.innerHTML = langdict.gl_Save;
                             $(".loadingAnimation.popup").remove();
                             getProfileBankAccounts(profileID)
                         },
@@ -767,7 +767,7 @@
                             ajaxErrorMulti(data, true);
 
                             btn.removeAttribute("disabled");
-                            btn.innerHTML = gl_Save;
+                            btn.innerHTML = langdict.gl_Save;
                         }
                     });
                 });
@@ -788,16 +788,16 @@
 
         function confirmExport(data) {
             
-            popIt('message', "success", 690, gl_WalletExport, data);
+            popIt('message', "success", 690, langdict.gl_WalletExport, data);
         }
 
         function addBitPayCard(x) {
             
-            popIt('form', 'single', 450, gl_linkYourCard, {
+            popIt('form', 'single', 450, langdict.gl_linkYourCard, {
                 icon: "<svg class='icon-credit-card' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>",
-                text: gl_bitpayUrl +" <a href='https://chrome.google.com/webstore/search/sce%20card%20qr%20generator?hl=en'>"+ gl_ChromeExt +"</a>",
-                input: [{ id: "bcCardUrl", class: "form-control AlignCenter w100 required ", placeholder: gl_pBitpayURL, fancy: true }],
-                footlink: [{ name: gl_Link, onclick: "BPCardCreate()" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                text: langdict.gl_bitpayUrl +" <a href='https://chrome.google.com/webstore/search/sce%20card%20qr%20generator?hl=en'>"+ langdict.gl_ChromeExt +"</a>",
+                input: [{ id: "bcCardUrl", class: "form-control AlignCenter w100 required ", placeholder: langdict.gl_pBitpayURL, fancy: true }],
+                footlink: [{ name: langdict.gl_Link, onclick: "BPCardCreate()" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
 
         }
@@ -810,7 +810,7 @@
             if (url != "") {
                 executePost({
                     send: [{ action: "accountsGetBitPayCode", key: encodeURIComponent(url) }],
-                    success: [{"gridEditRow": "ex__rememberbtn, debit-1, data, 660, '', "+ gl_NewDebitCard +"" }]
+                    success: [{"gridEditRow": "ex__rememberbtn, debit-1, data, 660, '', "+ langdict.gl_NewDebitCard +"" }]
                 });
             } else {
                 e1 ? e1.classList.add("error") : void 0;
@@ -845,17 +845,17 @@
             head.ready(["jquery"], function () {
                 var accSelect = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                     "<div class='newAccTypeBox'>" +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 660,\'\',\''+ gl_NewWallet +'\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Wallet</a>' +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 660,\'\',\''+ gl_NewBankLink +'\')"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 660,\'\',\''+ gl_NewApp +'\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Apps</a>' +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountD-1\', 0, 660,\'\',\''+ gl_NewDebitCard +'\')"><svg class="icon-credit-card"><use xlink:href="/content/icons/icons.svg#icon-credit-card"></use></svg>Debit Card</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 660,\'\',\''+ langdict.gl_NewWallet +'\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Wallet</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 660,\'\',\''+ langdict.gl_NewBankLink +'\')"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 660,\'\',\''+ langdict.gl_NewApp +'\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Apps</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountD-1\', 0, 660,\'\',\''+ langdict.gl_NewDebitCard +'\')"><svg class="icon-credit-card"><use xlink:href="/content/icons/icons.svg#icon-credit-card"></use></svg>Debit Card</a>' +
                     "</div>";
-                content = "<div class='editModuleBody widget text-center'><h2 class='mSleek_title'>" + gl_selectAccType + "</h2>" + accSelect + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel + "</a> </div>";
+                content = "<div class='editModuleBody widget text-center'><h2 class='mSleek_title'>" + langdict.gl_selectAccType + "</h2>" + accSelect + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: 650,
                     customclass: "editModule text-center newAccountType",
-                    title: gl_selectAccType,
+                    title: langdict.gl_selectAccType,
                     mobileSleek: true,
                     hideX: true,
                     modal: true,
@@ -889,19 +889,19 @@
                     bodyContent = data;
                 }
 
-                let title = gl_AddNew;
+                let title = langdict.gl_AddNew;
                 if (type.startsWith("wallet")) {
-                    title = gl_CreateNewWallet;
+                    title = langdict.gl_CreateNewWallet;
                 } else if (type.startsWith("app")) {
-                    title = gl_CreateNewApp;
+                    title = langdict.gl_CreateNewApp;
                 } else if (type.startsWith("debit")) {
-                    title = gl_AddCard;
+                    title = langdict.gl_AddCard;
                 }
 
                 popIt("form", "widget-form", 660, title, {
                     content: bodyContent,
                     onopen: "accountsEditProp()",
-                    footlink: [{ name: gl_Save, onclick: "accountsNewSave(\"" + type + "\")" }, { name: gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
+                    footlink: [{ name: langdict.gl_Save, onclick: "accountsNewSave(\"" + type + "\")" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
                 }, "", true);
 
                 setTimeout(function () {
@@ -965,10 +965,10 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
 
-                        popIt("message", "", 680, gl_ArchivedWallets +"<br/><span style='text-transform: capitalize;' class='h6 bg-lightgrey p10 px-3 borderRadius t-6 mt-2 mb-4 dt AlignCenter'>" + title + "</span>", {
+                        popIt("message", "", 680, langdict.gl_ArchivedWallets +"<br/><span style='text-transform: capitalize;' class='h6 bg-lightgrey p10 px-3 borderRadius t-6 mt-2 mb-4 dt AlignCenter'>" + title + "</span>", {
                             icon: "<svg class='icon-wallet-money'><use xlink:href='/Content/icons/icons.svg#icon-wallet-money'></use></svg>",
                             content: data,
-                            footlink: [{ name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }]
+                            footlink: [{ name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }]
                         }, "", false);
 
                     },

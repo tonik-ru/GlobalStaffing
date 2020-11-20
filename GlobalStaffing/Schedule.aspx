@@ -39,15 +39,15 @@
         rajaxRemoveURL = "scheduleRemove";
 
         /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
-        const gl_NewPaymentDate = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New Payment Date") %>";
-        const gl_PaymentDate = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payment date") %>";
-        const gl_SheduleChanged = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Shedule changed") %>";
+        langdict.gl_NewPaymentDate = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New Payment Date") %>";
+        langdict.gl_PaymentDate = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payment date") %>";
+        langdict.gl_SheduleChanged = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Shedule changed") %>";
 
 
         function reschedulePayment(el, id) {
-            popIt("form", "single", 400, gl_NewPaymentDate, {
-                input: [{ id: "txtStartDate", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: gl_Date, labeltop: gl_PaymentDate + ":" }],
-                footlink: [{ name: gl_Reschedule, onclick: "submitReschedule(" + id + ")" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+            popIt("form", "single", 400, langdict.gl_NewPaymentDate, {
+                input: [{ id: "txtStartDate", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: langdict.gl_Date, labeltop: langdict.gl_PaymentDate + ":" }],
+                footlink: [{ name: langdict.gl_Reschedule, onclick: "submitReschedule(" + id + ")" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
                 onopen: "loadCal()"
             }, "", false);
 
@@ -64,7 +64,7 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         overlayBoxClose();
-                        popIt("message", "success", 550, gl_SheduleChanged);
+                        popIt("message", "success", 550, langdict.gl_SheduleChanged);
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;

@@ -96,21 +96,21 @@
         <script>
 
             /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
-            const gh_downloadTransHistory = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "downloadTransHistory") %>";
-            const gl_FromDate = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pFromDate") %>";
-            const gl_ToDate = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pToDate") %>";
-            const gl_transactionSuccessful = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "transactionSuccessful") %>";
-            const gl_accountFundShortly = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "accountFundShortly") %>";
-            const gl_AREnabled = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "AREnabled") %>";
-            const gl_ARDisabled = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "ARDisabled") %>";
-            const gl_AREnabledText = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "AREnabledText") %>";
-            const gl_ARDisabledText = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "ARDisabledText") %>";
+            langdict.gh_downloadTransHistory = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "downloadTransHistory") %>";
+            langdict.gl_FromDate = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pFromDate") %>";
+            langdict.gl_ToDate = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pToDate") %>";
+            langdict.gl_transactionSuccessful = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "transactionSuccessful") %>";
+            langdict.gl_accountFundShortly = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "accountFundShortly") %>";
+            langdict.gl_AREnabled = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "AREnabled") %>";
+            langdict.gl_ARDisabled = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "ARDisabled") %>";
+            langdict.gl_AREnabledText = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "AREnabledText") %>";
+            langdict.gl_ARDisabledText = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "ARDisabledText") %>";
 
 
             function historySelect() {
-                popIt("form", "single", 400, gh_downloadTransHistory, {
-                    input: [{ id: "historyFrom", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: gl_From, labeltop: gl_FromDate + ":" }, { id: "historyTo", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: gl_To, labeltop: gl_ToDate + ":" } ],
-                    footlink: [{ name: gl_Download, onclick: "downloadHis()" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                popIt("form", "single", 400, langdict.gh_downloadTransHistory, {
+                    input: [{ id: "historyFrom", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: langdict.gl_From, labeltop: langdict.gl_FromDate + ":" }, { id: "historyTo", class: "dlhistfld form-control s__2 AlignCenter req", placeholder: langdict.gl_To, labeltop: langdict.gl_ToDate + ":" } ],
+                    footlink: [{ name: langdict.gl_Download, onclick: "downloadHis()" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
                     onopen: "loadCal()"
                 }, "", false);
             }
@@ -141,7 +141,7 @@
 
                 postAjax('/api/Site/billingEditFeeReplenish', {}, function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
-                    content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='saveReplenishSettings();' class='btn btn-primary'>"+ gl_Replenish +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel + "</a> </div>";
+                    content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='saveReplenishSettings();' class='btn btn-primary'>"+ langdict.gl_Replenish +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
                     overlayBox.setup({
                         content: content,
                         width: 550,
@@ -173,7 +173,7 @@
                             loading ? loading.classList.remove("visible") : void 0;
                             //window.location.reload();
                             //qTipLoad();
-                            popIt("message", "success", 550, gl_transactionSuccessful, gl_accountFundShortly);
+                            popIt("message", "success", 550, langdict.gl_transactionSuccessful, langdict.gl_accountFundShortly);
                         },
                         error: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;
@@ -185,11 +185,11 @@
 
             function autoRepl() {
                 let autoReplAm = document.getElementById("cboAutoReplenish").value;
-                let sucT = gl_AREnabled;
-                let sucM = gl_AREnabledText;
+                let sucT = langdict.gl_AREnabled;
+                let sucM = langdict.gl_AREnabledText;
                 if (autoReplAm == 0) {
-                    sucT = gl_ARDisabled;
-                    sucM = gl_ARDisabledText;
+                    sucT = langdict.gl_ARDisabled;
+                    sucM = langdict.gl_ARDisabledText;
                 }
                 executePost({
                     send: [{ action: "billingSaveFeeReplenishAmount", feeReplenishAmount: autoReplAm }],

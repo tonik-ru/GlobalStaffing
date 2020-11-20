@@ -323,19 +323,19 @@
 <script>
 
     /* EXTRA DICTIONARY RESOURCES FOR SPECIFIC PAGE */
-    const gl_GroupName = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Group Name") %>";
-    const gh_editGroupName = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "editGroupName") %>";
-    const gh_sentVerificationPhone = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "sentVerificationPhone") %>";
-    const gh_sentVerificationEmail = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "sentVerificationEmail") %>";
-    const gh_enterVerificationCode = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "enterVerificationCode") %>";
-    const gl_PassChangeSuccess = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "PassChangeSuccess") %>";
-    const gh_newPasswordLogin = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "newPasswordLogin") %>";
+    langdict.gl_GroupName = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Group Name") %>";
+    langdict.gh_editGroupName = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "editGroupName") %>";
+    langdict.gh_sentVerificationPhone = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "sentVerificationPhone") %>";
+    langdict.gh_sentVerificationEmail = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "sentVerificationEmail") %>";
+    langdict.gh_enterVerificationCode = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "enterVerificationCode") %>";
+    langdict.gl_PassChangeSuccess = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "PassChangeSuccess") %>";
+    langdict.gh_newPasswordLogin = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "newPasswordLogin") %>";
 
 
     function showPolicy(title,a) {
         popIt("message", "info", 700, title, {
                 text: document.querySelector("div[id$='" + a + "']").innerHTML,
-                footlink: [{ name: gl_Close, onclick: "overlayBoxClose()", class: "btn btn-primary" }],
+                footlink: [{ name: langdict.gl_Close, onclick: "overlayBoxClose()", class: "btn btn-primary" }],
             });
     }
 
@@ -453,10 +453,10 @@ function searchUsers() {
 
     function editCustomer(id, tag, element) {
         element.classList.add("edcs_tmpc");
-        popIt("form", "single", 400, gl_GroupName, {
-            text: gh_editGroupName,
+        popIt("form", "single", 400, langdict.gl_GroupName, {
+            text: langdict.gh_editGroupName,
             input: [{ id: "txtTag", value: tag, class: "form-control s__2 AlignCenter", style: "width:100%;" }],
-            footlink: [{ name: gl_Confirm, onclick: "saveCustomer(\"" + id + "\")" }, { name: gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+            footlink: [{ name: langdict.gl_Confirm, onclick: "saveCustomer(\"" + id + "\")" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             onopen: "markCompany()",
             onclose: "editCusClose()"
         });
@@ -520,20 +520,20 @@ function searchUsers() {
     function verify(flag) {
         loading ? loading.classList.add("visible") : void 0;
         var content = "";
-        let ttl = gl_Phone;
+        let ttl = langdict.gl_Phone;
         let icon = "phone-ver.svg";
-        let text = gh_sentVerificationPhone;
+        let text = langdict.gh_sentVerificationPhone;
         if (flag == "email") {
-            ttl = gl_EmailAddess;
+            ttl = langdict.gl_EmailAddess;
             icon = "email-ver.svg";
-            text = gh_sentVerificationEmail;
+            text = langdict.gh_sentVerificationEmail;
         }
         if (flag == "phone") {
             x0(".phoneVerify").classList.add("csel");
         }
         postAjax('/api/Site/kycVerify', {id: 1, flag: flag}, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
-            content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/" + icon + "' class='payBill-confirm-icon'><h2>" + ttl + " " + gl_Verification + "</h2><p>" + text + " " + gh_enterVerificationCode + "</p><input type='number' inputmode='decimal' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='" + gl_Code + "'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>" + gl_Verify + "</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>" + gl_Cancel + "</a> </div>";
+            content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/" + icon + "' class='payBill-confirm-icon'><h2>" + ttl + " " + langdict.gl_Verification + "</h2><p>" + text + " " + langdict.gh_enterVerificationCode + "</p><input type='number' inputmode='decimal' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='" + langdict.gl_Code + "'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>" + langdict.gl_Verify + "</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
             show2faPopup.setup({
                 content: content,
                 customclass: "editModule popIt text-center ",
@@ -557,13 +557,13 @@ function searchUsers() {
         postAjax('/api/Site/kycValidate', { id: 1, flag: flag, code: document.getElementById("txtCode").value }, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
             if (validate == "phone") {
-                x0(".valbox_phone").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ gl_VERIFIED +"</span></span>";
+                x0(".valbox_phone").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
                 x0("#txtUserMobile").value = data;
                 let pwrp = x0(".phoneVerify");
                 pwrp.classList.add("ni");
                 highlightArea(true, pwrp);
             } else if (validate == "email") {
-                x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ gl_VERIFIED +"</span></span>";
+                x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
                 let pwrp = x0(".emailVerify");
                 pwrp.classList.add("ni");
                 highlightArea(true, pwrp);
@@ -690,9 +690,9 @@ function searchUsers() {
 
             let urlpass = window.location.search || "";
             if (urlpass != "" && urlpass == "?newp=1") {
-                popIt("message", "success", 500, gl_PassChangeSuccess, {
-                    text: gh_newPasswordLogin,
-                    footlink: [{ name: gl_Login, onclick: "overlayBoxClose()", class: "btn btn-primary" }],
+                popIt("message", "success", 500, langdict.gl_PassChangeSuccess, {
+                    text: langdict.gh_newPasswordLogin,
+                    footlink: [{ name: langdict.gl_Login, onclick: "overlayBoxClose()", class: "btn btn-primary" }],
                 });
 
                 window.history.pushState({}, document.title, removeParams("newp"));

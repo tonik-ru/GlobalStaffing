@@ -414,7 +414,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
             bodyContent = data;
         }
 
-        content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2>" + bodyContent + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null," + requestAjaxSaveUrl() + "," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>" + gl_Save +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel +"</a> </div>";
+        content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2>" + bodyContent + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null," + requestAjaxSaveUrl() + "," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>" + langdict.gl_Save + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel +"</a> </div>";
         overlayBox.setup({
             content: content,
             width: popSize,
@@ -539,7 +539,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
                     }
 
                     if (action && action == "2fa") {
-                        popIt("message", "success", 400, gl_2faRestarted);
+                        popIt("message", "success", 400, langdict.gl_2faRestarted);
                         return true;
                     }
 
@@ -607,17 +607,17 @@ function gridRowRemove(element, id, arg1, arg2, ttl) {
     if (arg2 == undefined)
         var arg2 = '';
     
-    var title = gl_removeWalletTitle;
+    var title = langdict.gl_removeWalletTitle;
     if (id && id.toString().startsWith("app")) {
-        title = gl_removeAppTitle;
+        title = langdict.gl_removeAppTitle;
     } else if (id && id.toString().startsWith("link")) {
-        title = gl_removeBankTitle;
+        title = langdict.gl_removeBankTitle;
     }
     if (ttl != undefined && ttl != "" && ttl != null) {
         title = ttl;
     }
 
-    let content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2> " + dataName + " <span class='h6 db'>" + gl_removeAccount + "</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridRowRemoveCall(\"" + id + "\", \"" + arg1 + "\", \"" + arg2 + "\")' class='btn btn-danger danger'>" + gl_Remove + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel +"</a> </div>";
+    let content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2> " + dataName + " <span class='h6 db'>" + langdict.gl_removeAccount + "</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridRowRemoveCall(\"" + id + "\", \"" + arg1 + "\", \"" + arg2 + "\")' class='btn btn-danger danger'>" + langdict.gl_Remove + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel +"</a> </div>";
     overlayBox.setup({
         content: content,
         width: 500,
@@ -652,12 +652,12 @@ function gridRowRemoveCall(id, arg1, arg2) {
 
 function removePayee(context, id) {
     mark = $(context).closest('.payeeBox').parent();
-    var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>" + gl_proceedQuestion +"</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='removePayeeCall(\"" + id + "\")' class='btn btn-danger danger'>" + gl_Remove + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + gl_Cancel + "</a> </div>";
+    var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>" + langdict.gl_proceedQuestion + "</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='removePayeeCall(\"" + id + "\")' class='btn btn-danger danger'>" + langdict.gl_Remove + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
     overlayBox.setup({
         content: content,
         width: 500,
         customclass: "editModule text-center",
-        title: gl_payeeRemoval,
+        title: langdict.gl_payeeRemoval,
         modal: false,
         mobileSleek: true,
         hideX: true
@@ -724,10 +724,10 @@ function profilesEditXtra(x) {
                 if (clicked != "") {
                     if (cboDynamicWallet) {
                         if (cboDynamicWallet.value == "1") {
-                            txtWallet.setAttribute("placeholder", "< " + gl_pWalletDynamic +" >");
+                            txtWallet.setAttribute("placeholder", "< " + langdict.gl_pWalletDynamic +" >");
                             txtWallet.setAttribute("readonly", "readonly");
                         } else {
-                            txtWallet.setAttribute("placeholder", gl_pWalletAddress);
+                            txtWallet.setAttribute("placeholder", langdict.gl_pWalletAddress);
                             txtWallet.removeAttribute("readonly");
                             txtWallet.value = "";
                         }
@@ -739,14 +739,14 @@ function profilesEditXtra(x) {
                 }
             }
             else if (selType == "5") {
-                txtWallet.setAttribute("placeholder", "< " + gl_notapplicable +" >");
+                txtWallet.setAttribute("placeholder", "< " + langdict.gl_notapplicable +" >");
                 txtWallet.setAttribute("readonly", "readonly");
             } else if (selType == "4") {
                 /* Bitpay */
                 txtWallet.setAttribute("readonly", "readonly");
                 if (typeof x != "undefined") {
                     // means call was on click not load and should clear a field
-                    txtWallet.setAttribute("placeholder", "< " + gl_pWalletBitpay +" >");
+                    txtWallet.setAttribute("placeholder", "< " + langdict.gl_pWalletBitpay +" >");
                 }
             } else {
                 txtWallet.removeAttribute("readonly");
@@ -919,7 +919,7 @@ function overlayBoxInnerPopup(text, title, hideClose, minHeight, hideOriginal) {
     box.append("<div id='innerPopupErrorBox' class='innerPopupErrorBox'></div>");
 
     if (hideClose == undefined || hideClose == false) {
-        box.prepend("<a href='javascript:void(0)' class='gc-info-close b-primary h-primary " + noTitle + "' onclick='overlayBoxInnerPopupClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> " + gl_Close +"</a>")
+        box.prepend("<a href='javascript:void(0)' class='gc-info-close b-primary h-primary " + noTitle + "' onclick='overlayBoxInnerPopupClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> " + langdict.gl_Close +"</a>")
     }
     box.append("<div class='inr_pop_content'>" + text + "</div>");
     setTimeout(function () {
@@ -1088,7 +1088,7 @@ function ajaxErrorMulti(data, scroll) {
                 text = errorData.toString();
             } 
         }
-        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>" + ge_Oops +"</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>" + langdict.ge_Oops +"</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
         if (isPopup) {
             errorBox.style.display = 'block';
             if (isOverlaybox) {
@@ -1640,8 +1640,8 @@ function gsContextMenu(element, event) {
                                                 ${companyTitle ? `<span class="subTitle">${ companyTitle }</span>`: ''}
                                             </div>
                                             <div class='df flex-hc'>
-                                                <a class="menu-header-icon settings df flex-hc flex-vm" href='/settings' style="margin-right: 5px;" data-tooltip='` + gl_Settings +`'><svg class='icon-settings'><use xlink:href='/content/icons/icons.svg#icon-settings'></use></svg></a>
-                                                <a class="menu-header-icon logoff df flex-hc flex-vm"href='/?logoff=1' data-tooltip='` + gl_Signout + `'><svg class='icon-power-off'><use xlink:href='/content/icons/icons.svg#icon-power-off'></use></svg></a>
+                                                <a class="menu-header-icon settings df flex-hc flex-vm" href='/settings' style="margin-right: 5px;" data-tooltip='` + langdict.gl_Settings +`'><svg class='icon-settings'><use xlink:href='/content/icons/icons.svg#icon-settings'></use></svg></a>
+                                                <a class="menu-header-icon logoff df flex-hc flex-vm"href='/?logoff=1' data-tooltip='` + langdict.gl_Signout + `'><svg class='icon-power-off'><use xlink:href='/content/icons/icons.svg#icon-power-off'></use></svg></a>
                                             </div>    
                                         </div>`;
 
@@ -1649,9 +1649,9 @@ function gsContextMenu(element, event) {
                         context.prepend(`
                             ${gsMenuHeader}
                             <div class='w100 menuSwitchCompanyActions df flex-dc'>
-                                <a class='db link' href='/settings'>` + gl_Settings +`</a>
-                                <a class='db link' href='/Billing'>` + gl_Billing + `</a>
-                                <a class='db link logoff' href='/?logoff=1'>` + gl_Signout + `</a>
+                                <a class='db link' href='/settings'>` + langdict.gl_Settings +`</a>
+                                <a class='db link' href='/Billing'>` + langdict.gl_Billing + `</a>
+                                <a class='db link logoff' href='/?logoff=1'>` + langdict.gl_Signout + `</a>
                             </div>`);
 
                         context.find('.menuCompanyTitle, .menuSwitchCompanyActions').css({'position': 'relative', 'top': 0});
@@ -1732,20 +1732,20 @@ function gsContextMenu(element, event) {
 
                                             }
                                             if (recent.length > 0) {
-                                                $(".hdr_companyList_mod").prepend("<span id='cSwitchListTtl' class='hdr_c_l_ttl dt w100 text-default text-left'>" + gl_AllAccounts +"</span>");
-                                                contextPh.prepend("<div class='dt w100 hdr_companyList_mod recent'><span class='hdr_c_l_ttl fl cl text-default'>" + gl_RecentAccounts + "</span><a href='javascript:void(0)' onclick='cSwitchClearRecent()' class='cSwitchClear'>" + gl_ClearAll +"</a> <ul id='hdrCompRcnt' class='hdr_c_l_recent m0 p0 dt w100 text-left'></ul> </div>");
+                                                $(".hdr_companyList_mod").prepend("<span id='cSwitchListTtl' class='hdr_c_l_ttl dt w100 text-default text-left'>" + langdict.gl_AllAccounts +"</span>");
+                                                contextPh.prepend("<div class='dt w100 hdr_companyList_mod recent'><span class='hdr_c_l_ttl fl cl text-default'>" + langdict.gl_RecentAccounts + "</span><a href='javascript:void(0)' onclick='cSwitchClearRecent()' class='cSwitchClear'>" + langdict.gl_ClearAll +"</a> <ul id='hdrCompRcnt' class='hdr_c_l_recent m0 p0 dt w100 text-left'></ul> </div>");
                                                 recent.forEach(function (rar) {
                                                     $("#hdrCompRcnt").append(rar);
                                                 });
                                             } else {
-                                                $(".hdr_companyList_mod").prepend("<span id='cSwitchListTtl' class='hdr_c_l_ttl dt w100 text-default text-left'>" + gl_AllAccounts +"</span>");
+                                                $(".hdr_companyList_mod").prepend("<span id='cSwitchListTtl' class='hdr_c_l_ttl dt w100 text-default text-left'>" + langdict.gl_AllAccounts +"</span>");
                                             }
 
                                         }
 
                                         if (search) {
                                             if (groups.length > 1) {
-                                                groups.unshift('<div class="gsSubMenuItem"  onclick="filterGroup(this)"  data-group="">' + gl_All +'</div>');
+                                                groups.unshift('<div class="gsSubMenuItem"  onclick="filterGroup(this)"  data-group="">' + langdict.gl_All +'</div>');
                                                 context.prepend('<div class="p-a df p15 w100 bg-blur z2 shadow_m" style="top: 59px;">' +
                                                 '<div class="recGroupWrp w20">' +
                                                 '<div class="gsSubMenu p5 w100" onclick="toggleSubMenu(this)">' +
@@ -1755,8 +1755,8 @@ function gsContextMenu(element, event) {
                                                 
                                                 '<div class="recSearchWrp p-r w80" style="top: 0;">' +
                                                 '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
-                                                    '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + gl_Search + ' ' + gl_Accounts +'..." autocomplete="off">' +
-                                                    "<a href='/?switchcompany=1' title='" + gl_Leaveaccount +"' class='leave-account fr cn text-danger'><svg class='icon-sign-in'><use xlink:href='/Content/icons/icons.svg#icon-sign-in'></use></svg></a>" +
+                                                    '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + langdict.gl_Search + ' ' + langdict.gl_Accounts +'..." autocomplete="off">' +
+                                                    "<a href='/?switchcompany=1' title='" + langdict.gl_Leaveaccount +"' class='leave-account fr cn text-danger'><svg class='icon-sign-in'><use xlink:href='/Content/icons/icons.svg#icon-sign-in'></use></svg></a>" +
                                                 '</div>' +
                                                 '</div>');
 
@@ -1779,7 +1779,7 @@ function gsContextMenu(element, event) {
                                             } else {
                                                 context.prepend('<div class="recSearchWrp w100">' +
                                                     '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
-                                                    '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + gl_Search +'..." autocomplete="off">' +
+                                                    '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + langdict.gl_Search +'..." autocomplete="off">' +
                                                     '</div>');
                                             }
                                         }
@@ -1808,7 +1808,7 @@ function gsContextMenu(element, event) {
                         if (search) {
                             context.prepend('<div id="hdrAccSrch" class="recSearchWrp shadow-popup">' +
                                 '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
-                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + gl_Search +'..." autocomplete="off">' +
+                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + langdict.gl_Search +'..." autocomplete="off">' +
                                 '</div>');
                         }
                     }
@@ -2126,7 +2126,7 @@ function filterGroup(x) {
         if (recent) {
             recent.style.display = "";
         }
-        listTitle.innerText = gl_AllAccounts;
+        listTitle.innerText = langdict.gl_AllAccounts;
         li.forEach(function (ele) {
             ele.style.display = "";
         });
@@ -2236,8 +2236,8 @@ function refreshHeadAmount() {
                 if (parseFloat(prevAmount) > 0 && parseFloat(newAmount) > parseFloat(prevAmount)) {
                     head.load({ gs: "/Scripts/growl/growl-notification.min.js" }, { gc: "/Scripts/growl/light-theme.min.css" }, function () {
                         GrowlNotification.notify({
-                            title: gl_BalanceUpdated,
-                            description: gl_balancenew + ': <b>' + formatter(newAmount) + "</b>.<br/><span class='smaller'>" + gl_balanceold +": " + formatter.format(prevAmount) + "</span>",
+                            title: langdict.gl_BalanceUpdated,
+                            description: langdict.gl_balancenew + ': <b>' + formatter(newAmount) + "</b>.<br/><span class='smaller'>" + langdict.gl_balanceold +": " + formatter.format(prevAmount) + "</span>",
                             type: 'alert',
                             image: {
                                 visible: true,
@@ -2858,15 +2858,15 @@ function showAddressQR(address, url, displayname) {
         '   <h2>' + dn +'</h2>' +
         '    <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/api/Site/qrimg?wallet=' + address +'" width="205" height="205"/></div>' +
         '        <div class="qrDepoInfo">' +
-        '            <span class="qrDepoInst d-none">' + gh_hScanDepositToFund +'</span>' +
+        '            <span class="qrDepoInst d-none">' + langdict.gh_hScanDepositToFund +'</span>' +
         '            <span class="qrDepoAddressTtl">' +
-        '               <b id="pAddLbl" data-text="Wallet Address">' + gl_pWalletAddress +'</b>' +
-        '               <a href="' + url + '" class="link-icon" target="_blank"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>' + gl_ViewBlockchain +'</a>' +
+        '               <b id="pAddLbl" data-text="Wallet Address">' + langdict.gl_pWalletAddress +'</b>' +
+        '               <a href="' + url + '" class="link-icon" target="_blank"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>' + langdict.gl_ViewBlockchain +'</a>' +
         '            </span>' +
         '            <div class="qrinput_clip_wrp"><input id="divAddress" class="qrDepoAddress mfs70" value="' + address + '" onclick="selectAll()" readonly /><a href="javascript:void(0)" onclick="copyTextToClipboard(this,\'' + address +'\')"><svg class="icon-files"><use xlink:href="/content/icons/icons.svg#icon-files"></use></svg></a></div>' +
         '    </div>' +
         '</div></div>' +
-        '<div class="editModuleFooter widget"> <a href="/Transactions?w=' + address + '" class="btn btn-primary minw40">' + gl_AccountActivity + '</a> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-danger">' + gl_Cancel +'</a> </div>';
+        '<div class="editModuleFooter widget"> <a href="/Transactions?w=' + address + '" class="btn btn-primary minw40">' + langdict.gl_AccountActivity + '</a> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-danger">' + langdict.gl_Cancel +'</a> </div>';
 
     overlayBox.setup({
         content: content,
@@ -2921,10 +2921,10 @@ function feeValidateV2(data) {
                 }
                 localStorage.setItem("confirmMessage", JSON.stringify(cStore));
 
-                popIt("form", "single", 420, gl_RecipientConfirmation, {
+                popIt("form", "single", 420, langdict.gl_RecipientConfirmation, {
                     icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                     text: "<span class='db text-center'>" + d1.confirmMessage + "</span>",
-                    footlink: [{ name: gl_Confirm, onclick: "feeValidateV2(\"confirmedMessage\")" }, { name: gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
+                    footlink: [{ name: langdict.gl_Confirm, onclick: "feeValidateV2(\"confirmedMessage\")" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
                 }, "", true);
 
                 return false;
@@ -2948,14 +2948,14 @@ function feeValidateV2(data) {
             return true;
         } else if (result == "fail") {
             if (message != "")
-                popIt("message", "danger", 430, gl_TransferFailed, ge_transferReqFailed + " " + message);
+                popIt("message", "danger", 430, langdict.gl_TransferFailed, langdict.ge_transferReqFailed + " " + message);
             else
-                popIt("message", "danger", 430, gl_TransferFailed, ge_transferReqFailed + ". " + ge_NotEnoughFunds + ".");
+                popIt("message", "danger", 430, langdict.gl_TransferFailed, langdict.ge_transferReqFailed + ". " + langdict.ge_NotEnoughFunds + ".");
         } else if (result == "confirm") {
-            popIt("form", "single", 440, gl_feeChargeConfirm, {
+            popIt("form", "single", 440, langdict.gl_feeChargeConfirm, {
                 icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
-                text: "<span class='db text-center'>" + gh_hConfirmChargePT1 + " <b>" + formatter(needed) + "</b> " + gh_hConfirmChargePT2 +"</span>",
-                footlink: [{ name: gl_Confirm, onclick: "pa(\"" + pass + "\", true)" }, { name: gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
+                text: "<span class='db text-center'>" + langdict.gh_hConfirmChargePT1 + " <b>" + formatter(needed) + "</b> " + langdict.gh_hConfirmChargePT2 +"</span>",
+                footlink: [{ name: langdict.gl_Confirm, onclick: "pa(\"" + pass + "\", true)" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
             }, "", true);
         }
 
@@ -2990,10 +2990,10 @@ function feeValidate(a) {
                 }
                 localStorage.setItem("confirmMessage", JSON.stringify(cStore));
 
-                popIt("form", "single", 440, gl_RecipientConfirmation, {
+                popIt("form", "single", 440, langdict.gl_RecipientConfirmation, {
                     icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                     text: "<span class='db text-center'>" + a.confirmMessage + "</span>",
-                    footlink: [{ name: gl_Confirm, onclick: "feeValidate(\"confirmedMessage\")" }, { name: gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
+                    footlink: [{ name: langdict.gl_Confirm, onclick: "feeValidate(\"confirmedMessage\")" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
                 }, "", true);
 
                 return false;
@@ -3014,14 +3014,14 @@ function feeValidate(a) {
             return true;
         } else if (result == "fail") {
             if (a.message != "")
-                popIt("message", "danger", 430, gl_TransferFailed, ge_transferReqFailed + ". " + a.message);
+                popIt("message", "danger", 430, langdict.gl_TransferFailed, langdict.ge_transferReqFailed + ". " + a.message);
             else
-                popIt("message", "danger", 430, gl_TransferFailed, ge_transferReqFailed + ". " + ge_NotEnoughFunds);
+                popIt("message", "danger", 430, langdict.gl_TransferFailed, langdict.ge_transferReqFailed + ". " + langdict.ge_NotEnoughFunds);
         } else if (result == "confirm") {
-            popIt("form", "single", 440, gl_feeChargeConfirm, {
+            popIt("form", "single", 440, langdict.gl_feeChargeConfirm, {
                 icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                 text: "<span class='db text-center'>" + hConfirmChargePT1 + " <b>" + formatter(needed) + "</b> " + hConfirmChargePT2 + "</span>",
-                footlink: [{ name: gl_Confirm, onclick: "show2fa(\"popItPassObject\")" }, { name: gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }],
+                footlink: [{ name: langdict.gl_Confirm, onclick: "show2fa(\"popItPassObject\")" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }],
                 passObject: btnDataset
             }, "", true);
         }
@@ -4154,11 +4154,11 @@ function tcPopulate(data) {
         }
     }
     if (transfers_send_fee) {
-        transfers_send_fee.innerText = gl_Fee + ": " + formatter(fromFees);
+        transfers_send_fee.innerText = langdict.gl_Fee + ": " + formatter(fromFees);
         transfers_send_fee.style.display = "block";
     }
     if (transfers_receive_fee) {
-        transfers_receive_fee.innerText = gl_Fee + ": " + formatter(toFees);
+        transfers_receive_fee.innerText = langdict.gl_Fee + ": " + formatter(toFees);
         transfers_receive_fee.style.display = "block";
     }
 
@@ -4242,7 +4242,7 @@ function clipBoard(x) {
     }
     navigator.clipboard.writeText(x.value).then(function () {
         var saveVal = x.value;
-        x.value = gl_clipboardSuccess;
+        x.value = langdict.gl_clipboardSuccess;
         x.classList.add("copied");
         setTimeout(function () {
             x.value = saveVal;
@@ -4260,7 +4260,7 @@ function copyTextToClipboard(obj, text) {
     }
     var saveVal = obj.innerHTML;
     navigator.clipboard.writeText(text).then(function () {
-        obj.setAttribute("data-cliptext", gl_clipboardSuccess)
+        obj.setAttribute("data-cliptext", langdict.gl_clipboardSuccess)
         obj.classList.add("clipCopied");
         setTimeout(function () {
             obj.classList.remove("clipCopied");
@@ -4378,11 +4378,11 @@ function changeActive(o, type, id, flag) {
             success: function (data) {
                 if (flag == 0) {
                     o.closest(".gridRow").classList.add("deactive");
-                    o.innerHTML = gl_Activate;
+                    o.innerHTML = langdict.gl_Activate;
                     o.setAttribute("onclick", "changeActive(this,'" + type + "', '" + id + "',1)");
                 } else {
                     o.closest(".gridRow").classList.remove("deactive");
-                    o.innerHTML = gl_Deactivate;
+                    o.innerHTML = langdict.gl_Deactivate;
                     o.setAttribute("onclick", "changeActive(this,'" + type + "', '" + id + "',0)");
                 }
                 loading ? loading.classList.remove("visible") : void 0;
@@ -4513,7 +4513,7 @@ function popIt(type, style, size, title, content, extra, inner) {
         }
     }
 
-    var pFoot = "<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>" + gl_Close + "</a>";
+    var pFoot = "<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>" + langdict.gl_Close + "</a>";
     if (content && typeof content == "object") {
         if (content.footlink) {
             pFoot = "";
@@ -4816,7 +4816,7 @@ function contextHoverMenuSearch(x) {
 
             if (!!x.value) {
                 let listTitle = x0("#cSwitchListTtl");
-                listTitle.innerText = gl_AllAccounts;
+                listTitle.innerText = langdict.gl_AllAccounts;
             }
         
         }
@@ -5015,7 +5015,7 @@ function renderStates(data) {
         } else {
             var opt = document.createElement('option');
             opt.value = "";
-            opt.innerHTML = gl_pChooseState;
+            opt.innerHTML = langdict.gl_pChooseState;
             cboState.appendChild(opt);
             cboState.removeAttribute("readonly");
             for (var i = 0; i < states.length; i++) {
@@ -5579,7 +5579,7 @@ var show2faPopup = {
                     form +
                     "</form>" +
                     "</div>" +
-                    "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>" + gl_Confirm + "</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>" + gl_Cancel + "</a> </div>" +
+                    "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>" + langdict.gl_Confirm + "</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>" +
                     "</div>";
                 "</div>";
                 $("body").append(ob + obc);
@@ -5607,12 +5607,12 @@ var show2faPopup = {
                 const sendAmount = localStorage.getItem('sendAmount') || "";
                 let saCnfrm = "";
                 if (sendAmount != "") {
-                    saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>" + gl_PayingAmount +" <b class='db text-center'>" + formatter(sendAmount) + "</b></span>"
+                    saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>" + langdict.gl_PayingAmount +" <b class='db text-center'>" + formatter(sendAmount) + "</b></span>"
                 }
 
                 if (type != "none") {
-                    var text = "<h2>" + gl_2fa + "</h2>" + saCnfrm + "<p>" + gh_h2faEnter +"</p>";
-                    var form = "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='" + gl_Token +"' value='' autocomplete='off'/>";
+                    var text = "<h2>" + langdict.gl_2fa + "</h2>" + saCnfrm + "<p>" + langdict.gh_h2faEnter +"</p>";
+                    var form = "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='" + langdict.gl_Token +"' value='' autocomplete='off'/>";
                     var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
 
                     $(".s2fa_bg").remove();
