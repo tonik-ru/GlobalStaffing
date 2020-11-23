@@ -101,7 +101,7 @@ Public Class siteAccounts
                 Dim DT As DataTable = SessionBasket.Apps
                 Dim rows As DataRow() = DT.Select("cardExternalID is not null")
                 html.Append(
-                        "    <Table id='appsTable2' Class=""cell-valignMiddle tlf " & If(rows.Count = 0, "d-none", "") & """>" &
+                        "    <Table id='appsTable2' Class=""cell-valignMiddle dtlf " & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
                         "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</th>" &
                         "            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>" &
