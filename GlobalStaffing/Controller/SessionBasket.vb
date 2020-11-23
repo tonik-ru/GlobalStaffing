@@ -2591,7 +2591,7 @@ Public Class SessionBasket
         Return output
     End Function
     Public Shared Function CheckAvailableFunds(Customer As Customer, Wallet As Account, TransactionAmount As Decimal, Fees As Decimal) As Decimal
-        Fees = Fees * 1.15
+        'Fees = Fees * 1.15
 
         Dim availCoin As Decimal = CDec(SessionBasket.AvailableFunds(Customer.ID, Wallet.Address, Wallet.CoinCode).availableCoin)
 
@@ -2603,9 +2603,9 @@ Public Class SessionBasket
                 End If
 
                 If Fees > 0 AndAlso Wallet.CoinCode <> "USDC" Then
-                    Fees = CoinRates.GetAmountFromFiatAsync(Wallet.CoinCode, "USD", Fees).GetAwaiter.GetResult
-                    TransactionAmount += Fees
+                    Fees = CoinRates.ConvertAmountAsync("USD", Wallet.CoinCode, Fees).GetAwaiter.GetResult
                 End If
+                TransactionAmount += Fees
             End If
         End If
 

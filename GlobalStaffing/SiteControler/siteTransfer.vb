@@ -517,11 +517,6 @@ Public Class siteTransfer
             fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, ActiveCustomer.fiatCode, enteredAmount).GetAwaiter.GetResult())
         End If
 
-        Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "quickPay", usdcAmount, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"))
-        If errorResponse IsNot Nothing Then
-            Return errorResponse
-        End If
-
         If ReqParams.AllKeys.FirstOrDefault(Function(x) x = "txtInvoiceID") IsNot Nothing Then
             'bitpay invoice
             Dim client As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
@@ -573,12 +568,12 @@ Public Class siteTransfer
 
             If errors.Count = 0 Then
                 If WalletFrom.Type = eAccountType.IncomeWallet Then
-                    Dim avail As Decimal = SessionBasket.CheckAvailableFunds(ActiveCustomer, WalletFrom, fromAmount, Val(ReqParams("hFee")))
+                    Dim avail As Decimal = SessionBasket.CheckAvailableFunds(ActiveCustomer, WalletFrom, fromAmount, fees)
                     If avail < 0 Then
                         errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail)})
                     End If
                 Else
-                    Dim avail As Decimal = SessionBasket.CheckAvailableFunds(ActiveCustomer, WalletFrom, 0, fees)
+                    Dim avail As Decimal = SessionBasket.CheckAvailableFunds(ActiveCustomer, ActiveCustomer.EntryWallet, 0, fees)
                     If avail < 0 Then
                         errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(fees))})
                     End If
@@ -659,6 +654,13 @@ Public Class siteTransfer
             Dim mobileNumber As String = SessionBasket.SMSNotifications(ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
             If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "adminMustConfirm")})
+            End If
+        End If
+
+        If errors.Count = 0 Then
+            Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "quickPay", usdcAmount, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"))
+            If errorResponse IsNot Nothing Then
+                Return errorResponse
             End If
         End If
 

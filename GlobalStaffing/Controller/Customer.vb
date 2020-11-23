@@ -396,7 +396,13 @@ Public Class Customer
                 output.Type = feeWithdrawSWothType
         End Select
 
-        output.Amount = Math.Ceiling((FeeTotalAmount + x) * 100) / 100
+        output.Amount = FeeTotalAmount + x
+
+        If output.Amount > 0 AndAlso output.Type <> eFeeType.GlossBased AndAlso output.Type <> eFeeType.Flat Then
+            output.Amount = output.Amount * 1.15
+        End If
+
+        output.Amount = Math.Ceiling((output.Amount) * 100) / 100
         Return output
     End Function
 End Class
