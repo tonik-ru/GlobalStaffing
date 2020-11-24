@@ -326,9 +326,9 @@ Public Class Login
                 applicant.Metadata = New List(Of SumSub.Models.Metadata)
                 applicant.Metadata.Add(New SumSub.Models.Metadata With {.Key = "SomeMeta1", .Value = "SomeValue1"})
                 applicant.Metadata.Add(New SumSub.Models.Metadata With {.Key = "SomeMeta2", .Value = "SomeValue2"})
-                Dim result = sumSubClient.CreateApplicant(applicant).GetAwaiter.GetResult
+                Dim result = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.CreateApplicant(applicant)).GetAwaiter.GetResult
                 Dim id = result.Id ' 5fbd524b5584b520edb00012
-                sumSubToken = sumSubClient.GetAccessToken(id).GetAwaiter.GetResult.Token
+                sumSubToken = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken(id)).GetAwaiter.GetResult.Token
             Catch ex As Exception
                 LoginShowError(ex.ToString)
                 sumSubToken = "ERROR"

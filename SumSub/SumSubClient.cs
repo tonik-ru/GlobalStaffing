@@ -76,6 +76,7 @@ namespace SumSub
 
             var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var signature = CreateSignature(ts, HttpMethod.Post, url, RequestBodyToBytes(requestBody));
+            var oldprot = ServicePointManager.SecurityProtocol;
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             var client = new HttpClient
@@ -87,6 +88,7 @@ namespace SumSub
             client.DefaultRequestHeaders.Add("X-App-Access-Ts", ts.ToString());
 
             var response = await client.PostAsync(url, requestBody.Content).ConfigureAwait(false);
+            ServicePointManager.SecurityProtocol = oldprot;
 
             if (!response.IsSuccessStatusCode)
             {
