@@ -11,6 +11,8 @@ Public Class Login
     Const captchaAttempts As Integer = 1
     Const forceRegistation As String = "EtkjEzD3nTOL8q"
 
+    Public sumSubToken As String = ""
+
     Enum eTab
         Login = 0
         Password = 1
@@ -295,6 +297,43 @@ Public Class Login
         Catch ex As Exception
             LoginShowError(ex.ToString)
         End Try
+
+        If SessionBasket.IsLocalAccess Then
+            Try
+                Dim appToken = "tst:EwEG5o0UU0KJCIbmxFpCv6vI.HQaZBEYCiPyybOYm0WDdyVW2CxLZpkD1"
+                Dim appSecret = "M2czq7Z48FU5B5YYoWIt6u0GVXWMhUf2"
+
+                Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, sandboxEnv:=True)
+
+                Dim applicant As SumSub.Models.CreateApplicantModel = New SumSub.Models.CreateApplicantModel()
+
+                applicant.Email = "Bob@gmail.com"
+                applicant.ExternalUserId = $"USER_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}"
+                applicant.Info = New SumSub.Models.Info() With {
+                                    .FirstName = "Bob",
+                                    .LastName = "Marley",
+                                    .Dob = "2000-09-25",
+                                    .Addresses = New List(Of SumSub.Models.Addresses)
+                    }
+
+
+                applicant.Info.Addresses.Add(New SumSub.Models.Addresses() With {
+                                                     .State = "NY",
+                                                     .Country = "USA",
+                                                     .FlatNumber = "56"
+                                                     })
+
+                applicant.Metadata = New List(Of SumSub.Models.Metadata)
+                applicant.Metadata.Add(New SumSub.Models.Metadata With {.Key = "SomeMeta1", .Value = "SomeValue1"})
+                applicant.Metadata.Add(New SumSub.Models.Metadata With {.Key = "SomeMeta2", .Value = "SomeValue2"})
+                Dim result = sumSubClient.CreateApplicant(applicant).GetAwaiter.GetResult
+                Dim id = result.Id ' 5fbd524b5584b520edb00012
+                sumSubToken = sumSubClient.GetAccessToken(id).GetAwaiter.GetResult.Token
+            Catch ex As Exception
+                LoginShowError(ex.ToString)
+                sumSubToken = "ERROR"
+            End Try
+        End If
     End Sub
 
     Private Sub LoadCountryDropdown()

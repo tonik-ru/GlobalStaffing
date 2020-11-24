@@ -234,15 +234,15 @@ Partial Class Form1
         Me.btnBtcRefund.Size = New System.Drawing.Size(111, 23)
         Me.btnBtcRefund.TabIndex = 0
         Me.btnBtcRefund.Text = "BTC Refund"
-        Me.btnBtcRefund.UseVisualStyleBackColor = true
+        Me.btnBtcRefund.UseVisualStyleBackColor = True
         '
         'ButtonCreateApplicant
         '
-        Me.ButtonCreateApplicant.Location = New System.Drawing.Point(12, 264)
+        Me.ButtonCreateApplicant.Location = New System.Drawing.Point(325, 275)
         Me.ButtonCreateApplicant.Name = "ButtonCreateApplicant"
-        Me.ButtonCreateApplicant.Size = New System.Drawing.Size(111, 23)
+        Me.ButtonCreateApplicant.Size = New System.Drawing.Size(147, 23)
         Me.ButtonCreateApplicant.TabIndex = 17
-        Me.ButtonCreateApplicant.Text = "CreateApplicant"
+        Me.ButtonCreateApplicant.Text = "SumSub CreateApplicant"
         Me.ButtonCreateApplicant.UseVisualStyleBackColor = true
         '
         'Form1

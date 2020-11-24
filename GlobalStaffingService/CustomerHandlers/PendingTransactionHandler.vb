@@ -2029,6 +2029,11 @@ Public Class PendingTransactionHandler
                                     Dim fiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, outputAmount).ConfigureAwait(False)
                                     pList.Add(New SqlParameter("@toAmountFiat", fiat))
                                 End If
+
+                                If T.toAmountFixed Then
+                                    pList.Add(New SqlParameter("@fromAmount", fromAmount))
+                                    pList.Add(New SqlParameter("@fromAmountFiat", Await CoinRates.ConvertAmountAsync(fromWallet.coin.CoinCode, FiatCode, fromAmount).ConfigureAwait(False)))
+                                End If
                             End If
 
                         End If

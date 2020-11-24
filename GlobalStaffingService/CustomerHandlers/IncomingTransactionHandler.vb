@@ -16,7 +16,7 @@ Public Class IncomingTransactionHandler
                 Return
             End If
 
-            Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)) - 10
+            Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False))
             Dim trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(IncomingAddress, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList, StartDate.ToUniversalTime, LastBlock + 1).ConfigureAwait(False)
 
             For Each T In trans.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower)
@@ -155,7 +155,7 @@ Public Class IncomingTransactionHandler
             Else
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@id", CustomerID))
-                pList.Add(New SqlParameter("@lastBlock", CLng(lastBlockRead)))
+                pList.Add(New SqlParameter("@lastBlock", CLng(lastBlockRead) - 10))
                 Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
             End If
 
