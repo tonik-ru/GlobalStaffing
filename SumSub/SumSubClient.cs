@@ -29,23 +29,18 @@ namespace SumSub
             _sumsubSecretKey = secretKey;
         }
 
-        // https://developers.sumsub.com/api-reference/#getting-applicant-status-sdk
         public async Task<Applicant> CreateApplicant(CreateApplicantModel applicantModel)
         {
             Debug.WriteLine("Creating an applicant...");
-
-            var body = new
-            {   
-                externalUserId = $"USER_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}"
-            };
 
             // Create the request body
             var requestBody = new HttpRequestMessage(HttpMethod.Post, _sumsubTestBaseUrl)
             {
                 Content = new StringContent(
-                    JsonConvert.SerializeObject(applicantModel, Formatting.None, new JsonSerializerSettings(){NullValueHandling = NullValueHandling.Ignore}),
+                    JsonConvert.SerializeObject(applicantModel, Formatting.None,
+                        new JsonSerializerSettings() { NullValueHandling = NullValueHandling.Ignore }),
                     Encoding.UTF8, "application/json"
-                    )
+                )
             };
 
             // Get the response
@@ -91,7 +86,7 @@ namespace SumSub
             client.DefaultRequestHeaders.Add("X-App-Access-Sig", signature);
             client.DefaultRequestHeaders.Add("X-App-Access-Ts", ts.ToString());
 
-            var response = await client.PostAsync(url, requestBody.Content);
+            var response = await client.PostAsync(url, requestBody.Content).ConfigureAwait(false);
 
             if (!response.IsSuccessStatusCode)
             {
@@ -120,7 +115,7 @@ namespace SumSub
             client.DefaultRequestHeaders.Add("X-App-Access-Sig", CreateSignature(ts, HttpMethod.Get, url, null));
             client.DefaultRequestHeaders.Add("X-App-Access-Ts", ts.ToString());
 
-            var response = await client.GetAsync(url);
+            var response = await client.GetAsync(url).ConfigureAwait(false);
 
             if (!response.IsSuccessStatusCode)
             {
