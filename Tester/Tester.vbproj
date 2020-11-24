@@ -210,6 +210,10 @@
       <Project>{debb5ae5-46f3-425a-a3e6-4ea8be8fb0ca}</Project>
       <Name>RightsignatureApi</Name>
     </ProjectReference>
+    <ProjectReference Include="..\SumSub\SumSub.csproj">
+      <Project>{2B84201D-5BE5-4278-8244-2C368E2B8870}</Project>
+      <Name>SumSub</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>

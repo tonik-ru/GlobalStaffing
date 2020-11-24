@@ -322,6 +322,47 @@ Public Class Form1
         txtSecretKeyID.Text = id.EncodedKey
     End Sub
 
+        Private Async Sub ButtonCreateApplicant_Click(sender As Object, e As EventArgs) Handles ButtonCreateApplicant.Click
+
+        Try
+            Dim appToken = "tst:EwEG5o0UU0KJCIbmxFpCv6vI.HQaZBEYCiPyybOYm0WDdyVW2CxLZpkD1"
+            Dim appSecret = "M2czq7Z48FU5B5YYoWIt6u0GVXWMhUf2"
+
+            Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, sandboxEnv := True)
+
+            Dim applicant As SumSub.Models.CreateApplicantModel = New SumSub.Models.CreateApplicantModel()
+
+            applicant.Email = "Bob@gmail.com"
+            applicant.ExternalUserId = $"USER_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}"
+            applicant.Info = New SumSub.Models.Info() With {
+                                .FirstName = "Bob",
+                                .LastName = "Marley",
+                                .Dob = "2000-09-25",
+                                .Addresses =  New List(Of SumSub.Models.Addresses)
+                }
+
+
+            applicant.Info.Addresses.Add(New SumSub.Models.Addresses() With {
+                                                 .State = "NY",
+                                                 .Country = "USA",
+                                                 .FlatNumber = "56"
+                                                 })
+
+            applicant.Metadata = New List(Of SumSub.Models.Metadata)
+            applicant.Metadata.Add(New SumSub.Models.Metadata With {.Key = "SomeMeta1", .Value = "SomeValue1"})
+            applicant.Metadata.Add(New SumSub.Models.Metadata With {.Key = "SomeMeta2", .Value = "SomeValue2"})
+            Dim result = Await sumSubClient.CreateApplicant(applicant)
+            Dim id = result.Id ' 5fbd524b5584b520edb00012
+            Dim token = Await sumSubClient.GetAccessToken(id)
+
+            'status
+            Dim status = Await sumSubClient.GetApplicantStatus(id)
+        Catch ex As Exception
+            Dim msg = ex.Message
+        End Try
+
+    End Sub
+
     Private Sub Button4_Click(sender As Object, e As EventArgs) Handles Button4.Click
         Dim url As String = "https://www.ipqualityscore.com/api/json/ip/dsLXoz19ndhZUtu5LXX2L3K1gt6zoU8h/151.205.188.123?" &
                     "strictness=0" &
