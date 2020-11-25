@@ -12,6 +12,8 @@ Public Class Login
     Const forceRegistation As String = "EtkjEzD3nTOL8q"
 
     Public sumSubToken As String = ""
+    Public sumSubApplicantEmail As String = ""
+    Public sumSubApplicantPhone As String = ""
 
     Enum eTab
         Login = 0
@@ -308,6 +310,8 @@ Public Class Login
                 Dim applicant As SumSub.Models.CreateApplicantModel = New SumSub.Models.CreateApplicantModel()
 
                 applicant.Email = "Bob@gmail.com"
+                sumSubApplicantEmail = "Bob@gmail.com"
+                sumSubApplicantPhone = "+491758764512"
                 applicant.ExternalUserId = $"USER_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}"
                 applicant.Info = New SumSub.Models.Info() With {
                                     .FirstName = "Bob",

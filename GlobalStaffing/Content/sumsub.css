@@ -1,0 +1,10 @@
+
+/* ==========================================================================
+   MOBILE ONLY
+   ========================================================================== */
+@media (max-width: 767px) {
+    .iframe2 { position: relative !important; }
+    .iframe2:before { content: ""; display: block; width: 180px; height: 50px; background: url(/ContentTheme/1/logo-color.png) center center no-repeat; background-size: contain; position: absolute; top: 20px; left: calc(50% - 90px); image-rendering: -webkit-optimize-contrast; }
+    section { padding-top: 80px !important; }
+
+}

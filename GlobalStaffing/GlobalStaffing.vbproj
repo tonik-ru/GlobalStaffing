@@ -19,9 +19,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -269,6 +272,7 @@
     <Content Include="ContentTheme\1\favicon\ms-icon-70x70.png" />
     <Content Include="ContentTheme\1\header.txt" />
     <Content Include="ContentTheme\1\logo-alt.png" />
+    <Content Include="ContentTheme\1\logo-color.png" />
     <Content Include="ContentTheme\1\logo.png" />
     <Content Include="ContentTheme\1\privacy.htm" />
     <Content Include="ContentTheme\1\terms.htm" />
@@ -469,6 +473,7 @@
     <Content Include="Content\images\modules\missingPayees%402x.png" />
     <Content Include="Content\images\modules\missingWallet%402x.png" />
     <Content Include="Content\money.mp3" />
+    <Content Include="Content\sumsub.css" />
     <Content Include="Content\webapp_low.css" />
     <Content Include="Controls\SettingsSideMenu.ascx" />
     <Content Include="Deposits.aspx" />

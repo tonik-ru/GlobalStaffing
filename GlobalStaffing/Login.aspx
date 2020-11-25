@@ -81,9 +81,14 @@
                         </div>
                     </div>
                 </div>
-            </asp:View>
+            </asp:View>            
 
             <asp:View ID="viewCompany" runat="server">
+
+                <div id="kycWrap" class="kyc_w">
+                    <div id="sumsub-websdk-container"></div>
+                </div>
+
                 <div Class="grid_regular borderRadius shadow-normal loginBoxWrp p0 bg-blur">
                     <div id="login_selcomp_hdr" runat="server" class="p30 pb15 pt20 mp15 login_selcomp_hdr bg-blur p-r z5">
                         <h5 class="mb-0"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Choose a Company") %></h5>
@@ -319,6 +324,7 @@
         </asp:MultiView>
     </div>
 
+<script src="https://static.sumsub.com/idensic/static/sns-websdk-builder.js"></script>
 
 <script>
 
@@ -330,6 +336,39 @@
     langdict.gh_enterVerificationCode = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "enterVerificationCode") %>";
     langdict.gl_PassChangeSuccess = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "PassChangeSuccess") %>";
     langdict.gh_newPasswordLogin = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "newPasswordLogin") %>";
+
+    /* temp run sumsub */
+    launchWebSdk();
+
+    function launchWebSdk() {
+        let accessToken = "<%=sumSubToken%>";
+        if (accessToken != "" && accessToken != "ERROR") {
+            let applicantEmail = "<%=sumSubApplicantEmail %>";
+            let applicantPhone = "<%=sumSubApplicantPhone %>";
+
+            let snsWebSdkInstance = snsWebSdk.Builder("https://test-api.sumsub.com", "Selfie")
+                .withAccessToken(accessToken, () => {
+                    // EXPIRATION HANDLER
+                    /* generate a new token and launch WebSDK again */
+                })
+                .withConf({
+                    lang: "en",
+                    email: applicantEmail,
+                    phone: applicantPhone, // if available
+                    uiConf: {
+                        //customCss: "https://www.globaltest.com/Content/sumsub.css"
+                    },
+                    onMessage: (type, payload) => {
+                        console.log('WebSDK onMessage', type, payload)
+                    },
+                    onError: (error) => {
+                        console.log('WebSDK onError', error)
+                    },
+                }).build()
+
+            snsWebSdkInstance.launch('#sumsub-websdk-container')
+        }
+    }
 
 
     function showPolicy(title,a) {
