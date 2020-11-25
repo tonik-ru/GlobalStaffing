@@ -1433,6 +1433,7 @@ Public Class siteTransfer
             html.Append("           <span class='transfers_receive_est_coin db' style='display:none;'>0.00</span>")
             html.Append("           <span class='transfers_receive_fee' style='display:none;'>--</span>")
             html.Append("       </div>") 'end transfers_receive_est
+            html.Append("       <span class='trans_wire_cutoff text-center p10 fs90 t-6 dn'>The wire transfer cut-off period is 3PM EST / 12PM PST / 8PM UTC</span>")
             html.Append("   </div>") 'end transfers_summary
 
             html.Append("</div>") 'end app_pop_bottom
