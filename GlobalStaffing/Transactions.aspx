@@ -221,7 +221,11 @@
                     type: "POST",
                     url: "/api/Site/transactionsCancelInvoiceID?id=" + id + "&ticketID=" + ticketid,
                     success: function (data) {
-                        overlayBoxClose();
+
+                        let ob = x0(".OverlayBox");
+                        if (ob) {
+                            overlayBoxClose();
+                        }
 
                         var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>"+ langdict.gh_allowMinutesToProcess +"</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Close +"</a> </div>";
                         overlayBox.setup({

@@ -70,9 +70,9 @@ Public Class Settings
 
             If Page.IsPostBack = False Then
                 BuildCustomer()
-                txtQuestion1.Attributes.Add("placeholder", "pAnswer")
-                txtQuestion2.Attributes.Add("placeholder", "pAnswer")
-                txtQuestion3.Attributes.Add("placeholder", "pAnswer")
+                txtQuestion1.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pAnswer"))
+                txtQuestion2.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pAnswer"))
+                txtQuestion3.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pAnswer"))
                 txtCompanyPublic.Attributes.Add("data-tooltip", "qbInfo")
                 txtCompanyPrivate.Attributes.Add("data-tooltip", "qbInfo")
                 cboProxyPrivate.Attributes.Add("placeholder", "Proxy")
