@@ -246,51 +246,6 @@
             });
         }
 
-        function transStatusPop(id, ticketID) {
-            var content = "<div class='editModuleBody'><input placeholder='Invoice ID' id='transPopInvoiceID' class='form-control transPopInvoiceID' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transPopInvIDSend(" + id + ",\"" + ticketID + "\")' class='btn btn-primary'>"+ langdict.gl_Confirm +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>";
-            overlayBox.setup({
-                content: content,
-                width: 350,
-                customclass: "editModule text-center",
-                title: langdict.gl_EnterInvoiceID,
-                modal: true,
-                hideX: true,
-                onOpen: function () {
-                },
-                onClose: function () {
-                }
-            });  
-        }
-        function transPopInvIDSend(id, ticketID) {
-            loading ? loading.classList.add("visible") : void 0;
-            var invoiceID = 0;
-            var transID = id;
-            var transPopInvoiceID = document.getElementById("transPopInvoiceID");
-            if (transPopInvoiceID && transPopInvoiceID.value != "") {
-                invoiceID = transPopInvoiceID.value;
-                head.ready(["jquery"], function () {
-                    $.ajax({
-                        type: "POST",
-                        url: "/api/Site/invoiceID",
-                        data: { inputID: invoiceID, tID: transID, ticketID: ticketID },
-                        success: function (data) {
-                            loading ? loading.classList.remove("visible") : void 0;
-                            popIt('message','success',400,langdict.gl_Invoice,langdict.gh_InvoiceSubmitOK)
-                            overlayBoxClose();
-                            search(2);
-                        },
-                        error: function (data) {
-                            overlayBoxClose();
-                            loading ? loading.classList.remove("visible") : void 0;
-                            ajaxErrorMulti(data,true);
-                        }
-                    });
-                });
-            } else {
-                transPopInvoiceID.classList.add("error");
-            }
-        }
-
         function missingTransactions() {
             loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
@@ -301,12 +256,12 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
 
-                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this, 0, null, \"transactionsMapMissingTransactions\")' class='btn btn-primary'>"+ langdict.gl_Save +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>"; 
+                        var content = "<div class='editModuleBody'><h2 class='mSleek_title'>Missing Transactions</h2><form id='frmEdit' name='frmEdit'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this, 0, null, \"transactionsMapMissingTransactions\")' class='btn btn-primary'>"+ langdict.gl_Save +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>"; 
                         overlayBox.setup({
                             modal: true,
                             content: content,
                             width: 1000,
-                            customclass: "editModule gridEdit",
+                            customclass: "editModule gridEdit widget-form",
                             title: langdict.ge_MissingRecords,
                             hideX: true,
                             onOpen: function () {

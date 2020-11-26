@@ -843,7 +843,7 @@
 
         function addAccount() {
             head.ready(["jquery"], function () {
-                var accSelect = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                var accSelect = "" +
                     "<div class='newAccTypeBox'>" +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 660,\'\',\''+ langdict.gl_NewWallet +'\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Wallet</a>' +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 660,\'\',\''+ langdict.gl_NewBankLink +'\')"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +

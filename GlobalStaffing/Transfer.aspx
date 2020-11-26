@@ -752,7 +752,7 @@
 
         function getWalletAddress() {
             content = "<div class='editModuleBody'>" +
-                    "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                    "<h2 class='mSleek_title'>Wallet Address</h2>" +
                     "<form name='frmWallet' id='frmWallet'>" +
                     "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Destination Address:</label><div class='col-sm-8'><input type='text' id='txtWallet' name='txtWallet' class='form-control' placeholder='Wallet Address' value=''/></div></div>" +
                     "</form>" +
@@ -763,7 +763,7 @@
                 width: 600,
                 mobileSleek: true,
                 hideX: true,
-                customclass: "editModule passChange",
+                customclass: "editModule widget-form",
                 title: "Destination Wallet Address"
             });
         }
@@ -851,7 +851,7 @@
 
             content = "<div class='editModuleBody widget text-center'>" +
                 "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
-                "<img src='/Content/icons/app/confirmation.svg' class='payBill-confirm-icon' />" +
+                iconset.checkanim +
                 "<h2>Payment Successful</h2>" +
                 "<div class='payeeInfo_cp'>" +
                 "   <span class='payeeInfo_lbl'>Payee Information</span>" +

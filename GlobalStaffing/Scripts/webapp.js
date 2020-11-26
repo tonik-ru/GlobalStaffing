@@ -652,11 +652,11 @@ function gridRowRemoveCall(id, arg1, arg2) {
 
 function removePayee(context, id) {
     mark = $(context).closest('.payeeBox').parent();
-    var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>" + langdict.gl_proceedQuestion + "</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='removePayeeCall(\"" + id + "\")' class='btn btn-danger danger'>" + langdict.gl_Remove + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
+    var content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + langdict.gl_payeeRemoval +"</h2><span class='h6 mt-3 db'>" + langdict.gl_proceedQuestion + "</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='removePayeeCall(\"" + id + "\")' class='btn btn-danger danger'>" + langdict.gl_Remove + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
     overlayBox.setup({
         content: content,
         width: 500,
-        customclass: "editModule text-center",
+        customclass: "editModule text-center widget-form",
         title: langdict.gl_payeeRemoval,
         modal: false,
         mobileSleek: true,

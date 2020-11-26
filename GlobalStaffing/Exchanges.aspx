@@ -133,7 +133,7 @@
                 }
             });
 
-            var content = "<div class='editModuleBody'><input placeholder='"+ langdict.gl_pWalletAddress +"' id='exWithdrawWallet' class='form-control exWithdrawWallet' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='exWithdrawConfirm()' class='btn btn-primary'>"+ langdict.gl_Confirm +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>";
+            var content = "<div class='editModuleBody'><input placeholder='"+ langdict.gl_pWalletAddress +"' id='exWithdrawWallet' class='form-control exWithdrawWallet s__2 w100' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='exWithdrawConfirm()' class='btn btn-primary'>"+ langdict.gl_Confirm +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 500,

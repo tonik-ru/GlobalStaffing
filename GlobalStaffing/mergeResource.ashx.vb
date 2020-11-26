@@ -250,6 +250,10 @@ Public Class mergeResource
         Dim out As New StringBuilder
         Try
             out.Append("langdict = {};")
+            out.Append("iconset = {};")
+
+            'icons
+            out.Append("iconset.checkanim = ""<label class='icon-checkanim' for='check'><div class='check-icon'></div></label>""; ")
 
             'common
             out.Append("langdict.gl_Remove = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Remove") & """; ")

@@ -52,7 +52,7 @@
 
         function confirmCardTransfer() {
             overlayBox.setup({
-                content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>" + lblTransferLabel + "</h4><a href='/Wallets' class='btn btn-primary round mt-2'>" + langdict.gl_Close + "</a></div>",
+                content: "<div class='editModuleBody'><div class='dt AlignCenter mt-4'><img src='/Content/icons/app/confirmation.svg' class='transfer-confirm-icon'></div> <h2>" + lblTransferLabel + "</h2></div> <div class='editModuleFooter widget'> <a href='/Wallets' class='btn btn-primary'>" + langdict.gl_Close + "</a> </div>",
                 width: 400,
                 customclass: "editModule gridEdit text-center",
                 modal: true,
