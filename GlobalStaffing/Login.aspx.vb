@@ -27,6 +27,13 @@ Public Class Login
         Terms = 8
         Security = 9
         SecurityReset = 10
+        KYC = 11
+    End Enum
+
+    Enum eKYCMode As Integer
+        None = 0
+        User = 1
+        Customer = 2
     End Enum
 
     Private Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As Boolean
@@ -300,44 +307,6 @@ Public Class Login
             LoginShowError(ex.ToString)
         End Try
 
-        If SessionBasket.IsLocalAccess Then
-            Try
-                Dim appToken = "tst:EwEG5o0UU0KJCIbmxFpCv6vI.HQaZBEYCiPyybOYm0WDdyVW2CxLZpkD1"
-                Dim appSecret = "M2czq7Z48FU5B5YYoWIt6u0GVXWMhUf2"
-
-                Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, sandboxEnv:=True)
-
-                Dim applicant As SumSub.Models.CreateApplicantModel = New SumSub.Models.CreateApplicantModel()
-
-                applicant.Email = "Bob@gmail.com"
-                sumSubApplicantEmail = "Bob@gmail.com"
-                sumSubApplicantPhone = "+491758764512"
-                applicant.ExternalUserId = $"USER_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}"
-                applicant.Info = New SumSub.Models.Info() With {
-                                    .FirstName = "Bob",
-                                    .LastName = "Marley",
-                                    .Dob = "2000-09-25",
-                                    .Addresses = New List(Of SumSub.Models.Addresses)
-                    }
-
-
-                applicant.Info.Addresses.Add(New SumSub.Models.Addresses() With {
-                                                     .State = "NY",
-                                                     .Country = "USA",
-                                                     .FlatNumber = "56"
-                                                     })
-
-                applicant.Metadata = New List(Of SumSub.Models.Metadata)
-                applicant.Metadata.Add(New SumSub.Models.Metadata With {.Key = "SomeMeta1", .Value = "SomeValue1"})
-                applicant.Metadata.Add(New SumSub.Models.Metadata With {.Key = "SomeMeta2", .Value = "SomeValue2"})
-                Dim result = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.CreateApplicant(applicant)).GetAwaiter.GetResult
-                Dim id = result.Id ' 5fbd524b5584b520edb00012
-                sumSubToken = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken(id)).GetAwaiter.GetResult.Token
-            Catch ex As Exception
-                LoginShowError(ex.ToString)
-                sumSubToken = "ERROR"
-            End Try
-        End If
     End Sub
 
     Private Sub LoadCountryDropdown()
@@ -727,6 +696,10 @@ Public Class Login
                     End If
                 End If
 
+                If CheckKYC() = False Then
+                    Exit Sub
+                End If
+
                 If SessionBasket.WaitingURL = "" Then
                     Response.Redirect("/", True)
                 Else
@@ -779,6 +752,10 @@ Public Class Login
                 mvLogin.ActiveViewIndex = eTab.AccountList
             End If
         ElseIf V.ActiveCustomer IsNot Nothing Then
+            If CheckKYC() = False Then
+                Exit Sub
+            End If
+
             If SessionBasket.WaitingURL = "" Then
                 Response.Redirect("/", True)
             Else
@@ -787,7 +764,350 @@ Public Class Login
         End If
     End Sub
 
+    Private Function CheckKYC() As Boolean
+        Dim V As Visitor = SessionBasket.CurrentVisitor
+        Dim U As User = V.User
+        Dim C As Customer = V.ActiveCustomer
+        Dim kycMode As eKYCMode
+        Dim KYC As KYC = Nothing
 
+        If C IsNot Nothing AndAlso C.MasterUserID <> U.ID AndAlso (C.KYCMasterUserBlock > 0 OrElse C.kycBlockLevel > 0) Then
+            LoginShowError("This account is On-Hold. Additional verification is required.")
+            Return False
+        End If
+
+        If U.KYCBlockLevel > 0 OrElse (C IsNot Nothing AndAlso C.kycBlockLevel > 0) Then
+            If U.KYCBlockLevel > 0 Then
+                kycMode = eKYCMode.User
+                LoginShowError(U.KYCBlockReason)
+            Else
+                kycMode = eKYCMode.Customer
+                LoginShowError(C.kycBlockReason)
+            End If
+
+            Select Case kycMode
+                Case eKYCMode.User
+                    lblTitle1.Visible = False
+                    divCustomer.Visible = False
+                    divDoc.Visible = False
+
+                    If U.KYCid <> 0 Then
+                        KYC = SessionBasket.KYC(U.KYCid)
+                    Else
+                        Dim Id As Long = CLng(U.ID.ToString & C.ID.ToString) * -1
+                        KYC = SessionBasket.KYC(Id)
+                        U.KYCid = Id
+                        KYC.ID = Id
+                        KYC.UserID = U.ID
+                        SessionBasket.CurrentVisitor.IsDirty = True
+                        SessionBasket.Visitor = SessionBasket.CurrentVisitor
+                    End If
+                Case eKYCMode.Customer
+                    divUserAddress.Visible = False
+                    divBusiness.Visible = (C.BusinessAccountType > 0)
+                    divDoc.Visible = (C.BusinessAccountType > 0)
+
+                    txtDOB.ReadOnly = True
+                    txtSSN.ReadOnly = True
+                    txtOccupation.ReadOnly = True
+                    txtGross.ReadOnly = True
+                    cboIncomeSource.Enabled = False
+
+                    If C.KYCid <> 0 Then
+                        KYC = SessionBasket.KYC(C.KYCid)
+                    Else
+                        Dim Id As Long = CLng(C.ID.ToString & U.ID.ToString) * -1
+                        KYC = SessionBasket.KYC(Id)
+                        C.KYCid = Id
+                        KYC.ID = Id
+                        KYC.UserID = U.ID
+                        KYC.CustomerID = C.ID
+                        SessionBasket.CurrentVisitor.IsDirty = True
+                        SessionBasket.Visitor = SessionBasket.CurrentVisitor
+                    End If
+            End Select
+
+            If KYC.SubmittedOn > KYC.ApproveDate AndAlso KYC.SubmittedOn > KYC.RejectDate Then
+                LoginShowError("Verification information was submitted and awaiting review. If you need immediate assistance please contact us.")
+                Return False
+            End If
+
+            mvLogin.ActiveViewIndex = eTab.KYC
+
+            If cboCountryUser.Items.Count = 0 Then
+                Dim DS As DataSet = SessionBasket.Countries
+                cboCountryUser.Items.Add(New ListItem("Choose a country", ""))
+                cboCountryBus.Items.Add(New ListItem("Choose a country", ""))
+                'cboCountryBank.Items.Add(New ListItem("Choose a country", ""))
+                For Each R As DataRow In DS.Tables(0).Rows
+                    cboCountryUser.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
+                    cboCountryBus.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
+                    'cboCountryBank.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
+                Next
+
+
+
+                txtFirst.Text = V.User.Fname
+                txtLast.Text = V.User.Lname
+                txtPhone.Text = V.User.Mobile
+                cboPhoneCountry.SelectedValue = V.User.MobileCountryCode
+                txtEmail.Text = V.User.Email
+
+                If KYC.Dob > DateTime.MinValue Then txtDOB.Text = KYC.Dob.ToShortDateString
+                If KYC.SsnID <> "" Then
+                    txtSSN.Text = "**** " & KYC.SSN
+                    txtSSN.ReadOnly = True
+                End If
+
+                If kycMode = eKYCMode.User Then
+                    cboCountryUser.SelectedValue = KYC.CountryCode
+                    If KYC.CountryCode <> "" Then
+                        cboCountry_SelectedIndexChanged(cboCountryUser, EventArgs.Empty)
+                    End If
+                    txtAddress1User.Text = KYC.Address1
+                    txtAddress2User.Text = KYC.Address2
+                    txtCityUser.Text = KYC.City
+                    cboStateUser.SelectedValue = KYC.State
+                    txtPostalCodeUser.Text = KYC.PostalCode
+                Else
+                    cboCountryBus.SelectedValue = KYC.CountryCode
+                    If KYC.CountryCode <> "" Then
+                        cboCountry_SelectedIndexChanged(cboCountryBus, EventArgs.Empty)
+                    End If
+                    txtAddress1Bus.Text = KYC.Address1
+                    txtAddress2Bus.Text = KYC.Address2
+                    txtCityBus.Text = KYC.City
+                    cboStateBus.SelectedValue = KYC.State
+                    txtPostalCodeBus.Text = KYC.PostalCode
+                End If
+
+
+                txtLegalName.Text = KYC.LegalName
+                cboCompanyType.SelectedValue = KYC.CompanyType.ToString.Replace("0", "")
+                txtTaxID.Text = KYC.TaxID
+                txtWebsite.Text = KYC.Website
+                If KYC.BusinessDate > DateTime.MinValue Then txtBusinessDate.Text = KYC.BusinessDate.ToShortDateString
+                cboPublicBusiness.SelectedValue = KYC.PublicBusiness.ToString.Replace("0", "")
+                txtOwner.Text = Join(KYC.BeneficialOwners.ToArray, ",")
+
+                'txtRouting.Text = KYC.BankRoutingNum
+                'txtAccount.Text = KYC.BankAccountNum
+                'txtNotes.Text = KYC.BankNotes
+                txtFullName.Text = KYC.ElectronicSignature1
+                txtJobTitle.Text = KYC.ElectronicSignature2
+
+                txtOccupation.Text = KYC.Occupation
+                If KYC.GrossIncome > 0 Then txtGross.Text = KYC.GrossIncome
+                cboIncomeSource.SelectedIndex = KYC.IncomeSource
+                For Each item In chkAccountPurpose.Items
+                    If ("," & KYC.AccountPurpose & ",").Contains("," & item.value & ",") Then
+                        item.seleced = True
+                    End If
+                Next
+                cboDepositVolume.SelectedIndex = KYC.DepositVolume
+                cboDepositNumber.SelectedIndex = KYC.DepositNumber
+                cboWithdrawVolume.SelectedIndex = KYC.WithdrawVolume
+                cboWithdrawNumber.SelectedIndex = KYC.WithdrawNumber
+                txtOperatingAddress.Text = KYC.OperatingAddress
+
+
+                If kycMode = eKYCMode.User Then
+                    Try
+                        Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & V.User.MobileCountryCode & "'")(0)
+
+                        Dim appToken = "tst:EwEG5o0UU0KJCIbmxFpCv6vI.HQaZBEYCiPyybOYm0WDdyVW2CxLZpkD1"
+                        Dim appSecret = "M2czq7Z48FU5B5YYoWIt6u0GVXWMhUf2"
+
+                        Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, sandboxEnv:=True)
+                        sumSubToken = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken("uid" & V.User.ID)).GetAwaiter.GetResult.Token
+                    Catch ex As Exception
+                        LoginShowError(ex.ToString)
+                        sumSubToken = "ERROR"
+                        mvLogin.ActiveViewIndex = eTab.Login
+                        Return False
+                    End Try
+                ElseIf C.BusinessAccountType > 0 Then
+                    If Request("__EVENTTARGET") = "removeDoc" Then
+                        KYC.Documents.Remove(KYC.Documents.FirstOrDefault(Function(x) x.ID = Request("__EVENTARGUMENT")))
+                    End If
+
+                    RenderDocuments(KYC)
+                End If
+
+                If KYC.ID <= 0 Then
+                    Dim oldID As Integer = KYC.ID
+                    KYC.Save(CN)
+
+                    If oldID < 0 Then
+                        SessionBasket.KYC(oldID) = Nothing
+                        If kycMode = eKYCMode.User Then
+                            U.KYCid = KYC.ID
+                        ElseIf kycMode = eKYCMode.Customer Then
+                            U.KYCid = KYC.ID
+                            C.KYCid = KYC.ID
+                        End If
+                        SessionBasket.CurrentVisitor.IsDirty = True
+                        SessionBasket.Visitor = SessionBasket.CurrentVisitor
+                    End If
+                    SessionBasket.KYC(KYC.ID) = KYC
+                End If
+            End If
+
+
+            Return False
+        End If
+
+        Return True
+    End Function
+
+    Private Sub butKYC_Click(sender As Object, e As EventArgs) Handles butKYC.Click
+        Try
+            Dim V As Visitor = SessionBasket.CurrentVisitor
+            Dim U As User = V.User
+            Dim C As Customer = V.ActiveCustomer
+            Dim KYC As KYC
+            Dim kycMode As eKYCMode
+
+            If U.KYCBlockLevel > 0 Then
+                kycMode = eKYCMode.User
+                KYC = SessionBasket.KYC(U.KYCid)
+
+                If txtOccupation.Text.Trim = "" OrElse
+                    Val(txtGross.Text) = 0 OrElse
+                    cboIncomeSource.SelectedIndex = 0 OrElse
+                    (txtSSN.Text <> "" AndAlso KYC.SsnID = "" AndAlso txtSSN.Text.Trim = "") OrElse
+                    txtDOB.Text.Trim = "" OrElse
+                    txtAddress1User.Text.Trim = "" Then
+
+                    LoginShowError("All fields are required")
+                    Exit Sub
+                End If
+
+
+                DateTime.TryParse(txtDOB.Text, KYC.Dob)
+                If txtSSN.Text <> "" AndAlso KYC.SsnID = "" AndAlso txtSSN.Text.Length > 8 Then
+                    Dim vault As New DataManager(Nothing) With {
+                      .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                      .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                      .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                    Dim temp As IStorageKey = vault.AddString(txtSSN.Text)
+                    KYC.SsnID = temp.EncodedKey
+                    KYC.SSN = "**** " & Right(txtSSN.Text, 4)
+                    txtSSN.ReadOnly = True
+                End If
+
+                KYC.CountryCode = cboCountryUser.SelectedValue
+                KYC.Address1 = txtAddress1User.Text
+                KYC.Address2 = txtAddress2User.Text
+                KYC.City = txtCityUser.Text
+                KYC.State = cboStateUser.SelectedValue
+                KYC.PostalCode = txtPostalCodeUser.Text
+
+                KYC.Occupation = txtOccupation.Text
+                KYC.GrossIncome = Val(txtGross.Text)
+                KYC.IncomeSource = cboIncomeSource.SelectedIndex
+            Else
+                kycMode = eKYCMode.Customer
+                KYC = SessionBasket.KYC(C.KYCid)
+
+                If chkAccountPurpose.Items.OfType(Of ListItem).Where(Function(x) x.Selected).Count = 0 OrElse
+                    cboDepositVolume.SelectedIndex = 0 OrElse
+                    cboDepositNumber.SelectedIndex = 0 OrElse
+                    cboWithdrawVolume.SelectedIndex = 0 OrElse
+                    cboWithdrawNumber.SelectedIndex = 0 Then
+
+                    LoginShowError("All fields are required")
+                    Exit Sub
+                End If
+
+                KYC.AccountPurpose = String.Join(",", chkAccountPurpose.Items.OfType(Of ListItem).Where(Function(x) x.Selected).Select(Function(x) x.Value))
+                KYC.DepositVolume = cboDepositVolume.SelectedIndex
+                KYC.DepositNumber = cboDepositNumber.SelectedIndex
+                KYC.WithdrawVolume = cboWithdrawVolume.SelectedIndex
+                KYC.WithdrawNumber = cboWithdrawNumber.SelectedIndex
+
+
+                If C.BusinessAccountType > 0 Then
+                    KYC.LegalName = txtLegalName.Text
+                    KYC.CompanyType = cboCompanyType.SelectedValue
+                    KYC.TaxID = txtTaxID.Text
+                    KYC.Website = txtWebsite.Text
+                    DateTime.TryParse(txtBusinessDate.Text, KYC.BusinessDate)
+                    KYC.PublicBusiness = cboPublicBusiness.SelectedValue
+                    KYC.BeneficialOwners = Split(txtOwner.Text, ",").ToList
+
+                    KYC.CountryCode = cboCountryBus.SelectedValue
+                    KYC.Address1 = txtAddress1Bus.Text
+                    KYC.Address2 = txtAddress2Bus.Text
+                    KYC.City = txtCityBus.Text
+                    KYC.State = cboStateBus.SelectedValue
+                    KYC.PostalCode = txtPostalCodeBus.Text
+
+                    KYC.OperatingAddress = txtOperatingAddress.Text
+                End If
+            End If
+
+
+            'KYC.BankRoutingNum = txtRouting.Text
+            'KYC.BankAccountNum = txtAccount.Text
+            'KYC.BankNotes = txtNotes.Text
+            KYC.ElectronicSignature1 = txtFullName.Text
+            KYC.ElectronicSignature2 = txtJobTitle.Text
+
+            Dim oldID As Integer = KYC.ID
+
+            KYC.SubmitDate = Now
+            KYC.Save(CN)
+
+            If oldID < 0 Then
+                SessionBasket.KYC(oldID) = Nothing
+                SessionBasket.CurrentVisitor.User.KYCid = ID
+                SessionBasket.CurrentVisitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.CurrentVisitor
+            End If
+            SessionBasket.KYC(KYC.ID) = KYC
+
+        Catch ex As Exception
+            LoginShowError(ex.ToString)
+        End Try
+    End Sub
+
+    Private Sub RenderDocuments(KYC As KYC)
+        If KYC.Documents.Count > 0 Then
+            phDoc.Controls.Clear()
+
+            Dim html As New StringBuilder
+            html.Append("<ul>")
+            For Each Doc As KYCdoc In KYC.Documents
+                html.Append("<li>
+                        " & If(Doc.ID < 0, "<a href='javascript:void(removeDocument(" & Doc.ID & "))'>Remove</a>", "") & "
+                        <span>" & Doc.typeID.ToString & "</span>
+                    </li>")
+            Next
+            html.Append("</ul>")
+
+            phDoc.Controls.Add(New LiteralControl(html.ToString))
+        End If
+    End Sub
+
+    Private Sub cboCountry_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboCountryUser.SelectedIndexChanged, cboCountryBus.SelectedIndexChanged
+        Try
+            Dim box As DropDownList = sender
+            Dim boxState As DropDownList = If(box Is cboCountryUser, cboStateUser, cboStateBus)
+            Dim DS As DataSet = SessionBasket.Countries
+            Dim cR As DataRow = DS.Tables(0).Select("countryCode='" & box.SelectedValue & "'")(0)
+
+
+            boxState.Items.Clear()
+            boxState.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), ""))
+            For Each R As DataRow In cR.GetChildRows("States")
+                boxState.Items.Add(New ListItem(R("State"), R("Abbr")))
+            Next
+        Catch ex As Exception
+            Master.PopError(False, "Error", ex.ToString)
+        End Try
+    End Sub
 
     Private Sub lnkCompany_Click(sender As Object, e As EventArgs) Handles lnkCompany.Click
         Try
@@ -816,7 +1136,7 @@ Public Class Login
     End Sub
     Public Sub LoginShowError(text As String)
         divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert' style='word-break: break-all'><strong>Error!</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
-    End Sub
+                End Sub
 
     Private Sub PrepareRegistration()
         cboQuestion1.Items.Insert(0, New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), 0))
@@ -1400,6 +1720,7 @@ Public Class Login
             LoginShowError(ex.ToString)
         End Try
     End Sub
+
 
     Public Class ReCaptchaClassGS
         Public Shared Function Validate(ByVal EncodedResponse As String) As String

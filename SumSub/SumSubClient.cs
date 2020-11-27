@@ -44,7 +44,7 @@ namespace SumSub
             };
 
             // Get the response
-            var response = await SendPost("/resources/applicants?levelName=basic-kyc-level", requestBody);
+            var response = await SendPost("/resources/applicants?levelName=basic-kyc-level", requestBody).ConfigureAwait(false);
             var applicant = JsonConvert.DeserializeObject<Applicant>(ContentToString(response.Content));
 
             Debug.WriteLine(response.IsSuccessStatusCode
@@ -54,19 +54,18 @@ namespace SumSub
             return applicant;
         }
 
-
         // https://developers.sumsub.com/api-reference/#getting-applicant-status-api
         public async Task<string> GetApplicantStatus(string applicantId)
         {
             Debug.WriteLine("Getting the applicant status...");
 
-            var response = await SendGet($"/resources/applicants/{applicantId}/requiredIdDocsStatus");
+            var response = await SendGet($"/resources/applicants/{applicantId}/requiredIdDocsStatus").ConfigureAwait(false);
             return ContentToString(response.Content);
         }
 
-        public async Task<AccessToken> GetAccessToken(string applicantId)
+        public async Task<AccessToken> GetAccessToken(string userID)
         {
-            var response = await SendPost($"/resources/accessTokens?userId={applicantId}", new HttpRequestMessage());
+            var response = await SendPost($"/resources/accessTokens?userId={userID}", new HttpRequestMessage()).ConfigureAwait(false);
 
             return JsonConvert.DeserializeObject<AccessToken>(ContentToString(response.Content));
         }

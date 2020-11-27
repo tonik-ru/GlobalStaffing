@@ -3,6 +3,9 @@
 <Serializable>
 Public Class KYC
     Public Property ID As Long
+    Public Property ApplicantID As String
+    Public Property SubmittedOn As DateTime 'used as readOnly from database
+    Public Property SubmitDate As DateTime 'used as writeOnly from login page
     Public Property CreateDate As DateTime
     Public Property RejectDate As DateTime
     Public Property ApproveDate As DateTime
@@ -16,6 +19,14 @@ Public Class KYC
     Public Property City As String
     Public Property State As String
     Public Property PostalCode As String
+    Public Property Occupation As String
+    Public Property GrossIncome As Integer
+    Public Property IncomeSource As Integer
+    Public Property AccountPurpose As String
+    Public Property DepositVolume As Integer
+    Public Property DepositNumber As Integer
+    Public Property WithdrawVolume As Integer
+    Public Property WithdrawNumber As Integer
     Public Property BankRoutingNum As String
     Public Property BankAccountNum As String
     Public Property BankAccounType As Integer
@@ -29,6 +40,7 @@ Public Class KYC
     Public Property BusinessDate As DateTime
     Public Property PublicBusiness As Integer
     Public Property BeneficialOwners As New List(Of String)
+    Public Property OperatingAddress As String
     Public Property Documents As New List(Of KYCdoc)
     Public Property IsDocumentsLoaded As Boolean
 
@@ -52,7 +64,9 @@ Public Class KYC
 
     Public Sub New(R As DataRow)
         Me.ID = R("id")
+        Me.ApplicantID = R("ApplicantID").ToString
         Me.CreateDate = Common.ConvertDate(R("createDate"))
+        Me.SubmittedOn = Common.ConvertDate(R("submitDate"))
         Me.RejectDate = Common.ConvertDate(R("rejectDate"))
         Me.ApproveDate = Common.ConvertDate(R("ApproveDate"))
         Me.RejectMessage = Common.ConvertString(R("RejectMessage"))
@@ -65,6 +79,14 @@ Public Class KYC
         Me.City = Common.ConvertString(R("city"))
         Me.State = Common.ConvertString(R("State"))
         Me.PostalCode = Common.ConvertString(R("PostalCode"))
+        Me.Occupation = Common.ConvertString(R("occupation"))
+        Me.GrossIncome = Common.ConvertNumeric(R("grossIncome"))
+        Me.IncomeSource = Common.ConvertNumeric(R("IncomeSource"))
+        Me.AccountPurpose = Common.ConvertString(R("accountPurpose"))
+        Me.DepositVolume = Common.ConvertInteger(R("DepositVolume"))
+        Me.DepositNumber = Common.ConvertInteger(R("DepositNumber"))
+        Me.WithdrawVolume = Common.ConvertInteger(R("WithdrawVolume"))
+        Me.WithdrawNumber = Common.ConvertInteger(R("withdrawNumber"))
         Me.BankRoutingNum = Common.ConvertString(R("BankRoutingNum"))
         Me.BankAccountNum = Common.ConvertString(R("BankAccountNum"))
         Me.BankAccounType = Common.ConvertInteger(R("BankAccounType"))
@@ -78,6 +100,7 @@ Public Class KYC
         Me.BusinessDate = Common.ConvertDate(R("BusinessDate"))
         Me.PublicBusiness = Common.ConvertInteger(R("PublicBusiness"))
         BeneficialOwners = Split(Common.ConvertString(R("beneficialOwners")), ",").ToList
+        Me.OperatingAddress = R("OperatingAddress").ToString
         Documents = R.GetChildRows("Docs").Select(Function(x) New KYCdoc(x)).ToList
         IsDocumentsLoaded = Documents.Count > 0 AndAlso Documents(0).IsImageLoaded
 
@@ -99,6 +122,8 @@ Public Class KYC
         If CustomerID > 0 Then params.Add(New SqlParameter("@customerID", CustomerID))
         If RejectDate > DateTime.MinValue Then params.Add(New SqlParameter("@rejectDate", ID))
         If ApproveDate > DateTime.MinValue Then params.Add(New SqlParameter("@approveDate", ID))
+        If ApplicantID <> "" Then params.Add(New SqlParameter("@ApplicantID", ApplicantID))
+        If SubmitDate > DateTime.MinValue Then params.Add(New SqlParameter("@submitDate", SubmitDate))
         params.Add(New SqlParameter("@rejectMessage", RejectMessage))
         params.Add(New SqlParameter("@ssn", SSN))
         params.Add(New SqlParameter("@ssnID", SsnID))
@@ -108,6 +133,14 @@ Public Class KYC
         params.Add(New SqlParameter("@city", City))
         params.Add(New SqlParameter("@state", State))
         params.Add(New SqlParameter("@postalCode", PostalCode))
+        params.Add(New SqlParameter("@occupation", Occupation))
+        params.Add(New SqlParameter("@grossIncome", GrossIncome))
+        params.Add(New SqlParameter("@IncomeSource", IncomeSource))
+        params.Add(New SqlParameter("@accountPurpose", AccountPurpose))
+        params.Add(New SqlParameter("@DepositVolume", DepositVolume))
+        params.Add(New SqlParameter("@DepositNumber", DepositNumber))
+        params.Add(New SqlParameter("@WithdrawVolume", WithdrawVolume))
+        params.Add(New SqlParameter("@withdrawNumber", WithdrawNumber))
         params.Add(New SqlParameter("@bankRoutingNum", BankRoutingNum))
         params.Add(New SqlParameter("@bankAccountNum", BankAccountNum))
         params.Add(New SqlParameter("@bankAccounType", BankAccounType))
@@ -121,6 +154,7 @@ Public Class KYC
         If BusinessDate > DateTime.MinValue Then params.Add(New SqlParameter("@businessDate", BusinessDate))
         params.Add(New SqlParameter("@publicBusiness", PublicBusiness))
         params.Add(New SqlParameter("@beneficialOwners", Join(BeneficialOwners.ToArray, ",")))
+        params.Add(New SqlParameter("@OperatingAddress", OperatingAddress))
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveKYC", params.ToArray)
         ID = DT.Rows(0).Item("id")

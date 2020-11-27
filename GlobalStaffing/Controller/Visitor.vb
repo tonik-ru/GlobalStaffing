@@ -511,6 +511,8 @@ Public Class Visitor
                     .SuperUser = Common.ConvertBoolean(uR.Item("SuperUser")),
                     .KYCApproved = Common.ConvertDate(uR("kycApprove")) > DateTime.MinValue,
                     .KYCid = Common.ConvertInteger(uR("kycID")),
+                    .KYCBlockReason = uR.Item("KYCBlockReason").ToString,
+                    .KYCBlockLevel = Common.ConvertInteger(uR.Item("KYCBlockLevel")),
                     .SecretQuestionsID = uR("secretQuestionsID").ToString,
                     .ProfileRestrictions = New List(Of Integer),
                     .FingerprintData = data,

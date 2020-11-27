@@ -321,6 +321,345 @@
 
                 </div>
             </asp:View>
+
+            <asp:View ID="viewKYC" runat="server">
+                <div id="kyc_form" runat="server">
+
+                    <div class="w100">
+
+                        <div class="form_verify w70 mw100 borderRadius shadow-normal active">
+                            <h4 data-group='accver' onclick="toggleActive(this,'-1', '', '', true)">Personal Information</h4>
+
+                            <div class="form_verify_i">
+                                <div class="row">
+                                    <div class="col-lg-6">
+                                        <div class="form-group">
+                                            <label for="txtFirst">First name:</label>
+                                            <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control" ClientIDMode="Static" ReadOnly="True"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <div class="form-group">
+                                            <label for="txtLast">Last name:</label>
+                                            <asp:TextBox ID="txtLast" runat="server" CssClass="form-control" ClientIDMode="Static" ReadOnly="True"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtPhone">Phone Number:</label>
+                                    <div class="input-group mb-3 accver_verify phoneVerify">
+                                        <asp:DropDownList ID="DropDownList1" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)" Enabled="False"></asp:DropDownList>
+                                        <asp:TextBox ID="txtPhone" type="tel" runat="server" CssClass="form-control e-kp" ClientIDMode="Static" ReadOnly="True"></asp:TextBox>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtEmail">Email Address:</label>
+                                    <div class="input-group mb-3 accver_verify emailVerify">
+                                        <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" ClientIDMode="Static" ReadOnly="True"></asp:TextBox>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6">
+                                        <div class="form-group">
+                                            <label for="txtDOB">Date of Birth:</label>
+                                            <asp:TextBox ID="txtDOB" runat="server" CssClass="tinydatepicker-init form-control" placeholder="MM/DD/YYYY" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <div class="form-group">
+                                            <label for="txtSSN">Social Security Number:</label>
+                                            <asp:TextBox ID="txtSSN" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-lg-4">
+                                        <div class="form-group">
+                                            <label for="txtOccupation">Occupation:</label>
+                                            <asp:TextBox ID="txtOccupation" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <div class="form-group">
+                                            <label for="txtGross">Gross Income:</label>
+                                            <asp:TextBox ID="txtGross" runat="server" CssClass="form-control" ClientIDMode="Static" TextMode="Number"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <div class="form-group">
+                                            <label for="cboIncomeSource">Source of Income:</label>
+                                            <asp:DropDownList ID="cboIncomeSource" runat="server" CssClass="form-control" ClientIDMode="Static">
+                                                <asp:ListItem Value="" Text="Choose One" />
+                                                <asp:ListItem Value="1" Text="Salary/Eanrings" />
+                                                <asp:ListItem Value="2" Text="Personal Savings" />
+                                                <asp:ListItem Value="3" Text="Pensions" />
+                                                <asp:ListItem Value="4" Text="Inheritance" />
+                                                <asp:ListItem Value="5" Text="Investment" />
+                                                <asp:ListItem Value="9" Text="Other" />
+                                            </asp:DropDownList>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="divUserAddress" runat="server">
+                                    <h5>Address</h5>
+                                    <div class="form-group">
+                                        <label for="cboCountryUser">Country:</label>
+                                        <asp:DropDownList ID="cboCountryUser" runat="server" CssClass="form-control select2-country cboCountry" onchange="getStates()" ClientIDMode="Static"></asp:DropDownList>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="txtAddress1User">Address 1:</label>
+                                        <asp:TextBox ID="txtAddress1User" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="txtAddress2User">Address 2:</label>
+                                        <asp:TextBox ID="txtAddress2User" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-3">
+                                            <div class="form-group">
+                                                <label for="txtPostalCodeUser">Postal Code:</label>
+                                                <asp:TextBox ID="txtPostalCodeUser" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                            </div>
+                                        </div>
+                                        <div class="col-9">
+                                            <div class="form-group">
+                                                <label for="txtCityUser">City:</label>
+                                                <asp:TextBox ID="txtCityUser" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="cboStateUser">State:</label>
+                                        <asp:DropDownList ID="cboStateUser" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h4 data-group='accver' id="lblTitle1" runat="server">Account Information</h4>
+
+                            <div id="divCustomer" runat="server" class="form_verify_i">
+                                <div class="form-group" >
+                                    <label for="chkAccountPurpose">Purpose Of this Account:</label>
+                                    <asp:CheckBoxList ID="chkAccountPurpose" runat="server" CssClass="form-control" ClientIDMode="Static">
+                                        <asp:ListItem Value="1" Text="Long-term savings" />
+                                        <asp:ListItem Value="2" Text="Short-term savings" />
+                                        <asp:ListItem Value="3" Text="Retirement Investments" />
+                                        <asp:ListItem Value="4" Text="Short-term Investments" />
+                                        <asp:ListItem Value="5" Text="Long-term Investments" />
+                                        <asp:ListItem Value="6" Text="Coin Exchange" />
+                                        <asp:ListItem Value="7" Text="Trading" />
+                                    </asp:CheckBoxList>
+                                </div>
+                                <div class="row">
+                                    <div class="col-lg-6">
+                                        <div class="col-lg-6">
+                                            <div class="form-group">
+                                                <label for="cboDepositNumber">Monthly Deposits:</label>
+                                                <asp:DropDownList ID="cboDepositNumber" runat="server" CssClass="form-control" ClientIDMode="Static">
+                                                    <asp:ListItem Value="" Text="Choose One" />
+                                                    <asp:ListItem Value="1" Text="0-2" />
+                                                    <asp:ListItem Value="2" Text="3-5" />
+                                                    <asp:ListItem Value="3" Text="6-10" />
+                                                    <asp:ListItem Value="4" Text="11-20" />
+                                                    <asp:ListItem Value="5" Text="21-30" />
+                                                    <asp:ListItem Value="6" Text="31+" />
+                                                </asp:DropDownList>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="cboDepositVolume">Total Monthly Deposit Volumne:</label>
+                                            <asp:DropDownList ID="cboDepositVolume" runat="server" CssClass="form-control" ClientIDMode="Static">
+                                                <asp:ListItem Value="" Text="Choose One" />
+                                                <asp:ListItem Value="1" Text="$0 - $100" />
+                                                <asp:ListItem Value="2" Text="$100 - $500" />
+                                                <asp:ListItem Value="3" Text="$500 - $1,000" />
+                                                <asp:ListItem Value="4" Text="$1,000 - $5,000" />
+                                                <asp:ListItem Value="5" Text="$5,000 - $10,000" />
+                                                <asp:ListItem Value="6" Text="$10,000 - $30,000" />
+                                                <asp:ListItem Value="7" Text="$30,000 - $50,000" />
+                                                <asp:ListItem Value="8" Text="$50,000+" />
+                                            </asp:DropDownList>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-lg-6">
+                                        <div class="col-lg-6">
+                                            <div class="form-group">
+                                                <label for="cboWithdrawNumber">Monthly Withdrawals:</label>
+                                                <asp:DropDownList ID="cboWithdrawNumber" runat="server" CssClass="form-control" ClientIDMode="Static">
+                                                    <asp:ListItem Value="" Text="Choose One" />
+                                                    <asp:ListItem Value="1" Text="0-2" />
+                                                    <asp:ListItem Value="2" Text="3-5" />
+                                                    <asp:ListItem Value="3" Text="6-10" />
+                                                    <asp:ListItem Value="4" Text="11-20" />
+                                                    <asp:ListItem Value="5" Text="21-30" />
+                                                    <asp:ListItem Value="6" Text="31+" />
+                                                </asp:DropDownList>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="cboWithdrawVolume">Total Monthly Withdrawal Volumne:</label>
+                                            <asp:DropDownList ID="cboWithdrawVolume" runat="server" CssClass="form-control" ClientIDMode="Static">
+                                                <asp:ListItem Value="" Text="Choose One" />
+                                                <asp:ListItem Value="1" Text="$0 - $100" />
+                                                <asp:ListItem Value="2" Text="$100 - $500" />
+                                                <asp:ListItem Value="3" Text="$500 - $1,000" />
+                                                <asp:ListItem Value="4" Text="$1,000 - $5,000" />
+                                                <asp:ListItem Value="5" Text="$5,000 - $10,000" />
+                                                <asp:ListItem Value="6" Text="$10,000 - $30,000" />
+                                                <asp:ListItem Value="7" Text="$30,000 - $50,000" />
+                                                <asp:ListItem Value="8" Text="$50,000+" />
+                                            </asp:DropDownList>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="divBusiness" runat="server">
+
+                                    <div class="form-group" >
+                                        <label for="txtLegalName">Legal Name:</label>
+                                        <asp:TextBox ID="txtLegalName" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="cboCompanyType">Company Type:</label>
+                                        <asp:DropDownList ID="cboCompanyType" runat="server" CssClass="form-control" ClientIDMode="Static">
+                                            <asp:ListItem Value="" Text="Choose One" />
+                                            <asp:ListItem Value="1" Text="General Partnership" />
+                                            <asp:ListItem Value="2" Text="For-profit Corporation (Inc)" />
+                                            <asp:ListItem Value="3" Text="Limited Company" />
+                                            <asp:ListItem Value="4" Text="Limited Liability Company (LLC)" />
+                                            <asp:ListItem Value="5" Text="Limited Liability Partnership (LLP)" />
+                                            <asp:ListItem Value="6" Text="Limited Partnership (LP)" />
+                                            <asp:ListItem Value="7" Text="Non-profit Corporation" />
+                                            <asp:ListItem Value="8" Text="Sole Proprietorship" />
+                                            <asp:ListItem Value="9" Text="Other" />
+                                        </asp:DropDownList>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="txtTaxID">Tax Identification Number:</label>
+                                        <asp:TextBox ID="txtTaxID" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="txtWebsite">Website:</label>
+                                        <asp:TextBox ID="txtWebsite" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="txtBusinessDate">Date Business Established:</label>
+                                        <asp:TextBox ID="txtBusinessDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="MM/DD/YYYY" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="cboPublicBusiness">Is your institution publicly owned?</label>
+                                        <asp:DropDownList ID="cboPublicBusiness" runat="server" CssClass="form-control" ClientIDMode="Static">
+                                            <asp:ListItem Value="" Text="Choose One" />
+                                            <asp:ListItem Value="1" Text="No" />
+                                            <asp:ListItem Value="2" Text="Yes" />
+                                        </asp:DropDownList>
+                                    </div>
+
+                                    <h5>Beneficial Owners</h5>
+
+                                    <div class="form-group">
+                                        <p>Directly or indirectly owns more than 10% of the Applicant or has effective control over the Applicant.</p>
+                                        <label for="txtOwner">First and Last Name and Address through comma:</label>
+                                        <asp:TextBox ID="txtOwner" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+
+                                    <h5>Business Registered Address</h5>
+                                    <div class="form-group">
+                                        <label for="cboCountryBus">Country:</label>
+                                        <asp:DropDownList ID="cboCountryBus" runat="server" CssClass="form-control select2-country cboCountry" onchange="getStates()" ClientIDMode="Static"></asp:DropDownList>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="txtAddress1Bus">Address 1:</label>
+                                        <asp:TextBox ID="txtAddress1Bus" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="txtAddress2Bus">Address 2:</label>
+                                        <asp:TextBox ID="txtAddress2Bus" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-3">
+                                            <div class="form-group">
+                                                <label for="txtPostalCodeBus">Postal Code:</label>
+                                                <asp:TextBox ID="txtPostalCodeBus" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                            </div>
+                                        </div>
+                                        <div class="col-9">
+                                            <div class="form-group">
+                                                <label for="txtCityBus">City:</label>
+                                                <asp:TextBox ID="txtCityBus" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="cboStateBus">State:</label>
+                                        <asp:DropDownList ID="cboStateBus" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="txtOperatingAddress">Operating Address (if different):</label>
+                                        <asp:TextBox ID="txtOperatingAddress" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                </div>
+                            
+                                <a href="javascript:void(0)" onclick="accverNextStep(2)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg></a>
+                            </div>    
+                        </div>
+                    </div>
+
+                    <div id="divDoc" runat="server" class="form_verify w70 mw100 borderRadius shadow-normal">
+                        <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Verify your identity</h4>
+                        <div class="form_verify_i">
+                            <div class="form-group">
+                                <label>All documents are required. Please provide the reason for not submitting any of the documents.</label>
+                                <asp:DropDownList ID="cboDoc" runat="server" CssClass="form-control" ClientIDMode="Static" onchange="setControls();dropzones()">
+                                    <asp:ListItem Value="1" Text="Company Identification" />
+                                    <asp:ListItem Value="2" Text="Identification of Beneficial Owners" />
+                                    <asp:ListItem Value="3" Text="Business Bank Statmements (last 3 months)" />
+                                    <asp:ListItem Value="4" Text="End-of-year financial statement" />
+                                </asp:DropDownList>
+
+                            </div>
+                            <div class="form-group">
+                                <div id="docUpload" class="file-dz d-none">
+                                    <div class="dz-message needsclick">
+                                        <button type="button" class="dz-button">Drop files here or click to upload.</button><br>
+                                        <span class="note needsclick">You can drop multiple files if you wish to upload more than one image.</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <asp:PlaceHolder ID="phDoc" runat="server" ClientIDMode="Static"></asp:PlaceHolder>
+                        
+                            <a href="javascript:void(0)" onclick="accverNextStep(3)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg></a>
+                        </div>
+                    </div>
+
+                    <div class="form_verify w70 mw100 borderRadius shadow-normal">
+                        <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Electronic Signature</h4>
+                        <div class="form_verify_i">
+                            <div class="form-group">
+                                <label for="txtFullName">Full Name:</label>
+                                <asp:TextBox ID="txtFullName" runat="server" CssClass="form-control" placeholder='First and Last Name' ClientIDMode="Static"></asp:TextBox>
+                            </div>
+                            <div class="form-group">
+                                <label for="txtJobTitle">Job Title:</label>
+                                <asp:TextBox ID="txtJobTitle" runat="server" CssClass="form-control" placeholder='' ClientIDMode="Static"></asp:TextBox>
+                            </div>
+                            <div class="form-group">
+                                <div class="custom-checkbox">
+                                    <input type="checkbox" name="term" id="term" value="1" />
+                                    <label for="term" class="t-6">I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <asp:Button id="butKYC" runat="server" Text="Submit" CssClass="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter mt-5"  ClientIDMode="Static"/>
+
+                </div> <!-- end kyc_form -->
+            </asp:View>
         </asp:MultiView>
     </div>
 

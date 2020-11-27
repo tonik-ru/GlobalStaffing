@@ -41,6 +41,7 @@ Public Class Customer
     Public Property TimeStamp As Int64
     Public Property KYCApproved As Boolean
     Public Property KYCid As Integer
+    Public Property KYCMasterUserBlock As Integer
     Public Property TierID As Integer
     Public Property ConfirmPaymentSMS As Boolean
     Public Property SigninAlertSMS As Boolean
@@ -48,6 +49,8 @@ Public Class Customer
     Public Property BackupWalletBTC As String
     Public Property MaxEthGasPrice As Decimal
     Public Property DefaultLanguage As String
+    Public Property BusinessAccountType As Integer
+
 
     Public Property Permission As UserPermission
     Public Property PreferedCustomer As Boolean
@@ -90,6 +93,9 @@ Public Class Customer
     Public Property AvgPayment As Decimal
     Public Property GiftCardCount As Integer
     Public Property GiftCardTotal As Decimal
+
+    Public Property kycBlockReason As String
+    Public Property kycBlockLevel As Integer
 
     Public Sub New()
     End Sub
@@ -167,6 +173,9 @@ Public Class Customer
             .HistoryDays = Common.ConvertInteger(R("HistoryDays"))
             .KYCApproved = Common.ConvertDate(R("kycApprove")) > DateTime.MinValue
             .KYCid = Common.ConvertInteger(R("kycID"))
+            .kycBlockLevel = Common.ConvertInteger(R("kycBlockLevel"))
+            .kycBlockReason = R("kycBlockReason").ToString
+            .KYCMasterUserBlock = Common.ConvertInteger(R("KYCMasterUserBlock"))
             .TierID = Common.ConvertInteger(R("tierID"))
             .ConfirmPaymentSMS = Common.ConvertBoolean(R("confirmPaymentSMS"))
             .SigninAlertSMS = Common.ConvertBoolean(R("signinAlertSMS"))
@@ -174,7 +183,7 @@ Public Class Customer
             .BackupWalletBTC = R("backupWalletBTC").ToString
             .MaxEthGasPrice = Common.ConvertDecimal(R("maxEthGasPrice"))
             .DefaultLanguage = If(R("language").ToString = "", "en", R("language").ToString)
-
+            .businessAccountType = Common.ConvertInteger(R("businessAccountType"))
 
             If R.Table.Columns.Contains("PreferedCustomer") Then
                 .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer"))

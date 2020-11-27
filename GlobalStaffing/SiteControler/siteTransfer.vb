@@ -1433,18 +1433,21 @@ Public Class siteTransfer
             html.Append("           <span class='transfers_receive_est_coin db' style='display:none;'>0.00</span>")
             html.Append("           <span class='transfers_receive_fee' style='display:none;'>--</span>")
             html.Append("       </div>") 'end transfers_receive_est
-            html.Append("       <span class='trans_wire_cutoff text-center p10 fs90 t-6 dn'>The wire transfer cut-off period is 3PM EST / 12PM PST / 8PM UTC</span>")
+            Dim withdrawExchangeID As GlobalStaffingCrypto.ExchangeService.Exchange = CType(Profile.withdrawExchangeID, GlobalStaffingCrypto.ExchangeService.Exchange)
+            If (withdrawExchangeID = ExchangeService.Exchange.SendWyre OrElse withdrawExchangeID = ExchangeService.Exchange.SendWyreExternal) Then
+                html.Append("       <span class='trans_wire_cutoff text-center p10 fs90 t-6 dn'>The wire transfer cut-off period is 3PM EST / 12PM PST / 8PM UTC</span>")
+            End If
             html.Append("   </div>") 'end transfers_summary
 
             html.Append("</div>") 'end app_pop_bottom
 
-            html.Append("</div>") 'end gc-popenter
+                html.Append("</div>") 'end gc-popenter
 
 
-        End If
-        '<Button type ='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
+            End If
+            '<Button type ='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
 
-        html.Append("</div>") 'end app_pop_content
+            html.Append("</div>") 'end app_pop_content
 
         html.Append("</div>") 'end app_pop_wrap
         html.Append("</form>")
