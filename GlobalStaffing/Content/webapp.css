@@ -1,6 +1,6 @@
 ﻿html, body { overflow: visible; overflow-y: scroll; min-height: 100vh; }
 html { overflow-y:visible;}
-html.altStyle, body.altStyle { height: 100vh; height: calc(var(--vh, 1vh) * 100);}
+html.altStyle, body.altStyle { height: 100vh;}
 .altStyle_bg { display: none; }
 body.altStyle .altStyle_bg { display: block; position: fixed; width: 100%; height: 100%; z-index: 0; top: 0; left: 0; right: 0; bottom: 0; background-size: cover; background-repeat: no-repeat; background-position: center center; animation: breath 115s linear infinite; -webkit-animation: breath 115s linear infinite; }
 body { overflow-x: hidden; font-family: 'Open Sans', sans-serif; }
@@ -2227,7 +2227,7 @@ div.pac-container { z-index: 1001; }
     body.altStyle { }
     body.altStyle .main_hdr { display: none; }
     body.altStyle .body-content { position: relative; display:table-cell; width:100%; height:100%; vertical-align:middle; padding:30px 0; }
-    .altStylePage_wrp { display: table; margin: 0 auto; width: 100%; }
+    .altStylePage_wrp { display: table; margin: 0 auto; width: 100%;}
     body.altStyle footer { color: white; font-weight: 600; margin-top: 30px; margin-bottom: 0px; }
     body.altStyle footer > span { display: block; width: 100%; max-width: 400px; text-align: center !important; float: none; clear: both; margin: 5px auto; font-size: 11px; }
     body.altStyle .foot-termLinks a { color: white; }

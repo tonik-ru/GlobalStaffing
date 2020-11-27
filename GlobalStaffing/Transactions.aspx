@@ -256,7 +256,7 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
 
-                        var content = "<div class='editModuleBody'><h2 class='mSleek_title'>Missing Transactions</h2><form id='frmEdit' name='frmEdit'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this, 0, null, \"transactionsMapMissingTransactions\")' class='btn btn-primary'>"+ langdict.gl_Save +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>"; 
+                        var content = "<div class='editModuleBody'><h2 class='mSleek_title'>Missing Transactions</h2><form id='frmEdit' name='frmEdit' autocomplete='off'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this, 0, null, \"transactionsMapMissingTransactions\")' class='btn btn-primary'>"+ langdict.gl_Save +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>"; 
                         overlayBox.setup({
                             modal: true,
                             content: content,
@@ -317,7 +317,7 @@
                         if (cEl != null) {
                             cEl.closest(".gridRow").classList.add("editing");
                         }
-                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'><input type='hidden' id='hTransaction' name='hTransaction' value='" + transactionID + "'/><input type='hidden' id='hamount' name='hamount' value='" + amount + "'/><input type='hidden' id='htype' name='htype' value='" + type + "'/>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>"; 
+                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit' autocomplete='off'><input type='hidden' id='hTransaction' name='hTransaction' value='" + transactionID + "'/><input type='hidden' id='hamount' name='hamount' value='" + amount + "'/><input type='hidden' id='htype' name='htype' value='" + type + "'/>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>"; 
                         overlayBox.setup({
                             content: content,
                             width: 1000,

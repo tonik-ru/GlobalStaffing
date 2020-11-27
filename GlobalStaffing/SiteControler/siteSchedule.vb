@@ -24,7 +24,7 @@ Public Class siteSchedule
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Stop Date") & ":</label><div class='col-sm-9'><input type='text' id='txtStopDate' name='txtStopDate' class='dlhistfld form-control' placeholder='none' value='" & stopDate & "'/></div></div>")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent("<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>")
+        res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
         Return res
     End Function
 

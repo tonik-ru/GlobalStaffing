@@ -218,7 +218,7 @@ Public Class siteDepositSchedule
         html.Append("</div>") 'end gEditPopMainRow
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent("<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>")
+        res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>")
         Return res
     End Function
     Private Shared Function BuildTransferGridRow(R As DataRow, IncludeRow As Boolean) As String

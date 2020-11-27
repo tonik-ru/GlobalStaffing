@@ -1178,7 +1178,7 @@ Public Class siteTransfer
         End If
 
         html.Append("<div class='editModuleBody transfers_ob widget ns no-edge'>")
-        html.Append("   <form name='frmEditQP' id='frmEditQP'>")
+        html.Append("   <form name='frmEditQP' id='frmEditQP' autocomplete='off'>")
         html.Append("   <div class='app_pop_wrap'>")
         html.Append("       <div class='app_pop_hdr d-none mdb'><img src='/Content/icons/app/pay-bill.svg' alt='" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay Bill") & "' class='mSleek_appIcon' style='max-height:25px; max-width:20px;' /><h2 class='mSleek_title'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay Bill") & "</h2></div>")
 

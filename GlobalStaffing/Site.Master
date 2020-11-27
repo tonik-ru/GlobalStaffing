@@ -185,22 +185,10 @@
             document.documentElement.classList.remove("altStyle");
         }
 
-        // optimization for height 100vh, mobile toolbar workaround
-        // Set the value in the --vh custom property to the root of the document
-        // helps html, body in webapp.css height calculation
-        let vh = window.innerHeight * 0.01;
-        document.documentElement.style.setProperty('--vh', `${vh}px`);
-        window.addEventListener('resize', () => {
-            setTimeout(function () {
-                let vh = window.innerHeight * 0.01;
-                document.documentElement.style.setProperty('--vh', `${vh}px`);
-            }, 300);
-        });
-
     </script>
     <div class="loadingAnimation animated fadeIn" data-text="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "hDontWorryMinute") %>"></div>
     <div class="progress-line"></div>
-    <form runat="server">
+    <form runat="server" autocomplete="off">
 
         <asp:HiddenField runat="server" ClientIDMode="Static" ID="hDecimal" Value="." />
         <asp:HiddenField runat="server" ClientIDMode="Static" ID="hCurrencyFormat" Value="$x" />

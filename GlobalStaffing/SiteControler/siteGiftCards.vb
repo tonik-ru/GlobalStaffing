@@ -161,7 +161,7 @@ Public Class siteGiftCards
 
         html.Append("<div class='editModuleBody transfers_ob gcard widget ns no-edge'>")
         html.Append("
-            <form name='frmEdit' id='frmEdit'>
+            <form name='frmEdit' id='frmEdit' autocomplete='off'>
             <div class='app_pop_wrap'>
         
                 <div class='app_pop_hdr d-none mdb'><img src='/Content/icons/app/gift-card.svg' alt='New Gift Card' class='mSleek_appIcon' /><h2 class='mSleek_title'>New Gift Card</h2></div>")
@@ -1054,7 +1054,7 @@ Public Class siteGiftCards
         html.Append("</div>") 'end gEditPopMainRow
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent("<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form><script>profilesEditXtra();</script>")
+        res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "<div class='profileBankAccWrp'></div></form><script>profilesEditXtra();</script>")
         Return res
     End Function
 

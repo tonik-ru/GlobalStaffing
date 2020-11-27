@@ -446,7 +446,7 @@ Public Class siteAccounts
         html.Append("</div>") 'end gEditPopMainRow
 
         out.Add("errors", "")
-        out.Add("content", "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>")
+        out.Add("content", "<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>")
 
         Return out
 
@@ -610,7 +610,7 @@ Public Class siteAccounts
 
         Dim out As New Dictionary(Of String, String)
         out.Add("errors", errors)
-        out.Add("content", "<form name='frmEdit' id='frmEdit'>" & html.ToString & html2.ToString & "<div class='profileBankAccWrp'></div></form><script>showDescriptor();</script>")
+        out.Add("content", "<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & html2.ToString & "<div class='profileBankAccWrp'></div></form><script>showDescriptor();</script>")
 
         Return out
     End Function
@@ -680,7 +680,7 @@ Public Class siteAccounts
 
         Dim out As New Dictionary(Of String, String)
         out.Add("errors", "")
-        out.Add("content", "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form><script>showDescriptor();</script>")
+        out.Add("content", "<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "<div class='profileBankAccWrp'></div></form><script>showDescriptor();</script>")
 
         Return out
     End Function
@@ -790,7 +790,7 @@ Public Class siteAccounts
 
         Dim out As New Dictionary(Of String, String)
         out.Add("errors", "")
-        out.Add("content", "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>")
+        out.Add("content", "<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>")
 
         Return out
     End Function
@@ -927,7 +927,7 @@ Public Class siteAccounts
 
         Dim out As New Dictionary(Of String, String)
         out.Add("errors", "")
-        out.Add("content", "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>")
+        out.Add("content", "<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>")
 
         Return out
     End Function

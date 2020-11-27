@@ -6060,3 +6060,20 @@ function autocompleteActions() {
     } catch (ex) { console.log(ex) }
 }
 
+// Handle page visibility change events
+if (document.visibilityState) {
+    document.addEventListener('visibilitychange', handleVisibilityChange, false);
+}
+let unactTmr;
+function handleVisibilityChange() {
+    if (document.visibilityState == "hidden") {
+        unactTmr = new Date().getTime();
+    } else {
+        if (typeof unactTmr == "number") {
+            let inactiveTime = new Date().getTime() - unactTmr;
+            if (inactiveTime > 10 * 1000 * 60) { // 10 minutes
+                window.location.href = "/Login?timeout=1";
+            }
+        }
+    }
+}

@@ -80,7 +80,7 @@ Public Class siteKyc
         html.Append("</div>") 'end gEditPopMainRow
 
 
-        res.Content = New StringContent("<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>")
+        res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
         Return res
     End Function
 

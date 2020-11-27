@@ -753,7 +753,7 @@
         function getWalletAddress() {
             content = "<div class='editModuleBody'>" +
                     "<h2 class='mSleek_title'>Wallet Address</h2>" +
-                    "<form name='frmWallet' id='frmWallet'>" +
+                    "<form name='frmWallet' id='frmWallet' autocomplete='off'>" +
                     "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Destination Address:</label><div class='col-sm-8'><input type='text' id='txtWallet' name='txtWallet' class='form-control' placeholder='Wallet Address' value=''/></div></div>" +
                     "</form>" +
                     "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='captureWallet()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
@@ -848,9 +848,7 @@
             if (d.blockchain != "") {
                 blockAc = " <a href='"+ d.blockchain +"' class='btn btn-danger' target='_blank'>Blockchain Activity</a>";
             }
-
             content = "<div class='editModuleBody widget text-center'>" +
-                "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                 iconset.checkanim +
                 "<h2>Payment Successful</h2>" +
                 "<div class='payeeInfo_cp'>" +

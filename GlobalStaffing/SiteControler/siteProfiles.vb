@@ -295,7 +295,7 @@ Public Class siteProfiles
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
 
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form><script>profilesEditXtra();</script>"
+        Return "<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "<div class='profileBankAccWrp'></div></form><script>profilesEditXtra();</script>"
 
     End Function
     Private Shared Function BuildEditPopupIncome(ID As String) As String
@@ -387,7 +387,7 @@ Public Class siteProfiles
 
 
 
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form><script>profilesEditXtra();</script>"
+        Return "<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "<div class='profileBankAccWrp'></div></form><script>profilesEditXtra();</script>"
 
     End Function
     Private Shared Function BuildEditPopupBank(ID As String) As String
@@ -583,7 +583,7 @@ Public Class siteProfiles
         html3.Append("<div class='gcbackBg'><a href='javascript:void(0)' onclick='closeGiftCardsPopup()' class='btn btn-primary round btn-sm'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "</a></div>")
         html3.Append("</div>") 'end profileGiftCards
 
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & html3.ToString & "<div class='profileBankAccWrp'></div></form>"
+        Return "<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & html3.ToString & "<div class='profileBankAccWrp'></div></form>"
     End Function
     Public Shared Function BuildGridRow(screenMode As String, R As DataRow, IncludeRow As Boolean) As String
 
