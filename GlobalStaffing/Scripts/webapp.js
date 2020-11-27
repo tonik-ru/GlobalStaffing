@@ -6071,7 +6071,7 @@ function handleVisibilityChange() {
     } else {
         if (typeof unactTmr == "number") {
             let inactiveTime = new Date().getTime() - unactTmr;
-            if (inactiveTime > 25 * 1000 * 60) { // 10 minutes
+            if (inactiveTime > 25 * 1000 * 60) { // 25 minutes
                 //window.location.href = "/Login?timeout=1";
                 window.location.reload();
             }
