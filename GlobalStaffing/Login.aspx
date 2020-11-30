@@ -611,7 +611,7 @@
 
                     <div id="divDoc" runat="server" class="form_verify w70 mw100 borderRadius shadow-normal">
                         <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Verify your identity</h4>
-                        <div class="form_verify_i">
+                        <div id="divDocBus" runat="server" class="form_verify_i">
                             <div class="form-group">
                                 <label>All documents are required. Please provide the reason for not submitting any of the documents.</label>
                                 <asp:DropDownList ID="cboDoc" runat="server" CssClass="form-control" ClientIDMode="Static" onchange="setControls();dropzones()">
@@ -634,9 +634,16 @@
                         
                             <a href="javascript:void(0)" onclick="accverNextStep(3)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg></a>
                         </div>
+
+                        <div id="divSumSub1" runat="server">
+                        </div>
+                        <div id="divSumSub2" runat="server">
+                        </div>
                     </div>
 
-                    <div class="form_verify w70 mw100 borderRadius shadow-normal">
+
+
+                    <div id="divESign" runat="server" class="form_verify w70 mw100 borderRadius shadow-normal">
                         <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Electronic Signature</h4>
                         <div class="form_verify_i">
                             <div class="form-group">

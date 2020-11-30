@@ -12,6 +12,7 @@ Public Class Login
     Const forceRegistation As String = "EtkjEzD3nTOL8q"
 
     Public sumSubToken As String = ""
+    Public sumSubToken2 As String = ""
     Public sumSubApplicantEmail As String = ""
     Public sumSubApplicantPhone As String = ""
 
@@ -789,7 +790,8 @@ Public Class Login
                 Case eKYCMode.User
                     lblTitle1.Visible = False
                     divCustomer.Visible = False
-                    divDoc.Visible = False
+                    divDocBus.Visible = False
+                    divESign.Visible = False
 
                     If U.KYCid <> 0 Then
                         KYC = SessionBasket.KYC(U.KYCid)
@@ -805,7 +807,9 @@ Public Class Login
                 Case eKYCMode.Customer
                     divUserAddress.Visible = False
                     divBusiness.Visible = (C.BusinessAccountType > 0)
-                    divDoc.Visible = (C.BusinessAccountType > 0)
+                    divDocBus.Visible = (C.BusinessAccountType > 0)
+                    divSumSub1.Visible = False
+                    divSumSub2.Visible = False
 
                     txtDOB.ReadOnly = True
                     txtSSN.ReadOnly = True
@@ -920,6 +924,7 @@ Public Class Login
 
                         Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, sandboxEnv:=True)
                         sumSubToken = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken("uid" & V.User.ID)).GetAwaiter.GetResult.Token
+                        sumSubToken2 = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken("uid" & V.User.ID)).GetAwaiter.GetResult.Token
                     Catch ex As Exception
                         LoginShowError(ex.ToString)
                         sumSubToken = "ERROR"

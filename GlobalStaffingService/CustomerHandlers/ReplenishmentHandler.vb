@@ -381,6 +381,7 @@ Public Class ReplenishmentHandler
                 params.Add(New SqlParameter("@fromCoinCode", CheckingWallet.CoinCode))
                 params.Add(New SqlParameter("@toCoinCode", pair.Value.Asset))
 
+                params.Add(New SqlParameter("@fromAmount", fiatAmount))
                 params.Add(New SqlParameter("@fromAmountFiat", fiatAmount))
                 'params.Add(New SqlParameter("@toAmount", Math.Round(ethBalance, 8)))
                 'params.Add(New SqlParameter("@toAmountFixed", 1))

@@ -1058,6 +1058,15 @@ Partial Public Class Login
     Protected WithEvents divDoc As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''divDocBus control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divDocBus As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''cboDoc control.
     '''</summary>
     '''<remarks>
@@ -1074,6 +1083,33 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents phDoc As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
+    '''divSumSub1 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divSumSub1 As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''divSumSub2 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divSumSub2 As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''divESign control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divESign As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''txtFullName control.
