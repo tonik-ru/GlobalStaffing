@@ -804,6 +804,7 @@ Public Class Login
                         SessionBasket.CurrentVisitor.IsDirty = True
                         SessionBasket.Visitor = SessionBasket.CurrentVisitor
                     End If
+                    hKYC.Value = "user"
                 Case eKYCMode.Customer
                     divUserAddress.Visible = False
                     divBusiness.Visible = (C.BusinessAccountType > 0)
@@ -828,6 +829,12 @@ Public Class Login
                         KYC.CustomerID = C.ID
                         SessionBasket.CurrentVisitor.IsDirty = True
                         SessionBasket.Visitor = SessionBasket.CurrentVisitor
+                    End If
+
+                    If C.BusinessAccountType > 0 Then
+                        hKYC.Value = "account"
+                    Else
+                        hKYC.Value = "business"
                     End If
             End Select
 
