@@ -530,7 +530,7 @@ Public Class Visitor
 
                 If Val(uR.Item("lastCustomerID").ToString) > 0 Then
                     Dim C = Customers.FirstOrDefault(Function(x) x.ID = Val(uR.Item("lastCustomerID")))
-                    If C IsNot Nothing Then
+                    If C IsNot Nothing AndAlso C.kycBlockLevel = 0 Then
                         ActiveCustomer = C
                     End If
                 End If

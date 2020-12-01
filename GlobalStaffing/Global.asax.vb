@@ -189,15 +189,24 @@ Public Class Global_asax
                             If SessionBasket.CurrentVisitor.ActiveCustomer.ID <> c Then
                                 Dim Cust As Customer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = c)
                                 If Cust IsNot Nothing Then
-                                    V.ActiveCustomer = Cust
+                                    If U.KYCBlockLevel > 0 OrElse (Cust IsNot Nothing AndAlso Cust.kycBlockLevel > 0) Then
+                                        V.ActiveCustomer = Nothing
+                                    Else
+                                        V.ActiveCustomer = Cust
+                                    End If
                                     V.IsDirty = True
                                     SessionBasket.Visitor = V
-                                    If V.SendSignInNotification(Cust, eNotificationType.MasterUserAlert) = False Then
-                                        If V.User.NewDeviceUsed Then
-                                            V.SendSignInNotification(Cust, eNotificationType.MasterUserCriticalAlert)
+
+                                    If V.ActiveCustomer IsNot Nothing Then
+                                        If V.SendSignInNotification(Cust, eNotificationType.MasterUserAlert) = False Then
+                                            If V.User.NewDeviceUsed Then
+                                                V.SendSignInNotification(Cust, eNotificationType.MasterUserCriticalAlert)
+                                            End If
                                         End If
+                                        Response.Redirect("~/wallets", True)
+                                    Else
+                                        Response.Redirect("~/login", True)
                                     End If
-                                    Response.Redirect("~/wallets", True)
                                     Exit Select
                                 End If
                             End If
