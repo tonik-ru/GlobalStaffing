@@ -780,10 +780,39 @@ Public Class Login
         If U.KYCBlockLevel > 0 OrElse (C IsNot Nothing AndAlso C.kycBlockLevel > 0) Then
             If U.KYCBlockLevel > 0 Then
                 kycMode = eKYCMode.User
-                LoginShowError(U.KYCBlockReason)
+                kycReason.InnerHtml = U.KYCBlockReason.ToString
+                'LoginShowError(U.KYCBlockReason)
             Else
                 kycMode = eKYCMode.Customer
-                LoginShowError(C.kycBlockReason)
+                kycReason.InnerHtml = C.kycBlockReason.ToString
+                'LoginShowError(C.kycBlockReason)
+            End If
+
+            kycTitle.Visible = True
+            kycReason.Visible = True
+            kycSteps.Visible = True
+
+            'TEMPORARY STEP SWITCHER - CHANGE LATER
+            Dim cStep As Integer = 1
+            kycStepInfo.Attributes("class") &= kycStepInfo.Attributes("class").Replace("active", "")
+            kycStepDoc.Attributes("class") &= kycStepDoc.Attributes("class").Replace("active", "")
+            kycStepSelfie.Attributes("class") &= kycStepSelfie.Attributes("class").Replace("active", "")
+            divInfo.Visible = False
+            divDoc.Visible = False
+            divSelfie.Visible = False
+
+            If cStep = 1 Then
+                kycStepInfo.Attributes("class") &= " active"
+                divInfo.Visible = True
+            ElseIf cStep = 2 Then
+                kycStepInfo.Attributes("class") &= " done"
+                kycStepDoc.Attributes("class") &= " active"
+                divDoc.Visible = True
+            ElseIf cStep = 3 Then
+                kycStepInfo.Attributes("class") &= " done"
+                kycStepDoc.Attributes("class") &= " done"
+                kycStepSelfie.Attributes("class") &= " active"
+                divSelfie.Visible = True
             End If
 
             Select Case kycMode
@@ -930,8 +959,10 @@ Public Class Login
                         Dim appSecret = "M2czq7Z48FU5B5YYoWIt6u0GVXWMhUf2"
 
                         Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, sandboxEnv:=True)
-                        sumSubToken = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken("uid" & V.User.ID)).GetAwaiter.GetResult.Token
-                        sumSubToken2 = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken("uid" & V.User.ID)).GetAwaiter.GetResult.Token
+                        Dim userIDpass = V.User.ID
+                        userIDpass = 111111
+                        sumSubToken = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken("uid" & userIDpass)).GetAwaiter.GetResult.Token
+                        sumSubToken2 = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken("uid" & userIDpass)).GetAwaiter.GetResult.Token
                     Catch ex As Exception
                         LoginShowError(ex.ToString)
                         sumSubToken = "ERROR"

@@ -1238,7 +1238,11 @@ function quickDeposit(account) {
             error: function (data) {
                 console.log(data)
                 if (data.responseText == "Session Expired" || data.responseText == '{"Message":"Session Expired"}') {
-                    window.location.href = "/Login?timeout=1";
+                    if (isMobile) {
+                        window.location.href = "/?logoff=1";
+                    } else {
+                        window.location.href = "/Login?timeout=1";
+                    }
                 }
             }
         });
@@ -2258,7 +2262,11 @@ function refreshHeadAmount() {
             },
             error: function (data) {
                 if (data.responseText == "Session Expired" || data.responseText == '{"Message":"Session Expired"}') {
-                    window.location.href = "/Login?timeout=1";
+                    if (isMobile) {
+                        window.location.href = "/?logoff=1";
+                    } else {
+                        window.location.href = "/Login?timeout=1";
+                    }
                 }
             }
         });

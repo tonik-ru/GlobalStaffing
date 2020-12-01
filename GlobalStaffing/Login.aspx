@@ -1,9 +1,21 @@
 ﻿<%@ Page Title="Login" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Login.aspx.vb" Inherits="GlobalStaffing.Login" %>
 
+
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+    <link href="/Content/pgCSS/login.css" rel="stylesheet">
+    <script src="https://static.sumsub.com/idensic/static/sns-websdk-builder.js"></script>
 
     <div id="altStylePage_wrp" runat="server">
         <a id="gsLogo" runat="server" href="~/" class="gs-logo-login db text-center"><img src="<%=ThemePath %>logo-alt.png" /></a>
+
+        <!-- KYC Header and Steps -->
+        <h2 id="kycTitle" runat="server" class="text-center t-6 mb-2 dt w100" visible="false">User Verification</h2>
+        <div id="kycReason" runat="server" class="kycReason" visible="false"></div>
+        <div id="kycSteps" runat="server" class="kycSteps" visible="false">
+            <span id="kycStepInfo" runat="server" class="kyc_s s1"><i></i>Information</span>
+            <span id="kycStepDoc" runat="server" class="kyc_s s3"><i></i>Upload</span>
+            <span id="kycStepSelfie" runat="server" class="kyc_s s4"><i></i>Selfie</span>
+        </div>
 
         <div runat="server" id="divError" class="divError">
         </div>
@@ -12,10 +24,55 @@
         <input type="hidden" id="hCaptchaFlag" runat="server"  />
         <input type="hidden" id="hTempID" runat="server"  />
         <input type="hidden" id="hPass" runat="server"  />
-        <input type="hidden" id="hKYC" runat="server"  />
+        <input type="hidden" id="hKYC" runat="server" />
 
         <div id="hTerms" runat="server" style="display:none"></div>
         <div id="hPrivacy" runat="server" style="display:none"></div>
+
+        <script>
+            let v_hKYC = document.getElementById("<%=hKYC.ClientID %>").value;
+            if (v_hKYC != "" && body) {
+                body.classList.add("kyc");
+            }
+
+            function launchWebSdk(name) {
+                let accessToken = "<%=sumSubToken%>";
+                if (accessToken != "" && accessToken != "ERROR") {
+                    let applicantEmail = "<%=sumSubApplicantEmail %>";
+                    let applicantPhone = "<%=sumSubApplicantPhone %>";
+
+                    let snsWebSdkInstance = snsWebSdk.Builder("https://test-api.sumsub.com", name)
+                        .withAccessToken(accessToken, () => {
+                            // EXPIRATION HANDLER
+                            /* generate a new token and launch WebSDK again */
+                        })
+                        .withConf({
+                            lang: "en",
+                            email: applicantEmail,
+                            phone: applicantPhone, // if available
+                            uiConf: {
+                                //customCss: "https://www.globaltest.com/Content/sumsub.css"
+                            },
+                            onMessage: (type, payload) => {
+                                console.log('WebSDK onMessage', type, payload)
+                                let status = "";
+                                if (typeof type != "undefined" && type == "idCheck.applicantStatus") {
+                                    status = payload.reviewStatus;
+                                }
+                                if (status == "pending") {
+                                    x0("#kycNext").click();
+                                }
+                            },
+                            onError: (error) => {
+                                console.log('WebSDK onError', error)
+                            },
+                        }).build()
+
+                    snsWebSdkInstance.launch('#sum' + name);
+                }
+            }
+
+        </script>
 
         <asp:MultiView ID="mvLogin" runat="server">
             <asp:View ID="viewLogin" runat="server">
@@ -85,10 +142,6 @@
             </asp:View>            
 
             <asp:View ID="viewCompany" runat="server">
-
-                <div id="kycWrap" class="kyc_w">
-                    <div id="sumsub-websdk-container"></div>
-                </div>
 
                 <div Class="grid_regular borderRadius shadow-normal loginBoxWrp p0 bg-blur">
                     <div id="login_selcomp_hdr" runat="server" class="p30 pb15 pt20 mp15 login_selcomp_hdr bg-blur p-r z5">
@@ -328,9 +381,8 @@
 
                     <div class="w100">
 
-                        <div class="form_verify w70 mw100 borderRadius shadow-normal active">
-                            <h4 data-group='accver' onclick="toggleActive(this,'-1', '', '', true)">Personal Information</h4>
-
+                        <div id="divInfo" runat="server" class="form_verify w70 mw100 borderRadius shadow-normal">
+<%--                            <h4 data-group='accver' onclick="toggleActive(this,'-1', '', '', true)">Personal Information</h4>--%>
                             <div class="form_verify_i">
                                 <div class="row">
                                     <div class="col-lg-6">
@@ -608,70 +660,89 @@
                                 <a href="javascript:void(0)" onclick="accverNextStep(2)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg></a>
                             </div>    
                         </div>
-                    </div>
 
-                    <div id="divDoc" runat="server" class="form_verify w70 mw100 borderRadius shadow-normal">
-                        <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Verify your identity</h4>
-                        <div id="divDocBus" runat="server" class="form_verify_i">
-                            <div class="form-group">
-                                <label>All documents are required. Please provide the reason for not submitting any of the documents.</label>
-                                <asp:DropDownList ID="cboDoc" runat="server" CssClass="form-control" ClientIDMode="Static" onchange="setControls();dropzones()">
-                                    <asp:ListItem Value="1" Text="Company Identification" />
-                                    <asp:ListItem Value="2" Text="Identification of Beneficial Owners" />
-                                    <asp:ListItem Value="3" Text="Business Bank Statmements (last 3 months)" />
-                                    <asp:ListItem Value="4" Text="End-of-year financial statement" />
-                                </asp:DropDownList>
+                        <div id="divDoc" runat="server" class="form_verify w70 mw100 bg-transparent">
+    <%--                        <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Verify your identity</h4>--%>
+                            <div id="divDocBus" runat="server" class="form_verify_i">
+                                <div class="form-group">
+                                    <label>All documents are required. Please provide the reason for not submitting any of the documents.</label>
+                                    <asp:DropDownList ID="cboDoc" runat="server" CssClass="form-control" ClientIDMode="Static" onchange="setControls();dropzones()">
+                                        <asp:ListItem Value="1" Text="Company Identification" />
+                                        <asp:ListItem Value="2" Text="Identification of Beneficial Owners" />
+                                        <asp:ListItem Value="3" Text="Business Bank Statmements (last 3 months)" />
+                                        <asp:ListItem Value="4" Text="End-of-year financial statement" />
+                                    </asp:DropDownList>
 
+                                </div>
+                                <div class="form-group">
+                                    <div id="docUpload" class="file-dz d-none">
+                                        <div class="dz-message needsclick">
+                                            <button type="button" class="dz-button">Drop files here or click to upload.</button><br>
+                                            <span class="note needsclick">You can drop multiple files if you wish to upload more than one image.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <asp:PlaceHolder ID="phDoc" runat="server" ClientIDMode="Static"></asp:PlaceHolder>
+                        
+                                <a href="javascript:void(0)" onclick="accverNextStep(3)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg></a>
                             </div>
-                            <div class="form-group">
-                                <div id="docUpload" class="file-dz d-none">
-                                    <div class="dz-message needsclick">
-                                        <button type="button" class="dz-button">Drop files here or click to upload.</button><br>
-                                        <span class="note needsclick">You can drop multiple files if you wish to upload more than one image.</span>
+
+                            <div id="divSumSub1" runat="server">
+                                <div id="sumDocuments"></div>
+                                <script>
+                                        if (v_hKYC != "") {
+                                            launchWebSdk("Documents");
+                                        }
+                                    </script>
+                            </div>
+                        </div>
+
+                        <div id="divESign" runat="server" class="form_verify w70 mw100 borderRadius shadow-normal">
+    <%--                        <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Electronic Signature</h4>--%>
+                            <div class="form_verify_i">
+                                <div class="form-group">
+                                    <label for="txtFullName">Full Name:</label>
+                                    <asp:TextBox ID="txtFullName" runat="server" CssClass="form-control" placeholder='First and Last Name' ClientIDMode="Static"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtJobTitle">Job Title:</label>
+                                    <asp:TextBox ID="txtJobTitle" runat="server" CssClass="form-control" placeholder='' ClientIDMode="Static"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <div class="custom-checkbox">
+                                        <input type="checkbox" name="term" id="term" value="1" />
+                                        <label for="term" class="t-6">I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</label>
                                     </div>
                                 </div>
                             </div>
-                            <asp:PlaceHolder ID="phDoc" runat="server" ClientIDMode="Static"></asp:PlaceHolder>
-                        
-                            <a href="javascript:void(0)" onclick="accverNextStep(3)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg></a>
                         </div>
 
-                        <div id="divSumSub1" runat="server">
-                        </div>
-                        <div id="divSumSub2" runat="server">
-                        </div>
-                    </div>
-
-
-
-                    <div id="divESign" runat="server" class="form_verify w70 mw100 borderRadius shadow-normal">
-                        <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Electronic Signature</h4>
-                        <div class="form_verify_i">
-                            <div class="form-group">
-                                <label for="txtFullName">Full Name:</label>
-                                <asp:TextBox ID="txtFullName" runat="server" CssClass="form-control" placeholder='First and Last Name' ClientIDMode="Static"></asp:TextBox>
-                            </div>
-                            <div class="form-group">
-                                <label for="txtJobTitle">Job Title:</label>
-                                <asp:TextBox ID="txtJobTitle" runat="server" CssClass="form-control" placeholder='' ClientIDMode="Static"></asp:TextBox>
-                            </div>
-                            <div class="form-group">
-                                <div class="custom-checkbox">
-                                    <input type="checkbox" name="term" id="term" value="1" />
-                                    <label for="term" class="t-6">I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</label>
+                        <div id="divSelfie" runat="server" class="form_verify w70 mw100 borderRadius shadow-normal">
+                            <div class="form_verify_i">
+                                <div id="divSumSub2" runat="server">
+                                    <div id="sumSelfie"></div>
+                                    <script>
+                                        if (v_hKYC != "") {
+                                            launchWebSdk("Selfie");
+                                        }
+                                    </script>
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <asp:Button id="butKYC" runat="server" Text="Submit" CssClass="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter mt-5"  ClientIDMode="Static"/>
-
-                </div> <!-- end kyc_form -->
+                        <div class="kycAction">
+                            <a id="kycCancel" href="/logoff=1" class="btn btn-default">Logout</a>
+                            <a id="kycPrev" href="javascript:void(0)" class="btn btn-default" onclick="kycPrev()">Previous</a>
+                            <a id="kycNext" href="javascript:void(0)" class="btn btn-default" onclick="kycNext()">Next</a>
+                            <asp:Button id="butKYC" runat="server" Text="Submit" CssClass="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter mt-5"  ClientIDMode="Static"/>
+                        </div>
+                </div> <!-- end w100 -->
+            </div> <!-- end kyc_form -->
             </asp:View>
         </asp:MultiView>
     </div>
 
-<script src="https://static.sumsub.com/idensic/static/sns-websdk-builder.js"></script>
+
 
 <script>
 
@@ -684,39 +755,9 @@
     langdict.gl_PassChangeSuccess = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "PassChangeSuccess") %>";
     langdict.gh_newPasswordLogin = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "newPasswordLogin") %>";
 
-    /* temp run sumsub */
-    launchWebSdk();
-
-    function launchWebSdk() {
-        let accessToken = "<%=sumSubToken%>";
-        if (accessToken != "" && accessToken != "ERROR") {
-            let applicantEmail = "<%=sumSubApplicantEmail %>";
-            let applicantPhone = "<%=sumSubApplicantPhone %>";
-
-            let snsWebSdkInstance = snsWebSdk.Builder("https://test-api.sumsub.com", "Selfie")
-                .withAccessToken(accessToken, () => {
-                    // EXPIRATION HANDLER
-                    /* generate a new token and launch WebSDK again */
-                })
-                .withConf({
-                    lang: "en",
-                    email: applicantEmail,
-                    phone: applicantPhone, // if available
-                    uiConf: {
-                        //customCss: "https://www.globaltest.com/Content/sumsub.css"
-                    },
-                    onMessage: (type, payload) => {
-                        console.log('WebSDK onMessage', type, payload)
-                    },
-                    onError: (error) => {
-                        console.log('WebSDK onError', error)
-                    },
-                }).build()
-
-            snsWebSdkInstance.launch('#sumsub-websdk-container')
-        }
+    function kycNext() {
+        alert("next")
     }
-
 
     function showPolicy(title,a) {
         popIt("message", "info", 700, title, {
@@ -727,55 +768,55 @@
 
   function redirect(){
     //document.forms[0].submit();
-  }
+    }
 
-var recSearchTmr;
-function searchUsers() {
-    clearTimeout(recSearchTmr);
-    recSearchTmr = setTimeout(function () {
-        var icon = $(".recSearchWrp:visible").find("span");
-        icon.html("<div class='inlineLoader-small'></div>");
-        var input, filter, table, tr, td, i, txtValue;
-        input = $(".recSearch:visible");
-        filter = input[0].value.toUpperCase();
-        table = x0(".loginCompanyLst");
-        tr = table.querySelectorAll("li");
-        let cboGroup = document.getElementById("cboGroup").value.toString().toLowerCase() || "";
+    var recSearchTmr;
+    function searchUsers() {
+        clearTimeout(recSearchTmr);
+        recSearchTmr = setTimeout(function () {
+            var icon = $(".recSearchWrp:visible").find("span");
+            icon.html("<div class='inlineLoader-small'></div>");
+            var input, filter, table, tr, td, i, txtValue;
+            input = $(".recSearch:visible");
+            filter = input[0].value.toUpperCase();
+            table = x0(".loginCompanyLst");
+            tr = table.querySelectorAll("li");
+            let cboGroup = document.getElementById("cboGroup").value.toString().toLowerCase() || "";
 
-        // Loop through all table rows, and hide those who don't match the search query
-        for (i = 0; i < tr.length; i++) {
-            td = tr[i].querySelectorAll(".log_cmpt_grp");
-            var found = false;
-            var isFiltered = false;
-            var groupName = tr[i].querySelector(".log_cmpt_comp");
-            tdsearch: for (a = 0; a < td.length; a++) {
-                if (td[a]) {
-                    txtValue = td[a].textContent || td[a].innerText;
-                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                        found = true;
-                        if (cboGroup != "" && cboGroup != 0 && cboGroup != "0") {
-                            if ((groupName == null) || groupName && groupName.innerText.toString().toLowerCase() != cboGroup) {
-                                found = false;
+            // Loop through all table rows, and hide those who don't match the search query
+            for (i = 0; i < tr.length; i++) {
+                td = tr[i].querySelectorAll(".log_cmpt_grp");
+                var found = false;
+                var isFiltered = false;
+                var groupName = tr[i].querySelector(".log_cmpt_comp");
+                tdsearch: for (a = 0; a < td.length; a++) {
+                    if (td[a]) {
+                        txtValue = td[a].textContent || td[a].innerText;
+                        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                            found = true;
+                            if (cboGroup != "" && cboGroup != 0 && cboGroup != "0") {
+                                if ((groupName == null) || groupName && groupName.innerText.toString().toLowerCase() != cboGroup) {
+                                    found = false;
+                                }
                             }
+                            break tdsearch;
+                        } else {
+                            //tr[i].style.display = "none";
+                            found = false;
                         }
-                        break tdsearch;
-                    } else {
-                        //tr[i].style.display = "none";
-                        found = false;
                     }
                 }
+                if (found) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
             }
-            if (found) {
-                tr[i].style.display = "";
-            } else {
-                tr[i].style.display = "none";
-            }
-        }
-        setTimeout(function () {
-            icon.html(icon[0].getAttribute("data-icon"));
-        }, 100);
-    }, 250);
-}
+            setTimeout(function () {
+                icon.html(icon[0].getAttribute("data-icon"));
+            }, 100);
+        }, 250);
+    }
 
     var companySelect = x0(".loginCompanyList");
     var companySelectPinned = x0(".loginCompanyListPinned")

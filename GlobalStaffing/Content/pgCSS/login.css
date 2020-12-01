@@ -1,0 +1,176 @@
+﻿html.altStyle, body.altStyle { height: 100vh; }
+.altStyle_bg { display: none; }
+body.altStyle .altStyle_bg { display: block; position: fixed; width: 100%; height: 100%; z-index: 0; top: 0; left: 0; right: 0; bottom: 0; background-size: cover; background-repeat: no-repeat; background-position: center center; animation: breath 115s linear infinite; -webkit-animation: breath 115s linear infinite; }
+body.altStyle .pageWrap { display: table; }
+
+
+
+/* LOGIN */
+.login_box_wrp { display: table; width: 100%; max-width: 400px; margin: 0 auto; }
+.login_box_wrp.wide { max-width: 900px; }
+.login_fields { box-shadow: 0 4px 6px rgba(7, 17, 51, 0.18); }
+.login_fields input.form-control { background: white; padding: 10px; height: 44px; line-height: 20px; font-size: 16px; border: none; margin: 0; }
+.login_fields input.form-control.un { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: none; margin-bottom: 2px; }
+.login_fields input.form-control.pass { border-top-left-radius: 0; border-top-right-radius: 0; position: relative; top: -1px; }
+.login_pass_note { display: block; color: white !important; text-align: center; padding: 10px 0; font-size: 13px; font-weight: 600; text-shadow: 1px 2px 5px rgba(0, 0, 0, 0.6); }
+.btn.login_btn, .btn.signup_btn, .btn.register_proc { font-size: 16px; line-height: 32px; font-weight: 600; transition: all 0.25s ease; }
+.btn.signup_btn { margin-top: 15px; transform: translate(0,0); }
+.btn.login_btn:hover, .btn.signup_btn:hover { transform: translate(0,-4px); }
+
+.altStylePage_wrp .divError { display: table; width: 100%; max-width: 900px; margin: 0 auto; overflow: visible; word-break: break-word; }
+.altStylePage_wrp .divError.qrNotNeededError { max-width: 500px; }
+.altStylePage_wrp.login .divError { display: table; width: 100%; max-width: 400px; margin: 0 auto; }
+.altStylePage_wrp .divError > .alert { margin-bottom: 20px; font-size: 12px; word-break: break-word !important; }
+.altStylePage_wrp .divError > .alert:first-of-type { margin-top: 0; }
+
+.altStylePage_wrp.terms .divError, .altStylePage_wrp.terms .loginBoxWrp { max-width: 365px; }
+
+.loginBox2FAWrp { width: 100%; margin: 0 auto; background: white; display: block; float: left; clear: both; padding: 0px; border-radius: 5px; }
+.loginBox2FAWrp h5 { text-align: center; margin-bottom: 0px; display: block; font-size: 20px; line-height: 20px; font-weight: 600; border-bottom: 1px solid #e4e4e4; padding: 30px 0px; }
+
+.login2FA_left { float: left; clear: none; width: 50%; border-right: 1px solid #e4e4e4; padding: 20px 30px 30px 30px; }
+.login2FA_right { float: left; clear: none; width: 50%; padding: 20px 30px 30px 30px; }
+.loginBoxWrp { width: 100%; text-align: center; }
+.loginBoxWrp.nb { background: none !important; }
+.loginBoxWrp h5 { font-size: 16px; font-weight: 600; }
+.login2FAQRImg { text-align: center; padding-bottom: 10px; }
+.login2FA_left .h4 { display: block; font-size: 17px; font-weight: 600; line-height: 18px; margin: 0; padding: 0; }
+.login2FA_left .h4:before { content: "Step 1"; color: black; font-size: 13px; font-weight: 600; text-align: center; display: block; width: 100%; padding: 4px 0; }
+.login2FAQRImg img { text-align: center; width: 210px; }
+
+.registerSteps { display: table; width: 100%; max-width: 500px; margin: 0 auto; border: 1px solid #e4e4e4; border-radius: 5px; }
+.registerSteps a { display: block; float: left; clear: none; width: 33.333%; height: 52px; padding: 16px 10px 12px 10px; text-align: center; background: whitesmoke; color: #8a8a8a; font-weight: 600; font-size: 13px; line-height: 15px; text-decoration: none !important; }
+.registerSteps a:first-of-type { border-top-left-radius: 5px; border-right: 1px solid #e4e4e4; }
+.registerSteps a:last-of-type { border-top-right-radius: 5px; }
+.registerSteps a:nth-child(2n) { border-right: 1px solid #e4e4e4; }
+.registerSteps a svg { position: relative; margin-right: 5px; top: -1px; }
+.registerSteps a:not(.active) svg { opacity: 0.7; }
+.registerSteps a.done { background: #2bbf2b; color: white !important; }
+.registerSteps a.done:first-of-type { border-color: #18a022; }
+
+.registerBox label { color: #6d7484; }
+.regbox_loginbtn { background: url("/Content/icons/login.svg") center left no-repeat; background-size: 20px; padding-left: 24px; }
+
+.login2FAManual { text-align: center; padding-bottom: 20px; min-height: 220px; }
+.login2FAManual input.form-control[readonly] { padding: 22px; font-size: 12px; background: whitesmoke; }
+.login2FAManual p { font-size: 12px; margin-top: 30px; }
+
+.login2FAAction { display: table; width: 100%; text-align: center; }
+.login2FAAction p { margin: 20px 0 0 0; font-size: 12px; }
+.login2FAAction span.h4 { display: block; font-size: 17px; font-weight: 600; line-height: 18px; margin: 0; padding: 0; }
+.login2FAAction span.h4:before { content: "Step 2"; color: black; font-size: 13px; font-weight: 600; text-align: center; display: block; width: 100%; padding: 4px 0; }
+.fa2AuthAct { display: table; margin: 20px auto 10px auto; width: 260px; }
+.fa2AuthAct input { float: left; clear: none; width: 60%; margin: 0; text-align: center; padding: 10px; height: 50px; line-height: 28px; font-size: 15px; }
+.fa2AuthAct input:nth-child(1) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.fa2AuthAct input:nth-child(2) { border-top-left-radius: 0; border-bottom-left-radius: 0; width: 40%; }
+.lnkRetry { display: inline-block; margin: 20px auto 0; padding: 5px; color: black; border: 1px solid black; text-decoration: none !important; border-radius: 50px; width: 65px; font-size: 13px; line-height: 16px; text-align: center; }
+.lnkRetry:hover { background: black; color: white; }
+
+.loginBox2FAWrp.qrNotNeeded { max-width: 500px; display: table; float: none; margin: 0 auto; }
+.loginBox2FAWrp.qrNotNeeded .login2FA_left { display: none; }
+.loginBox2FAWrp.qrNotNeeded .login2FA_right { width: 100%; }
+.loginBox2FAWrp.qrNotNeeded .login2FAQRImg { display: none; }
+.loginBox2FAWrp.qrNotNeeded .login2FAManual { display: none; }
+.loginBox2FAWrp.qrNotNeeded .login2FAAction { background: white; }
+.loginBox2FAWrp.qrNotNeeded .login2FAAction span:before { content: ""; display: none; }
+.loginBox2FAWrp.qrNotNeeded .lnkRetry { display: none; }
+
+.g-recaptcha { width: auto; display: table; margin: 5px auto 15px auto; }
+
+
+/* KYC */
+.kycReason { width: 100%; max-width: 600px; margin: 0 auto 60px; text-align:center; font-size:16px;}
+.kycSteps { width: 100%; max-width: 600px; margin: 30px auto 30px; display: table; table-layout: fixed; }
+.kyc_s { font-size: 12px; font-weight: 600; position: relative; display: table-cell; text-align: center; vertical-align: middle; padding-top: 5px; color: #bec6d0; }
+.kyc_s:before { content: ""; display: block; width: 16px; height: 16px; z-index: 2; background: #ececec; border-radius: 50%; position: absolute; top: -20px; left: calc(50% - 8px); }
+.kyc_s:after { content: ""; display: block; width: 100%; height: 2px; position: absolute; top: -13px; left: 50%; background: #eaeaea; }
+.kyc_s.done { color: #51af2b; }
+.kyc_s.done:before { width: 24px; height: 24px; top: -24px; left: calc(50% - 12px); background: url(/Content/icons/check-white.svg) center center no-repeat #77d351; background-size: 13px 13px; }
+.kyc_s.done:after { background: #77d351; }
+.kyc_s.active { color: #13171E; }
+.kyc_s.active:before { background:white;}
+.kyc_s.active i { border-width: 3px; background: white; border-radius: 50%; width: 19px; height: 19px; display: block; position: absolute; top: -22px; z-index: 1; left: calc(50% - 10px); }
+.kyc_s.active i:after { content: ''; position: absolute; top: -2px; left: -2px; width: 24px; height: 24px; background: linear-gradient(60deg, #f79533, #f37055, #ef4e7b, #a166ab, #5073b8, #1098ad, #07b39b, #6fba82); border-radius: 50%; z-index: -1; animation: animatedgradient 3s ease alternate infinite; -webkit-animation: animatedgradient 3s ease alternate infinite; background-size: 300% 300%; }
+
+
+@keyframes animatedgradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+@-webkit-keyframes animatedgradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.kyc_s:last-of-type:after { display:none;} 
+
+
+
+
+
+.form_verify, #kyc_form_success > div { background: white; padding: 0; display: table; margin: 0 auto 0 auto; max-width: 660px; width: 100%; }
+.form_verify > h4 { padding: 30px; margin: 0; font-size: 16px; line-height: 18px; text-align: left; font-weight: 600; border-bottom: none; }
+.form_verify:first-of-type > h4 { border-top-left-radius: 5px; border-top-right-radius: 5px; }
+.form_verify:last-of-type > h4 { border-bottom: 1px solid #e4e7f7; }
+.form_verify:not(.active) > h4 { cursor: pointer; }
+.form_verify:not(.active) > h4:hover { background: white; }
+.form_verify h5 { font-size: 16px; font-weight: 600; line-height: 22px; margin: 40px 0 15px; }
+.form_verify_i { padding: 30px; display: block; }
+.form_verify .form-group label { text-align: left; font-size: 12px; line-height: 25px; font-weight: 600; display: block; }
+.form_verify .custom-checkbox label { font-size: 14px; line-height: 20px; }
+.form_verify .form-control { height: 46px; border: 1px solid #dde3e8; font-size: 14px; }
+.form_verify .form-control::placeholder { color: #9daab7; }
+.form_verify .select2-container--bootstrap4 .select2-selection { height: 46px !important; border: 1px solid #dde3e8; font-size: 14px; }
+.form_verify .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered { line-height: 2.9rem; }
+
+.file-dz { border: 2px dashed #0087F7; border-radius: 5px; background: white; }
+body .file-dz .dz-message .dz-button { font-size: 18px; line-height: 20px; font-weight: 600; margin-bottom: 10px; }
+
+
+/* ==========================================================================
+   MOBILE ONLY
+   ========================================================================== */
+@media (max-width: 767px) {
+}
+
+
+/* ==========================================================================
+MOBILE AND TABLET ONLY
+========================================================================== */
+@media (max-width:991px) {
+    body.altStyle { background-size: cover; background-position: center center; background-repeat: no-repeat; }
+    body.altStyle .main_hdr { display: none; }
+    body.altStyle .body-content { position: relative; display: table-cell; width: 100%; height: 100%; vertical-align: middle; padding: 0; }
+    body.altStyle .grid_regular { margin-bottom: 0; }
+}
+
+
+/* ==========================================================================
+DESKTOP AND TABLETS ONLY
+========================================================================== */
+@media (min-width: 768px) {
+    body.altStyle { }
+    body.altStyle .main_hdr { display: none; }
+    body.altStyle .body-content { position: relative; display: table-cell; width: 100%; height: 100%; vertical-align: middle; padding: 30px 0; }
+    .altStylePage_wrp { display: table; margin: 0 auto; width: 100%; }
+    body.altStyle footer { color: white; font-weight: 600; margin-top: 30px; margin-bottom: 0px; }
+    body.altStyle footer > span { display: block; width: 100%; max-width: 400px; text-align: center !important; float: none; clear: both; margin: 5px auto; font-size: 11px; }
+    body.altStyle .foot-termLinks a { color: white; }
+
+    .gs-logo-login { margin: 30px; }
+}
+
+
+/* ==========================================================================
+DESKTOPS ONLY - NO TABLET
+========================================================================== */
+@media (min-width:992px) {
+    /* KYC */
+    body.altStyle.kyc .altStyle_bg { width: 36%;}
+    body.altStyle.kyc .altStyle_bg:before { content: ""; display: block; width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 5; opacity: 0.4; }
+    body.altStyle.kyc .altStyle_bg:before { background: rgb(3,22,88); background: -moz-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%); background: -webkit-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%); background: linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%); filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#031658",endColorstr="#214ee2",GradientType=1); }
+    body.altStyle.kyc .pageWrap { background: #fbfbfb; position: relative; z-index: 2; width: calc(100% - 36%); float: right; clear: both; box-shadow: -50px 0px 90px rgb(7 29 62 / 29%); }
+    body.altStyle.kyc .gs-logo-login { position: fixed !important; top: 50%; left: 18%; transform: translateX(-50%); margin: 0; }
+}

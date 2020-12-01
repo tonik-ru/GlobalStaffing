@@ -473,6 +473,7 @@
     <Content Include="Content\images\modules\missingPayees%402x.png" />
     <Content Include="Content\images\modules\missingWallet%402x.png" />
     <Content Include="Content\money.mp3" />
+    <Content Include="Content\pgCSS\login.css" />
     <Content Include="Content\sumsub.css" />
     <Content Include="Content\webapp_low.css" />
     <Content Include="Controls\SettingsSideMenu.ascx" />
