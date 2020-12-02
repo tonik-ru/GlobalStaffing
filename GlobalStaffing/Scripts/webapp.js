@@ -4756,7 +4756,9 @@ function pinCustomer(id, pin, element, popupView) {
             } else {
                 x0(".hdr_c_l_pin").innerHTML = d.pinned;
             }
-        } else if (typeof d.unpinned != "undefined") {
+        } 
+        
+        if (typeof d.unpinned != "undefined") {
             if (view == 0) {
                 x0(".loginCompanyList").innerHTML = d.unpinned;
             } else {
