@@ -1,9 +1,11 @@
-
+:root { --primary-color: #13171E !important; --orange-color: #1c60d6; --red-color: #1c60d6; }
+body { padding-left:20px !important; padding-right:20px !important;}
+section {max-width:100% !important;  background: white !important; border-radius: 5px !important; box-shadow: 0 3px 27px rgba(4, 28, 72, 0.05) !important; }
+.iframe2 { margin:0 !important; padding:0 !important; min-height:353px !important;}
 /* ==========================================================================
    MOBILE ONLY
    ========================================================================== */
-@media (max-width: 767px) {
-    .iframe2 { position: relative !important; }
+@media (max-width: 400px) { .iframe2 { position: relative !important; }
     .iframe2:before { content: ""; display: block; width: 180px; height: 50px; background: url(/ContentTheme/1/logo-color.png) center center no-repeat; background-size: contain; position: absolute; top: 20px; left: calc(50% - 90px); image-rendering: -webkit-optimize-contrast; }
     section { padding-top: 80px !important; }
 

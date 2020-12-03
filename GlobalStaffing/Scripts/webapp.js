@@ -3041,18 +3041,41 @@ function feeValidate(a) {
 
 function validateForm(element) {
     var pass = true;
-    let frm = x0("#" + element);
-    if (!frm) {
-        frm = x0("." + element);
+    let frm = "";
+    if (typeof element == "object") {
+        frm = element;
+    } else {
+        frm = x0("#" + element);
+        if (!frm) {
+            frm = x0("." + element);
+        }
     }
     if (frm) {
         let frmFields = frm.querySelectorAll(".req");
 
         if (frmFields) {
             frmFields.forEach(function (req) {
-                if (req.value == "") {
+                if (req.value == "" && req.getAttribute("readonly") == null && req.getAttribute("disabled") == null) {
                     req.classList.add("error");
                     pass = false;
+                } else if (req.type == "checkbox" && req.checked == false) { /* if html version checkbox */
+                    if (req.parentElement.classList.contains("custom-checkbox")) {
+                        req.parentElement.classList.add("error");
+                    } else {
+                        req.classList.add("error");
+                    }
+                    pass = false;
+                } else if (req.classList.contains("custom-checkbox")) { /* if asp.net version checkbox */
+                    let inputs = req.querySelectorAll("input[type='checkbox']");
+                    let pass = false;
+                    inputs.forEach(function (checkbox) {
+                        if (checkbox.checked == true) {
+                            pass = true;
+                        }
+                    });
+                    if (!pass) {
+                        req.classList.add("error");
+                    }
                 }
             });
         }

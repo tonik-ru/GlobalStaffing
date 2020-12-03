@@ -792,35 +792,29 @@ Public Class Login
             kycReason.Visible = True
             kycSteps.Visible = True
 
-            'TEMPORARY STEP SWITCHER - CHANGE LATER
-            Dim cStep As Integer = 1
-            kycStepInfo.Attributes("class") &= kycStepInfo.Attributes("class").Replace("active", "")
-            kycStepDoc.Attributes("class") &= kycStepDoc.Attributes("class").Replace("active", "")
-            kycStepSelfie.Attributes("class") &= kycStepSelfie.Attributes("class").Replace("active", "")
-            divInfo.Visible = False
-            divDoc.Visible = False
-            divSelfie.Visible = False
-
-            If cStep = 1 Then
-                kycStepInfo.Attributes("class") &= " active"
-                divInfo.Visible = True
-            ElseIf cStep = 2 Then
-                kycStepInfo.Attributes("class") &= " done"
-                kycStepDoc.Attributes("class") &= " active"
-                divDoc.Visible = True
-            ElseIf cStep = 3 Then
-                kycStepInfo.Attributes("class") &= " done"
-                kycStepDoc.Attributes("class") &= " done"
-                kycStepSelfie.Attributes("class") &= " active"
-                divSelfie.Visible = True
-            End If
 
             Select Case kycMode
                 Case eKYCMode.User
                     lblTitle1.Visible = False
                     divCustomer.Visible = False
                     divDocBus.Visible = False
-                    divESign.Visible = False
+
+                    'TEMPORARY STEP SWITCHER - CHANGE LATER
+                    Dim cStep As Integer = 1
+                    kycStepInfo.Attributes("class") &= kycStepInfo.Attributes("class").Replace("active", "")
+                    kycStepSumSub.Attributes("class") &= kycStepSumSub.Attributes("class").Replace("active", "")
+                    divInfo.Visible = False
+                    If cStep = 1 Then
+                        kycStepInfo.Attributes("class") &= " active"
+                        divInfo.Visible = True
+                        divSumSub.Visible = False
+                    ElseIf cStep = 2 Then
+                        kycStepInfo.Attributes("class") &= " done"
+                        kycStepSumSub.Attributes("class") &= " active"
+                        divSumSub.Visible = True
+                        butKYC.Visible = False
+                        kycCancel.Visible = False
+                    End If
 
                     If U.KYCid <> 0 Then
                         KYC = SessionBasket.KYC(U.KYCid)
@@ -838,8 +832,8 @@ Public Class Login
                     divUserAddress.Visible = False
                     divBusiness.Visible = (C.BusinessAccountType > 0)
                     divDocBus.Visible = (C.BusinessAccountType > 0)
-                    divSumSub1.Visible = False
-                    divSumSub2.Visible = False
+                    divSumSub.Visible = False
+                    kycSteps.Visible = False
 
                     txtDOB.ReadOnly = True
                     txtSSN.ReadOnly = True
@@ -960,7 +954,8 @@ Public Class Login
 
                         Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, sandboxEnv:=True)
                         Dim userIDpass = V.User.ID
-                        userIDpass = 111111
+                        'pending = 111111
+                        userIDpass = 111112
                         sumSubToken = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken("uid" & userIDpass)).GetAwaiter.GetResult.Token
                         sumSubToken2 = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken("uid" & userIDpass)).GetAwaiter.GetResult.Token
                     Catch ex As Exception

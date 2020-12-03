@@ -99,13 +99,7 @@ var overlayBox = {
 
         let bodyhtml = $('body, html');
 
-        bodyhtml.addClass('hideScrollBar');
-
-        if (settings.format === "full") {
-            //$('body, html').addClass('hideScrollBar');
-        } else {
-            //$('body, html').removeClass('hideScrollBar');
-        }
+        //bodyhtml.addClass('hideScrollBar');
 
         if (settings.backgroundBlur) {
             bodyhtml.addClass('overlayBoxBlurBG');
@@ -385,7 +379,6 @@ var overlayBox = {
                     }
 
                     if (WH > (contentHeight + (extraTop * 2))) {
-                        bodyhtml.addClass('hideScrollBar');
                         $('.OverlayBoxWrapper').width(setWidth);
                         if (settings.height == null) {
                             $('.OverlayBoxWrapper').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2), "left": (WW / 2) - (setWidth / 2), "height": "auto" });

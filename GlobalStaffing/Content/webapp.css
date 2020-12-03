@@ -254,6 +254,7 @@ img.img-22 { width:22px !important; height:22px !important;}
 img.img-23 { width:23px !important; height:23px !important;}
 img.img-24 { width:24px !important; height:24px !important;}
 img.img-25 { width:25px !important; height:25px !important;}
+img.img-30 { width:30px !important; height:30px !important;}
 img.img-40 { width:40px !important; height:40px !important;}
 
 .td-u { text-decoration:underline !important;}
@@ -356,7 +357,7 @@ input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px
 .row.tight > .col { padding-left: 5px; padding-right: 5px; }
 .row.tight > .row { margin-left: -10px; margin-right: -10px; }
 
-.form-control.error, input.error, select.error, textarea.error, .gsContextMenu[data-dropdown].error > span { border: 2px solid #de6b6b !important; }
+.form-control.error, input.error, select.error, textarea.error, .gsContextMenu[data-dropdown].error > span, .custom-checkbox.error { border: 2px solid #de6b6b !important; }
 .form-control.small-text { font-size:13px;}
 
 option.dataUnusable { color: #a7a7a7; font-style: italic; }

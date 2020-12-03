@@ -20,6 +20,7 @@ body.altStyle .pageWrap { display: table; }
 .altStylePage_wrp .divError { display: table; width: 100%; max-width: 900px; margin: 0 auto; overflow: visible; word-break: break-word; }
 .altStylePage_wrp .divError.qrNotNeededError { max-width: 500px; }
 .altStylePage_wrp.login .divError { display: table; width: 100%; max-width: 400px; margin: 0 auto; }
+body.kyc .altStylePage_wrp.login .divError { max-width:800px;}
 .altStylePage_wrp .divError > .alert { margin-bottom: 20px; font-size: 12px; word-break: break-word !important; }
 .altStylePage_wrp .divError > .alert:first-of-type { margin-top: 0; }
 
@@ -79,7 +80,7 @@ body.altStyle .pageWrap { display: table; }
 
 
 /* KYC */
-.kycReason { width: 100%; max-width: 600px; margin: 0 auto 60px; text-align:center; font-size:16px;}
+.kycReason { width: 100%; max-width: 600px; margin: 10px auto 40px; text-align:center; font-size:16px;}
 .kycSteps { width: 100%; max-width: 600px; margin: 30px auto 30px; display: table; table-layout: fixed; }
 .kyc_s { font-size: 12px; font-weight: 600; position: relative; display: table-cell; text-align: center; vertical-align: middle; padding-top: 5px; color: #bec6d0; }
 .kyc_s:before { content: ""; display: block; width: 16px; height: 16px; z-index: 2; background: #ececec; border-radius: 50%; position: absolute; top: -20px; left: calc(50% - 8px); }
@@ -104,36 +105,38 @@ body.altStyle .pageWrap { display: table; }
     100% { background-position: 0% 50%; }
 }
 
-.kyc_s:last-of-type:after { display:none;} 
+.kyc_s:last-of-type:after { display:none;}
 
 
 
-
-
-.form_verify, #kyc_form_success > div { background: white; padding: 0; display: table; margin: 0 auto 0 auto; max-width: 660px; width: 100%; }
-.form_verify > h4 { padding: 30px; margin: 0; font-size: 16px; line-height: 18px; text-align: left; font-weight: 600; border-bottom: none; }
-.form_verify:first-of-type > h4 { border-top-left-radius: 5px; border-top-right-radius: 5px; }
-.form_verify:last-of-type > h4 { border-bottom: 1px solid #e4e7f7; }
-.form_verify:not(.active) > h4 { cursor: pointer; }
-.form_verify:not(.active) > h4:hover { background: white; }
-.form_verify h5 { font-size: 16px; font-weight: 600; line-height: 22px; margin: 40px 0 15px; }
+.form_verify { max-width:800px;}
+.form_verify, #kyc_form_success > div { background: white; padding: 0; display: table; margin: 0 auto 0 auto; }
+.form_verify h5 { font-size: 16px; font-weight: 600; line-height: 22px; margin: 20px 0 25px; display:block; float:left; clear:both; width:100%; }
 .form_verify_i { padding: 30px; display: block; }
 .form_verify .form-group label { text-align: left; font-size: 12px; line-height: 25px; font-weight: 600; display: block; }
-.form_verify .custom-checkbox label { font-size: 14px; line-height: 20px; }
+.form_verify .custom-checkbox label { font-size:13px; line-height:22px; font-weight: 400; margin-bottom:10px; float: left; clear: none; padding-right: 35px; }
 .form_verify .form-control { height: 46px; border: 1px solid #dde3e8; font-size: 14px; }
 .form_verify .form-control::placeholder { color: #9daab7; }
 .form_verify .select2-container--bootstrap4 .select2-selection { height: 46px !important; border: 1px solid #dde3e8; font-size: 14px; }
 .form_verify .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered { line-height: 2.9rem; }
 
-.file-dz { border: 2px dashed #0087F7; border-radius: 5px; background: white; }
-body .file-dz .dz-message .dz-button { font-size: 18px; line-height: 20px; font-weight: 600; margin-bottom: 10px; }
-
-
+.file-dz { border-radius: 5px; background: white; padding: 10px 15px; box-shadow: 0px 1px 16px -3px rgb(7 36 80 / 12%); margin-bottom: 0; height: calc(100% - 30px); transition: all 0.2s ease; }
+.file-dz:hover { box-shadow: 0px 7px 29px -3px rgb(7 29 62 / 11%); }
+body .file-dz .dz-message span.h4 { font-size: 15px; line-height: 20px; font-weight: 600; margin-bottom: 5px; min-height: 45px; }
+body .file-dz .dz-message .note { font-size:12px;}
+.file-dz img.uploader-note-img { transition:all 0.3s ease; }
+.file-dz .dz-message .icon-checkanim { margin: 0 auto; zoom: 0.45; margin-bottom: 0px; position: relative; top: -30px; }
+.file-dz:hover img.uploader-note-img { transform: translateY(-5px); }
+.sumSubWrap iframe section { overflow: visible !important; }
+.file-dz.dz-error { background: #f7cccc; box-shadow: 0px 1px 16px -3px rgb(169 17 17 / 13%); }
+.file-dz .dz-preview.dz-image-preview { display:none;}
+.uploadCount { position: absolute; bottom: 35px; left: 50%; text-align: right; font-size: 12px; background: #56c456; color: white; padding: 2px 7px; border-radius: 35px; transform: translateX(-50%); }
+.area_highlight .custom-checkbox { border: 2px solid #ccd1d8; float: left; padding: 15px 10px 15px 38px; width: 100%; border-radius: 5px; margin-bottom:30px;}
+.area_highlight label { margin-bottom: 0 !important; font-weight: 600 !important; }
 /* ==========================================================================
    MOBILE ONLY
    ========================================================================== */
-@media (max-width: 767px) {
-}
+@media (max-width: 767px) { }
 
 
 /* ==========================================================================
@@ -171,6 +174,6 @@ DESKTOPS ONLY - NO TABLET
     body.altStyle.kyc .altStyle_bg { width: 36%;}
     body.altStyle.kyc .altStyle_bg:before { content: ""; display: block; width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 5; opacity: 0.4; }
     body.altStyle.kyc .altStyle_bg:before { background: rgb(3,22,88); background: -moz-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%); background: -webkit-linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%); background: linear-gradient(41deg, rgba(3,22,88,1) 0%, rgba(33,78,226,1) 100%); filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#031658",endColorstr="#214ee2",GradientType=1); }
-    body.altStyle.kyc .pageWrap { background: #fbfbfb; position: relative; z-index: 2; width: calc(100% - 36%); float: right; clear: both; box-shadow: -50px 0px 90px rgb(7 29 62 / 29%); }
+    body.altStyle.kyc .pageWrap { padding:0 20px; background: #fbfbfb; position: relative; z-index: 2; width: calc(100% - 36%); float: right; clear: both; box-shadow: -50px 0px 90px rgb(7 29 62 / 29%); }
     body.altStyle.kyc .gs-logo-login { position: fixed !important; top: 50%; left: 18%; transform: translateX(-50%); margin: 0; }
 }

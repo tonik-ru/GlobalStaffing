@@ -68,22 +68,13 @@ Partial Public Class Login
     Protected WithEvents kycStepInfo As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
-    '''kycStepDoc control.
+    '''kycStepSumSub control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents kycStepDoc As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
-    '''kycStepSelfie control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents kycStepSelfie As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    Protected WithEvents kycStepSumSub As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''divError control.
@@ -923,15 +914,6 @@ Partial Public Class Login
     Protected WithEvents cboStateUser As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
-    '''lblTitle1 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblTitle1 As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
     '''divCustomer control.
     '''</summary>
     '''<remarks>
@@ -939,6 +921,15 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents divCustomer As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''lblTitle1 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lblTitle1 As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''chkAccountPurpose control.
@@ -1022,15 +1013,6 @@ Partial Public Class Login
     Protected WithEvents txtTaxID As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''txtWebsite control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtWebsite As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
     '''txtBusinessDate control.
     '''</summary>
     '''<remarks>
@@ -1047,6 +1029,15 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboPublicBusiness As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtWebsite control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtWebsite As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
     '''txtOwner control.
@@ -1121,15 +1112,6 @@ Partial Public Class Login
     Protected WithEvents txtOperatingAddress As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''divDoc control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents divDoc As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
     '''divDocBus control.
     '''</summary>
     '''<remarks>
@@ -1139,15 +1121,6 @@ Partial Public Class Login
     Protected WithEvents divDocBus As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
-    '''cboDoc control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents cboDoc As Global.System.Web.UI.WebControls.DropDownList
-    
-    '''<summary>
     '''phDoc control.
     '''</summary>
     '''<remarks>
@@ -1155,24 +1128,6 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents phDoc As Global.System.Web.UI.WebControls.PlaceHolder
-    
-    '''<summary>
-    '''divSumSub1 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents divSumSub1 As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
-    '''divESign control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents divESign As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''txtFullName control.
@@ -1193,22 +1148,13 @@ Partial Public Class Login
     Protected WithEvents txtJobTitle As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''divSelfie control.
+    '''divSumSub control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents divSelfie As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
-    '''divSumSub2 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents divSumSub2 As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    Protected WithEvents divSumSub As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''butKYC control.
@@ -1218,4 +1164,13 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents butKYC As Global.System.Web.UI.WebControls.Button
+    
+    '''<summary>
+    '''kycCancel control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents kycCancel As Global.System.Web.UI.HtmlControls.HtmlAnchor
 End Class

@@ -460,6 +460,9 @@
     <Content Include="Content\icons\speed-slow.svg" />
     <Content Include="Content\icons\speed-veryfast.svg" />
     <Content Include="Content\icons\time-left.svg" />
+    <Content Include="Content\icons\upload.svg" />
+    <Content Include="Content\icons\warning-black.svg" />
+    <Content Include="Content\icons\warning-red.svg" />
     <Content Include="Content\images\altStyle-1.jpg" />
     <Content Include="Content\images\gs-logo-white.png" />
     <Content Include="Content\images\home-banner-bg.png" />
