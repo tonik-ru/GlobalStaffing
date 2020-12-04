@@ -799,7 +799,7 @@ Public Class Login
                     divCustomer.Visible = False
                     divDocBus.Visible = False
 
-                    'TEMPORARY STEP SWITCHER - CHANGE LATER
+                    'TEMPORARY STEP SWITCHER - CHANGE LATER°°
                     Dim cStep As Integer = 1
                     kycStepInfo.Attributes("class") &= kycStepInfo.Attributes("class").Replace("active", "")
                     kycStepSumSub.Attributes("class") &= kycStepSumSub.Attributes("class").Replace("active", "")

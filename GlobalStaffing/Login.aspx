@@ -424,7 +424,7 @@
                                     <div class="col-lg-6">
                                         <div class="form-group">
                                             <label for="txtDOB">Date of Birth:</label>
-                                            <asp:TextBox ID="txtDOB" runat="server" CssClass="tinydatepicker-init form-control req" placeholder="MM/DD/YYYY" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                            <asp:TextBox ID="txtDOB" runat="server" CssClass="tinydatepicker-init form-control req tinydatepicker-init" placeholder="MM/DD/YYYY" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                         </div>
                                     </div>
                                     <div class="col-lg-6">
@@ -452,7 +452,7 @@
                                             <label for="cboIncomeSource">Source of Income:</label>
                                             <asp:DropDownList ID="cboIncomeSource" runat="server" CssClass="form-control req" ClientIDMode="Static">
                                                 <asp:ListItem Value="" Text="Choose" />
-                                                <asp:ListItem Value="1" Text="Salary/Eanrings" />
+                                                <asp:ListItem Value="1" Text="Salary/Earnings" />
                                                 <asp:ListItem Value="2" Text="Personal Savings" />
                                                 <asp:ListItem Value="3" Text="Pensions" />
                                                 <asp:ListItem Value="4" Text="Inheritance" />
@@ -493,7 +493,7 @@
                                     </div>
                                     <div class="form-group">
                                         <label for="cboStateUser">State:</label>
-                                        <asp:DropDownList ID="cboStateUser" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:DropDownList>
+                                        <asp:DropDownList ID="cboStateUser" runat="server" CssClass="form-control req cboState" ClientIDMode="Static"></asp:DropDownList>
                                     </div>
                                 </div>
                             </div><!-- end form_verify_i -->
@@ -614,7 +614,7 @@
                                         <div class="col-lg-6">
                                             <div class="form-group">
                                                 <label for="txtBusinessDate">Date of Business Established:</label>
-                                                <asp:TextBox ID="txtBusinessDate" runat="server" CssClass="tinydatepicker-init form-control req" placeholder="MM/DD/YYYY" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                                <asp:TextBox ID="txtBusinessDate" runat="server" CssClass="tinydatepicker-init form-control req tinydatepicker-init" placeholder="MM/DD/YYYY" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                             </div>
                                         </div>
                                     </div>
@@ -675,7 +675,7 @@
                                     </div>
                                     <div class="form-group">
                                         <label for="cboStateBus">State:</label>
-                                        <asp:DropDownList ID="cboStateBus" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:DropDownList>
+                                        <asp:DropDownList ID="cboStateBus" runat="server" CssClass="form-control req cboState" ClientIDMode="Static"></asp:DropDownList>
                                     </div>
                                     <div class="form-group">
                                         <label for="txtOperatingAddress">Operating Address (if different):</label>
@@ -736,7 +736,6 @@
                                             </div>
                                         </div>
                                     </div>
-
 
                                     <asp:PlaceHolder ID="phDoc" runat="server" ClientIDMode="Static"></asp:PlaceHolder>      
                                     
@@ -811,6 +810,17 @@
         head.load({ dzcss: "/Scripts/dropzone/dropzone.min.css" });
         dropzones();
     });
+
+    head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
+        assignDP();
+    });  
+
+    function assignDP() {
+            var dateFields = document.querySelectorAll(".tinydatepicker-init");
+            dateFields.forEach(function (field) {
+                TinyDatePicker(field, { mode: 'dp-below' });
+            });
+        }
 
     function dropzones() {
         let el_uploader = x(".docBusUploader");

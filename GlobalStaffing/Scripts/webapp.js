@@ -5066,31 +5066,36 @@ function getStates() {
 function renderStates(data) {
     let states = data || "";
     let cboState = document.getElementById("cboState");
-    cboState.innerHTML = "";
+    if (!cboState) {
+        cboState = x0(".cboState");
+    }
+    if (cboState) {
+        cboState.innerHTML = "";
 
-    if (states != "") {
-        if (typeof states.ID != "undefined") {
-            var opt = document.createElement('option');
-            opt.value = states.ID;
-            opt.innerHTML = states.Value;
-            cboState.appendChild(opt);
-            cboState.setAttribute("readonly", "readonly");
-        } else {
-            var opt = document.createElement('option');
-            opt.value = "";
-            opt.innerHTML = langdict.gl_pChooseState;
-            cboState.appendChild(opt);
-            cboState.removeAttribute("readonly");
-            for (var i = 0; i < states.length; i++) {
-                if (states[i].Value != "") {
-                    var opt = document.createElement('option');
-                    opt.value = states[i].ID;
-                    opt.innerHTML = states[i].Value;
-                    cboState.appendChild(opt);
+        if (states != "") {
+            if (typeof states.ID != "undefined") {
+                var opt = document.createElement('option');
+                opt.value = states.ID;
+                opt.innerHTML = states.Value;
+                cboState.appendChild(opt);
+                cboState.setAttribute("readonly", "readonly");
+            } else {
+                var opt = document.createElement('option');
+                opt.value = "";
+                opt.innerHTML = langdict.gl_pChooseState;
+                cboState.appendChild(opt);
+                cboState.removeAttribute("readonly");
+                for (var i = 0; i < states.length; i++) {
+                    if (states[i].Value != "") {
+                        var opt = document.createElement('option');
+                        opt.value = states[i].ID;
+                        opt.innerHTML = states[i].Value;
+                        cboState.appendChild(opt);
+                    }
                 }
             }
-        }
 
+        }
     }
 }
 
