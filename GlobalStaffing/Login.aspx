@@ -698,7 +698,7 @@
                                     <br>
                                     <div class="row">
                                         <div class="col-lg-6">
-                                            <div id="docCI" class="docBusUploader file-dz req" data-req="">
+                                            <div id="docCI" class="docBusUploader file-dz req" data-req="" data-itemvalue="1">
                                                 <div class="dz-message needsclick">
                                                     <img class="uploader-note-img img-30 AlignCenter mb-2" src="/Content/icons/upload.svg"/>
                                                     <span class="h4 df flex-hc flex-vm">Company Identification</span>
@@ -707,7 +707,7 @@
                                             </div>
                                         </div>
                                         <div class="col-lg-6">
-                                            <div id="docIBO" class="docBusUploader file-dz req" data-req="">
+                                            <div id="docIBO" class="docBusUploader file-dz req" data-req="" data-itemvalue="2">
                                                 <div class="dz-message needsclick">
                                                     <img class="uploader-note-img img-30 AlignCenter mb-2" src="/Content/icons/upload.svg"/>
                                                     <span class="h4 df flex-hc flex-vm">Identification of Beneficial Owners</span>
@@ -718,7 +718,7 @@
                                     </div>
                                     <div class="row">
                                         <div class="col-lg-6">
-                                            <div id="docBBS" class="docBusUploader file-dz req" data-req="">
+                                            <div id="docBBS" class="docBusUploader file-dz req" data-req="" data-itemvalue="3">
                                                 <div class="dz-message needsclick">
                                                     <img class="uploader-note-img img-30 AlignCenter mb-2" src="/Content/icons/upload.svg"/>
                                                     <span class="h4 df flex-hc flex-vm">Business Bank Statmements (last 3 months)</span>
@@ -727,7 +727,7 @@
                                             </div>
                                         </div>
                                         <div class="col-lg-6">
-                                            <div id="docEFS" class="docBusUploader file-dz req" data-req="">
+                                            <div id="docEFS" class="docBusUploader file-dz req" data-req="" data-itemvalue="4">
                                                 <div class="dz-message needsclick">
                                                     <img class="uploader-note-img img-30 AlignCenter mb-2" src="/Content/icons/upload.svg"/>
                                                     <span class="h4 df flex-hc flex-vm">End-of-year financial statement</span>
@@ -816,11 +816,14 @@
         let el_uploader = x(".docBusUploader");
             //if (typeof myDropzone != "undefined") {
             //    myDropzone.destroy();
-            //}
+        //}
+        let v_hKYCid = document.getElementById("<%=hKYCid.ClientID %>").value || "";        
+        let itemVal = "";
 
-        el_uploader.forEach(function (uploader,index) {
+        el_uploader.forEach(function (uploader) {
+            itemVal = uploader.getAttribute("data-itemvalue");
             myDropzone = new Dropzone(uploader, {
-                url: "/api/Site/kycUpload?action=upload&id=111112&doc=" + index,
+                url: "/api/Site/kycUpload?action=upload&id="+ v_hKYCid +"&doc=" + itemVal,
                 maxFilesize: 5,
                 maxFiles: 3,
                 acceptedFiles: "image/jpeg,image/png,image/gif",
