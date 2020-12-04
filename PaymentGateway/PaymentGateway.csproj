@@ -89,6 +89,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\WebApiConfig.cs" />
+    <Compile Include="Biz\DB.cs" />
     <Compile Include="Biz\Model\UserInfo.cs" />
     <Compile Include="Biz\Services\IUserService.cs" />
     <Compile Include="Biz\Services\ServiceLocator.cs" />
