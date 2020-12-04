@@ -15,61 +15,6 @@ Public Class kyc1
                 Exit Sub
             End If
 
-
-
-            Dim params As New List(Of SqlParameter)
-            If txtID.Text <> "" Then params.Add(New SqlParameter("@id", txtID.Text))
-            If txtLast.Text <> "" Then params.Add(New SqlParameter("@lname", txtLast.Text))
-            If txtID.Text = "" AndAlso txtLast.Text = "" Then params.Add(New SqlParameter("@flag", 1))
-            Dim CN As SqlConnection = SessionBasket.CN
-            Dim list As List(Of KYC)
-            Using CN
-                Dim DS = DB.ExecuteDS(CN, "spGetKYC", params.ToArray)
-                DS.Relations.Add(New DataRelation("Docs", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("kycID")))
-                list = DS.Tables(0).Select.Select(Function(x) New KYC(x)).ToList
-            End Using
-
-            Dim html As New StringBuilder
-            html.Append(
-                    "<div class='grid_regular borderRadius shadow-normal'>" &
-                    "    <Table Class=""cell-valignMiddle"">" &
-                    "        <thead>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Name</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Company</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Country</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Documents</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">ID</th>" &
-                    "            <th Class=""action""></th>" &
-                    "        </thead>" &
-                    "        <tbody>")
-
-            For Each kyc As KYC In list
-                html.Append(
-                "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
-                    <td>" & kyc.CreateDate.ToShortDateString & "</td>
-                    <td Class=""text-center d-none d-lg-table-cell"">" & kyc.Name & "</td>
-                    <td Class=""text-center d-none d-lg-table-cell"">" & kyc.LegalName & "</td>
-                    <td>" & kyc.CountryCode & "</td>
-                    <td>" & kyc.Documents.Count & "</td>
-                    <td><a href='javascript:void(editKYC(" & kyc.ID & "))'>" & kyc.ID & "</a></td>
-                    <td Class=""action"">
-                        <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                            <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                <span Class='gs_cm_title'>ID: " & kyc.ID & "</span>
-                                <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""saveKYC(this," & kyc.ID & ",1)"">Approve</a>
-                                <a href="" javascript:void(0)"" class='gs_cm_item text-danger' onclick=""saveKYC(this," & kyc.ID & ", 2)"">Reject</a>
-                            </div>
-                        </div>  
-                    </td>
-                </tr>")
-            Next
-            html.Append(
-                    "        </tbody>
-                    </table>
-                    </div>")
-
-            phList.Controls.Add(New LiteralControl(html.ToString))
         Catch ex As Exception
             Master.ShowSystemError(ex)
         End Try

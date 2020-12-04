@@ -6,6 +6,85 @@ Imports Twilio.Rest.Lookups.V1
 Imports VaultClient
 
 Public Class siteKyc
+    Private Shared Function FindKey(ID As String) As String
+        Return Web.HttpContext.Current.Request.Params.AllKeys.FirstOrDefault(Function(x) x.ToLower.EndsWith(ID.ToLower))
+    End Function
+
+    Public Shared Function Search(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim params As New List(Of SqlParameter)
+        'If txtID.Text <> "" Then params.Add(New SqlParameter("@id", txtID.Text))
+        If ReqParams(FindKey("txtLast")) <> "" Then params.Add(New SqlParameter("@lname", ReqParams(FindKey("txtLast"))))
+        If ReqParams(FindKey("txtFirst")) <> "" Then params.Add(New SqlParameter("@fname", ReqParams(FindKey("txtFirst"))))
+        If ReqParams(FindKey("txtFrom")) <> "" Then params.Add(New SqlParameter("@fromDt", ReqParams(FindKey("txtFrom"))))
+        If ReqParams(FindKey("toDt")) <> "" Then params.Add(New SqlParameter("@toDt", ReqParams(FindKey("toDt"))))
+        If ReqParams(FindKey("cboStatus")) <> "0" Then params.Add(New SqlParameter("@status", ReqParams(FindKey("cboStatus"))))
+        If ReqParams(FindKey("cboFlagged")) <> "0" Then params.Add(New SqlParameter("@flag", ReqParams(FindKey("cboFlagged"))))
+        @flag
+@id int = null,
+@lname nvarchar(50) = null,
+@fname nvarchar(50) = null,
+@fromDt datetime = null,
+@toDt datetime = null,
+@status int = null,
+@applicantID nvarchar(100) = null,
+@flag int = null
+        'If txtID.Text = "" AndAlso txtLast.Text = "" Then params.Add(New SqlParameter("@flag", 1))
+        Dim CN As SqlConnection = SessionBasket.CN
+        Dim list As List(Of KYC)
+        Using CN
+            Dim DS = DB.ExecuteDS(CN, "spGetKYC", params.ToArray)
+            DS.Relations.Add(New DataRelation("Docs", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("kycID")))
+            list = DS.Tables(0).Select.Select(Function(x) New KYC(x)).ToList
+        End Using
+
+        Dim html As New StringBuilder
+        html.Append(
+                "<div class='grid_regular borderRadius shadow-normal'>" &
+                "    <Table Class=""cell-valignMiddle"">" &
+                "        <thead>" &
+                "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
+                "            <th Class=""text-center d-none d-lg-table-cell"">Name</th>" &
+                "            <th Class=""text-center d-none d-lg-table-cell"">Company</th>" &
+                "            <th Class=""text-center d-none d-lg-table-cell"">Country</th>" &
+                "            <th Class=""text-center d-none d-lg-table-cell"">Documents</th>" &
+                "            <th Class=""text-center d-none d-lg-table-cell"">ID</th>" &
+                "            <th Class=""action""></th>" &
+                "        </thead>" &
+                "        <tbody>")
+
+        For Each kyc As KYC In list
+            html.Append(
+            "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
+                    <td>" & kyc.CreateDate.ToShortDateString & "</td>
+                    <td Class=""text-center d-none d-lg-table-cell"">" & kyc.Name & "</td>
+                    <td Class=""text-center d-none d-lg-table-cell"">" & kyc.LegalName & "</td>
+                    <td>" & kyc.CountryCode & "</td>
+                    <td>" & kyc.Documents.Count & "</td>
+                    <td><a href='javascript:void(editKYC(" & kyc.ID & "))'>" & kyc.ID & "</a></td>
+                    <td Class=""action"">
+                        <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                            <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
+                                <span Class='gs_cm_title'>ID: " & kyc.ID & "</span>
+                                <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""saveKYC(this," & kyc.ID & ",1)"">Approve</a>
+                                <a href="" javascript:void(0)"" class='gs_cm_item text-danger' onclick=""saveKYC(this," & kyc.ID & ", 2)"">Reject</a>
+                            </div>
+                        </div>  
+                    </td>
+                </tr>")
+        Next
+        html.Append(
+                "        </tbody>
+                    </table>
+                    </div>")
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(html.ToString)
+        Return res
+
+    End Function
+
     Public Shared Function Edit(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
@@ -219,7 +298,7 @@ Public Class siteKyc
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             If flag = "emailphone" OrElse flag = "phone" OrElse flag = "2faemailphone" Then
                 res.Content = New StringContent(KYC.Mobile)
-            ElseIf flag = "emailphonequestions" OrElse Flag = "2faemailphonequestions" Then
+            ElseIf flag = "emailphonequestions" OrElse flag = "2faemailphonequestions" Then
                 If KYC.UserID = user.ID Then
                     Dim questions As List(Of DataItem) = user.SecretQuestions
                     Dim output As New List(Of String)

@@ -529,6 +529,10 @@ Public Class SiteController
 
 
 #Region "KYC"
+    <HttpPost> <ActionName("kycSearch")>
+    Public Function kycSearch() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.Search(Request))
+    End Function
     <HttpPost> <ActionName("kycEdit")>
     Public Function kycEdit() As HttpResponseMessage
         Return SafeFunction(Function() siteKyc.Edit(Request))

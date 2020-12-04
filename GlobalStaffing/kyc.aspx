@@ -6,37 +6,102 @@
         </div>
 
         <div class="row tight scheduleBoxWrp exchange srchBtnInline exchangeSearchWrp">
-            <div class="col col-sm-4">
-                <div class="form-group">
-                    <label for="exampleInputEmail1">ID:</label>
-                    <asp:TextBox ID="txtID" runat="server" CssClass="tinydatepicker-init form-control" placeholder="KYC id" autocomplete="off" TextMode="Number"></asp:TextBox>
+            <div class="row tight scheduleBoxWrp">
+                <div class="col col-sm-3">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">Status:</label>
+                        <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" ClientIDMode="Static">
+                            <asp:ListItem Value="0" Text ="Any" Selected="True" />
+                            <asp:ListItem Value="1" Text ="Pending" />
+                            <asp:ListItem Value="2" Text ="Approved" />
+                            <asp:ListItem Value="3" Text ="Rejected" />
+                        </asp:DropDownList>
+                    </div>
+                </div>
+                <div class="col col-sm-3">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">Flagged:</label>
+                        <asp:DropDownList ID="cboFlagged" runat="server" CssClass="form-control" ClientIDMode="Static">
+                            <asp:ListItem Value="0" Text ="Any" Selected="True" />
+                            <asp:ListItem Value="1" Text ="Transaction" />
+                            <asp:ListItem Value="2" Text ="Account" />
+                        </asp:DropDownList>
+                    </div>
+                </div>
+                <div class="col col-sm-3">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">From:</label>
+                        <asp:TextBox ID="txtFrom" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off"></asp:TextBox>
+                    </div>
+                </div>
+                <div class="col col-sm-3">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">To:</label>
+                        <asp:TextBox ID="txtTo" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off"></asp:TextBox>
+                    </div>
                 </div>
             </div>
-            <div class="col col-sm-4">
-                <div class="form-group">
-                    <label for="exampleInputEmail1">ID:</label>
-                    <asp:TextBox ID="txtLast" runat="server" CssClass="tinydatepicker-init form-control" placeholder="Last Name" autocomplete="off" TextMode="SingleLine"></asp:TextBox>
+            <div class="row tight scheduleBoxWrp">
+                <div class="col col-sm-4">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">First:</label>
+                        <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control" placeholder="First Name" autocomplete="off" TextMode="SingleLine"></asp:TextBox>
+                    </div>
                 </div>
+                <div class="col col-sm-4">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">Last:</label>
+                        <asp:TextBox ID="txtLast" runat="server" CssClass="form-control" placeholder="Last Name" autocomplete="off" TextMode="SingleLine"></asp:TextBox>
+                    </div>
+                </div>               
+                <div class="col col-sm-4">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">View:</label>
+                        <asp:DropDownList ID="cboView" runat="server" CssClass="form-control" ClientIDMode="Static">
+                            <asp:ListItem Value="1" Text="Account" Selected="True" />
+                            <asp:ListItem Value="2" Text="Transaction" />
+                        </asp:DropDownList>
+                    </div>
+                </div>               
             </div>
 
-            <div class="col col-sm-4">
-                <input type="submit" class="btn btn-primary round btn-glow" value="Search" />
-            </div>
+            <button type="button" value="Search" onclick="search(1);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100">Search</button>
 
-            <div class="d-table exchangeResults">
-                <table>
-                    <tr>
-                        <td>
-                            <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
-                        </td>
-                    </tr>
-                </table>
-            </div>
+            <div id="divResult" class="trans_results"></div>   
         </div>
 
     </div>
 
     <script>
+        var searchTmr;
+        function search() {
+            head.ready(["jquery"], function () {
+                loading ? loading.classList.add("visible") : void 0;
+
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/kycSearch",
+                    data: $(document.forms[0]).serialize(),
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        document.getElementById("divResult").innerHTML = data;
+                        document.getElementById("divResult").scrollIntoView({ behavior: 'smooth' });
+                        qTipLoad();
+
+                        clearTimeout(searchTmr);
+                        searchTmr = setTimeout(function () {
+                            //search(type, 0)
+                            refreshTransactions();
+                        }, 30000);
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    }
+                });
+            });
+        }
+
         function editKYC(id) {
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
@@ -89,5 +154,30 @@
                 ajaxErrorMulti(data, true);
             });
         }
+
+
+
+        function assignDateFields() {
+            var dateFields = document.querySelectorAll(".tinydatepicker-init");
+            dateFields.forEach(function (field) {
+                let mode = 'dp-below';
+                if (isMobile) {
+                    mode = 'dp-modal';
+                }
+                TinyDatePicker(field, { mode: mode });
+            });
+        }
+
+        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
+            assignDateFields();
+
+        });
+
+        var prm = Sys.WebForms.PageRequestManager.getInstance();
+        prm.add_endRequest(function (s, e) {
+            head.ready(["jquery"], function () {
+                assignDateFields();
+            });
+        });
     </script>
 </asp:Content>

@@ -14,13 +14,49 @@ Option Explicit On
 Partial Public Class kyc1
     
     '''<summary>
-    '''txtID control.
+    '''cboStatus control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents txtID As Global.System.Web.UI.WebControls.TextBox
+    Protected WithEvents cboStatus As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''cboFlagged control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboFlagged As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtFrom control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtFrom As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtTo control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtTo As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtFirst control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtFirst As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
     '''txtLast control.
@@ -32,11 +68,11 @@ Partial Public Class kyc1
     Protected WithEvents txtLast As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''phList control.
+    '''cboView control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents phList As Global.System.Web.UI.WebControls.PlaceHolder
+    Protected WithEvents cboView As Global.System.Web.UI.WebControls.DropDownList
 End Class
