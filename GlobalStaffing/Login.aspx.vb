@@ -860,6 +860,7 @@ Public Class Login
                         hKYC.Value = "business"
                     End If
             End Select
+            hKYC.Value = KYC.ID
 
             If KYC.SubmittedOn > KYC.ApproveDate AndAlso KYC.SubmittedOn > KYC.RejectDate Then
                 LoginShowError("Verification information was submitted and awaiting review. If you need immediate assistance please contact us.")

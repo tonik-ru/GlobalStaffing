@@ -24,6 +24,7 @@
         <input type="hidden" id="hTempID" runat="server"  />
         <input type="hidden" id="hPass" runat="server"  />
         <input type="hidden" id="hKYC" runat="server" />
+        <input type="hidden" id="hKYCid" runat="server" />
 
         <div id="hTerms" runat="server" style="display:none"></div>
         <div id="hPrivacy" runat="server" style="display:none"></div>

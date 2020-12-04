@@ -21,15 +21,7 @@ Public Class siteKyc
         If ReqParams(FindKey("toDt")) <> "" Then params.Add(New SqlParameter("@toDt", ReqParams(FindKey("toDt"))))
         If ReqParams(FindKey("cboStatus")) <> "0" Then params.Add(New SqlParameter("@status", ReqParams(FindKey("cboStatus"))))
         If ReqParams(FindKey("cboFlagged")) <> "0" Then params.Add(New SqlParameter("@flag", ReqParams(FindKey("cboFlagged"))))
-        @flag
-@id int = null,
-@lname nvarchar(50) = null,
-@fname nvarchar(50) = null,
-@fromDt datetime = null,
-@toDt datetime = null,
-@status int = null,
-@applicantID nvarchar(100) = null,
-@flag int = null
+
         'If txtID.Text = "" AndAlso txtLast.Text = "" Then params.Add(New SqlParameter("@flag", 1))
         Dim CN As SqlConnection = SessionBasket.CN
         Dim list As List(Of KYC)
