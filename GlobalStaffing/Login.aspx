@@ -697,7 +697,7 @@
                                     <br>
                                     <div class="row">
                                         <div class="col-lg-6">
-                                            <div id="docCI" class="docBusUploader file-dz">
+                                            <div id="docCI" class="docBusUploader file-dz req" data-req="">
                                                 <div class="dz-message needsclick">
                                                     <img class="uploader-note-img img-30 AlignCenter mb-2" src="/Content/icons/upload.svg"/>
                                                     <span class="h4 df flex-hc flex-vm">Company Identification</span>
@@ -706,7 +706,7 @@
                                             </div>
                                         </div>
                                         <div class="col-lg-6">
-                                            <div id="docIBO" class="docBusUploader file-dz">
+                                            <div id="docIBO" class="docBusUploader file-dz req" data-req="">
                                                 <div class="dz-message needsclick">
                                                     <img class="uploader-note-img img-30 AlignCenter mb-2" src="/Content/icons/upload.svg"/>
                                                     <span class="h4 df flex-hc flex-vm">Identification of Beneficial Owners</span>
@@ -717,7 +717,7 @@
                                     </div>
                                     <div class="row">
                                         <div class="col-lg-6">
-                                            <div id="docBBS" class="docBusUploader file-dz">
+                                            <div id="docBBS" class="docBusUploader file-dz req" data-req="">
                                                 <div class="dz-message needsclick">
                                                     <img class="uploader-note-img img-30 AlignCenter mb-2" src="/Content/icons/upload.svg"/>
                                                     <span class="h4 df flex-hc flex-vm">Business Bank Statmements (last 3 months)</span>
@@ -726,7 +726,7 @@
                                             </div>
                                         </div>
                                         <div class="col-lg-6">
-                                            <div id="docEFS" class="docBusUploader file-dz">
+                                            <div id="docEFS" class="docBusUploader file-dz req" data-req="">
                                                 <div class="dz-message needsclick">
                                                     <img class="uploader-note-img img-30 AlignCenter mb-2" src="/Content/icons/upload.svg"/>
                                                     <span class="h4 df flex-hc flex-vm">End-of-year financial statement</span>
@@ -849,6 +849,8 @@
                     } else {
                         uploadCount = "<div class='uploadCount'>1 File Uploaded</div>"
                     }
+                    uploader.setAttribute("data-req", "pass");
+                    uploader.classList.remove("error");
                     uploader.classList.remove("dz-started");
                     uploader.classList.remove("dz-error");
                     uploader.classList.add("dz-success");

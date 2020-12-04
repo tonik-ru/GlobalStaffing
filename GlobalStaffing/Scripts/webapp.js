@@ -3040,7 +3040,8 @@ function feeValidate(a) {
 }
 
 function validateForm(element) {
-    var pass = true;
+    let pass = true;
+    let countFailPass = 0;
     let frm = "";
     if (typeof element == "object") {
         frm = element;
@@ -3055,19 +3056,28 @@ function validateForm(element) {
 
         if (frmFields) {
             frmFields.forEach(function (req) {
+                pass = true;
                 if (req.value == "" && req.getAttribute("readonly") == null && req.getAttribute("disabled") == null) {
                     req.classList.add("error");
                     pass = false;
-                } else if (req.type == "checkbox" && req.checked == false) { /* if html version checkbox */
+                } else if (req.type == "checkbox") { /* if html version checkbox */
                     if (req.parentElement.classList.contains("custom-checkbox")) {
-                        req.parentElement.classList.add("error");
+                        if (req.checked == true) {
+                            req.parentElement.classList.remove("error");
+                        } else {
+                            req.parentElement.classList.add("error");
+                        }
                     } else {
-                        req.classList.add("error");
+                        if (req.checked == true) {
+                            req.classList.remove("error");
+                        } else {
+                            req.classList.add("error");
+                        }
                     }
                     pass = false;
                 } else if (req.classList.contains("custom-checkbox")) { /* if asp.net version checkbox */
                     let inputs = req.querySelectorAll("input[type='checkbox']");
-                    let pass = false;
+                    pass = false;
                     inputs.forEach(function (checkbox) {
                         if (checkbox.checked == true) {
                             pass = true;
@@ -3075,13 +3085,33 @@ function validateForm(element) {
                     });
                     if (!pass) {
                         req.classList.add("error");
+                    } else {
+                        req.classList.remove("error");
                     }
+                } else if (req.nodeName == "DIV" && req.getAttribute("data-req") != undefined) { /* non-form elements - like DIVS, etc */
+                    if (req.getAttribute("data-req") == "pass") {
+                        pass = true;
+                        req.classList.remove("error");
+                    } else {
+                        pass = false;
+                        req.classList.add("error");
+                    }
+                }
+
+                if (pass) {
+                    req.classList.remove("error");
+                } else {
+                    countFailPass += 1;
                 }
             });
         }
 
     }
-    return pass;
+    if (countFailPass == 0) {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 /* PROCESS ACTION */

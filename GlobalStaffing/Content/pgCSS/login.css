@@ -120,7 +120,8 @@ body.kyc .altStylePage_wrp.login .divError { max-width:800px;}
 .form_verify .select2-container--bootstrap4 .select2-selection { height: 46px !important; border: 1px solid #dde3e8; font-size: 14px; }
 .form_verify .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered { line-height: 2.9rem; }
 
-.file-dz { border-radius: 5px; background: white; padding: 10px 15px; box-shadow: 0px 1px 16px -3px rgb(7 36 80 / 12%); margin-bottom: 0; height: calc(100% - 30px); transition: all 0.2s ease; }
+.file-dz { border-radius: 5px; background: white; padding: 10px 15px; box-shadow: 0px 1px 16px -3px rgb(7 36 80 / 12%); margin-bottom: 0; height: calc(105% - 30px); transition: all 0.2s ease; }
+.docBusUploader.file-dz.error { outline: 2px solid #de6b6b; }
 .file-dz:hover { box-shadow: 0px 7px 29px -3px rgb(7 29 62 / 11%); }
 body .file-dz .dz-message span.h4 { font-size: 15px; line-height: 20px; font-weight: 600; margin-bottom: 5px; min-height: 45px; }
 body .file-dz .dz-message .note { font-size:12px;}
