@@ -772,6 +772,10 @@
                             </script>
                         </div>
 
+                        <div id="divThankyou" runat="server" class="form_verify mw100 bg-transparent" style="display:none">
+
+                        </div>
+
                         <div class="kycAction">
                             <asp:Button id="butKYC" runat="server" Text="Submit For Approval" CssClass="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter mt-5 mb-3"  ClientIDMode="Static" OnClientClick="return submitKyc()"/>
                             <a id="kycCancel" href="/?logoff=1" runat="server" class="btn btn-default round AlignCenter">Logout</a>

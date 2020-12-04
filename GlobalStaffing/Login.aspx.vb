@@ -12,9 +12,7 @@ Public Class Login
     Const forceRegistation As String = "EtkjEzD3nTOL8q"
 
     Public sumSubToken As String = ""
-    Public sumSubToken2 As String = ""
-    Public sumSubApplicantEmail As String = ""
-    Public sumSubApplicantPhone As String = ""
+    Public sumSubFlow As String = ""
 
     Enum eTab
         Login = 0
@@ -799,22 +797,23 @@ Public Class Login
                     divCustomer.Visible = False
                     divDocBus.Visible = False
 
-                    'TEMPORARY STEP SWITCHER - CHANGE LATER°°
-                    Dim cStep As Integer = 1
-                    kycStepInfo.Attributes("class") &= kycStepInfo.Attributes("class").Replace("active", "")
-                    kycStepSumSub.Attributes("class") &= kycStepSumSub.Attributes("class").Replace("active", "")
-                    divInfo.Visible = False
-                    If cStep = 1 Then
-                        kycStepInfo.Attributes("class") &= " active"
-                        divInfo.Visible = True
-                        divSumSub.Visible = False
-                    ElseIf cStep = 2 Then
-                        kycStepInfo.Attributes("class") &= " done"
-                        kycStepSumSub.Attributes("class") &= " active"
-                        divSumSub.Visible = True
-                        butKYC.Visible = False
-                        kycCancel.Visible = False
-                    End If
+                    ''TEMPORARY STEP SWITCHER - CHANGE LATER
+                    'Dim cStep As Integer = 1
+                    'kycStepInfo.Attributes("class") &= kycStepInfo.Attributes("class").Replace("active", "")
+                    'kycStepSumSub.Attributes("class") &= kycStepSumSub.Attributes("class").Replace("active", "")
+                    'divInfo.Visible = False
+                    'If cStep = 1 Then
+                    '    kycStepInfo.Attributes("class") &= " active"
+                    '    divInfo.Visible = True
+                    '    divSumSub.Visible = False
+                    'ElseIf cStep = 2 Then
+                    '    kycStepInfo.Attributes("class") &= " done"
+                    '    kycStepSumSub.Attributes("class") &= " active"
+                    '    divSumSub.Visible = True
+                    '    butKYC.Visible = False
+                    '    kycCancel.Visible = False
+                    'End If
+
 
                     If U.KYCid <> 0 Then
                         KYC = SessionBasket.KYC(U.KYCid)
@@ -861,6 +860,7 @@ Public Class Login
                     End If
             End Select
             hKYCid.Value = KYC.ID
+            sumSubFlow = "Selfie"
 
             If KYC.SubmittedOn > KYC.ApproveDate AndAlso KYC.SubmittedOn > KYC.RejectDate Then
                 LoginShowError("Verification information was submitted and awaiting review. If you need immediate assistance please contact us.")
@@ -958,7 +958,6 @@ Public Class Login
                         'pending = 111111
                         userIDpass = 111112
                         sumSubToken = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken("uid" & userIDpass)).GetAwaiter.GetResult.Token
-                        sumSubToken2 = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken("uid" & userIDpass)).GetAwaiter.GetResult.Token
                     Catch ex As Exception
                         LoginShowError(ex.ToString)
                         sumSubToken = "ERROR"
@@ -1106,7 +1105,21 @@ Public Class Login
                 SessionBasket.Visitor = SessionBasket.CurrentVisitor
             End If
             SessionBasket.KYC(KYC.ID) = KYC
+            hKYCid.Value = KYC.ID
 
+            If kycMode = eKYCMode.User Then
+                kycStepInfo.Attributes("class") &= kycStepInfo.Attributes("class").Replace("active", "")
+                kycStepSumSub.Attributes("class") &= kycStepSumSub.Attributes("class").Replace("active", "")
+                kycStepInfo.Attributes("class") &= " done"
+                kycStepSumSub.Attributes("class") &= " active"
+                divSumSub.Visible = True
+                divInfo.Visible = False
+
+                butKYC.Visible = False
+                kycCancel.Visible = False
+            Else
+                divThankyou.Attributes.Add("style", "display:block")
+            End If
         Catch ex As Exception
             LoginShowError(ex.ToString)
         End Try

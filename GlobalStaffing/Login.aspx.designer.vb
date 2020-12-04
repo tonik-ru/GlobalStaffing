@@ -1166,6 +1166,15 @@ Partial Public Class Login
     Protected WithEvents divSumSub As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''divThankyou control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divThankyou As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''butKYC control.
     '''</summary>
     '''<remarks>
