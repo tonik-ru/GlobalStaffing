@@ -59,6 +59,11 @@ Public Class KYC
     Public Property MobileVerificationCode As String
     Public Property VerificationDate As DateTime
 
+    Public Property Balance As Decimal
+    Public Property Total As Decimal
+    Public Property Total30 As Decimal
+    Public Property RiskScore As Integer
+
     Public Sub New()
     End Sub
 
@@ -113,6 +118,13 @@ Public Class KYC
         Me.MobileCountryCode = R("phoneMobileCountryCode").ToString
         Me.EmailVerified = Common.ConvertInteger(R("emailAddressVerified"))
         Me.MobileVerified = Common.ConvertInteger(R("phoneMobileVerified"))
+
+        If R.Table.Columns.Contains("riskScore") Then
+            Me.Balance = Common.ConvertDecimal(R("balance"))
+            Me.Total = Common.ConvertDecimal(R("total"))
+            Me.Total30 = Common.ConvertDecimal(R("total30"))
+            Me.Total30 = Common.ConvertInteger(R("riskScore"))
+        End If
     End Sub
 
     Public Sub Save(CN As SqlConnection)

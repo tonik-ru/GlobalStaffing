@@ -38,6 +38,9 @@
             function launchWebSdk(name) {
                 let accessToken = "<%=sumSubToken%>";
                 if (accessToken != "" && accessToken != "ERROR") {
+                    let applicantEmail = "";
+                    let applicantPhone = "";
+
                     let snsWebSdkInstance = snsWebSdk.Builder("https://test-api.sumsub.com", name)
                         .withAccessToken(accessToken, () => {
                             // EXPIRATION HANDLER

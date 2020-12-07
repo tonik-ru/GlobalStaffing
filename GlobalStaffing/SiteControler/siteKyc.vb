@@ -12,6 +12,7 @@ Public Class siteKyc
 
     Public Shared Function Search(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim U As User = SessionBasket.CurrentVisitor.User
 
         Dim params As New List(Of SqlParameter)
         'If txtID.Text <> "" Then params.Add(New SqlParameter("@id", txtID.Text))
@@ -24,52 +25,84 @@ Public Class siteKyc
 
         'If txtID.Text = "" AndAlso txtLast.Text = "" Then params.Add(New SqlParameter("@flag", 1))
         Dim CN As SqlConnection = SessionBasket.CN
-        Dim list As List(Of KYC)
-        Using CN
-            Dim DS = DB.ExecuteDS(CN, "spGetKYC", params.ToArray)
-            DS.Relations.Add(New DataRelation("Docs", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("kycID")))
-            list = DS.Tables(0).Select.Select(Function(x) New KYC(x)).ToList
-        End Using
+        Dim DT = DB.ExecuteDT(CN, "spGetKYC", params.ToArray)
 
         Dim html As New StringBuilder
-        html.Append(
+
+        If DT.Rows.Count = 0 Then
+            html.Append("No Records found")
+        Else
+            html.Append(
                 "<div class='grid_regular borderRadius shadow-normal'>" &
                 "    <Table Class=""cell-valignMiddle"">" &
                 "        <thead>" &
                 "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
-                "            <th Class=""text-center d-none d-lg-table-cell"">Name</th>" &
+                "            <th Class=""text-center d-none d-lg-table-cell"">User</th>" &
                 "            <th Class=""text-center d-none d-lg-table-cell"">Company</th>" &
+                "            <th Class=""text-center d-none d-lg-table-cell"">Risk</th>" &
+                "            <th Class=""text-center d-none d-lg-table-cell"">Balance</th>" &
+                "            <th Class=""text-center d-none d-lg-table-cell"">30-day activity</th>" &
+                "            <th Class=""text-center d-none d-lg-table-cell"">Lifetime</th>" &
+                "            <th Class=""text-center d-none d-lg-table-cell"">Created</th>" &
                 "            <th Class=""text-center d-none d-lg-table-cell"">Country</th>" &
-                "            <th Class=""text-center d-none d-lg-table-cell"">Documents</th>" &
+                "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
                 "            <th Class=""text-center d-none d-lg-table-cell"">ID</th>" &
                 "            <th Class=""action""></th>" &
                 "        </thead>" &
                 "        <tbody>")
 
-        For Each kyc As KYC In list
+            For Each R As DataRow In DT.Rows
+                Dim status As String
+                If Common.ConvertDate(R("approveDate")) > Common.ConvertDate(R("submitDate")) Then
+                    status = "Approved"
+                ElseIf Common.ConvertDate(R("rejectDate")) > Common.ConvertDate(R("submitDate")) Then
+                    status = "Rejected"
+                Else
+                    status = "Pending"
+                End If
+
+                Dim company As String = R("legalname").ToString
+                If company = "" Then
+                    If U.SuperUser Then
+                        company = R("name")
+                    Else
+                        company = "--"
+                    End If
+                End If
+
+
+                html.Append(
+                    "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"" data-uid='" & R("userID") & "' data-kycid='" & R("id") & "' data-cid='" & R("customerID") & "'>
+                            <td>" & Common.ConvertDate(R("createDate")).ToShortDateString & "</td>
+                            <td Class=""text-center d-none d-lg-table-cell"">" & R("fname").ToString & " " & R("lname").ToString & "</td>
+                            <td Class=""text-center d-none d-lg-table-cell"">" & company & "</td>
+                            <td Class=""text-center d-none d-lg-table-cell"">" & If(R("riskScore") < 0, "n/a", R("riskScore")) & "</td>
+                            <td>" & FormatCurrency(Common.ConvertDecimal(R("balance"))) & "</td>
+                            <td>" & FormatCurrency(Common.ConvertDecimal(R("total30"))) & "</td>
+                            <td>" & FormatCurrency(Common.ConvertDecimal(R("total"))) & "</td>
+                            <td>" & CDate(R("startDate")).ToShortDateString & "</td>
+                            <td>" & R("countryCode").ToString & "</td>
+                            <td>" & status & "</td>
+                            <td><a href='javascript:void(editKYC(" & R("ID") & "))'>" & R("ID") & "</a></td>
+                            <td Class=""action"">
+                                <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                    <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
+                                        <span Class='gs_cm_title'>ID: " & R("ID") & "</span>
+                                        <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""saveKYC(this," & R("ID") & ",1)"">Approve</a>
+                                        <a href="" javascript:void(0)"" class='gs_cm_item text-danger' onclick=""saveKYC(this," & R("ID") & ", 2)"">Reject</a>
+                                    </div>
+                                </div>  
+                            </td>
+                        </tr>")
+
+            Next
+
             html.Append(
-            "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
-                    <td>" & kyc.CreateDate.ToShortDateString & "</td>
-                    <td Class=""text-center d-none d-lg-table-cell"">" & kyc.Name & "</td>
-                    <td Class=""text-center d-none d-lg-table-cell"">" & kyc.LegalName & "</td>
-                    <td>" & kyc.CountryCode & "</td>
-                    <td>" & kyc.Documents.Count & "</td>
-                    <td><a href='javascript:void(editKYC(" & kyc.ID & "))'>" & kyc.ID & "</a></td>
-                    <td Class=""action"">
-                        <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                            <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                <span Class='gs_cm_title'>ID: " & kyc.ID & "</span>
-                                <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""saveKYC(this," & kyc.ID & ",1)"">Approve</a>
-                                <a href="" javascript:void(0)"" class='gs_cm_item text-danger' onclick=""saveKYC(this," & kyc.ID & ", 2)"">Reject</a>
-                            </div>
-                        </div>  
-                    </td>
-                </tr>")
-        Next
-        html.Append(
                 "        </tbody>
                     </table>
                     </div>")
+        End If
+
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(html.ToString)
