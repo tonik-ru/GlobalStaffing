@@ -713,7 +713,7 @@
                                     </div>
                                     <div class="row">
                                         <div class="col-lg-6">
-                                            <div id="docBBS" class="docBusUploader file-dz req" data-req="" data-itemvalue="3">
+                                            <div id="docBBS" class="docBusUploader file-dz" data-req="" data-itemvalue="3">
                                                 <div class="dz-message needsclick">
                                                     <img class="uploader-note-img img-30 AlignCenter mb-2" src="/Content/icons/upload.svg"/>
                                                     <span class="h4 df flex-hc flex-vm">Business Bank Statmements (last 3 months)</span>
