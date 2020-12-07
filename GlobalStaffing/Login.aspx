@@ -13,7 +13,7 @@
         <div id="kycReason" runat="server" class="kycReason" visible="false"></div>
         <div id="kycSteps" runat="server" class="kycSteps" visible="false">
             <span id="kycStepInfo" runat="server" class="kyc_s s1 active"><i></i>Information</span>
-            <span id="kycStepSumSub" runat="server" class="kyc_s s3"><i></i>Identity</span>
+            <span id="kycStepSumSub" runat="server" class="kyc_s s2"><i></i>Identity</span>
         </div>
 
         <div runat="server" id="divError" class="divError">
@@ -57,13 +57,26 @@
                                 ////    console.log(el_section)
                                 ////}
 
-                                //let status = "";
-                                //if (typeof type != "undefined" && type == "idCheck.applicantStatus") {
-                                //    status = payload.reviewStatus;
-                                //}
-                                //if (status == "pending") {
-                                //    x0("#kycNext").click();
-                                //}
+                                let status = "";
+                                if (typeof type != "undefined" && type == "idCheck.applicantStatus") {
+                                    status = payload.reviewStatus;
+                                }
+                                if (status == "pending") {
+                                    /* verification pending, show thank you */
+                                    let el_divSumSub = x0(".divSumSub");
+                                    let el_divThankyou = x0(".divThankyou");
+                                    let el_kycAction = x0(".kycAction");
+                                    let el_kycSteps = x0(".kycSteps");
+                                    if (divSumSub) {
+                                        divSumSub.remove();
+                                        if (divThankyou) { divThankyou.style.display = ""; }
+                                        el_kycAction.style.display = "none";
+                                        if (el_kycSteps) {
+                                            x0(".kyc_s.active") ? x0(".kyc_s.active").classList.remove("active") : void 0;
+                                            x0(".kyc_s.active") ? x0(".kyc_s.active").classList.add("done") : void 0;
+                                        }
+                                    }
+                                }
                             },
                             onError: (error) => {
                                 console.log('WebSDK onError', error)
@@ -758,7 +771,7 @@
                             </div>
                         </div> <!-- end divInfo -->
 
-                        <div id="divSumSub" runat="server" class="form_verify mw100 bg-transparent" visible="false">
+                        <div id="divSumSub" runat="server" class="form_verify mw100 bg-transparent divSumSub" visible="false">
                             <div id="sumSubWrap" class="sumSubWrap"></div>
                             <script>
                                 if (v_hKYC != "") {
@@ -767,7 +780,7 @@
                             </script>
                         </div>
 
-                        <div id="divThankyou" runat="server" class="form_verify mw100 bg-white mw100 borderRadius shadow-normal" style="display:none">
+                        <div id="divThankyou" runat="server" class="form_verify mw100 bg-white mw100 borderRadius shadow-normal divThankyou" style="display:none">
                             <div class="form_verify_i">
                                 <span class="AlignCenter mt-3"><label class='icon-checkanim' for='check'><div class='check-icon'></div></label></span>
                                 <h3 class="text-center">Thank you for trusting us.</h3>
@@ -820,11 +833,13 @@
     });  
 
     function assignDP() {
-            var dateFields = document.querySelectorAll(".tinydatepicker-init");
+        var dateFields = document.querySelectorAll(".tinydatepicker-init");
             dateFields.forEach(function (field) {
+            if (!field.readOnly && !field.disabled) {
                 TinyDatePicker(field, { mode: 'dp-below' });
-            });
-        }
+            }
+        });
+    }
 
     function dropzones() {
         let el_uploader = x(".docBusUploader");
