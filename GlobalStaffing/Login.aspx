@@ -12,7 +12,7 @@
         <h2 id="kycTitle" runat="server" class="text-center t-6 mb-2 dt w100" visible="false">Account Verification</h2>
         <div id="kycReason" runat="server" class="kycReason" visible="false"></div>
         <div id="kycSteps" runat="server" class="kycSteps" visible="false">
-            <span id="kycStepInfo" runat="server" class="kyc_s s1"><i></i>Information</span>
+            <span id="kycStepInfo" runat="server" class="kyc_s s1 active"><i></i>Information</span>
             <span id="kycStepSumSub" runat="server" class="kyc_s s3"><i></i>Identity</span>
         </div>
 
@@ -38,9 +38,6 @@
             function launchWebSdk(name) {
                 let accessToken = "<%=sumSubToken%>";
                 if (accessToken != "" && accessToken != "ERROR") {
-                    let applicantEmail = "<%=sumSubApplicantEmail %>";
-                    let applicantPhone = "<%=sumSubApplicantPhone %>";
-
                     let snsWebSdkInstance = snsWebSdk.Builder("https://test-api.sumsub.com", name)
                         .withAccessToken(accessToken, () => {
                             // EXPIRATION HANDLER
@@ -48,8 +45,6 @@
                         })
                         .withConf({
                             lang: "en",
-                            email: applicantEmail,
-                            phone: applicantPhone,
                             uiConf: {
                                 customCss: "https://www.globaltest.com/Content/sumsub.css"
                             },
@@ -727,7 +722,7 @@
                                             </div>
                                         </div>
                                         <div class="col-lg-6">
-                                            <div id="docEFS" class="docBusUploader file-dz req" data-req="" data-itemvalue="4">
+                                            <div id="docEFS" class="docBusUploader file-dz" data-req="" data-itemvalue="4">
                                                 <div class="dz-message needsclick">
                                                     <img class="uploader-note-img img-30 AlignCenter mb-2" src="/Content/icons/upload.svg"/>
                                                     <span class="h4 df flex-hc flex-vm">End-of-year financial statement</span>
@@ -763,17 +758,22 @@
                             </div>
                         </div> <!-- end divInfo -->
 
-                        <div id="divSumSub" runat="server" class="form_verify mw100 bg-transparent">
+                        <div id="divSumSub" runat="server" class="form_verify mw100 bg-transparent" visible="false">
                             <div id="sumSubWrap" class="sumSubWrap"></div>
                             <script>
                                 if (v_hKYC != "") {
-                                    launchWebSdk("Selfie");
+                                    launchWebSdk("<%=sumSubFlow %>");
                                 }
                             </script>
                         </div>
 
-                        <div id="divThankyou" runat="server" class="form_verify mw100 bg-transparent" style="display:none">
-
+                        <div id="divThankyou" runat="server" class="form_verify mw100 bg-white mw100 borderRadius shadow-normal" style="display:none">
+                            <div class="form_verify_i">
+                                <span class="AlignCenter mt-3"><label class='icon-checkanim' for='check'><div class='check-icon'></div></label></span>
+                                <h3 class="text-center">Thank you for trusting us.</h3>
+                                <p class="text-center">Your KYC was submitted successfully. We are waiting for your identity verification.<br>Once it is verified, you will be notified by our team.</p>
+                                <a href="/?logoff=1" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter mt-5 mb-3">Logout</a>
+                            </div>
                         </div>
 
                         <div class="kycAction">
