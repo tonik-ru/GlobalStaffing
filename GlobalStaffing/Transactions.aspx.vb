@@ -9,6 +9,7 @@ Public Class Transactions
     Public walletFunds As String = ""
     Public targetWalletAddress As String = ""
     Public targetWallet As Account
+    Public entryWallet As String
     Public qbExists As Boolean = False
     Public isMobile As Boolean = False
 
@@ -101,6 +102,12 @@ Public Class Transactions
                 txtFromDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pTranID"))
                 txtToDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pTranID"))
                 txtFromDate.Text = Today.AddDays(-3)
+
+                txtFfromDate.Text = "1/1/" & Year(Today)
+                txtFtoDate.Text = Today
+
+                txtFfromDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pFromDate"))
+                txtFtoDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pToDate"))
 
                 hTabActive.Value = "Debit"
                 hWallet.Value = targetWalletAddress
@@ -224,7 +231,7 @@ Public Class Transactions
             End If
 
 
-            Dim entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
+            entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
             targetWalletAddress = Request.Params("w")
             If targetWalletAddress = "" AndAlso Request.Params(FindKey("hWallet")) <> "" Then
                 targetWalletAddress = Request.Params(FindKey("hWallet"))

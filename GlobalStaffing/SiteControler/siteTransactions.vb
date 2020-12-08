@@ -26,6 +26,8 @@ Public Class siteTransactions
                     End If
                 End Try
             End If
+        ElseIf ReqParams("type") = 4 Then
+            html = PandLcontent
         Else
             html = Search()
         End If
@@ -34,6 +36,51 @@ Public Class siteTransactions
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(html)
         Return res
+    End Function
+
+    Private Shared Function PandLcontent() As String
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        If ReqParams(FindKey("txtfFromDate")) <> "" Then
+            params.Add(New SqlParameter("@fromDt", ReqParams(FindKey("txtfFromDate"))))
+        Else
+            params.Add(New SqlParameter("@fromDt", "1/1/" & Year(Now)))
+        End If
+        If ReqParams(FindKey("txtfToDate")) <> "" Then
+            params.Add(New SqlParameter("@toDt", ReqParams(FindKey("txtfToDate"))))
+        Else
+            params.Add(New SqlParameter("@toDt", Today))
+        End If
+
+        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetPandL", params.ToArray)
+
+        Dim html As New StringBuilder
+        Dim totalIncome As Decimal = 0
+        Dim totalExpense As Decimal = 0
+
+        html.Append("<table>")
+
+        html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</td></tr>")
+        For Each R As DataRow In DS.Tables(0).Rows
+            html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'>" & R("cat") & "</td><td style='padding-bottom:10px;'>" & FormatCurrency(R("amount")) & "</tr>")
+            totalIncome += R("amount")
+        Next
+        html.Append("<tr><td style='font-weight:bold;padding-bottom:15px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</td><td style='font-weight:bold;padding-bottom:15px;border-top:1px solid black;'>" & FormatCurrency(totalIncome) & "</td></tr>")
+
+        html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</td></tr>")
+        For Each R As DataRow In DS.Tables(1).Rows
+            html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, R("cat"), R("cat")) & "</td><td style='padding-bottom:10px;'>" & FormatCurrency(R("amount")) & "</tr>")
+            totalExpense += R("amount")
+        Next
+        html.Append("<tr><td style='font-weight:bold;padding-bottom:25px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Expense") & "</td><td style='font-weight:bold;padding-bottom:25px;border-top:1px solid black;'>" & FormatCurrency(totalExpense) & "</td></tr>")
+
+        html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "NET Profit") & "</td><td style='font-weight:bold;'>" & FormatCurrency(totalIncome - totalExpense) & "</td></tr>")
+        html.Append("</table>")
+
+        Return html.ToString
     End Function
 
     Private Shared Function Search() As String

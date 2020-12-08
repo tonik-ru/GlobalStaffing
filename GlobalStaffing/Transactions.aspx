@@ -32,6 +32,7 @@
                 <%If String.IsNullOrEmpty(Request.QueryString("aid")) Then %>
                     <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_debit"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Credit/Debits") %></a>
                     <a class="switch_tab <%=If(hTabActive.Value = "Schedule", "active", "")%>" data-id="sw_schedule"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Scheduled") %></a>
+                    <%If string.Compare(entryWallet, targetWalletAddress,True)=0 then %><a class="switch_tab <%=If(hTabActive.Value = "Financial", "active", "")%>" data-id="sw_financial"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Financial") %></a><%End If%>
                     <%If qbExists Then%><a class="switch_tab <%=If(hTabActive.Value = "QB", "active", "")%>" data-id="sw_qb"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Quickbooks") %></a><%end If%>
                 <%else %>
                     <a class="switch_tab active" data-id=""><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transactions") %></a>
@@ -82,6 +83,26 @@
 
                         <button type="button" value="Search" onclick="search(3);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
                         <div id="divResultQB" class="trans_results"></div>
+                    </div>
+
+                    <div id="sw_financial" class="switch_tab_box <%=If(hTabActive.Value = "Financial", "active", "")%>">
+                        <div class="row tight scheduleBoxWrp">
+                            <div class="col col-sm-4">
+                                <div class="form-group">
+                                    <label for="txtFfromDate"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "From") %>:</label>
+                                    <asp:TextBox ID="txtFfromDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                </div>
+                            </div>
+                            <div class="col col-sm-4">
+                                <div class="form-group">
+                                    <label for="txtFtoDate"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "To") %>:</label>
+                                    <asp:TextBox ID="txtFtoDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" value="Search" onclick="search(4);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
+                        <div id="divResultFinancial" class="trans_results"></div>
                     </div>
 
                     <div id="sw_debit" class="switch_tab_box <%=If(hTabActive.Value = "Debit", "active", "")%>">
@@ -360,7 +381,11 @@
                         } else if (type == 3) {
                             document.getElementById("divResultQB").innerHTML = data;
                             document.getElementById("divResultQB").scrollIntoView({ behavior: 'smooth' });
+                        } else if (type == 4) {
+                            document.getElementById("divResultFinancial").innerHTML = data;
+                            document.getElementById("divResultFinancial").scrollIntoView({ behavior: 'smooth' });
                         }
+
                         qTipLoad();
 
                         clearTimeout(searchTmr);

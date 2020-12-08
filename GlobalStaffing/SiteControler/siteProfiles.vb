@@ -351,6 +351,12 @@ Public Class siteProfiles
             walletButton = "<button id='butPrivateToken' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Copy") & "' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
         End If
 
+        Dim catHTML As New StringBuilder
+        catHTML.Append("<option value=''>-" & LabelMgr.GetText(LabelMgr.eType.Label, "none") & "-</option>")
+        For Each row In SessionBasket.AddressCategories.Select("typeID=2", "name")
+            catHTML.Append("<option value='" & row("id") & "' " & If(R("incomingCategoryID").ToString = row("id").ToString, " selected ", "") & ">" & row("name") & "</option>")
+        Next
+
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
@@ -379,6 +385,7 @@ Public Class siteProfiles
         html.Append("   <div class='d-flex'><div class='input_extrabtn'>" & If(walletButton.Trim <> "", "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & R("destinationWallet").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "View") & "</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletAddress") & "' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div>")
         html.Append("</div>") 'end walletAddressField
         html.Append("</div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Category") & ":</label><div class='col-sm-9'><select id='cboCategory' name='cboCategory' class='form-control' onChange='checkNewCat(this)'>" & catHTML.ToString & "</select></div></div>")
 
         html.Append("</div>") 'end col-lg-12 col-sm-12
 
@@ -728,7 +735,8 @@ Public Class siteProfiles
             accountingCompanySale As String = ReqParams("txtSalesQB"),
             accountingCompanySaleProxyID As String = ReqParams("cboProxy"),
             exchangeDelay As String = ReqParams("txtExchangeDelay"),
-            exchangeSplit As String = ReqParams("txtExchangeSplit")
+            exchangeSplit As String = ReqParams("txtExchangeSplit"),
+            incomingCategoryID As String = ReqParams("cboCategory")
 
         If Id.StartsWith("vendor") Then
             Id = Id.Replace("vendor", "")
@@ -934,6 +942,7 @@ Public Class siteProfiles
             params.Add(New SqlParameter("@AnonymousType", Anonymous))
             params.Add(New SqlParameter("@accountingCompanySale", accountingCompanySale))
             params.Add(New SqlParameter("@accountingCompanySaleProxyID", accountingCompanySaleProxyID))
+            params.Add(New SqlParameter("@incomingCategoryID", incomingCategoryID))
 
             DT = SessionBasket.Profiles
             Dim rows As DataRow() = DT.Select("id=" & Id)

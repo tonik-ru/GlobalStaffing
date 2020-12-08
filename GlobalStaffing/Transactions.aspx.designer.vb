@@ -140,6 +140,24 @@ Partial Public Class Transactions
     Protected WithEvents cboQBStatus As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
+    '''txtFfromDate control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtFfromDate As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtFtoDate control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtFtoDate As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''cboType control.
     '''</summary>
     '''<remarks>

@@ -251,6 +251,58 @@ Public Class SessionBasket
         End If
     End Function
 
+    Public Shared Property AddressCategories As DataTable
+        Get
+            Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_AddressCategories"), DataTable)
+            If DT IsNot Nothing Then
+                Return DT
+            End If
+
+            Dim key As String = "addressCategories" & CurrentVisitor.ActiveCustomer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            DT = CType(cache.Retrieve(key, False), DataTable)
+
+            If DT Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CurrentVisitor.ActiveCustomer.ID))
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            DT = DB.ExecuteDT(CN, "spGetAddressCategories", params.ToArray)
+                        End Using
+
+                        cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    DT = CType(PollForCachedObj(key), DataTable)
+                Catch ex As Exception
+                    Throw New Exception("Error getting AddressCategories", ex)
+                End Try
+            End If
+
+            Web.HttpContext.Current.Items("_AddressCategories") = DT
+            Return DT
+        End Get
+        Set(value As DataTable)
+            Dim key As String = "addressCategories" & CurrentVisitor.ActiveCustomer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
+            End If
+            Web.HttpContext.Current.Items("_AddressCategories") = value
+        End Set
+    End Property
+
     Public Shared Property Addresses() As DataTable
         Get
             Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_Addresses"), DataTable)
@@ -300,6 +352,7 @@ Public Class SessionBasket
             Else
                 cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
             End If
+            Web.HttpContext.Current.Items("_Addresses") = value
         End Set
     End Property
 

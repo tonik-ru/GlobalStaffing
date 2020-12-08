@@ -4,7 +4,7 @@ Imports System.Web.Script.Serialization
 
 Public Class siteRecipients
 
-    Shared Function GetHtmlContent(Id As String, R As DataRow, categoryHTML As StringBuilder, triggerHTML As StringBuilder, venderHTML As StringBuilder) As StringBuilder
+    Shared Function GetHtmlContent(Id As String, R As DataRow, categoryHTML As StringBuilder, venderHTML As StringBuilder) As StringBuilder
         Dim html As New StringBuilder
         If Id = "sw_company" Then
             html.Append("<div id='" & Id & "' class='row switch_tab_box active'>")
@@ -49,11 +49,26 @@ Public Class siteRecipients
             html.Append("</div>") 'end second col
             html.Append("</div>") 'end row switch_tab_box
         ElseIf Id = "sw_quickbooks" Then
+            Dim triggerHTML As New StringBuilder
+            triggerHTML.Append("<option value=''>-" & LabelMgr.GetText(LabelMgr.eType.Label, "none") & "-</option>")
+            For Each row In SessionBasket.AgreementTriggers.Rows
+                triggerHTML.Append("<option value='" & row("id") & "' " & If(R("triggerID").ToString = row("id").ToString, " selected ", "") & ">" & row("name") & "</option>")
+            Next
+
+            Dim catHTML As New StringBuilder
+            catHTML.Append("<option value=''>-" & LabelMgr.GetText(LabelMgr.eType.Label, "none") & "-</option>")
+            For Each row In SessionBasket.AddressCategories.Select("typeID=1", "name")
+                catHTML.Append("<option value='" & row("id") & "' " & If(R("categoryID").ToString = row("id").ToString, " selected ", "") & ">" & row("name") & "</option>")
+            Next
+
             html.Append("<div id='" & Id & "' class='row switch_tab_box'>")
             html.Append("<div class='col-lg-6 col-sm-12'>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Vendor") & ":</label><div class='col-sm-8'><select id='cboVendor' name='cboVendor' class='form-control' onChange='checkNewVendor(this,""" & Left(R("name").ToString, 16) & """)'>" & venderHTML.ToString & "</select></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Category") & ":</label><div class='col-sm-8'><select id='cboCategory' name='cboCategory' class='form-control' onChange='checkNewCat(this)'>" & categoryHTML.ToString & "</select></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Category") & ":</label><div class='col-sm-8'><select id='cboCategory' name='cboCategory' class='form-control' onChange='checkNewCat(this)'>" & catHTML.ToString & "</select></div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Agreement") & ":</label><div class='col-sm-8'><select id='cboTrigger' name='cboTrigger' class='form-control'" & If(SessionBasket.CurrentVisitor?.ActiveCustomer?.OutgoingAgreements = False, "disabled='disabled'", "") & " >" & triggerHTML.ToString & "</select></div></div>")
+            html.Append("</div>") 'end col
+            html.Append("<div class='col-lg-6 col-sm-12'>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "QBO Vendor") & ":</label><div class='col-sm-8'><select id='cboVendorQBO' name='cboVendorQBO' class='form-control' onChange='checkNewVendor(this,""" & Left(R("name").ToString, 16) & """)'>" & venderHTML.ToString & "</select></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "QBO Category") & ":</label><div class='col-sm-8'><select id='cboCategoryQBO' name='cboCategoryQBO' class='form-control' onChange='checkNewCat(this)'>" & categoryHTML.ToString & "</select></div></div>")
             html.Append("</div>") 'end col
             html.Append("</div>") 'end switch_tab_box
         ElseIf Id = "sw_bank" Then
@@ -134,19 +149,14 @@ Public Class siteRecipients
             categoryHTML.Append("<option value='" & R("accountingCategory").ToString & "'>" & LabelMgr.GetText(LabelMgr.eType.Label, "ERROR RETRIEVING") & "</option>")
         End Try
 
-        triggerHTML.Append("<option value=''>-" & LabelMgr.GetText(LabelMgr.eType.Label, "none") & "-</option>")
-        For Each row In SessionBasket.AgreementTriggers.Rows
-            triggerHTML.Append("<option value='" & row("id") & "' " & If(R("triggerID").ToString = row("id").ToString, " selected ", "") & ">" & row("name") & "</option>")
-        Next
-
         html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='switch_tabs'><a class='switch_tab active' data-id='sw_company'>Contact</a><a class='switch_tab' data-id='sw_bank'>Banking</a><a class='switch_tab' data-id='sw_quickbooks'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Accounting") & "</a></div>")
         html.Append("<div class='switch_tabs_component edit_recipient container'>")
         html.Append("<div class='switch_tabs_content'>")
-        html.Append(GetHtmlContent("sw_company", R, categoryHTML, triggerHTML, venderHTML))
-        html.Append(GetHtmlContent("sw_quickbooks", R, categoryHTML, triggerHTML, venderHTML))
-        html.Append(GetHtmlContent("sw_bank", R, categoryHTML, triggerHTML, venderHTML))
+        html.Append(GetHtmlContent("sw_company", R, categoryHTML, venderHTML))
+        html.Append(GetHtmlContent("sw_quickbooks", R, categoryHTML, venderHTML))
+        html.Append(GetHtmlContent("sw_bank", R, categoryHTML, venderHTML))
 
         html.Append("</div>") 'end switch_tabs_content
         html.Append("</div>") 'end switch_tabs_component
@@ -177,8 +187,9 @@ Public Class siteRecipients
             State As String = ReqParams("cboState"),
             Zip As String = ReqParams("txtZip"),
             Phone As String = ReqParams("txtPhone"),
-            AccountingVendor As String = ReqParams("cboVendor"),
-            AccountingCategory As String = ReqParams("cboCategory"),
+            AccountingVendor As String = ReqParams("cboVendorQBO"),
+            AccountingCategory As String = ReqParams("cboCategoryQBO"),
+            CategoryID As String = ReqParams("cboCategory"),
             TriggerID As String = ReqParams("cboTrigger"),
             bankCompanyType As String = ReqParams("cboBankCompanyType"),
             bankAccountType As String = ReqParams("cboBankAccountType"),
@@ -239,7 +250,7 @@ Public Class siteRecipients
                 Try
                     AccountingVendor = client.CreateVendor(qbClient, Left(ReqParams("hVendor"), 16), Company, Phone, Country, City, State, Zip, Address1, Address2)
                 Catch ex As Exception
-                    errors.Add(New DataItem With {.ID = "cboVendor", .Value = "Vendor could not be saved - " & ex.ToString})
+                    errors.Add(New DataItem With {.ID = "cboVendorQBO", .Value = "Vendor could not be saved - " & ex.ToString})
                 End Try
                 resetQB = True
             End If
@@ -268,9 +279,9 @@ Public Class siteRecipients
                     AccountingCategory = client.CreateCategory(qbClient, QbOnline.QbMain.eAccountType.Expense, ReqParams("hCategory"), QbOnline.QbMain.eAccountClassification.Expense, "OfficeGeneralAdministrativeExpenses")
                 Catch ex As Exception
                     If ex.ToString.Contains("subscription period ended") Then
-                        errors.Add(New DataItem With {.ID = "cboCategory", .Value = "Category could not be saved - Your Quickbooks billing subscription has expired, please renew it and try again"})
+                        errors.Add(New DataItem With {.ID = "cboCategoryQBO", .Value = "Category could not be saved - Your Quickbooks billing subscription has expired, please renew it and try again"})
                     Else
-                        errors.Add(New DataItem With {.ID = "cboCategory", .Value = "Category could not be saved - " & ex.ToString})
+                        errors.Add(New DataItem With {.ID = "cboCategoryQBO", .Value = "Category could not be saved - " & ex.ToString})
                     End If
                 End Try
                 resetQB = True
@@ -314,6 +325,7 @@ Public Class siteRecipients
             params.Add(New SqlParameter("@type", If(Delete, -1, TypeID)))
             params.Add(New SqlParameter("@accountingVendor", AccountingVendor))
             params.Add(New SqlParameter("@accountingCategory", AccountingCategory))
+            params.Add(New SqlParameter("@categoryID", CategoryID))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
 
 
