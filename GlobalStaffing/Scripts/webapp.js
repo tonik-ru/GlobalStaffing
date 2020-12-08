@@ -5977,6 +5977,41 @@ function close2fa(run) {
     }
 }
 
+function searchAdvanced(element) {
+    head.ready(["jquery"], function () {
+        if (element) {
+            let advanced = element.dataset.advtrig || "";
+            let targetAdvanced = x0("[data-adv='" + advanced + "']");
+            if (targetAdvanced) {
+                if (element.classList.contains("active")) {
+                    element.classList.remove("active");
+                    targetAdvanced.classList.remove("active");
+                    $(document).unbind('deviceSwitchEvent.srchAdvanced');
+                } else {
+                    let j_ta = $(targetAdvanced);
+                    let j_el = $(element);
+                    let j_trigCol = j_el.closest("div[class*='col']");
+                    let parentRow = j_el.closest(".row");
+                    if (isDesktop) {
+                        parentRow.after(j_ta);
+                    } else if (isMobile || isTablet) {
+                        j_trigCol.before(j_ta);
+                    }
+                    $(document).bind('deviceSwitchEvent.srchAdvanced', function (e) {
+                        if (isDesktop) {
+                            parentRow.after(j_ta);
+                        } else if (isMobile || isTablet) {
+                            j_trigCol.before(j_ta);
+                        }
+                    });
+                    element.classList.add("active");
+                    targetAdvanced.classList.add("active");
+                }
+            }
+        }
+    });
+}
+
 function autocompleteActions() {
     try {
         if (!document.getElementById("gacScript")) {

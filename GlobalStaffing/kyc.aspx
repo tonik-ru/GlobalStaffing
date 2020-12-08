@@ -1,78 +1,115 @@
 ﻿<%@ Page Title="KYC" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="kyc.aspx.vb" Inherits="GlobalStaffing.kyc1" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="container page_main clearfix">
-        <div class="content_title m2">
-            <h2><%: Title %></h2>
+    
+    <div class="page_top_wTabs">
+            <div class="container">
+                <div class="content_title wMod">
+                    <div class="fl cl">
+                        <h2 class="mb-3"><%: Title %></h2>
+                    </div>
+                </div>
+            </div>
         </div>
+    
+    
+    <div class="container page_main clearfix">
 
-        <div class="row tight scheduleBoxWrp exchange srchBtnInline exchangeSearchWrp">
-            <div class="row tight scheduleBoxWrp">
-                <div class="col col-sm-3">
-                    <div class="form-group">
-                        <label for="exampleInputEmail1">Status:</label>
+        <div class="bg-white borderRadius p25 shadow_m">
+            <div class="row med">
+                <div class="col col-12 col-md-3 mb-3">
+                        <label for="exampleInputEmail1" class="muted">Status:</label>
                         <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" ClientIDMode="Static">
                             <asp:ListItem Value="0" Text ="Any" Selected="True" />
                             <asp:ListItem Value="1" Text ="Pending" />
                             <asp:ListItem Value="2" Text ="Approved" />
                             <asp:ListItem Value="3" Text ="Rejected" />
                         </asp:DropDownList>
-                    </div>
                 </div>
-                <div class="col col-sm-3">
-                    <div class="form-group">
-                        <label for="exampleInputEmail1">Flagged:</label>
+                <div class="col col-12 col-md-3 mb-3">
+                        <label for="exampleInputEmail1" class="muted">Flagged:</label>
                         <asp:DropDownList ID="cboFlagged" runat="server" CssClass="form-control" ClientIDMode="Static">
                             <asp:ListItem Value="0" Text ="Any" Selected="True" />
                             <asp:ListItem Value="1" Text ="Transaction" />
                             <asp:ListItem Value="2" Text ="Account" />
                         </asp:DropDownList>
-                    </div>
                 </div>
-                <div class="col col-sm-3">
-                    <div class="form-group">
-                        <label for="exampleInputEmail1">From:</label>
+                <div class="col col-6 col-md-3 col-lg-2 mb-3">
+                        <label for="exampleInputEmail1" class="muted">From:</label>
                         <asp:TextBox ID="txtFrom" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off"></asp:TextBox>
-                    </div>
                 </div>
-                <div class="col col-sm-3">
-                    <div class="form-group">
-                        <label for="exampleInputEmail1">To:</label>
+                <div class="col col-6 col-md-3 col-lg-2 mb-3">
+                        <label for="exampleInputEmail1" class="muted">To:</label>
                         <asp:TextBox ID="txtTo" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off"></asp:TextBox>
+                </div>
+                <div class="col col-12 col-md-12 col-lg-2">
+                    <div class="w100">
+                        <label for="" class="dn ddb">&nbsp;</label>
+                        <span class="df flex-vm mdt tdt w100">
+                            <button type="button" value="Search" onclick="searchAdvanced(this);" data-advtrig="kycsearch" class="src_Adv_Trig nowrap svg btn btn-default s__3 mdt tdt dmr-2 mmb-3 tmb-3 AlignCenter" data-tooltip="Advanced Filters" data-ttdevice="desktop"><svg class="icon-angle-down svg-22"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg><span class="dn mdib tdib"> Advanced</span></button>
+                            <button type="button" value="Search" onclick="search(1);" class="btn btn-primary btn-block mdt tdt mround tround mbtn-lg tbtn-lg">Search</button>
+                        </span>
                     </div>
                 </div>
-            </div>
-            <div class="row tight scheduleBoxWrp">
-                <div class="col col-sm-4">
-                    <div class="form-group">
-                        <label for="exampleInputEmail1">First:</label>
-                        <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control" placeholder="First Name" autocomplete="off" TextMode="SingleLine"></asp:TextBox>
+            </div> <!-- row end -->
+            <!-- ADVANCED FILTERS SHOW WITH TOGGLE BUTTON - attribute "data-advtrig" place right after main row -->
+            <div class="col-advanced w100" data-adv="kycsearch">
+                <div class="row med">
+                    <div class="col col-6 col-md-3 col-lg-2 mb-3">
+                        <div class="form-group">
+                            <label for="exampleInputEmail1" class="muted">First Name:</label>
+                            <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control" autocomplete="off" TextMode="SingleLine"></asp:TextBox>
+                        </div>
                     </div>
+                    <div class="col col-6 col-md-3 col-lg-2 mb-3">
+                        <div class="form-group">
+                            <label for="exampleInputEmail1" class="muted">Last Name:</label>
+                            <asp:TextBox ID="txtLast" runat="server" CssClass="form-control" autocomplete="off" TextMode="SingleLine"></asp:TextBox>
+                        </div>
+                    </div>                            
                 </div>
-                <div class="col col-sm-4">
-                    <div class="form-group">
-                        <label for="exampleInputEmail1">Last:</label>
-                        <asp:TextBox ID="txtLast" runat="server" CssClass="form-control" placeholder="Last Name" autocomplete="off" TextMode="SingleLine"></asp:TextBox>
-                    </div>
-                </div>               
-                <div class="col col-sm-4">
-                    <div class="form-group">
-                        <label for="exampleInputEmail1">View:</label>
-                        <asp:DropDownList ID="cboView" runat="server" CssClass="form-control" ClientIDMode="Static">
-                            <asp:ListItem Value="1" Text="Account" Selected="True" />
-                            <asp:ListItem Value="2" Text="Transaction" />
-                        </asp:DropDownList>
-                    </div>
-                </div>               
             </div>
+        </div>
 
-            <button type="button" value="Search" onclick="search(1);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100">Search</button>
+
+            <label for="exampleInputEmail1">View:</label>
+            <asp:DropDownList ID="cboView" runat="server" CssClass="form-control" ClientIDMode="Static">
+                <asp:ListItem Value="1" Text="Account" Selected="True" />
+                <asp:ListItem Value="2" Text="Transaction" />
+            </asp:DropDownList>
 
             <div id="divResult" class="trans_results"></div>   
-        </div>
 
     </div>
 
     <script>
+
+        function expandKYC(element, ID, command) {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/kycRejectPrepare?id=" + ID,
+                    success: function (data) {
+                        var content = "<div class='editModuleBody widget ns'><h2 class='mSleek_title'>Reject KYC</h2>" + data + "</div> </div>  <div class='editModuleFooter'> <a href='javascript:void(0)' onclick='saveKYC(this," + ID + ",2);' class='btn btn-primary'>Reject</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                        overlayBox.setup({
+                            content: content,
+                            width: 600,
+                            customclass: "editModule kycEdit widget-form",
+                            hideX: false,
+                            modal: true,
+                            mobileSleek: true
+                        });
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data,true);
+                    }
+                });
+            });
+
+        }
+
+
+
         var searchTmr;
         function search() {
             head.ready(["jquery"], function () {
@@ -85,7 +122,7 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         document.getElementById("divResult").innerHTML = data;
-                        document.getElementById("divResult").scrollIntoView({ behavior: 'smooth' });
+                        //document.getElementById("divResult").scrollIntoView({ behavior: 'smooth' });
                         qTipLoad();
 
                         clearTimeout(searchTmr);

@@ -780,7 +780,9 @@
                 var selected = cboBank.options[cboBank.selectedIndex];
                 if (selected) {
                     var eye = document.querySelector(".bankAccountDetails");
-                    eye.setAttribute("data-tooltip", "<div class='qTipSmallText'>" + selected.getAttribute('data-description') + "</div>");
+                    if (eye) {
+                        eye.setAttribute("data-tooltip", "<div class='qTipSmallText'>" + selected.getAttribute('data-description') + "</div>");
+                    }
                     qTipLoad();
                 }
             }

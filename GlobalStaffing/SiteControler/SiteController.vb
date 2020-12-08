@@ -557,6 +557,10 @@ Public Class SiteController
     Public Function kycCountryStates() As HttpResponseMessage
         Return SafeFunction(Function() siteKyc.CountryStates(Request))
     End Function
+    <HttpPost> <ActionName("kycRejectPrepare")>
+    Public Function kycRejectPrepare() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.RejectPrepare(Request))
+    End Function
 #End Region
 
 

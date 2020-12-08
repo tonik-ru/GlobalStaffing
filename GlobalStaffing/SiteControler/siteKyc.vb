@@ -89,7 +89,8 @@ Public Class siteKyc
                                     <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span Class='gs_cm_title'>ID: " & R("ID") & "</span>
                                         <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""saveKYC(this," & R("ID") & ",1)"">Approve</a>
-                                        <a href="" javascript:void(0)"" class='gs_cm_item text-danger' onclick=""saveKYC(this," & R("ID") & ", 2)"">Reject</a>
+                                        <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""expandKYC(this," & R("ID") & ", 2)"">Reject</a>
+                                        <a href="" javascript:void(0)"" class='gs_cm_item text-danger' onclick=""saveKYC(this," & R("ID") & ", 2)"">Block</a>
                                     </div>
                                 </div>  
                             </td>
@@ -505,6 +506,37 @@ Public Class siteKyc
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(js.Serialize(list), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function RejectPrepare(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim id As String = ReqParams("id")
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+
+        Dim kyc As KYC = SessionBasket.KYC(id)
+
+        Dim html As New StringBuilder
+        Dim readonlyMode As String = " readonly='readonly'"
+
+        html.Append("<div class='row gEditPopMainRow'>")
+        html.Append("<div class='col-lg-12 col-sm-12'>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>User:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='Justin Sider'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='Turner Inc.'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Reject Reason:</label><div class='col-sm-9'>")
+        html.Append("<select id='cboCoin' name='cboCoin' class='form-control'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
+        html.Append("<option value='1'>Reason 1</option>")
+        html.Append("<option value='2'>Reason 2</option>")
+        html.Append("<option value='3'>Reason 3</option>")
+        html.Append("</select>")
+        html.Append("</div></div>") 'end reason col-sm-9 end form-group row
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end gEditPopMainRow
+
+        res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
         Return res
     End Function
 
