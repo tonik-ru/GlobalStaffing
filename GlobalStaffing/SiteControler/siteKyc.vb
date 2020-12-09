@@ -525,13 +525,17 @@ Public Class siteKyc
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>User:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='Justin Sider'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='Turner Inc.'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Reject Reason:</label><div class='col-sm-9'>")
-        html.Append("<select id='cboCoin' name='cboCoin' class='form-control'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
-        html.Append("<option value='1'>Reason 1</option>")
-        html.Append("<option value='2'>Reason 2</option>")
-        html.Append("<option value='3'>Reason 3</option>")
-        html.Append("</select>")
-        html.Append("</div></div>") 'end reason col-sm-9 end form-group row
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Reject Reasons</span></div>")
+        html.Append("<div class='form-group row'><div class='col-12 columns-count2'>")
+        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk1' name='chk1' value='1'/><label for='chk1'>Bad ID Card (front)</label></div>")
+        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk2' name='chk2' value='1'/><label for='chk2'>Bad ID Card (back)</label></div>")
+        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk3' name='chk3' value='1'/><label for='chk3'>Blurry Selfie</label></div>")
+        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk4' name='chk4' value='1'/><label for='chk4'>Country Doesn't Match ID</label></div>")
+        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk5' name='chk5' value='1'/><label for='chk5'>Bank Statements Not Readable</label></div>")
+        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk6' name='chk6' value='1'/><label for='chk6'>Social Security Number Not Valid</label></div>")
+        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk7' name='chk7' value='1'/><label for='chk7'>ESign Name Doesn't Match</label></div>")
+        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk8' name='chk8' value='1'/><label for='chk8'>Drivers License Expired</label></div>")
+        html.Append("</div></div>") 'end reason col-12
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
