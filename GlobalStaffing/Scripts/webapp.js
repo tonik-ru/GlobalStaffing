@@ -1383,6 +1383,7 @@ function toggleActive(el, parnt, closeonblur, run, slidetoview) {
 var acTmr;
 var gsCTmr;
 var cMoutTmr;
+var hoverContextTmr;
 function gsContextMenu(element, event) {
     // prevents page refresh on input enter key in some cases, will unbind after context menu is closed
     $(document).bind("keydown.gscontext", "form", function (event) {
@@ -1450,7 +1451,7 @@ function gsContextMenu(element, event) {
                         contextScrollbar = Scrollbar.init(context[0]);
                     }
                 });    
-            }
+            }    
         }
         
         if (typeof cb.attr("data-search") != "undefined") {
@@ -1851,6 +1852,10 @@ function gsContextMenu(element, event) {
                         });
                     });
                     cb.unbind("mouseout").bind("mouseout", function (event) {
+                        if (!event.toElement.closest('.userHdr_switch')) {
+                            clearTimeout(hoverContextTmr);
+                        }
+                        
                         clearTimeout(cMoutTmr);
                         cMoutTmr = setTimeout(function () {
                             gsContextMenuClose();
@@ -2570,11 +2575,11 @@ document.addEventListener("DOMContentLoaded", function (event) {
     }
 
 
-    
+
     if (localStorage.switchTabsClick || !!location.hash) {
         let swVal = localStorage.switchTabsClick ? localStorage.switchTabsClick : location.href.match(/\/([a-zA-Z_\-#]+$)/)[1].replace('#', ":");
 
-        /* extract anchor that will scroll the page to and ID element */
+       /* extract anchor that will scroll the page to and ID element */
         let anchor = "";
         let sub = "";
         if (swVal.indexOf("#") > -1) {
@@ -4803,6 +4808,9 @@ function pinCustomer(id, pin, element, popupView) {
     postAjax('/api/Site/usersPinCustomer', { id: id, pin: pin, view: popupView }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
         let d = JSON.parse(data);
+        const searchFieldLogin = document.querySelector('.loginCompanySelect .recSearch');
+        const searchFieldMenu = document.querySelector('.recSearchWrp .recSearch');
+
         if (typeof d.pinned != "undefined") {
             if (view == 0) {
                 x0(".loginCompanyListPinned").innerHTML = d.pinned;
@@ -4818,6 +4826,12 @@ function pinCustomer(id, pin, element, popupView) {
                 x0(".hdr_c_l_unpin").innerHTML = d.unpinned;
             }
         }
+
+        if (searchFieldLogin != null && searchFieldLogin.value) {
+            searchUsers();
+        } else if (searchFieldMenu != null && searchFieldMenu.value) {
+            contextHoverMenuSearch(searchFieldMenu);
+        } 
     }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
         ajaxErrorMulti(data, true);
@@ -5037,12 +5051,23 @@ function fancyScroll() {
     });
 }
 
+function executeHoverContextMenu(event, el) {
+    if (!el.hasClass("active")) {
+        let a = el.attr("data-hover");
+        execute({ dataF: a, dataP: [el, event] });
+    }    
+}
+
 function hoverContextMenus() {
     $("*[data-hover]").hover(function (event) {
         let t = $(this);
-        if (!t.hasClass("active")) {
-            let a = t.attr("data-hover");
-            execute({ dataF: a, dataP: [t, event] });
+        if (t.hasClass('userHdr_switch') || t.closest('.userHdr_switch').length > 0) {
+            clearTimeout(hoverContextTmr);
+            hoverContextTmr = setTimeout(function() {
+                executeHoverContextMenu(event, t);
+            }, 400);     
+        } else {
+            executeHoverContextMenu(event, t);
         }
     });
 }
