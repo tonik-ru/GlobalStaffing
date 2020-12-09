@@ -5992,6 +5992,10 @@ function searchAdvanced(element) {
                     let j_el = $(element);
                     let j_trigCol = j_el.closest("div[class*='col']");
                     let parentRow = j_el.closest(".row");
+                    //let place = "";
+                    //if (targetAdvanced.dataset.place != null) {
+                    //    place = targetAdvanced.dataset.place;
+                    //}
                     if (isDesktop) {
                         parentRow.after(j_ta);
                     } else if (isMobile || isTablet) {

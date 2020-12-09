@@ -19,7 +19,6 @@ a:hover { color: #191727; }
 .modRadioCards > input[type="radio"]:checked + label { border-color: #f5d432; }
 
 /* BACKGROUNDS */
-.bg-lightgrey { background: #f7f7f7; }
 
 /* BORDER */
 .b-primary {border-color: #2e6bf3 !important;}
@@ -47,8 +46,8 @@ a:hover { color: #191727; }
 .btn-primary:hover { color: #fff; background-color: #191727; border-color: #191727; }
 .btn-primary:focus, .btn-primary.focus, .btn-primary:not(:disabled):not(.disabled):active:focus, .btn-primary:not(:disabled):not(.disabled).active:focus, .show > .btn-primary.dropdown-toggle:focus { box-shadow: 0 0 0 0.2rem rgba(210, 205, 169, 0.45); }
 
-.muted { color: #8d929e; }
-.muted > a { color: #8d929e; }
+.muted { color: #6A768B; }
+.muted > a { color: #6A768B; }
 
 /* states */
 .h-primary:hover, .h-primary.active  { background: #FFD527 !important; color: #191727 !important; }

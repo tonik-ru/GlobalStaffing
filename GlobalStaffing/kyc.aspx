@@ -1,23 +1,18 @@
-﻿<%@ Page Title="KYC" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="kyc.aspx.vb" Inherits="GlobalStaffing.kyc1" %>
+﻿<%@ Page Title="KYC Manager" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="kyc.aspx.vb" Inherits="GlobalStaffing.kyc1" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    
-    <div class="page_top_wTabs">
-            <div class="container">
-                <div class="content_title wMod">
-                    <div class="fl cl">
-                        <h2 class="mb-3"><%: Title %></h2>
-                    </div>
-                </div>
-            </div>
-        </div>
-    
-    
+        
     <div class="container page_main clearfix">
 
-        <div class="bg-white borderRadius p25 shadow_m">
-            <div class="row med">
-                <div class="col col-12 col-md-3 mb-3">
-                        <label for="exampleInputEmail1" class="muted">Status:</label>
+        <div class="content_title wMod">
+            <div class="fl cl">
+                <h2 class="mb-3"><%: Title %></h2>
+            </div>
+        </div>
+
+        <div class="bg-white borderRadius shadow-normal mb-3 fl cb w100">
+            <div class="row med p25">
+                <div class="col col-12 col-md-3 mb-3 dmb0">
+                        <label for="exampleInputEmail1" class="muted t-6">Status:</label>
                         <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" ClientIDMode="Static">
                             <asp:ListItem Value="0" Text ="Any" Selected="True" />
                             <asp:ListItem Value="1" Text ="Pending" />
@@ -25,59 +20,58 @@
                             <asp:ListItem Value="3" Text ="Rejected" />
                         </asp:DropDownList>
                 </div>
-                <div class="col col-12 col-md-3 mb-3">
-                        <label for="exampleInputEmail1" class="muted">Flagged:</label>
+                <div class="col col-12 col-md-3 mb-3 dmb0">
+                        <label for="exampleInputEmail1" class="muted t-6">Flagged:</label>
                         <asp:DropDownList ID="cboFlagged" runat="server" CssClass="form-control" ClientIDMode="Static">
                             <asp:ListItem Value="0" Text ="Any" Selected="True" />
                             <asp:ListItem Value="1" Text ="Transaction" />
                             <asp:ListItem Value="2" Text ="Account" />
                         </asp:DropDownList>
                 </div>
-                <div class="col col-6 col-md-3 col-lg-2 mb-3">
-                        <label for="exampleInputEmail1" class="muted">From:</label>
+                <div class="col col-6 col-md-3 col-lg-2 mb-3 dmb0">
+                        <label for="exampleInputEmail1" class="muted t-6">From:</label>
                         <asp:TextBox ID="txtFrom" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off"></asp:TextBox>
                 </div>
-                <div class="col col-6 col-md-3 col-lg-2 mb-3">
-                        <label for="exampleInputEmail1" class="muted">To:</label>
+                <div class="col col-6 col-md-3 col-lg-2 mb-3 dmb0">
+                        <label for="exampleInputEmail1" class="muted t-6">To:</label>
                         <asp:TextBox ID="txtTo" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off"></asp:TextBox>
                 </div>
                 <div class="col col-12 col-md-12 col-lg-2">
                     <div class="w100">
                         <label for="" class="dn ddb">&nbsp;</label>
                         <span class="df flex-vm mdt tdt w100">
-                            <button type="button" value="Search" onclick="searchAdvanced(this);" data-advtrig="kycsearch" class="src_Adv_Trig nowrap svg btn btn-default s__3 mdt tdt dmr-2 mmb-3 tmb-3 AlignCenter" data-tooltip="Advanced Filters" data-ttdevice="desktop"><svg class="icon-angle-down svg-22"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg><span class="dn mdib tdib"> Advanced</span></button>
+                            <button type="button" value="Search" onclick="searchAdvanced(this);" data-advtrig="kycsearch" class="src_Adv_Trig nowrap svg btn btn-default s__3 mdt tdt dmr-2 mmb-3 tmb-3 AlignCenter" data-tooltip="Additional Filters" data-ttdevice="desktop"><svg class="icon-angle-down svg-22 a_all_f_e"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg><span class="dn mdib tdib"> Advanced</span></button>
                             <button type="button" value="Search" onclick="search(1);" class="btn btn-primary btn-block mdt tdt mround tround mbtn-lg tbtn-lg">Search</button>
                         </span>
                     </div>
                 </div>
             </div> <!-- row end -->
             <!-- ADVANCED FILTERS SHOW WITH TOGGLE BUTTON - attribute "data-advtrig" place right after main row -->
-            <div class="col-advanced w100" data-adv="kycsearch">
-                <div class="row med">
-                    <div class="col col-6 col-md-3 col-lg-2 mb-3">
-                        <div class="form-group">
-                            <label for="exampleInputEmail1" class="muted">First Name:</label>
-                            <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control" autocomplete="off" TextMode="SingleLine"></asp:TextBox>
-                        </div>
+            <div class="col-advanced w100 dbg-lightgrey dbt-lightgrey dp25 dpt15" data-adv="kycsearch">
+                <div class="row med mml0 mmr0 tml0 tmr0">
+                    <div class="col col-12">
+                        <span class="fs110 t-6 mb-3 db">Additional Filters</span>
                     </div>
-                    <div class="col col-6 col-md-3 col-lg-2 mb-3">
-                        <div class="form-group">
-                            <label for="exampleInputEmail1" class="muted">Last Name:</label>
-                            <asp:TextBox ID="txtLast" runat="server" CssClass="form-control" autocomplete="off" TextMode="SingleLine"></asp:TextBox>
-                        </div>
+                    <div class="col col-6 col-md-3 col-lg-3 mb-3 dmb0">
+                        <label for="exampleInputEmail1" class="muted t-6">First Name:</label>
+                        <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control" autocomplete="off" TextMode="SingleLine"></asp:TextBox>
+                    </div>
+                    <div class="col col-6 col-md-3 col-lg-3 mb-3 dmb0">
+                        <label for="exampleInputEmail1" class="muted t-6">Last Name:</label>
+                        <asp:TextBox ID="txtLast" runat="server" CssClass="form-control" autocomplete="off" TextMode="SingleLine"></asp:TextBox>
                     </div>                            
                 </div>
             </div>
         </div>
 
 
-            <label for="exampleInputEmail1">View:</label>
+<%--            <label for="exampleInputEmail1">View:</label>
             <asp:DropDownList ID="cboView" runat="server" CssClass="form-control" ClientIDMode="Static">
                 <asp:ListItem Value="1" Text="Account" Selected="True" />
                 <asp:ListItem Value="2" Text="Transaction" />
-            </asp:DropDownList>
+            </asp:DropDownList>--%>
 
-            <div id="divResult" class="trans_results"></div>   
+            <div id="divResult" class="trans_results fl cb w100"></div>   
 
     </div>
 
