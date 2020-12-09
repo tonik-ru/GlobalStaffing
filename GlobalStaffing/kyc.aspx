@@ -122,7 +122,7 @@
                         clearTimeout(searchTmr);
                         searchTmr = setTimeout(function () {
                             //search(type, 0)
-                            refreshTransactions();
+                            //refreshTransactions();
                         }, 30000);
                     },
                     error: function (data) {
