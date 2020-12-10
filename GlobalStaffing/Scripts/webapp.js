@@ -5065,7 +5065,7 @@ function hoverContextMenus() {
             clearTimeout(hoverContextTmr);
             hoverContextTmr = setTimeout(function() {
                 executeHoverContextMenu(event, t);
-            }, 400);     
+            }, 250);     
         } else {
             executeHoverContextMenu(event, t);
         }

@@ -49,9 +49,9 @@
             <!-- ADVANCED FILTERS SHOW WITH TOGGLE BUTTON - attribute "data-advtrig" place right after main row -->
             <div class="col-advanced w100 dbg-lightgrey dbt-lightgrey dp25 dpt15" data-adv="kycsearch">
                 <div class="row med mml0 mmr0 tml0 tmr0">
-                    <div class="col col-12">
+<%--                    <div class="col col-12">
                         <span class="fs110 t-6 mb-3 db">Additional Filters</span>
-                    </div>
+                    </div>--%>
                     <div class="col col-6 col-md-3 col-lg-3 mb-3 dmb0">
                         <label for="exampleInputEmail1" class="muted t-6">First Name:</label>
                         <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control" autocomplete="off" TextMode="SingleLine"></asp:TextBox>
