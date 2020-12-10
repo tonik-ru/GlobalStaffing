@@ -5624,6 +5624,15 @@ var show2faPopup = {
     },
     setup: function (options) {
         head.ready(["jquery"], function () {
+            // overlaybox will pass settings for secondary popup open / replacement
+            if (typeof options.obset == "object") {
+                options = options.obset;
+                for (var propName in options) {
+                    if (options[propName] === null || options[propName] === undefined) {
+                        delete options[propName];
+                    }
+                }
+            }
             set2fa = $.extend({
                 header: "",
                 fields: "",
@@ -5649,7 +5658,6 @@ var show2faPopup = {
                     }
                 },
             }, options);
-            
             if (set2fa.fields != "") {
 
                 var text = set2fa.header;
@@ -5789,7 +5797,6 @@ var show2faPopup = {
                     } else {
                         content = set2fa.content;
                     }
-
 
                     var ob = "<div class='s2fa_bg'></div>";
                     var obc = "<div class='s2fa_box animated zoomIn animated-fast  " + set2fa.customclass + "'>" +
@@ -5942,8 +5949,9 @@ var show2faPopup = {
             });
         }
     }, norun: function () {
+        $('body, html').removeClass('hideScrollBar');
         if ($(".OverlayBoxWrapper").length == 0) {
-            $('body, html').removeClass('hideScrollBar');
+            //$('body, html').removeClass('hideScrollBar');
             localStorage.removeItem('sendAmount');
         }
         loading ? loading.classList.remove("visible") : void 0;

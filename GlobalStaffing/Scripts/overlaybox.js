@@ -1,7 +1,17 @@
-﻿/* Custom Popup Box NEW REUSE IF NEEDED*/
-
+﻿
 /* Universal Function Call to Close the OverlayBox */
 function overlayBoxClose() {
+
+    // if s2fa box was opened ontop of overlaybox and is visible, close that instead
+    let s2fa = false;
+    let ob = false;
+    if ($(".s2fa_box").is(":visible")) { s2fa = true; }
+    if ($(".OverlayBox").is(":visible")) { ob = true; }
+    if (s2fa) {
+        close2fa(false);
+        return false;
+    }
+
     let bodyhtml = $('body, html');
     let body = $('body');
     $('.OverlayBoxBG').remove();
@@ -70,6 +80,20 @@ var overlayBox = {
 
     },
     setup: function (options) {
+        let s2fa = false;
+        let ob = false;
+        if ($(".s2fa_box").is(":visible")) { s2fa = true; }
+        if ($(".OverlayBox").is(":visible")) { ob = true; }
+        //let curSettings = "";
+        //if (ob && !s2fa) { curSettings = settings }
+        /* check if overlaybox is already open and visible, and prefer to use s2fa popup instead to avoid closing the first overlaybox, instead hide it only and can be called back after second popup close */
+        if (ob && !s2fa) {
+            obset = options;
+            show2faPopup.setup({ obset });
+            delete obset;
+            return false;
+        }
+
         // Establish default settings
         settings = $.extend({
             content: null,
@@ -93,6 +117,7 @@ var overlayBox = {
             mobileSleek: false,
             hideX: false
         }, options);
+
 
         /* remember window scroll position */
         winScr = $(window).scrollTop();

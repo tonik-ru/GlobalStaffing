@@ -46,9 +46,9 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .df { display: -webkit-box; display: flex; }
 .dif { display: inline-flex; }
 
-.align-vt {vertical-align:top;}
-.align-vm {vertical-align:middle;}
-.align-vb {vertical-align:bottom;}
+.align-vt {vertical-align:top !important;}
+.align-vm {vertical-align:middle !important;}
+.align-vb {vertical-align:bottom 1;}
 .flex-hc { -webkit-box-align: center; -webkit-align-items: center; align-items: center;  }
 .flex-vm { -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
 .flex-aifs { -webkit-box-align: start; align-items: flex-start; }

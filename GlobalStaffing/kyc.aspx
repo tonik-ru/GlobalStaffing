@@ -77,13 +77,53 @@
 
     <script>
 
-        function expandKYC(element, ID, command) {
+        function expandKYC(element, ID) {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/kycDetails?id=" + ID,
+                    success: function (data) {
+                        var content = "<div class='editModuleBody widget ns'><h2 class='mSleek_title'>KYC Details</h2>" + data + "</div> </div>  <div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Close</a> </div>";
+                        overlayBox.setup({
+                            content: content,
+                            width: 900,
+                            customclass: "editModule kycEdit widget-form",
+                            hideX: false,
+                            modal: true,
+                            mobileSleek: true
+                        });
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data,true);
+                    }
+                });
+            });
+        }
+
+        function kycRules(element, ID) {
+            let active = 0;
+            if (element.checked) { active = 1; }
+            alert("send rule ajax " + ID + " " + active);
+        }
+
+        function kycDetailsTransSearch(ID) {
+            alert("ajax call and return transactions table");
+            let data = "new table";
+            let el_kycDetailsTrans = x0("#kycDetailsTransfers");
+            if (el_kycDetailsTrans) {
+                el_kycDetailsTrans.innerHTML = data;
+            }
+        } 
+         
+        function rejectPrepareKYC(element, ID) {
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
                     url: "/api/Site/kycRejectPrepare?id=" + ID,
                     success: function (data) {
                         var content = "<div class='editModuleBody widget ns'><h2 class='mSleek_title'>Reject KYC</h2>" + data + "</div> </div>  <div class='editModuleFooter'> <a href='javascript:void(0)' onclick='saveKYC(this," + ID + ",2);' class='btn btn-primary'>Reject</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+
                         overlayBox.setup({
                             content: content,
                             width: 600,
@@ -99,8 +139,8 @@
                     }
                 });
             });
-
         }
+
 
 
 
