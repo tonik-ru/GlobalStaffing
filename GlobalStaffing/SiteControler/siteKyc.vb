@@ -34,7 +34,8 @@ Public Class siteKyc
         Else
             html.Append(
                 "<div class='grid_regular borderRadius shadow-normal'>" &
-                "    <Table Class=""cell-valignMiddle"">" &
+                "    <div class=""recSearchWrp mt-4""><span data-icon=""<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>""><svg class=""icon-search-find""><use xlink:href=""/content/icons/icons.svg#icon-search-find""></use></svg></span><input type=""text"" id=""recSearch"" class=""recSearch form-control"" onkeyup=""searchTable('kycDTrans')"" onpaste=""searchTable('kycDTrans')"" placeholder=" & LabelMgr.GetText(LabelMgr.eType.Label, "pSearchApps") & " autocomplete=""off""/></div>" &
+                "    <Table id='kycDTrans' Class=""cell-valignMiddle"">" &
                 "        <thead>" &
                 "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
                 "            <th Class=""text-center d-none d-lg-table-cell"">User</th>" &

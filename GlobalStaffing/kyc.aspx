@@ -71,7 +71,7 @@
                 <asp:ListItem Value="2" Text="Transaction" />
             </asp:DropDownList>--%>
 
-            <div id="divResult" class="trans_results fl cb w100"></div>   
+        <div id="divResult" class="trans_results fl cb w100"></div>   
 
     </div>
 
