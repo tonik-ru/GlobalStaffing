@@ -561,6 +561,10 @@ Public Class SiteController
     Public Function kycRejectPrepare() As HttpResponseMessage
         Return SafeFunction(Function() siteKyc.RejectPrepare(Request))
     End Function
+    <HttpPost> <ActionName("rejectKYC")>
+    Public Function rejectKYC() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.Reject(Request))
+    End Function
     <HttpPost> <ActionName("kycDetails")>
     Public Function kycDetails() As HttpResponseMessage
         Return SafeFunction(Function() siteKyc.Details(Request))

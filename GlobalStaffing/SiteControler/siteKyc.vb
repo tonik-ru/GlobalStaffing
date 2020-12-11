@@ -543,6 +543,15 @@ Public Class siteKyc
         Return res
     End Function
 
+    Public Shared Function Reject(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim id As String = ReqParams("id")
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+
+        Return res
+    End Function
+
     Public Shared Function Details(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 

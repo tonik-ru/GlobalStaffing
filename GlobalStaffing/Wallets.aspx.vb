@@ -106,8 +106,12 @@ Public Class Wallets
         params.Add(New SqlParameter("@recCount", 30))
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
+        Dim marginB As String = ""
+        If DT.Rows.Count > 15 Then
+            marginB = "mb-3"
+        End If
         html.Append("<span class='h6 t-6 mb-3 db mh5 mAlignCenter scaleInSlight'>Recent Transactions</span>")
-        html.Append("<div class='grid_regular w_recenttbl scaleInSlight_2'>")
+        html.Append("<div class='grid_regular w_recenttbl scaleInSlight_2 " & marginB & "'>")
         html.Append(
                     "    <Table Class=""cell-valignMiddle shadow-normal"">" &
                     "        <thead>" &
