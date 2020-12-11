@@ -1043,7 +1043,10 @@ function ajaxErrorMulti(data, scroll) {
             });
         }
     } else {
-        var errorBox = document.querySelector(".divError");
+        var errorBox = document.querySelectorAll(".divError");
+        if (errorBox && errorBox.length == 2) {
+            errorBox = errorBox[1];
+        }
         var prevErFields = document.querySelectorAll(".error");
     }
     prevErFields.forEach((el) => {

@@ -786,9 +786,11 @@ Public Class Login
                 'LoginShowError(C.kycBlockReason)
             End If
 
-            kycTitle.Visible = True
-            kycReason.Visible = True
-            kycSteps.Visible = True
+            kycPageTop.Visible = True
+
+            kycTitle.Visible = kycPageTop.Visible
+            kycReason.Visible = kycPageTop.Visible
+            kycSteps.Visible = kycPageTop.Visible
 
 
             Select Case kycMode
@@ -955,8 +957,7 @@ Public Class Login
 
                         Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, sandboxEnv:=True)
                         Dim userIDpass = V.User.ID
-                        'pending = 111111
-                        userIDpass = 111112
+                        'userIDpass = 111112
                         sumSubToken = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken("uid" & userIDpass)).GetAwaiter.GetResult.Token
                     Catch ex As Exception
                         LoginShowError(ex.ToString)

@@ -369,7 +369,11 @@
         function assignDateFields() {
             var dateFields = document.querySelectorAll(".tinydatepicker-init");
             dateFields.forEach(function (field) {
-                TinyDatePicker(field, { mode: 'dp-below' });
+                let mode = 'dp-below';
+                if (isMobile) {
+                    mode = 'dp-modal';
+                }
+                TinyDatePicker(field, { mode: mode });
             });
         }
 

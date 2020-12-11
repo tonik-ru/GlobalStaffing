@@ -9,11 +9,13 @@
         <a id="gsLogo" runat="server" href="~/" class="gs-logo-login db text-center"><img src="<%=ThemePath %>logo-alt.png" /></a>
 
         <!-- KYC Header and Steps -->
-        <h2 id="kycTitle" runat="server" class="text-center t-6 mb-2 dt w100" visible="false">Account Verification</h2>
-        <div id="kycReason" runat="server" class="kycReason" visible="false"></div>
-        <div id="kycSteps" runat="server" class="kycSteps" visible="false">
-            <span id="kycStepInfo" runat="server" class="kyc_s s1 active"><i></i>Information</span>
-            <span id="kycStepSumSub" runat="server" class="kyc_s s2"><i></i>Identity</span>
+        <div id="kycPageTop" class="kycPageTop mb-r-tl10 mb-r-tr10 tb-r-tl10 tb-r-tr10 mbb-lightgrey tbb-lightgrey" runat="server" visible="false">
+            <h2 id="kycTitle" runat="server" class="text-center t-6 mb-2 dt w100" visible="false">Account Verification</h2>
+            <div id="kycReason" runat="server" class="kycReason" visible="false"></div>
+            <div id="kycSteps" runat="server" class="kycSteps mmb0" visible="false">
+                <span id="kycStepInfo" runat="server" class="kyc_s s1 active"><i></i>Information</span>
+                <span id="kycStepSumSub" runat="server" class="kyc_s s2"><i></i>Identity</span>
+            </div>
         </div>
 
         <div runat="server" id="divError" class="divError">
@@ -399,7 +401,7 @@
 
                     <div class="w100">
 
-                        <div id="divInfo" runat="server" class="form_verify divInfo mw100 borderRadius shadow-normal">
+                        <div id="divInfo" runat="server" class="form_verify divInfo mw100 borderRadius shadow-normal mshadow_n tshadow_n mb-r-0 tb-r-0">
 <%--                            <h4 data-group='accver' onclick="toggleActive(this,'-1', '', '', true)">Personal Information</h4>--%>
                             <div class="form_verify_i">
                                 <h5 class="mt0">User Information</h5>
@@ -488,14 +490,14 @@
                                         <label for="txtAddress2User">Address 2:</label>
                                         <asp:TextBox ID="txtAddress2User" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     </div>
-                                    <div class="row">
-                                        <div class="col-3">
+                                    <div class="row med">
+                                        <div class=" col-4 col-md-3">
                                             <div class="form-group">
                                                 <label for="txtPostalCodeUser">Postal Code:</label>
                                                 <asp:TextBox ID="txtPostalCodeUser" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                             </div>
                                         </div>
-                                        <div class="col-9">
+                                        <div class=" col-8 col-md-9">
                                             <div class="form-group">
                                                 <label for="txtCityUser">City:</label>
                                                 <asp:TextBox ID="txtCityUser" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
@@ -753,7 +755,7 @@
                                 </div>
                             </div>
 
-                            <div id="eSign" class="form_verify_i mt0 pt0">
+                            <div id="eSign" class="form_verify_i mt0 pt0 clearfix">
                                 <h5 class="mt0">Electronic Signature</h5>
                                 <div class="form-group">
                                     <label for="txtFullName">Full Name:</label>
@@ -763,9 +765,9 @@
                                     <label for="txtJobTitle">Job Title:</label>
                                     <asp:TextBox ID="txtJobTitle" runat="server" CssClass="form-control req" placeholder='' ClientIDMode="Static"></asp:TextBox>
                                 </div>
-                                <div class="form-group fl cb w100">
+                                <div class="form-group fl cb w100 mb0">
                                     <div class="area_highlight mb-4">
-                                        <div class="custom-checkbox">
+                                        <div class="custom-checkbox b-r">
                                             <input type="checkbox" name="term" id="term" value="1" class="req" />
                                             <label for="term" class="t-6">I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</label>
                                         </div>
@@ -774,7 +776,7 @@
                             </div>
                         </div> <!-- end divInfo -->
 
-                        <div id="divSumSub" runat="server" class="form_verify mw100 bg-transparent divSumSub" visible="false">
+                        <div id="divSumSub" runat="server" class="form_verify mw100 bg-transparent divSumSub clearfix" visible="false">
                             <div id="sumSubWrap" class="sumSubWrap"></div>
                             <script>
                                 if (v_hKYC != "") {
@@ -783,7 +785,7 @@
                             </script>
                         </div>
 
-                        <div id="divThankyou" runat="server" class="form_verify mw100 bg-white mw100 borderRadius shadow-normal divThankyou" style="display:none">
+                        <div id="divThankyou" runat="server" class="form_verify mw100 bg-white mw100 borderRadius shadow-normal mshadow_n tshadow_n mb-r-0 tb-r-0 divThankyou clearfix" style="display:none">
                             <div class="form_verify_i">
                                 <span class="AlignCenter mt-3"><label class='icon-checkanim' for='check'><div class='check-icon'></div></label></span>
                                 <h3 class="text-center">Thank you for trusting us.</h3>
@@ -792,8 +794,8 @@
                             </div>
                         </div>
 
-                        <div class="kycAction">
-                            <asp:Button id="butKYC" runat="server" Text="Submit For Approval" CssClass="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter mt-5 mb-3"  ClientIDMode="Static" OnClientClick="return submitKyc()"/>
+                        <div class="kycAction mbg-white tbg-white clearfix fl cb w100 mpb40 tpb40">
+                            <asp:Button id="butKYC" runat="server" Text="Submit For Approval" CssClass="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter mt-5 mb-3 mmt-3 mmb-3 tmt-3 tmb-3"  ClientIDMode="Static" OnClientClick="return submitKyc()"/>
                             <a id="kycCancel" href="/?logoff=1" runat="server" class="btn btn-default round AlignCenter">Logout</a>
                         </div>
                 </div> <!-- end w100 -->
@@ -839,7 +841,11 @@
         var dateFields = document.querySelectorAll(".tinydatepicker-init");
             dateFields.forEach(function (field) {
             if (!field.readOnly && !field.disabled) {
-                TinyDatePicker(field, { mode: 'dp-below' });
+                let mode = 'dp-below';
+                if (isMobile) {
+                    mode = 'dp-modal';
+                }
+                TinyDatePicker(field, { mode: mode });
             }
         });
     }

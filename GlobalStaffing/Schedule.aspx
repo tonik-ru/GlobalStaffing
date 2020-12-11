@@ -78,7 +78,11 @@
             head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
                 var dateFields = document.querySelectorAll(".dlhistfld");
                 dateFields.forEach(function (field) {
-                    TinyDatePicker(field, { mode: 'dp-modal' });
+                    let mode = 'dp-below';
+                    if (isMobile) {
+                        mode = 'dp-modal';
+                    }
+                    TinyDatePicker(field, { mode: mode });
                 });
             });
         }

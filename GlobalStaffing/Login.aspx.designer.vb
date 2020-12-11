@@ -32,6 +32,15 @@ Partial Public Class Login
     Protected WithEvents gsLogo As Global.System.Web.UI.HtmlControls.HtmlAnchor
     
     '''<summary>
+    '''kycPageTop control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents kycPageTop As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''kycTitle control.
     '''</summary>
     '''<remarks>
