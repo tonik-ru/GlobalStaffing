@@ -515,6 +515,7 @@ Public Class siteKyc
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim id As String = ReqParams("id")
+        Dim i As Integer = 0
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
 
         Dim kyc As KYC = SessionBasket.KYC(id)
@@ -529,14 +530,10 @@ Public Class siteKyc
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='Turner Inc.'/></div></div>")
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Reject Reasons</span></div>")
         html.Append("<div class='form-group row'><div class='col-12 columns-count2'>")
-        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk1' name='chk1' value='1'/><label for='chk1'>Bad ID Card (front)</label></div>")
-        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk2' name='chk2' value='1'/><label for='chk2'>Bad ID Card (back)</label></div>")
-        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk3' name='chk3' value='1'/><label for='chk3'>Blurry Selfie</label></div>")
-        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk4' name='chk4' value='1'/><label for='chk4'>Country Doesn't Match ID</label></div>")
-        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk5' name='chk5' value='1'/><label for='chk5'>Bank Statements Not Readable</label></div>")
-        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk6' name='chk6' value='1'/><label for='chk6'>Social Security Number Not Valid</label></div>")
-        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk7' name='chk7' value='1'/><label for='chk7'>ESign Name Doesn't Match</label></div>")
-        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk8' name='chk8' value='1'/><label for='chk8'>Drivers License Expired</label></div>")
+        For Each item In SessionBasket.KYCRejectReasons
+            i += 1
+            html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk" & i & "' name='chkReject' value='" & item.Key & "'/><label for='chk" & item.Key & "'></label>" & item.Value & "</div>")
+        Next
         html.Append("</div></div>") 'end reason col-12
 
         html.Append("</div>") 'end col-lg-6 col-sm-12

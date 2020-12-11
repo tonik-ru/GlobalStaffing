@@ -592,6 +592,9 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ApiSecretField As String
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private EmailField As String
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -624,6 +627,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.ApiSecretField, value) <> true) Then
                     Me.ApiSecretField = value
                     Me.RaisePropertyChanged("ApiSecret")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Email() As String
+            Get
+                Return Me.EmailField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.EmailField, value) <> true) Then
+                    Me.EmailField = value
+                    Me.RaisePropertyChanged("Email")
                 End If
             End Set
         End Property
@@ -1397,6 +1413,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         EUR = 9
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        UAH = 10
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _

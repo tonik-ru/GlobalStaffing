@@ -480,8 +480,10 @@ Public Class siteProfiles
             For Each aR As DataRow In rows
                 If Val(aR("exchangeID")) = eExchangeType.BinanceJE Then
                     availCoins = "EUR,GBP"
+                ElseIf Val(aR("exchangeID")) = eExchangeType.Binance Then
+                    availCoins = "USDC,EUR,UAH"
                 Else
-                    availCoins = "USDC"
+                    availCoins = "USDC,EUR"
                 End If
                 html.Append("<option value='" & aR("id") & "' " & If(Profile.withdrawAppID = aR("id"), " selected='selected' ", "") & " data-coin='" & availCoins & "'>" & aR("name") & If(aR("bankName").ToString <> "", " (" & aR("bankName").ToString & ")", "") & "</Option>")
             Next

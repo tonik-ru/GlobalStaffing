@@ -69,6 +69,7 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="ApiKey" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ApiSecret" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Email" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ExchangeApi" nillable="true" type="tns:ExchangeApi" />
@@ -109,6 +110,7 @@
       <xs:enumeration value="XMR" />
       <xs:enumeration value="GBP" />
       <xs:enumeration value="EUR" />
+      <xs:enumeration value="UAH" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Asset" nillable="true" type="tns:Asset" />

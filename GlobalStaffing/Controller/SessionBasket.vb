@@ -3275,6 +3275,20 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Function KYCRejectReasons() As SortedDictionary(Of Integer, String)
+        Dim output As New SortedDictionary(Of Integer, String)
+        output.Add(1, "Bad ID Card (front)")
+        output.Add(2, "Bad ID Card (back)")
+        output.Add(3, "Blurry Selfie")
+        output.Add(4, "Country Doesn't Match ID")
+        output.Add(5, "Bank Statements Not Readable")
+        output.Add(6, "Social Security Number Not Valid")
+        output.Add(7, "ESign Name Doesn't Match")
+        output.Add(8, "Drivers License Expired")
+
+        Return output
+    End Function
+
     Public Shared Function SecretQuestions(Number As Integer) As SortedDictionary(Of Integer, String)
         Dim output As New SortedDictionary(Of Integer, String)
         Select Case Number

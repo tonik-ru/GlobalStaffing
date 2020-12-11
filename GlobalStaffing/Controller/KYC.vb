@@ -10,6 +10,7 @@ Public Class KYC
     Public Property RejectDate As DateTime
     Public Property ApproveDate As DateTime
     Public Property RejectMessage As String
+    Public Property RejectRequest As String
     Public Property Dob As DateTime
     Public Property SSN As String
     Public Property SsnID As String
@@ -75,6 +76,7 @@ Public Class KYC
         Me.RejectDate = Common.ConvertDate(R("rejectDate"))
         Me.ApproveDate = Common.ConvertDate(R("ApproveDate"))
         Me.RejectMessage = Common.ConvertString(R("RejectMessage"))
+        Me.RejectRequest = Common.ConvertString(R("RejectRequest"))
         Me.Dob = Common.ConvertDate(R("Dob"))
         Me.SSN = Common.ConvertString(R("ssn"))
         Me.SsnID = Common.ConvertString(R("SsnID"))
@@ -137,6 +139,7 @@ Public Class KYC
         If ApplicantID <> "" Then params.Add(New SqlParameter("@ApplicantID", ApplicantID))
         If SubmitDate > DateTime.MinValue Then params.Add(New SqlParameter("@submitDate", SubmitDate))
         params.Add(New SqlParameter("@rejectMessage", RejectMessage))
+        params.Add(New SqlParameter("@RejectRequest", RejectRequest))
         params.Add(New SqlParameter("@ssn", SSN))
         params.Add(New SqlParameter("@ssnID", SsnID))
         params.Add(New SqlParameter("@countryCode", CountryCode))
