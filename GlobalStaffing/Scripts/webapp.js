@@ -3299,9 +3299,18 @@ var processAction = {
                 let pass = true;
                 frmFields.each(function () {
                     let f = $(this);
-                    let fnt = f[0].nodeName;
+                    let fjs = f[0];
+                    let fnt = fjs.nodeName;
                     if (fnt == "INPUT") {
-                        if (f.val() == "" && !f[0].disabled) {
+                        if (fjs.id == "txtAmount" || fjs.classList.contains("txtAmount") || fjs.id == "txtAmountInvoice" || fjs.classList.contains("txtAmountInvoice")) {
+                            // is one of the amounts boxes
+                            if (fjs.value == "" || (typeof parseFloat(fjs.value) == "number") && parseFloat(fjs.value) == 0) {
+                                f.addClass("error");
+                                pass = false;
+                                eventListeners(f[0], "error");
+                            }
+                        }
+                        else if (f.val() == "" && !f[0].disabled) {
                             f.addClass("error");
                             pass = false;
                             eventListeners(f[0], "error");
@@ -5024,6 +5033,17 @@ head.ready(["jquery"], function () {
 
 });
 /* Document Ready End */
+
+window.onbeforeunload = function () {
+    let reload = false;
+    if (typeof window.performance != "undefined" && typeof window.performance.navigation != "undefined") {
+        if (window.performance.navigation.type == 1) { reload = true; }
+    }
+    if (!reload) {
+        body.classList.add("leaving");
+    }
+    
+};
 
 /* POSTBACK END REQUEST */
 var prm = Sys.WebForms.PageRequestManager.getInstance();
