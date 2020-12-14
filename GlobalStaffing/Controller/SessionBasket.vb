@@ -3206,6 +3206,90 @@ Public Class SessionBasket
         End If
     End Function
 
+    Public Shared Function MonitorRules() As DataTable
+        Dim key As String = "monitorRules"
+
+        Dim output As DataTable = Nothing
+        output = CType(Web.HttpContext.Current.Items(key), DataTable)
+        If output IsNot Nothing Then
+            Return output
+        End If
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        output = CType(cache.Retrieve(key, False), DataTable)
+
+        If output Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        output = DB.ExecuteDT(CN, "spGetMonitorRules", Nothing)
+                        cache.Insert(key, output, New CreatePolicy(1440, True), True, False)
+                    End Using
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                output = CType(PollForCachedObj(key), DataTable)
+            Catch ex As Exception
+                Throw New Exception("Error getting MonitorRules", ex)
+            End Try
+        End If
+
+        Web.HttpContext.Current.Items(key) = output
+        Return output
+    End Function
+
+    Public Shared Function MonitorAlerts(CustomerID As Integer) As DataSet
+        Dim key As String = "monitorAlerts-" & CustomerID
+
+        Dim output As DataSet = Nothing
+        output = CType(Web.HttpContext.Current.Items(key), DataSet)
+        If output IsNot Nothing Then
+            Return output
+        End If
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        output = CType(cache.Retrieve(key, False), DataSet)
+
+        If output Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CustomerID))
+                        output = DB.ExecuteDS(CN, "spGetMonitorAlerts", params.ToArray)
+
+                        output.Tables(0).TableName = "Rule"
+                        output.Tables(1).TableName = "Transaction"
+                        output.Relations.Add(New DataRelation("Transactions", output.Tables("Rule").Columns("ruleID"), output.Tables("Transaction").Columns("ruleID")))
+                        output.RemotingFormat = SerializationFormat.Binary
+
+                        cache.Insert(key, output, New CreatePolicy(40, True), True, False)
+                    End Using
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                output = CType(PollForCachedObj(key), DataSet)
+            Catch ex As Exception
+                Throw New Exception("Error getting MonitorAlerts", ex)
+            End Try
+        End If
+
+        Web.HttpContext.Current.Items(key) = output
+        Return output
+    End Function
+
     Public Shared Property KYC(ID As Long) As KYC
         Get
             Dim key As String = "kyc" & ID
@@ -3236,6 +3320,7 @@ Public Class SessionBasket
                             Using CN
                                 Dim DS = DB.ExecuteDS(CN, "spGetKYC", params.ToArray)
                                 DS.Relations.Add(New DataRelation("Docs", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("kycID")))
+                                DS.Tables(2).TableName = "WhiteListRules"
                                 If DS.Tables(0).Rows.Count = 0 Then
                                     output = New KYC
                                     cache.Insert(key, output, New CreatePolicy(10, True), True, False)

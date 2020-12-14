@@ -3,6 +3,7 @@
 <Serializable>
 Public Class KYC
     Public Property ID As Long
+    Public Property MasterUserKycID As Long
     Public Property ApplicantID As String
     Public Property SubmittedOn As DateTime 'used as readOnly from database
     Public Property SubmitDate As DateTime 'used as writeOnly from login page
@@ -44,6 +45,7 @@ Public Class KYC
     Public Property OperatingAddress As String
     Public Property Documents As New List(Of KYCdoc)
     Public Property IsDocumentsLoaded As Boolean
+    Public Property WhiteListRules As New List(Of DataItem)
 
     Public Property FirstName As String
     Public Property LastName As String
@@ -55,6 +57,7 @@ Public Class KYC
 
     Public Property UserID As Integer
     Public Property CustomerID As Integer
+    Public Property BusinessAccountType As Integer
 
     Public Property EmailVerificationCode As String
     Public Property MobileVerificationCode As String
@@ -70,6 +73,7 @@ Public Class KYC
 
     Public Sub New(R As DataRow)
         Me.ID = R("id")
+        Me.MasterUserKycID = Common.ConvertLong(R("masterUserKycID"))
         Me.ApplicantID = R("ApplicantID").ToString
         Me.CreateDate = Common.ConvertDate(R("createDate"))
         Me.SubmittedOn = Common.ConvertDate(R("submitDate"))
@@ -111,8 +115,13 @@ Public Class KYC
         Documents = R.GetChildRows("Docs").Select(Function(x) New KYCdoc(x)).ToList
         IsDocumentsLoaded = Documents.Count > 0 AndAlso Documents(0).IsImageLoaded
 
+        WhiteListRules = R.Table.DataSet.Tables("WhiteListRules").Select("customerID = " & Me.CustomerID).
+                Select(Function(x) New DataItem() With {.ID = x("ruleID"),
+                                                        .Value = x("whitelistDate")}).ToList
+
         Me.UserID = R("userID")
-        Me.customerID = Common.ConvertInteger(R("customerID"))
+        Me.CustomerID = Common.ConvertInteger(R("customerID"))
+        Me.businessAccountType = Common.ConvertInteger(R("businessAccountType"))
         Me.FirstName = R("fname").ToString
         Me.LastName = R("lname").ToString
         Me.EmailAddress = R("emailAddress").ToString
@@ -192,6 +201,106 @@ Public Class KYC
             Return "n/a"
         End If
     End Function
+
+    Public ReadOnly Property IncomeSourceText As String
+        Get
+            Select Case IncomeSource
+                Case 1 : Return "Salary/Earnings"
+                Case 2 : Return "Personal Savings"
+                Case 3 : Return "Pensions"
+                Case 4 : Return "Inheritance"
+                Case 5 : Return "Investment"
+                Case 6 : Return "Other"
+                Case Else : Return "missing"
+            End Select
+        End Get
+    End Property
+    Public ReadOnly Property AccountPurposeText As String
+        Get
+            Select Case AccountPurpose
+                Case 1 : Return "Long-term savings"
+                Case 2 : Return "Short-term savings"
+                Case 3 : Return "Retirement Investments"
+                Case 4 : Return "Short-term Investments"
+                Case 5 : Return "Long-term Investments"
+                Case 6 : Return "Coin Exchange"
+                Case 7 : Return "Trading"
+                Case Else : Return "missing"
+            End Select
+        End Get
+    End Property
+    Public ReadOnly Property DepositNumberText As String
+        Get
+            Select Case DepositNumber
+                Case 1 : Return "0-2"
+                Case 2 : Return "3-5"
+                Case 3 : Return "6-10"
+                Case 4 : Return "11-20"
+                Case 5 : Return "21-30"
+                Case 6 : Return "31+"
+                Case Else : Return "missing"
+            End Select
+        End Get
+    End Property
+    Public ReadOnly Property DepositVolumeText As String
+        Get
+            Select Case DepositVolume
+                Case 1 : Return "$0 - $100"
+                Case 2 : Return "$100 - $500"
+                Case 3 : Return "$500 - $1,000"
+                Case 4 : Return "$1,000 - $5,000"
+                Case 5 : Return "$5,000 - $10,000"
+                Case 6 : Return "$10,000 - $30,000"
+                Case 7 : Return "$30,000 - $50,000"
+                Case 8 : Return "$50,000+"
+                Case Else : Return "missing"
+            End Select
+        End Get
+    End Property
+    Public ReadOnly Property WithdrawNumberText As String
+        Get
+            Select Case WithdrawNumber
+                Case 1 : Return "0-2"
+                Case 2 : Return "3-5"
+                Case 3 : Return "6-10"
+                Case 4 : Return "11-20"
+                Case 5 : Return "21-30"
+                Case 6 : Return "31+"
+                Case Else : Return "missing"
+            End Select
+        End Get
+    End Property
+    Public ReadOnly Property WithdrawVolumeText As String
+        Get
+            Select Case WithdrawVolume
+                Case 1 : Return "$0 - $100"
+                Case 2 : Return "$100 - $500"
+                Case 3 : Return "$500 - $1,000"
+                Case 4 : Return "$1,000 - $5,000"
+                Case 5 : Return "$5,000 - $10,000"
+                Case 6 : Return "$10,000 - $30,000"
+                Case 7 : Return "$30,000 - $50,000"
+                Case 8 : Return "$50,000+"
+                Case Else : Return "missing"
+            End Select
+        End Get
+    End Property
+    Public ReadOnly Property CompanyTypeText As String
+        Get
+            Select Case CompanyType
+                Case 1 : Return "General Partnership"
+                Case 2 : Return "For-profit Corporation (Inc)"
+                Case 3 : Return "Limited Company"
+                Case 4 : Return "Limited Liability Company (LLC)"
+                Case 5 : Return "Limited Liability Partnership (LLP)"
+                Case 6 : Return "Limited Partnership (LP)"
+                Case 7 : Return "Non-profit Corporation"
+                Case 8 : Return "Sole Proprietorship"
+                Case 9 : Return "Other"
+                Case Else : Return "missing"
+            End Select
+        End Get
+    End Property
 
     Public Sub GenerateVerificationCode(AllowLetters As Boolean)
         Me.EmailVerificationCode = RandomCode(AllowLetters)

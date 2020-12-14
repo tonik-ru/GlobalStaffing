@@ -77,11 +77,11 @@
 
     <script>
 
-        function expandKYC(element, ID) {
+        function expandKYC(element, ID, customerID) {
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/kycDetails?id=" + ID,
+                    url: "/api/Site/kycDetails?id=" + ID + "&customerID=" + customerID,
                     success: function (data) {
                         var content = "<div class='editModuleBody widget ns'><h2 class='mSleek_title'>KYC Details</h2>" + data + "</div> </div>  <div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Close</a> </div>";
                         overlayBox.setup({
@@ -107,13 +107,26 @@
             alert("send rule ajax " + ID + " " + active);
         }
 
-        function kycDetailsTransSearch(ID) {
-            alert("ajax call and return transactions table");
-            let data = "new table";
-            let el_kycDetailsTrans = x0("#kycDetailsTransfers");
-            if (el_kycDetailsTrans) {
-                el_kycDetailsTrans.innerHTML = data;
-            }
+        function kycDetailsTransSearch(customerID) {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/kycMonitorAlerts?customerID=" + customerID,
+                    data: $(document.forms["frmEdit"]).serialize(),
+                    success: function (data) {
+                        let el_kycDetailsTrans = x0("#kycDetailsTransfers");
+                        if (el_kycDetailsTrans) {
+                            el_kycDetailsTrans.innerHTML = data;
+                        }
+                        else
+                            el_kycDetailsTrans.innerHTML = '';
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data,true);
+                    }
+                });
+            });
         } 
          
         function rejectPrepareKYC(element, ID) {

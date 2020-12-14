@@ -470,7 +470,7 @@
                                                 <asp:ListItem Value="3" Text="Pensions" />
                                                 <asp:ListItem Value="4" Text="Inheritance" />
                                                 <asp:ListItem Value="5" Text="Investment" />
-                                                <asp:ListItem Value="9" Text="Other" />
+                                                <asp:ListItem Value="6" Text="Other" />
                                             </asp:DropDownList>
                                         </div>
                                     </div>

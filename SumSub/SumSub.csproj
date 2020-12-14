@@ -4,7 +4,7 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{2B84201D-5BE5-4278-8244-2C368E2B8870}</ProjectGuid>
+    <ProjectGuid>{C20C2127-1562-440D-BDEB-8F996B204EFC}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>SumSub</RootNamespace>

@@ -569,6 +569,11 @@ Public Class SiteController
     Public Function kycDetails() As HttpResponseMessage
         Return SafeFunction(Function() siteKyc.Details(Request))
     End Function
+    <HttpPost> <ActionName("kycMonitorAlerts")>
+    Public Function kycMonitorAlerts() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.GetMonitorAlerts(Request))
+    End Function
+
 #End Region
 
 

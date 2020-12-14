@@ -896,7 +896,7 @@ Public Class Login
                     txtSSN.ReadOnly = True
                 End If
 
-                If kycMode = eKYCMode.User Then
+                If kycMode = eKYCMode.User OrElse KYC.BusinessAccountType = 0 Then
                     cboCountryUser.SelectedValue = KYC.CountryCode
                     If KYC.CountryCode <> "" Then
                         cboCountry_SelectedIndexChanged(cboCountryUser, EventArgs.Empty)
