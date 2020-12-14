@@ -172,10 +172,10 @@
     }
 
     function gcAmountDD() {
-        var txtAmount = document.getElementById("txtAmount");
-        var gcAmountDropdown = document.getElementById("gcAmountDropdown");
+        let txtAmount = document.getElementById("txtAmount");
+        let gcAmountDropdown = document.getElementById("gcAmountDropdown");
         txtAmount.value = gcAmountDropdown.value;
-        calculateTotal(txtAmount);
+        txtAmount.onchange();
     }
 
     function confirmGC() {
