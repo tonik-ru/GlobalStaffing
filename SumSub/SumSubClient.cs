@@ -683,27 +683,26 @@ namespace SumSub
             var oldprot = ServicePointManager.SecurityProtocol;
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            var client = new HttpClient
+            using (var client = new HttpClient {BaseAddress = new Uri(_sumsubBaseUrl)})
             {
-                BaseAddress = new Uri(_sumsubBaseUrl)
-            };
-            client.DefaultRequestHeaders.Add("X-App-Token", _sumsubAppToken);
-            client.DefaultRequestHeaders.Add("X-App-Access-Sig", signature);
-            client.DefaultRequestHeaders.Add("X-App-Access-Ts", ts.ToString());
+                client.DefaultRequestHeaders.Add("X-App-Token", _sumsubAppToken);
+                client.DefaultRequestHeaders.Add("X-App-Access-Sig", signature);
+                client.DefaultRequestHeaders.Add("X-App-Access-Ts", ts.ToString());
 
-            var response = await client.PostAsync(url, requestBody.Content).ConfigureAwait(false);
-            ServicePointManager.SecurityProtocol = oldprot;
+                var response = await client.PostAsync(url, requestBody.Content).ConfigureAwait(false);
+                ServicePointManager.SecurityProtocol = oldprot;
 
-            if (!response.IsSuccessStatusCode)
-            {
-                // https://developers.sumsub.com/api-reference/#errors
-                // If an unsuccessful answer is received, please log the value of the "correlationId" parameter.
-                // Then perhaps you should throw the exception. (depends on the logic of your code)
+                if (!response.IsSuccessStatusCode)
+                {
+                    // https://developers.sumsub.com/api-reference/#errors
+                    // If an unsuccessful answer is received, please log the value of the "correlationId" parameter.
+                    // Then perhaps you should throw the exception. (depends on the logic of your code)
 
-                throw new Exception(ContentToString(response.Content));
+                    throw new Exception(ContentToString(response.Content));
+                }
+
+                return response;
             }
-
-            return response;
         }
 
         private async Task<HttpResponseMessage> SendGet(string url)
@@ -711,26 +710,25 @@ namespace SumSub
             long ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            var client = new HttpClient
+            using (var client = new HttpClient { BaseAddress = new Uri(_sumsubBaseUrl) })
             {
-                BaseAddress = new Uri(_sumsubBaseUrl)
-            };
-            client.DefaultRequestHeaders.Add("X-App-Token", _sumsubAppToken);
-            client.DefaultRequestHeaders.Add("X-App-Access-Sig", CreateSignature(ts, HttpMethod.Get, url, null));
-            client.DefaultRequestHeaders.Add("X-App-Access-Ts", ts.ToString());
+                client.DefaultRequestHeaders.Add("X-App-Token", _sumsubAppToken);
+                client.DefaultRequestHeaders.Add("X-App-Access-Sig", CreateSignature(ts, HttpMethod.Get, url, null));
+                client.DefaultRequestHeaders.Add("X-App-Access-Ts", ts.ToString());
 
-            var response = await client.GetAsync(url).ConfigureAwait(false);
+                var response = await client.GetAsync(url).ConfigureAwait(false);
 
-            if (!response.IsSuccessStatusCode)
-            {
-                // https://developers.sumsub.com/api-reference/#errors
-                // If an unsuccessful answer is received, please log the value of the "correlationId" parameter.
-                // Then perhaps you should throw the exception. (depends on the logic of your code)
+                if (!response.IsSuccessStatusCode)
+                {
+                    // https://developers.sumsub.com/api-reference/#errors
+                    // If an unsuccessful answer is received, please log the value of the "correlationId" parameter.
+                    // Then perhaps you should throw the exception. (depends on the logic of your code)
 
-                throw new Exception(ContentToString(response.Content));
+                    throw new Exception(ContentToString(response.Content));
+                }
+
+                return response;
             }
-
-            return response;
         }
 
         private async Task<HttpResponseMessage> SendRequest(string url, HttpRequestMessage requestBody)
@@ -740,24 +738,26 @@ namespace SumSub
             var oldprot = ServicePointManager.SecurityProtocol;
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            var client = new HttpClient();
-            client.DefaultRequestHeaders.Add("X-App-Token", _sumsubAppToken);
-            client.DefaultRequestHeaders.Add("X-App-Access-Sig", signature);
-            client.DefaultRequestHeaders.Add("X-App-Access-Ts", ts.ToString());
-            requestBody.RequestUri = new Uri(_sumsubBaseUrl + url);
-            var response = await client.SendAsync(requestBody).ConfigureAwait(false);
-            ServicePointManager.SecurityProtocol = oldprot;
-
-            if (!response.IsSuccessStatusCode)
+            using (var client = new HttpClient())
             {
-                // https://developers.sumsub.com/api-reference/#errors
-                // If an unsuccessful answer is received, please log the value of the "correlationId" parameter.
-                // Then perhaps you should throw the exception. (depends on the logic of your code)
+                client.DefaultRequestHeaders.Add("X-App-Token", _sumsubAppToken);
+                client.DefaultRequestHeaders.Add("X-App-Access-Sig", signature);
+                client.DefaultRequestHeaders.Add("X-App-Access-Ts", ts.ToString());
+                requestBody.RequestUri = new Uri(_sumsubBaseUrl + url);
+                var response = await client.SendAsync(requestBody).ConfigureAwait(false);
+                ServicePointManager.SecurityProtocol = oldprot;
 
-                throw new Exception(ContentToString(response.Content));
+                if (!response.IsSuccessStatusCode)
+                {
+                    // https://developers.sumsub.com/api-reference/#errors
+                    // If an unsuccessful answer is received, please log the value of the "correlationId" parameter.
+                    // Then perhaps you should throw the exception. (depends on the logic of your code)
+
+                    throw new Exception(ContentToString(response.Content));
+                }
+
+                return response;
             }
-
-            return response;
         }
 
         private string CreateSignature(long ts, HttpMethod httpMethod, string path, byte[] body)
