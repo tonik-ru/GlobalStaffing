@@ -958,7 +958,7 @@ Public Class Login
                         Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, sandboxEnv:=True)
                         Dim userIDpass = V.User.ID
                         'userIDpass = 111112
-                        sumSubToken = Threading.Tasks.Task.Run(Async Function() Await sumSubClient.GetAccessToken("uid" & userIDpass)).GetAwaiter.GetResult.Token
+                        sumSubToken = sumSubClient.GetAccessToken("uid" & userIDpass).Token
                     Catch ex As Exception
                         LoginShowError(ex.ToString)
                         sumSubToken = "ERROR"

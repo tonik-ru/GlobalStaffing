@@ -4,7 +4,7 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{C20C2127-1562-440D-BDEB-8F996B204EFC}</ProjectGuid>
+    <ProjectGuid>{2B84201D-5BE5-4278-8244-2C368E2B8870}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>SumSub</RootNamespace>
@@ -36,6 +36,7 @@
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Web" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -44,13 +45,20 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Enums\DocumentTypes.cs" />
+    <Compile Include="Enums\RiskLevel.cs" />
     <Compile Include="Models\AccessToken.cs" />
+    <Compile Include="Models\AddingIdDocumentResp.cs" />
     <Compile Include="Models\Addresses.cs" />
     <Compile Include="Models\Applicant.cs" />
     <Compile Include="Models\CreateApplicantModel.cs" />
+    <Compile Include="Models\DocumentMetadata.cs" />
     <Compile Include="Models\ErrorDetails.cs" />
     <Compile Include="Models\Info.cs" />
     <Compile Include="Models\Metadata.cs" />
+    <Compile Include="Models\RequiredIdDocs.cs" />
+    <Compile Include="Models\RiskLevelResp.cs" />
+    <Compile Include="Models\WebHookResult.cs" />
     <Compile Include="SumSubClient.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

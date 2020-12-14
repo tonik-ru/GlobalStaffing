@@ -323,23 +323,23 @@ Public Class Form1
         txtSecretKeyID.Text = id.EncodedKey
     End Sub
 
-        Private Async Sub ButtonCreateApplicant_Click(sender As Object, e As EventArgs) Handles ButtonCreateApplicant.Click
+    Private Async Sub ButtonCreateApplicant_Click(sender As Object, e As EventArgs) Handles ButtonCreateApplicant.Click
 
         Try
             Dim appToken = "tst:EwEG5o0UU0KJCIbmxFpCv6vI.HQaZBEYCiPyybOYm0WDdyVW2CxLZpkD1"
             Dim appSecret = "M2czq7Z48FU5B5YYoWIt6u0GVXWMhUf2"
 
-            Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, sandboxEnv := True)
+            Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, sandboxEnv:=True)
 
             Dim applicant As SumSub.Models.CreateApplicantModel = New SumSub.Models.CreateApplicantModel()
 
             applicant.Email = "Bob@gmail.com"
-            applicant.ExternalUserId = $"USER_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}"
+            applicant.ExternalUserId = $"USER_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}" ' USER_1607957319
             applicant.Info = New SumSub.Models.Info() With {
                                 .FirstName = "Bob",
                                 .LastName = "Marley",
                                 .Dob = "2000-09-25",
-                                .Addresses =  New List(Of SumSub.Models.Addresses)
+                                .Addresses = New List(Of SumSub.Models.Addresses)
                 }
 
 
@@ -352,12 +352,40 @@ Public Class Form1
             applicant.Metadata = New List(Of SumSub.Models.Metadata)
             applicant.Metadata.Add(New SumSub.Models.Metadata With {.Key = "SomeMeta1", .Value = "SomeValue1"})
             applicant.Metadata.Add(New SumSub.Models.Metadata With {.Key = "SomeMeta2", .Value = "SomeValue2"})
-            Dim result = Await sumSubClient.CreateApplicant(applicant)
-            Dim id = result.Id ' 5fbd524b5584b520edb00012
-            Dim token = Await sumSubClient.GetAccessToken(id)
+            Dim result = sumSubClient.CreateApplicant(applicant)
+            'Dim id = result.Id ' 5fd77b53824e5b0009661262
+            Dim id = "5fd77b53824e5b0009661262"
+            Dim token = Await sumSubClient.GetAccessTokenAsync(id)
 
+            Dim getRequiredIdDocsResp = Await sumSubClient.GetRequiredIdDocsAsync(id)
+            Dim changingRequiredDocumentSetLevel = Await sumSubClient.ChangingRequiredDocumentSetLevelAsync(id, "basic-kyc-level")
+
+            Dim documentMetadata = New SumSub.Models.DocumentMetadata With {.IdDocType = SumSub.Enums.DocumentTypes.PASSPORT, .Country = "GBR", .FirstName = "Bob", .LastName = "Marley"}
+            Dim imageData = "D:\1.jpg"
+
+            Dim addingIdDocument = Await sumSubClient.AddingIdDocumentAsync(id, documentMetadata, imageData)
+
+            Dim getApplicantData = Await sumSubClient.GetApplicantDataAsync(id)
+
+            Dim externalUserId = "USER_1607957319"
+            Dim getApplicantDataByUser = Await sumSubClient.GetApplicantDataByUserAsync(externalUserId)
+
+            applicant.Info.FirstName = "Bobbiiee"
+            Dim changingApplicantDataAsync = Await sumSubClient.ChangingApplicantDataAsync(applicant.Info, id , "lastName,dob")
+
+            Dim requestingAnApplicantReCheck = Await sumSubClient.RequestingAnApplicantReCheckAsync(id, "strange")
+            Dim requestingAnApplicantReCheckWithDifferentVerificationType = Await sumSubClient.RequestingAnApplicantReCheckWithDifferentVerificationTypeAsync(id, "123")
+            'Dim gettingDocumentImages = Await sumSubClient.GettingDocumentImagesAsync()
+
+            Dim addingAnApplicantToBlacklist = Await sumSubClient.AddingAnApplicantToBlacklistAsync(id, "strangeForBL")
+            Dim resettingAnApplicant = Await sumSubClient.ResettingAnApplicantAsync(id)
+            Dim changingTopLevelInfoAsync = Await sumSubClient.ChangingTopLevelInfoAsync(id, email := "booobie1@gmail.com")
+
+            Dim applicantsForAdd = New List(Of SumSub.Models.CreateApplicantModel)
+            applicantsForAdd.Add(applicant)
+            Dim importApplicants = Await sumSubClient.ImportApplicantsAsync(applicantsForAdd)
             'status
-            Dim status = Await sumSubClient.GetApplicantStatus(id)
+            Dim status = sumSubClient.GetApplicantStatus(id)
         Catch ex As Exception
             Dim msg = ex.Message
         End Try

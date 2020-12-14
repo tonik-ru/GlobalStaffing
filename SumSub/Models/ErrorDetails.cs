@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace SumSub.Models
+﻿namespace SumSub.Models
 {
     public class ErrorDetails
     {

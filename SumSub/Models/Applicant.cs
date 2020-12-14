@@ -14,6 +14,7 @@ namespace SumSub.Models
         public RequiredIdDocs RequiredIdDocs { get; set; }
         public Review Review { get; set; }
         public string Type { get; set; }
+        public List<Metadata> Metadata { get; set; }
     }
 
     public class RequiredIdDocs
@@ -26,13 +27,25 @@ namespace SumSub.Models
     {
         public string IdDocSetType { get; set; }
         public List<string> Types { get; set; }
+        public List<string> SubTypes { get; set; }
+        public List<Field> Fields { get; set; }
         public string VideoRequired { get; set; }
+    }
+
+    public class Field
+    {
+        public string Name { get; set; }
+        public bool Required { get; set; }
     }
 
     public class Review
     {
+        public string ReviewId { get; set; }
         public bool Reprocessing { get; set; }
         public string CreateDate { get; set; }
         public string ReviewStatus { get; set; }
+        public int NotificationFailureCnt { get; set; }
+        public int Priority { get; set; }
+        public bool AutoChecked { get; set; }
     }
 }
