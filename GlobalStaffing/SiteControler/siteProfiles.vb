@@ -476,7 +476,7 @@ Public Class siteProfiles
         Else
             availCoins = ""
 
-            rows = SessionBasket.Apps.Select("(exchangeID > 0 and isnull(bankID,'') <> '') or exchangeID = 7")
+            rows = SessionBasket.Apps.Select("(exchangeID > 0 and isnull(bankID,'') <> '') or exchangeID in (1,7)")
             For Each aR As DataRow In rows
                 If Val(aR("exchangeID")) = eExchangeType.BinanceJE Then
                     availCoins = "EUR,GBP"
