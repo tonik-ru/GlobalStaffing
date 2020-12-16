@@ -91,7 +91,9 @@ Public Class Global_asax
 
                     Web.HttpContext.Current.Items("sessionExpire") = 1
                     SessionBasket.Visitor.RecordLogoff()
-                ElseIf Request.Url.AbsolutePath.ToLower.StartsWith("/api/site/") = False AndAlso Request.Params("action") = "" Then
+                ElseIf Request.Url.AbsolutePath.ToLower.StartsWith("/api/site/") = False AndAlso
+                        Request.Url.AbsolutePath.ToLower.StartsWith("/api/sumsub/") = False AndAlso
+                    Request.Params("action") = "" Then
                     Context.Session.Item("hit") = Now
 
                     If SessionBasket.CurrentVisitor.User Is Nothing Then
@@ -99,7 +101,7 @@ Public Class Global_asax
                     End If
                 End If
 
-                If Request.Url.AbsolutePath.Contains("/api/Site/") OrElse Request.Params("action") <> "" Then
+                If Request.Url.AbsolutePath.StartsWith("/api/Site/") OrElse Request.Url.AbsolutePath.StartsWith("/api/SumSub/") OrElse Request.Params("action") <> "" Then
                     'REST API called
                     If Request.Url.AbsolutePath = "/api/Site/usersChangeGroup" OrElse Request.Url.AbsolutePath = "/api/Site/usersPinCustomer" Then
                         'this API only need USER.  Customer not set yet

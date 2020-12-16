@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -665,6 +662,7 @@
     <Compile Include="Controller\ReservePoolMgr.vb" />
     <Compile Include="Controller\RightSignatureController.vb" />
     <Compile Include="Controller\SmsController.vb" />
+    <Compile Include="Controller\SumSubController.vb" />
     <Compile Include="Controller\Theme.vb" />
     <Compile Include="Controller\WalletBalance.vb" />
     <Compile Include="Controller\WalletPoolMgr.vb" />

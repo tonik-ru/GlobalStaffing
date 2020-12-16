@@ -1,4 +1,6 @@
-﻿namespace SumSub.Models
+﻿using System.Collections.Generic;
+
+namespace SumSub.Models
 {
     public class WebHookResult
     {
@@ -16,5 +18,7 @@
     public class Reviewresult
     {
         public string ReviewAnswer { get; set; }
+        public string ReviewRejectType { get; set; }
+        public List<string> RejectLabels { get; set; }
     }
 }
