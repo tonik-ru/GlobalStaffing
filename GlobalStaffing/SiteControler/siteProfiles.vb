@@ -481,7 +481,7 @@ Public Class siteProfiles
                 If Val(aR("exchangeID")) = eExchangeType.BinanceJE Then
                     availCoins = "EUR,GBP"
                 ElseIf Val(aR("exchangeID")) = eExchangeType.Binance Then
-                    availCoins = "USDC,EUR,UAH"
+                    availCoins = "USDC,EUR,UAH,GBP"
                 Else
                     availCoins = "USDC,EUR"
                 End If
@@ -803,9 +803,9 @@ Public Class siteProfiles
             End If
 
             If TypeID = eDestinationProfileType.Withdraw Then 'wallet / withdrawal
-                If exchangeID = eExchangeType.BinanceJE Then
+                If exchangeID = eExchangeType.BinanceJE OrElse exchangeID = eExchangeType.Binance Then
                     Select Case CoinCode.ToLower
-                        Case "eur", "gbp"
+                        Case "eur", "gbp", "uah"
                             'good to go
                         Case Else
                             errors.Add(New DataItem With {.ID = "cboCoin", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "invalidFiat")})
