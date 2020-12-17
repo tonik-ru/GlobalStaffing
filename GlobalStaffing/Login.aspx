@@ -500,7 +500,8 @@
                                             <div class=" col-8 col-md-6" id="divStateUser" runat="server">
                                                 <div class="form-group">
                                                     <label for="cboStateUser">State:</label>
-                                                    <asp:DropDownList ID="cboStateUser" runat="server" CssClass="form-control req cboState" ClientIDMode="Static"></asp:DropDownList>
+                                                    <select ID="cboStateUser" runat="server" Class="form-control req cboState" ></select>
+                                                    <asp:HiddenField ID="hStateUser" runat="server" ClientIDMode="Static" />
                                                 </div>
                                             </div>
                                             <div class=" col-4 col-md-6">
@@ -682,7 +683,8 @@
                                             <div class="col-6" id="divStateBus" runat="server">
                                                 <div class="form-group">
                                                     <label for="cboStateBus">State:</label>
-                                                    <asp:DropDownList ID="cboStateBus" runat="server" CssClass="form-control req cboState" ClientIDMode="Static"></asp:DropDownList>
+                                                    <select id="cboStateBus" runat="server" Class="form-control req cboState"></select>
+                                                    <asp:HiddenField ID="hStateBus" runat="server" />
                                                 </div>
                                             </div>
                                             <div class="col-6">

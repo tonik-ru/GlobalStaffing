@@ -906,7 +906,7 @@ Public Class Login
                     txtAddress1User.Text = KYC.Address1
                     txtAddress2User.Text = KYC.Address2
                     txtCityUser.Text = KYC.City
-                    cboStateUser.SelectedValue = KYC.State
+                    cboStateUser.Value = KYC.State
                     txtPostalCodeUser.Text = KYC.PostalCode
                 Else
                     cboCountryBus.SelectedValue = KYC.CountryCode
@@ -916,7 +916,7 @@ Public Class Login
                     txtAddress1Bus.Text = KYC.Address1
                     txtAddress2Bus.Text = KYC.Address2
                     txtCityBus.Text = KYC.City
-                    cboStateBus.SelectedValue = KYC.State
+                    cboStateBus.Value = KYC.State
                     txtPostalCodeBus.Text = KYC.PostalCode
                 End If
 
@@ -1042,7 +1042,7 @@ Public Class Login
                 KYC.Address1 = txtAddress1User.Text
                 KYC.Address2 = txtAddress2User.Text
                 KYC.City = txtCityUser.Text
-                KYC.State = cboStateUser.SelectedValue
+                KYC.State = hStateUser.Value
                 KYC.PostalCode = txtPostalCodeUser.Text
 
                 KYC.Occupation = txtOccupation.Text
@@ -1082,7 +1082,7 @@ Public Class Login
                     KYC.Address1 = txtAddress1Bus.Text
                     KYC.Address2 = txtAddress2Bus.Text
                     KYC.City = txtCityBus.Text
-                    KYC.State = cboStateBus.SelectedValue
+                    KYC.State = hStateBus.Value
                     KYC.PostalCode = txtPostalCodeBus.Text
 
                     KYC.OperatingAddress = txtOperatingAddress.Text
@@ -1147,27 +1147,21 @@ Public Class Login
     End Sub
 
     Private Sub cboCountry_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboCountryUser.SelectedIndexChanged, cboCountryBus.SelectedIndexChanged
-        'Try
-        '    Dim box As DropDownList = sender
-        '    Dim boxState As DropDownList = If(box Is cboCountryUser, cboStateUser, cboStateBus)
-        '    Dim DS As DataSet = SessionBasket.Countries
-        '    Dim cR As DataRow = DS.Tables(0).Select("countryCode='" & box.SelectedValue & "'")(0)
+        Try
+            Dim box As DropDownList = sender
+            Dim boxState As HtmlSelect = If(box Is cboCountryUser, cboStateUser, cboStateBus)
+            Dim DS As DataSet = SessionBasket.Countries
+            Dim cR As DataRow = DS.Tables(0).Select("countryCode='" & box.SelectedValue & "'")(0)
 
 
-        '    boxState.Items.Clear()
-        '    boxState.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), ""))
-        '    For Each R As DataRow In cR.GetChildRows("States")
-        '        boxState.Items.Add(New ListItem(R("State"), R("Abbr")))
-        '    Next
-
-        '    If boxState Is cboCountryBus Then
-        '        divStateBus.Visible = boxState.Items.Count > 0
-        '    Else
-        '        divStateUser.Visible = boxState.Items.Count > 0
-        '    End If
-        'Catch ex As Exception
-        '    Master.PopError(False, "Error", ex.ToString)
-        'End Try
+            boxState.Items.Clear()
+            boxState.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), ""))
+            For Each R As DataRow In cR.GetChildRows("States")
+                boxState.Items.Add(New ListItem(R("State"), R("Abbr")))
+            Next
+        Catch ex As Exception
+            Master.PopError(False, "Error", ex.ToString)
+        End Try
     End Sub
 
     Private Sub lnkCompany_Click(sender As Object, e As EventArgs) Handles lnkCompany.Click

@@ -938,7 +938,16 @@ Partial Public Class Login
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents cboStateUser As Global.System.Web.UI.WebControls.DropDownList
+    Protected WithEvents cboStateUser As Global.System.Web.UI.HtmlControls.HtmlSelect
+    
+    '''<summary>
+    '''hStateUser control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hStateUser As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
     '''txtPostalCodeUser control.
@@ -1136,7 +1145,16 @@ Partial Public Class Login
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents cboStateBus As Global.System.Web.UI.WebControls.DropDownList
+    Protected WithEvents cboStateBus As Global.System.Web.UI.HtmlControls.HtmlSelect
+    
+    '''<summary>
+    '''hStateBus control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hStateBus As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
     '''txtPostalCodeBus control.
