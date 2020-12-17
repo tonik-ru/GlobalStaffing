@@ -500,7 +500,7 @@
                                             <div class=" col-8 col-md-6" id="divStateUser" runat="server">
                                                 <div class="form-group" data-switch="state">
                                                     <label for="cboStateUser">State:</label>
-                                                    <select ID="cboStateUser" runat="server" Class="form-control req cboState" ></select>
+                                                    <select ID="cboStateUser" runat="server" Class="form-control req cboState" onchange="selStateUSC(this, 'hStateUser')"></select>
                                                     <asp:HiddenField ID="hStateUser" runat="server" ClientIDMode="Static" />
                                                 </div>
                                             </div>

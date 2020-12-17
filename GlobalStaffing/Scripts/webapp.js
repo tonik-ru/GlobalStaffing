@@ -5161,12 +5161,14 @@ function renderStates(data) {
                         pParent.append(dsw_city);
                         dsw_state.addClass("dn");
                     } else {
-                        dsw_state.removeClass("dn");
-                        let cParent = dsw_city.parent();
-                        let pParent = dsw_postal.parent();
-                        dsw_state.before(dsw_city);
-                        pParent.append(dsw_state);
-                        cParent.append(dsw_postal);
+                        if (dsw_state.hasClass("dn")) {
+                            dsw_state.removeClass("dn");
+                            let cParent = dsw_city.parent();
+                            let pParent = dsw_postal.parent();
+                            dsw_state.before(dsw_city);
+                            pParent.append(dsw_state);
+                            cParent.append(dsw_postal);
+                        }
                     }
                 });
             }
@@ -5174,7 +5176,16 @@ function renderStates(data) {
     }
 }
 
-
+function selStateUSC(element, update) {
+    let e_val = element.value;
+    let el_update = x0("#" + update);
+    if (!el_update) {
+        el_update = x0("." + update);
+    }
+    if (el_update) {
+        el_update.value = e_val;
+    }
+}
 
 function collectFingerprint() {
     //plugin list
