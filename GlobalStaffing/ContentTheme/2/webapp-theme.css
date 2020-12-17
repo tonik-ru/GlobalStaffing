@@ -8,6 +8,19 @@
     ***********
 */
 
+:root {
+    --text-color: #13171E;
+    --link-color: #1c60d6;
+    --link-hover-color: #0056b3;
+    --color-danger: #dc3545;
+    --color-success: #28a745;
+    --color-warning: #ffc107;
+    --bg-primary: #1c60d6;
+    --bg-primary-text: white;
+    --bg-primary-hover: #1c407b;
+    --bg-primary-hover-text: white;
+} 
+
 /* DEFAULTS */
 body { background: #fbfbfb; font-size: 14px; color: #13171E; }
 

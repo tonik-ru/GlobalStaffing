@@ -4,8 +4,6 @@ body { overflow-x: hidden; font-family: 'Open Sans', sans-serif; }
 body > form {height:100%; overflow:visible !important; min-height:100vh;}
 body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 
-p, span, h1, h2, h3, h4, h5 { word-break:normal;}
-
 /* visibility */
 
 .db { display: block; }
@@ -231,6 +229,8 @@ p, span, h1, h2, h3, h4, h5 { word-break:normal;}
 
 /* typography */
 
+p, span, h1, h2, h3, h4, h5 { word-break: normal; }
+
 .nowrap { white-space: nowrap; }
 .wrap { white-space: pre-wrap; white-space: -moz-pre-wrap; white-space: -pre-wrap; white-space: -o-pre-wrap; word-wrap: break-word; word-break: normal; }
 .fs120 { font-size: 120%; }
@@ -415,6 +415,9 @@ input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px
 .form-control.error, input.error, select.error, textarea.error, .gsContextMenu[data-dropdown].error > span, .custom-checkbox.error { border: 2px solid #de6b6b !important; }
 .form-control.small-text { font-size:13px;}
 
+.form-group.tiny > label {font-size:80%; line-height:1.2;}
+.form-group.tiny > .form-control { height: 30px; font-size: .9em; line-height: 21px; }
+
 option.dataUnusable { color: #a7a7a7; font-style: italic; }
 
 .link-icon { position: relative; padding-left: 20px; text-decoration: none !important; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
@@ -470,6 +473,10 @@ option.dataUnusable { color: #a7a7a7; font-style: italic; }
 .modCheckBox > input[type="checkbox"]:checked + label:before, .modCheckBox > span.aspNetDisabled.checked + label:before { background: #71C462; }
 .modCheckBox > input[type="checkbox"]:checked + label:after, .modCheckBox > span.aspNetDisabled.checked + label:after { right: 2px; }
 .modCheckBox > span.aspNetDisabled { display:none; }
+.modCheckBox.s { padding-top:5px; padding-bottom:5px;}
+.modCheckBox.l > label:before { float:left; margin-left:0; margin-right:8px; }
+.modCheckBox.l > label:after { right: auto; left: 2px; }
+.modCheckBox.l > input[type="checkbox"]:checked + label:after, .modCheckBox.l > span.aspNetDisabled.checked + label:after { left: 20px; right: auto; }
 
 .custom-checkbox { position: relative; margin-bottom: 0; vertical-align: top; cursor: pointer; padding-left: 1.5rem; }
 .custom-checkbox input { position: absolute; pointer-events: none; opacity: 0; }
@@ -573,6 +580,11 @@ body.notReady .container.errorboxCont { display: none; }
 
 .gsContextMenu[data-dropdown].tiny > span { height: 36px; padding: 6px 27px 6px 13px; font-size: 13px; line-height: 23px; }
 .gsContextMenu[data-dropdown].tiny:after { right: 7px; width: 12px; height: 12px; top: calc(50% - 5px); background-size: 9px; }
+
+.gsContextMenu.small { width:30px; height:20px; border-radius:5px;}
+.gsContextMenu.small:before { width: 30px; height: 20px; background-size: 14px; }
+.gsContextMenu.small:after { width: 30px; height: 20px; background-size: 9px; }
+.gsContextMenu.small .gs_cmw, .gsContextMenu.small .gs_sub_cmw { width:auto; min-width:130px; right:30px;}
 
 /* context in data table */
 .grid_regular .gsContextMenu, td.action .gsContextMenu { width: 40px; height: 30px; background: none; border-radius: 5px; margin-left: 5px; }
@@ -1119,16 +1131,14 @@ body.notReady .switch_tabs_content .form_regular button { opacity: 0 !important;
 .OverlayBox .switch_tabs > a { padding: 10px 18px; font-size: 14px; background: #f1f1f1; float: none; clear: none; display: table-cell; }
 .OverlayBox .switch_tabs {text-align:center;}
 
-@keyframes placeHolderShimmer {
-    0% { background-position: -468px 0 }
-    100% { background-position: 468px 0 }
-}
+/* switch tabs float right style / example KYC details using flex */
+.switch_tabs.st_flr { float:right;}
+.switch_tabs.st_flr > a { padding:9px 20px 7px; background:white; border-radius:50px;}
+.switch_tabs.st_flr > a:hover {border:none;}
+.switch_tabs.st_flr > a.active { background: var(--bg-primary); color: var(--bg-primary-text) !important; border:none; }
 
-.switch_tab_s_title { display:block; font-weight:600; font-size:16px; margin-bottom:10px; }
+.switch_tab_s_title { display: block; font-weight: 600; font-size: 16px; margin-bottom: 10px; }
 .switch_tab_s_title:not(:first-child) { margin-top:30px;}
-
-body.notReady .switch_tabs_content .form_regular > *:before { opacity: 1; content: ""; display: block; animation-duration: 1s; animation-fill-mode: forwards; animation-iteration-count: infinite; animation-name: placeHolderShimmer; animation-timing-function: linear; background: #f6f7f8; background: linear-gradient(to right, #eeeeee 8%, #dddddd 18%, #eeeeee 33%); background-size: cover; height: 10px; width: 100%; border-radius: 50px; position: relative; overflow: hidden; }
-
 
 /* company select */
 .loginCompanySelect { max-height: 45vh; overflow: auto; overflow-x: visible; }
@@ -1227,24 +1237,19 @@ html.oBoxMobile, html.oBoxMobile > body { overflow: hidden; position: fixed; /* 
 html.oBoxMobile .OverlayBox { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .OverlayBoxBG { background: #050a13; left: 0; opacity: 0; height: 100% !important; min-height: 100% !important; position: fixed; top: 0; z-index: 1000; transition: all 0.1s ease-in-out; }
 .OverlayBoxWrapper { box-shadow: 0 0 15px rgba(0, 0, 0, 0.3); background: #FFF; opacity: 0; position: fixed; z-index: 1001; width: 100%; transition: left 0.2s ease, opacity 0.2s ease, transform 0.5s ease; border-radius: 5px; }
+.OverlayBoxWrapper.full { border-radius:0; box-shadow:none;}
 html.oBoxMobile .OverlayBoxWrapper { position: fixed !important; }
 .OverlayBox { display: block; width: 100%; position: relative; overflow: hidden; }
 html.mobile .OverlayBox { max-height: 100%; height: 100vh; }
 html.mobile body.mobileSleek .OverlayBox { height:auto;}
-.OverlayBoxWrapper.full .OverlayBox { text-align: center; height: 100%; width: 100% !important; }
-.OverlayBoxWrapper.full .OverlayBox .ModalBoxContent { margin-left: auto; margin-right: auto; width: 100% !important; height: 100%; }
 .OverlayBoxClose { cursor: pointer; position: absolute; right: -10px; top: -40px; width: 40px; height: 40px; z-index: 1001; text-align: center; }
 .OverlayBoxClose svg { color: white; width: 18px; height: 28px; display: block; text-align: center; margin: 6px auto; }
 .OverlayBoxClose:hover svg { color: #e0e0e0; }
-.OverlayBoxWrapper.full .OverlayBoxClose svg { color: black; display: block; width: 50px; height: 35px; margin: 14px auto; }
-.OverlayBoxWrapper.full .OverlayBoxClose:hover svg { color: #ccc; }
-.OverlayBoxWrapper.full .OverlayBoxClose { right: 0; top: 0; height: 65px; width: 65px; }
-.OverlayBoxWrapper.full.popupSearchModule .OverlayBoxClose { top: 30px; height: 60px; right: 30px; border-radius: 5px; }
 .OverlayBoxWrapper.cssbg .OverlayBox { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
 .OverlayBoxWrapper.cssbg .overlayCSSBG { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; }
 
-.editModuleBody { width: 100%; max-width: 100%; word-break: break-word; }
-.editModuleBody h3, .editModuleBody .h3, .editModuleBody h2, .editModuleBody .h2 { word-break:break-word;}
+.editModuleBody { width: 100%; max-width: 100%; }
+.editModuleBody h3, .editModuleBody .h3, .editModuleBody h2, .editModuleBody .h2 {}
 .editModuleBody.no-edge, .editModuleBody.widget.no-edge {padding:0;}
 
 /* mobileSleek */
@@ -1254,8 +1259,12 @@ body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw { max-height:
 body.mobileSleek .OverlayBox .mSleek_appIcon { width: 30px !important; height: 29px !important; max-height: 30px; margin: 0; display: inline-block; position: relative; margin-right: 10px; margin-top: -10px; }
 svg.mSleek_appIcon { width: 35px; height: 35px; text-align: center; float: none; margin: 0 auto 20px auto; }
 
+/* full screen mode */
+.OverlayBoxWrapper.full { overflow-y:scroll !important;} /* prevent scrollbar jumping*/
+.OverlayBoxWrapper.full .OverlayBox { min-height: 100vh; display: flex !important; flex-direction: column; -webkit-flex-direction: column; -webkit-justify-content: space-between; justify-content: space-between; }
+
 /* widget form - used on accounts (add new) popups for example*/
-.s2fa_box.widget-form { text-align:left !important;}
+.s2fa_box.widget-form { text-align: left !important; }
 .widget-form h2.mSleek_title { text-align: left; margin: 0 0 20px 0; }
 .widget-form .editModuleFooter.widget { padding:25px;}
 
@@ -1280,7 +1289,6 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .OverlayBoxWrapper.popIt.style-info .ptopadd > h4 { margin-bottom:20px;}
 .OverlayBoxWrapper.popIt.style-info .editModuleBody p.popIt_text { font-size:14px; text-align:left;}
 /* FULL OVERLAYBOX - TABLET SEARCH POPUP */
-.OverlayBoxWrapper.full { background: rgba(0, 0, 0, 0.8); }
 .OverlayBox .SearchWrapper { display: block !important; position: relative !important; float: left; clear: left; width: 100%; opacity: 0; transform: translateY(-200px); }
 .OverlayBox .SearchWrapper.activated { opacity: 1; transform: translateY(0px); }
 .OverlayBox .SearchBox { width: 85%; padding: 30px; border: none !important; background: none !important; }
@@ -1289,7 +1297,6 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .OverlayBox .SearchBox a.searchTrig { width: 60px; height: 60px; position: absolute; top: 30px; right: 30px; background: black; font-size: 30px; line-height: 65px; text-decoration: none !important; color: White; border-radius: 0 5px 5px 0; }
 .OverlayBox .SearchBox a.searchTrig div { display: none !important; }
 .OverlayBox .SearchBox a.searchTrig svg { display: block; width: 30px; height: 22px; margin: 19px auto; }
-.OverlayBoxWrapper.full .OverlayBoxClose svg { color: black; }
 .OverlayBox .SearchBox a.searchTrig:hover svg { opacity: 0.7; }
 .OverlayBoxWrapper.popupSearchModule .OverlayBoxClose { top: 26px; right: 30px; }
 
@@ -1312,6 +1319,9 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .OverlayBox table.dTable tr td:first-of-type { padding-left: 20px; }
 .OverlayBox table.dTable tr td { padding: 10px 8px; vertical-align: middle; border-bottom: 1px solid #E5E5E5; font-size: 13px; line-height: 15px; }
 .OverlayBox table.dTable tr td select.form-control { padding: 5px; height: 32px; font-size: 13px; line-height: 13px }
+
+/* overlaybox FULL // fullscreen mode - used for KYC details popup, etc */
+
 
 /* TOOLBAR */
 .mod_toolbar { display:flex; width:100%; margin-bottom:30px;}
@@ -1720,6 +1730,11 @@ div.pac-container { z-index: 1001; }
 @media (max-width: 767px) {
     body.contextOpen, html.contextOpen { overflow: hidden !important; }
 
+    /*.pageWrap { transition:opacity 0.5s ease;}
+    body.leaving .pageWrap { animation: leaving 1s ease forwards; -webkit-animation: leaving 1s ease forwards; }
+    body.leaving .progress-line { display:flex !important;}
+    body.notReady .pageWrap { opacity: 0; }*/
+
     /* typography */
     h1, .h1 { font-size:2rem;}
     h2, .h2 { font-size:1.5rem;}
@@ -1910,6 +1925,9 @@ div.pac-container { z-index: 1001; }
     .mb-r-br10 { border-bottom-right-radius: 10px !important; }
     .mbt-lightgrey { border-top: 1px solid #E7E7E7; }
     .mbb-lightgrey { border-bottom: 1px solid #E7E7E7; }
+
+    .mcolumns-count2 { column-count: 2; -webkit-column-count: 2; }
+    .mcolumns-count3 { column-count: 3; -webkit-column-count: 3; }
 
     .gsContextMenu:after { background: url("/Content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; }
     .OverlayBox .gsContextMenu:after { background: url("/Content/icons/close.svg") center center no-repeat; background-size: 12px 12px; }
@@ -2586,6 +2604,9 @@ div.pac-container { z-index: 1001; }
     .tbt-lightgrey { border-top: 1px solid #E7E7E7; }
     .tbb-lightgrey { border-bottom: 1px solid #E7E7E7; }
 
+    .tcolumns-count2 { column-count: 2; -webkit-column-count: 2; }
+    .tcolumns-count3 { column-count: 3; -webkit-column-count: 3; }
+
 }
 /* ==========================================================================
    END TABLET ONLY
@@ -2750,6 +2771,9 @@ div.pac-container { z-index: 1001; }
 
     tr.tempTR { display: none; }
     .wnusersspn { position: relative; }
+
+    .dcolumns-count2 { column-count: 2; -webkit-column-count: 2; }
+    .dcolumns-count3 { column-count: 3; -webkit-column-count: 3; }
 
     header .userSettingsPopup { position: absolute; top: 100%; left: calc(50% - 75px + 35px); background: white; padding: 15px; width: 150px; box-shadow: 0 3px 40px rgba(0,0,0,0.2); z-index: 100; border-radius: 5px; }
     header .userSettingsPopup:before { bottom: 98%; left: 50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color: rgba(255, 255, 255, 0); border-bottom-color: #fff; border-width: 5px; margin-left: -5px; }

@@ -76,18 +76,19 @@
     </div>
 
     <script>
-
         function expandKYC(element, ID, customerID) {
+            loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
                     url: "/api/Site/kycDetails?id=" + ID + "&customerID=" + customerID,
                     success: function (data) {
-                        var content = "<div class='editModuleBody widget ns'><h2 class='mSleek_title'>KYC Details</h2>" + data + "</div> </div>  <div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Close</a> </div>";
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var content = "<div class='editModuleBody'>" + data + "</div> <div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Close</a> </div>";
                         overlayBox.setup({
                             content: content,
-                            width: 900,
-                            customclass: "editModule kycEdit widget-form",
+                            format: "full",
+                            customclass: "kyc kycView",
                             hideX: false,
                             modal: true,
                             mobileSleek: true
@@ -156,20 +157,46 @@
 
         function rejectKYC(element, ID) {
             head.ready(["jquery"], function () {
-                    $.ajax({
-                        type: "POST",
-                        url: "/api/Site/rejectKYC?id=" + ID,
-                        data: $(document.forms["frmEdit"]).serialize(),
-                        success: function () {
-                            overlayBoxClose();
-                            popIt("message", "success", 400, "KYC Rejected", "KYC has been rejected successfully.");
-                        },
-                        error: function (data) {
-                            loading ? loading.classList.remove("visible") : void 0;
-                            ajaxErrorMulti(data,true);
-                        }
-                    });
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/rejectKYC?id=" + ID,
+                    data: $(document.forms["frmEdit"]).serialize(),
+                    success: function () {
+                        overlayBoxClose();
+                        popIt("message", "success", 400, "KYC Rejected", "KYC has been rejected successfully.");
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data,true);
+                    }
                 });
+            });
+        }
+
+        function kycDocMark(ID, docid, mark) {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/kycDocMark?id=" + ID + "&doc=" + docid + "&mark=" + mark ,
+                    success: function () {
+                        let liID = x0("#kdoc-" + ID + "-" + docid);
+                        if (liID) {
+                            liID.classList.remove("approved");
+                            liID.classList.remove("rejected");
+                            if (mark == 1) {
+                                liID.classList.add("approved");
+                            } else {
+                                liID.classList.add("rjected");
+                            }
+
+                        }
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data,true);
+                    }
+                });
+            });
         }
 
         var searchTmr;

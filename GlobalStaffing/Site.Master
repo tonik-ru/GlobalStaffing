@@ -30,6 +30,9 @@
 
     <script src="/Scripts/head.min.js"></script>
 
+    <!--[if !IE]><!--><script>window.MSInputMethodContext && document.documentMode && document.write('<script src="/Scripts/ie-cssvar-poly.min.js"><\x2fscript>');</script><!--<![endif]-->
+    
+
     <asp:PlaceHolder runat="server" ID="phCSSTop">
     </asp:PlaceHolder>
 
@@ -547,13 +550,6 @@
     <noscript>
         <link rel="stylesheet" href="/Content/animate.css">
     </noscript>
-
-    <script>
-        /* DICTIONARY FOR SCRIPT FILES */
-
-        /* ****LABELS*****/
-
-    </script>
 
     <asp:PlaceHolder runat="server" ID="phCSSBottom">
     </asp:PlaceHolder>

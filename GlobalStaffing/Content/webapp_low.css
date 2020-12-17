@@ -327,6 +327,16 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 
 .qtip { max-width: 400px; }
 
+/* KYC Manager Popups*/
+.kyc_userd_w ul { margin:0; padding:0; list-style:none;}
+.kyc_userd_w ul li { position:relative; width:100%; background:white; margin-bottom:5px; border:1px solid black; border-radius:5px;}
+.kyc_userd_w ul li .gsContextMenu { position: absolute; top:3px; right:5px; }
+.kyc_userd_w ul li > a { display: inline-block; background: url(/Content/icons/image-full.svg) 5px center no-repeat; background-size: 16px; padding: 6px 5px 6px 25px; color: var(--text-color); font-size: 13px; line-height: 15px; }
+.kyc_userd_w ul li > a:visited, .kyc_userd_w ul li > a:focus { color: #6e1ebd !important; }
+.kyc_userd_w ul li.approved { background: var(--color-success); color: white; border-color: var(--color-success); }
+.kyc_userd_w ul li.rejected { background: var(--color-danger); color: white; border-color: var(--color-danger); }
+.kyc_userd_w ul li.approved > a { color: white !important; background: url(/Content/icons/check-white.svg) 5px center no-repeat; background-size: 14px; }
+.kyc_userd_w ul li.rejected > a { color: white !important; background: url(/Content/icons/close-white.svg) 5px center no-repeat; background-size: 14px; }
 
 /* CSS Animations */
 .success-area { animation: sa-shadow 2.5s ease; position: relative; }
@@ -358,6 +368,14 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
     100% { transform: scale(1.0); }
 }
 
+@keyframes leaving {
+    0% { opacity:1; }
+    100% { opacity: 0;}
+}
+@-webkit-keyframes entering {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
 
 
 label.icon-checkanim { position: relative; height: 85px; width: 85px; display: inline-block; border: 2px solid #ebebeb; border-radius: 50%; border-left-color: #5cb85c; animation: rotate 0.8s linear forwards; }
@@ -476,7 +494,6 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
 
 
 
-
 /* ==========================================================================
    MOBILE ONLY
    ========================================================================== */
@@ -488,7 +505,7 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     .mcache-update {width: 100%; position: fixed; bottom: 0; height: 185px; z-index: 1000; padding: 25px; text-align: center; background-color: #5130ca; color: #fff;}
 
     /* PAGE */
-    .pageWrap { }
+    .pageWrap { transform:translateZ()}
     /* OVERLAYBOX */
     body.mobilefull .pageWrap { animation: pageWrapMoveDownUp 2.2s ease forwards; -webkit-animation: pageWrapMoveDownUp 2.2s ease forwards; }
     body.mobilefull header { animation: pageWrapMoveDownUp 2.2s ease forwards; -webkit-animation: pageWrapMoveDownUp 2.2s ease forwards; }
@@ -565,6 +582,7 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     /*widget example: pay bill 2fa confirmation popup*/
     .editModuleBody.widget { padding: 30px 40px; }
     .widget-form .editModuleBody { padding: 25px; }
+    .OverlayBoxWrapper.full .editModuleBody { padding:0;}
     .OverlayBoxWrapper.gridEdit .col-form-label, .s2fa_box.widget-form .col-form-label { white-space: nowrap; font-size: 13px; line-height: 22px; letter-spacing: -0.2px; }
     .OverlayBoxWrapper.gridEdit .form-check, .s2fa_box.widget-form .form-check { padding: 9px 0 0 2px; }
 
@@ -663,7 +681,6 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     0% { box-shadow: 0px 0px 50px 20px rgb(15 27 73 / 0%); }
     100% { box-shadow: 0px -14px 130px 55px rgb(15 27 73 / 9%); }
 }
-
 
 /* BAD ANIMATION BROWSERS OPTIMIZATIONS */
 html.ff body.altStyle .altStyle_bg { animation: none !important; -webkit-animation: none !important; }

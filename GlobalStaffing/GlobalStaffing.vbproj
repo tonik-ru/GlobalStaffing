@@ -19,9 +19,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -448,6 +451,7 @@
     <Content Include="Content\icons\crypto\usdt.svg" />
     <Content Include="Content\icons\crypto\xrp.svg" />
     <Content Include="Content\icons\filter.svg" />
+    <Content Include="Content\icons\image-full.svg" />
     <Content Include="Content\icons\login.svg" />
     <Content Include="Content\icons\menu-dots.svg" />
     <Content Include="Content\icons\move-updown.svg" />
@@ -520,6 +524,7 @@
     <Content Include="mergeResource.ashx" />
     <None Include="Scripts\growl\index.html" />
     <Content Include="Scripts\growl\light-theme.min.css" />
+    <Content Include="Scripts\ie-cssvar-poly.min.js" />
     <Content Include="Scripts\jquery-2.2.4.min.js" />
     <Content Include="Scripts\jquery.qtip.min.js" />
     <Content Include="Scripts\nouiSlider\nouislider.min.css" />

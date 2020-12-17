@@ -132,6 +132,12 @@ var overlayBox = {
             bodyhtml.removeClass('overlayBoxBlurBG');
         }
 
+        /* disable mobile sleek if full screen format mode*/
+        /* mobile sleek with full breaks scroll, full screen needs ob's scroll */
+        if (settings.format == "full") {
+            settings.mobileSleek = false;
+        }
+
         if (settings.mobileSleek == true) {
             bodyhtml.addClass('mobileSleek');
         } else {
@@ -258,8 +264,8 @@ var overlayBox = {
             });
         } else {
             overlayBox.setsize(settings.width);
-            $('.OverlayBoxWrapper').delay(50).stop().animate({ opacity: 1 }, 100, function () { });
-
+            //$('.OverlayBoxWrapper').delay(50).stop().animate({ opacity: 1 }, 100, function () { });
+            $('.OverlayBoxWrapper').css({ "opacity": "1", "transform": "none" });
             if (typeof Blazy != "undefined") {
                 var bLazy = new Blazy({
                     offset: 300
@@ -378,7 +384,7 @@ var overlayBox = {
         }
         
         /* If OverlayBox is in popup mode, not full screen - format */
-        if (settings.format == "popup" || ((settings.format != "mobilefull" && isMobile) || settings.format == "mobilefull" && !isMobile)) {
+        if (settings.format == "popup" || (((settings.format != "mobilefull" && settings.format != "full") && isMobile) || settings.format == "mobilefull" && !isMobile)) {
             /* If Resize is NOT allowed */
 
             if (settings.resize == false) {
@@ -536,6 +542,7 @@ var overlayBox = {
         }
         /* If OverlayBox is full mode - format */
         else if (settings.format == "full" || (settings.format == "mobilefull" && isMobile)) {
+            bodyhtml.addClass('hideScrollBar');
             $('.OverlayBoxWrapper').css({ "position": "fixed", "top": "0px", "left": "0px", "height": "100%", "width": "100%", "overflow-y": "auto", "overflow-x": "hidden" });
         }
         catchEnterKey(true);
