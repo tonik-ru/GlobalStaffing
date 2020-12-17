@@ -400,7 +400,7 @@
                 <div id="kyc_form" runat="server">
 
                    <div class="w100">
-                        <asp:UpdatePanel ID="pnlKYC" runat="server" RenderMode="Inline">
+                        <asp:UpdatePanel ID="pnlKYC" runat="server" RenderMode="Inline" ClientIDMode="Static">
                         <ContentTemplate>
 
                             <div id="divInfo" runat="server" class="form_verify divInfo mw100 borderRadius shadow-normal mshadow_n tshadow_n mb-r-0 tb-r-0">
