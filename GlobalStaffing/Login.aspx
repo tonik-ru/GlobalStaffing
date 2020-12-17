@@ -451,7 +451,7 @@
                                     <div class="col-lg-4">
                                         <div class="form-group">
                                             <label for="txtOccupation">Occupation:</label>
-                                            <asp:TextBox ID="txtOccupation" runat="server" CssClass="tinydatepicker-init form-control req" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                            <asp:TextBox ID="txtOccupation" runat="server" CssClass="form-control req" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                         </div>
                                     </div>
                                     <div class="col-lg-4">
@@ -761,7 +761,7 @@
                                     <label for="txtFullName">Full Name:</label>
                                     <asp:TextBox ID="txtFullName" runat="server" CssClass="form-control req" placeholder='First and Last Name' ClientIDMode="Static"></asp:TextBox>
                                 </div>
-                                <div class="form-group">
+                                <div class="form-group" id="divSignTitle" runat="server">
                                     <label for="txtJobTitle">Job Title:</label>
                                     <asp:TextBox ID="txtJobTitle" runat="server" CssClass="form-control req" placeholder='' ClientIDMode="Static"></asp:TextBox>
                                 </div>

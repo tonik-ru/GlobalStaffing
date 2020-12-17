@@ -1157,6 +1157,15 @@ Partial Public Class Login
     Protected WithEvents txtFullName As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''divSignTitle control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divSignTitle As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''txtJobTitle control.
     '''</summary>
     '''<remarks>

@@ -524,8 +524,8 @@ Public Class siteKyc
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>User:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='Justin Sider'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='Turner Inc.'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>User:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.LastName & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.FirstName & "'/></div></div>")
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Reject Reasons</span></div>")
         html.Append("<div class='form-group row'><div class='col-12 columns-count2'>")
         For Each item In SessionBasket.KYCRejectReasons

@@ -798,6 +798,7 @@ Public Class Login
                     lblTitle1.Visible = False
                     divCustomer.Visible = False
                     divDocBus.Visible = False
+                    divSignTitle.Visible = False
 
                     ''TEMPORARY STEP SWITCHER - CHANGE LATER
                     'Dim cStep As Integer = 1
@@ -833,6 +834,7 @@ Public Class Login
                     divUserAddress.Visible = False
                     divBusiness.Visible = (C.BusinessAccountType > 0)
                     divDocBus.Visible = (C.BusinessAccountType > 0)
+                    divSignTitle.Visible = (C.BusinessAccountType > 0)
                     divSumSub.Visible = False
                     kycSteps.Visible = False
 

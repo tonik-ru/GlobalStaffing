@@ -86,6 +86,8 @@ Public Class siteRecipients
             html.Append("<option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose One") & "</Option>")
             html.Append("<option value='EUR'" & If(R("bankCurrency").ToString = "EUR", " selected", "") & ">EUR</Option>")
             html.Append("<option value='USD'" & If(R("bankCurrency").ToString = "USD", " selected", "") & ">USD</Option>")
+            html.Append("<option value='UAH'" & If(R("bankCurrency").ToString = "UAH", " selected", "") & ">UAH</Option>")
+            html.Append("<option value='GBP'" & If(R("bankCurrency").ToString = "GBP", " selected", "") & ">GBP</Option>")
             html.Append("</select></div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Country") & ":</label><div class='col-sm-8'><select id='cboBankCountry' name='cboBankCountry' class='form-control'>")
             html.Append(Join(SessionBasket.SendWyreCountries.Select(Function(x) "<option value='" & x.ID & "'" & If(R("bankCountry").ToString = x.ID, " selected", "") & ">" & x.Value & "</Option>").ToArray, " "))
