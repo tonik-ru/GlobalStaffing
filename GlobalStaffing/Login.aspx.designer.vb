@@ -905,15 +905,6 @@ Partial Public Class Login
     Protected WithEvents txtAddress2User As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''txtPostalCodeUser control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtPostalCodeUser As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
     '''txtCityUser control.
     '''</summary>
     '''<remarks>
@@ -923,6 +914,15 @@ Partial Public Class Login
     Protected WithEvents txtCityUser As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''divStateUser control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divStateUser As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''cboStateUser control.
     '''</summary>
     '''<remarks>
@@ -930,6 +930,15 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboStateUser As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtPostalCodeUser control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtPostalCodeUser As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
     '''divCustomer control.
@@ -1094,15 +1103,6 @@ Partial Public Class Login
     Protected WithEvents txtAddress2Bus As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''txtPostalCodeBus control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtPostalCodeBus As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
     '''txtCityBus control.
     '''</summary>
     '''<remarks>
@@ -1112,6 +1112,15 @@ Partial Public Class Login
     Protected WithEvents txtCityBus As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''divStateBus control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divStateBus As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''cboStateBus control.
     '''</summary>
     '''<remarks>
@@ -1119,6 +1128,15 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboStateBus As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtPostalCodeBus control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtPostalCodeBus As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
     '''txtOperatingAddress control.

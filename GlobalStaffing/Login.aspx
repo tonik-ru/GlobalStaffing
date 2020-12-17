@@ -490,23 +490,23 @@
                                         <label for="txtAddress2User">Address 2:</label>
                                         <asp:TextBox ID="txtAddress2User" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     </div>
+                                    <div class="form-group">
+                                        <label for="txtCityUser">City:</label>
+                                        <asp:TextBox ID="txtCityUser" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
                                     <div class="row med">
-                                        <div class=" col-4 col-md-3">
+                                        <div class=" col-8 col-md-6" id="divStateUser" runat="server">
+                                            <div class="form-group">
+                                                <label for="cboStateUser">State:</label>
+                                                <asp:DropDownList ID="cboStateUser" runat="server" CssClass="form-control req cboState" ClientIDMode="Static"></asp:DropDownList>
+                                            </div>
+                                        </div>
+                                        <div class=" col-4 col-md-6">
                                             <div class="form-group">
                                                 <label for="txtPostalCodeUser">Postal Code:</label>
                                                 <asp:TextBox ID="txtPostalCodeUser" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                             </div>
                                         </div>
-                                        <div class=" col-8 col-md-9">
-                                            <div class="form-group">
-                                                <label for="txtCityUser">City:</label>
-                                                <asp:TextBox ID="txtCityUser" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="cboStateUser">State:</label>
-                                        <asp:DropDownList ID="cboStateUser" runat="server" CssClass="form-control req cboState" ClientIDMode="Static"></asp:DropDownList>
                                     </div>
                                 </div>
                             </div><!-- end form_verify_i -->
@@ -672,23 +672,23 @@
                                         <label for="txtAddress2Bus">Address 2:</label>
                                         <asp:TextBox ID="txtAddress2Bus" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     </div>
+                                    <div class="form-group">
+                                        <label for="txtCityBus">City:</label>
+                                        <asp:TextBox ID="txtCityBus" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
                                     <div class="row">
-                                        <div class="col-3">
+                                        <div class="col-6" id="divStateBus" runat="server">
+                                            <div class="form-group">
+                                                <label for="cboStateBus">State:</label>
+                                                <asp:DropDownList ID="cboStateBus" runat="server" CssClass="form-control req cboState" ClientIDMode="Static"></asp:DropDownList>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
                                             <div class="form-group">
                                                 <label for="txtPostalCodeBus">Postal Code:</label>
                                                 <asp:TextBox ID="txtPostalCodeBus" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                             </div>
                                         </div>
-                                        <div class="col-9">
-                                            <div class="form-group">
-                                                <label for="txtCityBus">City:</label>
-                                                <asp:TextBox ID="txtCityBus" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="cboStateBus">State:</label>
-                                        <asp:DropDownList ID="cboStateBus" runat="server" CssClass="form-control req cboState" ClientIDMode="Static"></asp:DropDownList>
                                     </div>
                                     <div class="form-group">
                                         <label for="txtOperatingAddress">Operating Address (if different):</label>

@@ -1159,6 +1159,12 @@ Public Class Login
             For Each R As DataRow In cR.GetChildRows("States")
                 boxState.Items.Add(New ListItem(R("State"), R("Abbr")))
             Next
+
+            If boxState Is cboCountryBus Then
+                divStateBus.Visible = boxState.Items.Count > 0
+            Else
+                divStateUser.Visible = boxState.Items.Count > 0
+            End If
         Catch ex As Exception
             Master.PopError(False, "Error", ex.ToString)
         End Try
