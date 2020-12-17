@@ -5145,6 +5145,31 @@ function renderStates(data) {
                 }
             }
 
+            let dswitch = x("div[data-switch]");
+            if (dswitch.length > 0) {
+                head.ready(["jquery"], function () {
+                    let dsw_state = $("div[data-switch='state']");
+                    let dsw_postal = $("div[data-switch='postal']");
+                    let dsw_city = $("div[data-switch='city']");
+                    if (typeof states.ID != "undefined") {
+                        /* no state */
+                        let cParent = dsw_city.parent();
+                        let sParent = dsw_state.parent();
+                        let pParent = dsw_postal.parent();
+                        dsw_city.before(dsw_state);
+                        sParent.append(dsw_postal);
+                        pParent.append(dsw_city);
+                        dsw_state.addClass("dn");
+                    } else {
+                        dsw_state.removeClass("dn");
+                        let cParent = dsw_city.parent();
+                        let pParent = dsw_postal.parent();
+                        dsw_state.before(dsw_city);
+                        pParent.append(dsw_state);
+                        cParent.append(dsw_postal);
+                    }
+                });
+            }
         }
     }
 }

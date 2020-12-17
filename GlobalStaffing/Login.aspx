@@ -492,20 +492,20 @@
                                             <label for="txtAddress2User">Address 2:</label>
                                             <asp:TextBox ID="txtAddress2User" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                         </div>
-                                        <div class="form-group">
+                                        <div class="form-group" data-switch="city">
                                             <label for="txtCityUser">City:</label>
                                             <asp:TextBox ID="txtCityUser" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                         </div>
                                         <div class="row med">
                                             <div class=" col-8 col-md-6" id="divStateUser" runat="server">
-                                                <div class="form-group">
+                                                <div class="form-group" data-switch="state">
                                                     <label for="cboStateUser">State:</label>
                                                     <select ID="cboStateUser" runat="server" Class="form-control req cboState" ></select>
                                                     <asp:HiddenField ID="hStateUser" runat="server" ClientIDMode="Static" />
                                                 </div>
                                             </div>
                                             <div class=" col-4 col-md-6">
-                                                <div class="form-group">
+                                                <div class="form-group" data-switch="postal">
                                                     <label for="txtPostalCodeUser">Postal Code:</label>
                                                     <asp:TextBox ID="txtPostalCodeUser" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                                 </div>
