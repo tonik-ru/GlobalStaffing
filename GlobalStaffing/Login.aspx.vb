@@ -1147,27 +1147,27 @@ Public Class Login
     End Sub
 
     Private Sub cboCountry_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboCountryUser.SelectedIndexChanged, cboCountryBus.SelectedIndexChanged
-        Try
-            Dim box As DropDownList = sender
-            Dim boxState As DropDownList = If(box Is cboCountryUser, cboStateUser, cboStateBus)
-            Dim DS As DataSet = SessionBasket.Countries
-            Dim cR As DataRow = DS.Tables(0).Select("countryCode='" & box.SelectedValue & "'")(0)
+        'Try
+        '    Dim box As DropDownList = sender
+        '    Dim boxState As DropDownList = If(box Is cboCountryUser, cboStateUser, cboStateBus)
+        '    Dim DS As DataSet = SessionBasket.Countries
+        '    Dim cR As DataRow = DS.Tables(0).Select("countryCode='" & box.SelectedValue & "'")(0)
 
 
-            boxState.Items.Clear()
-            boxState.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), ""))
-            For Each R As DataRow In cR.GetChildRows("States")
-                boxState.Items.Add(New ListItem(R("State"), R("Abbr")))
-            Next
+        '    boxState.Items.Clear()
+        '    boxState.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), ""))
+        '    For Each R As DataRow In cR.GetChildRows("States")
+        '        boxState.Items.Add(New ListItem(R("State"), R("Abbr")))
+        '    Next
 
-            If boxState Is cboCountryBus Then
-                divStateBus.Visible = boxState.Items.Count > 0
-            Else
-                divStateUser.Visible = boxState.Items.Count > 0
-            End If
-        Catch ex As Exception
-            Master.PopError(False, "Error", ex.ToString)
-        End Try
+        '    If boxState Is cboCountryBus Then
+        '        divStateBus.Visible = boxState.Items.Count > 0
+        '    Else
+        '        divStateUser.Visible = boxState.Items.Count > 0
+        '    End If
+        'Catch ex As Exception
+        '    Master.PopError(False, "Error", ex.ToString)
+        'End Try
     End Sub
 
     Private Sub lnkCompany_Click(sender As Object, e As EventArgs) Handles lnkCompany.Click

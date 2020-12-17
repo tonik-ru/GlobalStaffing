@@ -770,6 +770,15 @@ Partial Public Class Login
     Protected WithEvents kyc_form As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''pnlKYC control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents pnlKYC As Global.System.Web.UI.UpdatePanel
+    
+    '''<summary>
     '''divInfo control.
     '''</summary>
     '''<remarks>
