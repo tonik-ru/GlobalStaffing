@@ -3061,7 +3061,7 @@ function validateForm(element) {
     }
     if (frm) {
         let frmFields = frm.querySelectorAll(".req");
-
+        
         if (frmFields) {
             frmFields.forEach(function (req) {
                 pass = true;
@@ -3070,19 +3070,21 @@ function validateForm(element) {
                     pass = false;
                 } else if (req.type == "checkbox") { /* if html version checkbox */
                     if (req.parentElement.classList.contains("custom-checkbox")) {
+                        pass = false;
                         if (req.checked == true) {
                             req.parentElement.classList.remove("error");
+                            pass = true;
                         } else {
                             req.parentElement.classList.add("error");
                         }
                     } else {
                         if (req.checked == true) {
                             req.classList.remove("error");
+                            pass = true;
                         } else {
                             req.classList.add("error");
                         }
                     }
-                    pass = false;
                 } else if (req.classList.contains("custom-checkbox")) { /* if asp.net version checkbox */
                     let inputs = req.querySelectorAll("input[type='checkbox']");
                     pass = false;
