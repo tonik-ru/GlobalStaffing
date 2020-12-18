@@ -50,7 +50,7 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
 .s_fields { margin-bottom: 10px; }
 .s_fields:last-of-type { margin-bottom: 0; }
 
-.s2fa_foot a.btn { display: table; margin: 0 auto 10px auto; width: auto; min-width: 130px; border-radius: 50px; font-size: 14px; padding: 10px 20px; background: none; color: #13171E; border: 2px solid black !important; font-weight: 600; }
+.s2fa_foot a.btn { display: table; margin: 0 auto 10px auto; width: auto; min-width: 130px; border-radius: 50px; font-size: 14px; padding: 10px 20px; background: none; color: var(--text-color); border: 2px solid black !important; font-weight: 600; }
 .s2fa_foot a.btn-danger { background: white; border-color: white !important; }
 .s2fa_foot a.btn-danger:hover { background: black; color: white; border-color: black !important; }
 .s2fa_foot a.btn:last-of-type { margin-bottom: 0; }
@@ -116,15 +116,15 @@ body.mobileSleek .editModuleBody .trans_speed { height: 40px; margin-top: 0; }
 .contextHover .hdr_companyList_mod .log_cmpt_grp { height: 34px; }
 .contextHover .hdr_companyList_mod .log_cmpt_comp { font-size: 11px; line-height: 11px; }
 .contextHover .hdr_companyList_mod .log_cmpt_name { position: absolute; width: 100%; height: 100%; top: 0; left: 0; }
-.contextHover .hdr_companyList_mod .log_cmpt_name a { color: #13171E; font-size: 13px; position: absolute; width: 100%; height: 100%; top: 0; left: 0; text-align: center; padding-top: 16px; text-decoration: none !important; }
+.contextHover .hdr_companyList_mod .log_cmpt_name a { color: var(--text-color); font-size: 13px; position: absolute; width: 100%; height: 100%; top: 0; left: 0; text-align: center; padding-top: 16px; text-decoration: none !important; }
 .contextHover .hdr_companyList_mod .no_group .log_cmpt_name a { padding-top: 10px; }
-.contextHover .hdr_companyList_mod label:hover { background: white; outline: 2px solid #91b99a; outline-offset: -2px; }
+.contextHover .hdr_companyList_mod label:hover { background: white; outline: 2px solid var(--dropdown-option-select-bg); outline-offset: -2px; }
 .contextHover .hdr_companyList_mod a.log_cmpt_pin svg { top: 2px; }
 .contextHover .hdr_companyList_mod a.log_cmpt_pin { top: 7px; left: 10px; }
 .contextHover .hdr_companyList_mod .gs_cm_item { padding: 0; }
 .hdr_user .contextHover .scroll-content { padding-top: 132px; }
 .hdr_user .contextHover .scroll-content.company-load { padding-top: 80px; }
-.hdr_user .contextHover .hdr_companyList_ttl { z-index: 5; background-color: #f8f8f8; color: #13171E; padding:15px 20px 5px; }
+.hdr_user .contextHover .hdr_companyList_ttl { z-index: 5; background-color: #f8f8f8; color: var(--text-color); padding:15px 20px 5px; }
 .hdr_user .contextHover .hdr_companyList_ttl span.h4 { font-size:14px; line-height:15px; font-weight:600; }
 .hdr_user .contextHover .hdr_companyList_ttl span svg { width: 17px; height: 17px; margin: 5px; margin-left: 0; }
 .hdr_user .contextHover .hdr_companyList_ttl a { margin-left:7px; }
@@ -132,7 +132,7 @@ body.mobileSleek .editModuleBody .trans_speed { height: 40px; margin-top: 0; }
 .hdr_user .contextHover .recSearchWrp > input { padding-right: 25px; height: 36px; }
 .recGroupWrp { z-index: 6; color: #000; }
 .hdr_companyList_mod.recent { margin-bottom:20px; position:relative; }
-.hdr_companyList_mod.recent a.cSwitchClear { position: absolute; top: 10px; right: 20px; color: #13171E; font-size:11px; line-height:11px; }
+.hdr_companyList_mod.recent a.cSwitchClear { position: absolute; top: 10px; right: 20px; color: var(--text-color); font-size:11px; line-height:11px; }
 .hdr_companyList_mod.recent a.log_cmpt_pin { display: none !important; }
 .hdr_c_l_ttl { font-size: 13px; line-height: 14px; font-weight: 600; padding: 10px 15px; width: 100%; text-align: left; }
 .contextHover .hdr_companyList_mod.recent label { padding: 0 5px; }
@@ -141,10 +141,10 @@ body.mobileSleek .editModuleBody .trans_speed { height: 40px; margin-top: 0; }
 .contextHover .hdr_companyList_mod.recent .log_cmpt_name a { position: relative; text-align: left; display: block; width: 100%; height: auto; padding: 5px 10px; line-height: 16px; }
 .contextHover .hdr_companyList_mod.recent .log_cmpt_comp { right: 10px; text-align: right; top: 7px; position: absolute; }
 
-.menuCompanyTitle, .menuSwitchCompanyActions { position: absolute; padding: 15px; color: #13171E; text-align: left; }
+.menuCompanyTitle, .menuSwitchCompanyActions { position: absolute; padding: 15px; color: var(--text-color); text-align: left; }
 .menuCompanyTitle { border-bottom: 1px solid #E3E5E7; top: 0; z-index: 7; }
 .menuSwitchCompanyActions { top: 69px; }
-.menuCompanyTitle .hdr_funds, .menuSwitchCompanyActions .link { color: #13171E; }
+.menuCompanyTitle .hdr_funds, .menuSwitchCompanyActions .link { color: var(--text-color); }
 .menuSwitchCompanyActions .link { font-size: 14px; font-weight: 600; }
 .menuSwitchCompanyActions .link:nth-child(-n + 2) { margin-bottom: 16px; }
 .menuSwitchCompanyActions a { display: block; }
@@ -164,7 +164,7 @@ body.mobileSleek .editModuleBody .trans_speed { height: 40px; margin-top: 0; }
 /* accounts */
 .newAccTypeBox { display: table; width: 100%; max-width: 530px; margin: 10px auto 10px; }
 .newAccTypeBox a { display: block; padding: 15px; font-size: 16px; line-height: 16px; text-decoration: none !important; border-radius: 5px; color: black; border: 3px solid #efefef; float: left; clear: none; width: calc(50% - 12px); margin: 6px; }
-.newAccTypeBox a:hover { border-color: #91b99a; font-weight: 600; }
+.newAccTypeBox a:hover { border-color: var(--dropdown-option-select-bg); font-weight: 600; }
 .newAccTypeBox a svg { display: table; margin: 5px auto 15px; fill: #9da1ca; width: 30px; height: 30px; }
 
 /* DASHBOARD */
@@ -337,6 +337,12 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .kyc_userd_w ul li.rejected { background: var(--color-danger); color: white; border-color: var(--color-danger); }
 .kyc_userd_w ul li.approved > a { color: white !important; background: url(/Content/icons/check-white.svg) 5px center no-repeat; background-size: 14px; }
 .kyc_userd_w ul li.rejected > a { color: white !important; background: url(/Content/icons/close-white.svg) 5px center no-repeat; background-size: 14px; }
+.OverlayBoxWrapper.kycView { min-width:615px !important;}
+.OverlayBoxWrapper.kycSplit { width: 60% !important; }
+.kycDetailReject_w { width: 40%; height: 100%; min-height: 100vh; position: fixed; z-index: 1000; top: 0; right: 0; bottom: 0; background: white; box-shadow: 0px 0px 50px rgb(5 14 41 / 12%); padding: 20px; }
+.kycDet_rej_pointer { padding: 5px; border: 1px solid var(--border-color); border-radius: var(--border-radius); cursor: pointer; }
+.kycDet_rej_pointer:hover { background: var(--bg-default); }
+.kycDet_rej_pointer:hover svg { transform:rotate(90deg); transition:all 0.2s ease; }
 
 /* CSS Animations */
 .success-area { animation: sa-shadow 2.5s ease; position: relative; }
@@ -416,7 +422,7 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
 .noUi-target .noUi-handle { top: -12px; border: 1px solid #fff; -webkit-box-shadow: 0 3px 10px -3px rgb(10 26 103 / 45%); box-shadow: 0 3px 10px -3px rgb(10 26 103 / 45%); outline: none; }
 .noUi-horizontal .noUi-handle { right: -13px; }
 .noUi-target { border: 1px solid #e2e5ec; background: #f7f8fa; -webkit-box-shadow: none; box-shadow: none; }
-.noUi-target .noUi-connect { background: #214ee2; }
+.noUi-target .noUi-connect { background: var(--tabs-color-active); }
 .noUi-base, .noUi-connects { height: 8px; }
 
 /* pips */
@@ -425,9 +431,9 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
 .noUi-marker-horizontal.noUi-marker-large { height: 8px; }
 .noUi-value { font-size: 11px; line-height: 16px; }
 
-.noUi-target.nouislider.nouislider-connect-brand .noUi-connect { background: #214ee2; }
+.noUi-target.nouislider.nouislider-connect-brand .noUi-connect { background: var(--tabs-color-active); }
 
-.noUi-target.nouislider.nouislider-handle-brand .noUi-handle { border: 0; background: #214ee2; -webkit-box-shadow: 0 3px 6px -3px #214ee2; box-shadow: 0 3px 6px -3px #214ee2; }
+.noUi-target.nouislider.nouislider-handle-brand .noUi-handle { border: 0; background: var(--tabs-color-active); -webkit-box-shadow: 0 3px 6px -3px var(--tabs-color-active); box-shadow: 0 3px 6px -3px var(--tabs-color-active); }
 
 .noUi-target.nouislider.nouislider-connect-metal .noUi-connect { background: #d3dae6; }
 
@@ -596,8 +602,8 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     .editModuleFooter.minimal { background: none; padding: 0 40px 25px 40px; }
     .switch_tabs_component.edit_recipient { width: 100%; }
 
-        /* TRANSFERS ALL*/
-     .editModuleBody.widget.transfers_ob { padding: 0; }
+    /* TRANSFERS ALL*/
+    .editModuleBody.widget.transfers_ob { padding: 0; }
     .app_pop_wrap { padding: 0; }
     .app_pop_hdr { padding: 35px 40px 0; text-align: center; }
     .app_pop_content { padding: 35px 40px; }

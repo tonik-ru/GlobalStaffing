@@ -403,7 +403,7 @@
                         <asp:UpdatePanel ID="pnlKYC" runat="server" RenderMode="Inline" ClientIDMode="Static">
                         <ContentTemplate>
 
-                            <div id="divInfo" runat="server" class="form_verify divInfo mw100 borderRadius shadow-normal mshadow_n tshadow_n mb-r-0 tb-r-0">
+                            <div id="divInfo" runat="server" class="form_verify divInfo mw100 borderRadius shadow-popup mshadow_n tshadow_n mb-r-0 tb-r-0">
     <%--                            <h4 data-group='accver' onclick="toggleActive(this,'-1', '', '', true)">Personal Information</h4>--%>
                                 <div class="form_verify_i">
                                     <h5 class="mt0">User Information</h5>
@@ -789,7 +789,7 @@
                                 </script>
                             </div>
 
-                            <div id="divThankyou" runat="server" class="form_verify mw100 bg-white mw100 borderRadius shadow-normal mshadow_n tshadow_n mb-r-0 tb-r-0 divThankyou clearfix" style="display:none">
+                            <div id="divThankyou" runat="server" class="form_verify mw100 bg-white mw100 borderRadius shadow-popup mshadow_n tshadow_n mb-r-0 tb-r-0 divThankyou clearfix" style="display:none">
                                 <div class="form_verify_i">
                                     <span class="AlignCenter mt-3"><label class='icon-checkanim' for='check'><div class='check-icon'></div></label></span>
                                     <h3 class="text-center">Thank you for trusting us.</h3>

@@ -84,7 +84,7 @@
                     url: "/api/Site/kycDetails?id=" + ID + "&customerID=" + customerID,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        var content = "<div class='editModuleBody'>" + data + "</div> <div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Close</a> </div>";
+                        var content = "<div class='editModuleBody'>" + data + "</div> </div>";
                         overlayBox.setup({
                             content: content,
                             format: "full",
@@ -106,6 +106,42 @@
             let active = 0;
             if (element.checked) { active = 1; }
             alert("send rule ajax " + ID + " " + active);
+        }
+
+        function kycDetailReject(element) {
+            let el_obwrp = x0(".OverlayBoxWrapper");
+            let el_kycDetailReject_w = x0(".kycDetailReject_w");
+            let el_kycDetActionSelectBtns = x0(".kycDetActionSelectBtns");
+            let el_kycDet_rej_pointer = x0(".kycDet_rej_pointer");
+
+            if (element.classList.contains("active")) {
+                element.classList.remove("active");
+                el_obwrp.classList.remove("kycSplit");
+                el_kycDetActionSelectBtns.querySelectorAll("a").forEach(function (kycasb) { kycasb.style.display = ""; });
+                el_kycDet_rej_pointer.classList.add("dn");
+                el_kycDetailReject_w.classList.add("dn");
+            } else {
+                element.classList.add("active");
+                el_obwrp.classList.add("kycSplit");
+                el_kycDetActionSelectBtns.querySelectorAll("a").forEach(function (kycasb) { kycasb.style.display = "none"; });
+                el_kycDet_rej_pointer.classList.remove("dn");
+                el_kycDetailReject_w.classList.remove("dn");
+            }
+        }
+
+        function kycDetRejScrnClose(element) {
+            let el_obwrp = x0(".OverlayBoxWrapper");
+            let el_kycDetailReject_w = x0(".kycDetailReject_w");
+            let el_kycDetActionSelectBtns = x0(".kycDetActionSelectBtns");
+            let el_kycDet_rej_pointer = x0(".kycDet_rej_pointer");
+            el_obwrp.classList.remove("kycSplit");
+            el_kycDetActionSelectBtns.querySelectorAll("a").forEach(function (kycasb) { kycasb.style.display = ""; kycasb.classList.remove("active"); });
+            el_kycDet_rej_pointer.classList.add("dn");
+            el_kycDetailReject_w.classList.add("dn");
+        }
+
+        function kycDetSendReject() {
+            alert("send rejection reasons");
         }
 
         function kycDetailsTransSearch(customerID) {

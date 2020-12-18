@@ -3051,6 +3051,7 @@ function validateForm(element) {
     let pass = true;
     let countFailPass = 0;
     let frm = "";
+    let firstErrorEl = "";
     if (typeof element == "object") {
         frm = element;
     } else {
@@ -3114,6 +3115,10 @@ function validateForm(element) {
                     countFailPass += 1;
                 }
             });
+
+            if (frm.querySelector(".req.error")) {
+                frm.querySelector(".req.error").scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
         }
 
     }

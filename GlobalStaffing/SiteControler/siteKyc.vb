@@ -587,18 +587,28 @@ Public Class siteKyc
         Dim html As New StringBuilder
         Dim readonlyMode As String = " readonly='readonly'"
 
-        html.Append("<div class='df flex-sb p20 bg-white shadow-normal'>")
-        html.Append("<h2 class='mSleek_title nowrap wa'>KYC Details</h2>")
-        html.Append("<div class=""switch_tabs st_flr wa"">")
-        html.Append("   <a class=""switch_tab" & If(customerID = 0, " active", "") & """ data-id=""kyc-user"">User</a>")
-        html.Append("   <a class=""switch_tab" & If(customerID > 0, " active", "") & """ data-id=""kyc-account"">Account</a>")
+        html.Append("<div class='kycDetails_p_hdr bg-white shadow_l'>")
+        html.Append("   <div class='w100 dt p10 pl20 pr20 bb-lightgrey'>")
+        html.Append("       <span class='fs120 t-6'>KYC Details  |  <span class='fs80 t-4'>Igor Soshkin, 123456</span></span>")
+        html.Append("       <a href='javascript:void(0)' onclick='overlayBoxClose()' class='fr text-default'>Cancel & Close</a>")
+        html.Append("   </div>")
+        html.Append("   <div class='df flex-sb flex-wrap p10 pl20 pr20'>")
+        html.Append("   <div class=""switch_tabs st_flr wa"">")
+        html.Append("       <a class=""switch_tab" & If(customerID = 0, " active", "") & """ data-id=""kyc-user"">User</a>")
+        html.Append("       <a class=""switch_tab" & If(customerID > 0, " active", "") & """ data-id=""kyc-account"">Account</a>")
         If customerID > 0 Then
             html.Append("   <a class=""switch_tab"" data-id=""kyc-rules"">Rules</a>")
             html.Append("   <a class=""switch_tab"" data-id=""kyc-alerts"">Alerts</a>")
             html.Append("   <a class=""switch_tab"" data-id=""kyc-transactions"">Transactions</a>")
         End If
-        html.Append("</div>") 'end switch_tabs
-        html.Append("</div>") 'end df
+        html.Append("   </div>") 'end switch_tabs
+        html.Append("   <div class='fr cr kycDetActionSelectBtns'>")
+        html.Append("       <a href='javascript:void(0)' onclick='kycApprove(123)' class='btn btn-success round wire'>Approve</a>")
+        html.Append("       <a href='javascript:void(0)' onclick='kycDetailReject(this)' class='btn btn-danger round wire'>Reject</a>")
+        html.Append("       <span class='kycDet_rej_pointer fr dn' onclick='kycDetRejScrnClose(this)'><svg class='icon-angle-double-down r270 svg-25'><use xlink:href='/Content/icons/icons.svg#icon-angle-double-down'></use></svg></span>")
+        html.Append("   </div>")
+        html.Append("   </div>") 'end df
+        html.Append("</div>") 'end kycDetails_p_hdr
 
         html.Append("<div class='kycView_w p20'>")
         html.Append("<div class=""switch_tabs_component mt0 mb0"">")
@@ -662,8 +672,8 @@ Public Class siteKyc
                                         <a href='javascript:void(showDocImage(" & kyc.ID & "," & x.ID & "))'>" & x.typeID.ToString & "</a>
                                         <div class='gsContextMenu small' onclick='gsContextMenu(this,event)'>
                                                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                                    <a class='gs_cm_item' href= ""javascript:void(0)"" onclick=""kycDocMark(" & kyc.ID & "," & x.ID & ", 1)"">Approve</a>
-                                                    <a class='gs_cm_item text-danger' href= ""javascript:void(0)"" onclick=""kycDocMark(" & kyc.ID & "," & x.ID & ", 0)"">Reject</a>
+                                                    <a class='gs_cm_item' href= ""javascript:void(0)"" onclick=""kycDocMark(" & kyc.ID & "," & x.ID & ", 1)"">Validate</a>
+                                                    <a class='gs_cm_item text-danger' href= ""javascript:void(0)"" onclick=""kycDocMark(" & kyc.ID & "," & x.ID & ", 0)"">Invalidate</a>
                                                 </div>
                                             </div>
                                         </li>").ToArray, " ") & "</ul>")
@@ -676,7 +686,7 @@ Public Class siteKyc
         html.Append("   <div class='dcolumns-count3 tcolumns-count2'>")
         For Each R As DataRow In SessionBasket.MonitorRules.Rows
             html.Append("       <div>")
-            html.Append("           <div class='modCheckBox small s l'><input type='checkbox' id='chk" & R("id") & "' name='chk" & R("id") & "' value='1' onchange='kycRules(this, """ & R("id") & """)'" & If(kyc.WhiteListRules.Exists(Function(x) x.ID = R("id")), "", " checked") & "/><label for='chk" & R("id") & "'>" & R("name") & "</label></div>")
+            html.Append("           <div class='modCheckBox small s l'><input type='checkbox' id='rulesChk" & R("id") & "' name='rulesChk" & R("id") & "' onchange='kycRules(this, """ & R("id") & """)' value='1'" & If(kyc.WhiteListRules.Exists(Function(x) x.ID = R("id")), "", " checked") & "/><label for='rulesChk" & R("id") & "'>" & R("name") & "</label></div>")
             html.Append("       </div>")
         Next
         html.Append("   </div>") 'end dcolumns-count2
@@ -767,6 +777,22 @@ Public Class siteKyc
         html.Append("</div>") 'end switch_tabs_content
         html.Append("</div>") 'end switch_tabs_component
         html.Append("</div>") 'end kycView_w
+
+        html.Append("<div class='kycDetailReject_w dn'>")
+        html.Append("   <div class='kycDetailReject_inr'>")
+        html.Append("       <h5 class='t-6 mb-4'>Reject Reasons</h5>")
+        Dim i As Integer = 0
+        html.Append("       <div class='kycDelReject_r_w columns-count2'>")
+        For Each item In SessionBasket.KYCRejectReasons
+            i += 1
+            html.Append("       <div class='custom-checkbox mb-2'><input type='checkbox' id='rejectChk" & i & "' name='chkReject' value='" & item.Key & "'/><label for='rejectChk" & item.Key & "'>" & item.Value & "</label></div>")
+        Next
+        html.Append("       </div>") 'end kycDelReject_r_w
+        html.Append("       <div class='kycDetailReject_actb AlignCenter mt-4 mb-3'>")
+        html.Append("           <a href='javascript:void(0)' onclick='kycDetSendReject()' class='btn btn-danger round'>Reject</a>")
+        html.Append("       </div>")
+        html.Append("   </div>") 'end kycDetailReject_inr
+        html.Append("</div>") 'end kycDetailReject_w
 
 
         res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
