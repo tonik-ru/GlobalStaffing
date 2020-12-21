@@ -38,15 +38,13 @@ Public Class siteKyc
                 "    <Table id='kycDTrans' Class=""cell-valignMiddle"">" &
                 "        <thead>" &
                 "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
-                "            <th Class=""text-center d-none d-lg-table-cell"">User</th>" &
-                "            <th Class=""text-center d-none d-lg-table-cell"">Company</th>" &
-                "            <th Class=""text-center d-none d-lg-table-cell"">Risk</th>" &
-                "            <th Class=""text-center d-none d-lg-table-cell"">Balance</th>" &
-                "            <th Class=""text-center d-none d-lg-table-cell"">30-day activity</th>" &
-                "            <th Class=""text-center d-none d-lg-table-cell"">Lifetime activity</th>" &
-                "            <th Class=""text-center d-none d-lg-table-cell"">Created</th>" &
-                "            <th Class=""text-center d-none d-lg-table-cell"">Country</th>" &
-                "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
+                "            <th Class=""text-left"">User</th>" &
+                "            <th Class=""text-left"">Company</th>" &
+                "            <th Class=""text-left d-none d-lg-table-cell"">Activity</th>" &
+                "            <th Class=""text-left"">Risk</th>" &
+                "            <th Class=""text-left d-none d-lg-table-cell"">Created</th>" &
+                "            <th Class=""text-left d-none d-lg-table-cell"">Country</th>" &
+                "            <th Class=""text-left d-none d-lg-table-cell"">Status</th>" &
                 "            <th Class=""action""></th>" &
                 "        </thead>" &
                 "        <tbody>")
@@ -74,23 +72,28 @@ Public Class siteKyc
                 html.Append(
                     "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"" data-uid='" & R("userID") & "' data-kycid='" & R("id") & "' data-cid='" & R("customerID") & "'>
                             <td>" & Common.ConvertDate(R("createDate")).ToShortDateString & "</td>
-                            <td Class=""text-center d-none d-lg-table-cell"">" & R("fname").ToString & " " & R("lname").ToString & "</td>
-                            <td Class=""text-center d-none d-lg-table-cell"">" & company & "</td>
-                            <td Class=""text-center d-none d-lg-table-cell"">" & If(R("riskScore") < 0, "n/a", R("riskScore")) & "</td>
-                            <td>" & FormatCurrency(Common.ConvertDecimal(R("balance"))) & "</td>
-                            <td>" & FormatCurrency(Common.ConvertDecimal(R("total30"))) & "</td>
-                            <td>" & FormatCurrency(Common.ConvertDecimal(R("total"))) & "</td>
-                            <td>" & CDate(R("startDate")).ToShortDateString & "</td>
-                            <td>" & R("countryCode").ToString & "</td>
-                            <td>" & status & "</td>
-                            <td Class=""action"">
-                                <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                                    <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                        <span Class='gs_cm_title'>ID: " & R("ID") & "</span>
-                                        <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""expandKYC(this," & R("ID") & "," & R("customerID") & ")"">Details</a>
-                                        <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""saveKYC(this," & R("ID") & ",1)"">Approve</a>
-                                        <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""rejectPrepareKYC(this," & R("ID") & ")"">Reject</a>
-                                        <a href="" javascript:void(0)"" class='gs_cm_item text-danger' onclick=""saveKYC(this," & R("ID") & ", 2)"">Block</a>
+                            <td Class=""text-left"">" & R("fname").ToString & " " & R("lname").ToString & "</td>
+                            <td Class=""text-left"">" & company & "</td>
+                            <td class='text-left d-none d-lg-table-cell'>
+                                <span class='db fs100 nowrap mb-1'>Balance: " & FormatCurrency(Common.ConvertDecimal(R("balance"))) & "</span>
+                                <span class='db muted fs90 nowrap mb-1'>30-Day Activity: " & FormatCurrency(Common.ConvertDecimal(R("total30"))) & "</span>
+                                <span class='db muted fs90 nowrap'>Lifetime Activity: " & FormatCurrency(Common.ConvertDecimal(R("total"))) & "</span>
+                            </td>
+                            <td Class=""text-left"">" & If(R("riskScore") < 0, "n/a", R("riskScore")) & "</td>
+                            <td class='text-left d-none d-lg-table-cell'>" & CDate(R("startDate")).ToShortDateString & "</td>
+                            <td class='text-left d-none d-lg-table-cell'>" & R("countryCode").ToString & "</td>
+                            <td class='text-left d-none d-lg-table-cell'>" & status & "</td>
+                            <td Class=""action wBtn"">
+                                <div class='d-flex'>
+                                    <a href='javascript:void(0)' class='btn btn-xs btn-primary' onclick=""expandKYC(this," & R("ID") & "," & R("customerID") & ")"">Details</a>
+                                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                        <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
+                                            <span Class='gs_cm_title'>ID: " & R("ID") & "</span>
+                                            <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""expandKYC(this," & R("ID") & "," & R("customerID") & ")"">Details</a>
+                                            <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""saveKYC(this," & R("ID") & ",1)"">Approve</a>
+                                            <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""rejectPrepareKYC(this," & R("ID") & ")"">Reject</a>
+                                            <a href="" javascript:void(0)"" class='gs_cm_item text-danger' onclick=""saveKYC(this," & R("ID") & ", 2)"">Block</a>
+                                        </div>
                                     </div>
                                 </div>  
                             </td>
