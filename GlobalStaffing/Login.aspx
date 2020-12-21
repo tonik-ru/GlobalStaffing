@@ -74,7 +74,7 @@
                                     let el_kycSteps = x0(".kycSteps");
                                     if (el_divSumSub) {
                                         el_divSumSub.remove();
-                                        if (divThankyou) { divThankyou.style.display = ""; }
+                                        if (el_divThankyou) { el_divThankyou.style.display = ""; }
                                         el_kycAction.style.display = "none";
                                         if (el_kycSteps) {
                                             x0(".kyc_s.active") ? x0(".kyc_s.active").classList.remove("active") : void 0;
