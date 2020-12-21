@@ -35,6 +35,8 @@
             let v_hKYC = document.getElementById("<%=hKYC.ClientID %>").value;
             if (v_hKYC != "" && body) {
                 body.classList.add("kyc");
+            } else {
+                body.classList.remove("kyc");
             }
 
             function launchWebSdk(name) {
