@@ -72,8 +72,8 @@
                                     let el_divThankyou = x0(".divThankyou");
                                     let el_kycAction = x0(".kycAction");
                                     let el_kycSteps = x0(".kycSteps");
-                                    if (divSumSub) {
-                                        divSumSub.remove();
+                                    if (el_divSumSub) {
+                                        el_divSumSub.remove();
                                         if (divThankyou) { divThankyou.style.display = ""; }
                                         el_kycAction.style.display = "none";
                                         if (el_kycSteps) {
@@ -81,6 +81,7 @@
                                             x0(".kyc_s.active") ? x0(".kyc_s.active").classList.add("done") : void 0;
                                         }
                                     }
+                                    __doPostBack('', '');
                                 }
                             },
                             onError: (error) => {
@@ -782,11 +783,6 @@
 
                             <div id="divSumSub" runat="server" class="form_verify mw100 bg-transparent divSumSub clearfix" visible="false">
                                 <div id="sumSubWrap" class="sumSubWrap"></div>
-                                <script>
-                                    if (v_hKYC != "") {
-                                        launchWebSdk("<%=sumSubFlow %>");
-                                    }
-                                </script>
                             </div>
 
                             <div id="divThankyou" runat="server" class="form_verify mw100 bg-white mw100 borderRadius shadow-popup mshadow_n tshadow_n mb-r-0 tb-r-0 divThankyou clearfix" style="display:none">
@@ -827,6 +823,22 @@
     langdict.gh_enterVerificationCode = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "enterVerificationCode") %>";
     langdict.gl_PassChangeSuccess = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "PassChangeSuccess") %>";
     langdict.gh_newPasswordLogin = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "newPasswordLogin") %>";
+
+
+    var prm = Sys.WebForms.PageRequestManager.getInstance();
+        prm.add_endRequest(EndRequest);
+
+    function EndRequest(sender, args) {
+        runSumSub();
+    }
+
+    function runSumSub() {
+        let el_divSumSub = x0(".divSumSub");
+        if (el_divSumSub && v_hKYC != "") {
+            launchWebSdk("<%=sumSubFlow %>");
+        }
+    }
+
 
     function showPolicy(title,a) {
         popIt("message", "info", 700, title, {

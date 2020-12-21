@@ -12,7 +12,7 @@ Public Class Login
     Const forceRegistation As String = "EtkjEzD3nTOL8q"
 
     Public sumSubToken As String = ""
-    Public sumSubFlow As String = ""
+    Public sumSubFlow As String = "Selfie"
 
     Enum eTab
         Login = 0
@@ -1120,6 +1120,7 @@ Public Class Login
 
                 butKYC.Visible = False
                 kycCancel.Visible = False
+
             Else
                 divThankyou.Attributes.Add("style", "display:block")
             End If
