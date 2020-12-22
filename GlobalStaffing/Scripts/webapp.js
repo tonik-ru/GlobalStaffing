@@ -1054,6 +1054,9 @@ function ajaxErrorMulti(data, scroll) {
     });
     
     if (errorBox) {
+        if (errorBox.length > 0) {
+            errorBox = errorBox[0];
+        }
         var text = "";
         if (errorData.toString().indexOf("[") > -1 && errorData.length > 0 && errorData[0].ID != undefined) {
             for (let i = 0; i < errorData.length; i++) {
@@ -1113,11 +1116,7 @@ function ajaxErrorMulti(data, scroll) {
         }
         if (scroll && !isPopup) {
             setTimeout(function () {
-                if (errorBox.length > 0) {
-                    errorBox[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
-                } else {
-                    errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
+                errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }, 100);
         }
     }
