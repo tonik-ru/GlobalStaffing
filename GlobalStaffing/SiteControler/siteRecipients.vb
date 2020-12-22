@@ -327,7 +327,7 @@ Public Class siteRecipients
             params.Add(New SqlParameter("@type", If(Delete, -1, TypeID)))
             params.Add(New SqlParameter("@accountingVendor", AccountingVendor))
             params.Add(New SqlParameter("@accountingCategory", AccountingCategory))
-            params.Add(New SqlParameter("@categoryID", CategoryID))
+            If CategoryID <> "" Then params.Add(New SqlParameter("@categoryID", CategoryID))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
 
 

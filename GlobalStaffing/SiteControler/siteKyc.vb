@@ -587,6 +587,16 @@ Public Class siteKyc
             MasterUserKyc = SessionBasket.KYC(kyc.MasterUserKycID)
         End If
 
+        Dim appToken = "tst:EwEG5o0UU0KJCIbmxFpCv6vI.HQaZBEYCiPyybOYm0WDdyVW2CxLZpkD1"
+        Dim appSecret = "M2czq7Z48FU5B5YYoWIt6u0GVXWMhUf2"
+
+        Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, sandboxEnv:=True)
+        Dim docs = sumSubClient.GetApplicantStatus(kyc.ApplicantID)
+        Dim applicant As SumSub.Models.Applicant = Nothing
+        If docs IsNot Nothing AndAlso ((docs.SELFIE IsNot Nothing AndAlso docs.SELFIE.imageIds.Count > 0) OrElse (docs.IDENTITY IsNot Nothing AndAlso docs.IDENTITY.imageIds.Count > 0)) Then
+            applicant = sumSubClient.GetApplicantData(kyc.ApplicantID)
+        End If
+
         Dim html As New StringBuilder
         Dim readonlyMode As String = " readonly='readonly'"
 
@@ -640,7 +650,17 @@ Public Class siteKyc
         html.Append("       <div class='col col-12 col-md-6 col-lg-5'>")
         html.Append("           <h5 class='fs100 t-6 db w100 mb-4''>User Documents</h5>")
         html.Append("           <div class='kyc_userd_w borderRadius shadow_m p25'>")
-        html.Append("               <img src='https://support.kraken.com/hc/article_attachments/360002652566/ID-good-01.png' />")
+        If applicant Is Nothing Then
+            html.Append("               <img src='https://support.kraken.com/hc/article_attachments/360002652566/ID-good-01.png' />")
+        Else
+
+            For Each id In docs.SELFIE.imageIds
+                Dim img = sumSubClient.GettingDocumentImages(applicant.InspectionId, id)
+
+                html.Append("       <img src='data:image/png;base64, " & img & "' />")
+            Next
+
+        End If
         html.Append("           </div>")
         html.Append("       </div>")
         html.Append("   </div>")

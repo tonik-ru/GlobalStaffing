@@ -100,9 +100,9 @@ namespace SumSub
         /// view of an applicant you should perform the following request.
         /// </summary>
         /// <param name="externalUserId" description="Applicant id"></param>
-        public void GetApplicantData(string applicantId)
+        public Applicant GetApplicantData(string applicantId)
         {
-            GetApplicantDataAsync(applicantId).GetAwaiter().GetResult();
+           return GetApplicantDataAsync(applicantId).GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -110,9 +110,9 @@ namespace SumSub
         /// an applicant for you and we called your webhook endpoint.
         /// </summary>
         /// <param name="externalUserId" description="User id in your system"></param>
-        public void GetApplicantDataByUser(string externalUserId)
+        public Applicant GetApplicantDataByUser(string externalUserId)
         {
-            GetApplicantDataByUserAsync(externalUserId).GetAwaiter().GetResult();
+           return GetApplicantDataByUserAsync(externalUserId).GetAwaiter().GetResult();
         }
 
         /// <summary>
@@ -132,7 +132,7 @@ namespace SumSub
         /// </summary>
         /// <param name="applicantId"></param>
         /// <returns></returns>
-        public string GetApplicantStatus(string applicantId)
+        public RequiredIdDocsStatus GetApplicantStatus(string applicantId)
         {
             return GetApplicantStatusAsync(applicantId).GetAwaiter().GetResult();
         }
@@ -446,13 +446,16 @@ namespace SumSub
         /// </summary>
         /// <param name="applicantId"></param>
         /// <returns></returns>
-        public Task<string> GetApplicantStatusAsync(string applicantId)
+        public Task<RequiredIdDocsStatus> GetApplicantStatusAsync(string applicantId)
         {
             return Task.Run(async () =>
             {
                 var response = await SendGet($"/resources/applicants/{applicantId}/requiredIdDocsStatus")
                     .ConfigureAwait(false);
-                return ContentToString(response.Content);
+
+                var applicant = JsonConvert.DeserializeObject<RequiredIdDocsStatus>(ContentToString(response.Content));
+
+                return applicant;
             });
         }
 

@@ -51,6 +51,7 @@
     <Compile Include="Models\AddingIdDocumentResp.cs" />
     <Compile Include="Models\Addresses.cs" />
     <Compile Include="Models\Applicant.cs" />
+    <Compile Include="Models\RequiredIdDocsStatus.cs" />
     <Compile Include="Models\CreateApplicantModel.cs" />
     <Compile Include="Models\DocumentMetadata.cs" />
     <Compile Include="Models\ErrorDetails.cs" />

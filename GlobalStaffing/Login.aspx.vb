@@ -14,6 +14,9 @@ Public Class Login
     Public sumSubToken As String = ""
     Public sumSubFlow As String = "Selfie"
 
+    Dim KYC As KYC = Nothing
+
+
     Enum eTab
         Login = 0
         Password = 1
@@ -226,7 +229,7 @@ Public Class Login
                 ElseIf Request.QueryString("register") = forceRegistation Then
                     PrepareRegistration()
                 ElseIf Request.QueryString("reset") <> "" Then
-                    preparePassReset
+                    PreparePassReset()
                 ElseIf Request.QueryString("Authenticate") = "1" Then
                     RenderCode(SessionBasket.CurrentVisitor)
                     mvLogin.ActiveViewIndex = eTab.Authenticate
@@ -768,12 +771,13 @@ Public Class Login
         Dim U As User = V.User
         Dim C As Customer = V.ActiveCustomer
         Dim kycMode As eKYCMode
-        Dim KYC As KYC = Nothing
 
         If C IsNot Nothing AndAlso C.MasterUserID <> U.ID AndAlso (C.KYCMasterUserBlock > 0 OrElse C.kycBlockLevel > 0) Then
             LoginShowError("This account is On-Hold. Additional verification is required.")
+            altStylePage_wrp.Attributes("class") &= " login"
             Return False
         End If
+
 
         If U.KYCBlockLevel > 0 OrElse (C IsNot Nothing AndAlso C.kycBlockLevel > 0) Then
             If U.KYCBlockLevel > 0 Then
@@ -786,38 +790,8 @@ Public Class Login
                 'LoginShowError(C.kycBlockReason)
             End If
 
-            kycPageTop.Visible = True
-
-            kycTitle.Visible = kycPageTop.Visible
-            kycReason.Visible = kycPageTop.Visible
-            kycSteps.Visible = kycPageTop.Visible
-
-
             Select Case kycMode
                 Case eKYCMode.User
-                    lblTitle1.Visible = False
-                    divCustomer.Visible = False
-                    divDocBus.Visible = False
-                    divSignTitle.Visible = False
-
-                    ''TEMPORARY STEP SWITCHER - CHANGE LATER
-                    'Dim cStep As Integer = 1
-                    'kycStepInfo.Attributes("class") &= kycStepInfo.Attributes("class").Replace("active", "")
-                    'kycStepSumSub.Attributes("class") &= kycStepSumSub.Attributes("class").Replace("active", "")
-                    'divInfo.Visible = False
-                    'If cStep = 1 Then
-                    '    kycStepInfo.Attributes("class") &= " active"
-                    '    divInfo.Visible = True
-                    '    divSumSub.Visible = False
-                    'ElseIf cStep = 2 Then
-                    '    kycStepInfo.Attributes("class") &= " done"
-                    '    kycStepSumSub.Attributes("class") &= " active"
-                    '    divSumSub.Visible = True
-                    '    butKYC.Visible = False
-                    '    kycCancel.Visible = False
-                    'End If
-
-
                     If U.KYCid <> 0 Then
                         KYC = SessionBasket.KYC(U.KYCid)
                     Else
@@ -829,20 +803,7 @@ Public Class Login
                         SessionBasket.CurrentVisitor.IsDirty = True
                         SessionBasket.Visitor = SessionBasket.CurrentVisitor
                     End If
-                    hKYC.Value = "user"
                 Case eKYCMode.Customer
-                    divUserAddress.Visible = False
-                    divBusiness.Visible = (C.BusinessAccountType > 0)
-                    divDocBus.Visible = (C.BusinessAccountType > 0)
-                    divSignTitle.Visible = (C.BusinessAccountType > 0)
-                    divSumSub.Visible = False
-                    kycSteps.Visible = False
-
-                    txtDOB.ReadOnly = True
-                    txtSSN.ReadOnly = True
-                    txtOccupation.ReadOnly = True
-                    txtGross.ReadOnly = True
-                    cboIncomeSource.Enabled = False
 
                     If C.KYCid <> 0 Then
                         KYC = SessionBasket.KYC(C.KYCid)
@@ -856,22 +817,54 @@ Public Class Login
                         SessionBasket.CurrentVisitor.IsDirty = True
                         SessionBasket.Visitor = SessionBasket.CurrentVisitor
                     End If
+            End Select
 
+            If KYC.SubmittedOn > KYC.ApproveDate AndAlso KYC.SubmittedOn > KYC.RejectDate Then
+                LoginShowError("Verification information was submitted and awaiting review. If you need immediate assistance please contact us.")
+                altStylePage_wrp.Attributes("class") &= " login"
+                Return False
+            End If
+
+            kycPageTop.Visible = True
+
+            kycTitle.Visible = kycPageTop.Visible
+            kycReason.Visible = kycPageTop.Visible
+            kycSteps.Visible = kycPageTop.Visible
+
+            hKYCid.Value = KYC.ID
+            sumSubFlow = "Selfie"
+
+            Select Case kycMode
+                Case eKYCMode.User
+                    lblTitle1.Visible = False
+                    divCustomer.Visible = False
+                    divDocBus.Visible = False
+                    divSignTitle.Visible = False
+                    hKYC.Value = "user"
+
+                Case eKYCMode.Customer
+                    divUserAddress.Visible = False
+                    divBusiness.Visible = (C.BusinessAccountType > 0)
+                    divDocBus.Visible = (C.BusinessAccountType > 0)
+                    divSignTitle.Visible = (C.BusinessAccountType > 0)
+                    divSumSub.Visible = False
+                    kycSteps.Visible = False
+
+                    txtDOB.ReadOnly = True
+                    txtSSN.ReadOnly = True
+                    txtOccupation.ReadOnly = True
+                    txtGross.ReadOnly = True
+                    cboIncomeSource.Enabled = False
                     If C.BusinessAccountType > 0 Then
                         hKYC.Value = "account"
                     Else
                         hKYC.Value = "business"
                     End If
-            End Select
-            hKYCid.Value = KYC.ID
-            sumSubFlow = "Selfie"
 
-            If KYC.SubmittedOn > KYC.ApproveDate AndAlso KYC.SubmittedOn > KYC.RejectDate Then
-                LoginShowError("Verification information was submitted and awaiting review. If you need immediate assistance please contact us.")
-                Return False
-            End If
+            End Select
 
             mvLogin.ActiveViewIndex = eTab.KYC
+
 
             If cboCountryUser.Items.Count = 0 Then
                 Dim DS As DataSet = SessionBasket.Countries
@@ -1022,6 +1015,9 @@ Public Class Login
 
                     LoginShowError("All fields are required")
                     Exit Sub
+                ElseIf CDate(txtDOB.Text).AddYears(18) > Today Then
+                    LoginShowError("You must be 18 years or older in order to use this site")
+                    Exit Sub
                 End If
 
 
@@ -1151,6 +1147,7 @@ Public Class Login
         Try
             Dim box As DropDownList = sender
             Dim boxState As HtmlSelect = If(box Is cboCountryUser, cboStateUser, cboStateBus)
+            Dim hState As HiddenField = If(box Is cboCountryUser, hStateUser, hStateBus)
             Dim DS As DataSet = SessionBasket.Countries
             Dim cR As DataRow = DS.Tables(0).Select("countryCode='" & box.SelectedValue & "'")(0)
 
@@ -1159,6 +1156,10 @@ Public Class Login
             boxState.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), ""))
             For Each R As DataRow In cR.GetChildRows("States")
                 boxState.Items.Add(New ListItem(R("State"), R("Abbr")))
+                If KYC IsNot Nothing AndAlso KYC.State = R("abbr") Then
+                    boxState.SelectedIndex = boxState.Items.Count - 1
+                    hState.Value = KYC.State
+                End If
             Next
         Catch ex As Exception
             Master.PopError(False, "Error", ex.ToString)

@@ -387,7 +387,6 @@ Public Class ReplenishmentHandler
                 'params.Add(New SqlParameter("@toAmountFixed", 1))
 
 
-                params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
                 params.Add(New SqlParameter("@confirmStatus", 1))
                 params.Add(New SqlParameter("@confirmDate", Now))
                 params.Add(New SqlParameter("@createBy", DBNull.Value))

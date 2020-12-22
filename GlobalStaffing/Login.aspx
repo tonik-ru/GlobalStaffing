@@ -57,13 +57,13 @@
                             },
                             onMessage: (type, payload) => {
                                 console.log('WebSDK onMessage', type, payload)
-
+                                
                                 ////if (typeof type != "undefined" && type.toString() == "idCheck.onResize") {
                                 ////    let iframe = document.querySelector('#sum' + name + " iframe");
                                 ////    let el_section = iframe.contentWindow.querySelector("section.content");
                                 ////    console.log(el_section)
                                 ////}
-
+                                 
                                 let status = "";
                                 if (typeof type != "undefined" && type == "idCheck.applicantStatus") {
                                     status = payload.reviewStatus;
@@ -83,7 +83,7 @@
                                             x0(".kyc_s.active") ? x0(".kyc_s.active").classList.add("done") : void 0;
                                         }
                                     }
-                                    __doPostBack('', '');
+                                    //__doPostBack('', '');
                                 }
                             },
                             onError: (error) => {

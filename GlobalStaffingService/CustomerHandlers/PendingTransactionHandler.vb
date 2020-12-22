@@ -1712,15 +1712,15 @@ Public Class PendingTransactionHandler
                             fromAmount = 0
                         ElseIf (P.Anonymous = eAnonymousType.None AndAlso wFrom.App.useIntermediate = eChoice.No) OrElse (wFrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) OrElse wFrom.typeID <> eAccountType.IncomeWallet Then
                             fromWallet = New WalletAccount With {
-                        .address = T.fromAddress,
-                        .coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower),
-                        .amount = T.fromAmount,
-                        .privateKey = wFrom.PrivateKey,
-                        .signerKey = wFrom.SignerKey,
-                        .privateKeyID = wFrom.PrivateKeyID,
-                        .signerKeyID = wFrom.SignerKeyID,
-                        .Tag = "fromWallet"
-                        }
+                                            .address = T.fromAddress,
+                                            .coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower),
+                                            .amount = T.fromAmount,
+                                            .privateKey = wFrom.PrivateKey,
+                                            .signerKey = wFrom.SignerKey,
+                                            .privateKeyID = wFrom.PrivateKeyID,
+                                            .signerKeyID = wFrom.SignerKeyID,
+                                            .Tag = "fromWallet"
+                                            }
                             Dim reserve As Decimal = If(T.fromCoinCode.ToLower = "eth", T.fromAmount, 0)
                             Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, T.fromAddress, FiatCode, reserve, fromCoin.CoinCode, T.toAddress).ConfigureAwait(False)
                             If fromCoin.CoinCode.ToLower <> "btc" AndAlso fromCoin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
@@ -1728,15 +1728,15 @@ Public Class PendingTransactionHandler
                             End If
                         Else
                             fromWallet = New WalletAccount With {
-                        .address = If(T.fromCoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet),
-                        .coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower),
-                        .amount = T.fromAmount,
-                        .privateKey = If(T.fromCoinCode.ToLower = "btc", info.ip.privateKeyBTC, info.ip.privateKey),
-                        .privateKeyID = If(T.fromCoinCode.ToLower = "btc", info.ip.privateKeyIDBTC, info.ip.privateKeyID),
-                        .signerKey = Nothing,
-                        .signerKeyID = Nothing,
-                        .Tag = "fromWallet"
-                        }
+                                            .address = If(T.fromCoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet),
+                                            .coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower),
+                                            .amount = T.fromAmount,
+                                            .privateKey = If(T.fromCoinCode.ToLower = "btc", info.ip.privateKeyBTC, info.ip.privateKey),
+                                            .privateKeyID = If(T.fromCoinCode.ToLower = "btc", info.ip.privateKeyIDBTC, info.ip.privateKeyID),
+                                            .signerKey = Nothing,
+                                            .signerKeyID = Nothing,
+                                            .Tag = "fromWallet"
+                                            }
                             Dim reserve As Decimal = If(T.fromCoinCode.ToLower = "eth", T.fromAmount, 0)
                             Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, IntermediateReplenishment, fromWallet.address, FiatCode, reserve, fromCoin.CoinCode, T.toAddress).ConfigureAwait(False)
                             If fromCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
@@ -1810,11 +1810,12 @@ Public Class PendingTransactionHandler
                         If replenishmentReserveAmountFiat < 10 Then replenishmentReserveAmountFiat = 10
 
                         Dim rWallet As New WalletAccount With {
-                    .address = IntermediateReplenishment.FromAddress,
-                    .privateKey = IntermediateReplenishment.PrivateKey,
-                    .coin = ethcoin,
-                    .Tag = "replenisment",
-                    .amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync("eth", FiatCode, replenishmentReserveAmountFiat).ConfigureAwait(False)}
+                                    .address = IntermediateReplenishment.FromAddress,
+                                    .privateKey = IntermediateReplenishment.PrivateKey,
+                                    .coin = ethcoin,
+                                    .Tag = "replenisment",
+                                    .amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync("eth", FiatCode, replenishmentReserveAmountFiat).ConfigureAwait(False)
+                                }
 
                         'Dim reserveType As ReservePoolMgr.eReserveType = ReservePoolMgr.ReserveType(P.Type, T.type, T.toAddress, T.fromCoinCode, T.toCoinCode, P.Anonymous, P.withdrawExchangeID)
 
@@ -2612,6 +2613,10 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Function FindWallet(address As String) As CustomerAccount
+        If String.IsNullOrEmpty(address) Then
+            Return Nothing
+        End If
+
         SubTask.Enter("FindWallet")
         Try
             Return Wallets.FirstOrDefault(Function(x)
