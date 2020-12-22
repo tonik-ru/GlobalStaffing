@@ -1113,7 +1113,11 @@ function ajaxErrorMulti(data, scroll) {
         }
         if (scroll && !isPopup) {
             setTimeout(function () {
-                errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (errorBox.length > 0) {
+                    errorBox[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
             }, 100);
         }
     }
