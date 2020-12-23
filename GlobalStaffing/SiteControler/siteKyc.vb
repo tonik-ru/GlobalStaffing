@@ -614,18 +614,16 @@ Public Class siteKyc
 
         html.Append("<div class='kycDetails_p_hdr bg-white shadow_l'>")
         html.Append("   <div class='w100 dt p10 pl20 pr20 bb-lightgrey'>")
-        html.Append("       <span class='fs120 t-6'>KYC Details  |  <span class='fs80 t-4'>" & kyc.FirstName & " " & kyc.LastName & ", " & customerName & "</span></span>")
+        html.Append("       <span class='fs120 t-6'>Account Details  |  <span class='fs80 t-4'>" & kyc.FirstName & " " & kyc.LastName & ", " & customerName & "</span></span>")
         html.Append("       <a href='javascript:void(0)' onclick='overlayBoxClose()' class='fr text-default'>Cancel & Close</a>")
         html.Append("   </div>")
         html.Append("   <div class='df flex-sb flex-wrap p10 pl20 pr20'>")
         html.Append("   <div class=""switch_tabs st_flr wa"">")
-        html.Append("       <a class=""switch_tab" & If(customerID = 0, " active", "") & """ data-id=""kyc-user"">User</a>")
-        html.Append("       <a class=""switch_tab" & If(customerID > 0, " active", "") & """ data-id=""kyc-account"">Account</a>")
-        If customerID > 0 Then
-            html.Append("   <a class=""switch_tab"" data-id=""kyc-rules"">Rules</a>")
-            html.Append("   <a class=""switch_tab"" data-id=""kyc-alerts"">Alerts</a>")
-            html.Append("   <a class=""switch_tab"" data-id=""kyc-transactions"">Transactions</a>")
-        End If
+        html.Append("       <a class=""switch_tab " & If(ReqParams("trans") = "", " active ", "") & """ data-id=""kyc-account"">Account</a>")
+        html.Append("       <a class=""switch_tab"" data-id=""kyc-user"">User</a>")
+        html.Append("       <a class=""switch_tab"" data-id=""kyc-rules"">Rules</a>")
+        html.Append("       <a class=""switch_tab"" data-id=""kyc-alerts"">Alerts</a>")
+        html.Append("       <a class=""switch_tab"" " & If(ReqParams("trans") <> "", " active ", "") & " data-id=""kyc-transactions"">Transactions</a>")
         html.Append("   </div>") 'end switch_tabs
         html.Append("   <div class='fr cr kycDetActionSelectBtns'>")
         html.Append("       <a href='javascript:void(0)' onclick='kycApprove(123)' class='btn btn-success round wire'>Approve</a>")
@@ -774,7 +772,7 @@ Public Class siteKyc
                     html.Append("           <td Class=""action align-vm"">" &
                     "                       <div class='gsContextMenu' onclick='gsContextMenu(this,event)'>
                                                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                                    <a class='gs_cm_item' href= ""javascript:void(0)"" onclick="""">Approve</a>
+                                                    <a class='gs_cm_item' href= ""javascript:void(0)"" onclick="""">Review</a>
                                                     <a class='gs_cm_item' href= ""javascript:void(0)"" onclick="""">Whitelist</a>
                                                     <a class='gs_cm_item' href= ""javascript:void(0)"" onclick=""rejectPrepareKYC(this, 999)"">Request KYC</a>
                                                     <a class='gs_cm_item text-danger' href= ""javascript:void(0)"" onclick="""">Block</a>
