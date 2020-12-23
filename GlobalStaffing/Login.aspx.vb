@@ -12,7 +12,7 @@ Public Class Login
     Const forceRegistation As String = "EtkjEzD3nTOL8q"
 
     Public sumSubToken As String = ""
-    Public sumSubFlow As String = "Selfie"
+    Public sumSubFlow As String = ""
 
     Dim KYC As KYC = Nothing
 
@@ -832,7 +832,6 @@ Public Class Login
             kycSteps.Visible = kycPageTop.Visible
 
             hKYCid.Value = KYC.ID
-            sumSubFlow = "Selfie"
 
             Select Case kycMode
                 Case eKYCMode.User
@@ -865,6 +864,19 @@ Public Class Login
 
             mvLogin.ActiveViewIndex = eTab.KYC
 
+            If KYC.CustomerID = 0 Then
+                If KYC.ApproveDate > DateTime.MinValue Then
+                    sumSubFlow = "Selfie"
+                ElseIf KYC.RejectDate > DateTime.MinValue Then
+                    If KYC.RejectRequest <> "" Then
+                        sumSubFlow = "Selfie"
+                    Else
+                        sumSubFlow = "Selfie"
+                    End If
+                ElseIf KYC.RejectDate = DateTime.MinValue Then
+                    sumSubFlow = "basic-kyc"
+                End If
+            End If
 
             If cboCountryUser.Items.Count = 0 Then
                 Dim DS As DataSet = SessionBasket.Countries
@@ -943,14 +955,14 @@ Public Class Login
                 txtOperatingAddress.Text = KYC.OperatingAddress
 
 
-                If kycMode = eKYCMode.User Then
+                If kycMode = eKYCMode.User AndAlso sumSubFlow <> "" Then
                     Try
                         Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & V.User.MobileCountryCode & "'")(0)
 
-                        Dim appToken = "tst:EwEG5o0UU0KJCIbmxFpCv6vI.HQaZBEYCiPyybOYm0WDdyVW2CxLZpkD1"
-                        Dim appSecret = "M2czq7Z48FU5B5YYoWIt6u0GVXWMhUf2"
+                        Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
+                        Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
+                        Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
 
-                        Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, sandboxEnv:=True)
                         Dim userIDpass = V.User.ID
                         'userIDpass = 111112
                         sumSubToken = sumSubClient.GetAccessToken("uid" & userIDpass).Token
@@ -987,6 +999,12 @@ Public Class Login
                 End If
             End If
 
+
+            If KYC.CustomerID = 0 Then
+                If KYC.RejectDate > DateTime.MinValue AndAlso KYC.RejectRequest = "" Then
+                    butKYC_Click(Me, EventArgs.Empty)
+                End If
+            End If
 
             Return False
         End If

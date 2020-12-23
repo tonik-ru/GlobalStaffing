@@ -579,30 +579,42 @@ Public Class siteKyc
 
         Dim kyc As KYC = SessionBasket.KYC(id)
         Dim customerID As Integer = kyc.CustomerID
+        Dim customerName As String = ""
         If customerID = 0 Then
             customerID = ReqParams("customerID")
+            customerName = Join(kyc.CustomerLookup.Values.ToArray, ", ")
+            If Len(customerName) > 50 Then
+                customerName = Left(customerName, 50) & "..."
+            End If
+        Else
+            customerName = kyc.CustomerLookup(customerID)
         End If
         Dim MasterUserKyc As KYC = Nothing
         If kyc.MasterUserKycID > 0 Then
             MasterUserKyc = SessionBasket.KYC(kyc.MasterUserKycID)
         End If
 
-        Dim appToken = "tst:EwEG5o0UU0KJCIbmxFpCv6vI.HQaZBEYCiPyybOYm0WDdyVW2CxLZpkD1"
-        Dim appSecret = "M2czq7Z48FU5B5YYoWIt6u0GVXWMhUf2"
+        Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
+        Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
+        Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
 
-        Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, sandboxEnv:=True)
-        Dim docs = sumSubClient.GetApplicantStatus(kyc.ApplicantID)
+        Dim docs As SumSub.Models.RequiredIdDocsStatus = Nothing
         Dim applicant As SumSub.Models.Applicant = Nothing
-        If docs IsNot Nothing AndAlso ((docs.SELFIE IsNot Nothing AndAlso docs.SELFIE.imageIds.Count > 0) OrElse (docs.IDENTITY IsNot Nothing AndAlso docs.IDENTITY.imageIds.Count > 0)) Then
-            applicant = sumSubClient.GetApplicantData(kyc.ApplicantID)
-        End If
+        Try
+            docs = sumSubClient.GetApplicantStatus(kyc.ApplicantID)
+            If docs IsNot Nothing AndAlso ((docs.SELFIE IsNot Nothing AndAlso docs.SELFIE.imageIds.Count > 0) OrElse (docs.IDENTITY IsNot Nothing AndAlso docs.IDENTITY.imageIds.Count > 0)) Then
+                applicant = sumSubClient.GetApplicantData(kyc.ApplicantID)
+            End If
+        Catch ex As Exception
+            Debug.Print("applicant not found")
+        End Try
 
         Dim html As New StringBuilder
         Dim readonlyMode As String = " readonly='readonly'"
 
         html.Append("<div class='kycDetails_p_hdr bg-white shadow_l'>")
         html.Append("   <div class='w100 dt p10 pl20 pr20 bb-lightgrey'>")
-        html.Append("       <span class='fs120 t-6'>KYC Details  |  <span class='fs80 t-4'>Igor Soshkin, 123456</span></span>")
+        html.Append("       <span class='fs120 t-6'>KYC Details  |  <span class='fs80 t-4'>" & kyc.FirstName & " " & kyc.LastName & ", " & customerName & "</span></span>")
         html.Append("       <a href='javascript:void(0)' onclick='overlayBoxClose()' class='fr text-default'>Cancel & Close</a>")
         html.Append("   </div>")
         html.Append("   <div class='df flex-sb flex-wrap p10 pl20 pr20'>")
@@ -645,6 +657,7 @@ Public Class siteKyc
         Else
             html.Append("       <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Address</label><textarea name='txtAddress' cols='40' rows='4' class='form-control' " & readonlyMode & ">" & kyc.Address1 & LTrim(" " & kyc.Address2) & vbCrLf & kyc.City & ", " & kyc.State & " " & kyc.PostalCode & vbCrLf & kyc.CountryCode & "</textarea> </div>")
         End If
+        html.Append("           <a href='https://test-api.sumsub.com/checkus/#/applicant/" & kyc.ApplicantID & "/basicInfo?clientId=chimpion.io' target='_blank'>SumSub</a>")
         html.Append("           </div>") 'end dcolumns-count2
         html.Append("       </div>")
         html.Append("       <div class='col col-12 col-md-6 col-lg-5'>")
@@ -653,13 +666,22 @@ Public Class siteKyc
         If applicant Is Nothing Then
             html.Append("               <img src='https://support.kraken.com/hc/article_attachments/360002652566/ID-good-01.png' />")
         Else
-
-            For Each id In docs.SELFIE.imageIds
-                Dim img = sumSubClient.GettingDocumentImages(applicant.InspectionId, id)
-
-                html.Append("       <img src='data:image/png;base64, " & img & "' />")
-            Next
-
+            If docs.SELFIE IsNot Nothing Then
+                For Each id In docs.SELFIE.imageIds
+                    Dim img = sumSubClient.GettingDocumentImages(applicant.InspectionId, id)
+                    'Dim st As New IO.MemoryStream(Convert.ToByte(img))
+                    html.Append("selfie")
+                    html.Append("       <img src='data:" & img.Mime & ";base64, " & img.Content & "' />")
+                Next
+            End If
+            If docs.IDENTITY IsNot Nothing Then
+                For Each id In docs.IDENTITY.imageIds
+                    Dim img = sumSubClient.GettingDocumentImages(applicant.InspectionId, id)
+                    'Dim st As New IO.MemoryStream(Convert.ToByte(img))
+                    html.Append("identity")
+                    html.Append("       <img src='data:" & img.Mime & ";base64, " & img.Content & "' />")
+                Next
+            End If
         End If
         html.Append("           </div>")
         html.Append("       </div>")
@@ -727,13 +749,13 @@ Public Class siteKyc
         If customerID > 0 Then
             For Each rR As DataRow In SessionBasket.MonitorAlerts(customerID).Tables("Rule").Rows
                 Dim rows As DataRow() = rR.GetChildRows("Transactions")
-
-                html.Append("       <tr>")
-                html.Append("           <td class=''>" & rR("name") & "</td>")
-                html.Append("           <td>" & CDate(rR("lastTriggerDate")).ToShortDateString & "</td>")
-                html.Append("           <td>" & rows.Count & "</td>")
-                html.Append("           <td>" & If(Common.ConvertDate(rR("reviewDate")) > DateTime.MinValue, CDate(rR("reviewDate")).ToShortDateString, "&nbsp;") & "</td>")
-                html.Append("           <td Class=""action align-vm"">" &
+                If rows.Count > 0 Then
+                    html.Append("       <tr>")
+                    html.Append("           <td class=''>" & rR("name") & "</td>")
+                    html.Append("           <td>" & If(Common.ConvertDate(rR("lastTriggerDate")) > DateTime.MinValue, CDate(rR("lastTriggerDate")).ToShortDateString, "&nbsp;") & "</td>")
+                    html.Append("           <td>" & rows.Count & "</td>")
+                    html.Append("           <td>" & If(Common.ConvertDate(rR("reviewDate")) > DateTime.MinValue, CDate(rR("reviewDate")).ToShortDateString, "&nbsp;") & "</td>")
+                    html.Append("           <td Class=""action align-vm"">" &
                     "                       <div class='gsContextMenu' onclick='gsContextMenu(this,event)'>
                                                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                                     <a class='gs_cm_item' href= ""javascript:void(0)"" onclick="""">Approve</a>
@@ -743,25 +765,26 @@ Public Class siteKyc
                                                 </div>
                                             </div>" &
                     "                   </td>")
-                html.Append("       </tr>")
+                    html.Append("       </tr>")
 
-                html.Append("       <tr>")
-                html.Append("           <td class='' colspan='4'>
+                    html.Append("       <tr>")
+                    html.Append("           <td class='' colspan='4'>
                                             <table>")
-                html.Append("              <tr>")
-                html.Append("                   <th>Date</th>")
-                html.Append("                   <th>Amount</th>")
-                html.Append("                   <th>Receipient</th>")
-                html.Append("               </tr>")
-                For Each tR As DataRow In rows
-                    html.Append("           <tr>")
-                    html.Append("               <td>" & CDate(tR("createDate")).ToShortDateString & "</td>")
-                    html.Append("               <td>" & FormatCurrency(tR("fromAmountFiat")) & "</td>")
-                    html.Append("               <td>" & tR("name").ToString & "</td>")
-                    html.Append("           </tr>")
-                Next
-                html.Append("               </table></td>")
-                html.Append("       </tr>")
+                    html.Append("              <tr>")
+                    html.Append("                   <th>Date</th>")
+                    html.Append("                   <th>Amount</th>")
+                    html.Append("                   <th>Receipient</th>")
+                    html.Append("               </tr>")
+                    For Each tR As DataRow In rows
+                        html.Append("           <tr>")
+                        html.Append("               <td>" & CDate(tR("createDate")).ToShortDateString & "</td>")
+                        html.Append("               <td>" & FormatCurrency(tR("fromAmountFiat")) & "</td>")
+                        html.Append("               <td>" & tR("name").ToString & "</td>")
+                        html.Append("           </tr>")
+                    Next
+                    html.Append("               </table></td>")
+                    html.Append("       </tr>")
+                End If
             Next
         End If
         html.Append("   </table>")

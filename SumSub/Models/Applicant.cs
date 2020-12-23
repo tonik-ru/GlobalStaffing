@@ -48,4 +48,9 @@ namespace SumSub.Models
         public int Priority { get; set; }
         public bool AutoChecked { get; set; }
     }
+
+    public class DocImg {
+        public string Mime { get; set; }
+        public string Content { get; set; }
+    }
 }

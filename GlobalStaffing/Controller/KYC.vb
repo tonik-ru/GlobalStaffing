@@ -46,6 +46,7 @@ Public Class KYC
     Public Property Documents As New List(Of KYCdoc)
     Public Property IsDocumentsLoaded As Boolean
     Public Property WhiteListRules As New List(Of DataItem)
+    Public Property CustomerLookup As New Dictionary(Of Integer, String)
 
     Public Property FirstName As String
     Public Property LastName As String
@@ -115,9 +116,13 @@ Public Class KYC
         Documents = R.GetChildRows("Docs").Select(Function(x) New KYCdoc(x)).ToList
         IsDocumentsLoaded = Documents.Count > 0 AndAlso Documents(0).IsImageLoaded
 
-        WhiteListRules = R.Table.DataSet.Tables("WhiteListRules").Select("customerID = " & Me.CustomerID).
-                Select(Function(x) New DataItem() With {.ID = x("ruleID"),
-                                                        .Value = x("whitelistDate")}).ToList
+        If R.Table.DataSet.Tables.Contains("WhiteListRules") Then
+            WhiteListRules = R.Table.DataSet.Tables("WhiteListRules").Select("customerID = " & Me.CustomerID).
+                    Select(Function(x) New DataItem() With {.ID = x("ruleID"),
+                                                            .Value = x("whitelistDate")}).ToList
+
+            CustomerLookup = R.Table.DataSet.Tables("CustomerLookup").Select.ToDictionary(Function(x) CInt(x("id")), Function(y) y("name").ToString)
+        End If
 
         Me.UserID = R("userID")
         Me.CustomerID = Common.ConvertInteger(R("customerID"))

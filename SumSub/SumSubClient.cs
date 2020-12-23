@@ -167,7 +167,7 @@ namespace SumSub
         /// <param name="inspectionId" description="it's a part of an applicant"></param>
         /// <param name="imageId" description="image IDs that represent a document"></param>
         /// <returns></returns>
-        public string GettingDocumentImages(string inspectionId, string imageId)
+        public DocImg  GettingDocumentImages(string inspectionId, string imageId)
         {
             return GettingDocumentImagesAsync(inspectionId, imageId).GetAwaiter().GetResult();
         }
@@ -497,13 +497,18 @@ namespace SumSub
         /// <param name="inspectionId" description="it's a part of an applicant"></param>
         /// <param name="imageId" description="image IDs that represent a document"></param>
         /// <returns></returns>
-        public Task<string> GettingDocumentImagesAsync(string inspectionId, string imageId)
+        public Task<DocImg> GettingDocumentImagesAsync(string inspectionId, string imageId)
         {
             return Task.Run(async () =>
             {
                 var response = await SendGet($"/resources/inspections/{inspectionId}/resources/{imageId}")
                     .ConfigureAwait(false);
-                return ContentToString(response.Content);
+                byte[] bt = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                DocImg output = new DocImg();
+                output.Content = Convert.ToBase64String(bt);
+                output.Mime = response.Content.Headers.ContentType.ToString();
+
+                return output;
             });
         }
 

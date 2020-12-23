@@ -3319,8 +3319,11 @@ Public Class SessionBasket
                             Dim CN As SqlConnection = SessionBasket.CN
                             Using CN
                                 Dim DS = DB.ExecuteDS(CN, "spGetKYC", params.ToArray)
-                                DS.Relations.Add(New DataRelation("Docs", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("kycID")))
                                 DS.Tables(2).TableName = "WhiteListRules"
+                                DS.Tables(3).TableName = "CustomerLookup"
+
+                                DS.Relations.Add(New DataRelation("Docs", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("kycID")))
+
                                 If DS.Tables(0).Rows.Count = 0 Then
                                     output = New KYC
                                     cache.Insert(key, output, New CreatePolicy(10, True), True, False)
