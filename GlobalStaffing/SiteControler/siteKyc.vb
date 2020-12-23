@@ -581,14 +581,14 @@ Public Class siteKyc
         Dim customerID As Integer = kyc.CustomerID
         Dim customerName As String = ""
         If customerID = 0 Then
-            customerID = ReqParams("customerID")
-            customerName = Join(kyc.CustomerLookup.Values.ToArray, ", ")
-            If Len(customerName) > 50 Then
-                customerName = Left(customerName, 50) & "..."
-            End If
-        Else
-            customerName = kyc.CustomerLookup(customerID)
+            customerID = Val(ReqParams("customerID"))
         End If
+        If customerID = 0 Then
+            Return Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+        End If
+
+        customerName = kyc.CustomerLookup(customerID).Value
+
         Dim MasterUserKyc As KYC = Nothing
         If kyc.MasterUserKycID > 0 Then
             MasterUserKyc = SessionBasket.KYC(kyc.MasterUserKycID)
@@ -692,6 +692,22 @@ Public Class siteKyc
         html.Append("       <div class='col col-12 col-md-7'>")
         html.Append("           <h5 class='fs100 t-6 db w100 mb-4''>Account Information</h5>")
         html.Append("           <div class='dcolumns-count2'>")
+        html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Status:</label>
+                                        <select class='form-control'>
+                                            <option value='1' " & If(kyc.CustomerLookup(customerID).Value2 = "1", " selected ", "") & ">Active</option>
+                                            <option value='2' " & If(kyc.CustomerLookup(customerID).Value2 = "2", " selected ", "") & ">Locked</option>
+                                            <option value='3' " & If(kyc.CustomerLookup(customerID).Value2 = "3", " selected ", "") & ">View Only</option>
+                                        </select>
+                                </div>")
+        html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Tier:</label>
+                                        <select class='form-control'>
+                                            <option value='1' " & If(kyc.CustomerLookup(customerID).Value3 = "1", " selected ", "") & ">Tier 1 - Single:100 / Daily:100 / Annual:500</option>
+                                            <option value='2' " & If(kyc.CustomerLookup(customerID).Value3 = "2", " selected ", "") & ">Tier 2 - Single:1000 / Daily:1000 / Annual:10000</option>
+                                            <option value='3' " & If(kyc.CustomerLookup(customerID).Value3 = "3", " selected ", "") & ">Tier 3 - Single:1000 / Daily:10000 / Annual:500000</option>
+                                            <option value='4' " & If(kyc.CustomerLookup(customerID).Value3 = "4", " selected ", "") & ">Tier 4 - Daily:100000 / Annual:5000000</option>
+                                            <option value='5' " & If(kyc.CustomerLookup(customerID).Value3 = "5", " selected ", "") & ">Tier 5 - Annual:10000000</option>
+                                        </select>
+                                </div>")
         html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Purpose of This Account:</label><input type='text' id='txtAccountPurpose' name='txtAccountPurpose' class='form-control' " & readonlyMode & " value='" & kyc.AccountPurposeText & "'/> </div>")
         html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Monthly Deposits:</label><input type='text' id='txtDepositNumber' name='txtDepositNumber' class='form-control' " & readonlyMode & " value='" & kyc.DepositNumberText & "'/> </div>")
         html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Deposit Volumne:</label><input type='text' id='txtDepositVolume' name='txtDepositVolume' class='form-control' " & readonlyMode & " value='" & kyc.DepositVolumeText & "'/> </div>")

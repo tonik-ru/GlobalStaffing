@@ -46,7 +46,7 @@ Public Class KYC
     Public Property Documents As New List(Of KYCdoc)
     Public Property IsDocumentsLoaded As Boolean
     Public Property WhiteListRules As New List(Of DataItem)
-    Public Property CustomerLookup As New Dictionary(Of Integer, String)
+    Public Property CustomerLookup As New Dictionary(Of Integer, DataItem)
 
     Public Property FirstName As String
     Public Property LastName As String
@@ -121,7 +121,13 @@ Public Class KYC
                     Select(Function(x) New DataItem() With {.ID = x("ruleID"),
                                                             .Value = x("whitelistDate")}).ToList
 
-            CustomerLookup = R.Table.DataSet.Tables("CustomerLookup").Select.ToDictionary(Function(x) CInt(x("id")), Function(y) y("name").ToString)
+            CustomerLookup = R.Table.DataSet.Tables("CustomerLookup").Select.ToDictionary(
+                                            Function(x) CInt(x("id")),
+                                            Function(y) New DataItem With
+                                                {.ID = CInt(y("id")),
+                                                 .Value = y("name").ToString,
+                                                 .Value2 = y("activeStatus"),
+                                                 .Value3 = y("tierID")})
         End If
 
         Me.UserID = R("userID")
