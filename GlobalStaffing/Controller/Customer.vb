@@ -37,6 +37,7 @@ Public Class Customer
     Public Property ExchangeProxyA As String
     Public Property OutgoingAgreements As Boolean
     Public Property MasterUserID As Integer
+    Public Property MasterUserBlock As Integer
     Public Property ReserveID As Integer
     Public Property TimeStamp As Int64
     Public Property KYCApproved As Boolean
@@ -169,6 +170,7 @@ Public Class Customer
             .Coins = New List(Of KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin))
             .HasPublicInvoice = Common.ConvertBoolean(R("publicInvoice"))
             .MasterUserID = Common.ConvertInteger(R("masterUserID"))
+            .MasterUserBlock = Common.ConvertInteger(R("masterUserBlock"))
             .ReserveID = Common.ConvertInteger(R("reserveID"))
             .HistoryDays = Common.ConvertInteger(R("HistoryDays"))
             .KYCApproved = Common.ConvertDate(R("kycApprove")) > DateTime.MinValue

@@ -21,6 +21,7 @@ Public Class User
     Public Property KYCid As Integer
     Public Property KYCBlockReason As String
     Public Property KYCBlockLevel As Integer
+    Public Property KYCBlockDate As DateTime
     Public Property emailSecurityCode As String
     Public Property ProfileRestrictions As List(Of Integer)
     Public Property SecretQuestionsID As String

@@ -45,7 +45,7 @@
                     let applicantEmail = "";
                     let applicantPhone = "";
 
-                    let snsWebSdkInstance = snsWebSdk.Builder("https://test-api.sumsub.com", name)
+                    let snsWebSdkInstance = snsWebSdk.Builder("<%=sumSubURL%>", name)
                         .withAccessToken(accessToken, () => {
                             // EXPIRATION HANDLER
                             /* generate a new token and launch WebSDK again */

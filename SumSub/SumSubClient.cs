@@ -26,8 +26,8 @@ namespace SumSub
         // The description of the authorization method is available here: https://developers.sumsub.com/api-reference/#app-tokens
         private readonly string _sumsubSecretKey = "SUMSUB_SECRET_KEY"; // Example: Hej2ch71kG2kTd1iIUDZFNsO5C1lh5Gq
         private readonly string _sumsubAppToken = "SUMSUB_APP_TOKEN";  // Example: tst:uY0CgwELmgUAEyl4hNWxLngb.0WSeQeiYny4WEqmAALEAiK2qTC96fBad
-        private readonly string _sumsubTestBaseUrl = "https://test-api.sumsub.com"; 
-        private readonly string _sumsubProductionBaseUrl = "https://test-api.sumsub.com"; 
+        public static readonly string _sumsubTestBaseUrl = "https://test-api.sumsub.com";
+        public static readonly string _sumsubProductionBaseUrl = "https://test-api.sumsub.com"; 
         private readonly string _sumsubBaseUrl;
 
 

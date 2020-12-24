@@ -6,6 +6,9 @@ notEnoughFundsExt	Trying to initiate:
 notEnoughForFees	Not enough funds to cover ~FEE~ in fees
 notEnoughFundsWFee	Not enough funds to initiate transfer and cover the fee.<br/>Maximum Amount: 
 accountTierError	Account Tier Error - 
+Daily Limit exceeded	Daily Limit exceeded
+Weekly Limit exceeded	Weekly Limit exceeded
+Annual Limit exceeded	Annual Limit exceeded
 adminMustConfirm	Admin must confirm previous transcation before new transaction can be initiated
 transferToItself	Cannot tfransfer money to itself
 tranferBetweenEx	Cannot transfer money between Exchanges

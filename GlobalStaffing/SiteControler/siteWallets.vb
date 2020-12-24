@@ -386,7 +386,11 @@ Public Class siteWallets
                                                                                                     New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
                                                                                                     New SqlParameter("@amount", totalAmount)})
             If tierDT.Rows(0).Item(0).ToString <> "" Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTierError") & tierDT.Rows(0).Item(0).ToString})
+                Dim requestLimit As String = ""
+                If SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID Then
+                    requestLimit = " <a href='#' onclick='requestTierLimit()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "request tier increase") & "</a>"
+                End If
+                errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTierError") & LabelMgr.GetText(LabelMgr.eType.Err, tierDT.Rows(0).Item(0).ToString & requestLimit)})
             End If
         End If
 
@@ -966,7 +970,11 @@ Public Class siteWallets
                                                                                                     New SqlParameter("@amount", usdcAmount)})
 
                 If tierDT.Rows(0).Item(0).ToString <> "" Then
-                    errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTierError") & tierDT.Rows(0).Item(0).ToString})
+                    Dim requestLimit As String = ""
+                    If SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID Then
+                        requestLimit = " <a href='#' onclick='requestTierLimit()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "request tier increase") & "</a>"
+                    End If
+                    errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTierError") & LabelMgr.GetText(LabelMgr.eType.Err, tierDT.Rows(0).Item(0).ToString & requestLimit)})
                 End If
             End If
 

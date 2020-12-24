@@ -611,6 +611,7 @@ Public Class siteKyc
 
         Dim html As New StringBuilder
         Dim readonlyMode As String = " readonly='readonly'"
+        Dim sumSubURL As String = If(ConfigurationManager.AppSettings.Item("sumSubEnv") = 0, SumSub.SumSubClient._sumsubTestBaseUrl, SumSub.SumSubClient._sumsubProductionBaseUrl)
 
         html.Append("<div class='kycDetails_p_hdr bg-white shadow_l'>")
         html.Append("   <div class='w100 dt p10 pl20 pr20 bb-lightgrey'>")
@@ -655,7 +656,7 @@ Public Class siteKyc
         Else
             html.Append("       <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Address</label><textarea name='txtAddress' cols='40' rows='4' class='form-control' " & readonlyMode & ">" & kyc.Address1 & LTrim(" " & kyc.Address2) & vbCrLf & kyc.City & ", " & kyc.State & " " & kyc.PostalCode & vbCrLf & kyc.CountryCode & "</textarea> </div>")
         End If
-        html.Append("           <a href='https://test-api.sumsub.com/checkus/#/applicant/" & kyc.ApplicantID & "/basicInfo?clientId=chimpion.io' target='_blank'>SumSub</a>")
+        html.Append("           <a href='" & sumSubURL & "/checkus/#/applicant/" & kyc.ApplicantID & "/basicInfo?clientId=chimpion.io' target='_blank'>SumSub</a>")
         html.Append("           </div>") 'end dcolumns-count2
         html.Append("       </div>")
         html.Append("       <div class='col col-12 col-md-6 col-lg-5'>")
@@ -895,6 +896,49 @@ Public Class siteKyc
         html.Append("   </table>")
 
         res.Content = New StringContent(html.ToString)
+        Return res
+    End Function
+
+    Public Shared Function BuildRequestTierBox(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim html As New StringBuilder
+
+        html.Append("<h2 Class='mSleek_title'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Tier Limit Increase Request") & "</h2>
+            <div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Desired Limit") & ":</label><div class='col-sm-9'><input type='text' id='txtLimit' name='txtLimit' class='form-control' value=''/></div></div>
+            <div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Reason for increase") & ":</label><div class='col-sm-9'><input type='text' id='txtReason' name='txtReason' class='form-control' value=''/></div></div>
+        ")
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
+        Return res
+    End Function
+    Public Shared Function RequestTierSave(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+
+        Dim Email As System.Net.Mail.MailMessage
+        Email = New System.Net.Mail.MailMessage("noreply@shoppingcartelite.com", "nick@shoppingcartelite.com")
+        Email.Subject = "Global Staffing Tier Increase Request"
+        Email.IsBodyHtml = True
+        Email.Body = "<p>Message From " & SessionBasket.CurrentVisitor.ActiveCustomer.Name & " (" & SessionBasket.CurrentVisitor.ActiveCustomer.ID &
+            ") - User: " & SessionBasket.CurrentVisitor.User.Fname & " (" & SessionBasket.CurrentVisitor.User.ID & ")  </p>" &
+            "<p>Level Requested: " & ReqParams("txtLimit") & "</p>" &
+            ReqParams("txtReason")
+
+        Email.From = New Net.Mail.MailAddress("noreply@shoppingcartelite.com")
+
+        Dim mailClient As New System.Net.Mail.SmtpClient()
+        Dim basicAuthenticationInfo As System.Net.NetworkCredential = New System.Net.NetworkCredential("noreply@shoppingcartelite.com", "FGer34!")
+        mailClient.Host = "mail.shoppingcartelite.com"
+        mailClient.Port = 587
+        mailClient.UseDefaultCredentials = False
+        mailClient.Credentials = basicAuthenticationInfo
+        mailClient.DeliveryMethod = Net.Mail.SmtpDeliveryMethod.Network
+
+        mailClient.Send(Email)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
 

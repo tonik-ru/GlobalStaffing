@@ -687,6 +687,11 @@ New Proxy Zone	New Proxy Zone
 New Payment Date	New Payment Date
 Shedule changed	Shedule was changed
 
+#kyc
+Tier Limit Increase Request	Tier Limit Increase Request
+Desired Limit	Desired Limit
+Reason for increase	Reason for increase
+request tier increase	request tier increase
 
 #misc
 clipboardSuccess	Copied to Clipboard
@@ -695,3 +700,4 @@ Device Name	Device Name
 New Passowrd	New Passowrd
 Force Reset	Force Reset
 Change Master User	Change Master User
+ViewOnly	View Only

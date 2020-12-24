@@ -13,6 +13,7 @@ Public Class Login
 
     Public sumSubToken As String = ""
     Public sumSubFlow As String = ""
+    Public sumSubURL As String = ""
 
     Dim KYC As KYC = Nothing
 
@@ -772,7 +773,16 @@ Public Class Login
         Dim C As Customer = V.ActiveCustomer
         Dim kycMode As eKYCMode
 
-        If C IsNot Nothing AndAlso C.MasterUserID <> U.ID AndAlso (C.KYCMasterUserBlock > 0 OrElse C.kycBlockLevel > 0) Then
+
+        If C IsNot Nothing AndAlso C.MasterUserBlock = 2 Then
+            LoginShowError("This account is blocked. Contact support for further assistance.")
+            altStylePage_wrp.Attributes("class") &= " login"
+            Return False
+        ElseIf C IsNot Nothing AndAlso C.MasterUserBlock = 1 Then
+            LoginShowError("This account is On-Hold. Contact support for further assistance.")
+            altStylePage_wrp.Attributes("class") &= " login"
+            Return False
+        ElseIf C IsNot Nothing AndAlso C.MasterUserID <> U.ID AndAlso (C.KYCMasterUserBlock = 1 OrElse C.kycBlockLevel = 1) Then
             LoginShowError("This account is On-Hold. Additional verification is required.")
             altStylePage_wrp.Attributes("class") &= " login"
             Return False
@@ -782,11 +792,11 @@ Public Class Login
         If U.KYCBlockLevel > 0 OrElse (C IsNot Nothing AndAlso C.kycBlockLevel > 0) Then
             If U.KYCBlockLevel > 0 Then
                 kycMode = eKYCMode.User
-                kycReason.InnerHtml = U.KYCBlockReason.ToString
+                kycReason.InnerHtml = U.KYCBlockReason.ToString 'TODO translation
                 'LoginShowError(U.KYCBlockReason)
             Else
                 kycMode = eKYCMode.Customer
-                kycReason.InnerHtml = C.kycBlockReason.ToString
+                kycReason.InnerHtml = C.kycBlockReason.ToString 'TODO translation
                 'LoginShowError(C.kycBlockReason)
             End If
 
@@ -819,7 +829,7 @@ Public Class Login
                     End If
             End Select
 
-            If KYC.SubmittedOn > KYC.ApproveDate AndAlso KYC.SubmittedOn > KYC.RejectDate Then
+            If KYC.SubmittedOn > KYC.ApproveDate AndAlso KYC.SubmittedOn > KYC.RejectDate AndAlso KYC.SubmittedOn > U.KYCBlockDate Then
                 LoginShowError("Verification information was submitted and awaiting review. If you need immediate assistance please contact us.")
                 altStylePage_wrp.Attributes("class") &= " login"
                 Return False
@@ -972,6 +982,8 @@ Public Class Login
                         mvLogin.ActiveViewIndex = eTab.Login
                         Return False
                     End Try
+
+                    sumSubURL = If(ConfigurationManager.AppSettings.Item("sumSubEnv") = 0, SumSub.SumSubClient._sumsubTestBaseUrl, SumSub.SumSubClient._sumsubProductionBaseUrl)
                 ElseIf C.BusinessAccountType > 0 Then
                     If Request("__EVENTTARGET") = "removeDoc" Then
                         KYC.Documents.Remove(KYC.Documents.FirstOrDefault(Function(x) x.ID = Request("__EVENTARGUMENT")))
@@ -1001,7 +1013,7 @@ Public Class Login
 
 
             If KYC.CustomerID = 0 Then
-                If KYC.RejectDate > DateTime.MinValue AndAlso KYC.RejectRequest = "" Then
+                If kycMode = eKYCMode.User AndAlso sumSubFlow <> "" AndAlso (KYC.RejectDate > DateTime.MinValue OrElse KYC.ApproveDate > DateTime.MinValue) Then
                     butKYC_Click(Me, EventArgs.Empty)
                 End If
             End If
@@ -1112,7 +1124,7 @@ Public Class Login
 
             Dim oldID As Integer = KYC.ID
 
-            KYC.SubmitDate = Now
+            'KYC.SubmitDate = Now
             KYC.Save(CN)
 
             If oldID < 0 Then

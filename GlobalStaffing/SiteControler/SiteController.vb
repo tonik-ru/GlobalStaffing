@@ -573,6 +573,14 @@ Public Class SiteController
     Public Function kycMonitorAlerts() As HttpResponseMessage
         Return SafeFunction(Function() siteKyc.GetMonitorAlerts(Request))
     End Function
+    <HttpPost> <ActionName("kycBuildRequestTierBox")>
+    Public Function kycBuildRequestTierBox() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.BuildRequestTierBox(Request))
+    End Function
+    <HttpPost> <ActionName("kycRequestTierSave")>
+    Public Function kycRequestTierSave() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.RequestTierSave(Request))
+    End Function
 
 #End Region
 

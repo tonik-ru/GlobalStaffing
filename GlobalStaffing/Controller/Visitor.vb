@@ -513,6 +513,7 @@ Public Class Visitor
                     .KYCid = Common.ConvertInteger(uR("kycID")),
                     .KYCBlockReason = uR.Item("KYCBlockReason").ToString,
                     .KYCBlockLevel = Common.ConvertInteger(uR.Item("KYCBlockLevel")),
+                    .KYCBlockDate = Common.ConvertDate(uR.Item("KYCBlockDate")),
                     .SecretQuestionsID = uR("secretQuestionsID").ToString,
                     .ProfileRestrictions = New List(Of Integer),
                     .FingerprintData = data,

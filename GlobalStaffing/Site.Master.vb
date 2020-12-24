@@ -158,7 +158,7 @@ Public Class SiteMaster
                 hamAdditional &= "<a href='/?logoff=1' class='logoff'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Logoff") & "</a>"
                 hamAddMenus.Controls.Add(New LiteralControl(hamAdditional.ToString))
 
-                If SessionBasket.CurrentVisitor?.ActiveCustomer?.ActiveStatus <> Customer.eActiveStatus.Active Then
+                If SessionBasket.CurrentVisitor?.ActiveCustomer?.ActiveStatus <> Customer.eActiveStatus.Active AndAlso Request.Url.AbsolutePath.ToLower <> "/login" Then
                     ShowError(LabelMgr.GetText(LabelMgr.eType.Help, "accountState").Replace("XXX", LabelMgr.GetText(LabelMgr.eType.Label, SessionBasket.CurrentVisitor?.ActiveCustomer.ActiveStatus.ToString)))
                 End If
 
