@@ -1,0 +1,59 @@
+﻿using System;
+using System.Data;
+using Common.Services;
+
+namespace PaymentGateway.Models
+{
+    public class ClientCCOrder
+    {
+        public void PopulateClientCCOrder(DataRow dataRow)
+        {
+            Id = dataRow.Field<int>("id");
+            CustomerID = dataRow.Field<int?>("customerID");
+            CreateDate = dataRow.Field<DateTime?>("createDate");
+            OrderID = dataRow.Field<string>("orderID");
+            OrderStatus = dataRow.Field<string>("orderStatus");
+            TransferID = dataRow.Field<string>("transferID");
+            Amount = dataRow.Field<decimal?>("amount");
+            Email = dataRow.Field<string>("email");
+            FirstName = dataRow.Field<string>("firstName");
+            LastName = dataRow.Field<string>("lastName");
+            Address1 = dataRow.Field<string>("address1");
+            Address2 = dataRow.Field<string>("address2");
+            City = dataRow.Field<string>("city");
+            State = dataRow.Field<string>("state");
+            PostalCode = dataRow.Field<string>("postalCode");
+            CountryCode = dataRow.Field<string>("countryCode");
+            Phone = dataRow.Field<string>("phone");
+            CCLast4 = dataRow.Field<string>("ccLast4");
+            var ccString = Encryptor.DecryptString128Bit(dataRow.Field<string>("cc"), Encryptor.Key);
+            Card = new DebitCard()
+            {
+                Number = ccString.Split('^')[0],
+                Year = ccString.Split('^')[1],
+                Month = ccString.Split('^')[2],
+                Cvv = ccString.Split('^')[3]
+            };
+        }
+
+        public int Id { get; set; }
+        public int? CustomerID { get; set; }
+        public DateTime? CreateDate { get; set; }
+        public string OrderID { get; set; }
+        public string OrderStatus { get; set; }
+        public string TransferID { get; set; }
+        public decimal? Amount { get; set; }
+        public string Email { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string Address1 { get; set; }
+        public string Address2 { get; set; }
+        public string City { get; set; }
+        public string State { get; set; }
+        public string PostalCode { get; set; }
+        public string CountryCode { get; set; }
+        public string Phone { get; set; }
+        public string CCLast4 { get; set; }
+        public DebitCard Card { get; set; }
+    }
+}

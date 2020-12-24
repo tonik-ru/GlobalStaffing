@@ -34,6 +34,13 @@ namespace PaymentGatewayClient
             return res;
         }
 
+        public async Task<CreateChargeResponse> SettleCharge(object r)
+        {
+            var req = new RestRequest($"/api/Payment/SettleCharge", Method.POST);
+            var res = await ExecuteRequest<CreateChargeResponse>(req, r, EndpointSecurityType.Signed);
+            return res;
+        }
+
         protected async Task<T> ExecuteRequest<T>(IRestRequest req, object body, EndpointSecurityType endpointSecurity = EndpointSecurityType.None) where T : new()
         {
             if (body != null)

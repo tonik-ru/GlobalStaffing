@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-
-namespace PaymentGateway.Biz.Model
+﻿namespace PaymentGateway.Biz.Model
 {
     public class UserInfo
     {
@@ -11,5 +6,8 @@ namespace PaymentGateway.Biz.Model
         public string ApiKey { get; set; }
         public string ApiSecret { get; set; }
         public string Name { get; set; }
+        public string Wallet { get; set; }
+        public string Coin { get; set; }
+        public string FiatCode { get; set; }
     }
 }

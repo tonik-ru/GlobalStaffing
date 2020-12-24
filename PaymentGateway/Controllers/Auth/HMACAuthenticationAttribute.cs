@@ -65,6 +65,9 @@ namespace PaymentGateway.Controllers.Auth
 
             var identity = new GenericIdentity(userInfo.Name);
             identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, userInfo.Id.ToString()));
+            identity.AddClaim(new Claim("Wallet", userInfo.Wallet));
+            identity.AddClaim(new Claim("Coin", userInfo.Coin ?? ""));
+            identity.AddClaim(new Claim("FiatCode", userInfo.FiatCode ?? ""));
 
             var cp = new GenericPrincipal(identity, null);
             context.Principal = cp;
@@ -162,7 +165,7 @@ namespace PaymentGateway.Controllers.Auth
 
         public async Task<HttpResponseMessage> ExecuteAsync(CancellationToken cancellationToken)
         {
-            var response = await next.ExecuteAsync(cancellationToken);
+            var response = await next.ExecuteAsync(cancellationToken).ConfigureAwait(false);
 
             if (response.StatusCode == HttpStatusCode.Unauthorized)
             {
