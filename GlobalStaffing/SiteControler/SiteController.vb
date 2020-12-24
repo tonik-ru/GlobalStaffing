@@ -581,6 +581,11 @@ Public Class SiteController
     Public Function kycRequestTierSave() As HttpResponseMessage
         Return SafeFunction(Function() siteKyc.RequestTierSave(Request))
     End Function
+    <HttpPost> <ActionName("kycDocMark")>
+    Public Function kycDocMark() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.DocumentSave(Request))
+    End Function
+
 
 #End Region
 

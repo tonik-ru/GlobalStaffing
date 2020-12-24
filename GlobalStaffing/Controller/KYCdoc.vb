@@ -10,7 +10,7 @@ Public Class KYCdoc
     Public Property imgID As String
     Public Property Filename As String
     Private img As Byte()
-    Public Property Verified As Integer
+    Public Property Verified As Boolean
 
     Public Sub New()
         ID = -1

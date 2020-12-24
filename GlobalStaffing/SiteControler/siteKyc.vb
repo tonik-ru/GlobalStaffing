@@ -728,15 +728,12 @@ Public Class siteKyc
         html.Append("       <div class='col col-12 col-md-5'>")
         html.Append("           <h5 class='fs100 t-6 db w100 mb-4''>Account Documents</h5>")
         html.Append("           <div class='kyc_userd_w borderRadius shadow_m p25'>")
-        html.Append("               <ul>" & Join(kyc.Documents.Select(Function(x) "<li id='kdoc-" & kyc.ID & "-" & x.ID & "' class='approved'>
+        html.Append("               <ul>" & Join(kyc.Documents.Select(Function(x) "<li id='kdoc-" & kyc.ID & "-" & x.ID & "' class='" & If(x.Verified, "approved", "") & "'>
                                         <a href='javascript:void(showDocImage(" & kyc.ID & "," & x.ID & "))'>" & x.typeID.ToString & "</a>
-                                        <div class='gsContextMenu small' onclick='gsContextMenu(this,event)'>
-                                                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                                    <a class='gs_cm_item' href= ""javascript:void(0)"" onclick=""kycDocMark(" & kyc.ID & "," & x.ID & ", 1)"">Validate</a>
-                                                    <a class='gs_cm_item text-danger' href= ""javascript:void(0)"" onclick=""kycDocMark(" & kyc.ID & "," & x.ID & ", 0)"">Invalidate</a>
-                                                </div>
-                                            </div>
-                                        </li>").ToArray, " ") & "</ul>")
+                                        " & If(x.Verified, "", "
+                                        <a style='margin-left: 20px;position: fixed;' class='gs_cm_item' href= ""javascript:void(0)"" onclick=""kycDocMark(" & kyc.ID & "," & x.ID & ", 1)"">Accept</a>
+                                        <a style='margin-left: 100px;position: fixed;' class='gs_cm_item text-danger' href= ""javascript:void(0)"" onclick=""kycDocMark(" & kyc.ID & "," & x.ID & ", 0)"">Reject</a>")
+                                        ).ToArray, " ") & "</ul>")
         html.Append("           </div>")
         html.Append("       </div>")
         html.Append("   </div>")
@@ -941,6 +938,29 @@ Public Class siteKyc
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
+
+    Public Shared Function DocumentSave(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim id As Integer = ReqParams("id"),
+                docID As Integer = ReqParams("doc"),
+                mark As Integer = ReqParams("mark")
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", docID))
+        params.Add(New SqlParameter("@kycID", id))
+        params.Add(New SqlParameter("@verified", mark))
+        params.Add(New SqlParameter("@typeID", -1))
+
+        Dim CN As SqlConnection = SessionBasket.CN
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveKYCdoc", params.ToArray)
+
+        SessionBasket.KYC(id) = Nothing
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
 
     Public Shared Function GetPhoneNumberDetails(CountryCode As String, MobileNumber As String) As PhoneDetail
         Try

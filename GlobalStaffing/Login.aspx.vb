@@ -774,7 +774,7 @@ Public Class Login
         Dim kycMode As eKYCMode
 
 
-        If C IsNot Nothing AndAlso C.MasterUserBlock = 2 Then
+        If U.KYCBlockLevel = 2 OrElse (C IsNot Nothing AndAlso (C.kycBlockLevel = 2 OrElse C.MasterUserBlock = 2)) Then
             LoginShowError("This account is blocked. Contact support for further assistance.")
             altStylePage_wrp.Attributes("class") &= " login"
             Return False
