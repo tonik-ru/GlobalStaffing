@@ -2098,6 +2098,7 @@ div.pac-container { z-index: 1001; }
     .gs_cm_item { padding: 15px; }
     .gs_cm_ni {padding:15px;}
     .gs_cm_title_cmnd { position:absolute; right:15px;}
+    .Settings_content .gs_cmw:not([data-type="search"]) {top: calc(100vh - 250px) !important;}
     /* mobileSleek design */
 
     /* DATA CARDS */
