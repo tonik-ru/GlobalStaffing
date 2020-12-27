@@ -752,8 +752,8 @@ Public Class siteKyc
         html.Append("               <ul>" & Join(kyc.Documents.Select(Function(x) "<li id='kdoc-" & kyc.ID & "-" & x.ID & "' class='" & If(x.Verified, "approved", "") & "'>
                                         <a href='javascript:void(showDocImage(" & kyc.ID & "," & x.ID & "))'>" & x.typeID.ToString & "</a>
                                         " & If(x.Verified, "", "
-                                        <a style='margin-left: 20px;position: fixed;' class='gs_cm_item' href= ""javascript:void(0)"" onclick=""kycDocMark(" & kyc.ID & "," & x.ID & ", 1)"">Accept</a>
-                                        <a style='margin-left: 100px;position: fixed;' class='gs_cm_item text-danger' href= ""javascript:void(0)"" onclick=""kycDocMark(" & kyc.ID & "," & x.ID & ", 0)"">Reject</a>")
+                                        <a href=""javascript:void(0)"" onclick=""kycDocMark(" & kyc.ID & "," & x.ID & ", 1)"">Accept</a>
+                                        <a class='text-danger' href=""javascript:void(0)"" onclick=""kycDocMark(" & kyc.ID & "," & x.ID & ", 0)"">Reject</a>")
                                         ).ToArray, " ") & "</ul>")
         html.Append("           </div>")
         html.Append("       </div>")
