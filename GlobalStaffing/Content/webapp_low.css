@@ -394,7 +394,7 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 
 .OverlayBoxWrapper .popupError { display: block; max-width: 100%; width: 100%; }
 .OverlayBoxWrapper .popupError .alert, .s2fa_box .popupError .alert { padding: 20px; zoom: 0.85; border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin: 0; text-align: left !important; overflow: auto; font-size: 13px; width: 100%; max-width: 100%; max-height: 120px; -webkit-overflow-scrolling: touch; user-select: all; }
-.OverlayBoxWrapper .errorBoxLine, .s2fa_box .errorBoxLine, .OverlayBoxWrapper .popupError .alert span, .s2fa_box .popupError .alert span { display: block; overflow: auto; font-size: 13px; width: 100%; max-width: 100%; max-height: 120px; -webkit-overflow-scrolling: touch; user-select: all; }
+.OverlayBoxWrapper .errorBoxLine, .s2fa_box .errorBoxLine, .OverlayBoxWrapper .popupError .alert span, .s2fa_box .popupError .alert span { display: block; overflow: auto; font-size: 13px; width: 100%; max-width: 100%; max-height: 120px; -webkit-overflow-scrolling: touch; user-select: all; overflow:visible;}
 .OverlayBoxWrapper .popupError > span { display: block; font-size: 12px; color: #7d0000; }
 
 .editModuleFooter.widget a.btn-danger { height: auto; padding: 4px 11px; min-width: 1px; font-size: 13px; line-height: 13px; }
