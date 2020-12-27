@@ -91,7 +91,11 @@
                             customclass: "kyc kycView",
                             hideX: false,
                             modal: true,
-                            mobileSleek: true
+                            mobileSleek: true,
+                            onOpen: function () {
+                                assignDateFields();
+                                kycLightGallery();
+                            }
                         });
                     },
                     error: function (data) {
@@ -102,10 +106,83 @@
             });
         }
 
+        function kycLightGallery() {
+            
+            head.load({ lgjs: "/Scripts/lightgallery/lightgallery.min.js" }, { lgjszoom: "/Scripts/lightgallery/lg-zoom.min.js" }, { lgcss: "/Scripts/lightgallery/css/lightgallery.min.css" }, function () {
+                let kyclg = x0(".kyc_usr_img_w");
+                lightGallery(kyclg, {
+                    zoom: true,
+                    download: false
+                });
+                kyclg.addEventListener('onAfterOpen', function(e){
+                    $(document).on('contextmenu', 'img', function () {
+                        return false;
+                    });
+                }, false);
+                kyclg.addEventListener('onCloseAfter', function(e){
+                    $(document).unbind("contextmenu");
+                }, false);
+
+            });
+        }
+
         function kycRules(element, ID) {
             let active = 0;
             if (element.checked) { active = 1; }
-            alert("send rule ajax " + ID + " " + active);
+            loading ? loading.classList.add("visible") : void 0;
+            postAjax('/api/Site/kycRules', {id: ID, value: active}, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                //alert('done')
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        }
+
+        function kycAlertsReview(element, ID) {
+            head.ready(["jquery"], function () {
+                loading ? loading.classList.add("visible") : void 0;
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/kycAlertsReview?id=" + ID,
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    }
+                });
+            });
+        }
+
+        function kycAlertsWList(element, ID) {
+            head.ready(["jquery"], function () {
+                loading ? loading.classList.add("visible") : void 0;
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/kycAlertsWhitelist?id=" + ID,
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    }
+                });
+            });
+        }
+
+        function kycAlertsBlock(ID) {
+            loading ? loading.classList.add("visible") : void 0;
+            postAjax('/api/Site/kycBlock', {id: ID}, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                overlayBoxClose();
+                popIt("message", "success", 400, "KYC Blocked", "KYC has been blocked successfully.");
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
         }
 
         function kycDetailReject(element) {
@@ -140,10 +217,6 @@
             el_kycDetailReject_w.classList.add("dn");
         }
 
-        function kycDetSendReject() {
-            alert("send rejection reasons");
-        }
-
         function kycDetailsTransSearch(customerID) {
             head.ready(["jquery"], function () {
                 $.ajax({
@@ -154,9 +227,10 @@
                         let el_kycDetailsTrans = x0("#kycDetailsTransfers");
                         if (el_kycDetailsTrans) {
                             el_kycDetailsTrans.innerHTML = data;
-                        }
-                        else
+                        } else {
                             el_kycDetailsTrans.innerHTML = '';
+                        }
+                        qTipLoad();
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -191,7 +265,7 @@
             });
         }
 
-        function rejectKYC(element, ID) {
+        function rejectKYC(ID) {
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
@@ -317,7 +391,41 @@
             });
         }
 
+        function kycStatus(element) {
+            let val = element.value || "";
+            loading ? loading.classList.add("visible") : void 0;
+            postAjax('/api/Site/kycStatus', {status: val}, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                //alert('done')
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        }
 
+        function kycTier(element) {
+            let val = element.value || "";
+            loading ? loading.classList.add("visible") : void 0;
+            postAjax('/api/Site/kycTier', {tier: val}, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                //alert('done')
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        }
+
+        function kycApprove(id) {
+            loading ? loading.classList.add("visible") : void 0;
+            postAjax('/api/Site/kycApprove', {id: id}, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                overlayBoxClose();
+                popIt("message", "success", 400, "KYC Approved", "KYC has been successfully approved.");
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        }
 
         function assignDateFields() {
             var dateFields = document.querySelectorAll(".tinydatepicker-init");
@@ -332,7 +440,6 @@
 
         head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
             assignDateFields();
-
         });
 
         var prm = Sys.WebForms.PageRequestManager.getInstance();

@@ -412,6 +412,7 @@
     <Content Include="ContentTheme\5\webapp-theme.css" />
     <Content Include="ContentTheme\5\webapp_low-theme.css" />
     <Content Include="Content\animate.css" />
+    <Content Include="Content\bootstrap_low.css" />
     <Content Include="Content\icons\app\2fa-icon.svg" />
     <Content Include="Content\icons\app\bank.svg" />
     <Content Include="Content\icons\app\card.svg" />
@@ -524,9 +525,24 @@
     <Content Include="mergeResource.ashx" />
     <None Include="Scripts\growl\index.html" />
     <Content Include="Scripts\growl\light-theme.min.css" />
+    <Content Include="Scripts\hammer.min.js" />
     <Content Include="Scripts\ie-cssvar-poly.min.js" />
     <Content Include="Scripts\jquery-2.2.4.min.js" />
     <Content Include="Scripts\jquery.qtip.min.js" />
+    <Content Include="Scripts\lightgallery\css\lg-transitions.min.css" />
+    <Content Include="Scripts\lightgallery\css\lightgallery.min.css" />
+    <Content Include="Scripts\lightgallery\css\loading.gif" />
+    <Content Include="Scripts\lightgallery\css\video-play.png" />
+    <Content Include="Scripts\lightgallery\css\vimeo-play.png" />
+    <Content Include="Scripts\lightgallery\css\youtube-play.png" />
+    <Content Include="Scripts\lightgallery\fonts\lg.svg" />
+    <Content Include="Scripts\lightgallery\img\loading.gif" />
+    <Content Include="Scripts\lightgallery\img\video-play.png" />
+    <Content Include="Scripts\lightgallery\img\vimeo-play.png" />
+    <Content Include="Scripts\lightgallery\img\youtube-play.png" />
+    <Content Include="Scripts\lightgallery\lg-zoom.min.js" />
+    <Content Include="Scripts\lightgallery\lightgallery.min.js" />
+    <Content Include="Scripts\mFingerControl.js" />
     <Content Include="Scripts\nouiSlider\nouislider.min.css" />
     <Content Include="Scripts\nouiSlider\nouislider.min.js" />
     <Content Include="Scripts\overlaybox.js" />
@@ -573,6 +589,7 @@
     <Content Include="My Project\DataSources\GlobalStaffingCrypto.ExchangeService.ExchangeTaskStatus.datasource" />
     <Content Include="My Project\DataSources\GlobalStaffingCrypto.ExchangeService.ListBankAccountsResult.datasource" />
     <None Include="My Project\PublishProfiles\FolderProfile.pubxml" />
+    <Content Include="Scripts\hammer.min.js.map" />
     <None Include="Scripts\jquery-3.3.1.intellisense.js" />
     <Content Include="Scripts\jquery-3.3.1.js" />
     <Content Include="Scripts\jquery-3.3.1.min.js" />
@@ -947,6 +964,8 @@
     <Content Include="Scripts\jquery-3.3.1.slim.min.map" />
     <Content Include="Scripts\jquery-3.3.1.min.map" />
     <Content Include="Scripts\jquery.qtip.min.map" />
+    <Content Include="Scripts\lightgallery\fonts\lg.ttf" />
+    <Content Include="Scripts\lightgallery\fonts\lg.woff" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

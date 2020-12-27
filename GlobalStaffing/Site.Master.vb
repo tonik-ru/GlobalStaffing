@@ -19,6 +19,7 @@ Public Class SiteMaster
     Public AllowCustomerProfile As Boolean = False
     Public AllowNotifications As Boolean = False
     Public IsMaster As Boolean = False
+    Public showMobileBar As Boolean = False
     Public IsSuperUser As Boolean = False
     Public version = 1.2
     Public isCompany As Boolean = False
@@ -184,6 +185,11 @@ Public Class SiteMaster
                     Case "GBP"
                         hCurrencyFormat.Value = "£x"
                 End Select
+
+                If isMobile Then
+                    showMobileBar = True
+                End If
+
             Else
                 WelcomeText = "<a Class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
                 divAvailableFunds.Visible = False
@@ -222,17 +228,21 @@ Public Class SiteMaster
                 phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/webapp.css'/>"))
                 phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp-theme.css'/>"))
 
+                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/bootstrap_low.css'/>"))
                 phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/webapp_low.css'/>"))
                 phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp_low-theme.css'/>"))
 
                 phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/overlaybox.js'></script>"))
                 phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/webapp.js'></script>"))
+                If isMobile Then
+                    'phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/mFingerControl.js'></script>"))
+                End If
             Else
-                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=1.352'></script>"))
-                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopCSS & "&v=1.352'/>"))
+                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=1.353'></script>"))
+                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopCSS & "&v=1.353'/>"))
 
-                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomCSS & "&v=1.352'/>"))
-                phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & "&v=1.352'></script>"))
+                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomCSS & "&v=1.353'/>"))
+                phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & "&v=1.353'></script>"))
             End If
 
             'phCSSBottom.Controls.Add(New LiteralControl(Optimization.Styles.Render("~/ContentTheme/" & Theme.ID & "/webapp_low-theme.css").ToString))

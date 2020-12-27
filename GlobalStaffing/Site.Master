@@ -327,27 +327,44 @@
                 </div>
             </div>
             <%End If %>
-            <div id="contentFrame" class="w100 body-content" data-barba="container">
-                <asp:UpdatePanel runat="server">
-                    <ContentTemplate>
-                        <div class="container errorboxCont">
-                            <div runat="server" id="divError" class="divError"></div>
-                        </div>
-                    </ContentTemplate> 
-                </asp:UpdatePanel>
+            <%If showMobileBar Then %>
+            <div id="mBar" class="mBar">
+                <div class="mBar_i">
+                    <a href="javascript:void(0)" onclick="mBarGo('depo')"><svg class="icon-deposit-full"><use xlink:href="/Content/icons/icons.svg#icon-deposit-full"></use></svg></a>
+                    <a href="javascript:void(0)" onclick="mBarGo('gc')"><svg class="icon-gift-full"><use xlink:href="/Content/icons/icons.svg#icon-gift-full"></use></svg></a>
+                    <a href="javascript:void(0)" onclick="mBarGo('trans')"><svg class="icon-transfer-1"><use xlink:href="/Content/icons/icons.svg#icon-transfer-1"></use></svg></a>
+                    <a href="javascript:void(0)" onclick="mBarGo('user')"><svg class="icon-user-full"><use xlink:href="/Content/icons/icons.svg#icon-user-full"></use></svg></a>
+                    <a href="javascript:void(0)" onclick="mBarGo('set')"><svg class="icon-gear-full"><use xlink:href="/Content/icons/icons.svg#icon-gear-full"></use></svg></a>
+                </div>
+            </div>
+            <%End if %>
+            <div id="contentFrame" class="w100 body-content">
+                <%--<% If isMobile Then %>
+                <div id="pnlHam">TEST 1</div>
+                <%end if %>--%>
+                <div id="pnlMain">
+                    <asp:UpdatePanel runat="server">
+                        <ContentTemplate>
+                            <div class="container errorboxCont">
+                                <div runat="server" id="divError" class="divError"></div>
+                            </div>
+                        </ContentTemplate> 
+                    </asp:UpdatePanel>
 
-                <asp:ContentPlaceHolder ID="MainContent" runat="server">
-                </asp:ContentPlaceHolder>
 
-                <div class="container cont_footer">
-                    <footer class="w100">
-                        <span class="AlignLeft mAlignCenter mfn text-left fl cl">&copy; <%: DateTime.Now.Year %> - Global Staffing</span>
-                        <span class="AlignRight mAlignCenter text-right mfn fr cr foot-termLinks">
-                            <a href="/terms" class="text-default"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Terms Of Use") %></a> 
-                            <a href="/privacy" class="text-default"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Privacy Policy") %></a> 
-                            <a href="/contact" class="text-default"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Contact Us") %></a>
-                        </span>
-                    </footer>
+                    <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                    </asp:ContentPlaceHolder>
+
+                    <div class="container cont_footer">
+                        <footer class="w100">
+                            <span class="AlignLeft mAlignCenter mfn text-left fl cl">&copy; <%: DateTime.Now.Year %> - Global Staffing</span>
+                            <span class="AlignRight mAlignCenter text-right mfn fr cr foot-termLinks">
+                                <a href="/terms" class="text-default"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Terms Of Use") %></a> 
+                                <a href="/privacy" class="text-default"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Privacy Policy") %></a> 
+                                <a href="/contact" class="text-default"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Contact Us") %></a>
+                            </span>
+                        </footer>
+                    </div>
                 </div>
             </div>
         </div>
@@ -492,6 +509,9 @@
         prm.add_endRequest(EndRequest);
 
         function EndRequest(sender, args) {
+            let event = new CustomEvent("EndRequest");
+            document.dispatchEvent(event);
+
             moveErrorBox();
         }
 

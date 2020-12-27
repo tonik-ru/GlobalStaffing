@@ -2340,6 +2340,13 @@ function inputNumCheck(x) {
 }
 
 function tableCollapseRow(element, command) {
+    let ev = event;
+    if (typeof ev.target == "object") {
+        if (ev.target.classList.contains("gsContextMenu") || ev.target.closest(".gsContextMenu") || ev.target.classList.contains("btn")) {
+            /* prevent collapse if table action button was clicked */
+            return false;
+        }
+    }
     let trig = element || "";
     let com = command || "";
     let t = event.target || "";
@@ -2352,7 +2359,7 @@ function tableCollapseRow(element, command) {
             trig.classList.remove("active");
             trig.closest("table").classList.remove("colActive");
             if (com == "next") {
-                let n = trig.nextSibling;
+                let n = trig.nextElementSibling;
                 n.classList.remove("active");
             }
         } else {
@@ -2361,7 +2368,7 @@ function tableCollapseRow(element, command) {
             tbl.classList.add("colActive");
             trig.classList.add("active");
             if (com == "next") {
-                let n = trig.nextSibling;
+                let n = trig.nextElementSibling;
                 n.classList.add("active");
             }
         }

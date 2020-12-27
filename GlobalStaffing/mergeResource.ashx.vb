@@ -62,6 +62,7 @@ Public Class mergeResource
                 Case ResourceType.BottomCSS
                     type = ContnetType.CSS
                     context.Response.ContentType = ContentTypes.Css
+                    subjects.Add(context.Server.MapPath("~\Content\bootstrap_low.css"))
                     subjects.Add(context.Server.MapPath("~\Content\webapp_low.css"))
                     subjects.Add(context.Server.MapPath("~\ContentTheme\" & Theme.ID & "\webapp_low-theme.css"))
                     subjects.Add(context.Server.MapPath("~\Content\webapp_low.css"))
@@ -70,6 +71,7 @@ Public Class mergeResource
                     context.Response.ContentType = ContentTypes.Js
                     subjects.Add(context.Server.MapPath("~\Scripts\overlaybox.js"))
                     subjects.Add(context.Server.MapPath("~\Scripts\webapp.js"))
+                    'subjects.Add(context.Server.MapPath("~\Scripts\mFingerControl.js"))
 
                 Case ResourceType.TopCSS
                     type = ContnetType.CSS
