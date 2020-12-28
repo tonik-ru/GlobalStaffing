@@ -10,15 +10,15 @@
 
 :root {
     --text-color: #13171E;
-    --link-color: #1c60d6;
+    --link-color: #214ee2;
     --link-hover-color: #0056b3;
     --color-danger: #dc3545;
     --color-success: #28a745;
     --color-warning: #ffc107;
     --color-muted: #6A768B;
-    --bg-primary: #1c60d6;
+    --bg-primary: #214ee2;
     --bg-primary-text: white;
-    --bg-primary-hover: #1c407b;
+    --bg-primary-hover: #1335a2;
     --bg-primary-hover-text: white;
     --bg-default: #F2F4F6;
     --tabs-color-default: #515b6c;

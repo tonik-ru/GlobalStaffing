@@ -1660,8 +1660,8 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     .main_hdr.dynamic_closing > *:not(.hdr_dynamic) { transition: all 0.6s ease; -webkit-transition: all 0.6s ease; opacity: 1; transform: translateY(0px); -webkit-transform: translateY(0px);}
 
     /* Page Pan Structure */
-    body:not(.altStyle) #contentFrame { width: 300vw !important; position: relative; left: -100%; min-height: 100vh; }
-    body:not(.altStyle) #contentFrame > div { overflow: visible; width: 100vw; min-height: 100vh; float: left; clear: none; }
+    /*body:not(.altStyle) #contentFrame { width: 300vw !important; position: relative; left: -100%; min-height: 100vh; }
+    body:not(.altStyle) #contentFrame > div { overflow: visible; width: 100vw; min-height: 100vh; float: left; clear: none; }*/
 
     /* Bottom Bar */
     .mBar { position: fixed; bottom: 0; left: 0; z-index: 101; width: 100%; display: block; padding: 20px 20px 25px 20px; background: rgb(255,255,255); background: -moz-linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); background: -webkit-linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); background: linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#ffffff",endColorstr="#ffffff",GradientType=1); }
