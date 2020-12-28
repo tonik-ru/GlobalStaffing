@@ -339,9 +339,9 @@
             </div>
             <%End if %>
             <div id="contentFrame" class="w100 body-content">
-                <%--<% If isMobile Then %>
+                <% If showMobileBar Then %>
                 <div id="pnlHam">TEST 1</div>
-                <%end if %>--%>
+                <%end if %>
                 <div id="pnlMain">
                     <asp:UpdatePanel runat="server">
                         <ContentTemplate>
@@ -366,6 +366,9 @@
                         </footer>
                     </div>
                 </div>
+                <% If showMobileBar Then %>
+                <div id="pnlExtra">TEST 3</div>
+                <%end if %>
             </div>
         </div>
         <div class="hamburgerMenu">

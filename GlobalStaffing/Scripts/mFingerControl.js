@@ -3,123 +3,84 @@
     let container = document.body;
     let el_pgWrap = x0(".pageWrap");
     let el_bodyContent = x0("#contentFrame");
+    let pageCount = el_bodyContent.children.length;
+    let isScrolling = false;
+    let percent = 0;
+    let animate = false;
+    let delta = 0;
+    //var reqAnimationFrame = (function () {
+    //    return window[Hammer.prefixed(window, "requestAnimationFrame")] || function (callback) {
+    //        setTimeout(callback, 1000 / 60);
+    //    }
+    //})();
 
-    var reqAnimationFrame = (function () {
-        return window[Hammer.prefixed(window, "requestAnimationFrame")] || function (callback) {
-            setTimeout(callback, 1000 / 60);
-        }
-    })();
-
-
-    var isScrolling = false;
-
-    var galleryHammer = new Hammer(el_bodyContent, {
+    let fingerHammer = new Hammer(el_bodyContent, {
         recognizers: [
-            [Hammer.Pan, { direction: Hammer.DIRECTION_HORIZONTAL }]
+            [Hammer.Pan, { direction: Hammer.DIRECTION_HORIZONTAL, threshold:10 }]
         ]
     });
 
     // Making the event listener passive means we don't get any delays between
-    // the user scrolling and the browser having checked if it should prevent
-    // that event
+    // the user scrolling and the browser having checked if it should prevent that event
     window.addEventListener('scroll', function () {
         isScrolling = true;
     }, { passive: true });
+
+    var WindowCustomEventsModule = (function () {
+        var _scrollEndTimeout = 200;
+        var _delayedExec = function (callback) {
+            var timer;
+            return function () {
+                timer && clearTimeout(timer);
+                timer = setTimeout(callback, _scrollEndTimeout);
+            }
+        };
+        var onScrollEnd = function (callback) {
+            window.addEventListener('scroll', _delayedExec(callback), false);
+        };
+        return {
+            onScrollEnd: onScrollEnd
+        }
+    })();
+    WindowCustomEventsModule.onScrollEnd(function () {
+        isScrolling = false;
+    });
 
     window.addEventListener('touchend', function () {
         isScrolling = false;
     });
 
-    galleryHammer.on('pan', function (event) {
+    fingerHammer.on('pan', function (event) {
         if (isScrolling) {
             return;
+        } else {
+            console.log(event)
+
+            let allowHam = true;
+
+            if (allowHam) {
+                let panDir = event.additionalEvent;
+                if (panDir == "panleft" || panDir == "panright") {
+                    animate = false;
+                    delta = event.deltaX
+                    percent = 100 / pageCount * delta / container.offsetWidth * pageCount;
+                    //let percentageCalculated = percent - 100 / pageCount * 1;
+
+                    el_bodyContent.style.left = percent + "%";
+
+
+                    //if (event.type == 'panend' || event.type == 'pancancel') {
+                    //    if (Math.abs(percent) > 30 && event.type == 'panend') {
+                    //        //this.currentIndex += (percent < 0) ? 1 : -1;
+                    //    }
+                    //    percent = 0;
+                    //    animate = true;
+                    //}
+                }
+            }
+
         }
 
-        console.log(event)
-        // Normal logic...
     });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    //function dirProp(direction, hProp, vProp) {
-    //    return (direction & Hammer.DIRECTION_HORIZONTAL) ? hProp : vProp
-    //}
-
-    //function HammerCarousel(container, direction) {
-    //    this.container = container;
-    //    this.direction = direction;
-    //    this.panes = Array.prototype.slice.call(this.container.children, 0);
-    //    this.containerSize = this.container[dirProp(direction, 'offsetWidth', 'offsetHeight')];
-    //    this.currentIndex = 1;
-    //    this.hammer = new Hammer.Manager(this.container);
-    //    this.hammer.add(new Hammer.Pan({ direction: this.direction, threshold: 10 }));
-    //    this.hammer.on("panstart panmove panend pancancel", Hammer.bindFn(this.onPan, this));
-    //    this.show(this.currentIndex);
-    //}
-
-    //HammerCarousel.prototype = {
-    //    show: function (showIndex, percent, animate) {
-    //        showIndex = Math.max(0, Math.min(showIndex, this.panes.length - 1));
-    //        percent = percent || 0;
-
-    //        var className = this.container.className;
-    //        if (animate) {
-    //            if (className.indexOf('animate') === -1) {
-    //                this.container.className += ' animate';
-    //            }
-    //        } else {
-    //            if (className.indexOf('animate') !== -1) {
-    //                this.container.className = className.replace('animate', '').trim();
-    //            }
-    //        }
-
-    //        var paneIndex, pos, translate;
-    //        for (paneIndex = 0; paneIndex < this.panes.length; paneIndex++) {
-    //            pos = (this.containerSize / 100) * (((paneIndex - showIndex) * 100) + percent);
-    //            translate = 'translate3d(' + pos + 'px, 0, 0)';
-    //            this.panes[paneIndex].style.transform = translate;
-    //            this.panes[paneIndex].style.mozTransform = translate;
-    //            this.panes[paneIndex].style.webkitTransform = translate;
-    //        }
-    //        this.currentIndex = showIndex;
-    //    },
-
-    //    onPan: function (ev) {
-    //        let panDir = ev.additionalEvent;
-    //        console.log(panDir)
-    //        if (panDir == "panleft" || panDir == "panright") {
-    //            var delta = dirProp(this.direction, ev.deltaX, ev.deltaY),
-    //                percent = (100 / this.containerSize) * delta,
-    //                animate = false;
-    //            if (ev.type == 'panend' || ev.type == 'pancancel') {
-    //                if (Math.abs(percent) > 30 && ev.type == 'panend') {
-    //                    this.currentIndex += (percent < 0) ? 1 : -1;
-    //                }
-    //                percent = 0;
-    //                animate = true;
-    //            }
-    //            this.show(this.currentIndex, percent, animate);
-    //        }
-    //    }
-    //};
-
-    //var outer = new HammerCarousel(el_bodyContent, Hammer.DIRECTION_HORIZONTAL);
 
 }); // end head.load hammer

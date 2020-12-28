@@ -1,9 +1,4 @@
-﻿/* TESTING MOBILE SWIPING */
-.body-content.animate > div { transition: transform 0.3s ease; }
-
-
-
-body.pc { pointer-events: none !important; touch-action: none !important; }
+﻿body.pc { pointer-events: none !important; touch-action: none !important; }
 body.pc .btn { opacity: 0.3; filter: grayscale(1); transition: all 0.2s ease; }
 
 body.pca .btn { pointer-events: none !important; touch-action: none !important;  opacity: 0.3; filter: grayscale(1); transition: all 0.2s ease; }
