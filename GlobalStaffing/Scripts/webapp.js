@@ -4830,6 +4830,24 @@ function activeLoad() {
     }
 }
 
+function filteredCustomers(usersHtml, searchField) {
+    if (searchField && searchField.value) {
+        const hiddenSortedMenu = document.createElement('ul');
+        hiddenSortedMenu.style.display = 'none';
+        document.body.insertAdjacentElement('beforeend', hiddenSortedMenu);
+        hiddenSortedMenu.insertAdjacentHTML('beforeend', usersHtml);
+        hiddenSortedMenu.querySelectorAll('li').forEach(elem => {
+            if(elem.innerText.replace(/\n/g, '').toLowerCase().indexOf(searchField.value.toLowerCase()) === -1) {
+                elem.style.display = 'none';
+            }
+        }); 
+        const result = hiddenSortedMenu.innerHTML;
+        hiddenSortedMenu.remove();
+        return result;   
+    }
+    return usersHtml;
+}
+
 function pinCustomer(id, pin, element, popupView) {
     event.stopPropagation();
     loading ? loading.classList.add("visible") : void 0;
@@ -4837,30 +4855,27 @@ function pinCustomer(id, pin, element, popupView) {
     postAjax('/api/Site/usersPinCustomer', { id: id, pin: pin, view: popupView }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
         let d = JSON.parse(data);
-        const searchFieldLogin = document.querySelector('.loginCompanySelect .recSearch');
-        const searchFieldMenu = document.querySelector('.recSearchWrp .recSearch');
+        const searchField = document.querySelector('.loginCompanySelect .recSearch') !== null ? 
+                                document.querySelector('.loginCompanySelect .recSearch') :
+                                document.querySelector('.recSearchWrp .recSearch');
 
         if (typeof d.pinned != "undefined") {
+            const pinnedCustomers = filteredCustomers(d.pinned, searchField)
             if (view == 0) {
-                x0(".loginCompanyListPinned").innerHTML = d.pinned;
+                x0(".loginCompanyListPinned").innerHTML = pinnedCustomers;
             } else {
-                x0(".hdr_c_l_pin").innerHTML = d.pinned;
+                x0(".hdr_c_l_pin").innerHTML = pinnedCustomers;
             }
         } 
         
         if (typeof d.unpinned != "undefined") {
+            const unpinnedCustomers = filteredCustomers(d.unpinned, searchField)
             if (view == 0) {
-                x0(".loginCompanyList").innerHTML = d.unpinned;
+                x0(".loginCompanyList").innerHTML = unpinnedCustomers;
             } else {
-                x0(".hdr_c_l_unpin").innerHTML = d.unpinned;
+                x0(".hdr_c_l_unpin").innerHTML = unpinnedCustomers;
             }
         }
-
-        if (searchFieldLogin != null && searchFieldLogin.value) {
-            searchUsers();
-        } else if (searchFieldMenu != null && searchFieldMenu.value) {
-            contextHoverMenuSearch(searchFieldMenu);
-        } 
     }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
         ajaxErrorMulti(data, true);
