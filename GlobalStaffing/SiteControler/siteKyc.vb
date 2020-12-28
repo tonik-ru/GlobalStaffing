@@ -86,15 +86,6 @@ Public Class siteKyc
                             <td Class=""action wBtn"">
                                 <div class='d-flex'>
                                     <a href='javascript:void(0)' class='btn btn-xs btn-primary' onclick=""expandKYC(this," & R("ID") & "," & R("customerID") & ")"">Details</a>
-                                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                                        <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                            <span Class='gs_cm_title'>ID: " & R("ID") & "</span>
-                                            <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""expandKYC(this," & R("ID") & "," & R("customerID") & ")"">Details</a>
-                                            <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""saveKYC(this," & R("ID") & ",1)"">Approve</a>
-                                            <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""rejectPrepareKYC(this," & R("ID") & ")"">Reject</a>
-                                            <a href="" javascript:void(0)"" class='gs_cm_item text-danger' onclick=""saveKYC(this," & R("ID") & ", 2)"">Block</a>
-                                        </div>
-                                    </div>
                                 </div>  
                             </td>
                         </tr>")
@@ -114,91 +105,93 @@ Public Class siteKyc
 
     End Function
 
-    Public Shared Function Edit(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+    'Public Shared Function Edit(Request As HttpRequestMessage) As HttpResponseMessage
+    '    Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
 
-        Dim id As String = ReqParams("id")
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+    '    Dim id As String = ReqParams("id")
+    '    Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
 
-        Dim kyc As KYC = SessionBasket.KYC(id)
-        Dim errors As String = ""
+    '    Dim kyc As KYC = SessionBasket.KYC(id)
+    '    Dim errors As String = ""
 
-        Dim html As New StringBuilder
-        Dim readonlyMode As String = " readonly='readonly'"
+    '    Dim html As New StringBuilder
+    '    Dim readonlyMode As String = " readonly='readonly'"
 
-        If errors = "" Then
-            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
-        Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
-        End If
-        html.Append("<div class='row gEditPopMainRow'>")
-        html.Append("<div class='col-lg-12 col-sm-12'>")
+    '    If errors = "" Then
+    '        html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+    '    Else
+    '        html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+    '    End If
+    '    html.Append("<div class='row gEditPopMainRow'>")
+    '    html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & kyc.FirstName & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.LastName & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>DOB:</label><div class='col-sm-8'><input type='text' id='txtDOB' name='txtDOB' class='form-control' " & readonlyMode & " value='" & kyc.Dob.ToShortDateString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>SSN:</label><div class='col-sm-8'><input type='text' id='txtSSN' name='txtSSN' class='form-control' " & readonlyMode & " value='" & kyc.SSN & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Mobile:</label><div class='col-sm-8'><input type='text' id='txtMobile' name='txtMobile' class='form-control' " & readonlyMode & " value='" & kyc.Mobile & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Email:</label><div class='col-sm-8'><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & kyc.EmailAddress & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & kyc.FirstName & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.LastName & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>DOB:</label><div class='col-sm-8'><input type='text' id='txtDOB' name='txtDOB' class='form-control' " & readonlyMode & " value='" & kyc.Dob.ToShortDateString & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>SSN:</label><div class='col-sm-8'><input type='text' id='txtSSN' name='txtSSN' class='form-control' " & readonlyMode & " value='" & kyc.SSN & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Mobile:</label><div class='col-sm-8'><input type='text' id='txtMobile' name='txtMobile' class='form-control' " & readonlyMode & " value='" & kyc.Mobile & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Email:</label><div class='col-sm-8'><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & kyc.EmailAddress & "'/></div></div>")
 
-        If kyc.CustomerID > 0 Then
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Business Legal Name:</label><div class='col-sm-8'><input type='text' id='txtLegalName' name='txtLegalName' class='form-control' " & readonlyMode & " value='" & kyc.LegalName & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company Type:</label><div class='col-sm-9'><select id='cboCompanyType' name='cboCompanyType' class='form-control' " & readonlyMode & ">
-                <option value='1' " & If(kyc.CompanyType = 1, "selected", "") & ">General Partnership</option>
-                <option value='2' " & If(kyc.CompanyType = 2, "selected", "") & ">For-profit Corporation (Inc)</option>
-                <option value='3' " & If(kyc.CompanyType = 3, "selected", "") & ">Limited Company</option>
-                <option value='4' " & If(kyc.CompanyType = 4, "selected", "") & ">Limited Liability Company (LLC)</option>
-                <option value='5' " & If(kyc.CompanyType = 5, "selected", "") & ">Limited Liability Partnership (LLP)</option>
-                <option value='6' " & If(kyc.CompanyType = 6, "selected", "") & ">Limited Partnership (LP)</option>
-                <option value='7' " & If(kyc.CompanyType = 7, "selected", "") & ">Non-profit Corporation</option>
-                <option value='8' " & If(kyc.CompanyType = 8, "selected", "") & ">Sole Proprietorship</option>
-                <option value='9' " & If(kyc.CompanyType = 9, "selected", "") & ">Other</option>
-            </select></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Tax ID:</label><div class='col-sm-8'><input type='text' id='txtTaxID' name='txtTaxID' class='form-control' " & readonlyMode & " value='" & kyc.TaxID & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Website:</label><div class='col-sm-8'><input type='text' id='txtWebsite' name='txtWebsite' class='form-control' " & readonlyMode & " value='" & kyc.Website & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Business Established:</label><div class='col-sm-8'><input type='text' id='txtBusinessDate' name='txtBusinessDate' class='form-control' " & readonlyMode & " value='" & kyc.BusinessDate.ToShortDateString & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Company:</label><div class='col-sm-9'><select id='cboPublicBusiness' name='cboPublicBusiness' class='form-control' " & readonlyMode & ">
-                <option value='1' " & If(kyc.PublicBusiness = 1, "selected", "") & ">No</option>
-                <option value='2' " & If(kyc.PublicBusiness = 2, "selected", "") & ">Yes</option>
-            </select></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Beneficial Owners:</label><div class='col-sm-8'><input type='text' id='txtOwner' name='txtOwner' class='form-control' " & readonlyMode & " value='" & Join(kyc.BeneficialOwners.ToArray, ", ") & "'/></div></div>")
-        End If
+    '    If kyc.CustomerID > 0 Then
+    '        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Business Legal Name:</label><div class='col-sm-8'><input type='text' id='txtLegalName' name='txtLegalName' class='form-control' " & readonlyMode & " value='" & kyc.LegalName & "'/></div></div>")
+    '        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company Type:</label><div class='col-sm-9'><select id='cboCompanyType' name='cboCompanyType' class='form-control' " & readonlyMode & ">
+    '            <option value='1' " & If(kyc.CompanyType = 1, "selected", "") & ">General Partnership</option>
+    '            <option value='2' " & If(kyc.CompanyType = 2, "selected", "") & ">For-profit Corporation (Inc)</option>
+    '            <option value='3' " & If(kyc.CompanyType = 3, "selected", "") & ">Limited Company</option>
+    '            <option value='4' " & If(kyc.CompanyType = 4, "selected", "") & ">Limited Liability Company (LLC)</option>
+    '            <option value='5' " & If(kyc.CompanyType = 5, "selected", "") & ">Limited Liability Partnership (LLP)</option>
+    '            <option value='6' " & If(kyc.CompanyType = 6, "selected", "") & ">Limited Partnership (LP)</option>
+    '            <option value='7' " & If(kyc.CompanyType = 7, "selected", "") & ">Non-profit Corporation</option>
+    '            <option value='8' " & If(kyc.CompanyType = 8, "selected", "") & ">Sole Proprietorship</option>
+    '            <option value='9' " & If(kyc.CompanyType = 9, "selected", "") & ">Other</option>
+    '        </select></div></div>")
+    '        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Tax ID:</label><div class='col-sm-8'><input type='text' id='txtTaxID' name='txtTaxID' class='form-control' " & readonlyMode & " value='" & kyc.TaxID & "'/></div></div>")
+    '        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Website:</label><div class='col-sm-8'><input type='text' id='txtWebsite' name='txtWebsite' class='form-control' " & readonlyMode & " value='" & kyc.Website & "'/></div></div>")
+    '        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Business Established:</label><div class='col-sm-8'><input type='text' id='txtBusinessDate' name='txtBusinessDate' class='form-control' " & readonlyMode & " value='" & kyc.BusinessDate.ToShortDateString & "'/></div></div>")
+    '        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Company:</label><div class='col-sm-9'><select id='cboPublicBusiness' name='cboPublicBusiness' class='form-control' " & readonlyMode & ">
+    '            <option value='1' " & If(kyc.PublicBusiness = 1, "selected", "") & ">No</option>
+    '            <option value='2' " & If(kyc.PublicBusiness = 2, "selected", "") & ">Yes</option>
+    '        </select></div></div>")
+    '        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Beneficial Owners:</label><div class='col-sm-8'><input type='text' id='txtOwner' name='txtOwner' class='form-control' " & readonlyMode & " value='" & Join(kyc.BeneficialOwners.ToArray, ", ") & "'/></div></div>")
+    '    End If
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Country:</label><div class='col-sm-8'><input type='text' id='cboCountry' name='cboCountry' class='form-control' " & readonlyMode & " value='" & kyc.CountryCode & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Address 1:</label><div class='col-sm-8'><input type='text' id='txtAddress1' name='txtAddress1' class='form-control' " & readonlyMode & " value='" & kyc.Address1 & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Address 2:</label><div class='col-sm-8'><input type='text' id='txtAddress2' name='txtAddress2' class='form-control' " & readonlyMode & " value='" & kyc.Address2 & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>City:</label><div class='col-sm-8'><input type='text' id='txtCity' name='txtCity' class='form-control' " & readonlyMode & " value='" & kyc.City & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>State:</label><div class='col-sm-8'><input type='text' id='cboState' name='cboState' class='form-control' " & readonlyMode & " value='" & kyc.State & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Postal Code:</label><div class='col-sm-8'><input type='text' id='txtPostalCode' name='txtPostalCode' class='form-control' " & readonlyMode & " value='" & kyc.PostalCode & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Country:</label><div class='col-sm-8'><input type='text' id='cboCountry' name='cboCountry' class='form-control' " & readonlyMode & " value='" & kyc.CountryCode & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Address 1:</label><div class='col-sm-8'><input type='text' id='txtAddress1' name='txtAddress1' class='form-control' " & readonlyMode & " value='" & kyc.Address1 & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Address 2:</label><div class='col-sm-8'><input type='text' id='txtAddress2' name='txtAddress2' class='form-control' " & readonlyMode & " value='" & kyc.Address2 & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>City:</label><div class='col-sm-8'><input type='text' id='txtCity' name='txtCity' class='form-control' " & readonlyMode & " value='" & kyc.City & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>State:</label><div class='col-sm-8'><input type='text' id='cboState' name='cboState' class='form-control' " & readonlyMode & " value='" & kyc.State & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Postal Code:</label><div class='col-sm-8'><input type='text' id='txtPostalCode' name='txtPostalCode' class='form-control' " & readonlyMode & " value='" & kyc.PostalCode & "'/></div></div>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Routing Number:</label><div class='col-sm-8'><input type='text' id='txtRouting' name='txtRouting' class='form-control' " & readonlyMode & " value='" & kyc.BankRoutingNum & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Number:</label><div class='col-sm-8'><input type='text' id='txtAccount' name='txtAccount' class='form-control' " & readonlyMode & " value='" & kyc.BankAccountNum & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Type:</label><div class='col-sm-9'><select id='cboAccountType' name='cboAccountType' class='form-control' " & readonlyMode & ">
-                <option value='1' " & If(kyc.BankAccounType = 1, "selected", "") & ">Checking</option>
-                <option value='2' " & If(kyc.BankAccounType = 2, "selected", "") & ">Saving</option>
-            </select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Bank Notes:</label><div class='col-sm-8'><input type='text' id='txtNotes' name='txtNotes' class='form-control' " & readonlyMode & " value='" & kyc.BankNotes & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Routing Number:</label><div class='col-sm-8'><input type='text' id='txtRouting' name='txtRouting' class='form-control' " & readonlyMode & " value='" & kyc.BankRoutingNum & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Number:</label><div class='col-sm-8'><input type='text' id='txtAccount' name='txtAccount' class='form-control' " & readonlyMode & " value='" & kyc.BankAccountNum & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Type:</label><div class='col-sm-9'><select id='cboAccountType' name='cboAccountType' class='form-control' " & readonlyMode & ">
+    '            <option value='1' " & If(kyc.BankAccounType = 1, "selected", "") & ">Checking</option>
+    '            <option value='2' " & If(kyc.BankAccounType = 2, "selected", "") & ">Saving</option>
+    '        </select></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Bank Notes:</label><div class='col-sm-8'><input type='text' id='txtNotes' name='txtNotes' class='form-control' " & readonlyMode & " value='" & kyc.BankNotes & "'/></div></div>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Documents:</label><div class='col-sm-8'>
-            <ul>" & Join(kyc.Documents.Select(Function(x) "<li><a href='javascript:void(showDocImage(" & kyc.ID & "," & x.ID & "))'>" & x.typeID.ToString & "</a></li>").ToArray, " ") & "</ul>
-        </div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Documents:</label><div class='col-sm-8'>
+    '        <ul>" & Join(kyc.Documents.Select(Function(x) "<li><a href='javascript:void(showDocImage(" & kyc.ID & "," & x.ID & "))'>" & x.typeID.ToString & "</a></li>").ToArray, " ") & "</ul>
+    '    </div></div>")
 
-        html.Append("</div>") 'end col-lg-6 col-sm-12
-        html.Append("</div>") 'end gEditPopMainRow
+    '    html.Append("</div>") 'end col-lg-6 col-sm-12
+    '    html.Append("</div>") 'end gEditPopMainRow
 
 
-        res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
-        Return res
-    End Function
+    '    res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
+    '    Return res
+    'End Function
 
-    Public Shared Function Save(Request As HttpRequestMessage) As HttpResponseMessage
+    Public Shared Function SaveKYCStatus(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim id As Integer = ReqParams("id")
         Dim flag As Integer = ReqParams("flag")
         Dim reason As String = ReqParams("reason")
         Dim removeAll As Boolean = Common.ConvertBoolean(ReqParams("removeAll"))
+        Dim rejectReasons As String = ReqParams("chkReject")
+
 
         Dim kyc As KYC = SessionBasket.KYC(id)
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -208,7 +201,13 @@ Public Class siteKyc
         ElseIf flag = 2 Then
             kyc.RejectDate = Now
             kyc.ApproveDate = DateTime.MinValue
-            kyc.RejectMessage = reason
+            If rejectReasons <> "" Then
+                kyc.RejectMessage = "Application contains following error(s)"
+                kyc.RejectRequest = rejectReasons
+            Else
+                kyc.RejectMessage = "Application was rejected. Please contact us for further assistance"
+                kyc.RejectRequest = ""
+            End If
 
             If removeAll Then
                 For Each Doc As KYCdoc In kyc.Documents
@@ -512,64 +511,37 @@ Public Class siteKyc
         Return res
     End Function
 
-    Public Shared Function RejectPrepare(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+    'Public Shared Function RejectPrepare(Request As HttpRequestMessage) As HttpResponseMessage
+    '    Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
-        Dim id As String = ReqParams("id")
-        Dim i As Integer = 0
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+    '    Dim id As String = ReqParams("id")
+    '    Dim i As Integer = 0
+    '    Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
 
-        Dim kyc As KYC = SessionBasket.KYC(id)
+    '    Dim kyc As KYC = SessionBasket.KYC(id)
 
-        Dim html As New StringBuilder
-        Dim readonlyMode As String = " readonly='readonly'"
+    '    Dim html As New StringBuilder
+    '    Dim readonlyMode As String = " readonly='readonly'"
 
-        html.Append("<div class='row gEditPopMainRow'>")
-        html.Append("<div class='col-lg-12 col-sm-12'>")
+    '    html.Append("<div class='row gEditPopMainRow'>")
+    '    html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>User:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.LastName & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.FirstName & "'/></div></div>")
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>Reject Reasons</span></div>")
-        html.Append("<div class='form-group row'><div class='col-12 columns-count2'>")
-        For Each item In SessionBasket.KYCRejectReasons
-            i += 1
-            html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk" & i & "' name='chkReject' value='" & item.Key & "'/><label for='chk" & item.Key & "'></label>" & item.Value & "</div>")
-        Next
-        html.Append("</div></div>") 'end reason col-12
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>User:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.LastName & "'/></div></div>")
+    '    html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.FirstName & "'/></div></div>")
+    '    html.Append("<div class='form-group row rowSeparatorTitle'><span>Reject Reasons</span></div>")
+    '    html.Append("<div class='form-group row'><div class='col-12 columns-count2'>")
+    '    For Each item In SessionBasket.KYCRejectReasons
+    '        i += 1
+    '        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk" & i & "' name='chkReject' value='" & item.Key & "'/><label for='chk" & item.Key & "'></label>" & item.Value & "</div>")
+    '    Next
+    '    html.Append("</div></div>") 'end reason col-12
 
-        html.Append("</div>") 'end col-lg-6 col-sm-12
-        html.Append("</div>") 'end gEditPopMainRow
+    '    html.Append("</div>") 'end col-lg-6 col-sm-12
+    '    html.Append("</div>") 'end gEditPopMainRow
 
-        res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
-        Return res
-    End Function
-
-    Public Shared Function Reject(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-
-        Dim id As String = ReqParams("id"),
-            rejectReasons As String = ReqParams("chkReject")
-
-        Dim kyc As KYC = SessionBasket.KYC(id)
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-
-        kyc.RejectDate = Now
-        kyc.ApproveDate = DateTime.MinValue
-        If rejectReasons <> "" Then
-            kyc.RejectMessage = "Application contains following error(s)"
-            kyc.RejectRequest = rejectReasons
-        Else
-            kyc.RejectMessage = "Application was rejected. Please contact us for further assistance"
-            kyc.RejectRequest = ""
-        End If
-
-        kyc.Save(CN)
-        SessionBasket.KYC(kyc.ID) = kyc
-
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-
-        Return res
-    End Function
+    '    res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
+    '    Return res
+    'End Function
 
     Public Shared Function Details(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
@@ -627,7 +599,7 @@ Public Class siteKyc
         html.Append("       <a class=""switch_tab"" " & If(ReqParams("trans") <> "", " active ", "") & " data-id=""kyc-transactions"" data-switchrun=""kycDetailsTransSearch(" & customerID & ")"">Transactions</a>")
         html.Append("   </div>") 'end switch_tabs
         html.Append("   <div class='fr cr kycDetActionSelectBtns'>")
-        html.Append("       <a href='javascript:void(0)' onclick='kycApprove(123)' class='btn btn-success round wire'>Approve</a>")
+        html.Append("       <a href='javascript:void(0)' onclick='kycApprove(" & customerID & ", " & kyc.ID & ")' class='btn btn-success round wire'>Approve</a>")
         html.Append("       <a href='javascript:void(0)' onclick='kycDetailReject(this)' class='btn btn-danger round wire'>Reject</a>")
         html.Append("       <span class='kycDet_rej_pointer fr dn' onclick='kycDetRejScrnClose(this)'><svg class='icon-angle-double-down r270 svg-25'><use xlink:href='/Content/icons/icons.svg#icon-angle-double-down'></use></svg></span>")
         html.Append("   </div>")
@@ -712,14 +684,14 @@ Public Class siteKyc
         html.Append("           <h5 class='fs100 t-6 db w100 mb-4''>Account Information</h5>")
         html.Append("           <div class='dcolumns-count2'>")
         html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Status:</label>
-                                        <select class='form-control' onchange='kycStatus(this)'>
+                                        <select class='form-control' onchange='kycStatus(" & customerID & ",this)'>
                                             <option value='1' " & If(kyc.CustomerLookup(customerID).Value2 = "1", " selected ", "") & ">Active</option>
                                             <option value='2' " & If(kyc.CustomerLookup(customerID).Value2 = "2", " selected ", "") & ">Locked</option>
                                             <option value='3' " & If(kyc.CustomerLookup(customerID).Value2 = "3", " selected ", "") & ">View Only</option>
                                         </select>
                                 </div>")
         html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Tier:</label>
-                                        <select class='form-control' onchange='kycTier(this)'>
+                                        <select class='form-control' onchange='kycTier(" & customerID & ",this)'>
                                             <option value='1' " & If(kyc.CustomerLookup(customerID).Value3 = "1", " selected ", "") & ">Tier 1 - Single:100 / Daily:100 / Annual:500</option>
                                             <option value='2' " & If(kyc.CustomerLookup(customerID).Value3 = "2", " selected ", "") & ">Tier 2 - Single:1000 / Daily:1000 / Annual:10000</option>
                                             <option value='3' " & If(kyc.CustomerLookup(customerID).Value3 = "3", " selected ", "") & ">Tier 3 - Single:1000 / Daily:10000 / Annual:500000</option>
@@ -765,7 +737,7 @@ Public Class siteKyc
         html.Append("       <div class='dcolumns-count3 tcolumns-count2'>")
         For Each R As DataRow In SessionBasket.MonitorRules.Rows
             html.Append("       <div>")
-            html.Append("           <div class='modCheckBox small s l'><input type='checkbox' id='rulesChk" & R("id") & "' name='rulesChk" & R("id") & "' onchange='kycRules(this, """ & R("id") & """)' value='1'" & If(kyc.WhiteListRules.Exists(Function(x) x.ID = R("id")), "", " checked") & "/><label for='rulesChk" & R("id") & "'>" & R("name") & "</label></div>")
+            html.Append("           <div class='modCheckBox small s l'><input type='checkbox' id='rulesChk" & R("id") & "' name='rulesChk" & R("id") & "' onchange='kycRules(" & customerID & ",this, """ & R("id") & """)' value='1'" & If(kyc.WhiteListRules.Exists(Function(x) x.ID = R("id")), "", " checked") & "/><label for='rulesChk" & R("id") & "'>" & R("name") & "</label></div>")
             html.Append("       </div>")
         Next
         html.Append("       </div>") 'end dcolumns-count2
@@ -785,50 +757,13 @@ Public Class siteKyc
         html.Append("       </thead>")
         html.Append("       <tbody>")
         If customerID > 0 Then
-            For Each rR As DataRow In SessionBasket.MonitorAlerts(customerID).Tables("Rule").Rows
+            For Each rR As DataRow In SessionBasket.MonitorAlerts(customerID).Tables("Rule").Select("", "sort")
                 Dim rows As DataRow() = rR.GetChildRows("Transactions")
                 If rows.Count > 0 Then
-                    html.Append("       <tr class='gridRow' data-rowid='1' onclick=""tableCollapseRow(this,'next')"">")
-                    html.Append("           <td class=''>" & rR("name") & "</td>")
-                    html.Append("           <td>" & If(Common.ConvertDate(rR("lastTriggerDate")) > DateTime.MinValue, CDate(rR("lastTriggerDate")).ToShortDateString, "&nbsp;") & "</td>")
-                    html.Append("           <td>" & rows.Count & "</td>")
-                    html.Append("           <td>" & If(Common.ConvertDate(rR("reviewDate")) > DateTime.MinValue, CDate(rR("reviewDate")).ToShortDateString, "&nbsp;") & "</td>")
-                    html.Append("           <td Class=""action align-vm"">" &
-                    "                       <div class='gsContextMenu' onclick='gsContextMenu(this,event)'>
-                                                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                                    <a class='gs_cm_item' href= ""javascript:void(0)"" onclick=""kycAlertsReview(this, 123)"">Review</a>
-                                                    <a class='gs_cm_item' href= ""javascript:void(0)"" onclick=""kycAlertsWList(this, 123)"">Whitelist</a>
-                                                    <a class='gs_cm_item' href= ""javascript:void(0)"" onclick=""rejectPrepareKYC(this, 999)"">Request KYC</a>
-                                                    <a class='gs_cm_item text-danger' href= ""javascript:void(0)"" onclick=""kycAlertsBlock(123)"">Block</a>
-                                                </div>
-                                            </div>" &
-                    "                   </td>")
-                    html.Append("       </tr>")
-
-                    html.Append("       <tr class='animated slideDown animated-fast'>")
-                    html.Append("           <td class='' colspan='5'>
-                                            <table class='noAction tlf'>")
-                    html.Append("               <thead>")
-                    html.Append("                   <tr>")
-                    html.Append("                       <th>Date</th>")
-                    html.Append("                       <th>Amount</th>")
-                    html.Append("                       <th>Receipient</th>")
-                    html.Append("                   </tr>")
-                    html.Append("               </thead>")
-                    html.Append("               <tbody>")
-                    For Each tR As DataRow In rows
-                        html.Append("               <tr>")
-                        html.Append("                   <td>" & CDate(tR("createDate")).ToShortDateString & "</td>")
-                        html.Append("                   <td>" & FormatCurrency(tR("fromAmountFiat")) & "</td>")
-                        html.Append("                   <td>" & tR("name").ToString & "</td>")
-                        html.Append("               </tr>")
-                    Next
-                    html.Append("               </tbody>")
-                    html.Append("           </table></td>")
-                    html.Append("       </tr>")
+                    html.Append(AlertRow(customerID, rR, rows))
                 End If
             Next
-            html.Append("       </tbody>")
+            html.Append("  </tbody>")
         End If
         html.Append("   </table>")
         html.Append("   </div>") 'end grid_regular
@@ -878,7 +813,7 @@ Public Class siteKyc
         Next
         html.Append("       </div>") 'end kycDelReject_r_w
         html.Append("       <div class='kycDetailReject_actb AlignCenter mt-4 mb-3'>")
-        html.Append("           <a href='javascript:void(0)' onclick='rejectKYC(123)' class='btn btn-danger round'>Reject</a>")
+        html.Append("           <a href='javascript:void(0)' onclick='kycReject(" & customerID & "," & kyc.ID & ")' class='btn btn-danger round'>Reject</a>")
         html.Append("       </div>")
         html.Append("   </div>") 'end kycDetailReject_inr
         html.Append("</div>") 'end kycDetailReject_w
@@ -886,6 +821,49 @@ Public Class siteKyc
 
         res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
         Return res
+    End Function
+
+    Private Shared Function AlertRow(CustomerID As Integer, rR As DataRow, rows As DataRow()) As String
+        Dim html As New StringBuilder
+
+        html.Append("       <tr class='gridRow' data-rowid='1' onclick=""tableCollapseRow(this,'next')"">")
+        html.Append("           <td class=''>" & rR("name") & "</td>")
+        html.Append("           <td>" & If(Common.ConvertDate(rR("lastTriggerDate")) > DateTime.MinValue, CDate(rR("lastTriggerDate")).ToShortDateString, "&nbsp;") & "</td>")
+        html.Append("           <td>" & rows.Count & "</td>")
+        html.Append("           <td>" & If(Common.ConvertDate(rR("reviewDate")) > DateTime.MinValue, CDate(rR("reviewDate")).ToShortDateString, "&nbsp;") & "</td>")
+        html.Append("           <td Class=""action align-vm"">" &
+                    "                       <div class='gsContextMenu' onclick='gsContextMenu(this,event)'>
+                                                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
+                                                    <a class='gs_cm_item' href= ""javascript:void(0)"" onclick=""kycAlertsReview(" & CustomerID & ",this, " & rR("ruleid") & ")"">Mark Reviewed</a>
+                                                    <a class='gs_cm_item' href= ""javascript:void(0)"" onclick=""kycAlertsWList(" & CustomerID & ",this, " & rR("ruleid") & ")"">Whitelist</a>
+                                                </div>
+                                            </div>" &
+                    "                   </td>")
+        html.Append("       </tr>")
+
+        html.Append("       <tr class='animated slideDown animated-fast'>")
+        html.Append("           <td class='' colspan='5'>
+                                            <table class='noAction tlf'>")
+        html.Append("               <thead>")
+        html.Append("                   <tr>")
+        html.Append("                       <th>Date</th>")
+        html.Append("                       <th>Amount</th>")
+        html.Append("                       <th>Receipient</th>")
+        html.Append("                   </tr>")
+        html.Append("               </thead>")
+        html.Append("               <tbody>")
+        For Each tR As DataRow In rows
+            html.Append("               <tr>")
+            html.Append("                   <td>" & CDate(tR("createDate")).ToShortDateString & "</td>")
+            html.Append("                   <td>" & FormatCurrency(tR("fromAmountFiat")) & "</td>")
+            html.Append("                   <td>" & tR("name").ToString & "</td>")
+            html.Append("               </tr>")
+        Next
+        html.Append("               </tbody>")
+        html.Append("           </table></td>")
+        html.Append("       </tr>")
+
+        Return html.ToString
     End Function
 
     Public Shared Function GetMonitorAlerts(Request As HttpRequestMessage) As HttpResponseMessage
@@ -989,6 +967,76 @@ Public Class siteKyc
         SessionBasket.KYC(id) = Nothing
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function StatusChange(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim id As Integer = ReqParams("id"),
+                status As Integer = ReqParams("status")
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", id))
+        params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+        params.Add(New SqlParameter("@activeStatus", status))
+
+        Dim CN As SqlConnection = SessionBasket.CN
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+    Public Shared Function TierChange(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim id As Integer = ReqParams("id"),
+                tier As Integer = ReqParams("tier")
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", id))
+        params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+        params.Add(New SqlParameter("@tierID", tier))
+
+        Dim CN As SqlConnection = SessionBasket.CN
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+    Public Shared Function RuleSave(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim id As Integer = ReqParams("id"),
+                ruleID As Integer = ReqParams("ruleID"),
+                value As Integer = ReqParams("value"),
+                type As String = ReqParams("type")
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerId", id))
+        params.Add(New SqlParameter("@ruleId", ruleID))
+        If type = "rule" Then
+            If value = 0 Then
+                params.Add(New SqlParameter("@whitelistBy", SessionBasket.CurrentVisitor.User.ID))
+            Else
+                params.Add(New SqlParameter("@whitelistBy", -1))
+            End If
+        ElseIf type = "alert" Then
+            params.Add(New SqlParameter("@reviewBy", SessionBasket.CurrentVisitor.User.ID))
+        End If
+
+        Dim CN As SqlConnection = SessionBasket.CN
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomerMonitorRule", params.ToArray)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        If type = "alert" Then
+            Dim DS As DataSet = SessionBasket.MonitorAlerts(id)
+            Dim R As DataRow = DS.Tables("Rule").Select("id = " & ruleID)(0)
+            Dim rows As DataRow() = R.GetChildRows("Transactions")
+
+            R("reviewDate") = Now
+            R("reviewBy") = SessionBasket.CurrentVisitor.User.ID
+            SessionBasket.MonitorAlerts(id) = DS
+
+            res.Content = New StringContent(AlertRow(id, R, rows))
+        End If
         Return res
     End Function
 

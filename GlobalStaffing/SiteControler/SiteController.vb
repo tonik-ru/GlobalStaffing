@@ -533,13 +533,9 @@ Public Class SiteController
     Public Function kycSearch() As HttpResponseMessage
         Return SafeFunction(Function() siteKyc.Search(Request))
     End Function
-    <HttpPost> <ActionName("kycEdit")>
-    Public Function kycEdit() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.Edit(Request))
-    End Function
-    <HttpPost> <ActionName("kycSave")>
-    Public Function kycSave() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.Save(Request))
+    <HttpPost> <ActionName("kycSaveKYCStatus")>
+    Public Function kycSaveKYCStatus() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.SaveKYCStatus(Request))
     End Function
     <HttpPost> <ActionName("kycUpload")>
     Public Function kycUpload() As HttpResponseMessage
@@ -556,14 +552,6 @@ Public Class SiteController
     <HttpPost> <ActionName("kycCountryStates")>
     Public Function kycCountryStates() As HttpResponseMessage
         Return SafeFunction(Function() siteKyc.CountryStates(Request))
-    End Function
-    <HttpPost> <ActionName("kycRejectPrepare")>
-    Public Function kycRejectPrepare() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.RejectPrepare(Request))
-    End Function
-    <HttpPost> <ActionName("rejectKYC")>
-    Public Function rejectKYC() As HttpResponseMessage
-        Return SafeFunction(Function() siteKyc.Reject(Request))
     End Function
     <HttpPost> <ActionName("kycDetails")>
     Public Function kycDetails() As HttpResponseMessage
@@ -585,7 +573,18 @@ Public Class SiteController
     Public Function kycDocMark() As HttpResponseMessage
         Return SafeFunction(Function() siteKyc.DocumentSave(Request))
     End Function
-
+    <HttpPost> <ActionName("kycStatusChange")>
+    Public Function kycStatusChange() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.StatusChange(Request))
+    End Function
+    <HttpPost> <ActionName("kycTierChange")>
+    Public Function kycTierChange() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.TierChange(Request))
+    End Function
+    <HttpPost> <ActionName("kycRuleSave")>
+    Public Function kycRuleSave() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.RuleSave(Request))
+    End Function
 
 #End Region
 

@@ -3244,51 +3244,64 @@ Public Class SessionBasket
         Return output
     End Function
 
-    Public Shared Function MonitorAlerts(CustomerID As Integer) As DataSet
-        Dim key As String = "monitorAlerts-" & CustomerID
+    Public Shared Property MonitorAlerts(CustomerID As Integer) As DataSet
+        Get
+            Dim key As String = "monitorAlerts-" & CustomerID
 
-        Dim output As DataSet = Nothing
-        output = CType(Web.HttpContext.Current.Items(key), DataSet)
-        If output IsNot Nothing Then
-            Return output
-        End If
+            Dim output As DataSet = Nothing
+            output = CType(Web.HttpContext.Current.Items(key), DataSet)
+            If output IsNot Nothing Then
+                Return output
+            End If
 
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        output = CType(cache.Retrieve(key, False), DataSet)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), DataSet)
 
-        If output Is Nothing Then
-            Try
-                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
-
+            If output Is Nothing Then
                 Try
-                    Dim CN As SqlConnection = SessionBasket.CN
-                    Using CN
-                        Dim params As New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@customerID", CustomerID))
-                        output = DB.ExecuteDS(CN, "spGetMonitorAlerts", params.ToArray)
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
-                        output.Tables(0).TableName = "Rule"
-                        output.Tables(1).TableName = "Transaction"
-                        output.Relations.Add(New DataRelation("Transactions", output.Tables("Rule").Columns("ruleID"), output.Tables("Transaction").Columns("ruleID")))
-                        output.RemotingFormat = SerializationFormat.Binary
+                    Try
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            Dim params As New List(Of SqlParameter)
+                            params.Add(New SqlParameter("@customerID", CustomerID))
+                            output = DB.ExecuteDS(CN, "spGetMonitorAlerts", params.ToArray)
 
-                        cache.Insert(key, output, New CreatePolicy(40, True), True, False)
-                    End Using
+                            output.Tables(0).TableName = "Rule"
+                            output.Tables(1).TableName = "Transaction"
+                            output.Relations.Add(New DataRelation("Transactions", output.Tables("Rule").Columns("ruleID"), output.Tables("Transaction").Columns("ruleID")))
+                            output.RemotingFormat = SerializationFormat.Binary
+
+                            cache.Insert(key, output, New CreatePolicy(40, True), True, False)
+                        End Using
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    output = CType(PollForCachedObj(key), DataSet)
                 Catch ex As Exception
-                    Throw New Exception("Populate Cache Error", ex)
-                Finally
-                    cache.Remove("lock-" & key)
+                    Throw New Exception("Error getting MonitorAlerts", ex)
                 End Try
-            Catch ex As Soss.Client.ObjectExistsException
-                output = CType(PollForCachedObj(key), DataSet)
-            Catch ex As Exception
-                Throw New Exception("Error getting MonitorAlerts", ex)
-            End Try
-        End If
+            End If
 
-        Web.HttpContext.Current.Items(key) = output
-        Return output
-    End Function
+            Web.HttpContext.Current.Items(key) = output
+            Return output
+        End Get
+        Set(value As DataSet)
+            Dim key As String = "monitorAlerts-" & CustomerID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(40, True), True, False)
+            End If
+        End Set
+    End Property
+
 
     Public Shared Property KYC(ID As Long) As KYC
         Get
