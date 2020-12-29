@@ -106,15 +106,23 @@ Public Class mergeResource
         output = context.Application.Item(cacheKey)
         If output Is Nothing Then
             output = New StringBuilder
-            For Each file As String In subjects
-                If IO.File.Exists(file) Then
-                    If WriteCompressedFile(context, file, output) = False Then
-                        context.Response.ContentType = ContentTypes.Err
-                        context.Response.StatusCode = 500
-                        Exit Sub
-                    End If
+            If context.Response.ContentType = ContentTypes.Js Then
+                If WriteCompressedFiles(context, subjects, output) = False Then
+                    context.Response.ContentType = ContentTypes.Err
+                    context.Response.StatusCode = 500
+                    Exit Sub
                 End If
-            Next
+            Else
+                For Each file As String In subjects
+                    If IO.File.Exists(file) Then
+                        If WriteCompressedFile(context, file, output) = False Then
+                            context.Response.ContentType = ContentTypes.Err
+                            context.Response.StatusCode = 500
+                            Exit Sub
+                        End If
+                    End If
+                Next
+            End If
             If resourceType = ResourceType.TopJS Then
                 Web.HttpContext.Current.Items("dictlanguage") = langCode
                 output.Append(LanguageConstants(langCode))
@@ -168,6 +176,42 @@ Public Class mergeResource
     Sub LogError(text As String)
         IO.File.AppendAllText("C:\log\mergeResourcError.txt", Now & " - " & text & vbCrLf)
     End Sub
+
+    Public Function WriteCompressedFiles(ByVal context As HttpContext, ByVal fileNames As List(Of String), output As StringBuilder) As Boolean
+        Try
+            Dim temp As New StringBuilder
+            For Each file As String In fileNames
+                If IO.File.Exists(file) Then
+                    Using reader As IO.StreamReader = New IO.StreamReader(file)
+                        temp.Append(reader.ReadToEnd & vbCrLf)
+                    End Using
+                End If
+            Next
+
+            If context.Response.ContentType = ContentTypes.Css Then ' AndAlso fileName.Contains("_min") = False Then
+                output.Append(StripWhitespace(temp.ToString, "", "") & vbCrLf)
+            ElseIf context.Response.ContentType = ContentTypes.Js Then
+                Dim minifier = New Microsoft.Ajax.Utilities.Minifier
+                Dim s As New Microsoft.Ajax.Utilities.CodeSettings
+                s.MinifyCode = True
+                s.TermSemicolons = True
+                Dim js As String = temp.ToString
+                output.Append(minifier.MinifyJavaScript(js, s))
+            Else
+                output.Append(temp.ToString)
+            End If
+
+            Return True
+        Catch ex As Exception
+            context.Response.Clear()
+            context.Response.ContentType = ContentTypes.Err
+            context.Response.StatusCode = 500
+            context.Response.Write(ex.Message)
+            LogError(Join(fileNames.ToArray, ",") & ex.Message)
+
+            Return False
+        End Try
+    End Function
 
     Public Function WriteCompressedFile(ByVal context As HttpContext, ByVal fileName As String, output As StringBuilder) As Boolean
 

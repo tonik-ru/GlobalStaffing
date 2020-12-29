@@ -1505,16 +1505,16 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
-    Private Async Function InsertTransactionFeeAsync(transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As eTransactrionFeeType, txID As String, taskID As Integer) As Task
+    Private Async Function InsertTransactionFeeAsync(transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As eTransactrionFeeType, txID As String, taskID As Integer) As Task(Of Integer)
         SubTask.Enter("InsertTransactionFeeAsync")
         Try
-            Await InsertTransactionFeeAsync(CustomerID, transactionID, userID, realAmount, filedAmount, typeID, txID, taskID, 0).ConfigureAwait(False)
+            Return Await InsertTransactionFeeAsync(CustomerID, transactionID, userID, realAmount, filedAmount, typeID, txID, taskID, 0).ConfigureAwait(False)
         Finally
             SubTask.Exit()
         End Try
     End Function
 
-    Friend Shared Async Function InsertTransactionFeeAsync(CustomerID As Integer, transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As eTransactrionFeeType, txID As String, taskID As Integer, appGroupID As Integer) As Task
+    Friend Shared Async Function InsertTransactionFeeAsync(CustomerID As Integer, transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As eTransactrionFeeType, txID As String, taskID As Integer, appGroupID As Integer) As Task(Of Integer)
         Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         Dim pList As New List(Of SqlParameter)
@@ -1527,9 +1527,57 @@ Public Class PendingTransactionHandler
         If Not String.IsNullOrEmpty(txID) Then pList.Add(New SqlParameter("@txID", txID))
         If taskID > 0 Then pList.Add(New SqlParameter("@taskID", taskID))
         If appGroupID > 0 Then pList.Add(New SqlParameter("@appGroupID", appGroupID))
-        Await GlobalStaffing.DB.ExecuteAsync(CN, "spInsertTransactionFee", pList.ToArray).ConfigureAwait(False)
+        Dim DT As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spInsertTransactionFee", pList.ToArray).ConfigureAwait(False)
 
         GlobalStaffing.SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
+
+        Return DT.Rows(0).Item("id")
+    End Function
+
+    Private Async Function InsertTransactionFeeDetailsAsync(feeID As Integer, transactionID As Integer, fiatGrossAmount As Decimal, Fees As ExchangeService.Fee(), Direction As eTransferDirection) As Task
+        If Fees Is Nothing Then
+            Return
+        End If
+
+        SubTask.Enter("InsertTransactionFeeDetailsAsync")
+        Try
+            Dim list As ExchangeService.Fee()
+            Dim CN As SqlConnection = Nothing
+            Dim pList As List(Of SqlParameter)
+
+
+            For Each type As ExchangeService.FeeType In [Enum].GetValues(GetType(ExchangeService.FeeType))
+                list = Fees.Where(Function(x) x.FeeType = type)
+                If list.Count > 0 Then
+                    Dim amount As Decimal = list.Sum(Function(x) x.AmountUSD)
+                    If type = ExchangeService.FeeType.ReplenishmentWithdrawal Then
+                        If fiatGrossAmount >= 3000 Then '3000 is withdrawal trigger set in Anton's service
+                            'do nothing 
+                        Else
+                            amount = amount / 3000 * fiatGrossAmount
+                        End If
+                    ElseIf type = ExchangeService.FeeType.Withdrawal AndAlso Direction = eTransferDirection.Sending Then
+                        Continue For 'sender is not paying for the loss of receiver
+                    End If
+
+
+                    If CN Is Nothing Then
+                        CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                    End If
+
+                    pList = New List(Of SqlParameter)
+                    pList.Add(New SqlParameter("@feeID", feeID))
+                    pList.Add(New SqlParameter("@transactionID", transactionID))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@typeID", CInt(type)))
+                    pList.Add(New SqlParameter("@amount", amount))
+
+                    Await GlobalStaffing.DB.ExecuteAsync(CN, "spInsertTransactionFeeDetail", pList.ToArray).ConfigureAwait(False)
+                End If
+            Next
+        Finally
+            SubTask.Exit()
+        End Try
     End Function
 
     Private Async Function FakeRefund(parentID As Integer) As Task
@@ -2322,7 +2370,8 @@ Public Class PendingTransactionHandler
                             If Direction = eTransferDirection.Sending Then
                                 filedFee -= realFee
                             End If
-                            Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
+                            Dim feeID As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
+                            Await InsertTransactionFeeDetailsAsync(feeID, T.id, T.fromAmountFiat, result.Fees, Direction).ConfigureAwait(False)
 
                             'If result.Fees IsNot Nothing Then
                             '    For Each F In result.Fees
@@ -2390,7 +2439,8 @@ Public Class PendingTransactionHandler
 
                         Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
                         Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
-                        Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
+                        Dim feeId As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
+                        Await InsertTransactionFeeDetailsAsync(feeID, T.id, T.fromAmountFiat, result.Fees, Direction).ConfigureAwait(False)
 
                         Try
                             GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, P.Name, FormatCurrency(T.fromAmountFiat))

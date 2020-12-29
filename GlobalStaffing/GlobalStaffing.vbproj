@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -531,10 +528,6 @@
     <Content Include="Scripts\jquery.qtip.min.js" />
     <Content Include="Scripts\lightgallery\css\lg-transitions.min.css" />
     <Content Include="Scripts\lightgallery\css\lightgallery.min.css" />
-    <Content Include="Scripts\lightgallery\css\loading.gif" />
-    <Content Include="Scripts\lightgallery\css\video-play.png" />
-    <Content Include="Scripts\lightgallery\css\vimeo-play.png" />
-    <Content Include="Scripts\lightgallery\css\youtube-play.png" />
     <Content Include="Scripts\lightgallery\fonts\lg.svg" />
     <Content Include="Scripts\lightgallery\img\loading.gif" />
     <Content Include="Scripts\lightgallery\img\video-play.png" />
