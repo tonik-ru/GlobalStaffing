@@ -38,25 +38,25 @@
         isScrolling = true;
     }, { passive: true });
 
-    // var WindowCustomEventsModule = (function () {
-    //     var _scrollEndTimeout = 200;
-    //     var _delayedExec = function (callback) {
-    //         var timer;
-    //         return function () {
-    //             timer && clearTimeout(timer);
-    //             timer = setTimeout(callback, _scrollEndTimeout);
-    //         }
-    //     };
-    //     var onScrollEnd = function (callback) {
-    //         window.addEventListener('scroll', _delayedExec(callback), false);
-    //     };
-    //     return {
-    //         onScrollEnd: onScrollEnd
-    //     }
-    // })();
-    // WindowCustomEventsModule.onScrollEnd(function () {
-    //     isScrolling = false;
-    // });
+     var WindowCustomEventsModule = (function () {
+         var _scrollEndTimeout = 200;
+         var _delayedExec = function (callback) {
+             var timer;
+             return function () {
+                 timer && clearTimeout(timer);
+                 timer = setTimeout(callback, _scrollEndTimeout);
+             }
+         };
+         var onScrollEnd = function (callback) {
+             window.addEventListener('scroll', _delayedExec(callback), false);
+         };
+         return {
+             onScrollEnd: onScrollEnd
+         }
+     })();
+     WindowCustomEventsModule.onScrollEnd(function () {
+         isScrolling = false;
+     });
 
     window.addEventListener('touchend', function () {
         isScrolling = false;
