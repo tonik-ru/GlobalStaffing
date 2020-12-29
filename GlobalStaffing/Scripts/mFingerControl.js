@@ -3,38 +3,23 @@
     let el_bodyContent = x0("#contentFrame");
     let slideCount = 3;
     var activeSlide = 1;
-    var sliderManager = new Hammer.Manager( el_bodyContent );
+    var sliderManager = new Hammer( el_bodyContent, {
+        recognizers: [
+            [Hammer.Pan, { 
+                direction: Hammer.DIRECTION_HORIZONTAL, 
+                threshold:10 
+            }]
+        ]
+    } );
+
+    let isScrolling = false;
+
+    // sliderManager.add( new Hammer.Pan({ 
+    //     direction: Hammer.DIRECTION_ALL, 
+    //     threshold: 10, 
+    //     pointers: 1, 
+    //     velocity: 0.3 }) );
     
-    sliderManager.add( new Hammer.Pan({ threshold: 10, pointers: 0 }) );
-    
-    sliderManager.on( 'pan', function( e ) {
-        el_bodyContent.classList.remove('animate');
-        var percentage = 100 / slideCount * e.deltaX / window.innerWidth;
-        var transformPercentage = percentage - 100 / slideCount * activeSlide; // NEW
-        el_bodyContent.style.transform = 'translateX( ' + transformPercentage + '% )';
-        if( e.isFinal ) { // NEW: this only runs on event end
-          el_bodyContent.classList.add('animate');
-          if( percentage < 0 )
-            goToSlide( activeSlide + 1 );
-          else if( percentage > 0 )
-            goToSlide( activeSlide - 1 );
-          else
-            goToSlide( activeSlide );
-        }
-      });
-      
-      // NEW: function that changes the slide
-      var goToSlide = function( number ) {
-        if( number < 0 )
-          activeSlide = 0;
-        else if( number > slideCount - 1 )
-          activeSlide = slideCount - 1
-        else
-          activeSlide = number;
-      
-       var percentage = -( 100 / slideCount ) * activeSlide;
-       el_bodyContent.style.transform = 'translateX( ' + percentage + '% )';
-      };
     //var reqAnimationFrame = (function () {
     //    return window[Hammer.prefixed(window, "requestAnimationFrame")] || function (callback) {
     //        setTimeout(callback, 1000 / 60);
@@ -49,9 +34,9 @@
 
     // Making the event listener passive means we don't get any delays between
     // the user scrolling and the browser having checked if it should prevent that event
-    // window.addEventListener('scroll', function () {
-    //     isScrolling = true;
-    // }, { passive: true });
+    window.addEventListener('scroll', function () {
+        isScrolling = true;
+    }, { passive: true });
 
     // var WindowCustomEventsModule = (function () {
     //     var _scrollEndTimeout = 200;
@@ -73,9 +58,48 @@
     //     isScrolling = false;
     // });
 
-    // window.addEventListener('touchend', function () {
-    //     isScrolling = false;
-    // });
+    window.addEventListener('touchend', function () {
+        isScrolling = false;
+    });
+
+    sliderManager.on('panleft panright', function( e ) {
+        if (isScrolling || (Math.abs(e.angle) < 130 && Math.abs(e.angle) > 50 )) {
+            return;
+        }
+        el_bodyContent.classList.remove('animate');
+        var percentage = 100 / slideCount * e.deltaX / window.innerWidth;
+        var transformPercentage = percentage - 100 * activeSlide; // NEW
+        el_bodyContent.style.left = transformPercentage + '%';
+        // el_bodyContent.style.transform = 'translateX( ' + transformPercentage + '% )';
+
+        if( e.isFinal ) { // NEW: this only runs on event end
+            el_bodyContent.classList.add('animate');
+            if( percentage < -15 )
+            goToSlide( activeSlide + 1 );
+            else if( percentage > 15 )
+            goToSlide( activeSlide - 1 );
+            else
+            goToSlide( activeSlide );
+        }    
+        
+      });
+      
+      // NEW: function that changes the slide
+      var goToSlide = function( number ) {
+        if( number < 0 )
+          activeSlide = 0;
+        else if( number > slideCount - 1 )
+          activeSlide = slideCount - 1
+        else
+          activeSlide = number;
+      
+       var percentage = -100 * activeSlide;
+       //el_bodyContent.style.transform = 'translateX( ' + percentage + '% )';
+       el_bodyContent.style.left = percentage + '%';
+       el_bodyContent.style.transform = 'none';
+       
+      };
+
 
     // fingerHammer.on('pan', function (event) {
     //     if (isScrolling) {

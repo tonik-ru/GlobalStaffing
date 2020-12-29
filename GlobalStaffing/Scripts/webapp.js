@@ -1488,6 +1488,7 @@ function gsContextMenu(element, event) {
             cb.removeClass("active");
             cb.blur();
             $("#gs_mob_close").remove();
+            $('.mBar').show();
             jQuery.event.trigger('gsContextMenuClose');
             let bodyhtml = $("body, html");
 
@@ -1507,6 +1508,7 @@ function gsContextMenu(element, event) {
                 $(document).unbind("keydown.gscontext");
                 context.append("<div id='gs_mob_close'></div>");
                 cb.addClass("active");
+                $('.mBar').hide();
             }
             if (!isMobile && !isDropDown && !isSearch && !isHover) {
                 setTimeout(function () {
@@ -1936,6 +1938,7 @@ function gsContextMenu(element, event) {
                 )) {
                     cb.removeClass("active");
                     $("#gs_mob_close").remove();
+                    $('.mBar').show();
                     $("body").unbind("click.toggleActiveFunction");
                     //$("body").unbind("resize.contextmenu");
                     $(document).unbind("keydown.gscontext");
@@ -2160,6 +2163,7 @@ function gsContextMenuClose() {
     $(".gsContextMenu").removeClass("active");
     $(".gsContextMenu").blur();
     $("#gs_mob_close").remove();
+    $('.mBar').show();
     jQuery.event.trigger('gsContextMenuClose');
     let bodyhtml = $("body, html");
     let overlaybox = $(".OverlayBoxWrapper");

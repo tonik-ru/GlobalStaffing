@@ -1661,8 +1661,8 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     .main_hdr.dynamic_closing > *:not(.hdr_dynamic) { transition: all 0.6s ease; -webkit-transition: all 0.6s ease; opacity: 1; transform: translateY(0px); -webkit-transform: translateY(0px);}
 
     /* Page Pan Structure */
-    body:not(.altStyle) #contentFrame { width: 300vw !important; position: absolute; transform: translateX(-100vw);  min-height: 100vh; }
-    body:not(.altStyle) #contentFrame.animate { transition: transform 0.4s; }
+    body:not(.altStyle) #contentFrame { width: 300vw !important; position: absolute; left: -100vw;  min-height: 100vh; }
+    body:not(.altStyle) #contentFrame.animate { transition: all 0.4s; }
     body:not(.altStyle) #contentFrame > div { overflow: visible; width: 100vw; min-height: 100vh; float: left; clear: none; }
 
 
