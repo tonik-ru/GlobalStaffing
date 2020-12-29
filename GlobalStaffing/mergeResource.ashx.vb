@@ -71,8 +71,9 @@ Public Class mergeResource
                     context.Response.ContentType = ContentTypes.Js
                     subjects.Add(context.Server.MapPath("~\Scripts\overlaybox.js"))
                     subjects.Add(context.Server.MapPath("~\Scripts\webapp.js"))
-                    subjects.Add(context.Server.MapPath("~\Scripts\mFingerControl.js"))
-
+                    If context.Request.Browser.IsMobileDevice Then
+                        subjects.Add(context.Server.MapPath("~\Scripts\mFingerControl.js"))
+                    End If
                 Case ResourceType.TopCSS
                     type = ContnetType.CSS
                     context.Response.ContentType = ContentTypes.Css
@@ -101,7 +102,7 @@ Public Class mergeResource
         End If
 
         Dim output As StringBuilder = Nothing
-        Dim cacheKey As String = "resouce" & Theme.ID & "-" & context.Request.QueryString("type") & "-v" & version
+        Dim cacheKey As String = "resouce" & Theme.ID & "-" & context.Request.QueryString("type") & "-v" & version & "-" & context.Request.Browser.IsMobileDevice
 
         output = context.Application.Item(cacheKey)
         If output Is Nothing Then

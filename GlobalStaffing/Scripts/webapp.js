@@ -5799,17 +5799,17 @@ var show2faPopup = {
                 formatCurrency();
                 activeLoad();
             } else {
-                const type = set2fa.type || "";
-                const sendAmount = localStorage.getItem('sendAmount') || "";
+                let type = set2fa.type || "";
+                let sendAmount = localStorage.getItem('sendAmount') || "";
                 let saCnfrm = "";
                 if (sendAmount != "") {
                     saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>" + langdict.gl_PayingAmount +" <b class='db text-center'>" + formatter(sendAmount) + "</b></span>"
                 }
 
                 if (type != "none") {
-                    var text = "<h2>" + langdict.gl_2fa + "</h2>" + saCnfrm + "<p>" + langdict.gh_h2faEnter +"</p>";
-                    var form = "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='" + langdict.gl_Token +"' value='' autocomplete='off'/>";
-                    var icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
+                    let text = "<h2>" + langdict.gl_2fa + "</h2>" + saCnfrm + "<p>" + langdict.gh_h2faEnter +"</p>";
+                    let form = "<input type='number' inputmode='decimal' pattern='[0 - 9] *' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='" + langdict.gl_Token +"' value='' autocomplete='off'/>";
+                    let icon = "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />";
 
                     $(".s2fa_bg").remove();
                     $(".s2fa_box").remove();
