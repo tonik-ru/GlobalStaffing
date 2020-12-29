@@ -71,7 +71,7 @@ Public Class mergeResource
                     context.Response.ContentType = ContentTypes.Js
                     subjects.Add(context.Server.MapPath("~\Scripts\overlaybox.js"))
                     subjects.Add(context.Server.MapPath("~\Scripts\webapp.js"))
-                    'subjects.Add(context.Server.MapPath("~\Scripts\mFingerControl.js"))
+                    subjects.Add(context.Server.MapPath("~\Scripts\mFingerControl.js"))
 
                 Case ResourceType.TopCSS
                     type = ContnetType.CSS

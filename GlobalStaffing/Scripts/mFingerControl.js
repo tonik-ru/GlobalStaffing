@@ -1,86 +1,119 @@
 ﻿head.load({ hammer: "/Scripts/hammer.min.js" }, function () {
 
-    let container = document.body;
-    let el_pgWrap = x0(".pageWrap");
     let el_bodyContent = x0("#contentFrame");
-    let pageCount = el_bodyContent.children.length;
-    let isScrolling = false;
-    let percent = 0;
-    let animate = false;
-    let delta = 0;
+    let slideCount = 3;
+    var activeSlide = 1;
+    var sliderManager = new Hammer.Manager( el_bodyContent );
+    
+    sliderManager.add( new Hammer.Pan({ threshold: 10, pointers: 0 }) );
+    
+    sliderManager.on( 'pan', function( e ) {
+        el_bodyContent.classList.remove('animate');
+        var percentage = 100 / slideCount * e.deltaX / window.innerWidth;
+        var transformPercentage = percentage - 100 / slideCount * activeSlide; // NEW
+        el_bodyContent.style.transform = 'translateX( ' + transformPercentage + '% )';
+        if( e.isFinal ) { // NEW: this only runs on event end
+          el_bodyContent.classList.add('animate');
+          if( percentage < 0 )
+            goToSlide( activeSlide + 1 );
+          else if( percentage > 0 )
+            goToSlide( activeSlide - 1 );
+          else
+            goToSlide( activeSlide );
+        }
+      });
+      
+      // NEW: function that changes the slide
+      var goToSlide = function( number ) {
+        if( number < 0 )
+          activeSlide = 0;
+        else if( number > slideCount - 1 )
+          activeSlide = slideCount - 1
+        else
+          activeSlide = number;
+      
+       var percentage = -( 100 / slideCount ) * activeSlide;
+       el_bodyContent.style.transform = 'translateX( ' + percentage + '% )';
+      };
     //var reqAnimationFrame = (function () {
     //    return window[Hammer.prefixed(window, "requestAnimationFrame")] || function (callback) {
     //        setTimeout(callback, 1000 / 60);
     //    }
     //})();
 
-    let fingerHammer = new Hammer(el_bodyContent, {
-        recognizers: [
-            [Hammer.Pan, { direction: Hammer.DIRECTION_HORIZONTAL, threshold:10 }]
-        ]
-    });
+    // let fingerHammer = new Hammer(el_bodyContent, {
+    //     recognizers: [
+    //         [Hammer.Pan, { direction: Hammer.DIRECTION_HORIZONTAL, threshold:10 }]
+    //     ]
+    // });
 
     // Making the event listener passive means we don't get any delays between
     // the user scrolling and the browser having checked if it should prevent that event
-    window.addEventListener('scroll', function () {
-        isScrolling = true;
-    }, { passive: true });
+    // window.addEventListener('scroll', function () {
+    //     isScrolling = true;
+    // }, { passive: true });
 
-    var WindowCustomEventsModule = (function () {
-        var _scrollEndTimeout = 200;
-        var _delayedExec = function (callback) {
-            var timer;
-            return function () {
-                timer && clearTimeout(timer);
-                timer = setTimeout(callback, _scrollEndTimeout);
-            }
-        };
-        var onScrollEnd = function (callback) {
-            window.addEventListener('scroll', _delayedExec(callback), false);
-        };
-        return {
-            onScrollEnd: onScrollEnd
-        }
-    })();
-    WindowCustomEventsModule.onScrollEnd(function () {
-        isScrolling = false;
-    });
+    // var WindowCustomEventsModule = (function () {
+    //     var _scrollEndTimeout = 200;
+    //     var _delayedExec = function (callback) {
+    //         var timer;
+    //         return function () {
+    //             timer && clearTimeout(timer);
+    //             timer = setTimeout(callback, _scrollEndTimeout);
+    //         }
+    //     };
+    //     var onScrollEnd = function (callback) {
+    //         window.addEventListener('scroll', _delayedExec(callback), false);
+    //     };
+    //     return {
+    //         onScrollEnd: onScrollEnd
+    //     }
+    // })();
+    // WindowCustomEventsModule.onScrollEnd(function () {
+    //     isScrolling = false;
+    // });
 
-    window.addEventListener('touchend', function () {
-        isScrolling = false;
-    });
+    // window.addEventListener('touchend', function () {
+    //     isScrolling = false;
+    // });
 
-    fingerHammer.on('pan', function (event) {
-        if (isScrolling) {
-            return;
-        } else {
-            console.log(event)
+    // fingerHammer.on('pan', function (event) {
+    //     if (isScrolling) {
+    //         return;
+    //     } else {
+    //         // console.log(event)
 
-            let allowHam = true;
+    //         let allowHam = true;
 
-            if (allowHam) {
-                let panDir = event.additionalEvent;
-                if (panDir == "panleft" || panDir == "panright") {
-                    animate = false;
-                    delta = event.deltaX
-                    percent = 100 / pageCount * delta / container.offsetWidth * pageCount;
-                    //let percentageCalculated = percent - 100 / pageCount * 1;
+    //         if (allowHam) {
+    //             let panDir = event.additionalEvent;
+    //             console.log(panDir);
+    //             if (panDir == "panleft" || panDir == "panright") {
+    //                 animate = false;
+    //                 delta = event.deltaX
+    //                 percentChange = delta / container.offsetWidth * 100;
+    //                 percent += percentChange*.005;
+    //                 el_bodyContent.style.left = percent + "%";
 
-                    el_bodyContent.style.left = percent + "%";
+    //                 //let percentageCalculated = percent - 100 / pageCount * 1;
+
+                    
 
 
-                    //if (event.type == 'panend' || event.type == 'pancancel') {
-                    //    if (Math.abs(percent) > 30 && event.type == 'panend') {
-                    //        //this.currentIndex += (percent < 0) ? 1 : -1;
-                    //    }
-                    //    percent = 0;
-                    //    animate = true;
-                    //}
-                }
-            }
+    //                 //if (event.type == 'panend' || event.type == 'pancancel') {
+    //                 //    if (Math.abs(percent) > 30 && event.type == 'panend') {
+    //                 //        //this.currentIndex += (percent < 0) ? 1 : -1;
+    //                 //    }
+    //                 //    percent = 0;
+    //                 //    animate = true;
+    //                 //}
+    //             }
+    //         }
 
-        }
+    //     }
 
-    });
+    // });
+
+
 
 }); // end head.load hammer
