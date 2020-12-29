@@ -37,14 +37,14 @@ Public Class siteKyc
                 "    <div class=""recSearchWrp mt-4""><span data-icon=""<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>""><svg class=""icon-search-find""><use xlink:href=""/content/icons/icons.svg#icon-search-find""></use></svg></span><input type=""text"" id=""recSearch"" class=""recSearch form-control"" onkeyup=""searchTable('kycDTrans')"" onpaste=""searchTable('kycDTrans')"" placeholder=" & LabelMgr.GetText(LabelMgr.eType.Label, "pSearchApps") & " autocomplete=""off""/></div>" &
                 "    <Table id='kycDTrans' Class=""cell-valignMiddle"">" &
                 "        <thead>" &
-                "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
-                "            <th Class=""text-left"">User</th>" &
-                "            <th Class=""text-left"">Company</th>" &
-                "            <th Class=""text-left d-none d-lg-table-cell"">Activity</th>" &
-                "            <th Class=""text-left"">Risk</th>" &
-                "            <th Class=""text-left d-none d-lg-table-cell"">Created</th>" &
-                "            <th Class=""text-left d-none d-lg-table-cell"">Country</th>" &
-                "            <th Class=""text-left d-none d-lg-table-cell"">Status</th>" &
+                "            <th Class="" d-none d-sm-table-cell"">Date</th>" &
+                "            <th Class="" text-left"">User</th>" &
+                "            <th Class="" text-left"">Company</th>" &
+                "            <th Class="" text-left d-none d-lg-table-cell"">Activity</th>" &
+                "            <th Class="" text-left"">Risk</th>" &
+                "            <th Class="" text-left d-none d-lg-table-cell"">Created</th>" &
+                "            <th Class="" text-left d-none d-lg-table-cell"">Country</th>" &
+                "            <th Class="" text-left d-none d-lg-table-cell"">Status</th>" &
                 "            <th Class=""action""></th>" &
                 "        </thead>" &
                 "        <tbody>")
@@ -71,19 +71,19 @@ Public Class siteKyc
 
                 html.Append(
                     "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"" data-uid='" & R("userID") & "' data-kycid='" & R("id") & "' data-cid='" & R("customerID") & "'>
-                            <td>" & Common.ConvertDate(R("createDate")).ToShortDateString & "</td>
-                            <td Class=""text-left"">" & R("fname").ToString & " " & R("lname").ToString & "</td>
-                            <td Class=""text-left"">" & company & "</td>
-                            <td class='text-left d-none d-lg-table-cell'>
+                            <td class='kyci_date'>" & Common.ConvertDate(R("createDate")).ToShortDateString & "</td>
+                            <td Class=""kyci_user text-left"">" & R("fname").ToString & " " & R("lname").ToString & "</td>
+                            <td Class=""kyci_company text-left"">" & company & "</td>
+                            <td class='kyci_act text-left d-none d-lg-table-cell'>
                                 <span class='db fs100 nowrap mb-1'>Balance: " & FormatCurrency(Common.ConvertDecimal(R("balance"))) & "</span>
                                 <span class='db muted fs90 nowrap mb-1'>30-Day Activity: " & FormatCurrency(Common.ConvertDecimal(R("total30"))) & "</span>
                                 <span class='db muted fs90 nowrap'>Lifetime Activity: " & FormatCurrency(Common.ConvertDecimal(R("total"))) & "</span>
                             </td>
-                            <td Class=""text-left"">" & If(R("riskScore") < 0, "n/a", R("riskScore")) & "</td>
-                            <td class='text-left d-none d-lg-table-cell'>" & CDate(R("startDate")).ToShortDateString & "</td>
-                            <td class='text-left d-none d-lg-table-cell'>" & R("countryCode").ToString & "</td>
-                            <td class='text-left d-none d-lg-table-cell'>" & status & "</td>
-                            <td Class=""action wBtn"">
+                            <td Class=""kyci_risk text-left"">" & If(R("riskScore") < 0, "n/a", R("riskScore")) & "</td>
+                            <td class='kyci_created text-left d-none d-lg-table-cell'>" & CDate(R("startDate")).ToShortDateString & "</td>
+                            <td class='kyci_country text-left d-none d-lg-table-cell'>" & R("countryCode").ToString & "</td>
+                            <td class='kyci_status text-left d-none d-lg-table-cell'>" & status & "</td>
+                            <td Class=""action wBtn noContext"">
                                 <div class='d-flex'>
                                     <a href='javascript:void(0)' class='btn btn-xs btn-primary' onclick=""expandKYC(this," & R("ID") & "," & R("customerID") & ")"">Details</a>
                                 </div>  
@@ -585,10 +585,10 @@ Public Class siteKyc
         Dim readonlyMode As String = " readonly='readonly'"
         Dim sumSubURL As String = If(ConfigurationManager.AppSettings.Item("sumSubEnv") = 0, SumSub.SumSubClient._sumsubTestBaseUrl, SumSub.SumSubClient._sumsubProductionBaseUrl)
 
-        html.Append("<div class='kycDetails_p_hdr bg-white shadow_l'>")
-        html.Append("   <div class='w100 dt p10 pl20 pr20 bb-lightgrey'>")
+        html.Append("<div class='kycDetails_p_hdr bg-white ss'>")
+        html.Append("   <div class='w100 dt p10 pl20 pr20 pb0 mb-1'>")
         html.Append("       <span class='fs120 t-6'>Account Details  |  <span class='fs80 t-4'>" & kyc.FirstName & " " & kyc.LastName & ", " & customerName & "</span></span>")
-        html.Append("       <a href='javascript:void(0)' onclick='overlayBoxClose()' class='fr text-default'>Cancel & Close</a>")
+        html.Append("       <a href='javascript:void(0)' onclick='overlayBoxClose()' class='fr text-default'></a>")
         html.Append("   </div>")
         html.Append("   <div class='df flex-sb flex-wrap p10 pl20 pr20'>")
         html.Append("   <div class=""switch_tabs st_flr wa"">")
@@ -599,8 +599,9 @@ Public Class siteKyc
         html.Append("       <a class=""switch_tab"" " & If(ReqParams("trans") <> "", " active ", "") & " data-id=""kyc-transactions"" data-switchrun=""kycDetailsTransSearch(" & customerID & ")"">Transactions</a>")
         html.Append("   </div>") 'end switch_tabs
         html.Append("   <div class='fr cr kycDetActionSelectBtns'>")
-        html.Append("       <a href='javascript:void(0)' onclick='kycApprove(" & customerID & ", " & kyc.ID & ")' class='btn btn-success round wire'>Approve</a>")
-        html.Append("       <a href='javascript:void(0)' onclick='kycDetailReject(this)' class='btn btn-danger round wire'>Reject</a>")
+        html.Append("       <a href='javascript:void(0)' onclick='kycApprove(" & customerID & ", " & kyc.ID & ")' class='btn btn-success round'>Approve</a>")
+        html.Append("       <a href='javascript:void(0)' onclick='kycDetailReject(this)' class='btn btn-danger round'>Reject</a>")
+        html.Append("       <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary black round wire'>Cancel</a>")
         html.Append("       <span class='kycDet_rej_pointer fr dn' onclick='kycDetRejScrnClose(this)'><svg class='icon-angle-double-down r270 svg-25'><use xlink:href='/Content/icons/icons.svg#icon-angle-double-down'></use></svg></span>")
         html.Append("   </div>")
         html.Append("   </div>") 'end df
@@ -612,7 +613,7 @@ Public Class siteKyc
         html.Append("<div id=""kyc-user"" class=""switch_tab_box" & If(customerID = 0, " active", "") & """>")
         html.Append("   <div class='row'>")
         html.Append("       <div class='col col-12 col-md-6 col-lg-6'>")
-        html.Append("           <div class='kyc_catbox borderRadius shadow_m p25 bg-white'>")
+        html.Append("           <div class='kyc_catbox borderRadius shadow_s p25 bg-white'>")
         html.Append("               <h5 class='fs100 t-6 db w100 mb-4''>User Information</h5>")
         html.Append("               <div class='dcolumns-count2 mb-3'>")
         html.Append("                   <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>First Name:</label><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & kyc.FirstName & "'/> </div>")
@@ -634,7 +635,7 @@ Public Class siteKyc
         html.Append("           </div>") 'end kyc_catbox
         html.Append("       </div>")
         html.Append("       <div class='col col-12 col-md-6 col-lg-6'>")
-        html.Append("           <div class='kyc_catbox kyc_userd_w borderRadius shadow_m p25 bg-white'>")
+        html.Append("           <div class='kyc_catbox kyc_userd_w borderRadius shadow_s p25 bg-white'>")
         html.Append("           <h5 class='fs100 t-6 db w100 mb-4''>User Documents</h5>")
         If applicant Is Nothing Then
             html.Append("               <img src='https://support.kraken.com/hc/article_attachments/360002652566/ID-good-01.png' />")
@@ -671,16 +672,16 @@ Public Class siteKyc
                     html.Append("</div>")
                 Next
             End If
+            html.Append("   </div>") 'end kyc_usr_img_w
         End If
-        html.Append("   </div>") 'end kyc_usr_img_w
-        html.Append("           </div>")
-        html.Append("       </div>")
-        html.Append("   </div>")
+        html.Append("           </div>") 'end kyc_catbox
+        html.Append("       </div>") 'end col
+        html.Append("   </div>") 'end row
         html.Append("</div>") 'end kyc-user
         html.Append("<div id=""kyc-account"" class=""switch_tab_box" & If(customerID > 0, " active", "") & """>")
         html.Append("   <div class='row'>")
         html.Append("       <div class='col col-12 col-md-7'>")
-        html.Append("           <div class='kyc_catbox borderRadius shadow_m p25 bg-white'>")
+        html.Append("           <div class='kyc_catbox borderRadius shadow_s p25 bg-white'>")
         html.Append("           <h5 class='fs100 t-6 db w100 mb-4''>Account Information</h5>")
         html.Append("           <div class='dcolumns-count2'>")
         html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Status:</label>
@@ -719,7 +720,7 @@ Public Class siteKyc
         html.Append("       </div>") 'end kyc_catbox
         html.Append("       </div>")
         html.Append("       <div class='col col-12 col-md-5'>")
-        html.Append("           <div class='kyc_catbox kyc_userd_w borderRadius shadow_m p25 bg-white'>")
+        html.Append("           <div class='kyc_catbox kyc_userd_w borderRadius shadow_s p25 bg-white'>")
         html.Append("               <h5 class='fs100 t-6 db w100 mb-4''>Account Documents</h5>")
         html.Append("               <ul>" & Join(kyc.Documents.Select(Function(x) "<li id='kdoc-" & kyc.ID & "-" & x.ID & "' class='" & If(x.Verified, "approved", "") & "'>
                                         <a href='javascript:void(showDocImage(" & kyc.ID & "," & x.ID & "))'>" & x.typeID.ToString & "</a>
@@ -732,7 +733,7 @@ Public Class siteKyc
         html.Append("   </div>")
         html.Append("</div>") 'end kyc-account
         html.Append("<div id=""kyc-rules"" class=""switch_tab_box"">")
-        html.Append("   <div class='kyc_catbox borderRadius shadow_m p25 bg-white'>")
+        html.Append("   <div class='kyc_catbox borderRadius shadow_s p25 bg-white'>")
         html.Append("       <h5 class='fs100 t-6 db w100 mb-4''>Rules</h5>")
         html.Append("       <div class='dcolumns-count3 tcolumns-count2'>")
         For Each R As DataRow In SessionBasket.MonitorRules.Rows
@@ -744,7 +745,7 @@ Public Class siteKyc
         html.Append("   </div>") 'end kyc_catbox
         html.Append("</div>") 'end kyc-rules
         html.Append("<div id=""kyc-alerts"" class=""switch_tab_box"">")
-        html.Append("   <div class='grid_regular' style='margin-bottom:100px;'>")
+        html.Append("   <div class='grid_regular'>")
         html.Append("   <table class='styled cell-valignMiddle tlf modv2 collapsible wAction'>")
         html.Append("       <thead>")
         html.Append("       <tr>")
@@ -798,6 +799,7 @@ Public Class siteKyc
         html.Append("   <div id='kycDetailsTransfers' class='grid_regular'>")
         html.Append("   </div>") 'end grid_regular
         html.Append("</div>") 'end kyc-transactions
+
         html.Append("</div>") 'end switch_tabs_content
         html.Append("</div>") 'end switch_tabs_component
         html.Append("</div>") 'end kycView_w
@@ -813,10 +815,14 @@ Public Class siteKyc
         Next
         html.Append("       </div>") 'end kycDelReject_r_w
         html.Append("       <div class='kycDetailReject_actb AlignCenter mt-4 mb-3'>")
-        html.Append("           <a href='javascript:void(0)' onclick='kycReject(" & customerID & "," & kyc.ID & ")' class='btn btn-danger round'>Reject</a>")
+        html.Append("           <a href='javascript:void(0)' onclick='kycReject(" & customerID & "," & kyc.ID & ")' class='btn btn-danger btn-wide btn-lg round'>Reject</a>")
+        html.Append("           <div class='custom-checkbox mt-3'><input type='checkbox' id='blockAccount' name='blockAccount' value='0'/><label for='blockAccount'>Block Account</label></div>")
         html.Append("       </div>")
         html.Append("   </div>") 'end kycDetailReject_inr
         html.Append("</div>") 'end kycDetailReject_w
+
+        html.Append("<div class='kycDetailBottom'>")
+        html.Append("</div>") 'end kycDetailBottom
 
 
         res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
@@ -882,7 +888,7 @@ Public Class siteKyc
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetMonitorAlerts", params.ToArray)
 
         Dim html As New StringBuilder
-        html.Append("   <table class='styled' style='margin-bottom:100px;'>")
+        html.Append("   <table class='styled'>")
         html.Append("       <tr>")
         html.Append("           <th>Name</th>")
         html.Append("           <th>Date</th>")

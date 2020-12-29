@@ -89,10 +89,11 @@
                             content: content,
                             format: "full",
                             customclass: "kyc kycView",
-                            hideX: false,
+                            hideX: true,
                             modal: true,
                             mobileSleek: true,
                             onOpen: function () {
+                                populateKYCInfo(ID);
                                 assignDateFields();
                                 kycLightGallery();
                             }
@@ -106,22 +107,69 @@
             });
         }
 
+        function populateKYCInfo(ID) {
+            let mainTbl = x0("#kycDTrans");
+            let targetTR = mainTbl.querySelector("tr[data-kycid='" + ID + "']");
+            if (targetTR) {
+                let c_kyci_date = targetTR.querySelector(".kyci_date") ? targetTR.querySelector(".kyci_date").innerHTML : void "";
+                let c_kyci_user = targetTR.querySelector(".kyci_user") ? targetTR.querySelector(".kyci_user").innerHTML : void "";
+                let c_kyci_company = targetTR.querySelector(".kyci_company") ? targetTR.querySelector(".kyci_company").innerHTML : void "";
+                let c_kyci_act = targetTR.querySelector(".kyci_act") ? targetTR.querySelector(".kyci_act").innerHTML : void "";
+                let c_kyci_risk = targetTR.querySelector(".kyci_risk") ? targetTR.querySelector(".kyci_risk").innerHTML : void "";
+                let c_kyci_created = targetTR.querySelector(".kyci_created") ? targetTR.querySelector(".kyci_created").innerHTML : void "";
+                let c_kyci_country = targetTR.querySelector(".kyci_country") ? targetTR.querySelector(".kyci_country").innerHTML : void "";
+                let c_kyci_status = targetTR.querySelector(".kyci_status") ? targetTR.querySelector(".kyci_status").innerHTML : void "";
+                let el_kycDetailBottom = x0(".kycDetailBottom");
+                el_kycDetailBottom.innerHTML = "<div class='p25'><div class='dt fs90'>" +
+                    "<div class='dtc pr-5'>" +
+                    "   <div class='form-group mb-1'>" +
+                    "       <span class='nowrap'>"+ c_kyci_user +"</span>" +
+                    "   </div>" +
+                    "   <div class='form-group mb-1'>" +
+                    "       <span class='nowrap'>"+ c_kyci_company +"</span>" +
+                    "   </div>" +
+                    "   <div class='form-group mb-1'>" +
+                    "       <span class='nowrap'>"+ c_kyci_country +"</span>" +
+                    "   </div>" +
+                    "</div>" +
+                    "<div class='dtc pr-5'>" +
+                    "   <div class='form-group>" +
+                    "       <span class='nowrap'>"+ c_kyci_act +"</span>" +
+                    "   </div>" +
+                    "</div>" +
+                    "<div class='dtc'>" +
+                    "   <div class='form-group mb-1'>" +
+                    "       <span class='nowrap'>Date: "+ c_kyci_date +"</span>" +
+                    "   </div>" +
+                    "   <div class='form-group mb-1'>" +
+                    "       <span class=' nowrap'>Created: "+ c_kyci_created +"</span>" +
+                    "   </div>" +
+                    "</div>" +
+                    "" +
+                    "" +
+                    "" +
+                    "</div></div>"
+            }
+        }
+
         function kycLightGallery() {
             
             head.load({ lgjs: "/Scripts/lightgallery/lightgallery.min.js" }, { lgjszoom: "/Scripts/lightgallery/lg-zoom.min.js" }, { lgcss: "/Scripts/lightgallery/css/lightgallery.min.css" }, function () {
                 let kyclg = x0(".kyc_usr_img_w");
-                lightGallery(kyclg, {
-                    zoom: true,
-                    download: false
-                });
-                kyclg.addEventListener('onAfterOpen', function(e){
-                    $(document).on('contextmenu', 'img', function () {
-                        return false;
+                if (kyclg) {
+                    lightGallery(kyclg, {
+                        zoom: true,
+                        download: false
                     });
-                }, false);
-                kyclg.addEventListener('onCloseAfter', function(e){
-                    $(document).unbind("contextmenu");
-                }, false);
+                    kyclg.addEventListener('onAfterOpen', function(e){
+                        $(document).on('contextmenu', 'img', function () {
+                            return false;
+                        });
+                    }, false);
+                    kyclg.addEventListener('onCloseAfter', function(e){
+                        $(document).unbind("contextmenu");
+                    }, false);
+                }
 
             });
         }

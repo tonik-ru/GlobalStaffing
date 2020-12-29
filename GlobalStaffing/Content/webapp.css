@@ -583,6 +583,7 @@ body.notReady .container.errorboxCont { display: none; }
 
 
 /* data styles */
+
 /*grid*/
 .grid_regular { background: white; margin-bottom: 40px; display: table; width: 100%; }
 .grid_regular h2 { padding: 20px; }
@@ -598,7 +599,7 @@ body.notReady .container.errorboxCont { display: none; }
 .grid_regular table tr:not(.tempTR):nth-child(2n) td, table.styled tr:not(.tempTR):nth-child(2n) td { background: #fcfcfc; }
 .grid_regular table tr:not(.tempTR):nth-child(2n) td table tr td, table.styled tr:not(.tempTR):nth-child(2n) td table tr td { background: none; }
 .grid_regular table tr td:first-of-type, table.styled tr td:first-of-type { padding-left: 20px; }
-.grid_regular table tr td:last-of-type, table.styled tr td:last-of-type { padding-right: 20px; }
+.grid_regular table tr td:last-of-type, table.styled tr td:last-of-type, .grid_regular table tr td.action.noContext, table.styled tr td.action.noContext { padding-right: 20px; }
 .grid_regular table tr td.action, table.styled tr td.action { text-align: right; padding: 0 5px; }
 .grid_regular table tr td.action .d-flex, table.styled tr td.action .d-flex { align-items: center; justify-content: flex-end; }
 .grid_regular table tr td.action svg, table.styled tr td.action svg { fill: black; }

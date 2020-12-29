@@ -430,6 +430,8 @@ svg.mSleek_appIcon { width: 35px; height: 35px; text-align: center; float: none;
 
 /* full screen mode */
 .OverlayBoxWrapper.full { overflow-y: scroll !important; }
+.OverlayBoxWrapper.full .OverlayBoxClose { top:5px; right:10px; }
+.OverlayBoxWrapper.full .OverlayBoxClose svg { fill:black; }
 /* prevent scrollbar jumping*/
 .OverlayBoxWrapper.full .OverlayBox { min-height: 100vh; display: flex !important; flex-direction: column; -webkit-flex-direction: column; /*-webkit-justify-content: space-between; justify-content: space-between;*/ }
 
@@ -580,6 +582,7 @@ body.tablet .OverlayBoxWrapper.addingBank, body.mobile .OverlayBoxWrapper.adding
 
 
 /* KYC Manager Popups*/
+.kycView_w { margin-bottom:110px;}
 .kyc_userd_w ul { margin: 0; padding: 0; list-style: none; }
 .kyc_userd_w ul li { position:relative; width:100%; background:white; margin-bottom:5px; border:1px solid black; border-radius:5px; display:table;}
 .kyc_userd_w ul li .gsContextMenu { position: absolute; top:3px; right:5px; }
@@ -596,7 +599,6 @@ body.tablet .OverlayBoxWrapper.addingBank, body.mobile .OverlayBoxWrapper.adding
 .kycDetailReject_w { width: 40%; height: 100%; min-height: 100vh; position: fixed; z-index: 1000; top: 0; right: 0; bottom: 0; background: white; box-shadow: 0px 0px 50px rgb(5 14 41 / 12%); padding: 20px; }
 .kycDet_rej_pointer { padding: 5px; border: 1px solid var(--border-color); border-radius: var(--border-radius); cursor: pointer; }
 .kycDet_rej_pointer:hover { background: var(--bg-default); }
-.kycDet_rej_pointer:hover svg { transform:rotate(90deg); transition:all 0.2s ease; }
 .kyc_usr_img_w { display: flex; flex-wrap: wrap; }
 .kyc_usr_img_b { flex: 1 1 0px; background: var(--bg-default); padding:10px; border-radius:5px; margin:8px; cursor:zoom-in; position:relative; max-width:33.333% !important;}
 .kyc_usr_img_b > span { position: absolute; top: 8px; left: 0; background: #19bc9b; color:white; font-size:13px; line-height:13px; font-weight:600; display:block; padding:5px;}
@@ -605,6 +607,12 @@ body.tablet .OverlayBoxWrapper.addingBank, body.mobile .OverlayBoxWrapper.adding
 .kyc_usr_img_b:nth-child(4n+1) { margin-left:0;}
 .kyc_usr_img_b:nth-child(6n) { margin-right:0;}
 .kyc_usr_img { display: block; height: 150px; background-size: contain; background-position: center center; background-repeat: no-repeat; }
+.kycDetailBottom { border-top: 1px solid #dbdde3; position: absolute; background: #f9f9f9; height: 110px; width: 100%; z-index: 10; bottom: 0px; }
+.OverlayBoxWrapper.kycView { scrollbar-width: thin; scrollbar-color: black #efeeee; }
+.OverlayBoxWrapper.kycView::-webkit-scrollbar { width: 8px; }
+.OverlayBoxWrapper.kycView::-webkit-scrollbar-track { background: #efeeee; }
+.OverlayBoxWrapper.kycView::-webkit-scrollbar-thumb { background-color: black; border-radius: 20px; border: 3px solid #f7f7f7; }
+
 /* MISC */
 .qtip { max-width: 400px; }
 .clipCopied { position: relative; }

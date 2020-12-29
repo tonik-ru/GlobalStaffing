@@ -188,7 +188,7 @@ var overlayBox = {
         if (settings.hideX == true) {
             closeButton = "";
         } else {
-            closeButton = "<div class='OverlayBoxClose'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></div>";
+            closeButton = "<div class='OverlayBoxClose'><svg class='icon-add-plus r45'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'></use></svg></div>";
         }
         if (overlayCurrenlyOpen) {
             var openEffect = "";
