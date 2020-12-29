@@ -220,7 +220,7 @@ Public Class SiteMaster
             End Select
 
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
-            If SessionBasket.IsLocalAccess Then
+            If 1 = 0 AndAlso SessionBasket.IsLocalAccess Then
                 Dim rndNum As Integer = New Random().Next(1000, 9999)
                 phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=" & rndNum & "'></script>"))
                 phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/bootstrap.css'/>"))
