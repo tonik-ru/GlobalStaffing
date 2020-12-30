@@ -3376,18 +3376,44 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Function KYCRejectReasons() As SortedDictionary(Of Integer, String)
-        Dim output As New SortedDictionary(Of Integer, String)
-        output.Add(1, "Bad ID Card (front)")
-        output.Add(2, "Bad ID Card (back)")
-        output.Add(3, "Blurry Selfie")
-        output.Add(4, "Country Doesn't Match ID")
-        output.Add(5, "Bank Statements Not Readable")
-        output.Add(6, "Social Security Number Not Valid")
-        output.Add(7, "ESign Name Doesn't Match")
-        output.Add(8, "Drivers License Expired")
+    Public Shared Function KYCRejectReasons() As DataTable
+        Dim key As String = "KYCRejectReasons"
 
-        Return output
+        Dim DT As DataTable = CType(Web.HttpContext.Current.Items(key), DataTable)
+        If DT IsNot Nothing Then
+            Return DT
+        End If
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+        DT = CType(cache.Retrieve(key, False), DataTable)
+
+        If DT Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        DT = DB.ExecuteDT(CN, "spGetKycRejectReason", Nothing)
+                    End Using
+
+                    cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                DT = CType(PollForCachedObj(key), DataTable)
+            Catch ex As Exception
+                Throw New Exception("Error getting KYCRejectReasons", ex)
+            End Try
+        End If
+
+        Web.HttpContext.Current.Items(key) = DT
+        Return DT
     End Function
 
     Public Shared Function SecretQuestions(Number As Integer) As SortedDictionary(Of Integer, String)

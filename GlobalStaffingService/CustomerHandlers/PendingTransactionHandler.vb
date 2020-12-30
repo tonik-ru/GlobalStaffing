@@ -1547,7 +1547,7 @@ Public Class PendingTransactionHandler
 
 
             For Each type As ExchangeService.FeeType In [Enum].GetValues(GetType(ExchangeService.FeeType))
-                list = Fees.Where(Function(x) x.FeeType = type)
+                list = Fees.Where(Function(x) x.FeeType = type).ToArray
                 If list.Count > 0 Then
                     Dim amount As Decimal = list.Sum(Function(x) x.AmountUSD)
                     If type = ExchangeService.FeeType.ReplenishmentWithdrawal Then
@@ -1570,7 +1570,7 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@transactionID", transactionID))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     pList.Add(New SqlParameter("@typeID", CInt(type)))
-                    pList.Add(New SqlParameter("@amount", amount))
+                    pList.Add(New SqlParameter("@amount", Math.Floor(amount * 10000) / 10000))
 
                     Await GlobalStaffing.DB.ExecuteAsync(CN, "spInsertTransactionFeeDetail", pList.ToArray).ConfigureAwait(False)
                 End If

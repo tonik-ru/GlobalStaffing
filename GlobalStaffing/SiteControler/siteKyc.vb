@@ -809,9 +809,9 @@ Public Class siteKyc
         html.Append("       <h5 class='t-6 mb-4'>Reject Reasons</h5>")
         Dim i As Integer = 0
         html.Append("       <div class='kycDelReject_r_w columns-count2'>")
-        For Each item In SessionBasket.KYCRejectReasons
+        For Each R In SessionBasket.KYCRejectReasons.Rows
             i += 1
-            html.Append("       <div class='custom-checkbox mb-2'><input type='checkbox' id='rejectChk" & i & "' name='chkReject' value='" & item.Key & "'/><label for='rejectChk" & item.Key & "'>" & item.Value & "</label></div>")
+            html.Append("       <div class='custom-checkbox mb-2'><input type='checkbox' id='rejectChk" & i & "' name='chkReject' value='" & R("id") & "'/><label for='rejectChk" & R("id") & "'>" & R("name") & If(Common.ConvertBoolean(R("blockAccount")), " *", "") & "</label></div>")
         Next
         html.Append("       </div>") 'end kycDelReject_r_w
         html.Append("       <div class='kycDetailReject_actb AlignCenter mt-4 mb-3'>")
