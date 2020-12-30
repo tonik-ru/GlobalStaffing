@@ -330,11 +330,11 @@ Public Class siteCommon
 
                 form.Append("<hr><div class='qFields mt-4 dt w100 mb-4'>
                     <label class='fs90 t-6'>" + SessionBasket.SecretQuestions(1).FirstOrDefault(Function(x) x.Key = Qs(0).ID).Value + "</label>
-                    <input type='text' id='txtQ1' name='txtQ1' class='form-control AlignCenter border-round s__2 tiny req mb-3' autocomplete='new-password' placeholder='Answer 1' value='' style='margin-bottom:10px;' autocomplete='off'/>
+                    <input type='text' id='txtQ1' name='txtQ1' class='form-control AlignCenter border-round s__2 tiny req mb-3' autocomplete='off' placeholder='Answer 1' value='' style='margin-bottom:10px;' autocomplete='off'/>
                     <label class='fs90 t-6'>" + SessionBasket.SecretQuestions(2).FirstOrDefault(Function(x) x.Key = Qs(1).ID).Value + "</label>
-                    <input type='text' id='txtQ2' name='txtQ2' class='form-control AlignCenter border-round s__2 tiny req mb-3' autocomplete='new-password' placeholder='Answer 2' value='' style='margin-bottom:10px;' autocomplete='off'/>
+                    <input type='text' id='txtQ2' name='txtQ2' class='form-control AlignCenter border-round s__2 tiny req mb-3' autocomplete='off' placeholder='Answer 2' value='' style='margin-bottom:10px;' autocomplete='off'/>
                     <label class='fs90 t-6'>" + SessionBasket.SecretQuestions(3).FirstOrDefault(Function(x) x.Key = Qs(2).ID).Value + "</label>
-                    <input type='text' id='txtQ3' name='txtQ3' class='form-control AlignCenter border-round s__2 tiny req mb-3' autocomplete='new-password' placeholder='Answer 3' value='' style='margin-bottom:10px;' autocomplete='off'/>
+                    <input type='text' id='txtQ3' name='txtQ3' class='form-control AlignCenter border-round s__2 tiny req mb-3' autocomplete='off' placeholder='Answer 3' value='' style='margin-bottom:10px;' autocomplete='off'/>
                 </div><hr class='mb-4 mt--1 p-r'>")
             End If
 
@@ -351,7 +351,7 @@ Public Class siteCommon
                 form.Append("<input type='text' id='txtSMS' name='txtSMS' class='form-control AlignCenter border-round s__2 req s_fields' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "SMS Code") & "' value='' autocomplete='off'/>")
             End If
             If twoFA = eAuthenticateRequest.Force Then
-                form.Append("<input type='text' pattern='[0 - 9] *' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2 req s_fields' autocomplete='new-password' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Token") & "' value='' autocomplete='off'/>")
+                form.Append("<input type='text' pattern='[0 - 9] *' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2 req s_fields' autocomplete='off' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Token") & "' value='' autocomplete='off'/>")
             End If
 
 

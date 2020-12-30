@@ -549,7 +549,6 @@
     <Content Include="Scripts\sticky.min.js" />
     <Content Include="Scripts\textMask\createNumberMask.js" />
     <Content Include="Scripts\textMask\vanillaTextMask.js" />
-    <Content Include="Scripts\zingtouch.min.js" />
     <Content Include="Settings.aspx" />
     <Content Include="sw.js" />
     <Content Include="Terms.aspx" />
@@ -587,11 +586,6 @@
     <Content Include="My Project\DataSources\GlobalStaffingCrypto.ExchangeService.ListBankAccountsResult.datasource" />
     <None Include="My Project\PublishProfiles\FolderProfile.pubxml" />
     <Content Include="Scripts\hammer.min.js.map" />
-    <None Include="Scripts\jquery-3.3.1.intellisense.js" />
-    <Content Include="Scripts\jquery-3.3.1.js" />
-    <Content Include="Scripts\jquery-3.3.1.min.js" />
-    <Content Include="Scripts\jquery-3.3.1.slim.js" />
-    <Content Include="Scripts\jquery-3.3.1.slim.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\WebForms\DetailsView.js" />
     <Content Include="Scripts\WebForms\Focus.js" />
@@ -958,12 +952,9 @@
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>
-    <Content Include="Scripts\jquery-3.3.1.slim.min.map" />
-    <Content Include="Scripts\jquery-3.3.1.min.map" />
     <Content Include="Scripts\jquery.qtip.min.map" />
     <Content Include="Scripts\lightgallery\fonts\lg.ttf" />
     <Content Include="Scripts\lightgallery\fonts\lg.woff" />
-    <Content Include="Scripts\zingtouch.min.js.map" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
