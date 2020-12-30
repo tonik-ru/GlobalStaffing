@@ -19,9 +19,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -546,6 +549,7 @@
     <Content Include="Scripts\sticky.min.js" />
     <Content Include="Scripts\textMask\createNumberMask.js" />
     <Content Include="Scripts\textMask\vanillaTextMask.js" />
+    <Content Include="Scripts\zingtouch.min.js" />
     <Content Include="Settings.aspx" />
     <Content Include="sw.js" />
     <Content Include="Terms.aspx" />
@@ -959,6 +963,7 @@
     <Content Include="Scripts\jquery.qtip.min.map" />
     <Content Include="Scripts\lightgallery\fonts\lg.ttf" />
     <Content Include="Scripts\lightgallery\fonts\lg.woff" />
+    <Content Include="Scripts\zingtouch.min.js.map" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

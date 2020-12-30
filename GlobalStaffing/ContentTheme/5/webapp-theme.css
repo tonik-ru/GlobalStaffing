@@ -12,6 +12,7 @@
     --text-color: #13171E;
     --link-color: #2e6bf3;
     --link-hover-color: #191727;
+    --color-primary: #FFD527;
     --color-danger: #dc3545;
     --color-success: #28a745;
     --color-warning: #ffc107;
@@ -198,19 +199,6 @@ body.notReady .switch_tabs:not(.side) > a  { border-color: transparent !importan
 .loginCompanyList li label:hover, .loginCompanyListPinned li label:hover { border-color: #f5d432; }
 .loginCompanyList li input[type="radio"]:checked + label, .loginCompanyListPinned li input[type="radio"]:checked + label { border-color: #f5d432; }
 
-/* overlaybox 2fabox overlay popups */
-.editModuleFooter a.btn { background: none; color: #13171E; border: 2px solid black !important;}
-.editModuleFooter a.btn-primary { border-color: #f5d432 !important; color: #191727; background: #f5d432; }
-.editModuleFooter a.btn-primary:hover { background: #191727; color: white; border-color: #191727 !important; }
-.editModuleFooter.widget a.btn-primary { background: #f5d432; color: #191727; }
-.editModuleFooter.widget a.btn-primary:hover { background: #191727; color:white; border-color:#191727 !important;}
-.editModuleFooter a.btn-danger { color: black; }
-.editModuleFooter a.btn-danger:hover, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled):active, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled).active { color: white; background: black; }
-.editModuleFooter a.btn-danger.danger { background: #dc3545; color: white; border-color: #dc3545 !important; }
-.editModuleFooter a.btn-danger.danger:hover { background: #c82333; border-color: #c82333 !important; }
-.editModuleFooter.widget a.btn-danger {background: none;border-color: transparent !important;}
-.editModuleFooter.widget a.btn-danger:hover { background: #dfe0e2; color: black; border-color: transparent !important; }
-
 .qrDepoAddressTtl a:hover { color: #f5d432; }
 
 /* DASHBOARD WALLETS */
@@ -222,6 +210,14 @@ body.notReady .switch_tabs:not(.side) > a  { border-color: transparent !importan
 .dp:before {background:#FFD527;}
 
 
+
+
+/* ==========================================================================
+   MOBILE ONLY
+   ========================================================================== */
+   @media (max-width: 767px) {
+    .main_hdr {background:#13171E;}  
+}
 
 
 

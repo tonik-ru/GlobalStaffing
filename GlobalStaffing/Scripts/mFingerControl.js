@@ -1,5 +1,5 @@
-﻿head.load({ hammer: "/Scripts/hammer.min.js" }, function () {
-
+﻿head.load({ zt: "/Scripts/zingtouch.min.js" }, function () {
+    return
     let el_bodyContent = x0("#contentFrame");
     let slideCount = 3;
     var activeSlide = 1;
