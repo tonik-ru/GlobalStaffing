@@ -141,10 +141,10 @@ Public Class SiteMaster
                 'phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
                 divAvailableFunds.InnerHtml = "<span class='span_hdr_avLbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Balance") & ": </span><span class='span_hdr_funds'>" & availText & "</span>" &
                 "<a href='/Deposits' class='hdr_depo_icn d-none' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & "'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
-                divAvailableFundsHam.InnerHtml = "" & LabelMgr.GetText(LabelMgr.eType.Label, "Available") & ": <span class='span_hdr_funds'>" & availText & "</span>" &
-                "<a href='/Deposits' class='hdr_depo_icn d-none' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & "'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
+                'divAvailableFundsHam.InnerHtml = "" & LabelMgr.GetText(LabelMgr.eType.Label, "Available") & ": <span class='span_hdr_funds'>" & availText & "</span>" &
+                '"<a href='/Deposits' class='hdr_depo_icn d-none' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & "'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
                 divAvailableFunds.Visible = True
-                divAvailableFundsHam.Visible = True
+                'divAvailableFundsHam.Visible = True
                 menu.Visible = True
 
                 If SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse IsSuperUser Then
@@ -193,7 +193,7 @@ Public Class SiteMaster
             Else
                 WelcomeText = "<a Class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
                 divAvailableFunds.Visible = False
-                divAvailableFundsHam.Visible = False
+                'divAvailableFundsHam.Visible = False
                 menu.Visible = False
                 hkyc.Value = ""
             End If

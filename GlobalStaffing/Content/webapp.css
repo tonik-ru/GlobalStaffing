@@ -735,10 +735,9 @@ header .isCmpny a.wnuserslnk { border-top-right-radius: 0; border-bottom-right-r
 /* hamburger menu */
 .hamM { display:none; }
 a.hamTgl { width: 49px; height: 49px; padding: 0; position: relative; z-index: 20; }
-.hamTgl > span { display: block; width: 20px; height: 2px;  position: absolute; left: calc(50% - 9px); border-radius:5px; transition:all 0.2s ease; }
-.hamTgl > span:nth-child(1) { top:calc(50% - 8px); transform:none; }
-.hamTgl > span:nth-child(2) { top: calc(50% - 2px); transform: none; }
-.hamTgl > span:nth-child(3) { top: calc(50% + 4px); transform: none; }
+.hamTgl > span { display: block; height: 2px;  position: absolute; left: calc(50% - 9px); border-radius:5px; transition:all 0.2s ease; }
+.hamTgl > span:nth-child(1) { top: calc(50% - 6px); transform: none; width: 20px; }
+.hamTgl > span:nth-child(2) { top: calc(50% + 1px); transform: none; width: 12px; }
 
 /* content */
 .content_title { display: table; width: 100%; padding: 0; margin-bottom: 15px; }
@@ -1829,10 +1828,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     .usrGCContent .usrGCCol.col1, .usrGCContent .usrGCCol.col2 { width: 100%; margin-bottom: 10px; zoom: 0.85; }
     .usrGCContent .usrGCCol.col3 { width:100%; zoom:0.9;}
     .usrGCBox .gsContextMenu { top: 0; zoom:1.1; }
-    
-    .editModuleFooter .btn { padding: 6px 20px; }
 
-    .editModuleFooter { margin-top: 20px; }
     footer { margin-top: 20px; color: black; font-size: 12px; }
     .foot-termLinks a { color: #b0b4b9; }
     .scheduleBoxWrp { display: block; }
@@ -1973,7 +1969,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
    ========================================================================== */
 @media (max-width:991px) {
 
-    header.main_hdr { height: auto; padding: 0; position: fixed; top: 0; left: 0; z-index: 1000; height: 56px; }
+    header.main_hdr {padding: 0; height: 56px; }
     header.main_hdr > .container { height:56px; max-height:56px;}
     header .main_hdrInr { padding: 0; height: 56px; max-height: 56px; vertical-align:middle; display:table; }
     header .hdr_logo { width: 100%; text-align: center;}
@@ -1999,7 +1995,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 
 
     /* content*/
-    .pageWrap { padding-top: 55px; max-width:100%; overflow-x:hidden; }
+    .pageWrap { padding-top: 0; max-width:100%; overflow-x:hidden; }
     body.altStyle .pageWrap { padding-top:0;}
     .altStylePage_wrp { width: 100%; padding:20px 15px 20px 15px;}
     .altStylePage_wrp.login {  }

@@ -7,7 +7,7 @@
         recognizers: [
             [Hammer.Pan, { 
                 direction: Hammer.DIRECTION_HORIZONTAL, 
-                threshold:10 
+                threshold:15 
             }]
         ]
     } );
@@ -39,7 +39,7 @@
     }, { passive: true });
 
      var WindowCustomEventsModule = (function () {
-         var _scrollEndTimeout = 200;
+         var _scrollEndTimeout = 300;
          var _delayedExec = function (callback) {
              var timer;
              return function () {
@@ -84,21 +84,30 @@
         
       });
       
-      // NEW: function that changes the slide
-      var goToSlide = function( number ) {
-        if( number < 0 )
-          activeSlide = 0;
-        else if( number > slideCount - 1 )
-          activeSlide = slideCount - 1
-        else
-          activeSlide = number;
-      
-       var percentage = -100 * activeSlide;
-       //el_bodyContent.style.transform = 'translateX( ' + percentage + '% )';
-       el_bodyContent.style.left = percentage + '%';
-       el_bodyContent.style.transform = 'none';
+    // NEW: function that changes the slide
+    goToSlide = function( number ) {
+    if( number < 0 )
+        activeSlide = 0;
+    else if( number > slideCount - 1 )
+        activeSlide = slideCount - 1
+    else
+        activeSlide = number;
        
-      };
+    var percentage = -100 * activeSlide;
+    //el_bodyContent.style.transform = 'translateX( ' + percentage + '% )';
+    el_bodyContent.style.left = percentage + '%';
+    el_bodyContent.style.transform = 'none';
+
+        // Loading Hamburger Menu
+        if (activeSlide == 0) {
+            let hamLoc = x0("#pnlHam");  
+            if (hamLoc.innerHTML == "") {
+                
+                hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
+            }
+        }
+
+    };
 
 
     // fingerHammer.on('pan', function (event) {

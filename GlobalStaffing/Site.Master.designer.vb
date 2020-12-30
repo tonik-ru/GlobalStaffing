@@ -140,15 +140,6 @@ Partial Public Class SiteMaster
     Protected WithEvents MainContent As Global.System.Web.UI.WebControls.ContentPlaceHolder
     
     '''<summary>
-    '''divAvailableFundsHam control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents divAvailableFundsHam As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
     '''hamAddMenus control.
     '''</summary>
     '''<remarks>

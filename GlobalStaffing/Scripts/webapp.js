@@ -413,7 +413,6 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
         } else {
             bodyContent = data;
         }
-
         content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title + "</h2>" + bodyContent + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null," + requestAjaxSaveUrl() + "," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>" + langdict.gl_Save + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel +"</a> </div>";
         overlayBox.setup({
             content: content,
@@ -2184,38 +2183,49 @@ function gsContextMenuClose() {
 }
 
 function ham() {
-    head.ready(["jquery"], function () {
-        var hamTgl = $(".hamTgl");
-        var page = $(".pageWrap");
-        var hamM = $(".hamM");
-        var hamO = $(".hamOverlay");
-        if (hamTgl.hasClass("active")) {
-            //hamM.removeClass("slideInLeft")
-            hamM.addClass("slideOutLeft");
-            setTimeout(function () {
-                hamTgl.removeClass("active");
-                hamM.hide();
-                hamO.hide();
-                hamM.removeClass("slideOutLeft");
-                
-               // document.body.removeEventListener('touchmove', hamScrollHandle, false);
-                document.body.removeEventListener('click', hamHandleClick);
-                $("body, html").removeClass("hideScrollBar");
-            }, 300);
-
+    if (isMobile && typeof goToSlide == "function") {
+        let el_hamTgl = x0(".hamTgl");
+        if (el_hamTgl.classList.contains("active")) {
+            el_hamTgl.classList.remove("active")
+            goToSlide(1);
         } else {
-            hamTgl.addClass("active");
-            hamM.show();
-            hamO.show();
-            //document.addEventListener('touchmove', function (ev) { ev.preventDefault(); }, { passive: false });
-            // Listen for scroll events
-            //document.body.addEventListener('touchmove', hamScrollHandle, { passive: false });
-            setTimeout(function () {
-                document.body.addEventListener('click', hamHandleClick);
-            }, 50);
-            $("body, html").addClass("hideScrollBar");
+            el_hamTgl.classList.add("active")
+            goToSlide(0);
         }
-    });
+    } else {
+        head.ready(["jquery"], function () {
+            let hamTgl = $(".hamTgl");
+            let page = $(".pageWrap");
+            let hamM = $(".hamM");
+            let hamO = $(".hamOverlay");
+            if (hamTgl.hasClass("active")) {
+                //hamM.removeClass("slideInLeft")
+                hamM.addClass("slideOutLeft");
+                setTimeout(function () {
+                    hamTgl.removeClass("active");
+                    hamM.hide();
+                    hamO.hide();
+                    hamM.removeClass("slideOutLeft");
+                
+                   // document.body.removeEventListener('touchmove', hamScrollHandle, false);
+                    document.body.removeEventListener('click', hamHandleClick);
+                    $("body, html").removeClass("hideScrollBar");
+                }, 300);
+
+            } else {
+                hamTgl.addClass("active");
+                hamM.show();
+                hamO.show();
+                //document.addEventListener('touchmove', function (ev) { ev.preventDefault(); }, { passive: false });
+                // Listen for scroll events
+                //document.body.addEventListener('touchmove', hamScrollHandle, { passive: false });
+                setTimeout(function () {
+                    document.body.addEventListener('click', hamHandleClick);
+                }, 50);
+                $("body, html").addClass("hideScrollBar");
+            }
+        });
+    }
 }
 
 var hamHandleClick = function (e2) {
@@ -4673,7 +4683,7 @@ function popIt(type, style, size, title, content, extra, inner) {
             content: output,
             customclass: "editModule popIt text-center " + cc,
             width: pSize,
-            onOpen: function () {
+            onOpen2fa: function () {
                 execute({ dataF: onopen });
             }
         });
@@ -5742,14 +5752,18 @@ var show2faPopup = {
                 data: null,
                 width: 380,
                 closeOriginalPopup: false,
-                onOpen: null,
+                onOpen2fa: null,
                 hideX: false,
-                onClose: function (run) {
+                onClose2fa: function (run) {
                     loading ? loading.classList.add("visible") : void 0;
                     if (run && $.isFunction(show2faPopup.run)) {
                         show2faPopup.run.call(this);
                     } else if (!run && $.isFunction(show2faPopup.norun)) {
                         show2faPopup.norun.call(this);
+                    }
+                    /* if onClose was passed from Overlaybox - replacement, run it after 2fa onclose func */
+                    if (typeof set2fa.onClose != "undefined") {
+                        set2fa.onClose.call(this);
                     }
                 },
             }, options);
@@ -6100,8 +6114,8 @@ function set2faSuccess(type, script, hash) {
 function close2fa(run) {
     let r = false;
     if (run == true) { r = true; }
-    if ($.isFunction(set2fa.onClose)) {
-        set2fa.onClose.call(this, r);
+    if ($.isFunction(set2fa.onClose2fa)) {
+        set2fa.onClose2fa.call(this, r);
     }
 }
 

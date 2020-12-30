@@ -889,7 +889,7 @@
                 content: content,
                 customclass: "editModule popIt text-center ",
                 width: 400,
-                onOpen: function () {
+                onOpen2fa: function () {
                     setTimeout(function () {
                         document.getElementById("txtCode").click();
                         document.getElementById("txtCode").focus();

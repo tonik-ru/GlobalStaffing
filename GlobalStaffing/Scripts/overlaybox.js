@@ -1,7 +1,6 @@
 ﻿
 /* Universal Function Call to Close the OverlayBox */
 function overlayBoxClose() {
-
     // if s2fa box was opened ontop of overlaybox and is visible, close that instead
     let s2fa = false;
     let ob = false;
@@ -89,9 +88,12 @@ var overlayBox = {
         /* check if overlaybox is already open and visible, and prefer to use s2fa popup instead to avoid closing the first overlaybox, instead hide it only and can be called back after second popup close */
         if (ob && !s2fa) {
             obset = options;
-            show2faPopup.setup({ obset });
-            delete obset;
-            return false;
+                // pass keepOpen: true to keep original popup overlaybox open and open a secondary one using show2fapopup substitute
+            if (typeof obset.keepOpen != "undefined") {
+                show2faPopup.setup({ obset });
+                delete obset;
+                return false;
+            }
         }
 
         // Establish default settings

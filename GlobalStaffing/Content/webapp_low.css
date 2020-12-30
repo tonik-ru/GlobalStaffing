@@ -34,9 +34,6 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
 /* HEADER */
 
 /*HAM*/
-.hamTgl.active > span:nth-child(1) { transform: rotate(45deg); top: calc(50% - 2px); }
-.hamTgl.active > span:nth-child(2) { width: 0px; }
-.hamTgl.active > span:nth-child(3) { transform: rotate(-45deg); top: calc(50% - 2px); }
 .hamOverlay { position: fixed; top: 0; left: 0; bottom: 0; width: 100%; height: 100%; z-index: 999; display: none; }
 .hamM { display: block; width: 100%; max-width: 400px; position: fixed; top: 0; left: 0; height: 100%; z-index: 1000; display: none; will-change: transform; transform: translateZ(0); -webkit-transform: translateZ(0); }
 .hamM_in { display: flex; flex-direction: column; width: 100%; height: 100%; }
@@ -421,6 +418,22 @@ html.mobile body.mobileSleek .OverlayBox { height: auto; }
 .editModuleBody { width: 100%; max-width: 100%; }
 .editModuleBody.no-edge, .editModuleBody.widget.no-edge { padding: 0; }
 
+/* overlaybox 2fabox overlay popups color */
+.editModuleFooter a.btn { background: none; color: var(--text-color); border: 2px solid var(--text-color) !important; }
+.editModuleFooter a.btn-primary { background: var(--bg-primary); border-color: var(--color-primary) !important; color: var(--bg-primary-text); }
+.editModuleFooter a.btn-primary:hover { background: var(--bg-primary-hover); color: var(--bg-primary-hover-text); }
+.editModuleFooter.widget a.btn-primary { background: var(--bg-primary); color: var(--bg-primary-text); }
+.editModuleFooter.widget a.btn-primary:hover { background: var(--bg-primary-hover); border-color: var(--bg-primary-hover) !important; }
+.editModuleFooter a.btn-danger { color: black; }
+.editModuleFooter a.btn-danger:hover, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled):active, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled).active { color: white; background: black; }
+.editModuleFooter a.btn-danger.danger { background: #dc3545; color: white; border-color: #dc3545 !important; }
+.editModuleFooter a.btn-danger.danger:hover { background: #c82333; border-color: #c82333 !important; }
+.editModuleFooter.widget a.btn-danger { background: none; border-color: transparent !important; }
+.editModuleFooter.widget a.btn-danger:hover { background: #dfe0e2; color: var(--text-color); border-color: transparent !important; }
+.editModuleFooter.widget a.btn-default { background: #ffffff; color: var(--text-color); border-color: transparent !important; }
+.editModuleFooter.widget a.btn-default:hover { background: var(--text-color); color: #ffffff; border-color: transparent !important; }
+
+
 /* mobileSleek */
 body.mobileSleek .overlayBoxTitle { display: none; }
 h2.mSleek_title { line-height: 23px; font-size: 23px; text-align: center; margin-bottom: 25px; font-weight: 600; display: inline-block; margin: 0; }
@@ -798,8 +811,11 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     .tf_bn { font-size: 15px; }
     .mcache-update {width: 100%; position: fixed; bottom: 0; height: 185px; z-index: 1000; padding: 25px; text-align: center; background-color: #5130ca; color: #fff;}
 
+    /* Hamburger */
+    #pnlHam .hamM { display: block; position: relative; box-shadow:none !important; }
+
     /* PAGE */
-    .pageWrap { transform:translateZ()}
+    .pageWrap { transform: translateZ() }
 
     /* **** OVERLAYBOX **** */
     body.mobilefull .pageWrap { animation: pageWrapMoveDownUp 2.2s ease forwards; -webkit-animation: pageWrapMoveDownUp 2.2s ease forwards; }
@@ -817,6 +833,9 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     .overlayBoxTitle span { display: table-cell; vertical-align: middle; font-size: 19px; font-weight: bold; line-height: 16px; padding: 0 30px; position: relative; }
 
     .OverlayBoxWrapper.gridEdit .modCheckBoxesWrp, .s2fa_box.widget-form .modCheckBoxesWrp { text-align: right; }
+
+    .editModuleFooter { margin-top: 20px; }
+    .editModuleFooter .btn { padding: 6px 20px; line-height: 1.91; }
 
     /* mobile sleek */
     body.mobileSleek .OverlayBoxWrapper { width: 96% !important; height: auto !important; left: 2% !important; }

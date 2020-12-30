@@ -245,7 +245,7 @@
                 <div class="container">
                     <nav class="main_nav" id="menu" runat="server" >
                         <div class="nav_item hamNavItm">
-                            <a href="javascript:void(0)" class="hamTgl" onclick="ham()"><span></span><span></span><span></span></a>
+                            <a href="javascript:void(0)" class="hamTgl" onclick="ham()"><span></span><span></span></a>
                         </div>
                         <%If AllowInvoices Then %>
                         <div class="nav_item">
@@ -340,7 +340,7 @@
             <%End if %>
             <div id="contentFrame" class="w100 body-content">
                 <% If showMobileBar Then %>
-                <div id="pnlHam">TEST 1</div>
+                <div id="pnlHam"></div>
                 <%end if %>
                 <div id="pnlMain">
                     <asp:UpdatePanel runat="server">
@@ -374,15 +374,6 @@
         <div class="hamburgerMenu">
             <div class="hamM animated slideInLeft animated-fast">
                 <div class="hamM_in">
-                    <div class="hamTop">
-                        <div class="hdr_user">
-                            <span class='hdr_userName <%If isCompany Then %>isCmpny <%End If %>' >
-                            <%=WelcomeText %>  
-                            </span>
-                            <span id="divAvailableFundsHam" class="divAvailableFunds" runat="server">Available: $10,000.00</span>
-                        </div>
-                        <a href="javascript:void(0)" class="hamTgl_v2" onclick="ham()"><span></span><span></span><span></span></a>
-                    </div>
                     <div class="hamMid">
                         <%If AllowInvoices Then %>
                         <div class="hm_mP">
