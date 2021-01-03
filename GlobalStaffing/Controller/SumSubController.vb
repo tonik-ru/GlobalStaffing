@@ -65,7 +65,25 @@ Public Class SumSubController
 
         If dt.Rows.Count > 0 Then
             SessionBasket.KYC(dt.Rows(0).Item(0)) = Nothing
+
+            Dim kyc As KYC = SessionBasket.KYC(dt.Rows(0).Item(0))
+            Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & kyc.MobileCountryCode & "'")(0)
+            Dim countryPhoneCode = countryR("countryPhoneCode").ToString
+
+            countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & kyc.CountryCode & "'")(0)
+            Dim countryAbbr = countryR("countryCode3")
+
+            Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
+            Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
+            Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
+            Dim info As New SumSub.Models.Info
+            info.Dob = kyc.Dob.ToString("yyyy-MM-dd")
+            info.Phone = "+" & countryPhoneCode & kyc.Mobile
+            info.Country = countryAbbr
+
+            Dim applicant = sumSubClient.ChangingApplicantData(info, res.ApplicantId, "")
         End If
+
         Return Request.CreateErrorResponse(Net.HttpStatusCode.OK, "")
     End Function
 
@@ -84,6 +102,9 @@ Public Class SumSubController
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
         Dim test = js.Deserialize(Request.Content.ReadAsStringAsync.Result, GetType(SumSub.Models.WebHookResult))
+
+
+
         Return Request.CreateErrorResponse(Net.HttpStatusCode.OK, "hello")
     End Function
 

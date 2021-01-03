@@ -188,10 +188,22 @@ Public Class siteKyc
 
         Dim id As Integer = ReqParams("id")
         Dim flag As Integer = ReqParams("flag")
+        Dim customerID As Integer = Val(ReqParams("customerID"))
         Dim reason As String = ReqParams("reason")
         Dim removeAll As Boolean = Common.ConvertBoolean(ReqParams("removeAll"))
         Dim rejectReasons As String = ReqParams("chkReject")
 
+        Dim res As HttpResponseMessage
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+
+        If String.IsNullOrEmpty(rejectReasons) Then
+            Dim errors As New List(Of DataItem)
+            errors.Add(New DataItem With {.ID = "chkReject", .Value = "Reject Reason required"})
+
+            res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+        End If
 
         Dim kyc As KYC = SessionBasket.KYC(id)
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -214,12 +226,27 @@ Public Class siteKyc
                     Doc.Save(CN, kyc.ID, True)
                 Next
             End If
+
+            Dim rows As DataRow() = SessionBasket.KYCRejectReasons.Select("id in (" & rejectReasons & ")")
+            Dim status As Customer.eActiveStatus
+            If rows.Where(Function(x) Common.ConvertBoolean(x.Item("lockAccount")) = True).Count > 0 Then
+                status = Customer.eActiveStatus.Locked
+            Else
+                status = Customer.eActiveStatus.ViewOnly
+            End If
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", customerID))
+            params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+            params.Add(New SqlParameter("@activeStatus", status))
+
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
         End If
 
         kyc.Save(CN)
         SessionBasket.KYC(kyc.ID) = kyc
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
 
@@ -979,7 +1006,7 @@ Public Class siteKyc
     Public Shared Function StatusChange(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim id As Integer = ReqParams("id"),
-                status As Integer = ReqParams("status")
+                status As Customer.eActiveStatus = CInt(ReqParams("status"))
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", id))

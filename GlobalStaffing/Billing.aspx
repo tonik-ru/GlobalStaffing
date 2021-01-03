@@ -139,6 +139,21 @@
             }
 
 
+            function feeDetails(id) {
+                loading ? loading.classList.add("visible") : void 0;
+                var content = "";
+
+                postAjax('/api/Site/billingGetFeeDetails', {id: id}, function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    debugger
+
+                }, function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    ajaxErrorMulti(data, true);
+                });
+            }
+
+
             function prepareReplenishSettings(el) {
                 loading ? loading.classList.add("visible") : void 0;
                 var content = "";

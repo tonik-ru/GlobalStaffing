@@ -115,4 +115,54 @@ Public Class siteBilling
             Return res
         End If
     End Function
+
+    Public Shared Function GetFeeDetails(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim id As Integer = ReqParams("id")
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@transactionID", id))
+
+        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetTransactionFeeDetails", params.ToArray)
+
+        Dim output As New Dictionary(Of String, Object)
+        output.Add("fromAmount", FormatCurrency(DS.Tables(0).Rows(0)("fromAmountFiat")))
+        output.Add("toAmount", FormatCurrency(DS.Tables(0).Rows(0)("toAmountFiat")))
+        output.Add("fee", FormatCurrency(DS.Tables(0).Rows(0)("serviceFee")))
+        output.Add("withdrawLoss", FormatCurrency(DS.Tables(0).Rows(0)("withdrawLoss")))
+
+        Dim list As New List(Of DataItem)
+        list = DS.Tables(1).Rows.Cast(Of DataRow).Select(Function(x)
+                                                             Dim type As String
+                                                             Select Case x("typeID")
+                                                                 Case 1 : type = "Gas"
+                                                                 Case 2 : type = "Exchange"
+                                                                 Case 3 : type = "Withdrawal"
+                                                                 Case 4 : type = "Replenishment"
+                                                                 Case 5 : type = If(x("amount") < 0, "Reserve Used", "Refund")
+                                                                 Case Else : type = "unknown"
+                                                             End Select
+                                                             Return New DataItem With {.ID = x("typeID"),
+                                                                      .Value = type,
+                                                                      .Value2 = x("amount")}
+                                                         End Function).ToList
+
+        output.Add("details", list)
+
+
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Private Class FeeDetail
+        Public Property Type As String
+        Public Property Amount
+    End Class
 End Class

@@ -1570,7 +1570,7 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@transactionID", transactionID))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     pList.Add(New SqlParameter("@typeID", CInt(type)))
-                    pList.Add(New SqlParameter("@amount", Math.Floor(amount * 10000) / 10000))
+                    pList.Add(New SqlParameter("@amount", -Math.Floor(amount * 10000) / 10000))
 
                     Await GlobalStaffing.DB.ExecuteAsync(CN, "spInsertTransactionFeeDetail", pList.ToArray).ConfigureAwait(False)
                 End If
