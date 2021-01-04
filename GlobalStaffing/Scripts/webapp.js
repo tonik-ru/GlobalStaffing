@@ -3166,10 +3166,18 @@ var processAction = {
     match: function (command, feeCheckPass) {
         /* FEE Validation if first run */
         if (typeof feeCheckPass == "undefined" || feeCheckPass == null || feeCheckPass == false || feeCheckPass == "") {
-            let hFee = x0("#hFee");
+            let ob = x0(".OverlayBox");
+            let isPopup = true;
+            let el_hFee = "";
+            if (x0(".txtAmountInvoice") && !ob) {isPopup = false;}
+            if (isPopup) {
+                el_hFee = x0(".OverlayBox #hFee");
+            } else {
+                el_hFee = x0(".pageWrap #hFee");
+            }
             let hFeeV = "";
-            if (hFee) {
-                hFeeV = hFee.value;
+            if (el_hFee) {
+                hFeeV = el_hFee.value;
             }
             if (hFeeV != "" && hFeeV != "0") {
                 const amount = document.getElementById("hTransactionAmount").value || "";
