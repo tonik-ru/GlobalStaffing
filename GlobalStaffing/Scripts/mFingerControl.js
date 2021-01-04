@@ -2,14 +2,19 @@
     let el_bodyContent = x0("#contentFrame");
     let slideCount = 3;
     var activeSlide = 1;
-    var sliderManager = new Hammer( el_bodyContent, {
-        recognizers: [
-            [Hammer.Pan, { 
-                direction: Hammer.DIRECTION_HORIZONTAL, 
-                threshold:15 
-            }]
-        ]
-    } );
+    var sliderManager = initHammer();
+    
+    function initHammer() {
+        return new Hammer( el_bodyContent, {
+            recognizers: [
+                [Hammer.Pan, { 
+                    direction: 6, 
+                    threshold:15,
+                    velocity: 0.3
+                }]
+            ]
+        });
+    }
 
     let isScrolling = false;
 
@@ -61,18 +66,21 @@
         isScrolling = false;
     });
 
-    sliderManager.on('panleft panright', function( e ) {
-        if (isScrolling || (Math.abs(e.angle) < 130 && Math.abs(e.angle) > 50 )) {
+    sliderManager.on('pan', function( e ) {
+        if (isScrolling || (e.eventType != 2 && e.eventType != 4)) {
             return;
         }
-        el_bodyContent.classList.remove('animate');
+        el_bodyContent.style.left = '';
+        // el_bodyContent.classList.remove('animate');
         var percentage = 100 / slideCount * e.deltaX / window.innerWidth;
-        var transformPercentage = percentage - 100 * activeSlide; // NEW
-        el_bodyContent.style.left = transformPercentage + '%';
-        // el_bodyContent.style.transform = 'translateX( ' + transformPercentage + '% )';
+        var transformPercentage =  percentage - 100 / slideCount * activeSlide; // NEW
 
+        
+        el_bodyContent.style.transform = 'translateX( ' + transformPercentage + '% )';
+        
+        
         if( e.isFinal ) { // NEW: this only runs on event end
-            el_bodyContent.classList.add('animate');
+            // el_bodyContent.classList.add('animate');
             if( percentage < -15 )
             goToSlide( activeSlide + 1 );
             else if( percentage > 15 )
@@ -85,17 +93,18 @@
       
     // NEW: function that changes the slide
     goToSlide = function( number ) {
-    if( number < 0 )
-        activeSlide = 0;
-    else if( number > slideCount - 1 )
-        activeSlide = slideCount - 1
-    else
-        activeSlide = number;
+        if( number < 0 )
+            activeSlide = 0;
+        else if( number > slideCount - 1 )
+            activeSlide = slideCount - 1
+        else
+            activeSlide = number;
        
-    var percentage = -100 * activeSlide;
-    //el_bodyContent.style.transform = 'translateX( ' + percentage + '% )';
-    el_bodyContent.style.left = percentage + '%';
-    el_bodyContent.style.transform = 'none';
+        // var percentage = -( 100 / slideCount ) * activeSlide;
+        var percentageLeft = -100 * activeSlide;
+        var cssText = el_bodyContent.style.cssText.replace(/transform.*;/, '');
+        el_bodyContent.style.cssText = cssText + 'left:' + percentageLeft + '%; transform: none; height: '+ getComputedStyle(el_bodyContent.children[activeSlide]).height;
+       
 
         // Loading Hamburger Menu
         if (activeSlide == 0) {
@@ -107,6 +116,8 @@
         }
 
     };
+
+    
 
 
     // fingerHammer.on('pan', function (event) {
