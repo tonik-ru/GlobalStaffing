@@ -38,7 +38,7 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
 .hamM { display: block; width: 100%; max-width: 400px; position: fixed; top: 0; left: 0; height: 100%; z-index: 1000; display: none; will-change: transform; transform: translateZ(0); -webkit-transform: translateZ(0); }
 .hamM_in { display: flex; flex-direction: column; width: 100%; height: 100%; }
 .hamTop { flex-direction: column; justify-content: center; overflow: visible; }
-.hamMid { flex-direction: column; justify-content: center; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: auto; }
+.hamMid { flex-direction: column; justify-content: center; flex: 1; overflow-y: auto; overflow-x: hidden !important; -webkit-overflow-scrolling: auto; touch-action: pan-y !important; }
 .hamBtm { flex-direction: column; justify-content: center; overflow: visible; position: relative; z-index: 10; }
 .hamTgl_v2 { width: 70px; height: 68px; padding: 20px; position: relative; display: block; float: right; clear: none; }
 
