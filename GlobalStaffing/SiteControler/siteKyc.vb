@@ -668,40 +668,56 @@ Public Class siteKyc
             html.Append("               <img src='https://support.kraken.com/hc/article_attachments/360002652566/ID-good-01.png' />")
         Else
             Dim imgc As Integer = 0
+            Dim images As New List(Of KeyValuePair(Of String, SumSub.Models.IdentityDoc))
+
             html.Append("<div class='kyc_usr_img_w'>")
             If docs.SELFIE IsNot Nothing Then
-                For Each id In docs.SELFIE.imageIds
-                    Dim img = sumSubClient.GettingDocumentImages(applicant.InspectionId, id)
-                    imgc += 1
-                    If imgc = 4 Then
-                        html.Append("<div class='flex-break'></div>")
-                        imgc = 0
-                    End If
-                    'Dim st As New IO.MemoryStream(Convert.ToByte(img))
-                    html.Append("<div class='kyc_usr_img_b' data-src='data:" & img.Mime & ";base64, " & img.Content & "' >")
-                    html.Append("   <span>Selfie</span>")
-                    html.Append("   <div class='kyc_usr_img'style='background-image:url(""data:" & img.Mime & ";base64, " & img.Content & """);'></div>")
-                    html.Append("</div>")
-                Next
+                images.Add(New KeyValuePair(Of String, SumSub.Models.IdentityDoc)("Selfie", docs.SELFIE))
             End If
             If docs.IDENTITY IsNot Nothing Then
-                For Each id In docs.IDENTITY.imageIds
+                images.Add(New KeyValuePair(Of String, SumSub.Models.IdentityDoc)("Identity", docs.IDENTITY))
+            End If
+            If docs.PROOF_OF_RESIDENCE IsNot Nothing Then
+                images.Add(New KeyValuePair(Of String, SumSub.Models.IdentityDoc)("Proof", docs.PROOF_OF_RESIDENCE))
+            End If
+            For Each item In images
+                For Each id In item.Value.imageIds
+                    Dim result = item.Value.imageReviewResults(id)
                     Dim img = sumSubClient.GettingDocumentImages(applicant.InspectionId, id)
                     imgc += 1
                     If imgc = 4 Then
                         html.Append("<div class='flex-break'></div>")
                         imgc = 0
                     End If
-                    'Dim st As New IO.MemoryStream(Convert.ToByte(img))
-                    html.Append("<div class='kyc_usr_img_b' data-src='data:" & img.Mime & ";base64, " & img.Content & "'>")
-                    html.Append("   <span>Identity</span>")
-                    html.Append("   <div class='kyc_usr_img' style='background-image:url(""data:" & img.Mime & ";base64, " & img.Content & """);'></div>")
-                    html.Append("</div>")
+
+                    html.Append("<div class='kyc_usr_img_b' data-src='data:" & img.Mime & ";base64, " & img.Content & "'>
+                                    <span>" & item.Key & " - " & item.Value.idDocType & " " & item.Value.country & "</span>
+                                    <div></div>
+                                    <div>" & result.ReviewAnswer & "</div>
+                                    <div>" & If(result.RejectLabels IsNot Nothing, Join(result.RejectLabels.Select(Function(x) "<span>" & x & "</span>").ToArray, " "), "") & "</div>
+                                    <div class='kyc_usr_img' style='background-image:url(""data:" & img.Mime & ";base64, " & img.Content & """);'></div>
+                                </div>")
                 Next
-            End If
+            Next
             html.Append("   </div>") 'end kyc_usr_img_w
         End If
         html.Append("           </div>") 'end kyc_catbox
+
+        If applicant IsNot Nothing AndAlso applicant.ApplicantRiskLevel IsNot Nothing Then
+            html.Append("           <div class='kyc_catbox kyc_userd_w borderRadius shadow_s p25 bg-white'>")
+            html.Append("           <h5 class='fs100 t-6 db w100 mb-4''>Risk</h5>")
+            html.Append("Review Status: " & applicant.Review.ReviewResult.reviewAnswer & "<br>")
+            html.Append("Review Date: " & applicant.Review.CreateDate & "<br>")
+            html.Append("Review Type: " & If(applicant.Review.AutoChecked, "auto", "manual") & "<br>")
+
+            html.Append("Risk Level: " & applicant.ApplicantRiskLevel.RiskLevel & " " & applicant.ApplicantRiskLevel.RiskScoreInfo.Answer & "<br>")
+            html.Append("Last Check: " & applicant.ApplicantRiskLevel.RiskScoreInfo.ModifiedAt.ToShortDateString & "<br>")
+            For Each item In applicant.ApplicantRiskLevel.RiskScoreInfo.RiskScoreItems
+                html.Append(item.Category & " - " & item.Answer & "<br>")
+            Next
+            html.Append("           </div>") 'end kyc_catbox
+        End If
+
         html.Append("       </div>") 'end col
         html.Append("   </div>") 'end row
         html.Append("</div>") 'end kyc-user
@@ -838,7 +854,7 @@ Public Class siteKyc
         html.Append("       <div class='kycDelReject_r_w columns-count2'>")
         For Each R In SessionBasket.KYCRejectReasons.Rows
             i += 1
-            html.Append("       <div class='custom-checkbox mb-2'><input type='checkbox' id='rejectChk" & i & "' name='chkReject' value='" & R("id") & "'/><label for='rejectChk" & R("id") & "'>" & R("name") & If(Common.ConvertBoolean(R("blockAccount")), " *", "") & "</label></div>")
+            html.Append("       <div class='custom-checkbox mb-2'><input type='checkbox' id='rejectChk" & i & "' name='chkReject' value='" & R("id") & "'/><label for='rejectChk" & R("id") & "'>" & R("name") & If(Common.ConvertBoolean(R("lockAccount")), " *", "") & "</label></div>")
         Next
         html.Append("       </div>") 'end kycDelReject_r_w
         html.Append("       <div class='kycDetailReject_actb AlignCenter mt-4 mb-3'>")

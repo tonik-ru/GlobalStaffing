@@ -15,6 +15,28 @@ namespace SumSub.Models
         public Review Review { get; set; }
         public string Type { get; set; }
         public List<Metadata> Metadata { get; set; }
+        public ApplicantRiskLevel ApplicantRiskLevel { get; set; }
+    }
+
+    public class ApplicantRiskLevel
+    {
+        public string RiskLevel { get; set; }
+        public RiskScoreInfo RiskScoreInfo { get; set; }
+    }
+
+    public class RiskScoreInfo
+    {
+        public string Answer { get; set; }
+        public decimal RiskScore { get; set; }
+        public System.DateTime ModifiedAt { get; set; }
+        public List<RiskScoreItem> RiskScoreItems { get; set; }
+    }
+
+    public class RiskScoreItem
+    {
+        public string Answer { get; set; }
+        public decimal RiskScore { get; set; }
+        public string Category { get; set; }
     }
 
     public class RequiredIdDocs
@@ -42,8 +64,8 @@ namespace SumSub.Models
     {
         public string ReviewId { get; set; }
         public bool Reprocessing { get; set; }
-        public string CreateDate { get; set; }
-        public string ReviewStatus { get; set; }
+        public System.DateTime CreateDate { get; set; }
+        public ReviewResult ReviewResult { get; set; }
         public int NotificationFailureCnt { get; set; }
         public int Priority { get; set; }
         public bool AutoChecked { get; set; }

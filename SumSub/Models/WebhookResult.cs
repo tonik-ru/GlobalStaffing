@@ -10,15 +10,16 @@ namespace SumSub.Models
         public string CorrelationId { get; set; }
         public string ExternalUserId { get; set; }
         public string Type { get; set; }
-        public Reviewresult ReviewResult { get; set; }
+        public ReviewResult ReviewResult { get; set; }
         public string ReviewStatus { get; set; }
         public string CreatedAt { get; set; }
     }
 
-    public class Reviewresult
+    public class ReviewResult
     {
         public string ReviewAnswer { get; set; }
         public string ReviewRejectType { get; set; }
         public List<string> RejectLabels { get; set; }
+        public string moderationComment { get; set; }
     }
 }

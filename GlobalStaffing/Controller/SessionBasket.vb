@@ -2267,7 +2267,7 @@ Public Class SessionBasket
                 taskDestination = ExchangeService.TaskDestination.DebitCard
             End If
 
-            If Profile.withdrawExchangeID > 0 Then
+           If Profile.withdrawExchangeID > 0 Then
                 withdrawExchange = Profile.withdrawExchangeID
 
                 RequestRequired = True
@@ -2584,7 +2584,7 @@ Public Class SessionBasket
         End Set
     End Property
     Public Shared Function CheckFeeFunds(Customer As Customer, EstimateFees As Decimal, TransactionAmount As Decimal, FromAccountID As Integer, ToAccountID As Integer) As Dictionary(Of String, String)
-        Dim availableForFee As Decimal = SessionBasket.AvailableFeeFunds(Customer.ID).Value
+        Dim availableForFee As Decimal = CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value) - CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value2)
         Dim output As New Dictionary(Of String, String)
         Dim fromWallet As Account = Customer.EntryWallet ' Customer.Accounts.FirstOrDefault(Function(x) x.ID = FromAccountID)
         Dim fees As Decimal = EstimateFees 'Math.Floor(EstimateFees * 1.15 * 100) / 100
@@ -2599,13 +2599,21 @@ Public Class SessionBasket
 
         Dim gasPrice As Decimal = GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)
 
-        If availableForFee - fees - (gasPrice * 2) < Customer.feeReplenishMin Then
-            If fees + (gasPrice * 2) - availableForFee >= Customer.feeReplenishAmount Then
-                need = Math.Ceiling((fees + (gasPrice * 2) - availableForFee) * 100) / 100
-            ElseIf Customer.feeReplenishAmount > availableUSDC Then
-                need = availableUSDC
-            Else
-                need = Customer.feeReplenishAmount
+        If availableForFee - fees - gasPrice < Customer.feeReplenishMin Then
+            If Customer.feeReplenishMin < 0 Then 'post-pay
+                If Customer.feeReplenishAmount <= 0 OrElse Customer.feeReplenishAmount + availableForFee - fees < 0 Then
+                    need = Math.Ceiling((fees + gasPrice + -availableForFee) * 100) / 100
+                Else
+                    need = Customer.feeReplenishAmount
+                End If
+            Else 'pre-pay
+                If fees + (gasPrice * 2) - availableForFee >= Customer.feeReplenishAmount Then
+                    need = Math.Ceiling((fees + (gasPrice * 2) - availableForFee) * 100) / 100
+                ElseIf Customer.feeReplenishAmount > availableUSDC Then
+                    need = availableUSDC
+                Else
+                    need = Customer.feeReplenishAmount
+                End If
             End If
         End If
 
@@ -2649,7 +2657,7 @@ Public Class SessionBasket
         Dim availCoin As Decimal = CDec(SessionBasket.AvailableFunds(Customer.ID, Wallet.Address, Wallet.CoinCode).availableCoin)
 
         If availCoin >= TransactionAmount Then
-            Dim availFeeFund As Decimal = CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value)
+            Dim availFeeFund As Decimal = CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value) - CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value2)
             If Fees > availFeeFund Then
                 If Customer.feeReplenishAmount > 0 Then
                     Fees = Math.Max(Fees, Customer.feeReplenishAmount)
