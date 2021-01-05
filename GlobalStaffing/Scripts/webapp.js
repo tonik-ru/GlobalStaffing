@@ -1,5 +1,6 @@
 ﻿var loading = x0(".loadingAnimation");
 var txtAmountWrap = x0(".txtAmountWrap");
+var contentFrame = x0("#contentFrame");
 
 var isMouseDown = false;
 
@@ -1507,6 +1508,8 @@ function gsContextMenu(element, event) {
                 $(document).unbind("keydown.gscontext");
                 context.append("<div id='gs_mob_close'></div>");
                 cb.addClass("active");
+                const contentFrameTop = contentFrame.getBoundingClientRect().top;
+                context[0].style.cssText = `top: ${window.innerHeight - contentFrameTop - context.height()}px !important; left: 100vw !important;`;
                 $('.mBar').hide();
             }
             if (!isMobile && !isDropDown && !isSearch && !isHover) {
@@ -1937,6 +1940,7 @@ function gsContextMenu(element, event) {
                 )) {
                     cb.removeClass("active");
                     $("#gs_mob_close").remove();
+                    context.removeAttr('style');
                     $('.mBar').show();
                     $("body").unbind("click.toggleActiveFunction");
                     //$("body").unbind("resize.contextmenu");

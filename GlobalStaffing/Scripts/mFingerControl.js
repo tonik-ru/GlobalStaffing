@@ -70,8 +70,7 @@
         if (isScrolling || (e.eventType != 2 && e.eventType != 4)) {
             return;
         }
-        el_bodyContent.style.left = '';
-        // el_bodyContent.classList.remove('animate');
+        el_bodyContent.classList.remove('animate');
         var percentage = 100 / slideCount * e.deltaX / window.innerWidth;
         var transformPercentage =  percentage - 100 / slideCount * activeSlide; // NEW
 
@@ -80,11 +79,14 @@
         
         
         if( e.isFinal ) { // NEW: this only runs on event end
-            // el_bodyContent.classList.add('animate');
-            if( percentage < -15 )
-            goToSlide( activeSlide + 1 );
-            else if( percentage > 15 )
-            goToSlide( activeSlide - 1 );
+            el_bodyContent.classList.add('animate');
+            if( percentage < -15 ) {
+                goToSlide( activeSlide + 1 );
+                window.scrollTo(0, 0);
+            } else if( percentage > 15 ) {
+                goToSlide( activeSlide - 1 );
+                window.scrollTo(0, 0);
+            }      
             else
             goToSlide( activeSlide );
         }    
@@ -100,10 +102,9 @@
         else
             activeSlide = number;
        
-        // var percentage = -( 100 / slideCount ) * activeSlide;
-        var percentageLeft = -100 * activeSlide;
+        var percentage = -( 100 / slideCount ) * activeSlide;
         var cssText = el_bodyContent.style.cssText.replace(/transform.*;/, '');
-        el_bodyContent.style.cssText = cssText + 'left:' + percentageLeft + '%; transform: none; height: '+ getComputedStyle(el_bodyContent.children[activeSlide]).height;
+        el_bodyContent.style.cssText = cssText + 'transform: translateX(' + percentage + '%); height: '+ getComputedStyle(el_bodyContent.children[activeSlide]).height;
        
 
         // Loading Hamburger Menu
