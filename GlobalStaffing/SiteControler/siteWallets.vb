@@ -324,6 +324,7 @@ Public Class siteWallets
 
         html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "' data-assetType='crypto' data-decimals='" & CryptoCoin.RoundingDigits(fromCurrency) & "'/>")
         html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>
+                    <input type='hidden' name='hPrefill' id='hPrefill' value=''/>
                      <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
                     <input type='hidden' name='fromID' id='fromID' value=''/>
                     <input type='hidden' name='toID' id='toID' value='" & ID & "'/>
@@ -831,7 +832,8 @@ Public Class siteWallets
 
         html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "' data-assetType='crypto' data-decimals='" & CryptoCoin.RoundingDigits(fromCurrency) & "'/>")
         html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>
-                     <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
+                    <input type='hidden' name='hPrefill' id='hPrefill' value=''/>
+                    <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
                     <input type='hidden' name='fromID' id='fromID' value='" & ID & "'/>
                     <input type='hidden' name='toID' id='toID' value=''/>
                     <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & fromCurrency & "'/>

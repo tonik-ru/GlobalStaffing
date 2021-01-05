@@ -3714,6 +3714,12 @@ var transfersCalculate = {
                     AMOUNT.value = "";
                     AMOUNT.setAttribute("data-val", "");
                 }
+
+                let el_hPrefill = x0("#hPrefill");
+                if (el_hPrefill) {
+                    el_hPrefill.value = "";
+                }
+
                 break;
 
             case "matchassets":
@@ -3903,6 +3909,11 @@ var transfersCalculate = {
                         aToID = "";
                     }
 
+                    let el_hPrefill = x0("#hPrefill");
+                    if (el_hPrefill) {
+                        el_hPrefill.value = passAmount;
+                    }
+
                     $.ajax({
                         type: "POST",
                         url: "/api/Site/walletCalcTransferAmount",
@@ -3913,6 +3924,7 @@ var transfersCalculate = {
                             if (dMax != "" && passAmount) {
                                 let number = dMax * parseInt(passAmount) / 100
                                 AMOUNT.value = Math.fixRounding(number, dLength);
+                                AMOUNT.setAttribute("data-prefill", "true");
                                 let newEvent = new Event('keyup');
                                 AMOUNT.dispatchEvent(newEvent);
                             }
@@ -4092,13 +4104,31 @@ var transfersCalculate = {
 
             let elCV = AMOUNT.getAttribute("data-val") || "";
             let decimals = 2;
+            let el_hPrefill = x0("#hPrefill");
 
             //AMOUNT.blur();
-
+            
             /* set decimals of currency - element - clicked asset change */
             if (isSwitch && el_cboCurrency && element != "") {
                 if (element.getAttribute("data-decimals")) {
                     el_cboCurrency.setAttribute("data-decimals", element.getAttribute("data-decimals"))
+                }
+                let transferFunds_afill = x0(".transferFunds_afill");
+                let selectedAsset = element.getAttribute("value");
+
+                if (transferFunds_afill) {
+                    if (CoinFromV == selectedAsset && hSendType == "1") {
+                        transferFunds_afill.style.display = "";
+                    } else {
+                        transferFunds_afill.style.display = "none";
+                    }
+                }
+
+                if (el_hPrefill) {
+                    let hPrefVal = el_hPrefill.value;
+                    if (hPrefVal != "" && CoinFromV != selectedAsset) {
+                        tc("clearamount");
+                    }
                 }
             }
 
@@ -4107,9 +4137,12 @@ var transfersCalculate = {
                 decimals = parseInt(el_cboCurrency.getAttribute("data-decimals"));
             }
             let amountInclDecimal = Math.fixRounding(parseFloat(AMOUNT.value).toFixed(decimals), decimals);
-            
             if (AMOUNT.value == "" || AMOUNT.value == "0" || el_fromID.value == "" || (el_toID.value == "" && el_hProfileIDV == "") || el_fromID.value == el_toID.value) {
                 AMOUNT.setAttribute("data-val", "") // clear previous AMOUNT amount
+                
+                if (el_hPrefill) {
+                    el_hPrefill.value = "";
+                }
                 tc("resetEstimate");
                 tc("loading", false);
                 return false;
@@ -4201,6 +4234,7 @@ function tcPopulate(data) {
     let toAmountFiatTotal = data['toAmountFiatTotal'] || "";
     let toAmount = data['toAmount'] || "";
     let decimalLength = 2; 
+    let AMOUNT = "";
 
     let ob = x0(".OverlayBox");
     let isPopup = true;
@@ -4228,6 +4262,7 @@ function tcPopulate(data) {
         el_transAmount = x0(".OverlayBox #hTransactionAmount");
         el_hFee = x0(".OverlayBox #hFee");
         el_hFeeType = x0(".OverlayBox #hFeeType");
+        AMOUNT = x0(".OverlayBox #txtAmount");
     } else {
         el_fromID = x0(".pageWrap #fromID");
         el_toID = x0(".pageWrap #toID");
@@ -4238,10 +4273,25 @@ function tcPopulate(data) {
         el_transAmount = x0(".pageWrap #hTransactionAmount");
         el_hFee = x0(".pageWrap #hFee");
         el_hFeeType = x0(".pageWrap #hFeeType");
+        AMOUNT = x0(".pageWrap .txtAmountInvoice");
     }
 
     if (el_cboCurrency) {
         decimalLength = cboCurrency.getAttribute("data-decimals");
+    }
+
+    if (!AMOUNT) { AMOUNT = x0(".txtAmount"); }
+    if (!AMOUNT) { AMOUNT = x0("#txtAmount"); }
+    if (!AMOUNT) { AMOUNT = x0(".txtAmountInvoice"); }
+    if (!AMOUNT) { AMOUNT = x0("input[onkeyup^='tc']"); }
+    if (AMOUNT) {
+        if (AMOUNT.getAttribute("data-prefill") != "true") {
+            let el_hPrefill = x0("#hPrefill");
+            if (el_hPrefill) {
+                el_hPrefill.value = "";
+            }
+        } 
+        AMOUNT.removeAttribute("data-prefill");
     }
 
     if (el_hFeeType) {
