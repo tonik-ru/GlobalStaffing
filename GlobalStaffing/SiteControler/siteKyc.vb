@@ -668,19 +668,9 @@ Public Class siteKyc
             html.Append("               <img src='https://support.kraken.com/hc/article_attachments/360002652566/ID-good-01.png' />")
         Else
             Dim imgc As Integer = 0
-            Dim images As New List(Of KeyValuePair(Of String, SumSub.Models.IdentityDoc))
 
             html.Append("<div class='kyc_usr_img_w'>")
-            If docs.SELFIE IsNot Nothing Then
-                images.Add(New KeyValuePair(Of String, SumSub.Models.IdentityDoc)("Selfie", docs.SELFIE))
-            End If
-            If docs.IDENTITY IsNot Nothing Then
-                images.Add(New KeyValuePair(Of String, SumSub.Models.IdentityDoc)("Identity", docs.IDENTITY))
-            End If
-            If docs.PROOF_OF_RESIDENCE IsNot Nothing Then
-                images.Add(New KeyValuePair(Of String, SumSub.Models.IdentityDoc)("Proof", docs.PROOF_OF_RESIDENCE))
-            End If
-            For Each item In images
+            For Each item In docs.AllDocs
                 For Each id In item.Value.imageIds
                     Dim result = item.Value.imageReviewResults(id)
                     Dim img = sumSubClient.GettingDocumentImages(applicant.InspectionId, id)
