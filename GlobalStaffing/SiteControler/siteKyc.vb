@@ -682,9 +682,11 @@ Public Class siteKyc
 
                     html.Append("<div class='kyc_usr_img_b' data-src='data:" & img.Mime & ";base64, " & img.Content & "'>
                                     <span>" & item.Key & " - " & item.Value.idDocType & " " & item.Value.country & "</span>
-                                    <div></div>
+                                    <br>
                                     <div>" & result.ReviewAnswer & "</div>
+                                    <br>
                                     <div>" & If(result.RejectLabels IsNot Nothing, Join(result.RejectLabels.Select(Function(x) "<span>" & x & "</span>").ToArray, " "), "") & "</div>
+                                    <br>
                                     <div class='kyc_usr_img' style='background-image:url(""data:" & img.Mime & ";base64, " & img.Content & """);'></div>
                                 </div>")
                 Next
