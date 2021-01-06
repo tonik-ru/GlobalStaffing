@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Configuration;
 using System.Data;
 using Common.Services;
 
@@ -26,7 +27,16 @@ namespace PaymentGateway.Models
             CountryCode = dataRow.Field<string>("countryCode");
             Phone = dataRow.Field<string>("phone");
             CCLast4 = dataRow.Field<string>("ccLast4");
-            var ccString = Encryptor.DecryptString128Bit(dataRow.Field<string>("cc"), Encryptor.Key);
+            ExpDt = dataRow.Field<DateTime>("ccExpDt");
+
+            var vault = new VaultClient.DataManager(null)
+            {
+                AccessKey = ConfigurationManager.AppSettings.Get("VaultKey"),
+                Username = ConfigurationManager.AppSettings.Get("VaultUsername"),
+                Password = ConfigurationManager.AppSettings.Get("VaultPassword")
+            };
+
+            var ccString = vault.GetString(0, new VaultClient.StorageKey(dataRow.Field<string>("cc")));
             Card = new DebitCard()
             {
                 Number = ccString.Split('^')[0],
@@ -54,6 +64,7 @@ namespace PaymentGateway.Models
         public string CountryCode { get; set; }
         public string Phone { get; set; }
         public string CCLast4 { get; set; }
+        public DateTime ExpDt { get; set; }
         public DebitCard Card { get; set; }
     }
 }

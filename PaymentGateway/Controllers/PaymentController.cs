@@ -106,8 +106,18 @@ namespace PaymentGateway.Controllers
 
             if (req.Card != null)
             {
-                sqlParams.Add(new SqlParameter("@cc", Encryptor.EncryptString128Bit($"{req.Card.Number}^{req.Card.Year}^{req.Card.Month}^{req.Card.Cvv}", Encryptor.Key)));
                 sqlParams.Add(new SqlParameter("@ccLast4", req.Card.Number.GetLast(4)));
+                sqlParams.Add(new SqlParameter("@ccExpDt", new DateTime(Convert.ToInt32(req.Card.Year), Convert.ToInt32(req.Card.Month),1).AddMonths(1).AddDays(-1)));
+
+                var vault = new VaultClient.DataManager(null)
+                {
+                    AccessKey = ConfigurationManager.AppSettings.Get("VaultKey"),
+                    Username = ConfigurationManager.AppSettings.Get("VaultUsername"),
+                    Password = ConfigurationManager.AppSettings.Get("VaultPassword")
+                };
+                var key = vault.AddString($"{req.Card.Number}^{req.Card.Year}^{req.Card.Month}^{req.Card.Cvv}");
+
+                sqlParams.Add(new SqlParameter("@cc", key.EncodedKey));
             }
 
             var dt = DB.ExecuteDT(CN, "spSaveClientCCOrder", sqlParams.ToArray());
@@ -171,8 +181,8 @@ namespace PaymentGateway.Controllers
                     }
                 };
 
-                var res2 = c.ProcessCard(processCardRequest).Result;
-                var order = c.GetOrderInfo(res2.Id).Result;
+                var res2 = c.ProcessCard(processCardRequest).GetAwaiter().GetResult();
+                var order = c.GetOrderInfo(res2.Id).GetAwaiter().GetResult();
 
                 sqlParams = new List<SqlParameter>();
                 sqlParams.Add(new SqlParameter("@id", req.ChargeId));

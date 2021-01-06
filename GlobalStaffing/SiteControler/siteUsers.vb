@@ -920,7 +920,7 @@ Public Class siteUsers
         params.Add(New SqlParameter("@feeExchangeMin", 0))
         params.Add(New SqlParameter("@feeExchangeMax", 0.5))
         params.Add(New SqlParameter("@feeExchangeType", 2))
-        params.Add(New SqlParameter("@feeWallet", 0.5))
+        params.Add(New SqlParameter("@feeWallet", 100))
         params.Add(New SqlParameter("@feeWalletMax", 0.5))
         params.Add(New SqlParameter("@feeWalletMin", 0))
         params.Add(New SqlParameter("@feeWalletType", 2))

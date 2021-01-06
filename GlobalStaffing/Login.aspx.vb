@@ -756,6 +756,16 @@ Public Class Login
             End If
         ElseIf V.ActiveCustomer IsNot Nothing Then
             If CheckKYC() = False Then
+                Dim C As Web.HttpCookie = HttpContext.Current.Request.Cookies("lauc")
+                If C IsNot Nothing Then
+                    C = New Web.HttpCookie("lauc")
+                    C.Path += ";SameSite=Strict"
+                    C.Expires = Now.AddDays(-1)
+                    HttpContext.Current.Response.Cookies.Add(C)
+                End If
+                V.ActiveCustomer = Nothing
+                V.IsDirty = True
+                SessionBasket.Visitor = V
                 Exit Sub
             End If
 

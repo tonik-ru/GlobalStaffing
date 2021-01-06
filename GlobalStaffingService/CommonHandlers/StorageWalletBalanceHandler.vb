@@ -120,7 +120,7 @@ Public Class StorageWalletBalanceHandler
 
         'update only fiat balances for non-stable coins in case coin balance didn't change, but coin value againce USD did
         For Each coin In coinCodes.Select(Function(x) New CryptoCoin() With {.CoinCode = x}).Where(Function(x) x.isStableCoin = False)
-            For Each w In wallets.Where(Function(x) x.CoinCode = coin.CoinCode AndAlso balances.ContainsKey(x.ID) AndAlso activeWallets.Contains(x.Address.ToLower) = False)
+            For Each w In wallets.Where(Function(x) x.CoinCode = coin.CoinCode AndAlso x.LastCheckError = "" AndAlso balances.ContainsKey(x.ID) AndAlso activeWallets.Contains(x.Address.ToLower) = False)
                 Dim errText As String = Nothing
                 Try
                     Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", balances(w.ID) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
@@ -168,27 +168,33 @@ Public Class StorageWalletBalanceHandler
 
         For Each w In wallets.Where(Function(x) x.CoinCode.ToLower = "btc")
             Dim errText As String = Nothing
+            Dim amount As Decimal
+            Dim amountCoin As Decimal
             Try
                 Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(w.Address, coin).ConfigureAwait(False)
-                Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", CDec(B) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
+                amount = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", CDec(B) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
 
-                pList.Clear()
-                pList.Add(New SqlParameter("@id", -1))
-                pList.Add(New SqlParameter("@customerID", w.CustomerID))
-                pList.Add(New SqlParameter("@accountID", w.ID))
-                pList.Add(New SqlParameter("@createDate", Now))
-                pList.Add(New SqlParameter("@currency", coin.CoinCode))
-                pList.Add(New SqlParameter("@amountFiat", amount))
-                pList.Add(New SqlParameter("@amountCoin", CDec(B) / CDec(Math.Pow(10, coin.Decimals))))
-                pList.Add(New SqlParameter("@pending", 0))
-                Dim DT As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBankBalance", pList.ToArray()).ConfigureAwait(False)
-                If DT.Rows(0).Item("changed") = 1 Then
-                    GlobalStaffing.SessionBasket.ResetAvailableFunds(w.CustomerID, w.Address, coin.CoinCode)
-                End If
-
+                amountCoin = CDec(B) / CDec(Math.Pow(10, coin.Decimals))
             Catch ex As Exception
+                amount = -1
+                amountCoin = -1
                 errText = ex.ToString()
             End Try
+
+            pList.Clear()
+            pList.Add(New SqlParameter("@id", -1))
+            pList.Add(New SqlParameter("@customerID", w.CustomerID))
+            pList.Add(New SqlParameter("@accountID", w.ID))
+            pList.Add(New SqlParameter("@createDate", Now))
+            pList.Add(New SqlParameter("@currency", coin.CoinCode))
+            pList.Add(New SqlParameter("@amountFiat", amount))
+            pList.Add(New SqlParameter("@amountCoin", amountCoin))
+            pList.Add(New SqlParameter("@pending", 0))
+            Dim DT As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBankBalance", pList.ToArray()).ConfigureAwait(False)
+            If DT.Rows(0).Item("changed") = 1 Then
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(w.CustomerID, w.Address, coin.CoinCode)
+            End If
+
 
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", w.ID))
@@ -240,12 +246,17 @@ Public Class StorageWalletBalanceHandler
         Public Property CoinCode As String
         Public Property CustomerID As Integer
         Public Property ID As Integer
+        Public Property LastCheck As DateTime
+        Public Property LastCheckError As String
 
         Public Sub New(walletR As DataRow)
             ID = walletR("ID")
             CustomerID = walletR("customerID")
             Address = walletR("address").ToString
             CoinCode = walletR("CoinCode").ToString
+            LastCheckError = walletR("balanceLastError").ToString
+            DateTime.TryParse(walletR("balanceLastCheckDt").ToString, LastCheck)
+
         End Sub
     End Class
 End Class

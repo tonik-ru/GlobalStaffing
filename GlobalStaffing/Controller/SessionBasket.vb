@@ -781,14 +781,10 @@ Public Class SessionBasket
                         Dim value As Decimal = Math.Floor(DT.Rows(0)("availableFiat") * 100) / 100
                         Dim coin = New CryptoCoin With {.CoinCode = CoinCode}
 
-                        If coin.isStableCoin Then
-                            value = Math.Floor(value * 100) / 100
-                        End If
-
                         Item = New WalletBalance() With {.CoinCode = CoinCode,
                                                         .availableCoin = DT.Rows(0)("availableCoin"), 'value3
                                                         .WalletAddress = WalletAddress,
-                                                        .availableFiat = value, 'value
+                                                        .availableFiat = If(value < 0, 0, value), 'value
                                                         .waitingTransaction = DT.Rows(0)("waitingTransaction") 'value2
                                                         }
                     End Using

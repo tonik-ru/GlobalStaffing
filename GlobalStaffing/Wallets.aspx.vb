@@ -198,9 +198,9 @@ Public Class Wallets
         Dim html As New StringBuilder
         Dim coin = New CryptoCoin With {.CoinCode = W.CoinCode}
 
-        Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, W.Address, W.CoinCode)
-        Dim balance As Decimal = item.availableFiat
-        Dim coinBalance As Decimal = Math.Round(CDec(If(coin.isStableCoin, item.availableFiat, item.availableCoin)), CryptoCoin.RoundingDigits(W.CoinCode))
+        Dim walletBalance = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, W.Address, W.CoinCode)
+        Dim balance As Decimal = walletBalance.availableFiat
+        Dim coinBalance As Decimal = Math.Round(CDec(If(coin.isStableCoin, walletBalance.availableFiat, walletBalance.availableCoin)), CryptoCoin.RoundingDigits(W.CoinCode))
         'Dim coin As String = If(W.CoinCode = "USDC", "", " <span class='dsh_coin'>(<img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg' />" & W.CoinCode & ")</span>")
         Dim coinText As String = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & If(coin.isStableCoin, "", " " & coinBalance & " ") & W.CoinCode & "</span>"
         Dim transferLock As String = If(balance > 0, "", " disabled")
@@ -404,7 +404,7 @@ Public Class Wallets
         Select Case W.Type
             Case eAccountType.IncomeWallet, eAccountType.StorageWallet
                 html.Append("<div class='w_c_bl storage'>")
-                html.Append("   <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coinText & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
+                html.Append("   <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & If(walletBalance.availableCoin < 0, "n/a", FormatCurrency(balance)) & "</span>" & coinText & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("</div>")
                 html.Append("<div class='w_c_br storage'>")
                 html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "','" & blockChainURL.Replace("' target='_blank", "") & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>        </div>")

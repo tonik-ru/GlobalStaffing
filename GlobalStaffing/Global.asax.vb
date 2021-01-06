@@ -191,7 +191,11 @@ Public Class Global_asax
                             If SessionBasket.CurrentVisitor.ActiveCustomer.ID <> c Then
                                 Dim Cust As Customer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = c)
                                 If Cust IsNot Nothing Then
-                                    If U.KYCBlockLevel > 0 OrElse (Cust IsNot Nothing AndAlso Cust.kycBlockLevel > 0) Then
+                                    If U.KYCBlockLevel = 2 OrElse (Cust IsNot Nothing AndAlso (Cust.kycBlockLevel = 2 OrElse Cust.MasterUserBlock = 2)) Then
+                                        V.ActiveCustomer = Nothing
+                                    ElseIf Cust IsNot Nothing AndAlso Cust.MasterUserBlock = 1 Then
+                                        V.ActiveCustomer = Nothing
+                                    ElseIf Cust IsNot Nothing AndAlso Cust.MasterUserID <> U.ID AndAlso (Cust.KYCMasterUserBlock = 1 OrElse Cust.kycBlockLevel = 1) Then
                                         V.ActiveCustomer = Nothing
                                     Else
                                         V.ActiveCustomer = Cust
