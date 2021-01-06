@@ -1261,6 +1261,7 @@ function toggleActive(el, parnt, closeonblur, run, slidetoview) {
         var element = $(el);
         var elVani = el;
         var parent = parnt;
+        var showArrow = false;
         var closeOnBlur = closeonblur;
         var runFunction = run;
         let group = false;
@@ -1272,6 +1273,10 @@ function toggleActive(el, parnt, closeonblur, run, slidetoview) {
         }
         if (slidetoview != undefined && slidetoview == true) {
             slideIntoView = true;
+        }
+
+        if (elVani && elVani.getAttribute("data-ta-arrow") != null) {
+            showArrow = true;
         }
 
         if (parent != null && parent != "") {
@@ -1323,16 +1328,28 @@ function toggleActive(el, parnt, closeonblur, run, slidetoview) {
                     }
                 } else {
                     gel.classList.remove("active");
+                    if (showArrow) {
+                        $(el).removeClass("active");
+                    }
                 }
             });
             element.addClass("active");
+            if (showArrow) {
+                $(el).addClass("active");
+            }
         } else {
             if (parent != null && parent != "") {
                 if (parent.startsWith("-")) {
                     if (element.hasClass("active")) {
                         element.removeClass("active");
+                        if (showArrow) {
+                            $(el).removeClass("active");
+                        }
                     } else {
                         element.addClass("active");
+                        if (showArrow) {
+                            $(el).addClass("active");
+                        }
                     }
                 } else {
                     if (element.hasClass("active")) {
@@ -1346,8 +1363,14 @@ function toggleActive(el, parnt, closeonblur, run, slidetoview) {
             } else {
                 if (element.hasClass("active")) {
                     element.removeClass("active");
+                    if (showArrow) {
+                        $(el).removeClass("active");
+                    }
                 } else {
                     element.addClass("active");
+                    if (showArrow) {
+                        $(el).addClass("active");
+                    }
                 }
             }
         }
@@ -1367,12 +1390,18 @@ function toggleActive(el, parnt, closeonblur, run, slidetoview) {
                         if (parent != null && parent != "") {
                             if (parent.startsWith("-")) {
                                 element.removeClass("active");
+                                if (showArrow) {
+                                    $(el).removeClass("active");
+                                }
                             } else {
                                 element.removeClass("active");
                                 $(el).removeClass("active");
                             }
                         } else {
                             element.removeClass("active");
+                            if (showArrow) {
+                                $(el).removeClass("active");
+                            }
                         }
                         $("body").unbind("click.toggleActiveFunction");
                         //$("body").unbind("resize.contextmenu");
@@ -1509,10 +1538,10 @@ function gsContextMenu(element, event) {
                 context.append("<div id='gs_mob_close'></div>");
                 cb.addClass("active");
                 /* fix mobile context menu because of transform change on screen swipes */
-                if (isMobile) {
-                    const contentFrameTop = contentFrame.getBoundingClientRect().top;
-                    context[0].style.cssText = `top: ${window.innerHeight - contentFrameTop - context.height()}px !important; left: 100vw !important;`;
-                }
+                //if (isMobile) {
+                //    const contentFrameTop = contentFrame.getBoundingClientRect().top;
+                //    context[0].style.cssText = `top: ${window.innerHeight - contentFrameTop - context.height()}px !important; left: 100vw !important;`;
+                //}
                 $('.mBar').hide();
             }
             if (!isMobile && !isDropDown && !isSearch && !isHover) {

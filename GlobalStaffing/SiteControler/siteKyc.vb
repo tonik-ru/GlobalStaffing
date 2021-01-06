@@ -662,7 +662,40 @@ Public Class siteKyc
         html.Append("           </div>") 'end kyc_catbox
         html.Append("       </div>")
         html.Append("       <div class='col col-12 col-md-6 col-lg-6'>")
-        html.Append("           <div class='kyc_catbox kyc_userd_w borderRadius shadow_s p25 bg-white'>")
+
+        If applicant IsNot Nothing AndAlso applicant.ApplicantRiskLevel IsNot Nothing Then
+            html.Append("       <div class='kyc_catbox kyc_usr_rs borderRadius shadow_s p25 bg-white mb-4'>")
+            html.Append("       <h5 class='fs100 t-6 db w100 mb-4''>Summary</h5>")
+            html.Append("       <table class='styled tiny pl0 pr0 no-h'>")
+            html.Append("       <tr>")
+            Dim statusLight As String = applicant.Review.ReviewResult.ReviewAnswer.ToLower
+            html.Append("           <td class='w10 nowrap'>Review Status:</td><td> " & If(statusLight = "red", "<svg class='icon-exclamation-triangle svg-16 text-danger'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg>", If(statusLight = "yellow", "<svg class='icon-exclamation-triangle svg-16 text-warning'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg>", "<svg class='icon-check svg-16 text-success'><use xlink:href='/Content/icons/icons.svg#icon-check'></use></svg>")) & " </td>")
+            html.Append("       </tr>")
+            html.Append("       <tr>")
+            html.Append("           <td class='w10 nowrap'>Review Date:</td><td>" & applicant.Review.CreateDate & "</td>")
+            html.Append("       <tr>")
+            html.Append("           <td class='w10 nowrap'>Review Type:</td><td>" & If(applicant.Review.AutoChecked, "Auto", "Manual") & "</td>")
+            html.Append("       </tr>")
+            html.Append("       </table>")
+            html.Append("       </div>") 'end kyc_catbox
+        End If
+
+        If applicant IsNot Nothing AndAlso applicant.ApplicantRiskLevel IsNot Nothing Then
+            html.Append("           <div class='kyc_catbox kyc_usr_riskbeh borderRadius shadow_s bg-white mb-4'>")
+            html.Append("           <h5 onclick='toggleActive(this, ""-1"")' data-ta-arrow class='fs100 t-6 db w100 p25 borderRadius " & If(applicant.ApplicantRiskLevel.RiskScoreInfo.Answer.ToLower = "red", "bg-danger bg-danger-text", If(applicant.ApplicantRiskLevel.RiskScoreInfo.Answer.ToLower = "yellow", "bg-warning bg-warning-text", "bg-success bg-success-text")) & "'>Behavioral Risk (" & applicant.ApplicantRiskLevel.RiskLevel & ") <span class='fr cr fs90 t-4'>Last Check: " & applicant.ApplicantRiskLevel.RiskScoreInfo.ModifiedAt.ToShortDateString & "</span></h5>")
+            html.Append("<div class='kyc_usr_riskb p25'>")
+            For Each item In applicant.ApplicantRiskLevel.RiskScoreInfo.RiskScoreItems
+                Dim statusLight As String = "<svg class='icon-exclamation-triangle svg-14 text-danger'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg>"
+                If item.Answer.ToLower = "green" Then
+                    statusLight = "<svg class='icon-check svg-14 text-success'><use xlink:href='/Content/icons/icons.svg#icon-check'></use></svg>"
+                End If
+                html.Append("<span class='db bg-lightgrey borderRadius mb-2 p5 px-3'>" & statusLight & " " & item.Category & "</span>")
+            Next
+            html.Append("</div>") 'end kyc_usr_riskb
+            html.Append("           </div>") 'end kyc_catbox
+        End If
+
+        html.Append("           <div class='kyc_catbox kyc_userd_w borderRadius shadow_s p25 bg-white mb-4'>")
         html.Append("           <h5 class='fs100 t-6 db w100 mb-4''>User Documents</h5>")
         If applicant Is Nothing Then
             html.Append("               <img src='https://support.kraken.com/hc/article_attachments/360002652566/ID-good-01.png' />")
@@ -680,35 +713,18 @@ Public Class siteKyc
                         imgc = 0
                     End If
 
-                    html.Append("<div class='kyc_usr_img_b' data-src='data:" & img.Mime & ";base64, " & img.Content & "'>
-                                    <span>" & item.Key & " - " & item.Value.idDocType & " " & item.Value.country & "</span>
-                                    <br>
-                                    <div>" & result.ReviewAnswer & "</div>
-                                    <br>
-                                    <div>" & If(result.RejectLabels IsNot Nothing, Join(result.RejectLabels.Select(Function(x) "<span>" & x & "</span>").ToArray, " "), "") & "</div>
-                                    <br>
+                    html.Append("<div class='kyc_usr_img_b " & If(result.ReviewAnswer.ToLower = "red", "rejected", "") & "' data-src='data:" & img.Mime & ";base64, " & img.Content & "'>
+                                    <span class='" & If(result.ReviewAnswer.ToLower = "red", "bg-danger", "") & "'>" & item.Key & "</span>
                                     <div class='kyc_usr_img' style='background-image:url(""data:" & img.Mime & ";base64, " & img.Content & """);'></div>
+                                    <div>   <span class='db fs80'>Type: " & item.Value.idDocType.ToUpper & "</span> <span class='db fs80'>Country: " & item.Value.country & "</span>
+                                    " & If(result.RejectLabels IsNot Nothing, "<span class='db fs80' data-tooltip=""" & If(result.RejectLabels IsNot Nothing, Join(result.RejectLabels.Select(Function(x) "<span class='db fs90 mb-1'>" & x & "</span>").ToArray, " "), "") & """>Issues: <svg class='icon-commenting-o svg-14 mt--1 p-r'><use xlink:href='/Content/icons/icons.svg#icon-commenting-o'></use></svg></span>", "") & "
+                                    </div>
                                 </div>")
                 Next
             Next
             html.Append("   </div>") 'end kyc_usr_img_w
         End If
         html.Append("           </div>") 'end kyc_catbox
-
-        If applicant IsNot Nothing AndAlso applicant.ApplicantRiskLevel IsNot Nothing Then
-            html.Append("           <div class='kyc_catbox kyc_userd_w borderRadius shadow_s p25 bg-white'>")
-            html.Append("           <h5 class='fs100 t-6 db w100 mb-4''>Risk</h5>")
-            html.Append("Review Status: " & applicant.Review.ReviewResult.reviewAnswer & "<br>")
-            html.Append("Review Date: " & applicant.Review.CreateDate & "<br>")
-            html.Append("Review Type: " & If(applicant.Review.AutoChecked, "auto", "manual") & "<br>")
-
-            html.Append("Risk Level: " & applicant.ApplicantRiskLevel.RiskLevel & " " & applicant.ApplicantRiskLevel.RiskScoreInfo.Answer & "<br>")
-            html.Append("Last Check: " & applicant.ApplicantRiskLevel.RiskScoreInfo.ModifiedAt.ToShortDateString & "<br>")
-            For Each item In applicant.ApplicantRiskLevel.RiskScoreInfo.RiskScoreItems
-                html.Append(item.Category & " - " & item.Answer & "<br>")
-            Next
-            html.Append("           </div>") 'end kyc_catbox
-        End If
 
         html.Append("       </div>") 'end col
         html.Append("   </div>") 'end row

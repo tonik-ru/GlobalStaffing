@@ -22,6 +22,9 @@
     --bg-primary-hover: #1c407b;
     --bg-primary-hover-text: white;
     --bg-default: #F2F4F6;
+    --bg-danger-text: white;
+    --bg-warning-text: #13171E;
+    --bg-success-text: white;
     --tabs-color-default: #515b6c;
     --tabs-color-active: #214ee2;
     --header-bg-primary: #001E69;
@@ -217,7 +220,7 @@ body.notReady .switch_tabs:not(.side) > a { border-color: transparent !important
    MOBILE ONLY
    ========================================================================== */
 @media (max-width: 767px) {
-    .main_hdr {background:#1451BB;}  
+    /*.main_hdr {background:#1451BB;}  */
 }
 
 

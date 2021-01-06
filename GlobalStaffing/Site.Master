@@ -327,7 +327,7 @@
                 </div>
             </div>
             <%End If %>
-            <%If showMobileBar Then %>
+            <%--<%If showMobileBar Then %>
             <div id="mBar" class="mBar">
                 <div class="mBar_i">
                     <a href="javascript:void(0)" onclick="mBarGo('depo')"><svg class="icon-deposit-full"><use xlink:href="/Content/icons/icons.svg#icon-deposit-full"></use></svg></a>
@@ -337,11 +337,11 @@
                     <a href="javascript:void(0)" onclick="mBarGo('set')"><svg class="icon-gear-full"><use xlink:href="/Content/icons/icons.svg#icon-gear-full"></use></svg></a>
                 </div>
             </div>
-            <%End if %>
+            <%End if %>--%>
             <div id="contentFrame" class="w100 body-content">
-                <% If showMobileBar Then %>
+                <%--<% If showMobileBar Then %>
                 <div id="pnlHam"></div>
-                <%end if %>
+                <%end if %>--%>
                 <div id="pnlMain">
                     <asp:UpdatePanel runat="server">
                         <ContentTemplate>
@@ -366,14 +366,17 @@
                         </footer>
                     </div>
                 </div>
-                <% If showMobileBar Then %>
+                <%--<% If showMobileBar Then %>
                 <div id="pnlExtra">TEST 3</div>
-                <%end if %>
+                <%end if %>--%>
             </div>
         </div>
         <div class="hamburgerMenu">
             <div class="hamM animated slideInLeft animated-fast">
                 <div class="hamM_in">
+                    <div class="hamTop">
+                        <a href="javascript:void(0)" class="hamTgl_v2" onclick="ham()"><span></span><span></span><span></span></a>
+                    </div>
                     <div class="hamMid">
                         <%If AllowInvoices Then %>
                         <div class="hm_mP">

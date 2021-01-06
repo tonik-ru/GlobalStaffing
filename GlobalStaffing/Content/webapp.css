@@ -348,12 +348,18 @@ img.img-40 { width:40px !important; height:40px !important;}
 .z10 { z-index:10;}
 
 /* backgrounds */
-
 .bg-white { background: #fff; }
 .bg-lightgrey { /*background: #f7f7f7;*/ background: #F8F9FA; }
+.bg-danger-text { color:var(--bg-danger-text);}
+.bg-warning-text { color:var(--bg-warning-text);}
+.bg-success-text { color:var(--bg-success-text);}
 body .bg-blur { background: rgba(250, 250, 250, 0.95); /* adds in webapp_low */ }
 
 /* misc general */
+*[data-ta-arrow] { position:relative; padding-right:45px !important;}
+*[data-ta-arrow]:after {content:""; display:block; background:url(/Content/icons/arrow-down.svg) center center no-repeat; background-size:16px 16px; position:absolute; top:calc(50% - 8px); right:15px; width:16px; height:16px; transition:transform 0.2s ease;}
+*[data-ta-arrow]:hover:after { transform:translateY(2px);}
+*[data-ta-arrow].active:after { transform:rotate(180deg);}
 
 .tlf { table-layout: fixed; }
 .ni { touch-action: none; pointer-events: none; }
@@ -1660,9 +1666,9 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     .main_hdr.dynamic_closing > *:not(.hdr_dynamic) { transition: all 0.6s ease; -webkit-transition: all 0.6s ease; opacity: 1; transform: translateY(0px); -webkit-transform: translateY(0px);}
 
     /* Page Pan Structure */
-    body:not(.altStyle) #contentFrame { width: 300vw !important; position: absolute; transform: translateX(-100vw);  min-height: calc(100vh - 108px); overflow: hidden;}
+    /*body:not(.altStyle) #contentFrame { width: 300vw !important; position: absolute; transform: translateX(-100vw);  min-height: calc(100vh - 108px); overflow: hidden;}
     body:not(.altStyle) #contentFrame.animate { transition: all 0.25s; }
-    body:not(.altStyle) #contentFrame > div { overflow: visible; width: 100vw; min-height: calc(100vh - 108px); float: left; clear: none; }
+    body:not(.altStyle) #contentFrame > div { overflow: visible; width: 100vw; min-height: calc(100vh - 108px); float: left; clear: none; }*/
 
 
     /* Bottom Bar */
@@ -1969,7 +1975,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
    ========================================================================== */
 @media (max-width:991px) {
 
-    header.main_hdr {padding: 0; height: 56px; }
+    header.main_hdr {padding: 0; height: 56px; position:relative;}
     header.main_hdr > .container { height:56px; max-height:56px;}
     header .main_hdrInr { padding: 0; height: 56px; max-height: 56px; vertical-align:middle; display:table; }
     header .hdr_logo { width: 100%; text-align: center;}
@@ -2457,7 +2463,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     .newAccountType span.h2 { margin: 20px auto 10px !important; font-size: 23px; }
 
     /* data grids*/
-    .grid_regular table tbody tr:hover, table.styled tbody tr:hover { box-shadow: 0px 0px 26px -8px rgb(16 61 138 / 15%); }
+    .grid_regular table:not(.no-h) tbody tr:hover, table.styled:not(.no-h) tbody tr:hover { box-shadow: 0px 0px 26px -8px rgb(16 61 138 / 13%); }
 
     /* pay bill */
     .divCards .gcBox:hover .gcBoxOptions { opacity: 1; }
