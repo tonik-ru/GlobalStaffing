@@ -459,6 +459,8 @@ Public Class siteGiftCards
             fiatFeesReceiving = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees.ReceivingFee).GetAwaiter.GetResult())
         End If
 
+        fiatFeesSending = Math.Round((fiatFeesSending + Math.Min(fiatFeesSending * 15, 3)) * 100) / 100
+
         Dim output As New Dictionary(Of String, String)
 
         output.Add("fromAmountFiat", fiatAmount)

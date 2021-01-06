@@ -589,6 +589,9 @@ Public Class siteWallets
                     fiatFeesSending = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees.SendingFee).GetAwaiter.GetResult())
                     fiatFeesReceiving = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees.ReceivingFee).GetAwaiter.GetResult())
                 End If
+
+                fiatFeesSending = Math.Round((fiatFeesSending + Math.Min(fiatFeesSending * 15, 3)) * 100) / 100
+
                 feeType = fees.Type
             End If
 

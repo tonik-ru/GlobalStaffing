@@ -312,7 +312,7 @@ Public Class Customer
             Case eFee.Anonymous
                 Select Case feeAnonymousType
                     Case eFeeType.CostBased
-                        x = Math.Ceiling(FeeTotalAmount * feeAnonymous / 100)
+                        x = Math.Floor(FeeTotalAmount * feeAnonymous / 100)
                     Case eFeeType.Flat
                         x = feeAnonymous
                     Case eFeeType.GlossBased
@@ -326,7 +326,7 @@ Public Class Customer
             Case eFee.Exchange
                 Select Case feeExchangeType
                     Case eFeeType.CostBased
-                        x = Math.Ceiling(FeeTotalAmount * feeExchange / 100)
+                        x = Math.Floor(FeeTotalAmount * feeExchange / 100)
                     Case eFeeType.Flat
                         x = feeExchange
                     Case eFeeType.GlossBased
@@ -340,7 +340,7 @@ Public Class Customer
             Case eFee.Wallet
                 Select Case feeWalletType
                     Case eFeeType.CostBased
-                        x = Math.Ceiling(FeeTotalAmount * feeWallet / 100)
+                        x = Math.Floor(FeeTotalAmount * feeWallet) / 100
                     Case eFeeType.Flat
                         x = feeWallet
                     Case eFeeType.GlossBased
@@ -354,7 +354,7 @@ Public Class Customer
             Case eFee.Card
                 Select Case feeCardType
                     Case eFeeType.CostBased
-                        x = Math.Ceiling(FeeTotalAmount * feeCard / 100)
+                        x = Math.Floor(FeeTotalAmount * feeCard / 100)
                     Case eFeeType.Flat
                         x = feeCard
                     Case eFeeType.GlossBased
@@ -366,7 +366,7 @@ Public Class Customer
             Case eFee.WithdrawCoinbase
                 Select Case feeWithdrawCBType
                     Case eFeeType.CostBased
-                        x = Math.Ceiling(FeeTotalAmount * feeWithdrawCB / 100)
+                        x = Math.Floor(FeeTotalAmount * feeWithdrawCB / 100)
                     Case eFeeType.Flat
                         x = FeeTotalAmount
                     Case eFeeType.GlossBased
@@ -380,7 +380,7 @@ Public Class Customer
             Case eFee.WithdrawSendWyreUSD
                 Select Case feeWithdrawSWusdcType
                     Case eFeeType.CostBased
-                        x = Math.Ceiling(FeeTotalAmount * feeWithdrawSWusdc / 100)
+                        x = Math.Floor(FeeTotalAmount * feeWithdrawSWusdc / 100)
                     Case eFeeType.Flat
                         x = FeeTotalAmount
                     Case eFeeType.GlossBased
@@ -394,7 +394,7 @@ Public Class Customer
             Case eFee.WithdrawSyndWyreOTH
                 Select Case feeWithdrawSWothType
                     Case eFeeType.CostBased
-                        x = Math.Ceiling(FeeTotalAmount * feeWithdrawSWoth / 100)
+                        x = Math.Floor(FeeTotalAmount * feeWithdrawSWoth / 100)
                     Case eFeeType.Flat
                         x = FeeTotalAmount
                     Case eFeeType.GlossBased
@@ -409,11 +409,11 @@ Public Class Customer
 
         output.Amount = FeeTotalAmount + x
 
-        If output.Amount > 0 AndAlso output.Type <> eFeeType.GlossBased AndAlso output.Type <> eFeeType.Flat Then
-            output.Amount = output.Amount * 1.15
-        End If
+        'If output.Amount > 0 AndAlso output.Type <> eFeeType.GlossBased AndAlso output.Type <> eFeeType.Flat Then
+        '    output.Amount = output.Amount * 1.15
+        'End If
 
-        output.Amount = Math.Ceiling((output.Amount) * 100) / 100
+        output.Amount = Math.Floor(output.Amount * 100) / 100
         Return output
     End Function
 End Class

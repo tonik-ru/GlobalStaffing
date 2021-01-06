@@ -928,7 +928,7 @@ Public Class siteUsers
         params.Add(New SqlParameter("@feeAnonymousMin", 3))
         params.Add(New SqlParameter("@feeAnonymousMax", 10))
         params.Add(New SqlParameter("@feeAnonymousType", 2))
-        params.Add(New SqlParameter("@feeCard", 1))
+        params.Add(New SqlParameter("@feeCard", 10))
         params.Add(New SqlParameter("@feeCardType", 2))
         params.Add(New SqlParameter("@feeWithdrawCB", 1))
         params.Add(New SqlParameter("@feeWithdrawCBType", 4))
