@@ -4750,7 +4750,7 @@ function popIt(type, style, size, title, content, extra, inner) {
         }
     }
 
-    var output = "<div class='editModuleBody " + editModCls +"'><div id='popupProfileEditError' class='popupError' style='display:none'></div>" + icon + pTitle + pMes + "</div><div class='editModuleFooter '> "+ pFoot +"</div>"; 
+    var output = "<div id='popupProfileEditError' class='popupError' style='display:none'></div><div class='editModuleBody " + editModCls +"'>" + icon + pTitle + pMes + "</div><div class='editModuleFooter '> "+ pFoot +"</div>"; 
     let ob = x0(".OverlayBox");
     if (!innerPop && type == 0 && !ob) {
         overlayBox.setup({
