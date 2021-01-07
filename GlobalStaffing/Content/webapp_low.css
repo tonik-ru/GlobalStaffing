@@ -622,7 +622,7 @@ body.tablet .OverlayBoxWrapper.addingBank, body.mobile .OverlayBoxWrapper.adding
 .kyc_usr_img_b:nth-child(4n+1) { margin-left:0;}
 .kyc_usr_img_b:nth-child(6n) { margin-right:0;}
 .kyc_usr_img { cursor: zoom-in; display: block; height: 110px; background-size: contain; background-position: center center; background-repeat: no-repeat; margin-bottom:4px; }
-.kycDetailBottom { border-top: 1px solid #dbdde3; position: fixed; background: #f9f9f9; height: 110px; width: 100%; z-index: 100; bottom: 0px; }
+.kycDetailBottom { border-top: 1px solid #dbdde3; position: fixed; background: #f9f9f9; height: 110px; width: calc(100% - 12px); z-index: 100; bottom: 0px; }
 .OverlayBoxWrapper.kycView { scrollbar-width: thin; scrollbar-color: black #efeeee; }
 .OverlayBoxWrapper.kycView::-webkit-scrollbar { width: 8px; }
 .OverlayBoxWrapper.kycView::-webkit-scrollbar-track { background: #efeeee; }
