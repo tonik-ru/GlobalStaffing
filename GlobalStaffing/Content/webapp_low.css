@@ -622,7 +622,7 @@ body.tablet .OverlayBoxWrapper.addingBank, body.mobile .OverlayBoxWrapper.adding
 .kyc_usr_img_b:nth-child(4n+1) { margin-left:0;}
 .kyc_usr_img_b:nth-child(6n) { margin-right:0;}
 .kyc_usr_img { cursor: zoom-in; display: block; height: 110px; background-size: contain; background-position: center center; background-repeat: no-repeat; margin-bottom:4px; }
-.kycDetailBottom { border-top: 1px solid #dbdde3; position: absolute; background: #f9f9f9; height: 110px; width: 100%; z-index: 10; bottom: 0px; }
+.kycDetailBottom { border-top: 1px solid #dbdde3; position: fixed; background: #f9f9f9; height: 110px; width: 100%; z-index: 10; bottom: 0px; }
 .OverlayBoxWrapper.kycView { scrollbar-width: thin; scrollbar-color: black #efeeee; }
 .OverlayBoxWrapper.kycView::-webkit-scrollbar { width: 8px; }
 .OverlayBoxWrapper.kycView::-webkit-scrollbar-track { background: #efeeee; }
@@ -661,8 +661,11 @@ div.pac-container { z-index: 1001; }
 .inlineLoader-small.company-load { top: unset; bottom: 10%; }
 .dynamicContentLoader { position: relative; width: 100%; height: 30px; text-align: center; display: none; }
 
-@keyframes rotating {
-    100% { transform: rotate(360deg); }
+.inlineLoad { position: relative; }
+.inlineLoad:after { opacity: 0; content: ""; display: block; position: absolute; top: calc(50% - 8px); right: -21px; z-index: 10; border-radius: 50%; width: 16px; height: 16px; border: 3px solid rgba(0, 0, 0, 0.1); border-top: 3px solid #555; animation: rotating 1.2s infinite cubic-bezier(0.785, 0.135, 0.15, 0.86), entering 1s ease forwards; animation-delay:1s; }
+.inlineLoad:before { animation: entering 0.5s ease forwards; opacity: 0; content: ""; display: block; position: absolute; top: calc(50% - 12px); right: -25px; z-index: 10; border-radius: 50%; width: 24px; height: 24px; background: white; animation-delay:1s; }
+
+@keyframes rotating { 100% { transform: rotate(360deg); }
 }
 
 /* CSS Animations */
@@ -707,6 +710,15 @@ div.pac-container { z-index: 1001; }
 @keyframes leaving {
     0% { opacity:1; }
     100% { opacity: 0;}
+}
+@-webkit-keyframes leaving {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes entering {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
 }
 @-webkit-keyframes entering {
     0% { opacity: 0; }

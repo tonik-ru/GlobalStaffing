@@ -245,6 +245,7 @@ p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 .t-4 {font-weight:400;}
 .t-6 { font-weight: 600; }
 
+.tt-c { text-transform:capitalize !important;}
 .td-u { text-decoration: underline !important; }
 
 .qTipSmallText { font-size: 12px; }

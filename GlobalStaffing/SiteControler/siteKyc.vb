@@ -685,11 +685,11 @@ Public Class siteKyc
             html.Append("           <h5 onclick='toggleActive(this, ""-1"")' data-ta-arrow class='fs100 t-6 db w100 p25 borderRadius " & If(applicant.ApplicantRiskLevel.RiskScoreInfo.Answer.ToLower = "red", "bg-danger bg-danger-text", If(applicant.ApplicantRiskLevel.RiskScoreInfo.Answer.ToLower = "yellow", "bg-warning bg-warning-text", "bg-success bg-success-text")) & "'>Behavioral Risk (" & applicant.ApplicantRiskLevel.RiskLevel & ") <span class='fr cr fs90 t-4'>Last Check: " & applicant.ApplicantRiskLevel.RiskScoreInfo.ModifiedAt.ToShortDateString & "</span></h5>")
             html.Append("<div class='kyc_usr_riskb p25'>")
             For Each item In applicant.ApplicantRiskLevel.RiskScoreInfo.RiskScoreItems
-                Dim statusLight As String = "<svg class='icon-exclamation-triangle svg-14 text-danger'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg>"
+                Dim statusLight As String = "<svg class='icon-exclamation-triangle svg-14 text-danger mr-1'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg>"
                 If item.Answer.ToLower = "green" Then
-                    statusLight = "<svg class='icon-check svg-14 text-success'><use xlink:href='/Content/icons/icons.svg#icon-check'></use></svg>"
+                    statusLight = "<svg class='icon-check svg-14 text-success mr-1'><use xlink:href='/Content/icons/icons.svg#icon-check'></use></svg>"
                 End If
-                html.Append("<span class='db bg-lightgrey borderRadius mb-2 p5 px-3'>" & statusLight & " " & item.Category & "</span>")
+                html.Append("<span class='db bg-lightgrey borderRadius mb-2 p5 px-3 tt-c'>" & statusLight & " " & item.Category & "</span>")
             Next
             html.Append("</div>") 'end kyc_usr_riskb
             html.Append("           </div>") 'end kyc_catbox
@@ -785,17 +785,21 @@ Public Class siteKyc
         html.Append("</div>") 'end kyc-account
         html.Append("<div id=""kyc-rules"" class=""switch_tab_box"">")
         html.Append("   <div class='kyc_catbox borderRadius shadow_s p25 bg-white'>")
-        html.Append("       <h5 class='fs100 t-6 db w100 mb-4''>Rules</h5>")
+        html.Append("       <h5 class='fs100 t-6 db w100 mb-4''>
+                                Rules
+                                <a href='javascript:void(0)' onclick='kycRulesTglAll(this)' class='link-icon fs90 text-default fr'><svg class='icon-check-square-o'><use xlink:href='/Content/icons/icons.svg#icon-check-square-o'></use></svg> Toggle All</a>
+                            </h5>")
         html.Append("       <div class='dcolumns-count3 tcolumns-count2'>")
         For Each R As DataRow In SessionBasket.MonitorRules.Rows
             html.Append("       <div>")
-            html.Append("           <div class='modCheckBox small s l'><input type='checkbox' id='rulesChk" & R("id") & "' name='rulesChk" & R("id") & "' onchange='kycRules(" & customerID & ",this, """ & R("id") & """)' value='1'" & If(kyc.WhiteListRules.Exists(Function(x) x.ID = R("id")), "", " checked") & "/><label for='rulesChk" & R("id") & "'>" & R("name") & "</label></div>")
+            html.Append("           <div class='modCheckBox small s l'><input type='checkbox' id='rulesChk" & R("id") & "' name='rulesChk" & R("id") & "' data-id='" & customerID & "' data-rid='" & R("id") & "' onchange='kycRules(" & customerID & ",this, """ & R("id") & """)' value='1'" & If(kyc.WhiteListRules.Exists(Function(x) x.ID = R("id")), "", " checked") & "/><label for='rulesChk" & R("id") & "'>" & R("name") & "</label></div>")
             html.Append("       </div>")
         Next
         html.Append("       </div>") 'end dcolumns-count2
         html.Append("   </div>") 'end kyc_catbox
         html.Append("</div>") 'end kyc-rules
         html.Append("<div id=""kyc-alerts"" class=""switch_tab_box"">")
+        html.Append("       <a href='javascript:void(0)' onclick='kycAlertsRevAll()' class='link-icon text-default fr mb-3'><svg class='icon-check-square-o'><use xlink:href='/Content/icons/icons.svg#icon-check-square-o'></use></svg> Mark Reviewed (All)</a>")
         html.Append("   <div class='grid_regular'>")
         html.Append("   <table class='styled cell-valignMiddle tlf modv2 collapsible wAction'>")
         html.Append("       <thead>")
@@ -862,7 +866,7 @@ Public Class siteKyc
         html.Append("       <div class='kycDelReject_r_w columns-count2'>")
         For Each R In SessionBasket.KYCRejectReasons.Rows
             i += 1
-            html.Append("       <div class='custom-checkbox mb-2'><input type='checkbox' id='rejectChk" & i & "' name='chkReject' value='" & R("id") & "'/><label for='rejectChk" & R("id") & "'>" & R("name") & If(Common.ConvertBoolean(R("lockAccount")), " *", "") & "</label></div>")
+            html.Append("       <div class='custom-checkbox mb-2'><input type='checkbox' onchange='kycTrackRR()' id='rejectChk" & i & "' name='chkReject' " & If(Common.ConvertBoolean(R("lockAccount")), "data-block", "") & " value='" & R("id") & "'/><label for='rejectChk" & R("id") & "'>" & R("name") & "</label></div>")
         Next
         html.Append("       </div>") 'end kycDelReject_r_w
         html.Append("       <div class='kycDetailReject_actb AlignCenter mt-4 mb-3'>")
@@ -891,7 +895,7 @@ Public Class siteKyc
         html.Append("           <td Class=""action align-vm"">" &
                     "                       <div class='gsContextMenu' onclick='gsContextMenu(this,event)'>
                                                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                                    <a class='gs_cm_item' href= ""javascript:void(0)"" onclick=""kycAlertsReview(" & CustomerID & ",this, " & rR("ruleid") & ")"">Mark Reviewed</a>
+                                                    <a class='gs_cm_item kyc_alert_revbtn' href= ""javascript:void(0)"" data-alertid='" & CustomerID & "' data-alertrid='" & rR("ruleid") & "' onclick=""kycAlertsReview(" & CustomerID & ",this, " & rR("ruleid") & ")"">Mark Reviewed</a>
                                                     <a class='gs_cm_item' href= ""javascript:void(0)"" onclick=""kycAlertsWList(" & CustomerID & ",this, " & rR("ruleid") & ")"">Whitelist</a>
                                                 </div>
                                             </div>" &

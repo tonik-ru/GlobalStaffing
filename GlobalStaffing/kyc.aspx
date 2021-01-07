@@ -107,6 +107,20 @@
             });
         }
 
+        function kycTrackRR() {
+            let rW = x0(".kycDelReject_r_w").querySelectorAll("input[type='checkbox']");
+            let blockInpt = x0("#blockAccount");
+            if (blockInpt) {
+                blockInpt.checked = false;
+                for (i = 0; i < rW.length; i++) {
+                    if (rW[i].getAttribute("data-block") != null && rW[i].checked) {
+                        blockInpt.checked = true;
+                        break;
+                    }
+                }
+            }
+        }
+
         function populateKYCInfo(ID) {
             let mainTbl = x0("#kycDTrans");
             if (mainTbl) {
@@ -179,8 +193,51 @@
         function kycRules(id,element, ruleID) {
             let active = 0;
             if (element.checked) { active = 1; }
-            loading ? loading.classList.add("visible") : void 0;
+            let rPr = element.closest(".modCheckBox");
+            rPr.classList.add("inlineLoad");
+            //loading ? loading.classList.add("visible") : void 0;
             postAjax('/api/Site/kycRuleSave', {type:"rule", id: id, ruleID: ruleID, value: active}, function (data) {
+                //loading ? loading.classList.remove("visible") : void 0;
+                rPr.classList.remove("inlineLoad");
+            }, function (data) {
+                //loading ? loading.classList.remove("visible") : void 0;
+                rPr.classList.remove("inlineLoad");
+                ajaxErrorMulti(data, true);
+            });
+        }
+
+        function kycRulesTglAll(element) {
+            let kycRules = x0("#kyc-rules").querySelectorAll("input[type='checkbox']");
+            let rSw = true;
+            let colID = [];
+            let colRID = [];
+            if (element.classList.contains("tgoff")) {
+                element.classList.remove("tgoff");
+            } else {
+                element.classList.add("tgoff");
+                rSw = false;
+            }
+            kycRules.forEach(function (krcb) {
+                krcb.checked = rSw;
+                colID.push(krcb.getAttribute("data-id"));
+                colRID.push(krcb.getAttribute("data-rid"));
+            });
+            let nrSW = 1;
+            if (rSw == false) {
+                nrSW = 0;
+            }
+            loading ? loading.classList.add("visible") : void 0;
+             postAjax('/api/Site/kycRuleSave', {type:"rule", id: colID[0], ruleID: colRID.join(","), value: nrSW}, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        } 
+
+        function kycAlertsReview(id,element, ruleID) {
+            loading ? loading.classList.add("visible") : void 0;
+            postAjax('/api/Site/kycRuleSave', {type:"alert", id: id, ruleID: ruleID, value: 1}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 //alert('done')
             }, function (data) {
@@ -189,11 +246,35 @@
             });
         }
 
-        function kycAlertsReview(id,element, ruleID) {
+        function kycAlertsRevAll() {
+            let kycAlertTgls = x0("#kyc-alerts").querySelectorAll(".kyc_alert_revbtn");
+            if (kycAlertTgls.length > 0) {
+                let colID = [];
+                let colRID = [];
+
+                kycAlertTgls.forEach(function (krcb) {
+                    colID.push(krcb.getAttribute("data-alertid"));
+                    colRID.push(krcb.getAttribute("data-alertrid"));
+                });
+
+                let obj = { 0: colID[0], 1: colRID.join(",") };
+                popIt("form", "single", 500, "Mark Reviewed", {
+                    text: "Are you sure you want to mark all alerts reviewed?",
+                    footlink: [{ name: langdict.gl_Confirm, onclick: "kycAlertsRevAllCnfrm(popItPassObject)" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                    passObject: obj
+                });
+            }
+        }
+
+        function kycAlertsRevAllCnfrm(obj) {
+            let id = obj[0];
+            let rules = obj[1];
             loading ? loading.classList.add("visible") : void 0;
-            postAjax('/api/Site/kycRuleSave', {type:"alert", id: id, ruleID: ruleID, value: 1}, function (data) {
+            postAjax('/api/Site/kycRuleSave', {type:"alert", id: id, ruleID: rules, value: 1}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                //alert('done')
+                overlayBoxClose();
+                let kycAlertsTbl = x0("#kyc-alerts");
+                kycAlertsTbl.style.display = "none";
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 ajaxErrorMulti(data, true);
