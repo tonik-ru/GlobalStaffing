@@ -159,7 +159,7 @@ Public Class BalanceTrackingHandler
                 Dim ec As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient()
                 Dim res As GlobalStaffingCrypto.ExchangeService.GetBalancesResult = ec.GetBalances(New GlobalStaffingCrypto.ExchangeService.GetBalancesRequest _
                                                                                                 With {.Exchange = exchangeID,
-                                                                                                      .ExchangeApi = New GlobalStaffingCrypto.ExchangeService.ExchangeApi With {.ApiKey = W.App.apiKey, .ApiSecret = W.App.SecretKey},
+                                                                                                      .ExchangeApi = New GlobalStaffingCrypto.ExchangeService.ExchangeApi With {.ApiKey = W.App.apiKey, .ApiSecret = W.App.SecretKey, .Email = W.App.Tag},
                                                                                                       .Proxy = New GlobalStaffingCrypto.ExchangeService.ProxyAccount With {.RawData = W.App.proxy}
                                                                                                 })
                 Dim changesMade As Boolean = False

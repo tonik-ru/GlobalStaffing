@@ -15,6 +15,7 @@ transferToItself	Cannot tfransfer money to itself
 tranferBetweenEx	Cannot transfer money between Exchanges
 amountMustBeMin	Amount must be greater than $11
 amountMustBeMin2	Transfer Amount must be greater than 11 or Minimum Balance must be defined
+coinmissing	Coin wasn't found
 amountRequired	Amount is required
 NameRequired	Name is required
 accountNameRequired	Account Name is required

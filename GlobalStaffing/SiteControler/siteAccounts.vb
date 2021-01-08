@@ -590,6 +590,8 @@ Public Class siteAccounts
         html.Append("   </select>")
         html.Append("</div>")
         html.Append("<button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-secondary d-none ml-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Add New") & "</button></div> </div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Tag") & ":</label><div class='col-sm-9'><input type='text' id='txtTag' name='txtTag' class='form-control' value='" & R("tag").ToString & "'/></div></div>")
+
         If SessionBasket.CurrentVisitor.User.SuperUser Then
             html.Append("<div class='form-group row cboLocked " & If(exchangeID <> eExchangeType.Binance, "d-none", "") & "'><Label Class='col-sm-3 col-form-label'>Coin Exchange:</label>
                             <div class='col-sm-9'>
@@ -1284,6 +1286,7 @@ Public Class siteAccounts
         Dim cboLocked = Val(ReqParams("cboLocked"))
         Dim cboUseIntermediate = Val(ReqParams("cboUseIntermediate"))
         Dim cboClearGas = Val(ReqParams("cboClearGas"))
+        Dim txtTag As String = Common.ConvertString(ReqParams("txtTag"))
         Dim cardExternalID As String = ""
         Dim groupID As Object = DBNull.Value
         Dim clearSecretKey As Boolean = False
@@ -1448,6 +1451,8 @@ Public Class siteAccounts
 
                 params.Add(New SqlParameter("@ClearGas", cboClearGas))
                 params.Add(New SqlParameter("@UseIntermediate", cboUseIntermediate))
+            ElseIf mode = "app" Then
+                params.Add(New SqlParameter("@tag", txtTag))
             End If
 
 

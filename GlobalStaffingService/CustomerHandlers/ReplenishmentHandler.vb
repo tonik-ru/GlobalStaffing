@@ -327,7 +327,7 @@ Public Class ReplenishmentHandler
 
                         res = client.GetBalances(New ExchangeService.GetBalancesRequest _
                                         With {.Exchange = ExchangeService.Exchange.Binance,
-                                                .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = R("apiKey"), .ApiSecret = secretKey},
+                                                .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = R("apiKey"), .ApiSecret = secretKey, .Email = "replenishHandler"},
                                                 .Proxy = New ExchangeService.ProxyAccount With {.RawData = R("proxy").ToString},
                                                 .ResolveDepositAddress = True
                                         })

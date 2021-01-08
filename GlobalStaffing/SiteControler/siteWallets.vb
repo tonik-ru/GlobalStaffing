@@ -902,94 +902,106 @@ Public Class siteWallets
             '******* below code assumes that customer fiat = USD.  and coinCode = USDC
             '********
 
-            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
-            Dim fromAmount As Decimal
-            If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
-                fromAmount = enterdAmount
-            Else
-                fromAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, enterdAmount).GetAwaiter.GetResult)
+            Dim CoinCurrency As CryptoCoin = Nothing
+            Try
+                CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
+            Catch
+            End Try
+
+            If CoinCurrency Is Nothing Then
+                errors.Add(New DataItem With {.ID = "cboCurrency", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "coinmissing")})
             End If
 
+            If errors.Count = 0 Then
+                Dim fromAmount As Decimal
+                If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
+                    fromAmount = enterdAmount
+                Else
+                    fromAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, enterdAmount).GetAwaiter.GetResult)
+                End If
 
-            Dim usdcAmount As Decimal
-            usdcAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, "USDC", fromAmount).GetAwaiter.GetResult())
 
-            If usdcAmount <= 11 Then
-                If WalletTo IsNot Nothing AndAlso (WalletFrom.CoinCode <> WalletTo.CoinCode OrElse WalletTo.Type = eAccountType.Exchange) Then
-                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
-                ElseIf ReqParams("hProfileID") <> "" Then
-                    Dim Profile As DestinationProfile = SessionBasket.Profiles.Select("id=" & ReqParams("hProfileID")).Select(Function(x) New DestinationProfile(x))(0)
-                    If ReservePoolMgr.ReserveType(Profile.Type, eTransactionType.Vendor, Profile.toAddress, WalletFrom.CoinCode, CoinCurrency.CoinCode, Profile.Anonymous, Profile.withdrawExchangeID) <> ReservePoolMgr.eReserveType.NoReserve Then
+                Dim usdcAmount As Decimal
+                usdcAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, "USDC", fromAmount).GetAwaiter.GetResult())
+
+                If usdcAmount <= 11 Then
+                    If WalletTo IsNot Nothing AndAlso (WalletFrom.CoinCode <> WalletTo.CoinCode OrElse WalletTo.Type = eAccountType.Exchange) Then
                         errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
-                    End If
-                End If
-            End If
-
-            Dim fees As Decimal = Val(ReqParams("hFee"))
-
-            If WalletFrom.Type = eAccountType.IncomeWallet Then
-                Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, fromAmount, fees)
-                If avail < 0 Then
-                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>" & LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsExt") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount))})
-                End If
-            Else
-                If (WalletTo Is Nothing OrElse WalletTo.Type <> eAccountType.IncomeWallet) AndAlso fees > 0 Then
-                    If WalletFrom.CoinCode.ToLower <> "btc" Then
-                        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, 0, fees)
-                        If avail < 0 Then
-                            errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(fees))})
+                    ElseIf ReqParams("hProfileID") <> "" Then
+                        Dim Profile As DestinationProfile = SessionBasket.Profiles.Select("id=" & ReqParams("hProfileID")).Select(Function(x) New DestinationProfile(x))(0)
+                        If ReservePoolMgr.ReserveType(Profile.Type, eTransactionType.Vendor, Profile.toAddress, WalletFrom.CoinCode, CoinCurrency.CoinCode, Profile.Anonymous, Profile.withdrawExchangeID) <> ReservePoolMgr.eReserveType.NoReserve Then
+                            errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
                         End If
                     End If
                 End If
-                If errors.Count = 0 Then
-                    Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, fromAmount, 0)
+
+                Dim fees As Decimal = Val(ReqParams("hFee"))
+
+                If WalletFrom.Type = eAccountType.IncomeWallet Then
+                    Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, fromAmount, fees)
                     If avail < 0 Then
                         errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>" & LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsExt") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount))})
                     End If
-                End If
-            End If
-
-            If WalletFrom.CoinCode.ToLower = "btc" Then
-                Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "BTC").Value
-                Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C)).GetAwaiter.GetResult())
-                Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
-                Dim neededAmount As Decimal
-                If CoinCurrency.CoinCode.ToLower <> "btc" Then
-                    neededAmount = CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USD", fromAmount).GetAwaiter.GetResult
-                    neededAmount = CoinRates.GetAmountFromFiatAsync("BTC", "USD", neededAmount).GetAwaiter.GetResult
                 Else
-                    neededAmount = fromAmount
+                    If (WalletTo Is Nothing OrElse WalletTo.Type <> eAccountType.IncomeWallet) AndAlso fees > 0 Then
+                        If WalletFrom.CoinCode.ToLower <> "btc" Then
+                            Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, 0, fees)
+                            If avail < 0 Then
+                                errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(fees))})
+                            End If
+                        End If
+                    End If
+                    If errors.Count = 0 Then
+                        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, fromAmount, 0)
+                        If avail < 0 Then
+                            errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount + avail) & If(CoinCurrency.isFiat, "", "<br/>" & LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsExt") & Common.FormatAmount(WalletFrom.CoinCode, fromAmount))})
+                        End If
+                    End If
                 End If
 
-                Dim btcFees As Decimal = Math.Round(CoinRates.GetAmountFromFiatAsync("BTC", "USD", GasMgr.NetworkFee(WalletFrom.CoinCode, eTransferSpeed.Normal)).GetAwaiter.GetResult, 8)
-                If neededAmount > coinAmount Then
-                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
-                ElseIf neededAmount > coinAmount - btcFees Then
-                    'todo need make warning
-                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsWFee") & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
-                End If
-            End If
+                If WalletFrom.CoinCode.ToLower = "btc" Then
+                    Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "BTC").Value
+                    Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C)).GetAwaiter.GetResult())
+                    Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
+                    Dim neededAmount As Decimal
+                    If CoinCurrency.CoinCode.ToLower <> "btc" Then
+                        neededAmount = CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USD", fromAmount).GetAwaiter.GetResult
+                        neededAmount = CoinRates.GetAmountFromFiatAsync("BTC", "USD", neededAmount).GetAwaiter.GetResult
+                    Else
+                        neededAmount = fromAmount
+                    End If
 
-            If errors.Count = 0 Then
-                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-                Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
+                    Dim btcFees As Decimal = Math.Round(CoinRates.GetAmountFromFiatAsync("BTC", "USD", GasMgr.NetworkFee(WalletFrom.CoinCode, eTransferSpeed.Normal)).GetAwaiter.GetResult, 8)
+                    If neededAmount > coinAmount Then
+                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
+                    ElseIf neededAmount > coinAmount - btcFees Then
+                        'todo need make warning
+                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFundsWFee") & coinAmount - btcFees & " " & CoinCurrency.CoinCode})
+                    End If
+                End If
+
+                If errors.Count = 0 Then
+                    Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                    Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
                                                                                                     New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
                                                                                                     New SqlParameter("@amount", usdcAmount)})
 
-                If tierDT.Rows(0).Item(0).ToString <> "" Then
-                    Dim requestLimit As String = ""
-                    If SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID Then
-                        requestLimit = " <a href='#' onclick='requestTierLimit()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "request tier increase") & "</a>"
+                    If tierDT.Rows(0).Item(0).ToString <> "" Then
+                        Dim requestLimit As String = ""
+                        If SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID Then
+                            requestLimit = " <a href='#' onclick='requestTierLimit()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "request tier increase") & "</a>"
+                        End If
+                        errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTierError") & LabelMgr.GetText(LabelMgr.eType.Err, tierDT.Rows(0).Item(0).ToString & requestLimit)})
                     End If
-                    errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTierError") & LabelMgr.GetText(LabelMgr.eType.Err, tierDT.Rows(0).Item(0).ToString & requestLimit)})
                 End If
-            End If
 
-            If errors.Count = 0 Then
-                Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "fundTransfer", usdcAmount, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"))
-                If errorResponse IsNot Nothing Then
-                    Return errorResponse
+                If errors.Count = 0 Then
+                    Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "fundTransfer", usdcAmount, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"))
+                    If errorResponse IsNot Nothing Then
+                        Return errorResponse
+                    End If
                 End If
+
             End If
         End If
 

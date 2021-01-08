@@ -275,6 +275,7 @@ Manage Cards	Manage Cards
 Bank Name	Bank Name
 Earn Interest Terms	Earn Interest Terms
 ArchivedWallets	Archived Wallet Addresses
+Tag	Tag
 
 Add Bank	Add Bank
 Add Wallet	Add Wallet

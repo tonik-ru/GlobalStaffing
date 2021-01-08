@@ -1912,7 +1912,8 @@ Public Class PendingTransactionHandler
                                 ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
                                     .Credentials = New ExchangeService.ExchangeApi With {
                                     .ApiKey = P.withdrawApiKey,
-                                    .ApiSecret = P.withdrawSecretKey
+                                    .ApiSecret = P.withdrawSecretKey,
+                                    .Email = "profile-" & P.ID
                                     },
                                 .Exchange = withdrawExchangeID,
                                 .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
@@ -1975,7 +1976,8 @@ Public Class PendingTransactionHandler
                             ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                             .Credentials = New ExchangeService.ExchangeApi With {
                                 .ApiKey = wFrom.App.apiKey,
-                                .ApiSecret = wFrom.App.SecretKey
+                                .ApiSecret = wFrom.App.SecretKey,
+                                .Email = wFrom.App.Tag
                                 },
                             .Exchange = wFrom.App.exchangeID,
                             .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
@@ -1985,7 +1987,8 @@ Public Class PendingTransactionHandler
                             ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                             .Credentials = New ExchangeService.ExchangeApi With {
                                 .ApiKey = wTo.App.apiKey,
-                                .ApiSecret = wTo.App.SecretKey
+                                .ApiSecret = wTo.App.SecretKey,
+                                .Email = wTo.App.Tag
                                 },
                             .Exchange = wTo.App.exchangeID,
                             .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
@@ -1997,7 +2000,8 @@ Public Class PendingTransactionHandler
                             ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
                             .Credentials = New ExchangeService.ExchangeApi With {
                                 .ApiKey = wTo.App.apiKey,
-                                .ApiSecret = wTo.App.SecretKey
+                                .ApiSecret = wTo.App.SecretKey,
+                                .Email = wTo.App.Tag
                                 },
                             .Exchange = wTo.App.exchangeID,
                             .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,

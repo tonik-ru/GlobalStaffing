@@ -295,7 +295,7 @@
                                     <div class="fl cl w50">
                                         <label>System</label>
                                         <%If AllowUsers Then %><a class="dropdown-item" href="/NewCustomer">New Customer</a><%End if%>
-                                        <%If IsSuperUser Then %><a class="dropdown-item" href="/KYC">KYCs</a><%End if%>
+                                        <%If IsSuperUser Then %><a class="dropdown-item" href="/KYC">Compliance</a><%End if%>
                                         <%If IsSuperUser Then %><a class="dropdown-item" href="/Reserves">Reserves</a><%End if%>
                                         <%If IsSuperUser Then %><a class="dropdown-item" href="Exchanges">Exchanges</a><%End if%>
                                         <a class="dropdown-item" href="/Proxies">Proxies</a>
