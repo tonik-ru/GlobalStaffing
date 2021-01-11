@@ -910,7 +910,7 @@ Public Class siteAccounts
             html.Append("<input type='hidden' id='chkBalance' name='chkBalance' value='1'/>")
         End If
         If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
-            html.Append("<div class='form-group row'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pin on Dashbard") & ":</label>")
+            html.Append("<div class='form-group row'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pin on Dashboard") & ":</label>")
             html.Append("<div class='col-9 modCheckBoxesWrp'>")
             html.Append("   <div class='modCheckBox fl cn mfr'><input type='checkbox' id='chkPinned' name='chkPinned' value='1'" & If(W.Favorite, " checked='checked' ", "") & "/><label for='chkPinned'></label></div>")
             html.Append("</div></div>")
