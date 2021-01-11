@@ -70,14 +70,17 @@
         if (isScrolling || (e.eventType != 2 && e.eventType != 4)) {
             return;
         }
+
+        if (x0('.gsContextMenu.active')) {
+            gsContextMenuClose();
+        }
+        
         el_bodyContent.classList.remove('animate');
         var percentage = 100 / slideCount * e.deltaX / window.innerWidth;
         var transformPercentage =  percentage - 100 / slideCount * activeSlide; // NEW
-
         
         el_bodyContent.style.transform = 'translateX( ' + transformPercentage + '% )';
-        
-        
+                
         if( e.isFinal ) { // NEW: this only runs on event end
             el_bodyContent.classList.add('animate');
             if( percentage < -15 ) {
@@ -89,8 +92,7 @@
             }      
             else
             goToSlide( activeSlide );
-        }    
-        
+        }   
       });
       
     // NEW: function that changes the slide
@@ -117,9 +119,6 @@
         }
 
     };
-
-    
-
 
     // fingerHammer.on('pan', function (event) {
     //     if (isScrolling) {

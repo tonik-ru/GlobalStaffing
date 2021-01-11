@@ -1538,10 +1538,10 @@ function gsContextMenu(element, event) {
                 context.append("<div id='gs_mob_close'></div>");
                 cb.addClass("active");
                 /* fix mobile context menu because of transform change on screen swipes */
-                //if (isMobile) {
-                //    const contentFrameTop = contentFrame.getBoundingClientRect().top;
-                //    context[0].style.cssText = `top: ${window.innerHeight - contentFrameTop - context.height()}px !important; left: 100vw !important;`;
-                //}
+                if (isMobile) {
+                   const contentFrameTop = contentFrame.getBoundingClientRect().top;
+                   context[0].style.cssText = `top: ${window.innerHeight - contentFrameTop - context.height()}px !important; left: 100vw !important;`;
+                }
                 $('.mBar').hide();
             }
             if (!isMobile && !isDropDown && !isSearch && !isHover) {
