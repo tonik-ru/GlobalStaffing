@@ -1540,7 +1540,7 @@ function gsContextMenu(element, event) {
                 /* fix mobile context menu because of transform change on screen swipes */
                 if (isMobile) {
                    const contentFrameTop = contentFrame.getBoundingClientRect().top;
-                   context[0].style.cssText = `top: ${window.innerHeight - contentFrameTop - context.height()}px !important; left: 100vw !important;`;
+                   context[0].style.cssText = `top: ${window.innerHeight - contentFrameTop - context.outerHeight()}px !important; left: 100vw !important;`;
                 }
                 $('.mBar').hide();
             }

@@ -67,12 +67,9 @@
     });
 
     sliderManager.on('pan', function( e ) {
-        if (isScrolling || (e.eventType != 2 && e.eventType != 4)) {
-            return;
-        }
 
-        if (x0('.gsContextMenu.active')) {
-            gsContextMenuClose();
+        if (x0('.gsContextMenu.active') || isScrolling || (e.eventType != 2 && e.eventType != 4)) {
+            return;
         }
         
         el_bodyContent.classList.remove('animate');
@@ -80,7 +77,7 @@
         var transformPercentage =  percentage - 100 / slideCount * activeSlide; // NEW
         
         el_bodyContent.style.transform = 'translateX( ' + transformPercentage + '% )';
-                
+
         if( e.isFinal ) { // NEW: this only runs on event end
             el_bodyContent.classList.add('animate');
             if( percentage < -15 ) {
