@@ -245,20 +245,13 @@ Public Class PendingTransactionHandler
         If receipt = eTransactionStatus.Cancelled Then
             detail = T.Details.FirstOrDefault(Function(x) String.Compare(x.txID, txID, True) = 0)
             If detail IsNot Nothing AndAlso detail.id > 0 Then
-                Dim pDetail As New List(Of SqlParameter)
-                pDetail.Add(New SqlParameter("@id", detail.id))
-                pDetail.Add(New SqlParameter("@status", 1))
-                Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
-
+                Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Pending, detail).ConfigureAwait(False)
                 T.Details.Remove(detail)
             End If
         ElseIf receipt = eTransactionStatus.Complete Then
             detail = T.Details.FirstOrDefault(Function(x) String.Compare(x.txID, txID, True) = 0)
             If detail IsNot Nothing AndAlso detail.id > 0 Then
-                Dim pDetail As New List(Of SqlParameter)
-                pDetail.Add(New SqlParameter("@id", detail.id))
-                pDetail.Add(New SqlParameter("@status", 2))
-                Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
+                Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Complete, detail).ConfigureAwait(False)
             End If
         End If
 
@@ -1038,12 +1031,7 @@ Public Class PendingTransactionHandler
             'End If
             If newConfirmStatus <> eTransactionStatus.Processing Then
                 Dim detail = T.Details.LastOrDefault(Function(x) String.Compare(x.txID, T.txID, True) = 0)
-                If detail IsNot Nothing Then
-                    Dim pDetail As New List(Of SqlParameter)
-                    pDetail.Add(New SqlParameter("@id", detail.id))
-                    pDetail.Add(New SqlParameter("@status", If(newConfirmStatus = eTransactionStatus.Cancelled, 1, 2)))
-                    Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
-                End If
+                Await SaveTransactionDetailStatus(CN, newConfirmStatus, detail)
             End If
 
             If T.fromCoinCode = T.toCoinCode Then
@@ -1139,6 +1127,26 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
+    Public Shared Async Function SaveTransactionDetailStatus(CN As SqlConnection, newConfirmStatus As eTransactionStatus, detail As TransactionDetail) As Task
+        If detail IsNot Nothing Then
+            Dim pDetail As New List(Of SqlParameter)
+
+            If newConfirmStatus = eTransactionStatus.Complete Then
+                Dim coin = (Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)).FirstOrDefault(Function(x) x.CoinCode.ToLower = detail.fromCoinCode.ToLower)
+
+                Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(detail.txID, coin).ConfigureAwait(False)
+                Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", detail.FiatCode, details.gasUsedEth).ConfigureAwait(False)
+
+                pDetail.Add(New SqlParameter("@gasUsed", details.gasUsedEth))
+                pDetail.Add(New SqlParameter("@gasFiat", gasUsedFiat))
+            End If
+
+            pDetail.Add(New SqlParameter("@id", detail.id))
+            pDetail.Add(New SqlParameter("@status", If(newConfirmStatus = eTransactionStatus.Cancelled, 1, 2)))
+            Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
+        End If
+    End Function
+
     Private Async Function GetIntermediateTransaction(transactionID As Integer) As Task(Of DataTable)
         SubTask.Enter("GetIntermediateTransaction")
         Try
@@ -1181,12 +1189,7 @@ Public Class PendingTransactionHandler
             'End If
             If newConfirmStatus <> eTransactionStatus.Processing Then
                 Dim detail = T.Details.LastOrDefault(Function(x) String.Compare(x.txID, info.it.txID, True) = 0)
-                If detail IsNot Nothing Then
-                    Dim pDetail As New List(Of SqlParameter)
-                    pDetail.Add(New SqlParameter("@id", detail.id))
-                    pDetail.Add(New SqlParameter("@status", If(newConfirmStatus = eTransactionStatus.Cancelled, 1, 2)))
-                    Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
-                End If
+                Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, If(newConfirmStatus = eTransactionStatus.Cancelled, eTransactionStatus.Pending, eTransactionStatus.Complete), detail).ConfigureAwait(False)
             End If
 
 

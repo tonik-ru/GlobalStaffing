@@ -32,9 +32,9 @@ Public Class AdjustTransactionHandler
             If T IsNot Nothing Then
                 If T.blockNum > 0 Then
                     If T.ConfirmStatus = eTransactionStatus.Cancelled Then
-                        Await SetStatus(D.id, 1).ConfigureAwait(False)
+                        Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Cancelled, D)
                     Else
-                        Await SetStatus(D.id, 2).ConfigureAwait(False)
+                        Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Complete, D)
                     End If
                 Else
                     Dim pk As String = Nothing, sk As String = Nothing
@@ -165,7 +165,7 @@ Public Class AdjustTransactionHandler
                     'транзакция не найдена на блокчейне
                     If D.dt.AddDays(3) < Now Then
                         ' Транзакция висит уже неделю - отменяем
-                        Await SetStatus(D.id, 1).ConfigureAwait(False)
+                        Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Cancelled, D)
                     End If
                 Else
 
@@ -182,18 +182,11 @@ Public Class AdjustTransactionHandler
             Dim coin As GlobalStaffingCrypto.CryptoCoin = CoinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = det.fromCoinCode.ToLower)
             Dim T = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, det.txID).ConfigureAwait(False)
             If T IsNot Nothing AndAlso T.BlockNumber > 0 Then
-                Await SetStatus(det.id, 2).ConfigureAwait(False)
+                Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Complete, det).ConfigureAwait(False)
                 Return
             End If
         Next
 
-    End Function
-
-    Private Async Function SetStatus(ID As Integer, status As Integer) As Task
-        Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@id", ID))
-        pList.Add(New SqlParameter("@status", status))
-        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pList.ToArray).ConfigureAwait(False)
     End Function
 
     Private Async Function SetError(ID As Integer, text As String) As Task

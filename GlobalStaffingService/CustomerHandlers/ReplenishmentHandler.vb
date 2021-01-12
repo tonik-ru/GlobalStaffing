@@ -70,8 +70,8 @@ Public Class ReplenishmentHandler
             Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(toAddress, ethcoin).ConfigureAwait(False) - reserve) / CDec(Math.Pow(10, ethcoin.Decimals))
             fiatAmount = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethBalance).ConfigureAwait(False)
         End If
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         If replenishment.LowLimit <= 0 OrElse fiatAmount < replenishment.LowLimit Then
-            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, replenishment.AmountFiat).ConfigureAwait(False)
             If originalToAddress.ToLower <> replenishment.FromAddress.ToLower Then
                 Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
@@ -102,22 +102,11 @@ Public Class ReplenishmentHandler
                 Dim receipt = Await PendingTransactionHandler.WaitReceipt(CN, result.TxID, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), True, "").ConfigureAwait(False)
                 If receipt = GlobalStaffing.eTransactionStatus.Complete Then
                     Dim detail = T.Details?.LastOrDefault(Function(x) x.transactionID = T.id AndAlso x.intermediateID = tiID AndAlso x.reserveID = trID AndAlso x.investID = iID AndAlso x.isGas)
-                    If detail IsNot Nothing Then
-                        Dim pDetail As New List(Of SqlParameter)
-                        pDetail.Add(New SqlParameter("@id", detail.id))
-                        pDetail.Add(New SqlParameter("@status", 2))
-                        Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
-                    End If
-
+                    Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, GlobalStaffing.eTransactionStatus.Complete, detail).ConfigureAwait(False)
                     Return result.TxID
                 ElseIf receipt = GlobalStaffing.eTransactionStatus.Cancelled Then
                     Dim detail = T.Details?.LastOrDefault(Function(x) x.transactionID = T.id AndAlso x.intermediateID = tiID AndAlso x.reserveID = trID AndAlso x.investID = iID AndAlso x.isGas)
-                    If detail IsNot Nothing Then
-                        Dim pDetail As New List(Of SqlParameter)
-                        pDetail.Add(New SqlParameter("@id", detail.id))
-                        pDetail.Add(New SqlParameter("@status", 1))
-                        Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
-                    End If
+                    Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, GlobalStaffing.eTransactionStatus.Pending, detail).ConfigureAwait(False)
 
                     Return Nothing
                 End If
@@ -127,13 +116,7 @@ Public Class ReplenishmentHandler
         Else
             If T IsNot Nothing AndAlso T.Details IsNot Nothing Then
                 Dim detail = T.Details?.LastOrDefault(Function(x) x.transactionID = T.id AndAlso x.intermediateID = tiID AndAlso x.reserveID = trID AndAlso x.investID = iID AndAlso x.isGas)
-                If detail IsNot Nothing Then
-                    Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-                    Dim pDetail As New List(Of SqlParameter)
-                    pDetail.Add(New SqlParameter("@id", detail.id))
-                    pDetail.Add(New SqlParameter("@status", 2))
-                    Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
-                End If
+                Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, GlobalStaffing.eTransactionStatus.Complete, detail).ConfigureAwait(False)
             End If
             Return "skip"
         End If

@@ -65,9 +65,9 @@ Public Class IntermediateBalanceHandler
 
                     Dim usdBalance As Decimal = Await CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", bal).ConfigureAwait(False)
 
-                    If coin.CoinCode.ToLower <> "btc" AndAlso usdBalance > 1 AndAlso ip.lastTransaction.AddDays(2) < Now Then
+                    If coin.CoinCode.ToLower <> "btc" AndAlso usdBalance > 10 AndAlso ip.lastTransaction.AddDays(2) < Now Then
                         Await SendFunds(CN, ip, bal, coin).ConfigureAwait(False)
-                    ElseIf coin.CoinCode.ToLower = "btc" AndAlso usdBalance > 5 AndAlso ip.lastTransaction.AddDays(2) < Now Then
+                    ElseIf coin.CoinCode.ToLower = "btc" AndAlso usdBalance > 20 AndAlso ip.lastTransaction.AddDays(2) < Now Then
                         Await SendFunds(CN, ip, bal, coin).ConfigureAwait(False)
                     End If
                 End If

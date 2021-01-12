@@ -23,6 +23,7 @@ Public Class TransactionDetail
     Public Property privateKeyID As String
     Public Property signerKeyID As String
     Public Property Status As Boolean?
+    Public Property FiatCode As String
 
     Public Sub New()
     End Sub
@@ -33,6 +34,7 @@ Public Class TransactionDetail
     End Sub
     Public Sub New(R As DataRow)
         id = R("id")
+        FiatCode = R("fiatCode").ToString
         transactionID = Val(R("transactionID").ToString)
         intermediateID = Val(R("intermediateID").ToString)
         reserveID = Val(R("reserveID").ToString)

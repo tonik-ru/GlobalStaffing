@@ -198,13 +198,7 @@ Public Class RefundWalletHandler
             If status <> eTransactionStatus.Processing Then
                 If status = eTransactionStatus.Complete Then
                     Dim detail = tx.Details.LastOrDefault(Function(x) String.Compare(x.txID, tx.refundTxID, True) = 0)
-                    If detail IsNot Nothing Then
-                        Dim pDetail As New List(Of SqlParameter)
-                        pDetail.Add(New SqlParameter("@id", detail.id))
-                        pDetail.Add(New SqlParameter("@status", If(status = eTransactionStatus.Cancelled, 1, 2)))
-                        Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
-                    End If
-
+                    Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, If(status = eTransactionStatus.Cancelled, eTransactionStatus.Pending, eTransactionStatus.Complete), detail).ConfigureAwait(False)
 
                     Await PendingTransactionHandler.SendGasToReserve(PendingTransactionHandler.RefundReplenishment, RefundWallet, RefundWalletPrivateKey, Nothing, refundWalletPrivateKeyID, Nothing, Coin.CoinCode, CustomerID, CN).ConfigureAwait(False)
                     Dim newInvoice As New GlobalStaffing.Invoice() With {

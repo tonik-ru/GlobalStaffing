@@ -1066,37 +1066,42 @@ Public Class siteKyc
     Public Shared Function RuleSave(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim id As Integer = ReqParams("id"),
-                ruleID As Integer = ReqParams("ruleID"),
+                ruleIDs As String = ReqParams("ruleID"),
                 value As Integer = ReqParams("value"),
                 type As String = ReqParams("type")
 
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@customerId", id))
-        params.Add(New SqlParameter("@ruleId", ruleID))
-        If type = "rule" Then
-            If value = 0 Then
-                params.Add(New SqlParameter("@whitelistBy", SessionBasket.CurrentVisitor.User.ID))
-            Else
-                params.Add(New SqlParameter("@whitelistBy", -1))
+        For Each ruleID As Integer In Split(ruleIDs, ",").Select(Function(x) Val(x))
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@customerId", id))
+            params.Add(New SqlParameter("@ruleId", ruleID))
+            If type = "rule" Then
+                If value = 0 Then
+                    params.Add(New SqlParameter("@whitelistBy", SessionBasket.CurrentVisitor.User.ID))
+                Else
+                    params.Add(New SqlParameter("@whitelistBy", -1))
+                End If
+            ElseIf type = "alert" Then
+                params.Add(New SqlParameter("@reviewBy", SessionBasket.CurrentVisitor.User.ID))
             End If
-        ElseIf type = "alert" Then
-            params.Add(New SqlParameter("@reviewBy", SessionBasket.CurrentVisitor.User.ID))
-        End If
 
-        Dim CN As SqlConnection = SessionBasket.CN
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomerMonitorRule", params.ToArray)
+            Dim CN As SqlConnection = SessionBasket.CN
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomerMonitorRule", params.ToArray)
+        Next
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         If type = "alert" Then
             Dim DS As DataSet = SessionBasket.MonitorAlerts(id)
-            Dim R As DataRow = DS.Tables("Rule").Select("id = " & ruleID)(0)
-            Dim rows As DataRow() = R.GetChildRows("Transactions")
+            For Each ruleID As Integer In Split(ruleIDs, ",").Select(Function(x) Val(x))
+                Dim R As DataRow = DS.Tables("Rule").Select("id = " & ruleID)(0)
+                Dim rows As DataRow() = R.GetChildRows("Transactions")
 
-            R("reviewDate") = Now
-            R("reviewBy") = SessionBasket.CurrentVisitor.User.ID
+                R("reviewDate") = Now
+                R("reviewBy") = SessionBasket.CurrentVisitor.User.ID
+
+                res.Content = New StringContent(AlertRow(id, R, rows))
+            Next
             SessionBasket.MonitorAlerts(id) = DS
 
-            res.Content = New StringContent(AlertRow(id, R, rows))
         End If
         Return res
     End Function
