@@ -1666,7 +1666,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 
     /* Page Pan Structure */
     body:not(.altStyle) #contentFrame { width: 300vw !important; position: absolute; transform: translateX(-100vw);  min-height: calc(100vh - 108px); overflow: hidden;}
-    body:not(.altStyle) #contentFrame.animate { transition: all 0.35s; }
+    body:not(.altStyle) #contentFrame.animate { transition: all 0.25s; }
     body:not(.altStyle) #contentFrame > div { overflow: visible; width: 100vw; min-height: calc(100vh - 108px); float: left; clear: none; }
 
 

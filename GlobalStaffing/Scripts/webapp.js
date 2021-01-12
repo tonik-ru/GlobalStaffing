@@ -1439,7 +1439,14 @@ function gsContextMenu(element, event) {
         let navigating = false;
         let enter = false;
         let allowClick = true;
+        var isPopup = false;
         const cusCount = cb.attr('data-customers-count') ? parseInt(cb.attr('data-customers-count'), 10) : 0;
+
+        if (cb.closest(".OverlayBox").length > 0) {
+            isPopup = true;
+        } else if (cb.closest(".s2fa_box").length > 0) {
+            isPopup = true;
+        }
 
         if (event != null && (event.code == "ArrowLeft" || event.code == "ArrowRight")) { return false; }
             if (event != null && event.code == "Enter") {
@@ -1538,7 +1545,7 @@ function gsContextMenu(element, event) {
                 context.append("<div id='gs_mob_close'></div>");
                 cb.addClass("active");
                 /* fix mobile context menu because of transform change on screen swipes */
-                if (isMobile) {
+                if (isMobile && !isPopup) {
                    const contentFrameTop = contentFrame.getBoundingClientRect().top;
                    context[0].style.cssText = `top: ${window.innerHeight - contentFrameTop - context.outerHeight()}px !important; left: 100vw !important;`;
                 }
