@@ -71,7 +71,11 @@
 
         sliderManager.on('pan', function( e ) {
 
-            if (x0('.gsContextMenu.active') || isScrolling || (e.eventType != 2 && e.eventType != 4)) {
+            if (x0('.gsContextMenu.active') 
+            || isScrolling 
+            || (e.eventType != 2 && e.eventType != 4)
+            || (e.additionalEvent === 'panright' && activeSlide === 0)
+            || (e.additionalEvent === 'panleft' && activeSlide === slideCount - 1)) {
                 return;
             }
         
@@ -108,9 +112,8 @@
                 activeSlide = number;
        
             var percentage = -( 100 / slideCount ) * activeSlide;
-            var cssText = el_bodyContent.style.cssText.replace(/transform.*;/, '');
-            el_bodyContent.style.cssText = cssText + 'transform: translateX(' + percentage + '%); height: '+ getComputedStyle(el_bodyContent.children[activeSlide]).height;
-       
+            var cssText = el_bodyContent.style.cssText.replace(/transform.*?;/, '');
+            el_bodyContent.style.cssText = cssText + 'transform: translateX(' + percentage + '%);';
 
             // Loading Hamburger Menu
             if (activeSlide == 0) {
@@ -120,8 +123,22 @@
                     hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
                 }
             }
-
         };
+        
+        // let ts;
+        // $(window).on('touchstart', function(e) {
+        //     const activeMenu = x0('.gsContextMenu.active');
+        //     if (activeMenu) {
+        //         ts = e.originalEvent.touches[0].clientY;
+        //         $(window).on('touchmove', function(e) {
+        //             const tm = e.originalEvent.changedTouches[0].clientY;
+        //             const menu = activeMenu.querySelector('.gs_cmw');
+        //             const menuTop = getComputedStyle(menu).top;
+        //             var cssText = menu.style.cssText.replace(/top.*?;/, '');
+        //             menu.style.cssText = cssText + 'top: ' + (parseFloat(menuTop) + (ts - tm)) + 'px !important;';
+        //         });
+        //     }
+        // });
 
         // fingerHammer.on('pan', function (event) {
         //     if (isScrolling) {
