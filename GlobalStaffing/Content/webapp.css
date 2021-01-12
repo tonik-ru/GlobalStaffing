@@ -1671,7 +1671,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 
     /* Page Pan Structure */
     body:not(.altStyle) #contentFrame { width: 300vw !important; position: absolute; transform: translateX(-100vw);  min-height: calc(100vh - 108px); overflow: hidden;}
-    body:not(.altStyle) #contentFrame:before { content: ""; display: block; width: calc(100vw + 100px); height: 400px; border-radius: 100%; position: absolute; top: -210px; left: calc(50% - 50vw - 50px); background: #1451BB; }
+    body:not(.altStyle) #contentFrame:before { content: ""; display: block; width: calc(100vw + 200px); height: 400px; border-radius: 100%; position: absolute; top: -210px; left: calc(50% - 50vw - 100px); background: #1451BB; }
     body:not(.altStyle) #contentFrame.animate { transition: all 0.25s; }
     body:not(.altStyle) #contentFrame > div { overflow: visible; width: 100vw; min-height: calc(100vh - 108px); float: left; clear: none; }
 
