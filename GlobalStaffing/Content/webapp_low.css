@@ -925,7 +925,7 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     .tbl_row_focused tr.gridRowToggled td:first-of-type { border-top-left-radius: 5px; }
     .tbl_row_focused tr.gridRowToggled td:last-of-type { border-top-right-radius: 5px; }
     .tbl_row_focused tr.tempTR { -webkit-animation: shadowbiganimate 0.4s forwards ease; animation: shadowbiganimate 0.4s forwards ease; position: relative; z-index: 5; }
-    .grid_regular .gridRowToggled .gsContextMenu, .gridRowToggled td.action .gsContextMenu { background: #EFF2F8;}
+    .grid_regular .gridRowToggled .gsContextMenu, .gridRowToggled td.action .gsContextMenu { background: var(--menu-button-bg);}
 
 
     /* ANIMATIONS */
