@@ -95,22 +95,13 @@ Partial Public Class SiteMaster
     Protected WithEvents hLocale As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
-    '''divAvailableFunds control.
+    '''desktopHeader control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents divAvailableFunds As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
-    '''menu control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents menu As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    Protected WithEvents desktopHeader As Global.System.Web.UI.WebControls.PlaceHolder
     
     '''<summary>
     '''hpLogin control.
@@ -120,6 +111,15 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hpLogin As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''mobileHeader control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents mobileHeader As Global.System.Web.UI.WebControls.PlaceHolder
     
     '''<summary>
     '''divError control.

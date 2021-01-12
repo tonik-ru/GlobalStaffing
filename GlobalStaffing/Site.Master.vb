@@ -106,18 +106,12 @@ Public Class SiteMaster
             End If
 
             WelcomeText = SessionBasket.CurrentVisitor?.User?.Fname
+            Dim showAvFunds As Boolean = False
+            Dim showMenu As Boolean = False
+            Dim available As Decimal = 0
             If WelcomeText <> "" AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer IsNot Nothing Then
-                'If(SessionBasket.CurrentVisitor?.Customers.Count > 1, "<a href='/?switchcompany=1' class='logoff'>Switch Account</a>", "") &
-                '                "<a href='/?logoff=1' class='logoff'>Logoff</a></div>"
-                'Dim total As Decimal = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Sum(Function(W) SessionBasket.AvailableFunds(W.Address, W.CoinCode))
-                Dim available As Decimal = SessionBasket.AvailableFunds
-                Dim availText As String
+                available = SessionBasket.AvailableFunds
                 Dim customersCount = SessionBasket.CurrentVisitor?.Customers.Count
-                'If total <> available Then
-                'availText = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")"
-                'Else
-                availText = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>"
-                'End If
 
                 If SessionBasket.CurrentVisitor?.Customers.Count > 1 Then
                     isCompany = True
@@ -139,13 +133,8 @@ Public Class SiteMaster
                                            "</a>"
                 WelcomeText = "<div id='WelcomeName'>" & userAction & "</div>"
                 'phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
-                divAvailableFunds.InnerHtml = "<span class='span_hdr_avLbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Balance") & ": </span><span class='span_hdr_funds'>" & availText & "</span>" &
-                "<a href='/Deposits' class='hdr_depo_icn d-none' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & "'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
-                'divAvailableFundsHam.InnerHtml = "" & LabelMgr.GetText(LabelMgr.eType.Label, "Available") & ": <span class='span_hdr_funds'>" & availText & "</span>" &
-                '"<a href='/Deposits' class='hdr_depo_icn d-none' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & "'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
-                divAvailableFunds.Visible = True
-                'divAvailableFundsHam.Visible = True
-                menu.Visible = True
+                showAvFunds = True
+                showMenu = True
 
                 If SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse IsSuperUser Then
                     hamAdditional &= "<a href='/Users'>Users</a><a href='/NewCustomer'>New Customer</a>"
@@ -192,14 +181,108 @@ Public Class SiteMaster
 
             Else
                 WelcomeText = "<a Class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
-                divAvailableFunds.Visible = False
-                'divAvailableFundsHam.Visible = False
-                menu.Visible = False
+                showMenu = False
                 hkyc.Value = ""
             End If
 
             If SessionBasket.CurrentVisitor?.User?.Fname = "" AndAlso Page.Title = "Home Page" Then
                 hpLogin.Visible = True
+            End If
+
+            Dim headerHTML As New StringBuilder
+
+
+            headerHTML.Append("<header Class='main_hdr'>")
+            headerHTML.Append("     <div Class='container'>")
+            headerHTML.Append("         <div Class='main_hdrInr'>")
+            headerHTML.Append("             <div Class='hdr_logo'><div Class='logowrp'><a href='~/'><img src='" & ThemePath & "logo.png' /></a></div></div>")
+            headerHTML.Append("             <div Class='hdr_user'>
+				                                <span Class='hdr_userName df flex-vm flex-hc " & If(isCompany, "isCmpny", "") & "'>
+				                                    " & WelcomeText & "
+				                                </span>")
+            If showAvFunds Then
+                headerHTML.Append("                 <span id='divAvailableFunds' Class='divAvailableFunds'><span class='span_hdr_avLbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Balance") & ": </span><span class='span_hdr_funds'><a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a></span>" &
+                                                    "<a href='/Deposits' class='hdr_depo_icn d-none' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & "'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a></span>")
+            End If
+            headerHTML.Append("             </div>")
+            headerHTML.Append("")
+            headerHTML.Append("         </div>") 'end main_hdrInr
+            headerHTML.Append("     </div>") 'end container
+            headerHTML.Append("     <div Class='main_nav_wrp'>")
+            headerHTML.Append("         <div Class='container'>")
+            If showMenu Then
+                headerHTML.Append("<nav Class='main_nav' id='menu' >")
+                headerHTML.Append("     <div Class='nav_item hamNavItm'><a href = 'javascript:void(0)' Class='hamTgl' onclick='ham()'><span></span><span></span></a></div>")
+                if AllowInvoices then
+                headerHTML.Append("<div Class='nav_item'><a href = '/Wallets'>"& LabelMgr.GetText(LabelMgr.eType.Label, "Dashboard") &"</a></div>")
+                End If
+                if AllowTransfer Then
+                    headerHTML.Append("<div Class='nav_item'>")
+                    headerHTML.Append("<a href='javascript:void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay & Transfer") & " <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
+                    headerHTML.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
+                    headerHTML.Append("    <a Class='dropdown-item' href='/Pay/Bill'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay Bills") & "</a>")
+                    headerHTML.Append("    <a Class='dropdown-item' href='/Wallets?tb=1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Funds") & "</a>")
+                    headerHTML.Append("    <a Class='dropdown-item' href='/Pay/Withdraw'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Withdraw To Bank") & "</a>")
+                    headerHTML.Append("   <a Class='dropdown-item' href='/Pay/Wire'>"& LabelMgr.GetText(LabelMgr.eType.Label, "Send Wire Transfer") &"</a>")
+                    headerHTML.Append("</div>")
+                    headerHTML.Append("</div>")
+                End If
+                if AllowTransfer OrElse AllowDepositSchedule Then
+                    headerHTML.Append("<div Class='nav_item'>")
+                    headerHTML.Append("<a href = 'javascript: Void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & " <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
+                    headerHTML.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
+                    If AllowTransfer Then
+                    headerHTML.Append("<a class= 'dropdown-item' href='/Deposits'>"& LabelMgr.GetText(LabelMgr.eType.Label, "Onetime Deposit") &"</a>")
+                    End If
+                    if AllowDepositSchedule then
+                        headerHTML.Append("<a class= 'dropdown-item' href='/DepositSchedule'>"& LabelMgr.GetText(LabelMgr.eType.Label, "Recurring Deposits") &"</a>")
+                    End If
+                    headerHTML.Append("</div>")
+                    headerHTML.Append("</div>")
+                End If
+                if AllowRecipient then
+                    headerHTML.Append("<div Class='nav_item'><a href = '/Recipient'> "& LabelMgr.GetText(LabelMgr.eType.Label, "Recipients") &" </a></div>")
+                End If
+                if AllowTransfer Then
+                    headerHTML.Append("<div Class='nav_item'><a href='javascript: Void(0)' onclick='redirectStorage(""/Accounts"", ""search"", ""1"")'>"& LabelMgr.GetText(LabelMgr.eType.Label, "Accounts") &"</a></div>")
+                End If
+                if AllowProfiles AndAlso AllowTransfer then
+                headerHTML.append("<div Class='nav_item'><a href = '/GiftCards'>"& LabelMgr.GetText(LabelMgr.eType.Label, "Gift Cards") &"</a></div>")
+                End If
+                if IsMaster Then
+                    headerHTML.Append(" <div Class='nav_item'>")
+                    headerHTML.Append("         <a href='javascript:void(0)'>Backoffice <svg Class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
+                    headerHTML.Append("         <div Class='nav_itemMega borderRadius animated animated-fast fadeIn col-2'>")
+                    headerHTML.Append("             <div Class='dt w100'>")
+                    headerHTML.Append("                 <div Class='fl cl w50'>")
+                    headerHTML.Append("                     <Label>System</label>")
+                    If AllowUsers Then
+                        headerHTML.Append("                 <a class= 'dropdown-item' href='/NewCustomer'>New Customer</a>")
+                    End If
+                    If IsSuperUser Then
+                        headerHTML.Append("                 <a class= 'dropdown-item' href='/KYC'>Compliance</a>")
+                        headerHTML.Append("                 <a class= 'dropdown-item' href='/Reserves'>Reserves</a>")
+                        headerHTML.Append("                 <a class= 'dropdown-item' href='Exchanges'>Exchanges</a>")
+                    End If
+                    headerHTML.Append("                     <a Class='dropdown-item' href='/Proxies'>Proxies</a>")
+                    headerHTML.Append("                     <a Class='dropdown-item' href='/blockedips'>Blocked IPs</a>")
+                    headerHTML.Append("                     <a Class='dropdown-item' href='/ReportAdhoc'>Reports</a>")
+                    headerHTML.Append("                 </div>") 'end fl cl w50
+                    headerHTML.Append("                 <div Class='fl cr w50'><label>Operation</label><a Class='dropdown-item' href='/Cashflow'>Cashflow</a></div>")
+                    headerHTML.Append("             </div>") 'end dt w100
+                    headerHTML.Append("         </div>") 'end nav_itemMega
+                    headerHTML.Append("     </div>") 'end nav_item
+                End If
+                headerHTML.Append("</nav>") 'end nav
+            End If
+            headerHTML.Append("         </div>") 'end container
+            headerHTML.Append("     </div>") 'end main_nav_wrp
+            headerHTML.Append("</header>") 'end header
+
+            If isMobile Then
+                mobileHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
+            Else
+                desktopHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
             End If
 
             Body.Attributes("class") &= " notReady"

@@ -224,97 +224,8 @@
         <div class="topNotice">
             <%=topAnnoncement%>
         </div>
-        <header class="main_hdr">
-            <div class="container">
-                <div class="main_hdrInr">
-                    <div class="hdr_logo">
-                        <div class="logowrp">
-                            <a runat="server" href="~/"><img src="<%=ThemePath %>logo.png" /></a>
-                            <%--<asp:PlaceHolder ID="phCompany" runat="server"></asp:PlaceHolder>--%>
-                        </div>
-                    </div>
-                    <div class="hdr_user">
-                        <span class='hdr_userName df flex-vm flex-hc <%If isCompany Then %>isCmpny <%End If %>'>
-                        <%=WelcomeText %>  
-                        </span>
-                        <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available $0.00</span>
-                    </div>
-                </div>
-            </div>
-            <div class="main_nav_wrp">
-                <div class="container">
-                    <nav class="main_nav" id="menu" runat="server" >
-                        <div class="nav_item hamNavItm">
-                            <a href="javascript:void(0)" class="hamTgl" onclick="ham()"><span></span><span></span></a>
-                        </div>
-                        <%If AllowInvoices Then %>
-                        <div class="nav_item">
-                            <a href="/Wallets"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Dashboard") %></a>
-                        </div>
-                        <%End if%>
-                        <%If AllowTransfer Then %>
-                        <div class="nav_item">
-                            <a href="javascript:void(0)"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay & Transfer") %> <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
-                            <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                <a class="dropdown-item" href="/Pay/Bill"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay Bills") %></a>
-                                <a class="dropdown-item" href="/Wallets?tb=1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer Funds") %></a>
-                                <a class="dropdown-item" href="/Pay/Withdraw"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Withdraw To Bank") %></a>
-                                <a class="dropdown-item" href="/Pay/Wire"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Send Wire Transfer") %></a>
-                            </div>
-                        </div>
-                        <%End if%>
-                        <%If AllowTransfer OrElse AllowDepositSchedule Then %>
-                        <div class="nav_item">
-                            <a href="javascript:void(0)"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Deposit") %> <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
-                            <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                <%If AllowTransfer Then %><a class="dropdown-item" href="/Deposits"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Onetime Deposit") %></a><%end if%>
-                                <%If AllowDepositSchedule Then %><a class="dropdown-item" href="/DepositSchedule"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recurring Deposits") %></a><%End if%>
-                            </div>
-                        </div>
-                        <%End if%>
-                        <%If AllowRecipient Then %>
-                            <div class="nav_item">
-                                <a href="/Recipient"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recipients") %></a>
-                            </div>
-                        <%End if%>
-                        <%If AllowTransfer Then %>
-                            <div class="nav_item">
-                                <a href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '1')"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Accounts") %></a>
-                            </div>
-                        <%End If %>
-                        <%If AllowProfiles AndAlso AllowTransfer Then %>
-                        <div class="nav_item">
-                            <a href="/GiftCards"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Gift Cards") %></a>
-                        </div>
-                        <%End if%>
-                        <%If IsMaster Then%>
-                        <div class="nav_item">
-                            <a href="javascript:void(0)">Backoffice <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
-                            <div class="nav_itemMega borderRadius animated animated-fast fadeIn col-2">
-                                <div class="dt w100">
-                                    <div class="fl cl w50">
-                                        <label>System</label>
-                                        <%If AllowUsers Then %><a class="dropdown-item" href="/NewCustomer">New Customer</a><%End if%>
-                                        <%If IsSuperUser Then %><a class="dropdown-item" href="/KYC">Compliance</a><%End if%>
-                                        <%If IsSuperUser Then %><a class="dropdown-item" href="/Reserves">Reserves</a><%End if%>
-                                        <%If IsSuperUser Then %><a class="dropdown-item" href="Exchanges">Exchanges</a><%End if%>
-                                        <a class="dropdown-item" href="/Proxies">Proxies</a>
-                                        <a class="dropdown-item" href="/blockedips">Blocked IPs</a>
-                                        <a class="dropdown-item" href="/ReportAdhoc">Reports</a>
-                                            
-                                    </div>
-                                    <div class="fl cr w50"">
-                                        <label>Operation</label>
-                                        <a class="dropdown-item" href="/Cashflow">Cashflow</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <%End if%>
-                    </nav>
-                </div>
-            </div>
-        </header>
+        <asp:placeholder ID="desktopHeader" runat="server"></asp:placeholder>
+
         <div class="pageWrap">
             <% If Page.Title = "Home Page" Then%>
             <div class="row homepageBanner">
@@ -343,6 +254,7 @@
                 <div id="pnlHam"></div>
                 <%end if %>
                 <div id="pnlMain">
+                    <asp:placeholder ID="mobileHeader" runat="server"></asp:placeholder>
                     <asp:UpdatePanel runat="server">
                         <ContentTemplate>
                             <div class="container errorboxCont">

@@ -829,7 +829,6 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
 
     /* Hamburger */
     #pnlHam .hamM { display: block; position: relative; box-shadow:none !important; }
-    .hamM { max-width:90%;}
     /* PAGE */
     .pageWrap { transform: translateZ() }
 
