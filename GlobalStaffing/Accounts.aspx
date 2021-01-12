@@ -14,7 +14,7 @@
             <div class="container">
                 <div class="content_title wBtn">
                     <h2><%: Title %></h2>
-                    <a href="javascript:void(0)" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn tdn ddn" data-temporary="replace-on-load" ><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg></a>
+                    <a href="javascript:void(0)" class="btn btn-primary AlignCenter gridAddRowBtn tdn ddn btn-glow btn-lg" data-temporary="replace-on-load" ><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg></a>
                 </div>  
                 <div class="switch_tabs">
                     <a class="switch_tab <%=If(hTabActive.Value = "Accounts", "active", "")%>" data-id="sw_Account" data-switchrun="search(1)">Accounts</a>
@@ -33,7 +33,7 @@
                     <div id="sw_Bank" class="switch_tab_box <%=If(hTabActive.Value = "Bank", "active", "")%>">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
-                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount('','')" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %>" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %></span></a>
+                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount('','')" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %>" class="btn btn-primary btn-glow btn-lg AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %></span></a>
                             </div>
                             <div class="recSearchWrp mt-4" id="noBanksSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -45,7 +45,7 @@
                                 <img src="/Content/images/modules/missingBank@2x.png" width="96" alt="Missing Payees" />
                                 <span class="messageTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Your Bank Account") %>.</span>
                                 <span class="messageText"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addBankInfo") %></span>
-                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount('','')" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %>" class="btn btn-primary btn-glow AlignCenter round btn-lg gridAddRowBtn"><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %></a>
+                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount('','')" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %>" class="btn btn-primary btn-glow btn-lg AlignCenter round btn-lg gridAddRowBtn"><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %></a>
                             </div>
                         </div>
                     </div>
@@ -53,7 +53,7 @@
                     <div id="sw_Wallet" class="switch_tab_box <%=If(hTabActive.Value = "Wallets", "active", "")%>">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
-                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %>" data-load="accountsEditProp()" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %></span></a>
+                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %>" data-load="accountsEditProp()" class="btn btn-primary btn-glow btn-lg AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %></span></a>
                             </div>
                             <div class="recSearchWrp mt-4" id="noWalletsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -65,7 +65,7 @@
                                 <img src="/Content/images/modules/missingWallet@2x.png" width="102" alt="Missing Payees" />
                                 <span class="messageTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Your First Wallet") %>.</span>
                                 <span class="messageText"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addWalletInfo") %></span>
-                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %>" data-load="accountsEditProp()" class="btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn"><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %></a>
+                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %>" data-load="accountsEditProp()" class="btn btn-primary btn-glow btn-lg round btn-lg AlignCenter gridAddRowBtn"><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %></a>
                             </div>
                         </div>
                     </div>
@@ -73,7 +73,7 @@
                     <div id="sw_App" class="switch_tab_box <%=If(hTabActive.Value = "Apps", "active", "")%>">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
-                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 660, '', 'Add App');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add App") %>" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add App") %></span></a>
+                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 660, '', 'Add App');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add App") %>" class="btn btn-primary btn-glow btn-lg AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add App") %></span></a>
                             </div>
                             <div class="recSearchWrp mt-4" id="noAppsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -93,7 +93,7 @@
                     <div id="sw_Debit" class="switch_tab_box <%=If(hTabActive.Value = "Debit", "active", "")%>">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
-                                <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %>" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %></span></a>
+                                <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %>" class="btn btn-primary btn-glow btn-lg AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %></span></a>
                             </div>
                             <div class="recSearchWrp mt-4" id="noDebitSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -114,7 +114,7 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
 <%--                                <h2>Accounts</h2>--%>
-                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %>" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %></span></a>
+                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %>" class="btn btn-primary btn-glow btn-lg AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Account") %></span></a>
                             </div>
                             <div class="recSearchWrp mt-4" id="noAccountsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>

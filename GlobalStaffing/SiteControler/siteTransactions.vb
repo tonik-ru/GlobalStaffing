@@ -114,7 +114,7 @@ Public Class siteTransactions
                 html.Append("<div class='trans_resLine left'><span><span class='muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Credits") & "</span><span class='trans_res_value'>~totalCredits~</span></span></div><div class='trans_resLine left'><span><span class='muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Debits") & "</span><span class='trans_res_value'>~totalDebits~</span></span><span></div>")
                 html.Append("<div class='trans_resLine left'><span><span class='muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pending Refund") & "</span><span class='trans_res_value'>" & FormatCurrency(pendingRefund) & "</span></span></div>")
         End Select
-        html.Append("<div class='trans_resLine right'><a href=""javascript:void(download('" & ReqParams("type") & "'))"" class='btn btn-secondary btn-sm black wire downloadCSV'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Download") & "</a></div>")
+        html.Append("<div class='trans_resLine right'><a href=""javascript:void(download('" & ReqParams("type") & "'))"" class='btn btn-default downloadCSV'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Download") & "</a></div>")
         html.AppendLine("</div>")
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

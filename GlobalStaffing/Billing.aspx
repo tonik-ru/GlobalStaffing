@@ -25,6 +25,17 @@
                                     <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fee Account") %></a>
                                     <div class="switch_tab_box_inr">
                                         <div class="billing_acc_info p30 mp0 mb-4">
+
+                                            <div class="row">
+                                                <div class="col col-12 col-lg-6">
+                                                    <h4 class="t-6">Current Month</h4>
+                                                    <span></span>
+                                                </div>
+                                                <div class="col col-12 col-lg-6">
+                                                    <h4 class="t-6">Cost Trend</h4>
+                                                </div>
+                                            </div>
+
                                             <div Class="form_regular mb-0 borderRadius shadow-normal p-r bbl0 bbr0 pt-4 pb-4" style=" max-width:400px; z-index:2; padding-left:0; padding-right:0;">
                                                 <span class="h2 t-6 db mb-0 text-center"><asp:Label ID="lblCurrentBalance" runat="server">$500.00</asp:Label></span>
                                                 <span class="db text-center"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fee Account Balance") %></span>

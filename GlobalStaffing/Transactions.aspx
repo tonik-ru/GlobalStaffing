@@ -25,7 +25,7 @@
                                 <asp:PlaceHolder ID="divAccounts" runat="server"></asp:PlaceHolder>
 
                     </div>
-                    <span class="wModWrp"><span class="addTtl">Available:</span><b><%=availableFunds.ToString.Replace("(", "").Replace(")", "") %></b> <%If walletFunds <> "" Then %>(<%=walletFunds %>)<%end if%> <a id="lnkMissingRecords" runat="server" href="javascript:void(0)" class="badge small" onclick="missingTransactions()"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Missing Records") %></a></span>
+                    <span class="wModWrp"><span class="addTtl">Available:</span><b><%=availableFunds.ToString.Replace("(", "").Replace(")", "") %></b> <%If walletFunds <> "" Then %>(<%=walletFunds %>)<%end if%> <a id="lnkMissingRecords" runat="server" href="javascript:void(0)" class="btn btn-default wire" onclick="missingTransactions()"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Missing Records") %></a></span>
 
                 </div>
                 <div class="switch_tabs w100">
@@ -67,7 +67,7 @@
                             </div>
                         </div>
 
-                        <button type="button" value="Search" onclick="search(1);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
+                        <button type="button" value="Search" onclick="search(1);" class="btn btn-primary btn-wide btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
                         <div id="divResultScheduled" class="trans_results"></div>
                     </div>
 
@@ -81,7 +81,7 @@
                             </div>
                         </div>
 
-                        <button type="button" value="Search" onclick="search(3);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
+                        <button type="button" value="Search" onclick="search(3);" class="btn btn-primary btn-wide btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
                         <div id="divResultQB" class="trans_results"></div>
                     </div>
 
@@ -101,7 +101,7 @@
                             </div>
                         </div>
 
-                        <button type="button" value="Search" onclick="search(4);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
+                        <button type="button" value="Search" onclick="search(4);" class="btn btn-primary btn-wide btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
                         <div id="divResultFinancial" class="trans_results"></div>
                     </div>
 
@@ -174,7 +174,7 @@
                         <a href="javascript:void(0)" class="btn round btn-sm btn-default AlignCenter s__2 trans_toggleAdvFilters mb-3 mt-1" onclick="toggleActive(this, 'trans_advtfilters1')"> <svg class='icon-plus svg-20'><use xlink:href='/Content/icons/icons.svg#icon-plus'></use></svg> Advanced Filters</a>
                         <%End if %>
 
-                        <button type="button" value="Search" onclick="search(2);" class="btn btn-primary round btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
+                        <button type="button" value="Search" onclick="search(2);" class="btn btn-primary btn-wide btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
                         <div id="divResultDebit" class="trans_results"></div>    
                     </div>
                 </div>

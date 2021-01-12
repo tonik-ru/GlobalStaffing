@@ -6,11 +6,11 @@
                 <h2><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer") %></h2>
 
                 <%If screenMode = "bill" Then%>
-                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Payee") %></span></a>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-wide btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Payee") %></span></a>
                 <%elseIf screenMode = "withdraw" Then%>
-                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Withdrawal") %></span></a>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-wide btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Withdrawal") %></span></a>
                 <%else%>
-                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Wire") %></span></a>
+                <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-wide btn-glow btn-lg"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn tdn"> <%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add a Wire") %></span></a>
                 <%End if%>
             </div>
 
