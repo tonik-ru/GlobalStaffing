@@ -1675,7 +1675,6 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     body:not(.altStyle) #contentFrame.animate { transition: all 0.25s; }
     body:not(.altStyle) #contentFrame > div { overflow: visible; width: 100vw; min-height: calc(100vh - 108px); float: left; clear: none; }
 
-
     /* Bottom Bar */
     .mBar { position: fixed; bottom: 0; left: 0; z-index: 101; width: 100%; display: block; padding: 20px 20px 25px 20px; background: rgb(255,255,255); background: -moz-linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); background: -webkit-linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); background: linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#ffffff",endColorstr="#ffffff",GradientType=1); }
     .mBar_i { margin: 0 auto; display: flex; background: white; border-radius: 50px; box-shadow: 0 2px 40px -12px rgb(7 14 64 / 38%); }

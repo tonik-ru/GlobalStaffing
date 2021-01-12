@@ -33,6 +33,7 @@
     --table-th-bg: #f7f8fa;
     --table-th-border-color: #dfe2ef;
     --table-th-text-color: #6a7286;
+    --menu-button-bg: #EFF2F8;
     --dropdown-option-select-bg: #91b99a;
     --shadow-normal: 0 3px 27px rgba(4, 28, 72, 0.05);
     --shadow-popup: 0 3px 20px rgba(0,0,0,0.1);
@@ -102,31 +103,6 @@ td > span.muted.smaller { background: #efefef; color: #525252;}
 input.match_context_dd, input.form-control.match_context_dd { border: 1px solid #ced4da; background: white; }
 
 /* HEADER */
-.main_hdr {color:White; background: #110D42; }
-.main_nav_wrp { background: #323165; }
-.nav_item > a { color: white; }
-.nav_item:hover > a { background: #214ee2; color:white; }
-.main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { color: #214ee2; }
-.main_nav .nav_itemMega .dropdown-item:focus { color: white; background: #214ee2; }
-
-.hdr_logo img { width:100%; max-width: 182px; }
-
-header .divAvailableFunds a.hdr_depo_icn:hover { background: #214ee2; border-color: #214ee2; color: white; }
-
-header .hdr_userName { color: white; }
-header .hdr_userName a { color: white; }
-header .divAvailableFunds { color: #b1c0e8; }
-header .divAvailableFunds a { color: white; }
-header .divAvailableFunds a.hdr_depo_icn { background: none; color: white; border: 1px solid white; }
-
-header a.wnuserslnk { background: #4644bf; }
-header a.wnuserslnk:hover { background: #214ee2; }
-.userHdr_switch { background: #2c2b71; }
-
-.hdr_userName > a.userHdr_switch, header .hdr_userName > a.userHdr_switch, .hdr_userName > a.userHdr_logout, header .hdr_userName > a.userHdr_logout { color: #bfbfdc; }
-.hdr_userName > a.userHdr_switch:hover, .hdr_userName > a.userHdr_logout:hover { background: #214ee2; color: white; }
-.hdr_userName > a.userHdr_logout:hover { background: #c13737; color: white; }
-
 .hamTgl > span { background: white; }
 .hamOverlay { background: #00000033; }
 .hamM { background: #323165; box-shadow: 0 10px 60px rgba(12, 12, 43, 0.58); }
@@ -224,6 +200,43 @@ body.notReady .switch_tabs:not(.side) > a  { border-color: transparent !importan
 
 
 
+
+
+
+/* ==========================================================================
+   DEKSTOP ONLY
+   ========================================================================== */
+   @media (min-width:992px) {
+    .main_hdr {color:White; background: rgb(12,36,76); background: -moz-linear-gradient(133deg, rgba(12,36,76,1) 0%, rgba(15,33,88,1) 100%); background: -webkit-linear-gradient(133deg, rgba(12,36,76,1) 0%, rgba(15,33,88,1) 100%); background: linear-gradient(133deg, rgba(12,36,76,1) 0%, rgba(15,33,88,1) 100%); filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#0c244c",endColorstr="#0f2158",GradientType=1);} 
+    .main_nav_wrp { background: #1E4B99; }
+    .nav_item > a { color: white; }
+    body.desktop .nav_item:hover > a { background: #153872; color:white; }
+    .main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { color: #1c60d6; }
+    .main_nav .nav_itemMega .dropdown-item:focus { color: white; background: #1c60d6; }
+    
+    .hdr_logo img { width:100%; max-width: 179px; }
+    
+    header .divAvailableFunds a.hdr_depo_icn:hover { background: #1c60d6; border-color: #1c60d6; color: white; }
+    
+    header .hdr_userName { color: #B1C0E8; }
+    header .hdr_userName a { color: white; }
+    header .divAvailableFunds {color: white; }
+    header .divAvailableFunds a { color: white; }
+    header .divAvailableFunds a.hdr_depo_icn {background: none; color: white; border: 1px solid white;}
+    
+    header a.wnuserslnk { background: #114DB6; }
+    header a.wnuserslnk:hover { background: #1a3d78; }
+    .userHdr_switch { background: #1a3d78; }
+    
+    .hdr_userName > a.userHdr_switch, header .hdr_userName > a.userHdr_switch, .hdr_userName > a.userHdr_logout, header .hdr_userName > a.userHdr_logout { color: #B1C0E8; }
+    .hdr_userName > a.userHdr_switch:hover, .hdr_userName > a.userHdr_logout:hover { background: #1c60d6; color: white; }
+    .hdr_userName > a.userHdr_logout:hover { background: #c13737; color: white; }
+}
+
+
+
+
+
 /* ==========================================================================
    DESKTOP AND TABLETS ONLY
    ========================================================================== */
@@ -245,6 +258,7 @@ body.notReady .switch_tabs:not(.side) > a  { border-color: transparent !importan
    MOBILE AND TABLET ONLY
    ========================================================================== */
 @media (max-width:991px) {
+    body {background:#F6F8FB;}
     header .hdr_logo img { width:100%; max-width: 152px; }
     /* login */
     .gs-logo-login img { width:100%; max-width: 130px; }
