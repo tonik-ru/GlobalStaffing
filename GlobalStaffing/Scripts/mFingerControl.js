@@ -71,7 +71,8 @@
 
         sliderManager.on('pan', function( e ) {
 
-            if (x0('.gsContextMenu.active') 
+            if (x0('.gsContextMenu.active')
+            || x0('.dashAccountsList.reodering')
             || isScrolling 
             || (e.eventType != 2 && e.eventType != 4)
             || (e.additionalEvent === 'panright' && activeSlide === 0)
@@ -135,7 +136,8 @@
         //             const menu = activeMenu.querySelector('.gs_cmw');
         //             const menuTop = getComputedStyle(menu).top;
         //             var cssText = menu.style.cssText.replace(/top.*?;/, '');
-        //             menu.style.cssText = cssText + 'top: ' + (parseFloat(menuTop) + (ts - tm)) + 'px !important;';
+        //             // menu.style.cssText = cssText + 'top: ' + (parseFloat(menuTop) + (ts - tm)) + 'px !important;';
+        //             console.log(parseFloat(menuTop) + (ts - tm));
         //         });
         //     }
         // });
