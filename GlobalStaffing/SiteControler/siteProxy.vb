@@ -44,6 +44,7 @@ Public Class siteProxy
                                 <thead>
                                     <th Class=""d-none d-sm-table-cell"">Zone</th>
                                     <th Class=""d-none d-lg-table-cell"">Customers</th>
+                                    <th Class=""d-none d-lg-table-cell"">Apps</th>
                                     <th Class=""d-none d-lg-table-cell"">Status</th>
                                     <th Class=""d-none d-lg-table-cell"">Checked</th>
                                     <th Class=""d-none d-lg-table-cell w40"">Proxy</th>
@@ -64,13 +65,15 @@ Public Class siteProxy
                             <tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">
                                 <td>" & R("zone") & "</td>
                                 <td>" & R("customers") & "</td>
+                                <td>" & R("apps") & "</td>
                                 <td>" & status & "</td>
                                 <td>" & Common.ConvertDate(R("lastCheckDate")).ToShortDateString & "</td>
                                 <td class='d-none d-lg-table-cell'>
                                     <div class='input-group mb-3 proxies_actions'>
                                         <a href=""javascript:void(0)"" onclick=""testProxy(this, " & R("id") & ")"" class='proxies_check' data-tooltip='Test check proxy' data-icon=""<svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg></a>
-                                        <input type='text' class='form-control'  value='" & R("proxy").ToString & "' id='txtProxy" & R("id") & "' oninput='resetProxyTest(this)'/>
+                                        <input type='text' class='form-control rightAligned' value='" & R("proxy").ToString & "' id='txtProxy" & R("id") & "' oninput='resetProxyTest(this)'/>
                                         <div class='input-group-append'>
+                                            <input type='hidden' id='hName" & R("id") & "' value='" & R("name") & "'/>
                                             <a class='btn btn-default btn-icon proxy_save' href=""javascript:void(0)"" onclick=""saveProxy(this, " & R("id") & ")""><span>Save</span></a>
                                         </div>
                                     </div>
@@ -200,7 +203,10 @@ Public Class siteProxy
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", ReqParams("id")), New SqlClient.SqlParameter("@proxy", ReqParams("value"))})
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {
+                                           New SqlClient.SqlParameter("@id", ReqParams("id")),
+                                           New SqlClient.SqlParameter("@name", ReqParams("name")),
+                                           New SqlClient.SqlParameter("@proxy", ReqParams("value"))})
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
@@ -212,7 +218,11 @@ Public Class siteProxy
         Dim ret As Boolean = SessionBasket.ProxyCheck(ReqParams("proxy"))
         If ret Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-            DB.ExecuteDT(CN, "spSaveProxyStatus", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@proxy", ReqParams("proxy")), New SqlClient.SqlParameter("@status", 0), New SqlClient.SqlParameter("@id", ReqParams("id"))})
+            DB.ExecuteDT(CN, "spSaveProxyStatus", New SqlClient.SqlParameter() {
+                         New SqlClient.SqlParameter("@proxy", ReqParams("proxy")),
+                         New SqlClient.SqlParameter("@name", ReqParams("name")),
+                         New SqlClient.SqlParameter("@status", 0),
+                         New SqlClient.SqlParameter("@id", ReqParams("id"))})
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

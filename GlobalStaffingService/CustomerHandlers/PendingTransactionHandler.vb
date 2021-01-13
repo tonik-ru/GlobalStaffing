@@ -1205,7 +1205,7 @@ Public Class PendingTransactionHandler
                     Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(info.it.txID, coin).ConfigureAwait(False)
                     Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
 
-                    Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat * 2, -gasUsedFiat * 2, eTransactrionFeeType.Transaction, info.it.txID, 0).ConfigureAwait(False)
+                    Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, -gasUsedFiat, eTransactrionFeeType.Transaction, info.it.txID, 0).ConfigureAwait(False)
                 End If
 
                 If (T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id)) AndAlso info IsNot Nothing Then
@@ -2177,12 +2177,7 @@ Public Class PendingTransactionHandler
 
                     If newConfirmStatus <> eTransactionStatus.Step7 Then
                         Dim detail = T.Details.LastOrDefault(Function(x) String.Compare(x.txID, T.txID, True) = 0)
-                        If detail IsNot Nothing Then
-                            Dim pDetail As New List(Of SqlParameter)
-                            pDetail.Add(New SqlParameter("@id", detail.id))
-                            pDetail.Add(New SqlParameter("@status", If(newConfirmStatus = eTransactionStatus.Cancelled, 1, 2)))
-                            Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
-                        End If
+                        Await SaveTransactionDetailStatus(CN, If(newConfirmStatus = eTransactionStatus.Cancelled, eTransactionStatus.Cancelled, eTransactionStatus.Complete), detail).ConfigureAwait(False)
                     End If
                 Else
 

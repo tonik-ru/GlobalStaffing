@@ -1,5 +1,18 @@
 ﻿<%@ Page Title="Proxies" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Proxies.aspx.vb" Inherits="GlobalStaffing.Proxies" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+    <style>
+        input.rightAligned {
+          direction:rtl;
+          overflow:hidden;
+          text-align:right;
+        }
+        input.rightAligned:not(:focus) {
+          direction:rtl;
+          text-align: left;
+          unicode-bidi: plaintext;
+          text-overflow: ellipsis;
+        }
+    </style>
 
     <asp:UpdatePanel ID="updTransaction" runat="server">
     <ContentTemplate>
@@ -211,10 +224,13 @@
             obj.setAttribute("disabled", "disabled");
             obj.innerHTML = '<span>'+ langdict.gl_Saving +'</span>';
 
+            var name = document.getElementById("hName" + id).value;
+            name = prompt("Name", name);
+
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/proxySaveItem?id=" + id + '&value=' + box.value,
+                    url: "/api/Site/proxySaveItem?id=" + id + '&value=' + box.value + '&name=' + name,
                     data: null,
                     success: function (data) {
                         obj.removeAttribute("disabled");
@@ -259,10 +275,14 @@
             parentBox.classList.remove("disabled");
             obj.setAttribute("disabled", "disabled");
             obj.innerHTML = '<div class="inlineLoader-small"></div>';
+
+            var name = document.getElementById("hName" + id).value;
+            name = prompt("Name", name);
+
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/proxyCheckProxy?id=" + id + "&proxy=" + box.value,
+                    url: "/api/Site/proxyCheckProxy?id=" + id + "&proxy=" + box.value + '&name=' + name,
                     data: null,
                     success: function (data) {
                         if (data == 'True') {

@@ -258,7 +258,7 @@ Public Class ReplenishmentHandler
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@customerID", CustomerID))
             params.Add(New SqlParameter("@type", -1))
-            params.Add(New SqlParameter("@fromDt", Now.AddHours(-3)))
+            params.Add(New SqlParameter("@fromDt", Now.AddDays(-1)))
             params.Add(New SqlParameter("@profileID", SourceProfileID))
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", params.ToArray).ConfigureAwait(False)
 
@@ -320,6 +320,9 @@ Public Class ReplenishmentHandler
                             Select Case B.Asset
                                 Case "USDC" ', "USDT", "ETH", "BTC"
                                     If subjects.ContainsKey(R("apiKey")) = False AndAlso B.BalanceUSD < fiatAmount Then
+                                        If String.IsNullOrEmpty(B.DepositAddress) Then
+                                            Throw New Exception("Failed to get Exchange Deposit Address for API key: " & R("apiKey"))
+                                        End If
                                         subjects.Add(R("apiKey"), B)
                                         affected = True
                                     End If
