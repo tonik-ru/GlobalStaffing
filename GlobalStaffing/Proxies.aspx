@@ -1,19 +1,5 @@
 ﻿<%@ Page Title="Proxies" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Proxies.aspx.vb" Inherits="GlobalStaffing.Proxies" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <style>
-        input.rightAligned {
-          direction:rtl;
-          overflow:hidden;
-          text-align:right;
-        }
-        input.rightAligned:not(:focus) {
-          direction:rtl;
-          text-align: left;
-          unicode-bidi: plaintext;
-          text-overflow: ellipsis;
-        }
-    </style>
-
     <asp:UpdatePanel ID="updTransaction" runat="server">
     <ContentTemplate>
         <asp:HiddenField ID="hTabActive" runat="server"  ClientIDMode="Static" />

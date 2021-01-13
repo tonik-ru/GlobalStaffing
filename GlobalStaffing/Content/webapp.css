@@ -121,6 +121,7 @@ body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 .minw30 { min-width: 30% !important; }
 .minw20 { min-width: 20% !important; }
 .minw10 { min-width: 10% !important; }
+.minw5 { min-width: 5% !important; }
 .minwa { min-width: auto !important; }
 
 .maxW_1 { max-width: 100px !important; }
@@ -1673,7 +1674,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     body:not(.altStyle) #contentFrame { width: 300vw !important; position: absolute; transform: translateX(-100vw);  min-height: calc(100vh - 108px); overflow: hidden;}
     body:not(.altStyle) #contentFrame:before { content: ""; display: block; width: calc(100vw + 200px); height: 400px; border-radius: 100%; position: absolute; top: -210px; left: calc(50% - 50vw - 100px); background: #1451BB; }
     body:not(.altStyle) #contentFrame.animate { transition: all 0.25s; }
-    body:not(.altStyle) #contentFrame > div { overflow: visible; width: 100vw; min-height: calc(100vh - 108px); float: left; clear: none; }
+    body:not(.altStyle) #contentFrame > div { overflow: visible; width: 100vw; min-height: calc(100vh - 108px); float: left; clear: none; padding-bottom:130px;}
 
     /* Bottom Bar */
     .mBar { position: fixed; bottom: 0; left: 0; z-index: 101; width: 100%; display: block; padding: 20px 20px 25px 20px; background: rgb(255,255,255); background: -moz-linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); background: -webkit-linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); background: linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#ffffff",endColorstr="#ffffff",GradientType=1); }

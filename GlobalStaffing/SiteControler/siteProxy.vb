@@ -21,8 +21,14 @@ Public Class siteProxy
 
         Dim html As New StringBuilder
         Dim html1 As New StringBuilder
+        Dim htmlSearch As New StringBuilder
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        htmlSearch.Append("<div class='recSearchWrp mt-4'>
+                                <span data-icon='<svg class=""icon-search-find""><use xlink:href=""/content/icons/icons.svg#icon-search-find""></use></svg>'><svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg></span>
+                                <input type='text' id='recSearch' Class='recSearch form-control' onkeyup='searchTable(""cashflowEarnings"")' onpaste='searchTable(""cashflowEarnings"")' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pSearch") & "' autocomplete='off'>
+                            </div>")
 
         Select Case ReqParams("type")
             Case 1 'proxy status
@@ -40,14 +46,9 @@ Public Class siteProxy
                                 </tbody>
                             </table>")
                 Else
-                    html.Append("<Table id='cashflowEarnings' Class=""cell-valignMiddle tlf modv2 noAction"">
+                    html.Append("<Table id='cashflowEarnings' Class=""cell-valignMiddle modv2 noAction"">
                                 <thead>
-                                    <th Class=""d-none d-sm-table-cell"">Zone</th>
-                                    <th Class=""d-none d-lg-table-cell"">Customers</th>
-                                    <th Class=""d-none d-lg-table-cell"">Apps</th>
-                                    <th Class=""d-none d-lg-table-cell"">Status</th>
-                                    <th Class=""d-none d-lg-table-cell"">Checked</th>
-                                    <th Class=""d-none d-lg-table-cell w40"">Proxy</th>
+                                    <th Class=""d-none d-sm-table-cell"">Proxy</th>
                                 </thead>
                                 <tbody>")
 
@@ -63,15 +64,23 @@ Public Class siteProxy
 
                         html.Append("
                             <tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">
-                                <td>" & R("zone") & "</td>
-                                <td>" & R("customers") & "</td>
-                                <td>" & R("apps") & "</td>
-                                <td>" & status & "</td>
-                                <td>" & Common.ConvertDate(R("lastCheckDate")).ToShortDateString & "</td>
-                                <td class='d-none d-lg-table-cell'>
-                                    <div class='input-group mb-3 proxies_actions'>
+                                <td>
+                                    <span class='fl cn db mr-4 minw5'><span class='muted db fl cb fs80'>Zone</span><span class='db fl cb'>" & R("zone") & "</span></span>")
+                        If R("customers").ToString <> "" Then
+                            html.Append("<span class='fl cn db mr-4'><span class='muted db fl cb fs80'>Customer</span><span class='db fl cb'>" & R("customers") & "</span></span>")
+                        End If
+                        html.Append("<span class='fr cn db'><span class='muted db fl cb fs80'>Status</span><span class='db fl cb'>" & status & "</span></span>
+                                    <span class='fr cn db mr-4'><span class='muted db fl cb fs80'>Checked</span><span class='db fl cb'>" & Common.ConvertDate(R("lastCheckDate")).ToShortDateString & "</span></span>")
+                        If R("apps").ToString <> "" Then
+                            Dim appsDisplay As String = ""
+                            Dim cApps As Integer = R("apps").Split("<br/>").length
+                            appsDisplay = "<span class='dgrid_usage_rel' data-tooltip=""" & R("apps") & """ data-tfixed='false'>" & cApps & "</span>"
+                            html.Append("<span class='fr cn db mr-4'><span class='db fl cb'>" & appsDisplay & "</span></span>")
+                        End If
+                        html.Append("
+                                    <div class='input-group mb-3 proxies_actions fl cb mt-2'>
                                         <a href=""javascript:void(0)"" onclick=""testProxy(this, " & R("id") & ")"" class='proxies_check' data-tooltip='Test check proxy' data-icon=""<svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg></a>
-                                        <input type='text' class='form-control rightAligned' value='" & R("proxy").ToString & "' id='txtProxy" & R("id") & "' oninput='resetProxyTest(this)'/>
+                                        <input type='text' class='form-control' style='font-size:12px !important;' value='" & R("proxy").ToString & "' id='txtProxy" & R("id") & "' oninput='resetProxyTest(this)'/>
                                         <div class='input-group-append'>
                                             <input type='hidden' id='hName" & R("id") & "' value='" & R("name") & "'/>
                                             <a class='btn btn-default btn-icon proxy_save' href=""javascript:void(0)"" onclick=""saveProxy(this, " & R("id") & ")""><span>Save</span></a>
@@ -89,7 +98,8 @@ Public Class siteProxy
 
 
                 Return "<div Class='grid_regular borderRadius shadow-normal'>" &
-                html.ToString &
+                    htmlSearch.ToString &
+                    html.ToString &
                 "</div>"
 
             Case 2 'assignment

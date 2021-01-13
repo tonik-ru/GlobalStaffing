@@ -195,7 +195,7 @@ Public Class SiteMaster
             headerHTML.Append("<header Class='main_hdr'>")
             headerHTML.Append("     <div Class='container'>")
             headerHTML.Append("         <div Class='main_hdrInr'>")
-            headerHTML.Append("             <div Class='hdr_logo'><div Class='logowrp'><a href='~/'><img src='" & ThemePath & "logo.png' /></a></div></div>")
+            headerHTML.Append("             <div Class='hdr_logo'><div Class='logowrp'><a href='/'><img src='" & ThemePath & "logo.png' /></a></div></div>")
             headerHTML.Append("             <div Class='hdr_user'>
 				                                <span Class='hdr_userName df flex-vm flex-hc " & If(isCompany, "isCmpny", "") & "'>
 				                                    " & WelcomeText & "
@@ -279,11 +279,15 @@ Public Class SiteMaster
             headerHTML.Append("     </div>") 'end main_nav_wrp
             headerHTML.Append("</header>") 'end header
 
+
             If isMobile Then
-                mobileHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
+                If Page.Title = "Dashboard" OrElse Page.Title = "Home Page" Then
+                    mobileHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
+                End If
             Else
                 desktopHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
             End If
+
 
             Body.Attributes("class") &= " notReady"
 

@@ -73,6 +73,7 @@
 
             if (x0('.gsContextMenu.active')
             || x0('.dashAccountsList.reodering')
+            || x0('#swTabsMobile_dd')
             || isScrolling 
             || (e.eventType != 2 && e.eventType != 4)
             || (e.additionalEvent === 'panright' && activeSlide === 0)
