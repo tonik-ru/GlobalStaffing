@@ -85,6 +85,11 @@ Public Class SiteController
         Return SafeFunction(Function() siteBilling.GetFeeDetails(Request))
     End Function
 
+    <HttpPost> <ActionName("billingGetTransactionDetails")>
+    Public Function billingGetTransactionDetails() As HttpResponseMessage
+        Return SafeFunction(Function() siteBilling.GetTransactionDetails(Request))
+    End Function
+
 
 #End Region
 

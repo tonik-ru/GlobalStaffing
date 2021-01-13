@@ -116,6 +116,44 @@ Public Class siteBilling
         End If
     End Function
 
+    Public Shared Function GetTransactionDetails(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim id As Integer = ReqParams("id")
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@transactionID", id))
+        params.Add(New SqlParameter("@status", 2))
+
+        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetTransactionDetails", params.ToArray)
+
+        Dim html As New StringBuilder
+        html.Append("<table>
+            <tr>
+                <td>Type</td>
+                <td>Gas</td>
+                <td>From</td>
+                <td>To</td>
+            </tr>               
+        ")
+
+        For Each R As DataRow In DS.Tables(0).Select("", "dt")
+            html.Append("<tr>
+                <td>" & If(R("isGas") = 1, "Gas", "Transfer") & "</td>
+                <td>" & FormatCurrency(R("gasFiat")) & "</td>
+                <td>" & R("fromWallet") & "</td>
+                <td>" & R("toWallet") & "</td>
+            </tr>")
+        Next
+        html.Append("</table>")
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(html.ToString)
+        Return res
+    End Function
+
     Public Shared Function GetFeeDetails(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
