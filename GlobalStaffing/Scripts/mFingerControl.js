@@ -72,17 +72,25 @@
             isScrolling = false;
         });
         var percentage;
+
+        sliderManager.on('panstart', function (e) {
+            console.log(e.distance)
+        });
+
         sliderManager.on('panend', function( e ) {
             let velX = Math.abs(e.velocityX);
+            //requestAnimationFrame(function (timestamp) {
+            //    el_bodyContent.classList.add('animate');
+            //});
+            el_bodyContent.classList.add('animate');
             requestAnimationFrame(function (timestamp) {
-                el_bodyContent.classList.add('animate');
+                if (percentage < -15 || (percentage < -2 && velX > 1.1)) {
+                    goToSlide( activeSlide + 1 );
+                } else if (percentage > 15 || (percentage > 2 && velX > 1.1)) {
+                    goToSlide( activeSlide - 1 );
+                }   else
+                    goToSlide(activeSlide);
             });
-            if (percentage < -15 || (percentage < -3 && velX > 1.2)) {
-                goToSlide( activeSlide + 1 );
-            } else if (percentage > 15 || (percentage > 3 && velX > 1.2)) {
-                goToSlide( activeSlide - 1 );
-            }   else
-                goToSlide(activeSlide);
         });
 
 
