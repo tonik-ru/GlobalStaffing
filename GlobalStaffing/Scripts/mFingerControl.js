@@ -12,7 +12,7 @@
                 recognizers: [
                     [Hammer.Pan, { 
                         direction: 6, 
-                        threshold:25,
+                        threshold: 25,
                         velocity: 0.3
                     }]
                 ]
@@ -71,7 +71,8 @@
         window.addEventListener('touchend', function () {
             isScrolling = false;
         });
-        var percentage;
+        
+        var percentage;        
 
         sliderManager.on('panstart', function (e) {
             console.log(e.distance)
@@ -91,8 +92,11 @@
                 }   else
                     goToSlide(activeSlide);
             });
-        });
-
+        });  
+        
+        function setTransformation(transformPercentage) {
+            el_bodyContent.style.transform = 'translateX( ' + transformPercentage + '% )';
+        }
 
         sliderManager.on('pan', function( e ) {
             const matrix = getComputedStyle(el_bodyContent).transform.match(/matrix.*\((.+)\)/)[1].split(',');
@@ -108,13 +112,13 @@
             || (['panright'].includes(e.additionalEvent) && activeSlide === slideCount - 1 && e.deltaX < 0)
             || (e.type === 'pan' && !e.additionalEvent)) {
                 return;
-            }
+            } 
         
             el_bodyContent.classList.remove('animate');
             percentage = 100 / slideCount * e.deltaX / window.innerWidth;
             var transformPercentage =  percentage - 100 / slideCount * activeSlide; // NEW
         
-            el_bodyContent.style.transform = 'translateX( ' + transformPercentage + '% )';
+            Math.abs(percentage) > 2 && setTransformation(transformPercentage);
     
           });
       
