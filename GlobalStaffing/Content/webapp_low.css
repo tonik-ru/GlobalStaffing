@@ -246,7 +246,7 @@ body.mobileSleek .editModuleBody .trans_speed { height: 40px; margin-top: 0; }
 .dashAccPin svg { transition: none !important; width:18px; height:18px;}
 .unpinned .dashAccPin { color: #d6dbe2; }
 .dashAccountsList.reodering .dashAccPin { display: block; }
-.dashAccountsList.reodering .dashAcc { position: relative; cursor: move; cursor: -webkit-grab; }
+.dashAccountsList.reodering .dashAcc { position: relative; cursor: move; cursor: -webkit-grab;}
 .dashAccountsList.reodering .dashAcc .wallet-content { display: none; }
 .dashAccountsList.reodering .dashAcc .walletBox { margin-bottom: 0; }
 .dashAccountsList.reodering .w_top_right { display: none; }
@@ -831,6 +831,10 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     #pnlHam .hamM { display: block; position: relative; box-shadow:none !important; }
     /* PAGE */
     .pageWrap { transform: translateZ() }
+
+    /* Bottom Bar */
+    .mBar { transition:all 0.3s ease; transform:translate(0);}
+    .mBar.hide { transition: all 0.3s ease; transform: translateY(100%); }
 
     /* **** OVERLAYBOX **** */
     body.mobilefull .pageWrap { animation: pageWrapMoveDownUp 2.2s ease forwards; -webkit-animation: pageWrapMoveDownUp 2.2s ease forwards; }

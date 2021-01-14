@@ -12,7 +12,7 @@
                 recognizers: [
                     [Hammer.Pan, { 
                         direction: 6, 
-                        threshold:20,
+                        threshold:25,
                         velocity: 0.3
                     }]
                 ]
@@ -123,15 +123,7 @@
             var cssText = el_bodyContent.style.cssText.replace(/transform.*?;/, '');
             el_bodyContent.style.cssText = cssText + 'transform: translateX(' + percentage + '%);';
 
-            // Loading Hamburger Menu
-            if (activeSlide == 0) {
-                let hamLoc = x0("#pnlHam");  
-                if (hamLoc.innerHTML == "") {
-                
-                    hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
-                }
-                el_bodyContent.children[activeSlide].querySelector('.hamMid').scroll(0,0);
-            } else el_bodyContent.children[activeSlide].scroll(0,0);
+            mPageSwitch(activeSlide);
         };
         
         // fingerHammer.on('pan', function (event) {
