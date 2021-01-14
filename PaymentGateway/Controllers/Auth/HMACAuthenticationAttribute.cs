@@ -30,10 +30,31 @@ namespace PaymentGateway.Controllers.Auth
             this.userService = ServiceLocator.GetUserService();
         }
 
+        private string GetIP(bool CheckForward = false)
+        {
+            string ip = null;
+            if (CheckForward)
+            {
+                ip = HttpContext.Current.Request.ServerVariables["HTTP_X_FORWARDED_FOR"];
+            }
+
+            if (string.IsNullOrEmpty(ip))
+            {
+                ip = HttpContext.Current.Request.ServerVariables["REMOTE_ADDR"];
+            }
+            else
+            { // Using X-Forwarded-For last address
+                ip = ip.Split(',')
+                    .Last()
+                    .Trim();
+            }
+
+            return ip;
+        }
+
         public async Task AuthenticateAsync(HttpAuthenticationContext context, CancellationToken cancellationToken)
         {
             var req = context.Request;
-
             string apiKey = GetRequestAuthHeaderValue(req, "X-API-KEY");
 
             if (string.IsNullOrEmpty(apiKey))
@@ -49,10 +70,10 @@ namespace PaymentGateway.Controllers.Auth
                 return;
             }
 
-            var userInfo = userService.GetUserByApiKey(apiKey);
-            if (userInfo == null)
+            var userInfo = userService.GetUserByApiKey(apiKey, req.RequestUri.Segments[3], GetIP(false));
+            if (!string.IsNullOrEmpty(userInfo.ErrorMsg))
             {
-                context.ErrorResult = new AuthenticationFailureResult("Unknown Api Key", context.Request);
+                context.ErrorResult = new AuthenticationFailureResult(userInfo.ErrorMsg, context.Request);
                 return;
             }
 

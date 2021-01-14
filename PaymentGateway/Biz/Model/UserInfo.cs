@@ -9,5 +9,6 @@
         public string Wallet { get; set; }
         public string Coin { get; set; }
         public string FiatCode { get; set; }
+        public string ErrorMsg { get; set; }
     }
 }

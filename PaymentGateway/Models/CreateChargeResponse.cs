@@ -2,6 +2,6 @@
 {
     public class CreateChargeResponse : BaseResponse
     {
-        public string ChargeId { get; set; }
+        public int ChargeId { get; set; }
     }
 }

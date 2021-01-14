@@ -3,19 +3,17 @@
 using PaymentGateway.Controllers.Auth;
 using PaymentGateway.Models;
 using System;
-using System.Collections.Generic;
 using System.Configuration;
-using System.Data.SqlClient;
+using System.Data;
 using System.Linq;
-using System.Net;
 using System.Net.Http;
 using System.Security.Claims;
 using System.Web.Http;
 using Common.Extensions;
-using Common.Services;
-using PaymentGateway.Biz;
-using PaymentGateway.Biz.Services;
 using WyreApi.Model;
+using PaymentGateway.Enums;
+using PaymentGateway.Helpers;
+using PaymentGateway.Models.Neutrino;
 
 #endregion
 
@@ -25,7 +23,9 @@ namespace PaymentGateway.Controllers
     [ExceptionHandlerFilter]
     public class PaymentController : ApiController
     {
-        public static SqlConnection CN => new SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings["db"].ConnectionString);
+        private readonly NeutrinoApiClient _neutrinoApiClient = new NeutrinoApiClient(
+            ConfigurationManager.AppSettings["NeutrinoUserId"],
+            ConfigurationManager.AppSettings["NeutrinoApiKey"]);
 
         private WyreApi.ApiClient GetApiClient()
         {
@@ -57,10 +57,37 @@ namespace PaymentGateway.Controllers
         [Route("api/Payment/CreateCharge")]
         [HMACAuthentication]
         [HttpPost]
-        public CreateChargeResponse CreateCharge(ChargeRequestDto req)
+        public CreateChargeResponse CreateCharge(ChargeRequest req)
         {
-            if (string.IsNullOrEmpty(req.ClientUuid))
-                throw new ApplicationException("Missing ClientUuid");
+            if (!ModelState.IsValid)
+                throw new ApplicationException("Model is not valid");
+
+            var binInfo = new BinLookup();
+            var merchantCC = new MerchantCC();
+
+            #region Bin
+
+            int.TryParse(GetUserClaim(ClaimTypes.NameIdentifier), out int customerId);
+            string ccFirst8 = req.Card.Number.GetFirst(8);
+            string ccLast4 = req.Card.Number.GetLast(4);
+            if (req.Card != null)
+            {
+                var merchantDt = DbManager.SpGetMerchantCC(customerId, req.FirstName,
+                    req.LastName, req.PostalCode, req.Country, ccFirst8, ccLast4);
+
+                if (merchantDt.Rows.Count > 0)
+                {
+                    merchantCC.PopulateMerchantCC(merchantDt.Rows[0]);
+                    if (merchantCC.ClientId == null)
+                    {
+                        binInfo = _neutrinoApiClient.BinLookup(ccFirst8);
+                        if (!binInfo.Valid)
+                            throw new ApplicationException("Credit Card is not valid");
+                    }
+                }
+            }
+
+            #endregion
 
             var c = GetApiClient();
             var acc = c.GetMasterAccount().GetAwaiter().GetResult();
@@ -73,7 +100,7 @@ namespace PaymentGateway.Controllers
                 SourceCurrency = GetUserClaim("FiatCode"),
                 DestCurrency = !string.IsNullOrEmpty(destCurrency) ? destCurrency : "USDC",
                 Email = req.Email,
-                Dest = $"ethereum:{GetUserClaim("Wallet")}",
+                Dest = $"wallet:{GetUserClaim("Wallet")}",
                 FirstName = req.FirstName,
                 LastName = req.LastName,
                 City = req.City,
@@ -89,65 +116,52 @@ namespace PaymentGateway.Controllers
             if (string.IsNullOrEmpty(reservationResp.Reservation))
                 throw new Exception("Empty Reservation");
 
-            var sqlParams = new List<SqlParameter>();
-            sqlParams.Add(new SqlParameter("@id", -1));
-            sqlParams.Add(new SqlParameter("@customerID", GetUserClaim(ClaimTypes.NameIdentifier)));
-            sqlParams.Add(new SqlParameter("@orderID", reservationResp.Reservation));
-            sqlParams.Add(new SqlParameter("@amount", req.Amount));
-            sqlParams.Add(new SqlParameter("@email", req.Email));
-            sqlParams.Add(new SqlParameter("@firstName", req.FirstName));
-            sqlParams.Add(new SqlParameter("@lastName", req.LastName));
-            sqlParams.Add(new SqlParameter("@address1", req.Street1));
-            sqlParams.Add(new SqlParameter("@city", req.City));
-            sqlParams.Add(new SqlParameter("@state", req.State));
-            sqlParams.Add(new SqlParameter("@postalCode", req.PostalCode));
-            sqlParams.Add(new SqlParameter("@countryCode", req.Country));
-            sqlParams.Add(new SqlParameter("@phone", req.Phone));
-
-            if (req.Card != null)
+            var vault = new VaultClient.DataManager(null)
             {
-                sqlParams.Add(new SqlParameter("@ccLast4", req.Card.Number.GetLast(4)));
-                sqlParams.Add(new SqlParameter("@ccExpDt", new DateTime(Convert.ToInt32(req.Card.Year), Convert.ToInt32(req.Card.Month),1).AddMonths(1).AddDays(-1)));
+                AccessKey = ConfigurationManager.AppSettings.Get("VaultKey"),
+                Username = ConfigurationManager.AppSettings.Get("VaultUsername"),
+                Password = ConfigurationManager.AppSettings.Get("VaultPassword")
+            };
 
-                var vault = new VaultClient.DataManager(null)
-                {
-                    AccessKey = ConfigurationManager.AppSettings.Get("VaultKey"),
-                    Username = ConfigurationManager.AppSettings.Get("VaultUsername"),
-                    Password = ConfigurationManager.AppSettings.Get("VaultPassword")
-                };
-                var key = vault.AddString($"{req.Card.Number}^{req.Card.Year}^{req.Card.Month}^{req.Card.Cvv}");
+            var ccKey = vault.AddString($"{req.Card.Number}^{req.Card.Year}^{req.Card.Month}^{req.Card.Cvv}");
+            var ccExpDate = new DateTime(Convert.ToInt32(req.Card.Year), Convert.ToInt32(req.Card.Month), 1).AddMonths(1).AddDays(-1);
 
-                sqlParams.Add(new SqlParameter("@cc", key.EncodedKey));
-            }
-
-            var dt = DB.ExecuteDT(CN, "spSaveClientCCOrder", sqlParams.ToArray());
+            var dt = DbManager.SpSaveMerchantOrder(-1, customerId, orderId: reservationResp.Reservation, amount: req.Amount,
+                email: req.Email, firstName: req.FirstName, lastName: req.LastName, address1: req.Street1, city: req.City, state: req.State,
+                postalCode: req.PostalCode, countryCode: req.Country, phone: req.Phone, ccExpDt: ccExpDate, ccBin: ccFirst8,
+                ccBrand: binInfo.CardBrand, ccType: binInfo.CardType, ccCategory: binInfo.CardCategory, clientId: merchantCC.ClientId,
+                ccCountryCode: binInfo.CountryCode, ccCurrencyCode: binInfo.CurrencyCode, ccIssuer: binInfo.Issuer, ccId: merchantCC.CCId,
+                ccIssuerWebsite: binInfo.IssuerWebsite, ccIssuerPhone: binInfo.IssuerPhone, ccLast4: ccLast4, cc: ccKey?.EncodedKey);
 
             var r = dt.Rows.Count > 0 ?
-                new CreateChargeResponse { ChargeId = dt.Rows[0]["id"].ToString(), IsSuccessful = true } :
-                new CreateChargeResponse { ChargeId = "0", IsSuccessful = false };
+                new CreateChargeResponse { ChargeId = dt.Rows[0].Field<int>("id"), IsSuccessful = true } :
+                new CreateChargeResponse { ChargeId = 0, IsSuccessful = false };
             return r;
         }
 
         [Route("api/Payment/SettleCharge")]
         [HMACAuthentication]
         [HttpPost]
-        public CreateSettleResponse SettleCharge(SettleRequestDto req)
+        public CreateSettleResponse SettleCharge(SettleRequest req)
         {
-            if (string.IsNullOrEmpty(req.ChargeId))
+            if (req.ChargeId < 1)
                 throw new ApplicationException("Missing ChargeId");
 
-            var sqlParams = new List<SqlParameter>();
-            sqlParams.Add(new SqlParameter("@id", req.ChargeId));
-
-            var dt = DB.ExecuteDT(CN, "spGetClientCCOrder", sqlParams.ToArray());
+            var dt = DbManager.SpGetClientCCOrder(req.ChargeId);
 
             if (dt.Rows.Count > 0)
             {
+                #region CC Order
+
                 ClientCCOrder clientCCOrder = new ClientCCOrder();
                 clientCCOrder.PopulateClientCCOrder(dt.Rows[0]);
 
-                if(!string.IsNullOrEmpty(clientCCOrder.TransferID))
+                if (!string.IsNullOrEmpty(clientCCOrder.TransferID))
                     throw new Exception("Order already settled!");
+
+                #endregion
+
+                #region Transaction
 
                 var c = GetApiClient();
                 var acc = c.GetMasterAccount().GetAwaiter().GetResult();
@@ -181,23 +195,45 @@ namespace PaymentGateway.Controllers
                     }
                 };
 
-                var res2 = c.ProcessCard(processCardRequest).GetAwaiter().GetResult();
-                var order = c.GetOrderInfo(res2.Id).GetAwaiter().GetResult();
+                var processCardResponse = c.ProcessCard(processCardRequest).GetAwaiter().GetResult();
+                if(!string.IsNullOrEmpty(processCardResponse.ErrorMessage?.ToString()))
+                    throw new Exception($"Process Card Failed. Message [{processCardResponse.ErrorMessage}]");
 
-                sqlParams = new List<SqlParameter>();
-                sqlParams.Add(new SqlParameter("@id", req.ChargeId));
-                sqlParams.Add(new SqlParameter("@customerID", GetUserClaim(ClaimTypes.NameIdentifier)));
-                sqlParams.Add(new SqlParameter("@orderID", order.Id));
-                sqlParams.Add(new SqlParameter("@transferID", order.TransferId));
-                sqlParams.Add(new SqlParameter("@orderStatus", order.Status));
+                int attempts = 0;
+                var order = new OrderInfo();
+                while (order.Status != "COMPLETE")
+                {
+                    order = c.GetOrderInfo(processCardResponse.Id).GetAwaiter().GetResult();
+                    if(order.ErrorMessage == "FAILED")
+                        throw new Exception($"Settle Failed. Message [{order.ErrorMessage}]");
+                }
 
-                var dt1 = DB.ExecuteDT(CN, "spSaveClientCCOrder", sqlParams.ToArray());
+                int.TryParse(GetUserClaim(ClaimTypes.NameIdentifier), out int customerId);
+                var dt1 = DbManager.SpSaveMerchantTransaction(-1, customerId, (int)OrderType.Settlement, req.ChargeId,
+                    status: order.Status, transferId: order.TransferId, amount: processCardRequest.Amount);
+
+                var r = new CreateSettleResponse { SettleResponse = "Settled", IsSuccessful = true };
+                return r;
+
+                #endregion
             }
             else
                 throw new Exception($"ChargeID [{req.ChargeId}] not found!");
+        }
 
+        [Route("api/Payment/CreateRefund")]
+        [HMACAuthentication]
+        [HttpPost]
+        public CreateRefundResponse CreateRefund(RefundRequest req)
+        {
+            if (req.ChargeId < 1)
+                throw new ApplicationException("Missing ChargeId");
 
-            var r = new CreateSettleResponse() { SettleResponse = "Settled", IsSuccessful = true };
+            throw new NotImplementedException();
+
+            int.TryParse(GetUserClaim(ClaimTypes.NameIdentifier), out int customerId);
+            var dt = DbManager.SpSaveMerchantTransaction(-1, customerId, (int)OrderType.Refund, req.ChargeId);
+            var r = new CreateRefundResponse() { RefundResponse = "Refunded", IsSuccessful = true };
             return r;
         }
 

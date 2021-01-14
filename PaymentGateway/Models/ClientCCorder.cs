@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Configuration;
 using System.Data;
-using Common.Services;
 
 namespace PaymentGateway.Models
 {
@@ -13,7 +12,7 @@ namespace PaymentGateway.Models
             CustomerID = dataRow.Field<int?>("customerID");
             CreateDate = dataRow.Field<DateTime?>("createDate");
             OrderID = dataRow.Field<string>("orderID");
-            OrderStatus = dataRow.Field<string>("orderStatus");
+            OrderStatus = dataRow.Field<string>("status");
             TransferID = dataRow.Field<string>("transferID");
             Amount = dataRow.Field<decimal?>("amount");
             Email = dataRow.Field<string>("email");
@@ -26,8 +25,6 @@ namespace PaymentGateway.Models
             PostalCode = dataRow.Field<string>("postalCode");
             CountryCode = dataRow.Field<string>("countryCode");
             Phone = dataRow.Field<string>("phone");
-            CCLast4 = dataRow.Field<string>("ccLast4");
-            ExpDt = dataRow.Field<DateTime>("ccExpDt");
 
             var vault = new VaultClient.DataManager(null)
             {
@@ -63,8 +60,6 @@ namespace PaymentGateway.Models
         public string PostalCode { get; set; }
         public string CountryCode { get; set; }
         public string Phone { get; set; }
-        public string CCLast4 { get; set; }
-        public DateTime ExpDt { get; set; }
         public DebitCard Card { get; set; }
     }
 }

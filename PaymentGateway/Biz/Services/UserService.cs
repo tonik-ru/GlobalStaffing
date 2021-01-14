@@ -14,28 +14,36 @@ namespace PaymentGateway.Biz.Services
 {
     public class UserService : IUserService
     {
-        public UserInfo GetUserByApiKey(string apiKey)
+        public UserInfo GetUserByApiKey(string apiKey, string methodPath, string ipAddress)
         {
-            if (apiKey == "TEST_API_KEY")
-                return new UserInfo { ApiKey = apiKey, ApiSecret = "TEST_API_SECRET", Name = "Test User" };
-
             var sqlParams = new List<SqlParameter>();
             sqlParams.Add(new SqlParameter("@key", apiKey));
             sqlParams.Add(new SqlParameter("@secret", DBNull.Value));
-            sqlParams.Add(new SqlParameter("@method", DBNull.Value));
-            sqlParams.Add(new SqlParameter("@ipAddess", DBNull.Value));
+            sqlParams.Add(new SqlParameter("@method", methodPath));
+            sqlParams.Add(new SqlParameter("@ipAddess", ipAddress));
 
             var CN = new SqlConnection(ConfigurationManager.ConnectionStrings["db"].ConnectionString);
-            var dt = DB.ExecuteDT(CN, "spLoginAPI", sqlParams.ToArray());
+            var ds = DB.ExecuteDS(CN, "spLoginAPI", sqlParams.ToArray());
 
-            var r = dt.Rows.Count > 0 ?
-                new UserInfo { Id = dt.Rows[0].Field<int>("id"),
-                            ApiKey = dt.Rows[0].Field<string>("apiKey"),
-                            ApiSecret = dt.Rows[0].Field<string>("apiSecret"),
-                            Name = dt.Rows[0].Field<string>("name"),
-                            Wallet = dt.Rows[0].Field<string>("wallet"),
-                            Coin = dt.Rows[0].Field<string>("coin"),
-                            FiatCode = dt.Rows[0].Field<string>("fiatCode"),
+            switch (ds.Tables[0].Rows[0].Field<int>("code"))
+            {
+                case 0:
+                    // OK
+                    break;
+                case 1:
+                    return new UserInfo { ErrorMsg = ds.Tables[0].Rows[0].Field<string>("msg") };
+            }
+
+            var r = ds.Tables[1].Rows.Count > 0 ?
+                new UserInfo
+                {
+                    Id = ds.Tables[1].Rows[0].Field<int>("id"),
+                    ApiKey = ds.Tables[1].Rows[0].Field<string>("apiKey"),
+                    ApiSecret = ds.Tables[1].Rows[0].Field<string>("apiSecret"),
+                    Name = ds.Tables[1].Rows[0].Field<string>("name"),
+                    Wallet = ds.Tables[1].Rows[0].Field<string>("wallet"),
+                    Coin = ds.Tables[1].Rows[0].Field<string>("coin"),
+                    FiatCode = ds.Tables[1].Rows[0].Field<string>("fiatCode"),
                 } :
                 null;
 
