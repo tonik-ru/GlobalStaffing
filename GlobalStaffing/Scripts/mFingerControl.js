@@ -43,6 +43,9 @@
         // the user scrolling and the browser having checked if it should prevent that event
         window.addEventListener('scroll', function () {
             isScrolling = true;
+            if ($(document).scrollLeft() > 0) {
+                $(document).scrollLeft(0);
+            }
         }, { passive: true });
 
          var WindowCustomEventsModule = (function () {
@@ -68,40 +71,43 @@
         window.addEventListener('touchend', function () {
             isScrolling = false;
         });
+        var percentage;
+        sliderManager.on('panend', function( e ) {
+            let velX = Math.abs(e.velocityX);
+            requestAnimationFrame(function (timestamp) {
+                el_bodyContent.classList.add('animate');
+            });
+            if (percentage < -15 || (percentage < -3 && velX > 1.2)) {
+                goToSlide( activeSlide + 1 );
+            } else if (percentage > 15 || (percentage > 3 && velX > 1.2)) {
+                goToSlide( activeSlide - 1 );
+            }   else
+                goToSlide(activeSlide);
+        });
+
 
         sliderManager.on('pan', function( e ) {
-
+            const matrix = getComputedStyle(el_bodyContent).transform.match(/matrix.*\((.+)\)/)[1].split(',');
+            
             if (x0('.gsContextMenu.active')
             || x0('.dashAccountsList.reodering')
             || x0('#swTabsMobile_dd')
             || isScrolling 
             || (e.eventType != 2 && e.eventType != 4)
-            || (e.additionalEvent === 'panright' && activeSlide === 0)
-            || (e.additionalEvent === 'panleft' && activeSlide === slideCount - 1)) {
+            ||(['panright', 'pandown', 'panup'].includes(e.additionalEvent) && activeSlide === 0 && +matrix[4] >= 0) 
+            || (['panleft', 'pandown', 'panup'].includes(e.additionalEvent) && activeSlide === slideCount - 1 && +matrix[4] <= -window.innerWidth * 2)
+            || (['panleft'].includes(e.additionalEvent) && activeSlide === 0 && e.deltaX > 0)
+            || (['panright'].includes(e.additionalEvent) && activeSlide === slideCount - 1 && e.deltaX < 0)
+            || (e.type === 'pan' && !e.additionalEvent)) {
                 return;
             }
         
             el_bodyContent.classList.remove('animate');
-            var percentage = 100 / slideCount * e.deltaX / window.innerWidth;
+            percentage = 100 / slideCount * e.deltaX / window.innerWidth;
             var transformPercentage =  percentage - 100 / slideCount * activeSlide; // NEW
         
             el_bodyContent.style.transform = 'translateX( ' + transformPercentage + '% )';
-
-            if( e.isFinal ) { // NEW: this only runs on event end
-                let velX = Math.abs(e.velocityX);
-                requestAnimationFrame(function (timestamp) {
-                    el_bodyContent.classList.add('animate');
-                });
-                if (percentage < -15 || (percentage < -3 && velX > 1.2)) {
-                    goToSlide( activeSlide + 1 );
-                    window.scrollTo(0, 0);
-                } else if (percentage > 15 || (percentage > 3 && velX > 1.2)) {
-                    goToSlide( activeSlide - 1 );
-                    window.scrollTo(0, 0);
-                }   else
-                    goToSlide(activeSlide);
-
-            }   
+    
           });
       
         // NEW: function that changes the slide
@@ -112,7 +118,7 @@
                 activeSlide = slideCount - 1
             else
                 activeSlide = number;
-       
+            
             var percentage = -( 100 / slideCount ) * activeSlide;
             var cssText = el_bodyContent.style.cssText.replace(/transform.*?;/, '');
             el_bodyContent.style.cssText = cssText + 'transform: translateX(' + percentage + '%);';
@@ -124,25 +130,10 @@
                 
                     hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
                 }
-            }
+                el_bodyContent.children[activeSlide].querySelector('.hamMid').scroll(0,0);
+            } else el_bodyContent.children[activeSlide].scroll(0,0);
         };
         
-        // let ts;
-        // $(window).on('touchstart', function(e) {
-        //     const activeMenu = x0('.gsContextMenu.active');
-        //     if (activeMenu) {
-        //         ts = e.originalEvent.touches[0].clientY;
-        //         $(window).on('touchmove', function(e) {
-        //             const tm = e.originalEvent.changedTouches[0].clientY;
-        //             const menu = activeMenu.querySelector('.gs_cmw');
-        //             const menuTop = getComputedStyle(menu).top;
-        //             var cssText = menu.style.cssText.replace(/top.*?;/, '');
-        //             // menu.style.cssText = cssText + 'top: ' + (parseFloat(menuTop) + (ts - tm)) + 'px !important;';
-        //             console.log(parseFloat(menuTop) + (ts - tm));
-        //         });
-        //     }
-        // });
-
         // fingerHammer.on('pan', function (event) {
         //     if (isScrolling) {
         //         return;
