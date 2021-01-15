@@ -347,9 +347,9 @@ Public Class Form1
         txtSecretKeyID.Text = pK
     End Sub
 
-    Private Sub Button5_Click(sender As Object, e As EventArgs) Handles Button5.Click
+    Private Async Sub Button5_Click(sender As Object, e As EventArgs) Handles Button5.Click
         Dim key As String = InputBox("Key")
-        Dim id = GlobalStaffing.Common.SaveVaultStringAsync(key).GetAwaiter().GetResult()
+        Dim id = Await GlobalStaffing.Common.SaveVaultStringAsync(key).ConfigureAwait(False)
         txtSecretKeyID.Text = id.EncodedKey
     End Sub
 
