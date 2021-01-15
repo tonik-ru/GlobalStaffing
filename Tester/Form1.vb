@@ -41,21 +41,21 @@ Public Class Form1
         'Dim o1 = Newtonsoft.Json.JsonConvert.DeserializeObject(Of SendWyreApi.Models.WalletList)(json)
         'o1.ToString()
 
-        Dim api = New SendWyreApi.ApiClient("AK-UAGJFRRT-LGTRT4UM-T2DNRJ3U-3AZ6HHZ4", "SK-D9MTLN93-VP9QLUUX-3RVEF4NG-4BAM6Q8B")
-        Dim resp = Await api.GetAccount().ConfigureAwait(False)
-        resp.ToString()
-        Dim resp1 = Await api.GetWalletsRaw().ConfigureAwait(False)
-        resp1.ToString()
-        Dim resp3 = Await api.GetWallet("WA_44QEBAP7QZW").ConfigureAwait(False)
-        resp3.ToString()
-        Dim resp4 = Await api.GetExchangeRates().ConfigureAwait(False)
-        resp4.ToString()
-        'Dim resp5 = Await api.CreateTransfer("account:AC_XDR7MHLWWFW", 0D, "USDC", "wallet:WA_44QEBAP7QZW", 100D, "USDC", True, "TestDeposit001", False, False)
-        'resp5.ToString()
-        Dim resp6 = Await api.GetTransfer("TF_68EEMBEYR7C")
-        resp6.ToString()
-        Dim resp7 = Await api.GetTransfers().ConfigureAwait(False)
-        resp7.ToString()
+        'Dim api = New SendWyreApi.ApiClient("AK-UAGJFRRT-LGTRT4UM-T2DNRJ3U-3AZ6HHZ4", "SK-D9MTLN93-VP9QLUUX-3RVEF4NG-4BAM6Q8B")
+        'Dim resp = Await api.GetAccount().ConfigureAwait(False)
+        'resp.ToString()
+        'Dim resp1 = Await api.GetWalletsRaw().ConfigureAwait(False)
+        'resp1.ToString()
+        'Dim resp3 = Await api.GetWallet("WA_44QEBAP7QZW").ConfigureAwait(False)
+        'resp3.ToString()
+        'Dim resp4 = Await api.GetExchangeRates().ConfigureAwait(False)
+        'resp4.ToString()
+        ''Dim resp5 = Await api.CreateTransfer("account:AC_XDR7MHLWWFW", 0D, "USDC", "wallet:WA_44QEBAP7QZW", 100D, "USDC", True, "TestDeposit001", False, False)
+        ''resp5.ToString()
+        'Dim resp6 = Await api.GetTransfer("TF_68EEMBEYR7C")
+        'resp6.ToString()
+        'Dim resp7 = Await api.GetTransfers().ConfigureAwait(False)
+        'resp7.ToString()
         'Dim resp2 = Await api.CreateSavingsWallet("testUSDC", "", "test wallet for usdc").ConfigureAwait(False)
         'resp2.ToString()
 
@@ -202,22 +202,21 @@ Public Class Form1
         'Dim coin As New CryptoCoin() With {.CoinCode = "eth"}
         'Dim rec = Await Crypto.GetTransactionDetailsAsync("0x0b492eceb398df33b12261081f8c7b9c0968fa262d1dd169f2afc7200f308b8b", coin)
         'rec.ToString()
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 1)
 
 
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
         GlobalStaffing.WalletPoolMgr.Load()
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.ReserveHandler))
         'Await GlobalStaffingService.FloatingWalletHandler.RunAsync()
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 1)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 40)
         Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 30)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)
         Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 55)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 104)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 60)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 9)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 36)
         Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 45)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
@@ -341,15 +340,15 @@ Public Class Form1
         Dim filename As String = X.RenderPDF(R, "D:\Projects\GlobalStaffing\GlobalStaffing", True)
     End Sub
 
-    Private Sub Button3_Click(sender As Object, e As EventArgs) Handles Button3.Click
+    Private Async Sub Button3_Click(sender As Object, e As EventArgs) Handles Button3.Click
         Dim keyID As String = InputBox("Key ID")
-        Dim pK = GlobalStaffing.Common.GetVaultStringAsync(keyID).GetAwaiter().GetResult()
+        Dim pK = Await GlobalStaffing.Common.GetVaultStringAsync(keyID) '.ConfigureAwait(False)
         txtSecretKeyID.Text = pK
     End Sub
 
     Private Async Sub Button5_Click(sender As Object, e As EventArgs) Handles Button5.Click
         Dim key As String = InputBox("Key")
-        Dim id = Await GlobalStaffing.Common.SaveVaultStringAsync(key).ConfigureAwait(False)
+        Dim id = Await GlobalStaffing.Common.SaveVaultStringAsync(key) '.ConfigureAwait(False)
         txtSecretKeyID.Text = id.EncodedKey
     End Sub
 

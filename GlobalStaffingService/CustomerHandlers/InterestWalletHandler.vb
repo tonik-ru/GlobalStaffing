@@ -4,7 +4,7 @@ Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
 
-<WorkingPeriod(900.0)>
+<WorkingPeriod(60.0)>
 Public Class InterestWalletHandler
     Inherits HandlerBase
 
@@ -579,6 +579,7 @@ Public Class InterestWalletHandler
                         If tr IsNot Nothing AndAlso tr.completedAt.HasValue AndAlso tr.completedAt > 0 Then
                             T.marketTxID = tr.id
                             pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
+                            lastUpdated(CustomerID) = Today.AddDays(-1)
                         Else
                             Return
                         End If
