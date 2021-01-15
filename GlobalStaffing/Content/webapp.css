@@ -1706,6 +1706,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     .Settings_wrp { position: relative; display: block; width: 100%; background: none; box-shadow: none; }
     .Settings_sideMenu { width: 100%; padding-top: 0; float: left; clear: both; margin-bottom: 30px; }
     .Settings_sideMenu > a.mob_pg_mainActBtn { margin-left: 10px; }
+    #pnlMain .Settings_content { display: none; }
     .Settings_content { float: left; clear: both; width: 100%; display: block; box-shadow: none; min-height: 1px; }
     .Settings_content h5, .Settings_content .h5, .Settings_content .mh5 { font-size: 16px; font-weight: 600; }
 
@@ -1742,7 +1743,8 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     .switch_tabs_component.sub .switch_tab_box { display: table; width: 100%; }
     body.m_tabsSide_open #contentFrame { transition: all 0.6s ease; -webkit-transition: all 0.6s ease; transform: translateX(-100vw); -webkit-transform: translateX(-100vw); }
     body.m_tabsSide_closing #contentFrame { transition: all 0.6s ease; -webkit-transition: all 0.6s ease; }
-    .pageWrap .switch_tabs_component.side { position: fixed; top: 0; left: 0; transform: translateX(100vw); -webkit-transform: translateX(100vw); width: 100%; padding: 20px; }
+    /* .pageWrap .switch_tabs_component.side { position: fixed; top: 0; left: 0; transform: translateX(100vw); -webkit-transform: translateX(100vw); width: 100%; padding: 20px; } */
+    .pageWrap .switch_tabs_component.side { width: 100%; padding: 20px; }
     body.m_tabsSide_open .switch_tabs_component.side { transition: all 0.6s ease; -webkit-transition: all 0.6s ease; transform: translateX(100vw); -webkit-transform: translateX(100vw);}
 
     .pageWrap .switch_tabs.side { height: auto; width: 100%; overflow: visible; background: none; border: none; box-shadow: none; }

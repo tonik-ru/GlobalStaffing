@@ -102,7 +102,6 @@
         }
 
         sliderManager.on('pan', function( e ) {
-            allowSwipe = true;
             const matrix = getComputedStyle(el_bodyContent).transform.match(/matrix.*\((.+)\)/)[1].split(',');
             
             if (x0('.gsContextMenu.active')
@@ -118,12 +117,12 @@
                 allowSwipe = false;
                 return;
             } 
-        
+            allowSwipe = true;
             el_bodyContent.classList.remove('animate');
             percentage = 100 / slideCount * e.deltaX / window.innerWidth;
             var transformPercentage =  percentage - 100 / slideCount * activeSlide; // NEW
         
-            Math.abs(percentage) > 2 && setTransformation(transformPercentage);
+            (Math.abs(percentage) > 2 && transformPercentage <= 0) && setTransformation(transformPercentage);
 
             /* animate elements on pan */
             //let dX = Math.abs(percentage) * slideCount;

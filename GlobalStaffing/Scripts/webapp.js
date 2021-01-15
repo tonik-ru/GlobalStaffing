@@ -1563,7 +1563,7 @@ function gsContextMenu(element, event, option) {
                 cb.addClass("active");
                 /* fix mobile context menu because of transform change on screen swipes */
                 if (isMobile && !isPopup && opt.includes("in-fixed") == false) {
-                   context[0].style.cssText = 'left: 100vw !important;';
+                   context[0].style.cssText = `left: ${x0('.Settings_content') ? '200' : '100'}vw !important;`;
                 }
                 if (opt.includes("mbar-keep") == false && isMobile) {
                     $('.mBar').hide();
@@ -2417,6 +2417,16 @@ function mPageSwitch(slide, optional) {
                 el_bgEl2.classList.add("formHamBG");
             });
             break;
+        case "2":
+            const extraTab = x0("#pnlExtra");
+            if (extraTab.children.length === 0) {
+                const settingsContent = x0('.Settings_content');
+                if (settingsContent) {
+                    extraTab.insertAdjacentHTML('beforeend', settingsContent.outerHTML);
+                    settingsContent.remove();
+                }
+            }
+            break;
         default:
             requestAnimationFrame(function (timestamp) {
                 if (el_bgEl1) {
@@ -2424,7 +2434,6 @@ function mPageSwitch(slide, optional) {
                 }
                 el_bgEl2.classList.remove("formHamBG");
             });
-            
     }
 
     if (hideBar) {
@@ -2527,27 +2536,29 @@ function tableCollapseRow(element, command) {
 
 function mobileHeaderPopulate(element) {
     let hdr = x0(".main_hdr");
-    if (hdr.classList.contains("dynamic")) {
-        //hdr.classList.add("dynamic_closing");
-        //hdr.classList.remove("dynamic");
-        //document.body.classList.add("m_tabsSide_closing");
-        //document.body.classList.remove("m_tabsSide_open");
-    } else {
-        document.body.classList.add("m_tabsSide_open");
-        if (element != null) {
-            let dHdr = x(".hdr_dynamic");
-            if (dHdr) {
-                dHdr.forEach(function (dh) { dh.remove(); });
+    if (hdr) {
+        if (hdr.classList.contains("dynamic")) {
+            //hdr.classList.add("dynamic_closing");
+            //hdr.classList.remove("dynamic");
+            //document.body.classList.add("m_tabsSide_closing");
+            //document.body.classList.remove("m_tabsSide_open");
+        } else {
+            document.body.classList.add("m_tabsSide_open");
+            if (element != null) {
+                let dHdr = x(".hdr_dynamic");
+                if (dHdr) {
+                    dHdr.forEach(function (dh) { dh.remove(); });
+                }
+                let node = document.createElement("DIV");
+                node.className = "hdr_dynamic";
+                node.innerHTML = '<svg class="icon-angle-down hdr_dynamic_back r90"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg>' + element.innerHTML;
+                hdr.appendChild(node);
+                node.addEventListener('click', mobileHeaderDynamicClose);
             }
-            let node = document.createElement("DIV");
-            node.className = "hdr_dynamic";
-            node.innerHTML = '<svg class="icon-angle-down hdr_dynamic_back r90"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg>' + element.innerHTML;
-            hdr.appendChild(node);
-            node.addEventListener('click', mobileHeaderDynamicClose);
-        }
-        setTimeout(function () {
-            hdr.classList.add("dynamic");
-        }, 50);
+            setTimeout(function () {
+                hdr.classList.add("dynamic");
+            }, 50);
+        }    
     }
 }
 
@@ -2617,9 +2628,10 @@ document.addEventListener('click', function (e) {
                 /* mobile accordion sub menus */
                 let subID = target.closest(".switch_tab_box").id || "";
                 let a = target.closest(".switch_tab_box");
-                let parentID = a.parentNode.closest(".switch_tab_box").id || "";
+                let parentBox = a.parentNode.closest(".switch_tab_box");
+                let parentID = parentBox.id || "";
                 if (parentID != "" && subID != "") {
-                    let tabTarget = x0("#" + parentID).querySelector(".switch_tabs a[data-id='" + parentID + ":" + subID + "']");
+                    let tabTarget = parentBox.querySelector(".switch_tabs a[data-id='" + parentID + ":" + subID + "']");
                     if (tabTarget.classList.contains("active")) {
                         /* mobile display of subs is in accordion style, this allows active toggle on click show/hide and is an exception */
                         tabTarget.classList.remove("active");
@@ -2930,6 +2942,7 @@ function switchTabsClick(a, parent, scroll) {
     }
     if (tab) {
         tab.classList.add("active");
+        (isMobile && typeof goToSlide == "function" ) && goToSlide(2);
     }
 
 
