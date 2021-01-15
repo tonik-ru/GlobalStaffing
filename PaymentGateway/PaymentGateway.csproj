@@ -109,6 +109,7 @@
     <Compile Include="Controllers\Auth\HMACAuthenticationAttribute.cs" />
     <Compile Include="Controllers\ExceptionHandler.cs" />
     <Compile Include="Controllers\PaymentController.cs" />
+    <Compile Include="Enums\OrderStatus.cs" />
     <Compile Include="Enums\OrderType.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>

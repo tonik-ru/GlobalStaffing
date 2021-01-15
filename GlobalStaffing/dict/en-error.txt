@@ -111,3 +111,5 @@ Not Enough Funds	Not Enough Funds
 Plaid Error	Plaid Error
 plaidErrorContactUs	Plaid could not be added. Please try again or contact our support team.
 Missing Records	Missing Records
+appApiExists	Another App with this API key and Bank already exists
+appApiExists2	Another App with this API key already setup as coin-exchange

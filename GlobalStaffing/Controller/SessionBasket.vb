@@ -2728,7 +2728,10 @@ Public Class SessionBasket
                     If feeNeeded Then
                         Dim CN As SqlConnection = SessionBasket.CN
                         Using CN
-                            Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFeesSpent", New SqlParameter() {New SqlParameter("@transactionID", TransactionID)})
+                            Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFeesSpent", New SqlParameter() {
+                                                               New SqlParameter("@transactionID", TransactionID),
+                                                               New SqlParameter("@typeID", 1),
+                                                               New SqlParameter("@notCountedOnly", 1)}) 'only collect previous spents when nothing was charged for them
                             output.Add(Customer.TotalFee(Customer.eFee.Wallet, DT.Rows(0).Item("amount"), fiatGrossAmount))
                         End Using
                     End If

@@ -1357,7 +1357,7 @@ Public Class siteAccounts
                     clearSecretKey = True
                 End If
                 Select Case ExchangeID
-                    Case ExchangeService.Exchange.SendWyre
+                    Case ExchangeService.Exchange.SendWyre, ExchangeService.Exchange.Coinbase
                         If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "' and bankID = '" & cboBank.Replace("profile", "") & "'").Count > 0 Then
                             errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "appApiExists")})
                         End If
