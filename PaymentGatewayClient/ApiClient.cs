@@ -41,6 +41,26 @@ namespace PaymentGatewayClient
             return res;
         }
 
+        public async Task<CreateRefundResponse> CreateRefund(object r)
+        {
+            var req = new RestRequest($"/api/Payment/CreateRefund", Method.POST);
+            var res = await ExecuteRequest<CreateRefundResponse>(req, r, EndpointSecurityType.Signed);
+            return res;
+        }
+
+        public async Task<SetDataResponse> SetDataRequest(object r)
+        {
+            var req = new RestRequest($"/api/Payment/SetData", Method.POST);
+            var res = await ExecuteRequest<SetDataResponse>(req, r, EndpointSecurityType.Signed);
+            return res;
+        }
+        public async Task<GetDataResponse> GetDataRequest(object r)
+        {
+            var req = new RestRequest($"/api/Payment/GetData", Method.POST);
+            var res = await ExecuteRequest<GetDataResponse>(req, r, EndpointSecurityType.Signed);
+            return res;
+        }
+
         protected async Task<T> ExecuteRequest<T>(IRestRequest req, object body, EndpointSecurityType endpointSecurity = EndpointSecurityType.None) where T : new()
         {
             if (body != null)

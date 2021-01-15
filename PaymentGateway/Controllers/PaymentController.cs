@@ -8,6 +8,7 @@ using System.Data;
 using System.Linq;
 using System.Net.Http;
 using System.Security.Claims;
+using System.Threading;
 using System.Web.Http;
 using Common.Extensions;
 using WyreApi.Model;
@@ -116,14 +117,18 @@ namespace PaymentGateway.Controllers
             if (string.IsNullOrEmpty(reservationResp.Reservation))
                 throw new Exception("Empty Reservation");
 
-            var vault = new VaultClient.DataManager(null)
+            VaultClient.IStorageKey ccKey = null;
+            if (merchantCC.CCId == null)
             {
-                AccessKey = ConfigurationManager.AppSettings.Get("VaultKey"),
-                Username = ConfigurationManager.AppSettings.Get("VaultUsername"),
-                Password = ConfigurationManager.AppSettings.Get("VaultPassword")
-            };
+                var vault = new VaultClient.DataManager(null)
+                {
+                    AccessKey = ConfigurationManager.AppSettings.Get("VaultKey"),
+                    Username = ConfigurationManager.AppSettings.Get("VaultUsername"),
+                    Password = ConfigurationManager.AppSettings.Get("VaultPassword")
+                };
+                ccKey = vault.AddString($"{req.Card.Number}^{req.Card.Year}^{req.Card.Month}^{req.Card.Cvv}");
+            }
 
-            var ccKey = vault.AddString($"{req.Card.Number}^{req.Card.Year}^{req.Card.Month}^{req.Card.Cvv}");
             var ccExpDate = new DateTime(Convert.ToInt32(req.Card.Year), Convert.ToInt32(req.Card.Month), 1).AddMonths(1).AddDays(-1);
 
             var dt = DbManager.SpSaveMerchantOrder(-1, customerId, orderId: reservationResp.Reservation, amount: req.Amount,
@@ -134,7 +139,9 @@ namespace PaymentGateway.Controllers
                 ccIssuerWebsite: binInfo.IssuerWebsite, ccIssuerPhone: binInfo.IssuerPhone, ccLast4: ccLast4, cc: ccKey?.EncodedKey);
 
             var r = dt.Rows.Count > 0 ?
-                new CreateChargeResponse { ChargeId = dt.Rows[0].Field<int>("id"), IsSuccessful = true } :
+                new CreateChargeResponse {  ChargeId = dt.Rows[0].Field<int>("id"),
+                                            ClientId = $"{dt.Rows[0].Field<int>("clientID")}.{dt.Rows[0].Field<int>("ccID")}",
+                                            IsSuccessful = true } :
                 new CreateChargeResponse { ChargeId = 0, IsSuccessful = false };
             return r;
         }
@@ -194,23 +201,43 @@ namespace PaymentGateway.Controllers
                         Street1 = clientCCOrder.Address1
                     }
                 };
+                int.TryParse(GetUserClaim(ClaimTypes.NameIdentifier), out int customerId);
 
+                DbManager.SpSaveMerchantOrder(req.ChargeId, customerId, confirmStatus: (int) OrderStatus.ReadyToSubmit);
                 var processCardResponse = c.ProcessCard(processCardRequest).GetAwaiter().GetResult();
-                if(!string.IsNullOrEmpty(processCardResponse.ErrorMessage?.ToString()))
+                DbManager.SpSaveMerchantOrder(req.ChargeId, customerId, confirmStatus: (int)OrderStatus.Submitted);
+                if (!string.IsNullOrEmpty(processCardResponse.ErrorMessage?.ToString()))
                     throw new Exception($"Process Card Failed. Message [{processCardResponse.ErrorMessage}]");
 
-                int attempts = 0;
-                var order = new OrderInfo();
-                while (order.Status != "COMPLETE")
+                DbManager.SpSaveMerchantOrder(req.ChargeId, customerId, confirmStatus: (int)OrderStatus.Confirmed);
+                bool orderAccepted = false;
+                var order = c.GetOrderInfo(processCardResponse.Id).GetAwaiter().GetResult();
+                while (!orderAccepted)
                 {
-                    order = c.GetOrderInfo(processCardResponse.Id).GetAwaiter().GetResult();
-                    if(order.ErrorMessage == "FAILED")
-                        throw new Exception($"Settle Failed. Message [{order.ErrorMessage}]");
+                    switch (order.Status)
+                    {
+                        case "PROCESSING":
+                        case "COMPLETE":
+                            orderAccepted = true;
+                            break;
+                        case "RUNNING_CHECKS":
+                            Thread.Sleep(3 * 1000);
+                            order = c.GetOrderInfo(processCardResponse.Id).GetAwaiter().GetResult();
+                            break;
+                        case "FAILED":
+                            DbManager.SpSaveMerchantOrder(req.ChargeId, customerId, confirmStatus: (int)OrderStatus.Failed, confirmReason: order.ErrorMessage);
+                            throw new Exception($"Settle Failed. Message [{order.ErrorMessage}]");
+                        default:
+                            DbManager.SpSaveMerchantOrder(req.ChargeId, customerId, confirmStatus: (int)OrderStatus.Failed, confirmReason: "Unknown order status");
+                            throw new Exception("Unknown order status");
+                    }
                 }
 
-                int.TryParse(GetUserClaim(ClaimTypes.NameIdentifier), out int customerId);
                 var dt1 = DbManager.SpSaveMerchantTransaction(-1, customerId, (int)OrderType.Settlement, req.ChargeId,
                     status: order.Status, transferId: order.TransferId, amount: processCardRequest.Amount);
+
+                if (dt1.Rows[0].Field<int>("retCode") == 1)
+                    return new CreateSettleResponse { SettleResponse = "Failed", IsSuccessful = false, ErrorMessage = dt1.Rows[0].Field<string>("message") };
 
                 var r = new CreateSettleResponse { SettleResponse = "Settled", IsSuccessful = true };
                 return r;
@@ -224,16 +251,110 @@ namespace PaymentGateway.Controllers
         [Route("api/Payment/CreateRefund")]
         [HMACAuthentication]
         [HttpPost]
-        public CreateRefundResponse CreateRefund(RefundRequest req)
+        public CreateRefundResponse CreateRefund(CreateRefundRequest req)
         {
             if (req.ChargeId < 1)
                 throw new ApplicationException("Missing ChargeId");
 
-            throw new NotImplementedException();
-
             int.TryParse(GetUserClaim(ClaimTypes.NameIdentifier), out int customerId);
             var dt = DbManager.SpSaveMerchantTransaction(-1, customerId, (int)OrderType.Refund, req.ChargeId);
+
+            if (dt.Rows[0].Field<int>("retCode") == 1)
+                return new CreateRefundResponse { RefundResponse = "Failed", IsSuccessful = false, ErrorMessage = dt.Rows[0].Field<string>("message") };
+
             var r = new CreateRefundResponse() { RefundResponse = "Refunded", IsSuccessful = true };
+            return r;
+        }
+
+
+        [Route("api/Payment/GetData")]
+        [HMACAuthentication]
+        [HttpPost]
+        public GetDataResponse GetData(GetDataRequest req)
+        {
+            if(!req.ClientId.Contains('.'))
+                throw new Exception("Invalid id");
+
+            int.TryParse(req.ClientId.Split('.')[0], out int clientId);
+            int.TryParse(req.ClientId.Split('.')[1], out int ccId);
+            int.TryParse(GetUserClaim(ClaimTypes.NameIdentifier), out int customerId);
+
+            var dt = DbManager.SpGetMerchantData(customerId, clientId, ccId);
+
+            if (dt.Rows.Count > 0)
+            {
+                var merchantData = new MerchantData();
+                merchantData.PopulateMerchantData(dt.Rows[0]);
+
+                return new GetDataResponse {MerchantData = merchantData, IsSuccessful = true};
+            }
+
+            return new GetDataResponse {ErrorMessage  = "No data found", IsSuccessful = false };
+        }
+
+        [Route("api/Payment/SetData")]
+        [HMACAuthentication]
+        [HttpPost]
+        public SetDataResponse SetData(SetDataRequest req)
+        {
+            if (!ModelState.IsValid)
+                throw new ApplicationException("Model is not valid");
+
+            var binInfo = new BinLookup();
+            var merchantCC = new MerchantCC();
+
+            #region Bin
+
+            int.TryParse(GetUserClaim(ClaimTypes.NameIdentifier), out int customerId);
+            string ccFirst8 = req.Card.Number.GetFirst(8);
+            string ccLast4 = req.Card.Number.GetLast(4);
+            if (req.Card != null)
+            {
+                var merchantDt = DbManager.SpGetMerchantCC(customerId, req.FirstName,
+                    req.LastName, req.PostalCode, req.Country, ccFirst8, ccLast4);
+
+                if (merchantDt.Rows.Count > 0)
+                {
+                    merchantCC.PopulateMerchantCC(merchantDt.Rows[0]);
+                    if (merchantCC.ClientId == null)
+                    {
+                        binInfo = _neutrinoApiClient.BinLookup(ccFirst8);
+                        if (!binInfo.Valid)
+                            throw new ApplicationException("Credit Card is not valid");
+                    }
+                }
+            }
+
+            #endregion
+
+            VaultClient.IStorageKey ccKey = null;
+            if (merchantCC.CCId == null)
+            {
+                var vault = new VaultClient.DataManager(null)
+                {
+                    AccessKey = ConfigurationManager.AppSettings.Get("VaultKey"),
+                    Username = ConfigurationManager.AppSettings.Get("VaultUsername"),
+                    Password = ConfigurationManager.AppSettings.Get("VaultPassword")
+                };
+                ccKey = vault.AddString($"{req.Card.Number}^{req.Card.Year}^{req.Card.Month}^{req.Card.Cvv}");
+            }
+
+            var ccExpDate = new DateTime(Convert.ToInt32(req.Card.Year), Convert.ToInt32(req.Card.Month), 1).AddMonths(1).AddDays(-1);
+
+            var dt = DbManager.SpSaveMerchantData(customerId,
+                email: req.Email, firstName: req.FirstName, lastName: req.LastName, address1: req.Street1, city: req.City, state: req.State,
+                postalCode: req.PostalCode, countryCode: req.Country, phone: req.Phone, ccExpDt: ccExpDate, ccBin: ccFirst8,
+                ccBrand: binInfo.CardBrand, ccType: binInfo.CardType, ccCategory: binInfo.CardCategory, clientId: merchantCC.ClientId,
+                ccCountryCode: binInfo.CountryCode, ccCurrencyCode: binInfo.CurrencyCode, ccIssuer: binInfo.Issuer, ccId: merchantCC.CCId,
+                ccIssuerWebsite: binInfo.IssuerWebsite, ccIssuerPhone: binInfo.IssuerPhone, ccLast4: ccLast4, cc: ccKey?.EncodedKey);
+
+            var r = dt.Rows.Count > 0 ?
+                new SetDataResponse
+                {
+                    ClientId = $"{dt.Rows[0].Field<int>("clientID")}.{dt.Rows[0].Field<int>("ccID")}",
+                    IsSuccessful = true
+                } :
+                new SetDataResponse { IsSuccessful = false };
             return r;
         }
 

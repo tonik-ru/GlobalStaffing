@@ -12,8 +12,14 @@ namespace PaymentGateway.Models
             CustomerID = dataRow.Field<int?>("customerID");
             CreateDate = dataRow.Field<DateTime?>("createDate");
             OrderID = dataRow.Field<string>("orderID");
+
+            ConfirmStatus = dataRow.Field<int?>("confirmStatus");
+            ConfirmReason = dataRow.Field<string>("confirmReason");
+            ConfirmDate = dataRow.Field<DateTime?>("confirmDate");
+
             OrderStatus = dataRow.Field<string>("status");
             TransferID = dataRow.Field<string>("transferID");
+
             Amount = dataRow.Field<decimal?>("amount");
             Email = dataRow.Field<string>("email");
             FirstName = dataRow.Field<string>("firstName");
@@ -43,10 +49,14 @@ namespace PaymentGateway.Models
             };
         }
 
+
         public int Id { get; set; }
         public int? CustomerID { get; set; }
         public DateTime? CreateDate { get; set; }
         public string OrderID { get; set; }
+        public int? ConfirmStatus { get; set; }
+        public string ConfirmReason { get; set; }
+        public DateTime? ConfirmDate { get; set; }
         public string OrderStatus { get; set; }
         public string TransferID { get; set; }
         public decimal? Amount { get; set; }

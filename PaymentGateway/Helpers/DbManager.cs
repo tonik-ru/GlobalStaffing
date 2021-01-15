@@ -19,7 +19,8 @@ namespace PaymentGateway.Helpers
             string state = null, string postalCode = null, string countryCode = null, string phone = null, int? ccId = null, string ccBin = null,
             string ccBrand = null, string ccType = null, string ccCategory = null, string ccCountryCode = null, string ccCurrencyCode = null,
             string ccIssuer = null, string ccIssuerWebsite = null, string ccIssuerPhone = null, bool? ccCommercial = null, bool? ccPrepaid = null,
-            string ccLast4 = null, DateTime? ccExpDt = null, string cc = null)
+            string ccLast4 = null, DateTime? ccExpDt = null, string cc = null, int? confirmStatus = null, string confirmReason = null,
+            DateTime? confirmDate = null)
         {
             var sqlParams = new List<SqlParameter>();
             sqlParams.Add(new SqlParameter("@id", id));
@@ -27,6 +28,9 @@ namespace PaymentGateway.Helpers
 
             if(!string.IsNullOrEmpty(orderId)) sqlParams.Add(new SqlParameter("@orderID", orderId));
             if (amount != null) sqlParams.Add(new SqlParameter("@amount", amount));
+            if (confirmStatus != null) sqlParams.Add(new SqlParameter("@confirmStatus", confirmStatus));
+            if (!string.IsNullOrEmpty(confirmReason)) sqlParams.Add(new SqlParameter("@confirmReason", confirmReason));
+            if (confirmDate != null) sqlParams.Add(new SqlParameter("@confirmDate", confirmDate));
 
             if (clientId != null) sqlParams.Add(new SqlParameter("@clientId", clientId));
             if (!string.IsNullOrEmpty(email)) sqlParams.Add(new SqlParameter("@email", email));
@@ -102,6 +106,57 @@ namespace PaymentGateway.Helpers
             sqlParams.Add(new SqlParameter("@id", id));
 
             return DB.ExecuteDT(CN, "spGetClientCCOrder", sqlParams.ToArray());
+        }
+
+        public static DataTable SpGetMerchantData(int customerId, int clientID, int ccId)
+        {
+            var sqlParams = new List<SqlParameter>();
+            sqlParams.Add(new SqlParameter("@customerID", customerId));
+            sqlParams.Add(new SqlParameter("@clientID", clientID));
+            sqlParams.Add(new SqlParameter("@ccId", ccId));
+
+            return DB.ExecuteDT(CN, "spGetMerchantData", sqlParams.ToArray());
+        }
+
+        public static DataTable SpSaveMerchantData(int customerId, int? clientId = null, string email = null, string firstName = null,
+            string lastName = null, string address1 = null, string address2 = null, string city = null, string state = null,
+            string postalCode = null, string countryCode = null, string phone = null, int? ccId = null, string ccBin = null,
+            string ccBrand = null, string ccType = null, string ccCategory = null, string ccCountryCode = null,
+            string ccCurrencyCode = null, string ccIssuer = null, string ccIssuerWebsite = null, string ccIssuerPhone = null,
+            bool? ccCommercial = null, bool? ccPrepaid = null, string ccLast4 = null, DateTime? ccExpDt = null, string cc = null)
+        {
+            var sqlParams = new List<SqlParameter>();
+            sqlParams.Add(new SqlParameter("@customerID", customerId));
+
+            if (clientId != null) sqlParams.Add(new SqlParameter("@clientId", clientId));
+            if (!string.IsNullOrEmpty(email)) sqlParams.Add(new SqlParameter("@email", email));
+            if (!string.IsNullOrEmpty(firstName)) sqlParams.Add(new SqlParameter("@firstName", firstName));
+            if (!string.IsNullOrEmpty(lastName)) sqlParams.Add(new SqlParameter("@lastName", lastName));
+            if (!string.IsNullOrEmpty(address1)) sqlParams.Add(new SqlParameter("@address1", address1));
+            if (!string.IsNullOrEmpty(address2)) sqlParams.Add(new SqlParameter("@address2", address2));
+            if (!string.IsNullOrEmpty(city)) sqlParams.Add(new SqlParameter("@city", city));
+            if (!string.IsNullOrEmpty(state)) sqlParams.Add(new SqlParameter("@state", state));
+            if (!string.IsNullOrEmpty(postalCode)) sqlParams.Add(new SqlParameter("@postalCode", postalCode));
+            if (!string.IsNullOrEmpty(countryCode)) sqlParams.Add(new SqlParameter("@countryCode", countryCode));
+            if (!string.IsNullOrEmpty(phone)) sqlParams.Add(new SqlParameter("@phone", phone));
+
+            if (ccId != null) sqlParams.Add(new SqlParameter("@ccID", ccId));
+            if (!string.IsNullOrEmpty(ccBin)) sqlParams.Add(new SqlParameter("@ccBin", ccBin));
+            if (!string.IsNullOrEmpty(ccBrand)) sqlParams.Add(new SqlParameter("@ccBrand", ccBrand));
+            if (!string.IsNullOrEmpty(ccType)) sqlParams.Add(new SqlParameter("@ccType", ccType));
+            if (!string.IsNullOrEmpty(ccCategory)) sqlParams.Add(new SqlParameter("@ccCategory", ccCategory));
+            if (!string.IsNullOrEmpty(ccCountryCode)) sqlParams.Add(new SqlParameter("@ccCountryCode", ccCountryCode));
+            if (!string.IsNullOrEmpty(ccCurrencyCode)) sqlParams.Add(new SqlParameter("@ccCurrencyCode", ccCurrencyCode));
+            if (!string.IsNullOrEmpty(ccIssuer)) sqlParams.Add(new SqlParameter("@ccIssuer", ccIssuer));
+            if (!string.IsNullOrEmpty(ccIssuerWebsite)) sqlParams.Add(new SqlParameter("@ccIssuerWebsite", ccIssuerWebsite));
+            if (!string.IsNullOrEmpty(ccIssuerPhone)) sqlParams.Add(new SqlParameter("@ccIssuerPhone", ccIssuerPhone));
+            if (ccCommercial != null) sqlParams.Add(new SqlParameter("@ccCommercial", ccCommercial));
+            if (ccPrepaid != null) sqlParams.Add(new SqlParameter("@ccPrepaid", ccPrepaid));
+            if (!string.IsNullOrEmpty(ccLast4)) sqlParams.Add(new SqlParameter("@ccLast4", ccLast4));
+            if (ccExpDt != null) sqlParams.Add(new SqlParameter("@ccExpDt", ccExpDt));
+            if (!string.IsNullOrEmpty(cc)) sqlParams.Add(new SqlParameter("@cc", cc));
+
+            return DB.ExecuteDT(CN, "SpSaveMerchantData", sqlParams.ToArray());
         }
     }
 }

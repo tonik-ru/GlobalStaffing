@@ -45,9 +45,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.CSharp" />
-    <Reference Include="NeutrinoAPI.PCL">
-      <HintPath>..\dependancy\NeutrinoAPI.PCL.dll</HintPath>
-    </Reference>
     <Reference Include="RestSharp, Version=106.11.7.0, Culture=neutral, PublicKeyToken=598062e77f915f75, processorArchitecture=MSIL">
       <HintPath>..\packages\RestSharp.106.11.7\lib\net452\RestSharp.dll</HintPath>
     </Reference>
@@ -123,9 +120,14 @@
     <Compile Include="Models\CreateRefundResponse.cs" />
     <Compile Include="Models\CreateSettleResponse.cs" />
     <Compile Include="Models\ErrorResponse.cs" />
+    <Compile Include="Models\GetDataRequest.cs" />
+    <Compile Include="Models\GetDataResponse.cs" />
     <Compile Include="Models\MerchantCC.cs" />
+    <Compile Include="Models\MerchantData.cs" />
     <Compile Include="Models\Neutrino\BinLookup.cs" />
-    <Compile Include="Models\RefundRequest.cs" />
+    <Compile Include="Models\CreateRefundRequest.cs" />
+    <Compile Include="Models\SetDataRequest.cs" />
+    <Compile Include="Models\SetDataResponse.cs" />
     <Compile Include="Models\SettleRequest.cs" />
     <Compile Include="Models\TestRequest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

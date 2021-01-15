@@ -5,9 +5,6 @@ namespace PaymentGateway.Models
     public class ChargeRequest
     {
         [Required]
-        public string ClientUuid { get; set; }
-
-        [Required]
         public double Amount { get; set; }
 
         [Required]
@@ -24,6 +21,8 @@ namespace PaymentGateway.Models
 
         [Required]
         public string Street1 { get; set; }
+
+        public string Street2 { get; set; }
 
         [Required]
         public string Country { get; set; }
