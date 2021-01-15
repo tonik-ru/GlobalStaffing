@@ -80,8 +80,8 @@
     <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=1.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.1.0.0\lib\netstandard1.1\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="NBitcoin, Version=5.0.13.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\NBitcoin.5.0.13\lib\net461\NBitcoin.dll</HintPath>
+    <Reference Include="NBitcoin, Version=5.0.62.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\NBitcoin.5.0.62\lib\net461\NBitcoin.dll</HintPath>
     </Reference>
     <Reference Include="Nethereum.Hex, Version=3.7.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
       <HintPath>..\packages\Nethereum.Hex.3.7.1\lib\net451\Nethereum.Hex.dll</HintPath>
@@ -209,6 +209,10 @@
     <ProjectReference Include="..\RightSignatureApi\RightsignatureApi.csproj">
       <Project>{debb5ae5-46f3-425a-a3e6-4ea8be8fb0ca}</Project>
       <Name>RightsignatureApi</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\SendWyreApi\SendWyreApi.csproj">
+      <Project>{607db37b-1f38-42fc-a765-cf232e487695}</Project>
+      <Name>SendWyreApi</Name>
     </ProjectReference>
     <ProjectReference Include="..\SumSub\SumSub.csproj">
       <Project>{2B84201D-5BE5-4278-8244-2C368E2B8870}</Project>

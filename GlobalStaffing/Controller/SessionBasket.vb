@@ -2263,7 +2263,7 @@ Public Class SessionBasket
                 taskDestination = ExchangeService.TaskDestination.DebitCard
             End If
 
-           If Profile.withdrawExchangeID > 0 Then
+            If Profile.withdrawExchangeID > 0 Then
                 withdrawExchange = Profile.withdrawExchangeID
 
                 RequestRequired = True
@@ -2497,6 +2497,9 @@ Public Class SessionBasket
             output.Type = feetype
         Else
             Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
+            If InputCoin.isBtcBlockchain Then
+                'Dim te = Bitcoin.PrepareSendAsync(FromAccount.Address, pk, ToAccount.Address, InputCoin, amount, Speed).GetAwaiter.getresult()
+            End If
             Dim x = Customer.TotalFee(Customer.eFee.Wallet, gas, usdAmount)
 
             If IncludeProfit Then

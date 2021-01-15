@@ -185,6 +185,18 @@
   <wsdl:message name="ITokensExchangeService_SetExchangeTaskDepositDetails_OutputMessage">
     <wsdl:part name="parameters" element="tns:SetExchangeTaskDepositDetailsResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_BurnTokens_InputMessage">
+    <wsdl:part name="parameters" element="tns:BurnTokens" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_BurnTokens_OutputMessage">
+    <wsdl:part name="parameters" element="tns:BurnTokensResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_MintTokens_InputMessage">
+    <wsdl:part name="parameters" element="tns:MintTokens" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_MintTokens_OutputMessage">
+    <wsdl:part name="parameters" element="tns:MintTokensResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -285,6 +297,14 @@
     <wsdl:operation name="SetExchangeTaskDepositDetails">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDepositDetails" message="tns:ITokensExchangeService_SetExchangeTaskDepositDetails_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDepositDetailsResponse" message="tns:ITokensExchangeService_SetExchangeTaskDepositDetails_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="BurnTokens">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/BurnTokens" message="tns:ITokensExchangeService_BurnTokens_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/BurnTokensResponse" message="tns:ITokensExchangeService_BurnTokens_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="MintTokens">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/MintTokens" message="tns:ITokensExchangeService_MintTokens_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/MintTokensResponse" message="tns:ITokensExchangeService_MintTokens_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -508,6 +528,24 @@
     </wsdl:operation>
     <wsdl:operation name="SetExchangeTaskDepositDetails">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDepositDetails" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="BurnTokens">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/BurnTokens" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="MintTokens">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/MintTokens" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

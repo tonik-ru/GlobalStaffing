@@ -33,6 +33,36 @@ Public Class Form1
                                                                                  Return False
                                                                              End Function
 
+        'Dim wyre = New WyreApi
+        'Dim accountResponse As HttpWebResponse = wyre.Get("/v2/account")
+        'Dim resp1 = GetResponseBody(accountResponse)
+
+        'Dim json = IO.File.ReadAllText("C:\Projects\GlobalStaffing\SendWyreApi\json3.json")
+        'Dim o1 = Newtonsoft.Json.JsonConvert.DeserializeObject(Of SendWyreApi.Models.WalletList)(json)
+        'o1.ToString()
+
+        Dim api = New SendWyreApi.ApiClient("AK-UAGJFRRT-LGTRT4UM-T2DNRJ3U-3AZ6HHZ4", "SK-D9MTLN93-VP9QLUUX-3RVEF4NG-4BAM6Q8B")
+        Dim resp = Await api.GetAccount().ConfigureAwait(False)
+        resp.ToString()
+        Dim resp1 = Await api.GetWalletsRaw().ConfigureAwait(False)
+        resp1.ToString()
+        Dim resp3 = Await api.GetWallet("WA_44QEBAP7QZW").ConfigureAwait(False)
+        resp3.ToString()
+        Dim resp4 = Await api.GetExchangeRates().ConfigureAwait(False)
+        resp4.ToString()
+        'Dim resp5 = Await api.CreateTransfer("account:AC_XDR7MHLWWFW", 0D, "USDC", "wallet:WA_44QEBAP7QZW", 100D, "USDC", True, "TestDeposit001", False, False)
+        'resp5.ToString()
+        Dim resp6 = Await api.GetTransfer("TF_68EEMBEYR7C")
+        resp6.ToString()
+        Dim resp7 = Await api.GetTransfers().ConfigureAwait(False)
+        resp7.ToString()
+        'Dim resp2 = Await api.CreateSavingsWallet("testUSDC", "", "test wallet for usdc").ConfigureAwait(False)
+        'resp2.ToString()
+
+        'Dim pk As String = Await Common.GetVaultStringAsync("oQwXDPqMz4qj6oNkBETXtZOFzhSDBSgaqDjp0f5OEnxm/GHK5E6Xb+RJwT8V6OOV3AJ07iXmOAXKqsTVn3de4Nm3UD8VF5znpO4jzVT1IvfVJViJ1zE2L/XWeO3Hpye/HO485Np+fSAAPxCjxe0MHCGyV6fHsFTrVpa/XUSpf7lkPyZUAw45CEzgdTB6jEEaxY7wOyLKdD6yL3Bg82ka+A==").ConfigureAwait(False)
+        'Bitcoin.RecommendedFeeRate("special") = 55
+        'Dim te = Await Bitcoin.PrepareSendAsync("15ZL4eZGrrYM6WtEEuj8kztTBy2R8eVs8m", pk, "1NRBsoH5iFku5B9Ku6xEYnQxBe5CAPygJu", New CryptoCoin() With {.CoinCode = "BTC", .Decimals = 8}, 0.00000001D, "special")
+
         'Dim pk As String = Await Common.GetVaultStringAsync("oQwXDPqMz4qj6oNkBETXtZOFzhSDBSgaqDjp0f5OEnxm/GHK5E6Xb+RJwT8V6OOV3AJ07iXmOAXKqsTVn3de4Nm3UD8VF5znpO4jzVT1IvfVJViJ1zE2L/XWeO3Hpye/HO485Np+fSAAPxCjxe0MHCGyV6fHsFTrVpa/XUSpf7lkPyZUAw45CEzgdTB6jEEaxY7wOyLKdD6yL3Bg82ka+A==").ConfigureAwait(False)
         'Bitcoin.RecommendedFeeRate("special") = 260
         'Dim te = Await Bitcoin.PrepareSendAsync("1NRBsoH5iFku5B9Ku6xEYnQxBe5CAPygJu", pk, "1CJDcm8MRfDvUoNbwqf3jiS4qVR8qRpwYt", New CryptoCoin() With {.CoinCode = "BTC", .Decimals = 8}, 131500000, "special").ConfigureAwait(False)
@@ -250,29 +280,29 @@ Public Class Form1
         ' Please always comment out this code to prevent unwanted refund on accidental button pressing
         Try
 
-            'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
+            Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
 
-            'Dim keyID = "GFnfg7fc8PK1qcna6tQeYBKL1KwRz7zlu6o+/404+/o381QwVbScB6IKCXMFtDE8rn+btbGFr+9GkqhX2uXMNkHjdeHQz6Umtxs5kPWmADsYTKSPV37uBufDxQiIBAYoRz652t6cgGjQlnD6en729aVmhr0awFqsUANKHstzZUnHj7O9voIv9/13FXaqqOsF"
-            'Dim signerKeyID = "FUl4EuKP1vUu1B5ZSyj1foftSXKaJLIxd2d6H2KdiwGRlvKRWCmxfihfbdcBJ5kIbPqpLrL3qPX3EKtl8OTqCxnzk+rDjeXAJQJhsbE3QfX75RbbqD/mfzDIYsTRZCf4CMEQggO5R8e2q1OrKbSOML9BKbr1M/1hB38ss2IapjxO8gGAuQj8AcZTwwptIFIr"
-            'Dim toAddress = "0xD62897AbcBC39d0d90c8CD400396365D67166004"
-            'Dim amount = 1D
-            'Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 18))
+            'Dim keyID = "VioQRZvakKq55fTmGcn0ud3cSQyuAgZnB9+dwrU5/+i/0CEaiLqH1fzEygKaV5imjXz087tl/WCJIoZu7HIct3GsNm0sZ+uj8F/wwOzScACOW02bNNyMVdfTH/kuoeKSoW9KvieTGKhm2CaVNNQBIQ=="
+            ''Dim signerKeyID = "FUl4EuKP1vUu1B5ZSyj1foftSXKaJLIxd2d6H2KdiwGRlvKRWCmxfihfbdcBJ5kIbPqpLrL3qPX3EKtl8OTqCxnzk+rDjeXAJQJhsbE3QfX75RbbqD/mfzDIYsTRZCf4CMEQggO5R8e2q1OrKbSOML9BKbr1M/1hB38ss2IapjxO8gGAuQj8AcZTwwptIFIr"
+            Dim toAddress = "0x5b6997af5d331fbac110ae4bdb61b04d16abcffa"
+            Dim amount = 1000
+            Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
             'Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
             ''Dim sK = Await Common.GetVaultStringAsync(signerKeyID).ConfigureAwait(False)
-            ''Dim pK = "52F5FA0A45A4FDF5AB45D0E26D70E97C517371002B6DDBED16D97A71CDBFC14E"
-            'Dim sK As String = Nothing
-            ''Dim from = Eth.GetWalletAddress(pK)
-            'Dim from = "0x8Da7E4397c10715e6DcbF702832Bfc615d2606D7"
+            Dim pK = ""
+            Dim sK As String = Nothing
+            Dim from = EthBase.GetWalletAddress(pK)
+            ''Dim from = "0x8Da7E4397c10715e6DcbF702832Bfc615d2606D7"
             ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
             ''                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
             ''                                      coinAmount, "average",nothing).ConfigureAwait(False)
-            ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, sK, toAddress,
-            ''                                  New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-            ''                                  coinAmount, Nothing, Nothing).ConfigureAwait(False)
+            Dim te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(from, pK, sK, toAddress,
+                                              New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+                                              coinAmount, "fast", Nothing, New HexBigInteger(New Numerics.BigInteger(49))).ConfigureAwait(False)
             'Dim te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(from, pK, sK, toAddress,
             '                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
             '                                      coinAmount, "fast", Nothing).ConfigureAwait(False)
-            'Dim result = Await GlobalStaffingCrypto.Crypto.SendTransaction(New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18}, pK, te).ConfigureAwait(False)
+            Dim result = Await GlobalStaffingCrypto.Crypto.SendTransaction(New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "", .Decimals = 6}, pK, te).ConfigureAwait(False)
             'result.ToString()
         Catch ex As Exception
             ex.ToString()
@@ -371,7 +401,7 @@ Public Class Form1
             Dim getApplicantDataByUser = Await sumSubClient.GetApplicantDataByUserAsync(externalUserId)
 
             applicant.Info.FirstName = "Bobbiiee"
-            Dim changingApplicantDataAsync = Await sumSubClient.ChangingApplicantDataAsync(applicant.Info, id , "lastName,dob")
+            Dim changingApplicantDataAsync = Await sumSubClient.ChangingApplicantDataAsync(applicant.Info, id, "lastName,dob")
 
             Dim requestingAnApplicantReCheck = Await sumSubClient.RequestingAnApplicantReCheckAsync(id, "strange")
             Dim requestingAnApplicantReCheckWithDifferentVerificationType = Await sumSubClient.RequestingAnApplicantReCheckWithDifferentVerificationTypeAsync(id, "123")
@@ -379,7 +409,7 @@ Public Class Form1
 
             Dim addingAnApplicantToBlacklist = Await sumSubClient.AddingAnApplicantToBlacklistAsync(id, "strangeForBL")
             Dim resettingAnApplicant = Await sumSubClient.ResettingAnApplicantAsync(id)
-            Dim changingTopLevelInfoAsync = Await sumSubClient.ChangingTopLevelInfoAsync(id, email := "booobie1@gmail.com")
+            Dim changingTopLevelInfoAsync = Await sumSubClient.ChangingTopLevelInfoAsync(id, email:="booobie1@gmail.com")
 
             Dim applicantsForAdd = New List(Of SumSub.Models.CreateApplicantModel)
             applicantsForAdd.Add(applicant)
@@ -466,4 +496,9 @@ Public Class Form1
 
         Await Bitcoin.FeeAdjustTest(pk, "2355cc597ac8b2f5084b02980a7e7dec6e54bfa4309da5a770b68ceaeb00e5e1", 315).ConfigureAwait(False)
     End Sub
+
+    Private Function GetResponseBody(response As HttpWebResponse)
+        Return JObject.Parse(New IO.StreamReader(response.GetResponseStream()).ReadToEnd()).ToString(Formatting.Indented)
+    End Function
 End Class
+

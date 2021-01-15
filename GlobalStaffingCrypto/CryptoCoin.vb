@@ -8,6 +8,8 @@ Public Class CryptoCoin
     Public Property CoinCode As String
     Public Property ContractAddress As String
     Public Property Decimals As Integer
+    Public Property bbCoinCode As String
+    Public Property bbContractAddress As String
 
     Public Overrides Function ToString() As String
         Return CoinCode

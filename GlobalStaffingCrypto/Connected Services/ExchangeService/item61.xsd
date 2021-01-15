@@ -914,4 +914,44 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ExchangeTaskDepositDetails" nillable="true" type="tns:ExchangeTaskDepositDetails" />
+  <xs:complexType name="BurnTokensRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Blockchain" type="tns:Blockchain" />
+      <xs:element minOccurs="0" name="ContractAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Id" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="BurnTokensRequest" nillable="true" type="tns:BurnTokensRequest" />
+  <xs:simpleType name="Blockchain">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="EthereumMainnet" />
+      <xs:enumeration value="BBMainNet" />
+      <xs:enumeration value="BBTestNet" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="Blockchain" nillable="true" type="tns:Blockchain" />
+  <xs:complexType name="BurnTokensResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="BurnTokensResult" nillable="true" type="tns:BurnTokensResult" />
+  <xs:complexType name="MintTokensRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Blockchain" type="tns:Blockchain" />
+      <xs:element minOccurs="0" name="ContractAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Id" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="MintTokensRequest" nillable="true" type="tns:MintTokensRequest" />
+  <xs:complexType name="MintTokensResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="MintTokensResult" nillable="true" type="tns:MintTokensResult" />
 </xs:schema>

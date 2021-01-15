@@ -17,23 +17,21 @@ Public Class IncomingTransactionHandler
             End If
 
             Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False))
-            Dim trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(IncomingAddress, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList, StartDate.ToUniversalTime, LastBlock + 1).ConfigureAwait(False)
-
-            For Each T In trans.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower)
-                If T.Coin.CoinCode.ToLower = "eth" Then
-                    Dim pList As New List(Of SqlParameter)
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@from", IncomingAddress))
-                    pList.Add(New SqlParameter("@fromDt", T.BlockDate.AddDays(-2)))
-                    Dim dtRes = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spFindOutgoingTransaction", pList.ToArray()).ConfigureAwait(False)
-                    If dtRes.Rows.Count > 0 AndAlso CInt(dtRes.Rows(0)("alert")) = 1 Then
-                        'GlobalStaffing.SessionBasket.SystemState = GlobalStaffing.Customer.eActiveStatus.Locked
-                        Await Logger.SendEmailNotificationAsync(Nothing, "ALERT! Unlogged Gas replenisment discovered. CustomerID: " & CustomerID.ToString() & " WalletAddress: " & IncomingAddress & " txID: " & T.TxID).ConfigureAwait(False)
-                        EmergencyBackup()
-                    End If
-
+            Dim trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(IncomingAddress, Coins, StartDate.ToUniversalTime, LastBlock + 1).ConfigureAwait(False)
+            ' .Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList
+            For Each T In trans.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower AndAlso x.Coin.CoinCode.ToLower = "eth")
+                'If T.Coin.CoinCode.ToLower = "eth" Then
+                Dim pList As New List(Of SqlParameter)
+                pList.Add(New SqlParameter("@customerID", CustomerID))
+                pList.Add(New SqlParameter("@from", IncomingAddress))
+                pList.Add(New SqlParameter("@fromDt", T.BlockDate.AddDays(-2)))
+                Dim dtRes = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spFindOutgoingTransaction", pList.ToArray()).ConfigureAwait(False)
+                If dtRes.Rows.Count > 0 AndAlso CInt(dtRes.Rows(0)("alert")) = 1 Then
+                    'GlobalStaffing.SessionBasket.SystemState = GlobalStaffing.Customer.eActiveStatus.Locked
+                    Await Logger.SendEmailNotificationAsync(Nothing, "ALERT! Unlogged Gas replenisment discovered. CustomerID: " & CustomerID.ToString() & " WalletAddress: " & IncomingAddress & " txID: " & T.TxID).ConfigureAwait(False)
+                    EmergencyBackup()
                 End If
-
+                'End If
             Next
             For Each T In trans.Where(Function(x) x.From.ToLower = IncomingAddress.ToLower AndAlso x.From.ToLower <> x.To.ToLower)
                 Dim pList As New List(Of SqlParameter)
@@ -100,26 +98,30 @@ Public Class IncomingTransactionHandler
 
                     If Not dt.Rows(0).IsNull("id") Then
                         If oldID = -1 Then
-                            Dim newInvoice As New GlobalStaffing.Invoice() With {
-                                .ID = -1,
-                                .Items = New List(Of GlobalStaffing.InvoiceItem),
-                                .Discount = 0,
-                                .ExchangeFee = 0,
-                                .NetworkFee = 0,
-                                .Tax = 0,
-                                .Shipping = 0,
-                                .Memo = ""}
-                            newInvoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
+                            If Not T.Coin.isbbEthBlockchain Then
+                                Dim newInvoice As New GlobalStaffing.Invoice() With {
+                                    .ID = -1,
+                                    .Items = New List(Of GlobalStaffing.InvoiceItem),
+                                    .Discount = 0,
+                                    .ExchangeFee = 0,
+                                    .NetworkFee = 0,
+                                    .Tax = 0,
+                                    .Shipping = 0,
+                                    .Memo = ""}
+                                newInvoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
                                 .ID = -1,
                                 .Item = "Deposit USD to " + T.Coin.CoinCode,
                                 .Description = "",
                                 .Price = fromAmountFiat,
                                 .Qty = 1})
 
-                            Await newInvoice.SaveAsync(CN, CustomerID, 1, newID).ConfigureAwait(False)
-                            newInvoice.ID = -1
-                            newInvoice.Items(0).ID = -1
-                            Await newInvoice.SaveAsync(CN, CustomerID, 2, newID).ConfigureAwait(False)
+                                Await newInvoice.SaveAsync(CN, CustomerID, 1, newID).ConfigureAwait(False)
+                                newInvoice.ID = -1
+                                newInvoice.Items(0).ID = -1
+                                Await newInvoice.SaveAsync(CN, CustomerID, 2, newID).ConfigureAwait(False)
+
+
+                            End If
                         End If
                         pList.Clear()
                         pList.Add(New SqlParameter("@customerID", CustomerID))

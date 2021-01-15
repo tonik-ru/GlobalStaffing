@@ -104,7 +104,7 @@ Public Class Crypto
         End If
         cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isbbEthBlockchain))
         If cList.Count > 0 Then
-            Dim lst = Await bbEth.GetAllTransactionsAsync(incomingAddress, cList, startDate, startBlock).ConfigureAwait(False)
+            Dim lst = Await bbEth.GetAllTransactionsAsync(incomingAddress, cList, startDate, startBlock).ConfigureAwait(False) ' TODO: add GetAllTransactionsAsync code for bbEth to get bb specific transactions
             If lst?.Count > 0 Then
                 teList.AddRange(lst)
             End If
@@ -733,6 +733,31 @@ Public Class Crypto
         Return Await Eth.GetGasPrices().ConfigureAwait(False)
     End Function
 
+    Public Shared Async Function MintCoin(coin As CryptoCoin, address As String, amount As Decimal, Optional isTest As Boolean = False) As Task(Of String)
+        Dim client As New ExchangeService.TokensExchangeServiceClient()
+        Dim req As New MintTokensRequest
+        req.Address = address
+        req.Amount = amount
+        req.ContractAddress = If(String.IsNullOrEmpty(coin.bbContractAddress), coin.ContractAddress, coin.bbContractAddress) ' use bbContractAddress if coin is eth/btc blockchain (has bbContractAddress filled in) and if coin is bb blockchain then use ContractAddress instead 
+        req.Blockchain = If(isTest, Blockchain.BBTestNet, Blockchain.BBMainNet)
+
+        Dim resp = Await client.MintTokensAsync(req).ConfigureAwait(False)
+        Return resp.TxId
+
+    End Function
+
+    Public Shared Async Function BurnCoin(coin As CryptoCoin, address As String, amount As Decimal, Optional isTest As Boolean = False) As Task(Of String)
+        Dim client As New ExchangeService.TokensExchangeServiceClient()
+        Dim req As New BurnTokensRequest
+        req.Address = address
+        req.Amount = amount
+        req.ContractAddress = If(String.IsNullOrEmpty(coin.bbContractAddress), coin.ContractAddress, coin.bbContractAddress) ' use bbContractAddress if coin is eth/btc blockchain (has bbContractAddress filled in) and if coin is bb blockchain then use ContractAddress instead 
+        req.Blockchain = If(isTest, Blockchain.BBTestNet, Blockchain.BBMainNet)
+
+        Dim resp = Await client.BurnTokensAsync(req).ConfigureAwait(False)
+        Return resp.TxId
+
+    End Function
 End Class
 
 <Serializable>

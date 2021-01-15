@@ -267,6 +267,10 @@
       <Project>{debb5ae5-46f3-425a-a3e6-4ea8be8fb0ca}</Project>
       <Name>RightsignatureApi</Name>
     </ProjectReference>
+    <ProjectReference Include="..\SendWyreApi\SendWyreApi.csproj">
+      <Project>{607db37b-1f38-42fc-a765-cf232e487695}</Project>
+      <Name>SendWyreApi</Name>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.6.1">
