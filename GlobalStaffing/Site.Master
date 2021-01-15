@@ -241,11 +241,25 @@
             <%If showMobileBar Then %>
             <div id="mBar" class="mBar">
                 <div class="mBar_i">
-                    <a href="javascript:void(0)" onclick="mBarGo('dash')" class="<%If Request.Url.AbsolutePath.ToLower = "/wallets" Then%>active<%end If%>"><svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg></a>
-                    <a href="javascript:void(0)" onclick="mBarGo('gc')" class="<%If Request.Url.AbsolutePath.ToLower = "/giftcards" Then%>active<%end If%>"><svg class="icon-gift-full"><use xlink:href="/Content/icons/icons.svg#icon-gift-full"></use></svg></a>
-                    <a href="javascript:void(0)" onclick="mBarGo('trans')" class="<%If Request.Url.AbsolutePath.ToLower = "/transactions" Then%>active<%end If%>"><svg class="icon-transfer-1"><use xlink:href="/Content/icons/icons.svg#icon-transfer-1"></use></svg></a>
-                    <a href="javascript:void(0)" onclick="mBarGo('depo')" class="<%If Request.Url.AbsolutePath.ToLower = "/deposits" Then%>active<%end If%>"><svg class="icon-deposit-full"><use xlink:href="/Content/icons/icons.svg#icon-deposit-full"></use></svg></a>
-                    <a href="javascript:void(0)" onclick="mBarGo('set')" class="<%If Request.Url.AbsolutePath.ToLower = "/settings" Then%>active<%end If%>"><svg class="icon-gear-full"><use xlink:href="/Content/icons/icons.svg#icon-gear-full"></use></svg></a>
+                    <span onclick="mBarGo('dash')" class="<%If Request.Url.AbsolutePath.ToLower = "/wallets" Then%>active<%end If%>"><svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg></span>
+                    <span onclick="mBarGo('gc')" class="<%If Request.Url.AbsolutePath.ToLower = "/giftcards" Then%>active<%end If%>"><svg class="icon-gift-full"><use xlink:href="/Content/icons/icons.svg#icon-gift-full"></use></svg></span>
+                    <span onclick="mBarGo('trans')" class="<%If Request.Url.AbsolutePath.ToLower = "/transactions" Then%>active<%end If%>">
+                        <div class='gsContextMenu fr cn' onclick='gsContextMenu(this,event, "in-fixed,mbar-keep")'>
+                            <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
+                                <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Pay Bills</a>
+                                <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Transfer Funds</a>
+                                <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Wire Transfer</a>
+                                <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Withdraw to Bank</a>
+                                <hr>
+                                <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Manage Recipients</a>
+                                <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Manage Accounts</a>
+                            </div>
+                        </div>
+                        <%--<svg class="icon-transfer-1"><use xlink:href="/Content/icons/icons.svg#icon-transfer-1"></use></svg>--%>
+
+                    </span>
+                    <span onclick="mBarGo('depo')" class="<%If Request.Url.AbsolutePath.ToLower = "/deposits" Then%>active<%end If%>"><svg class="icon-deposit-full"><use xlink:href="/Content/icons/icons.svg#icon-deposit-full"></use></svg></span>
+                    <span onclick="mBarGo('set')" class="<%If Request.Url.AbsolutePath.ToLower = "/settings" Then%>active<%end If%>"><svg class="icon-gear-full"><use xlink:href="/Content/icons/icons.svg#icon-gear-full"></use></svg></span>
                 </div>
             </div>
             <%End if %>

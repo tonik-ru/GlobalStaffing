@@ -190,12 +190,19 @@ Public Class SiteMaster
             End If
 
             Dim headerHTML As New StringBuilder
+            Dim hdrCls As String = "light"
+            If Page.Title = "Dashboard" OrElse Page.Title = "Home Page" Then
+                hdrCls = ""
+            End If
 
-
-            headerHTML.Append("<header Class='main_hdr'>")
+            headerHTML.Append("<header Class='main_hdr " & hdrCls & "'>")
             headerHTML.Append("     <div Class='container'>")
             headerHTML.Append("         <div Class='main_hdrInr'>")
-            headerHTML.Append("             <div Class='hdr_logo'><div Class='logowrp'><a href='/'><img src='" & ThemePath & "logo.png' /></a></div></div>")
+            If Page.Title = "Dashboard" OrElse Page.Title = "Home Page" Then
+                headerHTML.Append("             <div Class='hdr_logo'><div Class='logowrp'><a href='/'><img src='" & ThemePath & "logo.png' /></a></div></div>")
+            Else
+                headerHTML.Append("             <div Class='hdr_title'><span>" & Page.Title & "</span></div>")
+            End If
             headerHTML.Append("             <div Class='hdr_user'>
 				                                <span Class='hdr_userName df flex-vm flex-hc " & If(isCompany, "isCmpny", "") & "'>
 				                                    " & WelcomeText & "
@@ -213,65 +220,68 @@ Public Class SiteMaster
             If showMenu Then
                 headerHTML.Append("<nav Class='main_nav' id='menu' >")
                 headerHTML.Append("     <div Class='nav_item hamNavItm'><a href = 'javascript:void(0)' Class='hamTgl' onclick='ham()'><span></span><span></span></a></div>")
-                if AllowInvoices then
-                headerHTML.Append("<div Class='nav_item'><a href = '/Wallets'>"& LabelMgr.GetText(LabelMgr.eType.Label, "Dashboard") &"</a></div>")
-                End If
-                if AllowTransfer Then
-                    headerHTML.Append("<div Class='nav_item'>")
-                    headerHTML.Append("<a href='javascript:void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay & Transfer") & " <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
-                    headerHTML.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
-                    headerHTML.Append("    <a Class='dropdown-item' href='/Pay/Bill'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay Bills") & "</a>")
-                    headerHTML.Append("    <a Class='dropdown-item' href='/Wallets?tb=1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Funds") & "</a>")
-                    headerHTML.Append("    <a Class='dropdown-item' href='/Pay/Withdraw'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Withdraw To Bank") & "</a>")
-                    headerHTML.Append("   <a Class='dropdown-item' href='/Pay/Wire'>"& LabelMgr.GetText(LabelMgr.eType.Label, "Send Wire Transfer") &"</a>")
-                    headerHTML.Append("</div>")
-                    headerHTML.Append("</div>")
-                End If
-                if AllowTransfer OrElse AllowDepositSchedule Then
-                    headerHTML.Append("<div Class='nav_item'>")
-                    headerHTML.Append("<a href = 'javascript: Void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & " <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
-                    headerHTML.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
+
+                If isMobile = False Then
+                    If AllowInvoices Then
+                        headerHTML.Append("<div Class='nav_item'><a href = '/Wallets'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Dashboard") & "</a></div>")
+                    End If
                     If AllowTransfer Then
-                    headerHTML.Append("<a class= 'dropdown-item' href='/Deposits'>"& LabelMgr.GetText(LabelMgr.eType.Label, "Onetime Deposit") &"</a>")
+                        headerHTML.Append("<div Class='nav_item'>")
+                        headerHTML.Append("<a href='javascript:void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay & Transfer") & " <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
+                        headerHTML.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
+                        headerHTML.Append("    <a Class='dropdown-item' href='/Pay/Bill'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay Bills") & "</a>")
+                        headerHTML.Append("    <a Class='dropdown-item' href='/Wallets?tb=1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Funds") & "</a>")
+                        headerHTML.Append("    <a Class='dropdown-item' href='/Pay/Withdraw'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Withdraw To Bank") & "</a>")
+                        headerHTML.Append("   <a Class='dropdown-item' href='/Pay/Wire'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Send Wire Transfer") & "</a>")
+                        headerHTML.Append("</div>")
+                        headerHTML.Append("</div>")
                     End If
-                    if AllowDepositSchedule then
-                        headerHTML.Append("<a class= 'dropdown-item' href='/DepositSchedule'>"& LabelMgr.GetText(LabelMgr.eType.Label, "Recurring Deposits") &"</a>")
+                    If AllowTransfer OrElse AllowDepositSchedule Then
+                        headerHTML.Append("<div Class='nav_item'>")
+                        headerHTML.Append("<a href = 'javascript: Void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & " <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
+                        headerHTML.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
+                        If AllowTransfer Then
+                            headerHTML.Append("<a class= 'dropdown-item' href='/Deposits'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Onetime Deposit") & "</a>")
+                        End If
+                        If AllowDepositSchedule Then
+                            headerHTML.Append("<a class= 'dropdown-item' href='/DepositSchedule'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recurring Deposits") & "</a>")
+                        End If
+                        headerHTML.Append("</div>")
+                        headerHTML.Append("</div>")
                     End If
-                    headerHTML.Append("</div>")
-                    headerHTML.Append("</div>")
-                End If
-                if AllowRecipient then
-                    headerHTML.Append("<div Class='nav_item'><a href = '/Recipient'> "& LabelMgr.GetText(LabelMgr.eType.Label, "Recipients") &" </a></div>")
-                End If
-                if AllowTransfer Then
-                    headerHTML.Append("<div Class='nav_item'><a href='javascript: Void(0)' onclick='redirectStorage(""/Accounts"", ""search"", ""1"")'>"& LabelMgr.GetText(LabelMgr.eType.Label, "Accounts") &"</a></div>")
-                End If
-                if AllowProfiles AndAlso AllowTransfer then
-                headerHTML.append("<div Class='nav_item'><a href = '/GiftCards'>"& LabelMgr.GetText(LabelMgr.eType.Label, "Gift Cards") &"</a></div>")
-                End If
-                if IsMaster Then
-                    headerHTML.Append(" <div Class='nav_item'>")
-                    headerHTML.Append("         <a href='javascript:void(0)'>Backoffice <svg Class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
-                    headerHTML.Append("         <div Class='nav_itemMega borderRadius animated animated-fast fadeIn col-2'>")
-                    headerHTML.Append("             <div Class='dt w100'>")
-                    headerHTML.Append("                 <div Class='fl cl w50'>")
-                    headerHTML.Append("                     <Label>System</label>")
-                    If AllowUsers Then
-                        headerHTML.Append("                 <a class= 'dropdown-item' href='/NewCustomer'>New Customer</a>")
+                    If AllowRecipient Then
+                        headerHTML.Append("<div Class='nav_item'><a href = '/Recipient'> " & LabelMgr.GetText(LabelMgr.eType.Label, "Recipients") & " </a></div>")
                     End If
-                    If IsSuperUser Then
-                        headerHTML.Append("                 <a class= 'dropdown-item' href='/KYC'>Compliance</a>")
-                        headerHTML.Append("                 <a class= 'dropdown-item' href='/Reserves'>Reserves</a>")
-                        headerHTML.Append("                 <a class= 'dropdown-item' href='Exchanges'>Exchanges</a>")
+                    If AllowTransfer Then
+                        headerHTML.Append("<div Class='nav_item'><a href='javascript: Void(0)' onclick='redirectStorage(""/Accounts"", ""search"", ""1"")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Accounts") & "</a></div>")
                     End If
-                    headerHTML.Append("                     <a Class='dropdown-item' href='/Proxies'>Proxies</a>")
-                    headerHTML.Append("                     <a Class='dropdown-item' href='/blockedips'>Blocked IPs</a>")
-                    headerHTML.Append("                     <a Class='dropdown-item' href='/ReportAdhoc'>Reports</a>")
-                    headerHTML.Append("                 </div>") 'end fl cl w50
-                    headerHTML.Append("                 <div Class='fl cr w50'><label>Operation</label><a Class='dropdown-item' href='/Cashflow'>Cashflow</a></div>")
-                    headerHTML.Append("             </div>") 'end dt w100
-                    headerHTML.Append("         </div>") 'end nav_itemMega
-                    headerHTML.Append("     </div>") 'end nav_item
+                    If AllowProfiles AndAlso AllowTransfer Then
+                        headerHTML.Append("<div Class='nav_item'><a href = '/GiftCards'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Gift Cards") & "</a></div>")
+                    End If
+                    If IsMaster Then
+                        headerHTML.Append(" <div Class='nav_item'>")
+                        headerHTML.Append("         <a href='javascript:void(0)'>Backoffice <svg Class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
+                        headerHTML.Append("         <div Class='nav_itemMega borderRadius animated animated-fast fadeIn col-2'>")
+                        headerHTML.Append("             <div Class='dt w100'>")
+                        headerHTML.Append("                 <div Class='fl cl w50'>")
+                        headerHTML.Append("                     <Label>System</label>")
+                        If AllowUsers Then
+                            headerHTML.Append("                 <a class= 'dropdown-item' href='/NewCustomer'>New Customer</a>")
+                        End If
+                        If IsSuperUser Then
+                            headerHTML.Append("                 <a class= 'dropdown-item' href='/KYC'>Compliance</a>")
+                            headerHTML.Append("                 <a class= 'dropdown-item' href='/Reserves'>Reserves</a>")
+                            headerHTML.Append("                 <a class= 'dropdown-item' href='Exchanges'>Exchanges</a>")
+                        End If
+                        headerHTML.Append("                     <a Class='dropdown-item' href='/Proxies'>Proxies</a>")
+                        headerHTML.Append("                     <a Class='dropdown-item' href='/blockedips'>Blocked IPs</a>")
+                        headerHTML.Append("                     <a Class='dropdown-item' href='/ReportAdhoc'>Reports</a>")
+                        headerHTML.Append("                 </div>") 'end fl cl w50
+                        headerHTML.Append("                 <div Class='fl cr w50'><label>Operation</label><a Class='dropdown-item' href='/Cashflow'>Cashflow</a></div>")
+                        headerHTML.Append("             </div>") 'end dt w100
+                        headerHTML.Append("         </div>") 'end nav_itemMega
+                        headerHTML.Append("     </div>") 'end nav_item
+                    End If
                 End If
                 headerHTML.Append("</nav>") 'end nav
             End If
@@ -281,9 +291,7 @@ Public Class SiteMaster
 
 
             If isMobile Then
-                If Page.Title = "Dashboard" OrElse Page.Title = "Home Page" Then
-                    mobileHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
-                End If
+                mobileHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
             Else
                 desktopHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
             End If

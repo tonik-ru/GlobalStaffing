@@ -850,7 +850,7 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     .pageWrap { transform: translateZ() }
 
     /* Bottom Bar */
-    .mBar { transition:all 0.3s ease; transform:translate(0);}
+    .mBar { transition:all 0.3s ease;}
     .mBar.hide { transition: all 0.3s ease; transform: translateY(100%); }
 
     /* **** OVERLAYBOX **** */

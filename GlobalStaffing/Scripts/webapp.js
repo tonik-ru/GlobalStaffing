@@ -1426,12 +1426,11 @@ var acTmr;
 var gsCTmr;
 var cMoutTmr;
 var hoverContextTmr;
-function gsContextMenu(element, event) {
+function gsContextMenu(element, event, option) {
     // prevents page refresh on input enter key in some cases, will unbind after context menu is closed
     $(document).bind("keydown.gscontext", "form", function (event) {
         return event.key != "Enter";
     });
-
     clearTimeout(gsCTmr);
     gsCTmr = setTimeout(function () {
         head.ready(["jquery"], function () {  
@@ -1448,6 +1447,15 @@ function gsContextMenu(element, event) {
         let allowClick = true;
         var isPopup = false;
         const cusCount = cb.attr('data-customers-count') ? parseInt(cb.attr('data-customers-count'), 10) : 0;
+
+        var opt = [];
+        if (option != null && option != "") {
+            if (option.indexOf(",") <= 0) {
+                opt = opt.push(option);
+            } else {
+                opt = option.split(",");
+            }
+        } 
 
         if (cb.closest(".OverlayBox").length > 0) {
             isPopup = true;
@@ -1530,8 +1538,10 @@ function gsContextMenu(element, event) {
         if (cb.hasClass("active") && !isSearch) {
             cb.removeClass("active");
             cb.blur();
-            $("#gs_mob_close").remove();
-            $('.mBar').show();
+            if (isMobile) {
+                $("#gs_mob_close").remove();
+                $('.mBar').show();
+            }
             jQuery.event.trigger('gsContextMenuClose');
             let bodyhtml = $("body, html");
 
@@ -1552,10 +1562,12 @@ function gsContextMenu(element, event) {
                 context.append("<div id='gs_mob_close'></div>");
                 cb.addClass("active");
                 /* fix mobile context menu because of transform change on screen swipes */
-                if (isMobile && !isPopup) {
+                if (isMobile && !isPopup && opt.includes("in-fixed") == false) {
                    context[0].style.cssText = 'left: 100vw !important;';
                 }
-                $('.mBar').hide();
+                if (opt.includes("mbar-keep") == false && isMobile) {
+                    $('.mBar').hide();
+                }
             }
             if (!isMobile && !isDropDown && !isSearch && !isHover) {
                 setTimeout(function () {
@@ -1988,8 +2000,8 @@ function gsContextMenu(element, event) {
                     /* clear - fix mobile context menu because of transform change on screen swipes */
                     if (isMobile) {
                         context.removeAttr('style');
+                        $('.mBar').show();
                     }
-                    $('.mBar').show();
                     $("body").unbind("click.toggleActiveFunction");
                     //$("body").unbind("resize.contextmenu");
                     $(document).unbind("keydown.gscontext");
@@ -2164,7 +2176,9 @@ function gsContextMenuClose() {
     $(".gsContextMenu").removeClass("active");
     $(".gsContextMenu").blur();
     $("#gs_mob_close").remove();
-    $('.mBar').show();
+    if (isMobile) {
+        $('.mBar').show();
+    }
     jQuery.event.trigger('gsContextMenuClose');
     let bodyhtml = $("body, html");
     let overlaybox = $(".OverlayBoxWrapper");
