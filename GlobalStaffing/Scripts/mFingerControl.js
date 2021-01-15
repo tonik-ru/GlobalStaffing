@@ -78,21 +78,23 @@
         });
         
         var percentage;        
-
+        let allowSwipe;
         sliderManager.on('panend', function( e ) {
-            let velX = Math.abs(e.velocityX);
-            //requestAnimationFrame(function (timestamp) {
-            //    el_bodyContent.classList.add('animate');
-            //});
-            el_bodyContent.classList.add('animate');
-            requestAnimationFrame(function (timestamp) {
-                if (percentage < -15 || (percentage < -2 && velX > 0.9)) {
-                    goToSlide( activeSlide + 1 );
-                } else if (percentage > 15 || (percentage > 2 && velX > 0.9)) {
-                    goToSlide( activeSlide - 1 );
-                }   else
-                    goToSlide(activeSlide);
-            });
+            if (allowSwipe) {
+                let velX = Math.abs(e.velocityX);
+                //requestAnimationFrame(function (timestamp) {
+                //    el_bodyContent.classList.add('animate');
+                //});
+                el_bodyContent.classList.add('animate');
+                requestAnimationFrame(function (timestamp) {
+                    if (percentage < -15 || (percentage < -2 && velX > 0.9)) {
+                        goToSlide( activeSlide + 1 );
+                    } else if (percentage > 15 || (percentage > 2 && velX > 0.9)) {
+                        goToSlide( activeSlide - 1 );
+                    }   else
+                        goToSlide(activeSlide);
+                });
+            }
         });  
         
         function setTransformation(transformPercentage) {
@@ -100,6 +102,7 @@
         }
 
         sliderManager.on('pan', function( e ) {
+            allowSwipe = true;
             const matrix = getComputedStyle(el_bodyContent).transform.match(/matrix.*\((.+)\)/)[1].split(',');
             
             if (x0('.gsContextMenu.active')
@@ -112,6 +115,7 @@
             || (['panleft'].includes(e.additionalEvent) && activeSlide === 0 && e.deltaX > 0)
             || (['panright'].includes(e.additionalEvent) && activeSlide === slideCount - 1 && e.deltaX < 0)
             || (e.type === 'pan' && !e.additionalEvent)) {
+                allowSwipe = false;
                 return;
             } 
         
