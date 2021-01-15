@@ -255,7 +255,9 @@
                 <div id="pnlHam"><i class='bgEl2'></i></div>
                 <%end if %>
                 <div id="pnlMain">
+                    <% If Request.Url.AbsolutePath.ToLower = "/wallets" Then %>
                     <i class='bgEl1'></i>
+                    <%End if %>
                     <asp:placeholder ID="mobileHeader" runat="server"></asp:placeholder>
                     <asp:UpdatePanel runat="server">
                         <ContentTemplate>

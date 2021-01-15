@@ -2359,7 +2359,7 @@ function mBarGo(page) {
             window.location.replace("/GiftCards");
             break;
         case "trans":
-            window.location.replace("/Transactions");
+            
             break;
         case "depo":
             window.location.replace("/Deposits");
@@ -2397,13 +2397,17 @@ function mPageSwitch(slide, optional) {
                 eWrp.children[slide].querySelector(".hamMid").scroll(0, 0);
             }
             requestAnimationFrame(function (timestamp) {
-                el_bgEl1.classList.add("formHamBG");
+                if (el_bgEl1) {
+                    el_bgEl1.classList.add("formHamBG");
+                }
                 el_bgEl2.classList.add("formHamBG");
             });
             break;
         default:
             requestAnimationFrame(function (timestamp) {
-                el_bgEl1.classList.remove("formHamBG");
+                if (el_bgEl1) {
+                    el_bgEl1.classList.remove("formHamBG");
+                }
                 el_bgEl2.classList.remove("formHamBG");
             });
             

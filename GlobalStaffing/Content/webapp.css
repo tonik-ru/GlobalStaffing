@@ -1683,9 +1683,9 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     .mBar_i { margin: 0 auto; display: flex; background: white; border-radius: 50px; box-shadow: 0 2px 40px -12px rgb(7 14 64 / 38%); }
     .mBar_i > a { padding: 18px; color: #A2ABBC; text-decoration: none !important; flex: 1 1 0px; -webkit-flex: 1 1 0px; text-align:center;}
     .mBar_i > a svg {width:20px;}
-
+    .mBar_i > a.active svg { fill: var(--color-primary); }
     /* PAGES */
-    .page_top_wTabs { padding-top: 30px; display: table; width: 100%; }
+    .page_top_wTabs { padding-top: 20px; display: table; width: 100%; }
     .page_top_wTabs .container { display: flex; position: relative; justify-content: flex-start; flex-direction: row-reverse; }
     .content_title { display:block; float:none; clear:none; min-height:auto !important; width:60px !important; position:relative; margin-left:10px;}
     .content_title h2 { display: none !important; }
