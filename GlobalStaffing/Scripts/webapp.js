@@ -2393,9 +2393,9 @@ function mPageSwitch(slide, optional) {
                 hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
             }
             hideBar = true;
-            if (eWrp.children[slide].querySelector(".hamMid")) {
-                eWrp.children[slide].querySelector(".hamMid").scroll(0, 0);
-            }
+            //if (eWrp.children[slide].querySelector(".hamMid")) {
+            //    eWrp.children[slide].querySelector(".hamMid").scroll(0, 0);
+            //}
             requestAnimationFrame(function (timestamp) {
                 if (el_bgEl1) {
                     el_bgEl1.classList.add("formHamBG");
@@ -3302,12 +3302,27 @@ var processAction = {
                 hFeeV = el_hFee.value;
             }
             if (hFeeV != "" && hFeeV != "0") {
-                const amount = document.getElementById("hTransactionAmount").value || "";
-                const fromID = document.getElementById("fromID").value || "";
-                const toID = document.getElementById("toID").value || "";
-                const CoinFrom = document.getElementById("CoinFrom").value || "";
-                const CoinTo = document.getElementById("CoinTo").value || "";
-                const CoinCurrency = document.getElementById("CoinCurrency").value || "";
+                let amount = "";
+                let fromID = "";
+                let toID = "";
+                let CoinFrom = "";
+                let CoinTo = "";
+                let CoinCurrency = "";
+                if (isPopup) {
+                    amount = x0(".OverlayBox #hTransactionAmount").value;
+                    fromID = x0(".OverlayBox #fromID").value;
+                    toID = x0(".OverlayBox #toID").value;
+                    CoinFrom = x0(".OverlayBox #CoinFrom").value;
+                    CoinTo = x0(".OverlayBox #CoinTo").value;
+                    CoinCurrency = x0(".OverlayBox #CoinCurrency").value;
+                } else {
+                    amount = x0(".pageWrap #hTransactionAmount").value;
+                    fromID = x0(".pageWrap #fromID").value;
+                    toID = x0(".pageWrap #toID").value;
+                    CoinFrom = x0(".pageWrap #CoinFrom").value;
+                    CoinTo = x0(".pageWrap #CoinTo").value;
+                    CoinCurrency = x0(".pageWrap #CoinCurrency").value;
+                }
                 let hProfileID = document.getElementById("hProfileID");
                 let profID = "";
                 if (hProfileID) {
@@ -5207,13 +5222,13 @@ head.ready(["jquery"], function () {
             }
         }
 
-        if (!head.touch && isDesktop) {
-            head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
-                var Scrollbar = window.Scrollbar;
-                Scrollbar.init(document.querySelector('.hamMid'));
+        //if (!head.touch && isDesktop) {
+        //    head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+        //        var Scrollbar = window.Scrollbar;
+        //        Scrollbar.init(document.querySelector('.hamMid'));
                 
-            });
-        }
+        //    });
+        //}
 
         fancyScroll();
         formatCurrency();
