@@ -290,10 +290,8 @@
         <div class="hamburgerMenu">
             <div class="hamM animated slideInLeft animated-fast">
                 <div class="hamM_in">
-                    <div class="hamTop">
                         <a href="javascript:void(0)" class="hamTgl_v2" onclick="ham()"><span></span><span></span><span></span></a>
-                    </div>
-                    <div class="hamMid">
+
                         <%If AllowInvoices Then %>
                         <div class="hm_mP">
                             <a href="/Wallets"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Dashboard") %></a>
@@ -340,9 +338,7 @@
                             </div>
                         </div>
                         <%End if%>
-                    </div>
 
-                    <div class="hamBtm">
                         <div class="quickAccess">
                             <span class="h5"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Quick Access") %></span>
                             <div class="qacinr">
@@ -354,7 +350,7 @@
                                 <a href="/?logoff=1"><span><svg class="icon-power-off"><use xlink:href="/content/icons/icons.svg#icon-power-off"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Logoff") %></span></a>
                             </div>
                         </div>
-                    </div>
+
                 </div>
             </div>
             <div class="hamOverlay animated fadeIn animated-fast"></div>
