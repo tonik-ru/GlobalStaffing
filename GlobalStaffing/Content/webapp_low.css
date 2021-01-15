@@ -832,9 +832,10 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     body:not(.altStyle) #contentFrame > div.hide_c > *:not(i) { opacity: 0;  }*/
 
     body:not(.altStyle) #contentFrame .bgEl1.formHamBG { transform: scale(1.7) translateY(-50%); -webkit-transform: scale(1.7) translateY(-50%); }
-    
-    @-webkit-keyframes bg1color {
-        0% { background: #18489a }
+    body:not(.altStyle) #contentFrame .bgEl2 { position: absolute; top: 0; left: 0; display: block; background: #17253c; width: 100vw; height: 100vw; transform: scale(0) translateY(-50%) translateX(50%); transform-origin: top right; border-radius: 500px; }
+    body:not(.altStyle) #contentFrame .bgEl2.formHamBG { transform: scale(4) translateY(-30%) translateX(30%); transition:all 1s ease;}
+
+    @-webkit-keyframes bg1color { 0% { background: #18489a }
         50% { background: #5b129e }
         100% { background: #17253c; }
     }

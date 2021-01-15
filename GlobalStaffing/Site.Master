@@ -252,7 +252,7 @@
             <div id="contentFrame" class="w100 body-content">
 
                 <% If showMobileBar Then %>
-                <div id="pnlHam"></div>
+                <div id="pnlHam"><i class='bgEl2'></i></div>
                 <%end if %>
                 <div id="pnlMain">
                     <i class='bgEl1'></i>

@@ -2369,7 +2369,7 @@ function mPageSwitch(slide, optional) {
     switch (s) {
         case "0":
             let hamLoc = x0("#pnlHam");
-            if (hamLoc.innerHTML == "") {
+            if (hamLoc.children.length == 1) {
                 hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
             }
             hideBar = true;
@@ -2378,13 +2378,13 @@ function mPageSwitch(slide, optional) {
             }
             requestAnimationFrame(function (timestamp) {
                 el_bgEl1.classList.add("formHamBG");
-                //el_bgEl2.classList.add("formHamBG");
+                el_bgEl2.classList.add("formHamBG");
             });
             break;
         default:
             requestAnimationFrame(function (timestamp) {
                 el_bgEl1.classList.remove("formHamBG");
-                //el_bgEl2.classList.remove("formHamBG");
+                el_bgEl2.classList.remove("formHamBG");
             });
             
     }
