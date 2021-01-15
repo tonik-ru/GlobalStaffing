@@ -6,7 +6,9 @@
         let slideCount = 3;
         var activeSlide = 1;
         var sliderManager = initHammer();
-    
+
+        let bg1 = x0(".bgEl1");
+
         function initHammer() {
             return new Hammer( el_bodyContent, {
                 recognizers: [
@@ -46,6 +48,9 @@
             if ($(document).scrollLeft() > 0) {
                 $(document).scrollLeft(0);
             }
+            if (activeSlide == 1) {
+                //window.pageYOffset
+            }
         }, { passive: true });
 
          var WindowCustomEventsModule = (function () {
@@ -74,10 +79,6 @@
         
         var percentage;        
 
-        sliderManager.on('panstart', function (e) {
-            console.log(e.distance)
-        });
-
         sliderManager.on('panend', function( e ) {
             let velX = Math.abs(e.velocityX);
             //requestAnimationFrame(function (timestamp) {
@@ -85,9 +86,9 @@
             //});
             el_bodyContent.classList.add('animate');
             requestAnimationFrame(function (timestamp) {
-                if (percentage < -15 || (percentage < -2 && velX > 1.1)) {
+                if (percentage < -15 || (percentage < -2 && velX > 0.9)) {
                     goToSlide( activeSlide + 1 );
-                } else if (percentage > 15 || (percentage > 2 && velX > 1.1)) {
+                } else if (percentage > 15 || (percentage > 2 && velX > 0.9)) {
                     goToSlide( activeSlide - 1 );
                 }   else
                     goToSlide(activeSlide);
@@ -119,7 +120,22 @@
             var transformPercentage =  percentage - 100 / slideCount * activeSlide; // NEW
         
             Math.abs(percentage) > 2 && setTransformation(transformPercentage);
-    
+
+            /* animate elements on pan */
+            //let dX = Math.abs(percentage) * slideCount;
+            //let dXD = dX / 100;
+            //let dXP = dX / 10;
+            //if (activeSlide == 1) {
+            //    if (e.additionalEvent == "panright") {
+            //        if (dX > 20 && bg1) {
+            //            bg1.style.opacity = 1 - dXD;
+            //        } else {
+            //            bg1.style.opacity = 1
+            //        }
+            //    }
+            //} else {
+            //}
+
           });
       
         // NEW: function that changes the slide
@@ -134,7 +150,6 @@
             var percentage = -( 100 / slideCount ) * activeSlide;
             var cssText = el_bodyContent.style.cssText.replace(/transform.*?;/, '');
             el_bodyContent.style.cssText = cssText + 'transform: translateX(' + percentage + '%);';
-
             mPageSwitch(activeSlide);
         };
         

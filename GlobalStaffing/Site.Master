@@ -250,10 +250,12 @@
             </div>
             <%End if %>
             <div id="contentFrame" class="w100 body-content">
+
                 <% If showMobileBar Then %>
                 <div id="pnlHam"></div>
                 <%end if %>
                 <div id="pnlMain">
+                    <i class='bgEl1'></i>
                     <asp:placeholder ID="mobileHeader" runat="server"></asp:placeholder>
                     <asp:UpdatePanel runat="server">
                         <ContentTemplate>

@@ -827,8 +827,27 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     .tf_bn { font-size: 15px; }
     .mcache-update {width: 100%; position: fixed; bottom: 0; height: 185px; z-index: 1000; padding: 25px; text-align: center; background-color: #5130ca; color: #fff;}
 
+    /* animated with page switch */
+    /*body:not(.altStyle) #contentFrame > div > *:not(i) {opacity:1; transition: all 0.33s ease; }
+    body:not(.altStyle) #contentFrame > div.hide_c > *:not(i) { opacity: 0;  }*/
+
+    body:not(.altStyle) #contentFrame .bgEl1.formHamBG { transform: scale(1.7) translateY(-50%); -webkit-transform: scale(1.7) translateY(-50%); }
+    
+    @-webkit-keyframes bg1color {
+        0% { background: #18489a }
+        50% { background: #5b129e }
+        100% { background: #17253c; }
+    }
+
+    @keyframes bg1color {
+        0% { background: #18489a }
+        20% { background: #5b129e }
+        100% { background: #17253c; }
+    }
+    
     /* Hamburger */
-    #pnlHam .hamM { display: block; position: relative; box-shadow:none !important; }
+#pnlHam { background: #F6F8FB; }
+    #pnlHam .hamM { display: block; position: relative; box-shadow: none !important; }
     /* PAGE */
     .pageWrap { transform: translateZ() }
 

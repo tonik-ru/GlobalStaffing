@@ -2356,6 +2356,16 @@ function mPageSwitch(slide, optional) {
     let hideBar = false;
     let bBar = x0("#mBar");
     let eWrp = x0("#contentFrame");
+    let el_bgEl1 = x0(".bgEl1");
+    let el_bgEl2 = x0(".bgEl2");
+    let eWrpCh = eWrp.children;
+
+    //requestAnimationFrame(function (timestamp) {
+    //    for (var i = 0; i < eWrpCh.length; ++i) {
+    //        eWrpCh[i].classList.add("hide_c");
+    //    }
+    //    eWrp.children[slide].classList.remove("hide_c");
+    //});
     switch (s) {
         case "0":
             let hamLoc = x0("#pnlHam");
@@ -2363,8 +2373,20 @@ function mPageSwitch(slide, optional) {
                 hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
             }
             hideBar = true;
-            eWrp.children[slide].querySelector(".hamMid").scroll(0, 0);
+            if (eWrp.children[slide].querySelector(".hamMid")) {
+                eWrp.children[slide].querySelector(".hamMid").scroll(0, 0);
+            }
+            requestAnimationFrame(function (timestamp) {
+                el_bgEl1.classList.add("formHamBG");
+                //el_bgEl2.classList.add("formHamBG");
+            });
             break;
+        default:
+            requestAnimationFrame(function (timestamp) {
+                el_bgEl1.classList.remove("formHamBG");
+                //el_bgEl2.classList.remove("formHamBG");
+            });
+            
     }
 
     if (hideBar) {
