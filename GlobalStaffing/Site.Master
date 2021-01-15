@@ -241,11 +241,11 @@
             <%If showMobileBar Then %>
             <div id="mBar" class="mBar">
                 <div class="mBar_i">
-                    <a href="javascript:void(0)" onclick="mBarGo('depo')"><svg class="icon-deposit-full"><use xlink:href="/Content/icons/icons.svg#icon-deposit-full"></use></svg></a>
-                    <a href="javascript:void(0)" onclick="mBarGo('gc')"><svg class="icon-gift-full"><use xlink:href="/Content/icons/icons.svg#icon-gift-full"></use></svg></a>
-                    <a href="javascript:void(0)" onclick="mBarGo('trans')"><svg class="icon-transfer-1"><use xlink:href="/Content/icons/icons.svg#icon-transfer-1"></use></svg></a>
-                    <a href="javascript:void(0)" onclick="mBarGo('user')"><svg class="icon-user-full"><use xlink:href="/Content/icons/icons.svg#icon-user-full"></use></svg></a>
-                    <a href="javascript:void(0)" onclick="mBarGo('set')"><svg class="icon-gear-full"><use xlink:href="/Content/icons/icons.svg#icon-gear-full"></use></svg></a>
+                    <a href="javascript:void(0)" onclick="mBarGo('dash')" class="<%If Request.Url.AbsolutePath.ToLower = "/wallets" Then%>active<%end If%>"><svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg></a>
+                    <a href="javascript:void(0)" onclick="mBarGo('gc')" class="<%If Request.Url.AbsolutePath.ToLower = "/giftcards" Then%>active<%end If%>"><svg class="icon-gift-full"><use xlink:href="/Content/icons/icons.svg#icon-gift-full"></use></svg></a>
+                    <a href="javascript:void(0)" onclick="mBarGo('trans')" class="<%If Request.Url.AbsolutePath.ToLower = "/transactions" Then%>active<%end If%>"><svg class="icon-transfer-1"><use xlink:href="/Content/icons/icons.svg#icon-transfer-1"></use></svg></a>
+                    <a href="javascript:void(0)" onclick="mBarGo('depo')" class="<%If Request.Url.AbsolutePath.ToLower = "/deposits" Then%>active<%end If%>"><svg class="icon-deposit-full"><use xlink:href="/Content/icons/icons.svg#icon-deposit-full"></use></svg></a>
+                    <a href="javascript:void(0)" onclick="mBarGo('set')" class="<%If Request.Url.AbsolutePath.ToLower = "/settings" Then%>active<%end If%>"><svg class="icon-gear-full"><use xlink:href="/Content/icons/icons.svg#icon-gear-full"></use></svg></a>
                 </div>
             </div>
             <%End if %>

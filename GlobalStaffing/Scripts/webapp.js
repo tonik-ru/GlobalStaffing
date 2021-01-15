@@ -2350,6 +2350,26 @@ function refreshHeadAmount() {
     }
 }
 
+function mBarGo(page) {
+    switch (page) {
+        case "dash":
+            window.location.replace("/");
+            break;
+        case "gc":
+            window.location.replace("/GiftCards");
+            break;
+        case "trans":
+            window.location.replace("/Transactions");
+            break;
+        case "depo":
+            window.location.replace("/Deposits");
+            break;
+        case "set":
+            window.location.replace("/settings");
+            break;
+    }
+}
+
 function mPageSwitch(slide, optional) {
 
     let s = slide.toString().toLowerCase() || "";
