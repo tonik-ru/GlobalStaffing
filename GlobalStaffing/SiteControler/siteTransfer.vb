@@ -494,6 +494,7 @@ Public Class siteTransfer
         Dim Direction As eTransferDirection = Val(ReqParams("hSendType"))
         Dim feeType As eFeeType = Val(ReqParams("hFeeType"))
         Dim Gurantee As Boolean = (ReqParams("hGuarantee") = "2")
+        Dim prefill As Integer = -Val(ReqParams("hPrefill"))
 
         Dim WalletFrom As Account = Nothing
 
@@ -711,7 +712,7 @@ Public Class siteTransfer
                 Else
                     convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, enteredAmount).GetAwaiter.GetResult)
                 End If
-                params.Add(New SqlParameter("@fromAmount", convertedAmount))
+                params.Add(New SqlParameter("@fromAmount", If(prefill < 0, prefill, convertedAmount)))
                 params.Add(New SqlParameter("@fromAmountFixed", 1))
                 If Direction = eTransferDirection.Sending OrElse feeType = eFeeType.GlossBased Then
                     params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
@@ -736,7 +737,7 @@ Public Class siteTransfer
             End If
             If CoinCurrency.isFiat Then
                 params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
-                params.Add(New SqlParameter("@fromAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
+                params.Add(New SqlParameter("@fromAmount", If(prefill < 0, prefill, GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult)))
             End If
 
             params.Add(New SqlParameter("@fromAmountFiat", fiatAmount))

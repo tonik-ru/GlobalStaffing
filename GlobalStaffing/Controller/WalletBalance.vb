@@ -6,4 +6,6 @@ Public Class WalletBalance
 
     Public Property WalletAddress As String
     Public Property CoinCode As String
+
+    Public Property Total As Decimal 'for saving investment
 End Class

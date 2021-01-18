@@ -102,7 +102,8 @@ Public Class siteTransactions
             Case 3
                 html.AppendLine("<div class='trans_db_floatHdr borderRadius d-none'>
                     <span id='dbCkhCntr' class='fl cl fs120 mt-2'></span>
-                    <a href='javascript:void(0)' onclick='dbListApprove(""list"")' class='dbApproveList btn btn-primary wire round white t-6 fr cr'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Approve Selected") & "</a>
+                    <a href='javascript:void(0)' onclick='dbListApprove(""list"",1)' class='dbApproveList btn btn-primary wire round white t-6 fr cr'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Approve Selected") & "</a>
+                    <a href='javascript:void(0)' onclick='dbListApprove(""list"",2)' class='dbApproveList btn btn-primary wire round white t-6 fr cr'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Skip Selected") & "</a>
                 </div>")
         End Select
         html.AppendLine("<div class='trans_resultsHead'>")
@@ -1072,6 +1073,10 @@ Public Class siteTransactions
             params.Add(New SqlParameter("@approveBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@approveStatus", status))
             params.Add(New SqlParameter("@approveDate", Now))
+            If status = 2 Then
+                params.Add(New SqlParameter("@accountingSyncDate", "1/1/2020"))
+                params.Add(New SqlParameter("@accountingID", "0"))
+            End If
 
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
         Next

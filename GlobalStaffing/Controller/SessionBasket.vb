@@ -785,7 +785,8 @@ Public Class SessionBasket
                                                         .availableCoin = DT.Rows(0)("availableCoin"), 'value3
                                                         .WalletAddress = WalletAddress,
                                                         .availableFiat = If(value < 0, 0, value), 'value
-                                                        .waitingTransaction = DT.Rows(0)("waitingTransaction") 'value2
+                                                        .waitingTransaction = DT.Rows(0)("waitingTransaction"), 'value2
+                                                        .Total = DT.Rows(0)("amountFiatTotal")
                                                         }
                     End Using
 

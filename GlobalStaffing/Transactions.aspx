@@ -439,11 +439,11 @@
             }
         }
 
-        function dbListApprove(type) {
+        function dbListApprove(type, status) {
             if (type == "list") {
                 let rowIDs = [];
-                let status = 1; // approve;
-                /*None = -1
+                /*let status = 1; // approve;
+                None = -1
                 Pending = 0
                 Approved = 1
                 Synced = 2*/

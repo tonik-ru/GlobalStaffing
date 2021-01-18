@@ -82,6 +82,7 @@ Wire	Wire
 View blockchain	View blockchain
 Approve	Approve
 Approve Selected	Approve Selected
+Skip Selected	Skip Selected
 Reschedule	Reschedule
 Cancel Invoice	Cancel Invoice
 Reset Invoice	Reset Invoice
