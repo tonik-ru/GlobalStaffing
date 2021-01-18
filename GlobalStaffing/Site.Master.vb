@@ -362,11 +362,11 @@ Public Class SiteMaster
                     phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/mFingerControl.js'></script>"))
                 End If
             Else
-                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=1.355'></script>"))
-                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopCSS & "&v=1.355'/>"))
+                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=1.356'></script>"))
+                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopCSS & "&v=1.356'/>"))
 
-                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomCSS & "&v=1.355'/>"))
-                phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & "&v=1.355'></script>"))
+                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomCSS & "&v=1.356'/>"))
+                phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & "&v=1.356'></script>"))
             End If
 
             'phCSSBottom.Controls.Add(New LiteralControl(Optimization.Styles.Render("~/ContentTheme/" & Theme.ID & "/webapp_low-theme.css").ToString))
