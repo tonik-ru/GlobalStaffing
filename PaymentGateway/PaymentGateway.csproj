@@ -70,9 +70,6 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\dependancy\VaultClient.dll</HintPath>
     </Reference>
-    <Reference Include="WyreApi">
-      <HintPath>..\dependancy\WyreApi.dll</HintPath>
-    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Reference Include="Newtonsoft.Json">
@@ -150,6 +147,10 @@
     <ProjectReference Include="..\Common\Common.csproj">
       <Project>{201fdc64-6369-4555-a3af-a115fb196065}</Project>
       <Name>Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\WyreApi\WyreApi.csproj">
+      <Project>{666f4fd2-b700-4042-a70b-48e0f75ca223}</Project>
+      <Name>WyreApi</Name>
     </ProjectReference>
   </ItemGroup>
   <PropertyGroup>
