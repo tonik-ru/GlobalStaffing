@@ -7,7 +7,7 @@ workbox.core.skipWaiting();
 
 var cache_styles = 'v1.356:css-cache';
 var cache_scripts = 'v1.356:scripts-cache';
-var cache_images = 'v9.03:image-cache';
+var cache_images = 'v9.04:image-cache';
 var cache_googlefs = 'v1.100:google-fonts-stylesheets';
 var cache_googlewf = 'v1.100:google-fonts-webfonts';
 
