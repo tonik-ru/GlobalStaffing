@@ -9,7 +9,7 @@ namespace PaymentGatewayClient
         {
             try
             {
-                var client = new ApiClient("https://localhost:44338/", "TEST_API_KEY1", "TEST_API_SECRET1");
+                var client = new ApiClient("https://merchant.globalstaffing.io/", "AK-UAGJFRRT-LGTRT4UM-T2DNRJ3U-3AZ6HHZ4", "SK-D9MTLN93-VP9QLUUX-3RVEF4NG-4BAM6Q8B");
                 var r = client.CreateCharge(new { IVal = 10,
                                                     SVal = "20",
                                                     ClientUuid = Guid.NewGuid().ToString(),
