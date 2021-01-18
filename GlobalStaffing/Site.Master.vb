@@ -20,6 +20,7 @@ Public Class SiteMaster
     Public AllowNotifications As Boolean = False
     Public IsMaster As Boolean = False
     Public showMobileBar As Boolean = False
+    Public allowSlide3 As Boolean = False
     Public IsSuperUser As Boolean = False
     Public version = 1.2
     Public isCompany As Boolean = False
@@ -175,8 +176,29 @@ Public Class SiteMaster
                         hCurrencyFormat.Value = "£x"
                 End Select
 
+                pnlExtra.Visible = False
+
                 If isMobile Then
                     showMobileBar = True
+                    If Page.Title.ToLower = "dashboard" OrElse Page.Title.ToLower = "settings" OrElse Page.Title.ToLower = "billing" Then
+                        pnlExtra.Visible = True
+                        contentFrame.Attributes("data-pages") = "3"
+                    End If
+
+                    Dim pnlExtraTitle As String = ""
+                    If Page.Title.ToLower = "dashboard" Then
+                        pnlExtraTitle = "Recent Transactions"
+                    End If
+
+                    If pnlExtra.Visible = True Then
+                        pnlExtra.InnerHtml = "<header class='main_hdr light dynamic' onclick='goToSlide(1)'>
+                                                    <div class='hdr_dynamic'>
+                                                        <svg class='icon-angle-down hdr_dynamic_back r90'><use xlink:href='/Content/icons/icons.svg#icon-angle-down'></use></svg>
+                                                        <span>" & pnlExtraTitle & "</span>
+                                                    </div>
+                                                </header>
+                                                <div id='pnlExtraC'></div>"
+                    End If
                 End If
 
             Else
@@ -190,7 +212,10 @@ Public Class SiteMaster
             End If
 
             Dim headerHTML As New StringBuilder
-            Dim hdrCls As String = "light"
+            Dim hdrCls As String = ""
+            If isMobile Then
+                hdrCls = "light"
+            End If
             If Page.Title = "Dashboard" OrElse Page.Title = "Home Page" Then
                 hdrCls = ""
             End If
@@ -198,10 +223,14 @@ Public Class SiteMaster
             headerHTML.Append("<header Class='main_hdr " & hdrCls & "'>")
             headerHTML.Append("     <div Class='container'>")
             headerHTML.Append("         <div Class='main_hdrInr'>")
-            If Page.Title = "Dashboard" OrElse Page.Title = "Home Page" Then
-                headerHTML.Append("             <div Class='hdr_logo'><div Class='logowrp'><a href='/'><img src='" & ThemePath & "logo.png' /></a></div></div>")
+            If isMobile Then
+                If Page.Title = "Dashboard" OrElse Page.Title = "Home Page" Then
+                    headerHTML.Append("             <div Class='hdr_logo'><div Class='logowrp'><a href='/'><img src='" & ThemePath & "logo.png' /></a></div></div>")
+                Else
+                    headerHTML.Append("             <div Class='hdr_title'><span>" & Page.Title & "</span></div>")
+                End If
             Else
-                headerHTML.Append("             <div Class='hdr_title'><span>" & Page.Title & "</span></div>")
+                headerHTML.Append("             <div Class='hdr_logo'><div Class='logowrp'><a href='/'><img src='" & ThemePath & "logo.png' /></a></div></div>")
             End If
             headerHTML.Append("             <div Class='hdr_user'>
 				                                <span Class='hdr_userName df flex-vm flex-hc " & If(isCompany, "isCmpny", "") & "'>
@@ -333,11 +362,11 @@ Public Class SiteMaster
                     phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/mFingerControl.js'></script>"))
                 End If
             Else
-                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=1.354'></script>"))
-                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopCSS & "&v=1.354'/>"))
+                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=1.355'></script>"))
+                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopCSS & "&v=1.355'/>"))
 
-                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomCSS & "&v=1.354'/>"))
-                phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & "&v=1.354'></script>"))
+                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomCSS & "&v=1.355'/>"))
+                phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & "&v=1.355'></script>"))
             End If
 
             'phCSSBottom.Controls.Add(New LiteralControl(Optimization.Styles.Render("~/ContentTheme/" & Theme.ID & "/webapp_low-theme.css").ToString))

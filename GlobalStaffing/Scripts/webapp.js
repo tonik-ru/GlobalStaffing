@@ -2364,6 +2364,7 @@ function refreshHeadAmount() {
     }
 }
 
+/* mobile bottom bar linking */
 function mBarGo(page) {
     switch (page) {
         case "dash":
@@ -2384,24 +2385,26 @@ function mBarGo(page) {
     }
 }
 
+/* mobile switch pages pan */
 function mPageSwitch(slide, optional) {
-
     let s = slide.toString().toLowerCase() || "";
     let hideBar = false;
     let bBar = x0("#mBar");
     let eWrp = x0("#contentFrame");
     let el_bgEl1 = x0(".bgEl1");
     let el_bgEl2 = x0(".bgEl2");
+    const extraTab = x0("#pnlExtraC");
     let eWrpCh = eWrp.children;
+    let exPost = "";
+    let extraTitle = "";
+    let controlName = "";
+    if (typeof optional == "object" || typeof optional == "string") {
+        extraTitle = optional;
+    }
 
-    //requestAnimationFrame(function (timestamp) {
-    //    for (var i = 0; i < eWrpCh.length; ++i) {
-    //        eWrpCh[i].classList.add("hide_c");
-    //    }
-    //    eWrp.children[slide].classList.remove("hide_c");
-    //});
     switch (s) {
         case "0":
+            controlName = "Hamburger";
             let hamLoc = x0("#pnlHam");
             if (hamLoc.children.length == 1) {
                 hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
@@ -2418,14 +2421,18 @@ function mPageSwitch(slide, optional) {
             });
             break;
         case "2":
-            const extraTab = x0("#pnlExtra");
-            if (extraTab.children.length === 0) {
-                const settingsContent = x0('.Settings_content');
-                if (settingsContent) {
-                    extraTab.insertAdjacentHTML('beforeend', settingsContent.outerHTML);
-                    settingsContent.remove();
-                }
+            const settingsContent = x0('.Settings_content');
+            if (window.location.pathname.toLowerCase().startsWith("/settings") || window.location.pathname.toLowerCase().startsWith("/users") || window.location.pathname.toLowerCase().startsWith("/billing")) {
+                controlName = "Settings";
+                extraTab.innerHTML = "";
+                extraTab.insertAdjacentHTML('beforeend', settingsContent.outerHTML);
+                settingsContent.remove();
+            } else if (window.location.pathname.toLowerCase().startsWith("/wallets")) {
+                controlName = "Dashboard";
+                exPost = "walletGetRecent";
             }
+            //if (extraTab.children.length === 0) {
+            //}
             break;
         default:
             requestAnimationFrame(function (timestamp) {
@@ -2433,13 +2440,60 @@ function mPageSwitch(slide, optional) {
                     el_bgEl1.classList.remove("formHamBG");
                 }
                 el_bgEl2.classList.remove("formHamBG");
+
+                if (controlName == "Settings") {
+                    let setCont = x0(".Settings_content");
+                    if (setCont) {
+                        x0(".Settings_wrp").insertAdjacentHTML('beforeend', setCont.outerHTML);
+                    }
+                    localStorage.removeItem("switchTabsClick");
+                }
             });
+    }
+
+    requestAnimationFrame(function (timestamp) {
+        for (var i = 0; i < eWrpCh.length; ++i) {
+            eWrpCh[i].classList.remove("pg_active");
+        }
+        eWrp.children[slide].classList.add("pg_active");
+
+        let exTSpan = eWrp.children[slide].querySelector(".hdr_dynamic span");
+        if (exTSpan) {
+            if (typeof extraTitle == "object") {
+                exTSpan.innerHTML = extraTitle.innerText;
+            } else if (extraTitle != "") {
+                exTSpan.innerHTML = extraTitle;
+            }
+
+        }
+
+    });
+
+    if (exPost != "") {
+        executePost({
+            send: [{ action: exPost }],
+            data: "",
+            success: [{ "mPageSwitchAjax": "data, pnlExtraC" }]
+        });
     }
 
     if (hideBar) {
         bBar.classList.add("hide");
     } else {
         bBar.classList.remove("hide");
+    }
+}
+
+function mPageSwitchAjax(data, element) {
+    let postEl = ""
+    if (element != null && element != "") {
+        postEl = x0("#" + element);
+        if (!postEl) {
+            postEl = x0("." + element);
+        }
+    }
+    if (postEl && data != null && data != "") {
+        postEl.innerHTML = data;
     }
 }
 
@@ -2534,63 +2588,63 @@ function tableCollapseRow(element, command) {
     }
 }
 
-function mobileHeaderPopulate(element) {
-    let hdr = x0(".main_hdr");
-    if (hdr) {
-        if (hdr.classList.contains("dynamic")) {
-            //hdr.classList.add("dynamic_closing");
-            //hdr.classList.remove("dynamic");
-            //document.body.classList.add("m_tabsSide_closing");
-            //document.body.classList.remove("m_tabsSide_open");
-        } else {
-            document.body.classList.add("m_tabsSide_open");
-            if (element != null) {
-                let dHdr = x(".hdr_dynamic");
-                if (dHdr) {
-                    dHdr.forEach(function (dh) { dh.remove(); });
-                }
-                let node = document.createElement("DIV");
-                node.className = "hdr_dynamic";
-                node.innerHTML = '<svg class="icon-angle-down hdr_dynamic_back r90"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg>' + element.innerHTML;
-                hdr.appendChild(node);
-                node.addEventListener('click', mobileHeaderDynamicClose);
-            }
-            setTimeout(function () {
-                hdr.classList.add("dynamic");
-            }, 50);
-        }    
-    }
-}
+//function mobileHeaderPopulate(element) {
+//    let hdr = x0(".main_hdr");
+//    if (hdr) {
+//        if (hdr.classList.contains("dynamic")) {
+//            //hdr.classList.add("dynamic_closing");
+//            //hdr.classList.remove("dynamic");
+//            //document.body.classList.add("m_tabsSide_closing");
+//            //document.body.classList.remove("m_tabsSide_open");
+//        } else {
+//            document.body.classList.add("m_tabsSide_open");
+//            //if (element != null) {
+//            //    let dHdr = x(".hdr_dynamic");
+//            //    if (dHdr) {
+//            //        dHdr.forEach(function (dh) { dh.remove(); });
+//            //    }
+//            //    let node = document.createElement("DIV");
+//            //    node.className = "hdr_dynamic";
+//            //    node.innerHTML = '<svg class="icon-angle-down hdr_dynamic_back r90"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg>' + element.innerHTML;
+//            //    hdr.appendChild(node);
+//            //    node.addEventListener('click', mobileHeaderDynamicClose);
+//            //}
+//            //setTimeout(function () {
+//            //    hdr.classList.add("dynamic");
+//            //}, 50);
+//        }    
+//    }
+//}
 
-function mobileHeaderDynamicClose(event) {
-    event.preventDefault();
-    let hdr = x0(".main_hdr");
-    let dHdr = x0(".hdr_dynamic");
-    hdr.classList.add("dynamic_closing");
-    hdr.classList.remove("dynamic");
-    document.body.classList.add("m_tabsSide_closing");
-    document.body.classList.remove("m_tabsSide_open");
+//function mobileHeaderDynamicClose(event) {
+//    event.preventDefault();
+//    let hdr = x0(".main_hdr");
+//    let dHdr = x0(".hdr_dynamic");
+//    hdr.classList.add("dynamic_closing");
+//    hdr.classList.remove("dynamic");
+//    document.body.classList.add("m_tabsSide_closing");
+//    document.body.classList.remove("m_tabsSide_open");
 
-    window.scrollTo({
-        top: 0,
-        behavior: "instant"
-    });
+//    window.scrollTo({
+//        top: 0,
+//        behavior: "instant"
+//    });
 
-    /* close switchtab */
-    let swTabActive = x(".switch_tab.active");
-    let swTabActiveBox = x(".switch_tab_box.active");
-    swTabActive.forEach(function (tb) { tb.classList.remove("active") });
-    localStorage.removeItem("switchTabsClick");
+//    /* close switchtab */
+//    let swTabActive = x(".switch_tab.active");
+//    let swTabActiveBox = x(".switch_tab_box.active");
+//    swTabActive.forEach(function (tb) { tb.classList.remove("active") });
+//    localStorage.removeItem("switchTabsClick");
 
-    setTimeout(function () {
-        document.body.classList.remove("m_tabsSide_closing");
-        hdr.classList.remove("dynamic_closing");
-        dHdr.remove();
-        swTabActiveBox.forEach(function (tbox) { tbox.classList.remove("active") });
-    }, 600);
+//    setTimeout(function () {
+//        document.body.classList.remove("m_tabsSide_closing");
+//        hdr.classList.remove("dynamic_closing");
+//        dHdr.remove();
+//        swTabActiveBox.forEach(function (tbox) { tbox.classList.remove("active") });
+//    }, 600);
 
-    dHdr.removeEventListener('click', mobileHeaderDynamicClose);
-}
+//    dHdr.removeEventListener('click', mobileHeaderDynamicClose);
+//}
 
 document.addEventListener('click', function (e) {
     /* close BS alerts (removed bs scripts, extending this manually) */
@@ -2677,7 +2731,7 @@ document.addEventListener('click', function (e) {
                             $("#swTabsMobile_dd").remove();
                             $(".mobDDActive").removeClass("mobDDActive");
 
-                        }, 100);
+                        }, 0);
                     } else {
                         e.preventDefault();
                         $(window).bind("scroll.mobTabsDD", function () {
@@ -2701,8 +2755,6 @@ document.addEventListener('click', function (e) {
                         if (isMobile && isSide && !e.target.getAttribute("onclick") && (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(0") > -1)) {
                             let tabBtn = e.target;
                             if (tabBtn.classList.contains("switch_tab") && !tabBtn.classList.contains("active")) {
-                                mobileHeaderPopulate(tabBtn);
-                                
                                 /* open first tab if non are open (can happen if server sending void 0 on tab link that on desktop prevents page reloading on same tab button click) */
                                 let tabBox = x(".switch_tab_box");
                                 if (tabBox) {
@@ -2715,6 +2767,14 @@ document.addEventListener('click', function (e) {
                                     }
                                     if (!isActive) {
                                         x(".switch_tab_box")[0].classList.add("active");
+                                    }
+                                }
+
+                                //mobileHeaderPopulate(tabBtn);
+                                if (typeof goToSlide == "function") {
+                                    let el_pnlExtra = x0("#pnlExtra");
+                                    if (el_pnlExtra && !el_pnlExtra.classList.contains("pg_active")) {
+                                        goToSlide(2, tabBtn);
                                     }
                                 }
 
@@ -2796,13 +2856,22 @@ document.addEventListener("DOMContentLoaded", function (event) {
     let swTabSide = x0(".switch_tabs.side");
     if (isMobile && swTabSide) {
         let aParentTab = swTabSide.querySelector(".switch_tab.active");
-        if (aParentTab) {
-            mobileHeaderPopulate(aParentTab);
+        let stCompSide = x0(".switch_tabs_component.side > .switch_tabs_content > .switch_tab_box.active");
+        if (aParentTab && stCompSide) {
+            //mobileHeaderPopulate(aParentTab);
+            head.load({ hammer: "/Scripts/hammer.min.js" }, function () {
+                if (typeof goToSlide == "function") {
+                    let el_pnlExtra = x0("#pnlExtra");
+                    if (el_pnlExtra && !el_pnlExtra.classList.contains("pg_active")) {
+                        goToSlide(2, aParentTab);
+                    }
+                }
+            });
         }
     } 
 
     /* try opening a first tab box if non open (issue happens on browser back or if there is nothing in storage)*/
-    if (!localStorage.switchTabsClick) {
+    if (!localStorage.switchTabsClick && !isMobile) {
         let comp = x0(".switch_tabs_component");
         if (!comp) { return false; }
         let tabBox = comp.querySelectorAll(".switch_tab_box");
@@ -2942,7 +3011,6 @@ function switchTabsClick(a, parent, scroll) {
     }
     if (tab) {
         tab.classList.add("active");
-        (isMobile && typeof goToSlide == "function" ) && goToSlide(2);
     }
 
 
@@ -2961,11 +3029,6 @@ function switchTabsClick(a, parent, scroll) {
 
             cTab.classList.add("active");
             
-            if (isSide && isMobile) {
-                let parentTab = x0("[data-id='" + tabBox + "']");
-                mobileHeaderPopulate(parentTab);
-            }
-
             if (p != "") {
                 component.closest(".switch_tabs_component").querySelector("#" + p).classList.add("active");
             }
@@ -2997,6 +3060,17 @@ function switchTabsClick(a, parent, scroll) {
                         } else {
                             tb.first().addClass("active");
                         }
+                    }
+                }
+            }
+            
+            if (isSide && isMobile) {
+                let parentTab = x0("[data-id='" + tabBox + "']");
+                //mobileHeaderPopulate(parentTab);
+                if (typeof goToSlide == "function") {
+                    let el_pnlExtra = x0("#pnlExtra");
+                    if (el_pnlExtra && !el_pnlExtra.classList.contains("pg_active")) {
+                        goToSlide(2, parentTab);
                     }
                 }
             }

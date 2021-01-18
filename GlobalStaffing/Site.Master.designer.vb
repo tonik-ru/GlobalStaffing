@@ -113,6 +113,15 @@ Partial Public Class SiteMaster
     Protected WithEvents hpLogin As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''contentFrame control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents contentFrame As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''mobileHeader control.
     '''</summary>
     '''<remarks>
@@ -138,6 +147,15 @@ Partial Public Class SiteMaster
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents MainContent As Global.System.Web.UI.WebControls.ContentPlaceHolder
+    
+    '''<summary>
+    '''pnlExtra control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents pnlExtra As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''hamAddMenus control.

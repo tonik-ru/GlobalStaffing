@@ -39,6 +39,7 @@
                 body.classList.remove("kyc");
             }
 
+
             function launchWebSdk(name) {
                 let accessToken = "<%=sumSubToken%>";
                 if (accessToken != "" && accessToken != "ERROR") {

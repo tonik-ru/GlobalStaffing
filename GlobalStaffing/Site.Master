@@ -243,16 +243,16 @@
                 <div class="mBar_i">
                     <span onclick="mBarGo('dash')" class="<%If Request.Url.AbsolutePath.ToLower = "/wallets" Then%>active<%end If%>"><svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg></span>
                     <span onclick="mBarGo('gc')" class="<%If Request.Url.AbsolutePath.ToLower = "/giftcards" Then%>active<%end If%>"><svg class="icon-gift-full"><use xlink:href="/Content/icons/icons.svg#icon-gift-full"></use></svg></span>
-                    <span onclick="mBarGo('trans')" class="<%If Request.Url.AbsolutePath.ToLower = "/transactions" Then%>active<%end If%>">
-                        <div class='gsContextMenu fr cn' onclick='gsContextMenu(this,event, "in-fixed,mbar-keep")'>
+                    <span onclick="mBarGo('trans')" class="p-r <%If Request.Url.AbsolutePath.ToLower = "/transactions" Then%>active<%end If%>">
+                        <div class='gsContextMenu fr cn' onclick='gsContextMenu(this,event, "in-fixed,mbar-keep")' style='position:absolute;top: 10px;left: 13px;'>
                             <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Pay Bills</a>
-                                <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Transfer Funds</a>
-                                <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Wire Transfer</a>
-                                <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Withdraw to Bank</a>
+                                <a href='/Pay/Bill' class='gs_cm_item'>Pay Bills</a>
+                                <a href='/Wallets?tb=1' class='gs_cm_item'>Transfer Funds</a>
+                                <a href='/Pay/Wire' class='gs_cm_item'>Wire Transfer</a>
+                                <a href='/Pay/Withdraw' class='gs_cm_item'>Withdraw to Bank</a>
                                 <hr>
-                                <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Manage Recipients</a>
-                                <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Manage Accounts</a>
+                                <a href='/Recipient' class='gs_cm_item'>Manage Recipients</a>
+                                <a href='/Accounts' class='gs_cm_item'>Manage Accounts</a>
                             </div>
                         </div>
                         <%--<svg class="icon-transfer-1"><use xlink:href="/Content/icons/icons.svg#icon-transfer-1"></use></svg>--%>
@@ -263,12 +263,12 @@
                 </div>
             </div>
             <%End if %>
-            <div id="contentFrame" class="w100 body-content">
+            <div id="contentFrame" class="w100 body-content" runat="server" data-pages="2">
 
                 <% If showMobileBar Then %>
                 <div id="pnlHam"><i class='bgEl2'></i></div>
                 <%end if %>
-                <div id="pnlMain">
+                <div id="pnlMain" class="pg_active">
                     <% If Request.Url.AbsolutePath.ToLower = "/wallets" Then %>
                     <i class='bgEl1'></i>
                     <%End if %>
@@ -296,15 +296,14 @@
                         </footer>
                     </div>
                 </div>
-                <% If showMobileBar Then %>
-                <div id="pnlExtra">TEST 3</div>
-                <%end if %>
+                <div id="pnlExtra" runat="server"></div>
             </div>
         </div>
         <div class="hamburgerMenu">
             <div class="hamM animated slideInLeft animated-fast">
                 <div class="hamM_in">
                         <a href="javascript:void(0)" class="hamTgl_v2" onclick="ham()"><span></span><span></span><span></span></a>
+
 
                         <%If AllowInvoices Then %>
                         <div class="hm_mP">

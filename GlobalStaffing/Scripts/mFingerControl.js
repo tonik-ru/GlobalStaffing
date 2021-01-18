@@ -3,10 +3,9 @@
     if (!body.classList.contains("altStyle")) {
 
         let el_bodyContent = x0("#contentFrame");
-        let slideCount = 3;
+        let slideCount = el_bodyContent.children.length;
         var activeSlide = 1;
         var sliderManager = initHammer();
-
         let bg1 = x0(".bgEl1");
 
         function initHammer() {
@@ -43,7 +42,7 @@
 
         // Making the event listener passive means we don't get any delays between
         // the user scrolling and the browser having checked if it should prevent that event
-        window.addEventListener('scroll', function () {
+        el_bodyContent.children[activeSlide].addEventListener('scroll', function () {
             isScrolling = true;
             if ($(document).scrollLeft() > 0) {
                 $(document).scrollLeft(0);
@@ -63,7 +62,7 @@
                  }
              };
              var onScrollEnd = function (callback) {
-                 window.addEventListener('scroll', _delayedExec(callback), false);
+                 el_bodyContent.children[activeSlide].addEventListener('scroll', _delayedExec(callback), false);
              };
              return {
                  onScrollEnd: onScrollEnd
@@ -73,25 +72,28 @@
              isScrolling = false;
          });
 
-        window.addEventListener('touchend', function () {
+        el_bodyContent.children[activeSlide].addEventListener('touchend', function () {
             isScrolling = false;
         });
         
         var percentage;        
         let allowSwipe;
-        sliderManager.on('panend', function( e ) {
+        sliderManager.on('panend', function (e) {
             if (allowSwipe) {
                 let velX = Math.abs(e.velocityX);
                 //requestAnimationFrame(function (timestamp) {
                 //    el_bodyContent.classList.add('animate');
                 //});
-                el_bodyContent.classList.add('animate');
+                body.classList.remove("dragging");
                 requestAnimationFrame(function (timestamp) {
                     if (percentage < -15 || (percentage < -2 && velX > 0.9)) {
+                        el_bodyContent.classList.add('animate');
                         goToSlide( activeSlide + 1 );
                     } else if (percentage > 15 || (percentage > 2 && velX > 0.9)) {
+                        el_bodyContent.classList.add('animate');
                         goToSlide( activeSlide - 1 );
-                    }   else
+                    } else
+                        el_bodyContent.classList.add('animate');
                         goToSlide(activeSlide);
                 });
             }
@@ -103,25 +105,27 @@
 
         sliderManager.on('pan', function( e ) {
             const matrix = getComputedStyle(el_bodyContent).transform.match(/matrix.*\((.+)\)/)[1].split(',');
-            
+            if (!body.classList.contains("dragging")) {
+                body.classList.add("dragging");
+            }
             if (x0('.gsContextMenu.active')
             || x0('.dashAccountsList.reodering')
             || x0('#swTabsMobile_dd')
             || isScrolling 
             || (e.eventType != 2 && e.eventType != 4)
             ||(['panright', 'pandown', 'panup'].includes(e.additionalEvent) && activeSlide === 0 && +matrix[4] >= 0) 
-            || (['panleft', 'pandown', 'panup'].includes(e.additionalEvent) && activeSlide === slideCount - 1 && +matrix[4] <= -window.innerWidth * 2)
+            || (['panleft', 'pandown', 'panup'].includes(e.additionalEvent) && activeSlide === slideCount - 1 && +matrix[4] <= -window.innerWidth * (slideCount - 2))
             || (['panleft'].includes(e.additionalEvent) && activeSlide === 0 && e.deltaX > 0)
             || (['panright'].includes(e.additionalEvent) && activeSlide === slideCount - 1 && e.deltaX < 0)
-            || (e.type === 'pan' && !e.additionalEvent)) {
+                /* || (e.type === 'pan' && !e.additionalEvent)*/
+            ) {
                 allowSwipe = false;
                 return;
-            } 
+            }
             allowSwipe = true;
             el_bodyContent.classList.remove('animate');
             percentage = 100 / slideCount * e.deltaX / window.innerWidth;
-            var transformPercentage =  percentage - 100 / slideCount * activeSlide; // NEW
-        
+            var transformPercentage = percentage - 100 / slideCount * activeSlide; // NEW
             (Math.abs(percentage) > 2 && transformPercentage <= 0) && setTransformation(transformPercentage);
 
             /* animate elements on pan */
@@ -139,10 +143,11 @@
             //} else {
             //}
 
-          });
-      
+        });
+        
         // NEW: function that changes the slide
-        goToSlide = function( number ) {
+        goToSlide = function (number, extraTitle) {
+            el_bodyContent.classList.add('animate');
             if( number < 0 )
                 activeSlide = 0;
             else if( number > slideCount - 1 )
@@ -153,7 +158,8 @@
             var percentage = -( 100 / slideCount ) * activeSlide;
             var cssText = el_bodyContent.style.cssText.replace(/transform.*?;/, '');
             el_bodyContent.style.cssText = cssText + 'transform: translateX(' + percentage + '%);';
-            mPageSwitch(activeSlide);
+            mPageSwitch(activeSlide, extraTitle);
+            body.classList.remove("dragging");
         };
         
         // fingerHammer.on('pan', function (event) {

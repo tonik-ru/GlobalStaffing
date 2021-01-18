@@ -47,7 +47,7 @@ Public Class Wallets
                 html.Append("</div>") 'end gsContextMenu
                 html.Append("<div class='w_totalAccBln fr cn mfl'><span class='fr cb mfl mcb mdb'>" & TotalBalance & "</span><span class='fr cb muted mfl mcb mdb'>Total Accounts Balance</span></div>")
                 If isMobile Then
-                    html.Append("<a href='' class='db btn jc-l btn-lg btn-menubg fl cb btn-block m_rtrans_bt' data-ta-arrow='right'>")
+                    html.Append("<a href='javascript:void(0)' onclick='goToSlide(2)' class='db btn jc-l btn-lg btn-menubg fl cb btn-block m_rtrans_bt' data-ta-arrow='right'>")
                     html.Append("   <span class='m_trans_bbl'>3</span>")
                     html.Append("   <svg class='icon-android-time svg-30'><use xlink:href='/Content/icons/icons.svg#icon-android-time'></use></svg>
                                 <div class='text-left'>
@@ -78,7 +78,9 @@ Public Class Wallets
 
 
                 html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-5'>")
-                html.Append(RecentTransactions)
+                If isMobile = False Then ' mobile recent view loads with ajax request walletGetRecent
+                    html.Append(RecentTransactions)
+                End If
 
                 If SessionBasket.CurrentTheme("").ProfitShareFriendAmount > 0 OrElse SessionBasket.CurrentTheme("").ProfitShareCustomerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
                     Dim stats As DataItem = SessionBasket.ReferralStats

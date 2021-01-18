@@ -134,6 +134,12 @@ Public Class SiteController
     Public Function walletStartTransfer() As HttpResponseMessage
         Return SafeFunction(Function() siteWallets.StartTransfer(Request))
     End Function
+
+
+    <HttpPost> <ActionName("walletGetRecent")>
+    Public Function walletGetRecent() As HttpResponseMessage
+        Return SafeFunction(Function() siteWallets.walletGetRecent(Request))
+    End Function
 #End Region
 
 #Region "Accounts"
