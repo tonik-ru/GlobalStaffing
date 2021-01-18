@@ -23,7 +23,11 @@ Public Class InterestWalletHandler
                 For Each T In tList
                     If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = T
-                    Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
+                    Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso
+                                                    x.typeID = eAccountType.InterestWalet AndAlso
+                                                    x.App.bankID.ToLower = If(currentTransaction.typeID = eInvestTransactionType.Deposit, currentTransaction.fromWallet.ToLower, currentTransaction.toWallet.ToLower
+                                                    )
+                                                       )
                     'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
                     If W Is Nothing Then
                         Await CancelTransactionWithError(T, Nothing, Nothing, "Invest app not found").ConfigureAwait(False)
@@ -36,7 +40,11 @@ Public Class InterestWalletHandler
                 For Each T In tList
                     If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = T
-                    Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
+                    Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso
+                                                    x.typeID = eAccountType.InterestWalet AndAlso
+                                                    x.App.bankID.ToLower = If(currentTransaction.typeID = eInvestTransactionType.Deposit, currentTransaction.fromWallet.ToLower, currentTransaction.toWallet.ToLower
+                                                    )
+                                                       )
                     'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
                     If W Is Nothing Then
                         Await CancelTransactionWithError(T, Nothing, Nothing, "Invest account not found").ConfigureAwait(False)
@@ -49,7 +57,11 @@ Public Class InterestWalletHandler
                 For Each T In tList
                     If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = T
-                    Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso x.App.bankID.ToLower = T.fromWallet.ToLower AndAlso x.typeID = eAccountType.InterestWalet)
+                    Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso
+                                                    x.typeID = eAccountType.InterestWalet AndAlso
+                                                    x.App.bankID.ToLower = If(currentTransaction.typeID = eInvestTransactionType.Deposit, currentTransaction.fromWallet.ToLower, currentTransaction.toWallet.ToLower
+                                                    )
+                                                       )
                     'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
                     If W Is Nothing Then
                         Await CancelTransactionWithError(T, Nothing, Nothing, "Interest account not found").ConfigureAwait(False)
@@ -536,7 +548,7 @@ Public Class InterestWalletHandler
                 Dim acc = Await api.GetWallet(A.InvestAccountID).ConfigureAwait(False)
                 If acc IsNot Nothing Then
                     If acc.availableBalances("USDC") >= T.amount Then
-                        Dim tr = Await api.CreateTransfer(acc.srn, T.amount, "USDC", "ethereum:" + T.toWallet, 0, "USDC", True, "I" + T.id, True, False).ConfigureAwait(False)
+                        Dim tr = Await api.CreateTransfer(acc.srn, T.amount, "USDC", "ethereum:" & T.toWallet, 0, "USDC", True, "I" & T.id, True, False).ConfigureAwait(False)
                         T.marketTxID = tr.id
                         Dim pList As New List(Of SqlParameter)
                         pList.Add(New SqlParameter("@id", T.id))
@@ -600,6 +612,12 @@ Public Class InterestWalletHandler
                     pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
                     pList.Add(New SqlParameter("@confirmDate", Now))
+                    pList.Add(New SqlParameter("@txID", If(mtx.blockchainTxId, mtx.blockchainTx.networkTxId)))
+                    pList.Add(New SqlParameter("@withdrawAmount", mtx.destAmount))
+                    pList.Add(New SqlParameter("@withdrawAmountFiat", mtx.destAmount))
+                    pList.Add(New SqlParameter("@withdrawFeeAmount", mtx.totalFees))
+                    pList.Add(New SqlParameter("@withdrawFeeAmountFiat", mtx.totalFees))
+
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
                 ElseIf mtx?.cancelledAt.HasValue Then
                     Await CancelTransactionWithError(T, A, Nothing, "Cancelled on interest market").ConfigureAwait(False)

@@ -689,6 +689,13 @@ Public Class PendingTransactionHandler
                                         If iaDT.Rows.Count > 0 Then
                                             If iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Complete Then
                                                 forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
+
+                                                T.toAmount = iaDT.Rows(0)("withdrawAmount")
+                                                T.toAmountFiat = iaDT.Rows(0)("withdrawAmountFiat")
+                                                amount = T.toAmount
+
+                                                pList.Add(New SqlParameter("@toAmount", T.toAmount))
+                                                pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                                             ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
                                                 pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
                                                 newConfirmStatus = eTransactionStatus.Cancelled

@@ -444,7 +444,7 @@ Public Class Wallets
                 html.Append("</div>")
                 html.Append("<div class='w_c_br interest'>")
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & W.InvestAPR & "%</span><span class='fl cb muted'>Interest Rate</span></div>")
-                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & FormatCurrency(walletBalance.Total - walletBalance.availableFiat) & "</span><span class='fl cb muted'>Earned Interests</span></div>")
+                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & FormatCurrency(walletBalance.availableFiat - walletBalance.Total) & "</span><span class='fl cb muted'>Earned Interests</span></div>")
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & FormatCurrency(walletBalance.waitingTransaction) & "</span><span class='fl cb muted'>Unpaid Interests</span></div>")
                 html.Append("               <div class='w_cline_wide'><span class='w_c_nextpay'><svg class='icon-cw'><use xlink:href='/content/icons/icons.svg#icon-cw'></use></svg> Next Interest Payout: " & New DateTime(Today.Year, Today.Month, 1).AddMonths(1).ToShortDateString & "</span></div>")
                 html.Append("</div>")
