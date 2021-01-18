@@ -694,8 +694,6 @@ Public Class PendingTransactionHandler
                                                 T.toAmountFiat = iaDT.Rows(0)("withdrawAmountFiat")
                                                 amount = T.toAmount
 
-                                                pList.Add(New SqlParameter("@toAmount", T.toAmount))
-                                                pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                                             ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
                                                 pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
                                                 newConfirmStatus = eTransactionStatus.Cancelled
@@ -718,7 +716,7 @@ Public Class PendingTransactionHandler
                                 End If
                             End If
                         End If
-                        If (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet) AndAlso T.fromCoinCode = T.toCoinCode AndAlso P.Anonymous = eAnonymousType.None AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 AndAlso (Wto Is Nothing OrElse Wto.typeID <> eAccountType.Exchange) Then
+                        If (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) AndAlso T.fromCoinCode = T.toCoinCode AndAlso P.Anonymous = eAnonymousType.None AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 AndAlso (Wto Is Nothing OrElse Wto.typeID <> eAccountType.Exchange) Then
                             If SessionBasket.TransactionCancelPending(T.id) Then
                                 newConfirmStatus = eTransactionStatus.Cancelled
                             Else
