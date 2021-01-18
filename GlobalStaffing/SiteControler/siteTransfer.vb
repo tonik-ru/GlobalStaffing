@@ -1019,7 +1019,9 @@ Public Class siteTransfer
                 fiatFeesReceiving = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees.ReceivingFee).GetAwaiter.GetResult())
             End If
 
-            fiatFeesSending = Math.Round((fiatFeesSending + Math.Min(fiatFeesSending * 15, 3)) * 100) / 100
+            If fiatFeesSending < 5 Then
+                fiatFeesSending = Math.Round(fiatFeesSending * 1.15 * 100) / 100
+            End If
 
             feeType = fees.Type
         End If

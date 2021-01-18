@@ -66,8 +66,9 @@
     <Reference Include="System.Web.Services" />
     <Reference Include="System.EnterpriseServices" />
     <Reference Include="System.Xml.Linq" />
-    <Reference Include="VaultClient">
-      <HintPath>..\..\SCE\Backoffice\dependancy\VaultClient.dll</HintPath>
+    <Reference Include="VaultClient, Version=1.1.7416.38918, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\dependancy\VaultClient.dll</HintPath>
     </Reference>
     <Reference Include="WyreApi">
       <HintPath>..\dependancy\WyreApi.dll</HintPath>

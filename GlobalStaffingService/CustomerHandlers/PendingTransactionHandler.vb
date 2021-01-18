@@ -641,7 +641,7 @@ Public Class PendingTransactionHandler
                         Dim Wfrom = FindWallet(T.fromAddress)
                         Dim Wto = FindWallet(T.toAddress)
 
-                        If amount < 0 AndAlso Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet Then
+                        If amount < 0 AndAlso (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) Then
                             Dim balance As Decimal
                             If Wfrom.typeID <> eAccountType.InterestWalet Then 'means Income or Storage we should get balance, but Interest we use balance from DB
                                 balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Wfrom.address, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
