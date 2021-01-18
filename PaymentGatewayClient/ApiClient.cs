@@ -78,7 +78,7 @@ namespace PaymentGatewayClient
             var err = client.Deserialize<BaseResponse>(res);
             if (err.Data != null)
                 throw new ApplicationException($"Message: {err.Data.ErrorMessage}");
-            throw new ApplicationException(res.Content);
+            throw new ApplicationException($"[{res.StatusCode}][{res.StatusDescription}]");
         }
 
         private string Stringify(object obj)

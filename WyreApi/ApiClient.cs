@@ -34,14 +34,14 @@ namespace WyreApi
         public async Task<AccountInfo> CreateAccount(CreateAccountRequest reqDto)
         {
             var req = new RestRequest($"/v3/accounts", Method.POST);
-            var res = await ExecuteRequest<AccountInfo>(req, reqDto, EndpointSecurityType.Signed);
+            var res = await ExecuteRequest<AccountInfo>(req, reqDto, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
         public async Task<AccountInfo> GetMasterAccount()
         {
             var req = new RestRequest($"/v2/account", Method.GET);
-            var res = await ExecuteRequest<AccountInfo>(req, null, EndpointSecurityType.Signed);
+            var res = await ExecuteRequest<AccountInfo>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
@@ -50,7 +50,7 @@ namespace WyreApi
             var req = new RestRequest($"/v3/accounts/{accountId}?masqueradeAs={accountId}", Method.GET);
             if (masquerade)
                 req.AddQueryParameter("masqueradeAs", accountId);
-            var res = await ExecuteRequest<AccountInfo>(req, null, EndpointSecurityType.Signed);
+            var res = await ExecuteRequest<AccountInfo>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
@@ -60,7 +60,7 @@ namespace WyreApi
             if (masquerade)
                 req.AddQueryParameter("masqueradeAs", accountId);
             var r1 = new { profileFields = reqDto.ProfileFields };
-            var res = await ExecuteRequest<AccountInfo>(req, r1, EndpointSecurityType.Signed);
+            var res = await ExecuteRequest<AccountInfo>(req, r1, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
@@ -69,7 +69,7 @@ namespace WyreApi
             var req = new RestRequest($"/v2/apiKeys", Method.POST);
             if (!string.IsNullOrEmpty(masqueradeAs))
                 req.AddQueryParameter("masqueradeAs", masqueradeAs);
-            var res = await ExecuteRequest<CreateApiKeyResponse>(req, null, EndpointSecurityType.Signed);
+            var res = await ExecuteRequest<CreateApiKeyResponse>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
@@ -80,7 +80,7 @@ namespace WyreApi
             if (masquerade)
                 req.AddQueryParameter("masqueradeAs", accountId);
             req.AddParameter(contentType, bytes, ParameterType.RequestBody);
-            return await ExecuteRequest<object>(req, null, EndpointSecurityType.Signed);
+            return await ExecuteRequest<object>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
         }
 
         public async Task<object> CreatePaymentMethod(string accountId, string publicToken, bool masquerade = false)
@@ -89,63 +89,63 @@ namespace WyreApi
             if (masquerade)
                 req.AddQueryParameter("masqueradeAs", accountId);
             var r = new { publicToken, paymentMethodType = "LOCAL_TRANSFER", country = "US" };
-            var res = await ExecuteRequest<object>(req, r, EndpointSecurityType.Signed);
+            var res = await ExecuteRequest<object>(req, r, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
         public async Task<ProcessCardResponse> ProcessCard(ProcessCardRequest r)
         {
             var req = new RestRequest($"/v3/debitcard/process/partner", Method.POST);
-            var res = await ExecuteRequest<ProcessCardResponse>(req, r, EndpointSecurityType.Signed);
+            var res = await ExecuteRequest<ProcessCardResponse>(req, r, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
         public async Task<CreateWalletOrderReservationResponse> CreateWalletOrderReservation(CreateWalletOrderReservationRequest r)
         {
             var req = new RestRequest($"/v3/orders/reserve", Method.POST);
-            var res = await ExecuteRequest<CreateWalletOrderReservationResponse>(req, r, EndpointSecurityType.Signed);
+            var res = await ExecuteRequest<CreateWalletOrderReservationResponse>(req, r, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
         public async Task<OrderInfo> GetOrderInfo(string orderId)
         {
             var req = new RestRequest($"/v3/orders/{orderId}", Method.GET);
-            var res = await ExecuteRequest<OrderInfo>(req, null, EndpointSecurityType.Signed);
+            var res = await ExecuteRequest<OrderInfo>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
         public async Task<SubAccountInfo> CreateSubAccount(CreateSubAccountRequest r)
         {
             var req = new RestRequest($"/v2/wallets", Method.POST);
-            var res = await ExecuteRequest<SubAccountInfo>(req, r, EndpointSecurityType.Signed);
+            var res = await ExecuteRequest<SubAccountInfo>(req, r, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
         public async Task<SubAccountInfo> GetSubAccount(string id)
         {
             var req = new RestRequest($"/v2/wallet/{id}", Method.GET);
-            var res = await ExecuteRequest<SubAccountInfo>(req, null, EndpointSecurityType.Signed);
+            var res = await ExecuteRequest<SubAccountInfo>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
         public async Task<SubAccountInfo> UpdateSubAccount(string id, UpdateSubAccountRequest r)
         {
             var req = new RestRequest($"/v2/wallet/{id}/update", Method.POST);
-            var res = await ExecuteRequest<SubAccountInfo>(req, r, EndpointSecurityType.Signed);
+            var res = await ExecuteRequest<SubAccountInfo>(req, r, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
         public async Task<SubAccountInfo> DeleteSubAccount(string id)
         {
             var req = new RestRequest($"/v2/wallet/{id}", Method.DELETE);
-            var res = await ExecuteRequest<SubAccountInfo>(req, null, EndpointSecurityType.Signed);
+            var res = await ExecuteRequest<SubAccountInfo>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
         public async Task<TransferResponse> Transfer(TransferRequest r)
         {
             var req = new RestRequest($"/v2/transfers", Method.POST);
-            var res = await ExecuteRequest<TransferResponse>(req, r, EndpointSecurityType.Signed);
+            var res = await ExecuteRequest<TransferResponse>(req, r, EndpointSecurityType.Signed).ConfigureAwait(false);
             return res;
         }
 
@@ -159,14 +159,14 @@ namespace WyreApi
             if (endpointSecurity == EndpointSecurityType.ApiKey)
                 req.AddHeader("X-Api-Key", apiKey);
 
-            var res = await client.ExecuteTaskAsync<T>(req);
+            var res = await client.ExecuteTaskAsync<T>(req).ConfigureAwait(false);
             if (res.IsSuccessful)
                 return res.Data;
 
             var err = client.Deserialize<ErrorResponse>(res);
             if (err.Data != null)
                 throw new ApplicationException($"Type: {err.Data.Type}, Message: {err.Data.Message}");
-            throw new ApplicationException(res.Content);
+            throw new ApplicationException($"[{res.StatusCode}][{res.StatusDescription}]");
         }
 
         private string Stringify(object obj)
