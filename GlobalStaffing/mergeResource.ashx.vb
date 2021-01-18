@@ -72,7 +72,7 @@ Public Class mergeResource
                     subjects.Add(context.Server.MapPath("~\Scripts\overlaybox.js"))
                     subjects.Add(context.Server.MapPath("~\Scripts\webapp.js"))
                     If context.Request.Browser.IsMobileDevice Then
-                        'subjects.Add(context.Server.MapPath("~\Scripts\mFingerControl.js"))
+                        subjects.Add(context.Server.MapPath("~\Scripts\mFingerControl.js"))
                     End If
                 Case ResourceType.TopCSS
                     type = ContnetType.CSS
