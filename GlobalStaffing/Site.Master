@@ -281,6 +281,7 @@
                         </ContentTemplate> 
                     </asp:UpdatePanel>
 
+                    <div id='ptr--plch'></div>
 
                     <asp:ContentPlaceHolder ID="MainContent" runat="server">
                     </asp:ContentPlaceHolder>
@@ -406,14 +407,6 @@
                                     <a href="/Recipient">
                                         <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
                                         <span><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recipients") %></span>
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="fl cn haMList_c">
-                                <div class="hamList_i">
-                                    <a href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '1')">
-                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
-                                        <span><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Accounts") %></span>
                                     </a>
                                 </div>
                             </div>

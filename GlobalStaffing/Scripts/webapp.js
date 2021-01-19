@@ -2471,15 +2471,15 @@ function mPageSwitch(slide, optional) {
 
         }
 
+        if (exPost != "") {
+            executePost({
+                send: [{ action: exPost }],
+                data: "",
+                success: [{ "mPageSwitchAjax": "data, pnlExtraC" }]
+            });
+        }
     });
 
-    if (exPost != "") {
-        executePost({
-            send: [{ action: exPost }],
-            data: "",
-            success: [{ "mPageSwitchAjax": "data, pnlExtraC" }]
-        });
-    }
 
     if (hideBar) {
         bBar.classList.add("hide");

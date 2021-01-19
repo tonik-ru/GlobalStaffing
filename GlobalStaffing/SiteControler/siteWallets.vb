@@ -4,8 +4,8 @@ Imports System.Threading.Tasks
 Imports System.Web.Script.Serialization
 
 
-
 Public Class siteWallets
+
 
     Public Shared Function walletSort(Request As HttpRequestMessage) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -1198,7 +1198,12 @@ Public Class siteWallets
         If DT.Rows.Count > 15 Then
             marginB = "mb-3"
         End If
-        html.Append("<span class='h6 t-6 mb-3 db mh5 mAlignCenter scaleInSlight'>Recent Transactions</span>")
+
+        Dim isMobile = Web.HttpContext.Current.Request.Browser.IsMobileDevice
+
+        If isMobile = False Then
+            html.Append("<span class='h6 t-6 mb-3 db mh5 mAlignCenter scaleInSlight'>Recent Transactions</span>")
+        End If
         html.Append("<div class='grid_regular w_recenttbl scaleInSlight_2 " & marginB & "'>")
         html.Append(
                     "    <Table Class=""cell-valignMiddle shadow-normal"">" &

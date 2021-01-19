@@ -949,6 +949,11 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     .tbl_row_focused tr.tempTR { -webkit-animation: shadowbiganimate 0.4s forwards ease; animation: shadowbiganimate 0.4s forwards ease; position: relative; z-index: 5; }
     .grid_regular .gridRowToggled .gsContextMenu, .gridRowToggled td.action .gsContextMenu { background: var(--menu-button-bg);}
 
+    /* Pull to Refresh*/
+    .ptr--ptr { box-shadow: none !important; }
+    .ptr--content { margin-bottom: 10px; }
+    .ptr--ptr .ptr--icon, .ptr--text { color: #0000005e; position: relative; z-index: 10; }
+    #contentFrame[data-pg='dashboard'] .ptr--ptr .ptr--icon, #contentFrame[data-pg='dashboard'] .ptr--text { color: #ffffff5e; position: relative; z-index: 10; }
 
     /* ANIMATIONS */
     .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(1) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.2s; animation-timing-function: ease; -webkit-animation-timing-function: ease; -webkit-animation-duration: 0.2s; }

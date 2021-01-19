@@ -78,50 +78,73 @@
         
         var percentage;        
         let allowSwipe;
+
+        document.addEventListener('touchend', onTouchEnd, { passive: true });
+
+        function onTouchEnd() {
+            body.classList.remove("dragging");
+        }
+
         sliderManager.on('panend', function (e) {
+            body.classList.remove("dragging");
             if (allowSwipe) {
                 let velX = Math.abs(e.velocityX);
                 //requestAnimationFrame(function (timestamp) {
                 //    el_bodyContent.classList.add('animate');
                 //});
-                body.classList.remove("dragging");
                 requestAnimationFrame(function (timestamp) {
-                    if (percentage < -15 || (percentage < -2 && velX > 0.9)) {
+                    if (percentage < -15 || (percentage < -2 && velX > 0.8)) {
                         el_bodyContent.classList.add('animate');
-                        goToSlide( activeSlide + 1 );
-                    } else if (percentage > 15 || (percentage > 2 && velX > 0.9)) {
+                        goToSlide(activeSlide + 1);
+                    } else if (percentage > 15 || (percentage > 2 && velX > 0.8)) {
                         el_bodyContent.classList.add('animate');
-                        goToSlide( activeSlide - 1 );
-                    } else
+                        goToSlide(activeSlide - 1);
+                    } else {
                         el_bodyContent.classList.add('animate');
                         goToSlide(activeSlide);
+                    }
                 });
+            } else {
+                el_bodyContent.classList.add('animate');
+                goToSlide(activeSlide);
             }
+            //assignPtr();
         });  
         
         function setTransformation(transformPercentage) {
             el_bodyContent.style.transform = 'translateX( ' + transformPercentage + '% )';
+            el_bodyContent.style.webkitTransform  = 'translateX( ' + transformPercentage + '% )';
         }
 
         sliderManager.on('pan', function( e ) {
             const matrix = getComputedStyle(el_bodyContent).transform.match(/matrix.*\((.+)\)/)[1].split(',');
-            if (!body.classList.contains("dragging")) {
-                body.classList.add("dragging");
-            }
-            if (x0('.gsContextMenu.active')
+
+            if (!allowPanCase(e.additionalEvent)
+            || x0('.gsContextMenu.active')
             || x0('.dashAccountsList.reodering')
             || x0('#swTabsMobile_dd')
+            || x0('.OverlayBox')
             || isScrolling 
             || (e.eventType != 2 && e.eventType != 4)
             ||(['panright', 'pandown', 'panup'].includes(e.additionalEvent) && activeSlide === 0 && +matrix[4] >= 0) 
             || (['panleft', 'pandown', 'panup'].includes(e.additionalEvent) && activeSlide === slideCount - 1 && +matrix[4] <= -window.innerWidth * (slideCount - 2))
             || (['panleft'].includes(e.additionalEvent) && activeSlide === 0 && e.deltaX > 0)
             || (['panright'].includes(e.additionalEvent) && activeSlide === slideCount - 1 && e.deltaX < 0)
-                /* || (e.type === 'pan' && !e.additionalEvent)*/
+            || (e.type === 'pan' && !e.additionalEvent)
             ) {
                 allowSwipe = false;
                 return;
             }
+
+            //if (typeof window.PullToRefresh == "object") {
+            //    window.PullToRefresh.destroyAll();
+            //    delete ptr;
+            //}
+
+            if (!body.classList.contains("dragging")) {
+                body.classList.add("dragging");
+            }
+
             allowSwipe = true;
             el_bodyContent.classList.remove('animate');
             percentage = 100 / slideCount * e.deltaX / window.innerWidth;
@@ -157,9 +180,11 @@
             
             var percentage = -( 100 / slideCount ) * activeSlide;
             var cssText = el_bodyContent.style.cssText.replace(/transform.*?;/, '');
-            el_bodyContent.style.cssText = cssText + 'transform: translateX(' + percentage + '%);';
+            el_bodyContent.style.cssText = cssText + 'transform: translateX(' + percentage + '%); -webkit-transform: translateX(' + percentage + '%);';
             mPageSwitch(activeSlide, extraTitle);
             body.classList.remove("dragging");
+
+            //assignPtr();
         };
         
         // fingerHammer.on('pan', function (event) {
@@ -204,3 +229,63 @@
 
 
 }); // end head.load hammer
+
+function allowPanCase(ev) {
+    let event = ev || "";
+    let allow = true;
+    let el_pnlMain = x0("#pnlMain");
+    let el_pnlExtra = x0("#pnlExtra");
+
+    // SETTINGS PAGE
+    if ((el_pnlMain.classList.contains("pg_active") && event == "panleft") && window.location.pathname.toLowerCase().startsWith("/settings") || window.location.pathname.toLowerCase().startsWith("/users") || window.location.pathname.toLowerCase().startsWith("/billing")) {
+        allow = false;
+    } else if (x0(".ptr--ptr") && x0(".ptr--ptr").style.minHeight != "" && x0(".ptr--ptr").style.minHeight.toLowerCase() != "0px") {
+        allow = false;
+    }
+
+    return allow;
+
+}
+var el_mainContainer = x0("#ptr--plch");
+var el_triggerElement = x0("#pnlMain > .container");
+head.load({ ptr: "/Scripts/pulltorefresh.js" }, function () {
+    let el_pnlMain = x0("#pnlMain");
+    ptr = PullToRefresh.init({
+        mainElement: el_mainContainer,
+        triggerElement: el_pnlMain,
+        distIgnore: 50,
+        instructionsPullToRefresh: "Pull down to refresh",
+        instructionsReleaseToRefresh: "Release to refresh",
+        instructionsRefreshing: "Refreshing",
+        onRefresh() {
+            window.location.reload();
+        },
+        shouldPullToRefresh: () => el_pnlMain.scrollTop == 0 && el_pnlMain.classList.contains("pg_active")
+    });
+});
+
+//function assignPtr() {
+//    console.log("assign")
+//    var el_mainContainer = x0("#pnlMain > .container");
+//    if (typeof ptr == "undefined") {
+//        head.load({ ptr: "/Scripts/pulltorefresh.js" }, function () {
+//            let el_pnlMain = x0("#pnlMain");
+//            ptr = PullToRefresh.init({
+//                mainElement: el_mainContainer,
+//                triggerElement: el_mainContainer,
+//                //distIgnore: 30,
+//                instructionsPullToRefresh: "Pull down to refresh",
+//                instructionsReleaseToRefresh: "Release to refresh",
+//                instructionsRefreshing: "Refreshing",
+//                onInit() {
+//                    console.log("test")
+//                },
+//                onRefresh() {
+//                    window.location.reload();
+//                },
+//                shouldPullToRefresh: () => el_pnlMain.scrollTop == 0 && el_pnlMain.classList.contains("pg_active")
+//            });
+//        });
+//    }
+//}
+//assignPtr();

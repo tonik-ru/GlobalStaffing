@@ -46,7 +46,7 @@ function overlayBoxClose() {
     localStorage.removeItem('sendAmount');
 
     setTimeout(function () {
-        bodyhtml.removeClass('overlayBoxBlurBG hideScrollBar mobileSleek mobilefull');
+        bodyhtml.removeClass('overlayBoxBlurBG hideScrollBar mobileSleek mobilefull mBodyScroll');
     }, 10);
 
 }
@@ -343,7 +343,7 @@ var overlayBox = {
             localStorage.removeItem('sendAmount');
 
             setTimeout(function () {
-                bodyhtml.removeClass('hideScrollBar mobileSleek mobilefull');
+                bodyhtml.removeClass('hideScrollBar mobileSleek mobilefull mBodyScroll');
             }, 300);
 
 
@@ -395,7 +395,7 @@ var overlayBox = {
                     setWidth = WW - 60;
                 }
 
-                /* If OverlayBox is smaller than Window */
+                /* If OverlayBox is smaller than Window and not mobile sleek*/
                 if (WW <= 767 && !settings.mobileSleek) {
                     /* if mobile */
                     $("html").addClass("oBoxMobile");
@@ -411,6 +411,7 @@ var overlayBox = {
                         contentHeight = parseInt(settings.height);
                     }
 
+                    /* popup smaller than screen */
                     if (WH > (contentHeight + (extraTop * 2))) {
                         $('.OverlayBoxWrapper').width(setWidth);
                         if (settings.height == null) {
@@ -425,7 +426,8 @@ var overlayBox = {
                         }
                     } else {
                         /* popup bigger than screen */
-                        bodyhtml.removeClass('hideScrollBar');
+                        //bodyhtml.removeClass('hideScrollBar ');
+                        bodyhtml.addClass("mBodyScroll");
                         setTimeout(function () {
                             $('.OverlayBoxWrapper').width(setWidth);
                             if (settings.height == null) {
@@ -544,7 +546,7 @@ var overlayBox = {
         }
         /* If OverlayBox is full mode - format */
         else if (settings.format == "full" || (settings.format == "mobilefull" && isMobile)) {
-            bodyhtml.addClass('hideScrollBar');
+            //bodyhtml.addClass('hideScrollBar');
             $('.OverlayBoxWrapper').css({ "position": "fixed", "top": "0px", "left": "0px", "height": "100%", "width": "100%", "overflow-y": "auto", "overflow-x": "hidden" });
         }
         catchEnterKey(true);

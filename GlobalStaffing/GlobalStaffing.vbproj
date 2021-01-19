@@ -542,6 +542,7 @@
     <Content Include="Scripts\nouiSlider\nouislider.min.css" />
     <Content Include="Scripts\nouiSlider\nouislider.min.js" />
     <Content Include="Scripts\overlaybox.js" />
+    <Content Include="Scripts\pulltorefresh.js" />
     <Content Include="Scripts\select2\select2.min.css" />
     <Content Include="Scripts\select2\select2.min.js" />
     <Content Include="Scripts\smooth-scrollbar.js" />
