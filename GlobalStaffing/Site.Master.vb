@@ -5,6 +5,7 @@ Public Class SiteMaster
     Inherits MasterPage
 
     Public WelcomeText As String
+    Public WelcomeTextHam As String
     Public topAnnoncement As String
     Public ThemePath As String
     Public isMobile As Boolean = False
@@ -98,7 +99,7 @@ Public Class SiteMaster
 
             Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
             isMobile = myBrowserCaps.IsMobileDevice
-            Dim hamAdditional As String = ""
+            'Dim hamAdditional As String = ""
 
             If HttpContext.Current.Request.IsLocal Then
                 Dim Rnd = New Random(DateTime.Now.Millisecond)
@@ -132,22 +133,23 @@ Public Class SiteMaster
                                                 "</span></span>" &
                                                 "<span class='companySwitchArrow'><svg class='icon-angle-down svg-22'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></span>" &
                                            "</a>"
+                WelcomeTextHam = "<div id='WelcomeName'> <span>" & WelcomeText & "</span>" & If(customersCount > 1, "<span class='cstmrName'>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>", "") & "</div>"
                 WelcomeText = "<div id='WelcomeName'>" & userAction & "</div>"
                 'phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
                 showAvFunds = True
                 showMenu = True
 
-                If SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse IsSuperUser Then
-                    hamAdditional &= "<a href='/Users'>Users</a><a href='/NewCustomer'>New Customer</a>"
-                End If
-                If IsSuperUser Then
-                    hamAdditional &= "<a href='/Exchanges'>Exchanges</a><a href='/Proxies'>Proxies</a>"
-                End If
-                If SessionBasket.CurrentVisitor?.Customers.Count > 1 Then
-                    hamAdditional &= "<a href='/?switchcompany=1' class='logoff'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Switch Account") & "</a>"
-                End If
-                hamAdditional &= "<a href='/?logoff=1' class='logoff'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Logoff") & "</a>"
-                hamAddMenus.Controls.Add(New LiteralControl(hamAdditional.ToString))
+                'If SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse IsSuperUser Then
+                '    hamAdditional &= "<a href='/Users'>Users</a><a href='/NewCustomer'>New Customer</a>"
+                'End If
+                'If IsSuperUser Then
+                '    hamAdditional &= "<a href='/Exchanges'>Exchanges</a><a href='/Proxies'>Proxies</a>"
+                'End If
+                'If SessionBasket.CurrentVisitor?.Customers.Count > 1 Then
+                '    hamAdditional &= "<a href='/?switchcompany=1' class='logoff'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Switch Account") & "</a>"
+                'End If
+                'hamAdditional &= "<a href='/?logoff=1' class='logoff'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Logoff") & "</a>"
+                'hamAddMenus.Controls.Add(New LiteralControl(hamAdditional.ToString))
 
                 If SessionBasket.CurrentVisitor?.ActiveCustomer?.ActiveStatus <> Customer.eActiveStatus.Active AndAlso Request.Url.AbsolutePath.ToLower <> "/login" Then
                     ShowError(LabelMgr.GetText(LabelMgr.eType.Help, "accountState").Replace("XXX", LabelMgr.GetText(LabelMgr.eType.Label, SessionBasket.CurrentVisitor?.ActiveCustomer.ActiveStatus.ToString)))
@@ -318,20 +320,16 @@ Public Class SiteMaster
             headerHTML.Append("     </div>") 'end main_nav_wrp
             headerHTML.Append("</header>") 'end header
 
-
-            If isMobile Then
-                mobileHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
-            Else
-                desktopHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
-            End If
-
-
             Body.Attributes("class") &= " notReady"
 
             If isMobile Then
+                mobileHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
                 Body.Attributes("class") &= " rd-m"
             Else
+                desktopHeader.Controls.Add(New LiteralControl(headerHTML.ToString))
                 Body.Attributes("class") &= " rd-d"
+                hamM.Attributes("class") &= " animated slideInLeft animated-fast"
+
             End If
 
             Select Case TypeName(Page).ToLower
@@ -362,11 +360,11 @@ Public Class SiteMaster
                     phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/mFingerControl.js'></script>"))
                 End If
             Else
-                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=1.356'></script>"))
-                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopCSS & "&v=1.356'/>"))
+                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=11.357'></script>"))
+                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopCSS & "&v=11.357'/>"))
 
-                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomCSS & "&v=1.356'/>"))
-                phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & "&v=1.356'></script>"))
+                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomCSS & "&v=11.357'/>"))
+                phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & "&v=11.357'></script>"))
             End If
 
             'phCSSBottom.Controls.Add(New LiteralControl(Optimization.Styles.Render("~/ContentTheme/" & Theme.ID & "/webapp_low-theme.css").ToString))

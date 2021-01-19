@@ -105,29 +105,6 @@ input.match_context_dd, input.form-control.match_context_dd { border: 1px solid 
 /* HEADER */
 .hamTgl > span { background: white; }
 .hamOverlay { background: #00000033; }
-.hamM { background: #323165; box-shadow: 0 10px 60px rgba(12, 12, 43, 0.58); }
-.hamTop { background: #1d1c46; }
-.hamMid { background: rgb(50,49,101); background: linear-gradient(-18deg, rgb(37, 36, 82) 0%, rgb(66 66 111) 100%); }
-.hamBtm { background: #262556; box-shadow: 0px -7px 29px -5px rgba(9, 7, 41, 0.51); }
-a.hamTgl_v2:hover { background: #214ee2; }
-
-.hamTgl_v2 > span { background: white;}
-.hamM .wnusersspn, .hamM a.wnuserslnk { color: white; }
-.hamM a.wnuserslnk { background: #5452b7;}
-.hamM .divAvailableFunds { color: #cecee0; }
-.hamM .divAvailableFunds a { color: #cecee0; }
-.hamM .divAvailableFunds a.hdr_depo_icn { background: none; color: #cecee0; border: 1px solid #cecee0; }
-.hamM .divAvailableFunds a.hdr_depo_icn:hover { background: #214ee2; border-color: #214ee2; color: white; }
-.hm_mP a { border-bottom: 1px solid #1f1f44; color:white; }
-.hm_mP a:hover, .hm_mP.active > a { background: #110D42; }
-.hm_mP label { color: #9a9db1;}
-.hm_mC { background: #201C4E; }
-.hm_mP .hm_mAdd a { color: #dadbe2; }
-.hm_mP .hm_mAdd a:hover { color: white; }
-
-.quickAccess .h5 { color: white;}
-.quickAccess a { color: white; }
-.quickAccess a:hover span { background: white; color: black; }
 
 .custom-checkbox input:checked + label::before { color: #fff; border-color: #214ee2; background-color: #214ee2; }
 

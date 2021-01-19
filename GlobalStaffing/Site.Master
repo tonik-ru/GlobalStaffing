@@ -266,7 +266,7 @@
             <div id="contentFrame" class="w100 body-content" runat="server" data-pages="2">
 
                 <% If showMobileBar Then %>
-                <div id="pnlHam"><i class='bgEl2'></i></div>
+                <div id="pnlHam"></div>
                 <%end if %>
                 <div id="pnlMain" class="pg_active">
                     <% If Request.Url.AbsolutePath.ToLower = "/wallets" Then %>
@@ -300,59 +300,206 @@
             </div>
         </div>
         <div class="hamburgerMenu">
-            <div class="hamM animated slideInLeft animated-fast">
+            <div id="hamM" class="hamM" runat="server">
+                <div class="hamTop">
+                    <div class="hdr_user">
+                        <span class='hdr_userName <%If isCompany Then %>isCmpny <%End If %>' >
+                        <%=WelcomeTextHam %>  
+                        </span>
+                    </div>
+                    <a href="javascript:void(0)" class="hamTgl_v2" onclick="ham()"><svg class='icon-angle-down hdr_dynamic_back r270'><use xlink:href='/Content/icons/icons.svg#icon-angle-down'></use></svg></a>
+                </div>
                 <div class="hamM_in">
-                        <a href="javascript:void(0)" class="hamTgl_v2" onclick="ham()"><span></span><span></span><span></span></a>
 
-
-                        <%If AllowInvoices Then %>
-                        <div class="hm_mP">
-                            <a href="/Wallets"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Dashboard") %></a>
+                        <div class="dt w100 hamListTitle">Common Functions</div>
+                        <div class='dt hamList'>
+                            <div class="fl cn haMList_c">
+                                <%If AllowInvoices Then %>
+                                <div class="hamList_i">
+                                    <a href="/Wallets">
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span>Wallets</span>
+                                    </a>
+                                </div>
+                                <% End if%>
+                            </div>
                         </div>
-                        <% End if%>
+
                         <%If AllowTransfer Then %>
-                        <div class="hm_mP">
-                            <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay & Transfer") %></a>
-                            <div class="hm_mC animated animated-fast slideInDown">
-                                <a href="/Pay/Bill"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay Bills") %></a>
-                                <a href="/Wallets?tb=1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer Funds") %></a>
-                                <a href="/Pay/Withdraw"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Withdraw To Bank") %></a>
-                                <a href="/Pay/Wire"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Send Wire Transfer") %></a>
+                        <div class="dt w100 hamListTitle">Pay & Transfer</div>
+                        <div class='dt tlf hamList'>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href="/Pay/Bill">
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay Bills") %></span>
+                                    </a>
+                                </div>
                             </div>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href="/Wallets?tb=1">
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span>Transfer</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href="/Pay/Withdraw">
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span>Withdraw</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href="/Pay/Wire">
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span>Wire</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href="/Schedule">
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span>Scheduled Pay</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href="/Deposits">
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span>Deposit</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <%If AllowDepositSchedule Then %>
+                                <div class="fl cn haMList_c">
+                                    <div class="hamList_i">
+                                        <a href="/DepositSchedule">
+                                            <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                            <span><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recurring Deposits") %></span>
+                                        </a>
+                                    </div>
+                                </div>
+                            <%End if%>
+                            <%If AllowProfiles Then %>
+                                <div class="fl cn haMList_c">
+                                    <div class="hamList_i">
+                                        <a href="/GiftCards">
+                                            <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                            <span><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Gift Cards") %></span>
+                                        </a>
+                                    </div>
+                                </div>
+                            <%End if%>
                         </div>
                         <% End if%>
-                        <%If AllowTransfer OrElse AllowDepositSchedule Then %>
-                        <div class="hm_mP">
-                            <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Deposit") %></a>
-                            <div class="hm_mC animated animated-fast slideInDown">
-                                <%If AllowTransfer Then %><a href="/Deposits"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Onetime Deposit") %></a><%End if%>
-                                <%If AllowDepositSchedule Then %><a href="/DepositSchedule"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recurring Deposits") %></a><%End if%>
-                            </div>
-                        </div>
-                        <%End if%>
-                        <div class="hm_mP">
-                            <a href="/Recipient"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recipients") %></a>
-                        </div>
-                        <div class="hm_mP">
-                            <a  href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '1')" class="fn_arw"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Accounts") %></a>
-                        </div>
-                        <%If AllowProfiles AndAlso AllowTransfer Then %>
-                        <div class="hm_mP">
-                            <a href="/GiftCards"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Gift Cards") %></a>
-                        </div>
-                        <%End if%>
-                        <div class="hm_mP">
-                            <a href="/settings"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Settings") %></a>
-                        </div>
-                        <%If AllowProfiles AndAlso AllowTransfer Then %>
-                        <div class="hm_mP">
-                            <div class="hm_mAdd">
-                                <asp:PlaceHolder ID="hamAddMenus" runat="server"></asp:PlaceHolder>
-                            </div>
-                        </div>
-                        <%End if%>
 
-                        <div class="quickAccess">
+                        <div class="dt w100 hamListTitle">Manage</div>
+                        <div class='dt tlf hamList'>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href="/Recipient">
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recipients") %></span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '1')">
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Accounts") %></span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '1')">
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Accounts") %></span>
+                                    </a>
+                                </div>
+                            </div>
+                            <% if AllowUsers OrElse IsSuperUser Then %>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href='/Users'>
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span>Users</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href='/NewCustomer'>
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span>New Customer</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <%end if %>
+                        </div>
+
+                    <%if IsSuperUser Then %>
+                        <div class="dt w100 hamListTitle">Admin</div>
+                        <div class='dt tlf hamList'>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href='/Exchanges'>
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span>Exchanges</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href='/Proxies'>
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span>Proxies</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    <%end if %>
+
+
+                        <div class="dt w100 hamListTitle">Account</div>
+                        <div class='dt tlf hamList'>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href="/settings">
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Settings") %></span>
+                                    </a>
+                                </div>
+                            </div>
+                            <%If isCompany Then %>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href='/?switchcompany=1' class='logoff'>
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Switch Account") %></span>
+                                    </a>
+                                </div>
+                            </div>
+                            <%end if %>
+                            <div class="fl cn haMList_c">
+                                <div class="hamList_i">
+                                    <a href='/?logoff=1' class='logoff'>
+                                        <svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg>
+                                        <span><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Logoff") %></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                       
+
+<%--                        <div class="quickAccess">
                             <span class="h5"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Quick Access") %></span>
                             <div class="qacinr">
                                 <a href="/Pay/Bill"><span><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay Bills") %></span></a>
@@ -362,7 +509,7 @@
                                 <a href="/?switchcompany=1"><span><svg class="icon-refresh"><use xlink:href="/content/icons/icons.svg#icon-refresh"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Switch Account") %></span></a>
                                 <a href="/?logoff=1"><span><svg class="icon-power-off"><use xlink:href="/content/icons/icons.svg#icon-power-off"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Logoff") %></span></a>
                             </div>
-                        </div>
+                        </div>--%>
 
                 </div>
             </div>

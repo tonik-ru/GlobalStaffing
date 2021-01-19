@@ -158,13 +158,13 @@ Partial Public Class SiteMaster
     Protected WithEvents pnlExtra As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
-    '''hamAddMenus control.
+    '''hamM control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents hamAddMenus As Global.System.Web.UI.WebControls.PlaceHolder
+    Protected WithEvents hamM As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''hkyc control.

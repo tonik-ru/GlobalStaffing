@@ -2270,7 +2270,9 @@ function ham() {
                 setTimeout(function () {
                     hamTgl.removeClass("active");
                     hamM.hide();
-                    hamO.hide();
+                    if (!isMobile) {
+                        hamO.hide();
+                    }
                     hamM.removeClass("slideOutLeft");
                 
                    // document.body.removeEventListener('touchmove', hamScrollHandle, false);
@@ -2281,7 +2283,9 @@ function ham() {
             } else {
                 hamTgl.addClass("active");
                 hamM.show();
-                hamO.show();
+                if (!isMobile) {
+                    hamO.show();
+                }
                 //document.addEventListener('touchmove', function (ev) { ev.preventDefault(); }, { passive: false });
                 // Listen for scroll events
                 //document.body.addEventListener('touchmove', hamScrollHandle, { passive: false });
@@ -2392,7 +2396,7 @@ function mPageSwitch(slide, optional) {
     let bBar = x0("#mBar");
     let eWrp = x0("#contentFrame");
     let el_bgEl1 = x0(".bgEl1");
-    let el_bgEl2 = x0(".bgEl2");
+    //let el_bgEl2 = x0(".bgEl2");
     const extraTab = x0("#pnlExtraC");
     let eWrpCh = eWrp.children;
     let exPost = "";
@@ -2406,7 +2410,7 @@ function mPageSwitch(slide, optional) {
         case "0":
             controlName = "Hamburger";
             let hamLoc = x0("#pnlHam");
-            if (hamLoc.children.length == 1) {
+            if (hamLoc.children.length == 0) {
                 hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
             }
             hideBar = true;
@@ -2417,7 +2421,7 @@ function mPageSwitch(slide, optional) {
                 if (el_bgEl1) {
                     el_bgEl1.classList.add("formHamBG");
                 }
-                el_bgEl2.classList.add("formHamBG");
+                //el_bgEl2.classList.add("formHamBG");
             });
             break;
         case "2":
@@ -2439,7 +2443,7 @@ function mPageSwitch(slide, optional) {
                 if (el_bgEl1) {
                     el_bgEl1.classList.remove("formHamBG");
                 }
-                el_bgEl2.classList.remove("formHamBG");
+                //el_bgEl2.classList.remove("formHamBG");
 
                 if (controlName == "Settings") {
                     let setCont = x0(".Settings_content");
@@ -5330,6 +5334,12 @@ head.ready(["jquery"], function () {
                 
         //    });
         //}
+
+        /* Mobile append hamburger into slide 1 */
+        let hamLoc = x0("#pnlHam");
+        if (hamLoc && hamLoc.children.length == 0) {
+            hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
+        }
 
         fancyScroll();
         formatCurrency();
