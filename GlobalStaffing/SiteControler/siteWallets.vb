@@ -722,7 +722,7 @@ Public Class siteWallets
                 Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
                 Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
 
-                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
+                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-type='" & X.Type & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
                 fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
                 If X.ID = ID Then
                     fromCurrency = X.CoinCode
@@ -927,7 +927,7 @@ Public Class siteWallets
                 Dim usdcAmount As Decimal
                 usdcAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, "USDC", fromAmount).GetAwaiter.GetResult())
 
-                If usdcAmount <= 11 Then
+                If usdcAmount <= 15 Then
                     If WalletTo IsNot Nothing AndAlso (WalletFrom.CoinCode <> WalletTo.CoinCode OrElse WalletTo.Type = eAccountType.Exchange) Then
                         errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
                     ElseIf ReqParams("hProfileID") <> "" Then

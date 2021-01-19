@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports GlobalStaffing
 Imports Nethereum.Hex.HexTypes
+Imports Nethereum.Hex.HexConvertors.Extensions
 
 <WorkingPeriod(60)>
 Public Class AdjustTransactionHandler
@@ -10,9 +11,17 @@ Public Class AdjustTransactionHandler
         Try
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactionDetails", New SqlParameter() {}).ConfigureAwait(False)
             Dim details = DT.Select().Select(Function(x) New TransactionDetail(x)).ToList
-            For Each D In details.Where(Function(x) x.dt.AddMinutes(2) < Now AndAlso x.customerID > 0 AndAlso Not x.Status.HasValue AndAlso String.IsNullOrEmpty(x.privateKeyID) = False).OrderBy(Function(x) x.dt)
+            Dim used As New HashSet(Of String)
+            Dim list = details.Where(Function(x) x.dt.AddMinutes(2) < Now AndAlso x.customerID > 0 AndAlso Not x.Status.HasValue AndAlso String.IsNullOrEmpty(x.privateKeyID) = False).OrderBy(Function(x) x.dt).ToList
+            For Each D In list
                 If D.fromCoinCode.ToLower <> "btc" Then
-                    Await CheckTx(D, details).ConfigureAwait(False)
+                    If used.Contains(D.fromWallet.ToLower & "-" & D.nonce.ToString) Then
+                        Continue For
+                    End If
+
+                    If Await CheckTx(D, details).ConfigureAwait(False) Then
+                        used.Add(D.fromWallet.ToLower & "-" & D.nonce.ToString)
+                    End If
                 End If
             Next
 
@@ -22,9 +31,11 @@ Public Class AdjustTransactionHandler
         End Try
     End Function
 
-    Private Async Function CheckTx(D As TransactionDetail, details As List(Of TransactionDetail)) As Task
+    Private Async Function CheckTx(D As TransactionDetail, details As List(Of TransactionDetail)) As Task(Of Boolean)
+        Dim nonceToLow As Boolean = False
+
         Try
-            If D.dt.AddMinutes(2) > Now Then Return
+            If D.dt.AddMinutes(2) > Now Then Return False
 
             Dim pList As New List(Of SqlParameter)
             Dim coin = CoinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = D.fromCoinCode.ToLower)
@@ -36,7 +47,9 @@ Public Class AdjustTransactionHandler
                     Else
                         Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Complete, D)
                     End If
-                Else
+                    Return True
+
+                ElseIf D Is details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce).OrderBy(Function(z) z.gasPrice).Last Then
                     Dim pk As String = Nothing, sk As String = Nothing
                     If Not String.IsNullOrEmpty(D.privateKeyID) Then pk = Await Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
                     If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
@@ -64,7 +77,6 @@ Public Class AdjustTransactionHandler
                         .[To] = T.To
                         }
                         Dim teNew As GlobalStaffingCrypto.TransferEvent = Nothing
-                        Dim nonceToLow As Boolean = False
                         Dim lastError As Exception = Nothing
                         Try
                             teNew = Await GlobalStaffingCrypto.Crypto.AdjustGasPriceAsync(te, pk, sk, coin, maxGasSpeed).ConfigureAwait(False)
@@ -79,8 +91,9 @@ Public Class AdjustTransactionHandler
                             Await SetError(D.id, "Gas not adjusted. " & lastError.Message).ConfigureAwait(False)
                             Throw lastError
                         ElseIf nonceToLow Then
+                            nonceToLow = False
                             Await FindExecutedTransaction(D, details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce)).ConfigureAwait(False)
-                            Return
+                            Return True
                         End If
                         If teNew.TxID <> te.TxID Then
                             pList.Add(New SqlParameter("@transactionID", If(D.transactionID > 0, D.transactionID, DBNull.Value)))
@@ -105,9 +118,11 @@ Public Class AdjustTransactionHandler
                         Else
                             Await SetError(D.id, "Gas not adjusted. Possibly max allowed gas reached").ConfigureAwait(False)
                         End If
+                        Return True
                     End If
                 End If
             Else
+                Dim sentTransaction As Boolean = False
                 Dim te As New GlobalStaffingCrypto.TransferEvent(coin, D.txID) With {
                         .Amount = D.fromAmount,
                         .From = D.fromWallet,
@@ -126,7 +141,12 @@ Public Class AdjustTransactionHandler
                     Dim lastError As Exception = Nothing
                     Try
                         Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, pk, te).ConfigureAwait(False)
+                        sentTransaction = True
                     Catch ex As Exception
+                        If ex.ToString.IndexOf("nonce too low") > -1 Then
+                            nonceToLow = True
+                        End If
+
                         lastError = ex
                     End Try
                     If lastError IsNot Nothing Then
@@ -138,14 +158,15 @@ Public Class AdjustTransactionHandler
                     Await GlobalStaffingCrypto.Crypto.SendTransaction(te.Coin, pk, teNew).ConfigureAwait(False)
 
                     If teNew.TxID <> te.TxID Then
+                        sentTransaction = True
                         pList.Add(New SqlParameter("@transactionID", If(D.transactionID > 0, D.transactionID, DBNull.Value)))
                         If D.intermediateID > 0 Then pList.Add(New SqlParameter("@intermediateID", D.intermediateID))
                         If D.reserveID > 0 Then pList.Add(New SqlParameter("@reserveID", D.reserveID))
                         If D.investID > 0 Then pList.Add(New SqlParameter("@investID", D.investID))
                         pList.Add(New SqlParameter("@txID", teNew.TxID))
                         pList.Add(New SqlParameter("@rawTx", teNew.RawTx))
-                        pList.Add(New SqlParameter("@fromWallet", teNew.From))
-                        pList.Add(New SqlParameter("@toWallet", teNew.To))
+                        pList.Add(New SqlParameter("@fromWallet", teNew.From.EnsureHexPrefix))
+                        pList.Add(New SqlParameter("@toWallet", teNew.To.EnsureHexPrefix))
                         pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
                         pList.Add(New SqlParameter("@fromAmount", teNew.Amount))
                         pList.Add(New SqlParameter("@gasLimit", CDec(teNew.GasLimit)))
@@ -170,11 +191,23 @@ Public Class AdjustTransactionHandler
                 Else
 
                 End If
+
+                Return sentTransaction
             End If
         Catch ex As Exception
             Logger.Log("AdjustTransactionHandler.CheckTx id:" & D.id & " / tID:" & D.transactionID, ex)
+
+            If ex.ToString.IndexOf("nonce too low") > -1 Then
+                nonceToLow = True
+            End If
         End Try
 
+        If noncetolow Then
+            Await FindExecutedTransaction(D, details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce)).ConfigureAwait(False)
+            Return True
+        End If
+
+        Return False
     End Function
 
     Private Async Function FindExecutedTransaction(D As TransactionDetail, details As IEnumerable(Of TransactionDetail)) As Task

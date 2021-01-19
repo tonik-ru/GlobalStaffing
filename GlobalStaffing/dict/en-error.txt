@@ -13,8 +13,8 @@ Transaction Limit exceeded	Transaction Limit exceeded
 adminMustConfirm	Admin must confirm previous transcation before new transaction can be initiated
 transferToItself	Cannot tfransfer money to itself
 tranferBetweenEx	Cannot transfer money between Exchanges
-amountMustBeMin	Amount must be greater than $11
-amountMustBeMin2	Transfer Amount must be greater than 11 or Minimum Balance must be defined
+amountMustBeMin	Amount must be greater than $15
+amountMustBeMin2	Transfer Amount must be greater than 15 or Minimum Balance must be defined
 coinmissing	Coin wasn't found
 amountRequired	Amount is required
 NameRequired	Name is required

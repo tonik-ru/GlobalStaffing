@@ -857,7 +857,7 @@ Public Class PendingTransactionHandler
                 End If
             End If
 
-            Return True
+            Return (newConfirmStatus = eTransactionStatus.Cancelled OrElse newConfirmStatus = eTransactionStatus.Pending)
         Finally
             SubTask.Exit()
         End Try

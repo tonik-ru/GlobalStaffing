@@ -61,4 +61,9 @@ Public Class TransactionDetail
             Status = (Common.ConvertInteger("status") = 2)
         End If
     End Sub
+
+    Public Overrides Function ToString() As String
+        Return Me.id & " - " & fromWallet & " - " & nonce.ToString
+    End Function
+
 End Class
