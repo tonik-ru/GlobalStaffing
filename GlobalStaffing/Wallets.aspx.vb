@@ -79,7 +79,7 @@ Public Class Wallets
 
                 html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-5'>")
                 If isMobile = False Then ' mobile recent view loads with ajax request walletGetRecent
-                    html.Append(RecentTransactions)
+                    html.Append(siteWallets.GetRecentTransactions)
                 End If
 
                 If SessionBasket.CurrentTheme("").ProfitShareFriendAmount > 0 OrElse SessionBasket.CurrentTheme("").ProfitShareCustomerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
@@ -110,99 +110,6 @@ Public Class Wallets
     End Sub
 
     Private Function RecentTransactions() As String
-        Dim html As New StringBuilder
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-        params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
-        params.Add(New SqlParameter("@type", -1))
-        params.Add(New SqlParameter("@recCount", 30))
-
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
-        Dim marginB As String = ""
-        If DT.Rows.Count > 15 Then
-            marginB = "mb-3"
-        End If
-        html.Append("<span class='h6 t-6 mb-3 db mh5 mAlignCenter scaleInSlight'>Recent Transactions</span>")
-        html.Append("<div class='grid_regular w_recenttbl scaleInSlight_2 " & marginB & "'>")
-        html.Append(
-                    "    <Table Class=""cell-valignMiddle shadow-normal"">" &
-                    "        <thead>" &
-                    "            <th >Date</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Account</th>" &
-                    "            <th >Recipient</th>" &
-                    "            <th Class=""text-right"">Amount</th>" &
-                    "        </thead>" &
-                    "        <tbody data-show-all=""0"">")
-        Dim pending As Boolean = False
-
-        If DT.Rows.Count = 0 Then
-            html.Append("<tr><td colspan='4' style='text-align:center;'><span>No Recent Transactions</span></td></tr>")
-        Else
-            For Each R As DataRow In DT.Rows
-                If R("Type") = 9 AndAlso Val(R("fromAmountFiat").ToString) = 0 Then
-                    'floating wallet archive transaction
-                    Continue For
-                End If
-
-                Dim W As Account
-                Dim amount As String = ""
-                If R("type") = 8 Then 'refund
-                    W = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
-                    amount = "<span class='text-primary'>" & FormatCurrency(R("fromAmountFiat").ToString) & "</span>"
-                Else
-                    W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("fromWallet").ToString, True) = 0)
-                    If W IsNot Nothing Then
-                        amount = FormatCurrency(Val(R("fromAmountFiat").ToString)).Replace("$", "-$")
-                    Else
-                        W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("toWallet").ToString, True) = 0)
-                        If W IsNot Nothing Then
-                            amount = "<span class='text-primary'>" & FormatCurrency(R("fromAmountFiat").ToString) & "</span>"
-                        End If
-                    End If
-                End If
-                If W Is Nothing Then
-                    Continue For
-                End If
-                Select Case R("confirmStatus")
-                    Case 1, 4, 5, 6, 7, 8
-                        pending = True
-                    Case Else
-                        If pending Then
-                            pending = False
-                            html.Append("<tr>" &
-                                "                <td colspan='4' style='background: #f8f8f9; padding:3px;'><hr style='border-top: 3px solid rgba(0, 0, 0, 0.1); margin-top:0px; margin-bottom:0px;'/></td>" &
-                                "           </tr>")
-                        End If
-                End Select
-                html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-                    "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
-                    "                <td Class= ""d-none d-sm-table-cell"">" & W.DisplayName & "</td>" &
-                    "                <td><span Class='w_rcnt_ac_n'>" & LabelMgr.GetText(LabelMgr.eType.Label, R("name").ToString, R("name").ToString) & "</span>" & If(R("description").ToString <> "", "<span class='w_rcnt_ac_v muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
-                    "                <td Class=""nowrap text-right""" & If(pending, "data-tooltip=""" & SessionBasket.ProcessingState(R, True, False) & """", """") & ">")
-                If pending Then
-                    html.Append("<span class='w_rcnt_pendinglbl " & If(R("confirmStatus").ToString() = "3", "mr-3", "") & "'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pending") & "</span>")
-                    If R("confirmStatus").ToString() = "5" Then
-                        html.Append(SessionBasket.ProcessingState(R, True, False))
-                    End If
-                ElseIf R("confirmStatus").ToString() = "3" Then
-                    html.Append("<span class='w_rcnt_pendinglbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancelled") & "</span>")
-                End If
-                html.Append("           <span class='fr cb'>" & amount & "</span>" &
-                    "               </td>" &
-                    "           </tr>")
-
-            Next
-        End If
-
-        html.Append(
-                      "        </tbody>" &
-                      "    </table>")
-        If DT.Rows.Count > 15 Then
-            html.Append("<div class=""AlignCenter p10 rcntTrBtn""><a href=""javascript:void(0)"" class=""btn btn-info btn-xxs round t-6"" onclick=""showMoreRecentTransactions(this)"">See more</a></div>")
-        End If
-        html.Append("</div>") 'end grid_regular
-
-            Return html.ToString
     End Function
 
     Private Function WalletBox(W As Account) As String

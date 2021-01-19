@@ -1176,7 +1176,16 @@ Public Class siteWallets
 
         Return validateResponse
     End Function
-    Public Shared Function walletGetRecent(Request As HttpRequestMessage) As HttpResponseMessage
+
+    Public Shared Function GetRecent(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(GetRecentTransactions)
+        Return res
+    End Function
+
+    Public Shared Function GetRecentTransactions() As String
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
         Dim html As New StringBuilder
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
@@ -1184,12 +1193,12 @@ Public Class siteWallets
         params.Add(New SqlParameter("@type", -1))
         params.Add(New SqlParameter("@recCount", 30))
 
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
         Dim marginB As String = ""
         If DT.Rows.Count > 15 Then
             marginB = "mb-3"
         End If
+        html.Append("<span class='h6 t-6 mb-3 db mh5 mAlignCenter scaleInSlight'>Recent Transactions</span>")
         html.Append("<div class='grid_regular w_recenttbl scaleInSlight_2 " & marginB & "'>")
         html.Append(
                     "    <Table Class=""cell-valignMiddle shadow-normal"">" &
@@ -1269,9 +1278,6 @@ Public Class siteWallets
         End If
         html.Append("</div>") 'end grid_regular
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(html.ToString)
-        Return res
-
+        Return html.ToString
     End Function
 End Class

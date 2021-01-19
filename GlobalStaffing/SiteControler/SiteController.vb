@@ -138,7 +138,7 @@ Public Class SiteController
 
     <HttpPost> <ActionName("walletGetRecent")>
     Public Function walletGetRecent() As HttpResponseMessage
-        Return SafeFunction(Function() siteWallets.walletGetRecent(Request))
+        Return SafeFunction(Function() siteWallets.GetRecent(Request))
     End Function
 #End Region
 
