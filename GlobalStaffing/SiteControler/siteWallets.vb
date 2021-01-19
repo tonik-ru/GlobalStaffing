@@ -748,9 +748,9 @@ Public Class siteWallets
         For Each X As Account In ActiveCustomer.Accounts
             If X.IsTransferAllowed OrElse X.Type = eAccountType.StorageWallet Then
                 If X.IsTransferAllowed Then
-                    toOpt &= ("<option value='" & X.ID & "' data-asset='" & X.CoinCode & "' data-view=''>" & X.DisplayName & "</Option>")
+                    toOpt &= ("<option value='" & X.ID & "' data-asset='" & X.CoinCode & "' data-type='" & X.Type & "' data-view=''>" & X.DisplayName & "</Option>")
                 Else
-                    toOpt &= ("<option value='" & X.ID & "' data-asset='" & X.CoinCode & "' data-view='view'>" & X.DisplayName & "</Option>")
+                    toOpt &= ("<option value='" & X.ID & "' data-asset='" & X.CoinCode & "' data-type='" & X.Type & "' data-view='view'>" & X.DisplayName & "</Option>")
                 End If
                 html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
             End If
