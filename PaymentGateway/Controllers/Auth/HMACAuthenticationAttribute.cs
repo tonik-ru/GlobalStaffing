@@ -1,4 +1,4 @@
-﻿using PaymentGateway.Biz;
+﻿  using PaymentGateway.Biz;
 using PaymentGateway.Biz.Services;
 using System;
 using System.Collections.Generic;
@@ -54,44 +54,53 @@ namespace PaymentGateway.Controllers.Auth
 
         public async Task AuthenticateAsync(HttpAuthenticationContext context, CancellationToken cancellationToken)
         {
-            var req = context.Request;
-            string apiKey = GetRequestAuthHeaderValue(req, "X-API-KEY");
-
-            if (string.IsNullOrEmpty(apiKey))
+            try
             {
-                context.ErrorResult = new AuthenticationFailureResult("X-API-KEY header is missing", context.Request);
-                return;
-            }
+                var req = context.Request;
+                string apiKey = GetRequestAuthHeaderValue(req, "X-API-KEY");
 
-            string signature = GetRequestAuthHeaderValue(req, "X-API-SIGNATURE");
-            if (string.IsNullOrEmpty(signature))
+                if (string.IsNullOrEmpty(apiKey))
+                {
+                    context.ErrorResult = new AuthenticationFailureResult("X-API-KEY header is missing", context.Request);
+                    return;
+                }
+
+                string signature = GetRequestAuthHeaderValue(req, "X-API-SIGNATURE");
+                if (string.IsNullOrEmpty(signature))
+                {
+                    context.ErrorResult = new AuthenticationFailureResult("Signature is missing", context.Request);
+                    return;
+                }
+
+                var userInfo = userService.GetUserByApiKey(apiKey, req.RequestUri.Segments[3], GetIP(false));
+                if (!string.IsNullOrEmpty(userInfo.ErrorMsg))
+                {
+                    context.ErrorResult = new AuthenticationFailureResult(userInfo.ErrorMsg, context.Request);
+                    return;
+                }
+
+                var isValid = await IsValidRequest(req, userInfo.ApiSecret);
+                if (!isValid)
+                {
+                    context.ErrorResult = new AuthenticationFailureResult("Incorrect signature", context.Request);
+                    return;
+                }
+
+                var identity = new GenericIdentity(userInfo.Name);
+                identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, userInfo.Id.ToString()));
+                identity.AddClaim(new Claim("Wallet", userInfo.Wallet));
+                identity.AddClaim(new Claim("Coin", userInfo.Coin ?? ""));
+                identity.AddClaim(new Claim("FiatCode", userInfo.FiatCode ?? ""));
+
+                var cp = new GenericPrincipal(identity, null);
+                context.Principal = cp;
+            }
+            catch (Exception e)
             {
-                context.ErrorResult = new AuthenticationFailureResult("Signature is missing", context.Request);
-                return;
+                System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
+                    $"{DateTime.Now} - Authenticate Error\r\n{e}\r\n");
+                throw;
             }
-
-            var userInfo = userService.GetUserByApiKey(apiKey, req.RequestUri.Segments[3], GetIP(false));
-            if (!string.IsNullOrEmpty(userInfo.ErrorMsg))
-            {
-                context.ErrorResult = new AuthenticationFailureResult(userInfo.ErrorMsg, context.Request);
-                return;
-            }
-
-            var isValid = await IsValidRequest(req, userInfo.ApiSecret);
-            if (!isValid)
-            {
-                context.ErrorResult = new AuthenticationFailureResult("Incorrect signature", context.Request);
-                return;
-            }
-
-            var identity = new GenericIdentity(userInfo.Name);
-            identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, userInfo.Id.ToString()));
-            identity.AddClaim(new Claim("Wallet", userInfo.Wallet));
-            identity.AddClaim(new Claim("Coin", userInfo.Coin ?? ""));
-            identity.AddClaim(new Claim("FiatCode", userInfo.FiatCode ?? ""));
-
-            var cp = new GenericPrincipal(identity, null);
-            context.Principal = cp;
         }
 
         public Task ChallengeAsync(HttpAuthenticationChallengeContext context, CancellationToken cancellationToken)
