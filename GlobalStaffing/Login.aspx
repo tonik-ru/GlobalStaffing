@@ -1269,8 +1269,12 @@
         head.ready(["jquery"], function () {
             var box = document.getElementById('<%=hFinger.ClientID%>');
             if (box) {
-                window.setTimeout(box.value = collectFingerprint(), 10);
+                //box.value = collectFingerprint()
+                setTimeout(function () {
+                    box.value = collectFingerprint()
+                },10);
             }
+
             setTimeout(function () {
                 let recSearch = document.getElementById("recSearch");
                 if (recSearch) {
