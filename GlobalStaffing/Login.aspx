@@ -108,7 +108,7 @@
                     <small id="emailHelp" class="login_pass_note"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "loginInfo") %></small>
                     <asp:HiddenField ID="hFinger" runat="server" ClientIDMode="Static" />
                     <asp:PlaceHolder ID="phCaptcha" runat="server"></asp:PlaceHolder>
-                    <asp:Button ID="butLogin" runat="server" Text="Login" CssClass="btn btn-primary btn-lg btn-block login_btn" />
+                    <asp:Button ID="butLogin" runat="server" Text="Login" CssClass="btn btn-primary btn-lg btn-block login_btn" OnClientClick="showLoad()" />
                     <span class="AlignCenter dt mt-2">
                         <asp:LinkButton ID="lnkForgot" runat="server" Text="Forgot Password?" CssClass="login_pass_note"></asp:LinkButton>
                     </span>
@@ -125,7 +125,7 @@
                     <div class="form-group">
                         <asp:TextBox ID="txtPasswordC" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="Password"></asp:TextBox>
                     </div>
-                    <asp:Button ID="butPass" runat="server" Text="Proceed" CssClass="btn btn-primary btn-block btn-lg mt-4 mb-3" />
+                    <asp:Button ID="butPass" runat="server" Text="Proceed" CssClass="btn btn-primary btn-block btn-lg mt-4 mb-3" OnClientClick="showLoad()" />
                     <a href="/login" class="btn-default btn btn-xs"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cancel") %></a>
                 </div>
             </asp:View>
@@ -153,7 +153,7 @@
                                 <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "loginInfo3") %></p>
                                 <div class="fa2AuthAct">
                                     <asp:TextBox runat="server" ID="txtToken" CssClass="form-control"  placeholder="Token" TextMode="Number" pattern="[0-9]*" autocomplete="off"></asp:TextBox>
-                                    <asp:Button ID="butauthenticate" runat="server" Text="Login" CssClass="btn btn-primary butauthenticate" />
+                                    <asp:Button ID="butauthenticate" runat="server" Text="Login" CssClass="btn btn-primary butauthenticate" OnClientClick="showLoad()" />
                                 </div>
                                 <asp:HyperLink ID="lnkRetry" runat="server" NavigateUrl="~/Login?authenticate=1" Text="Retry" CssClass="lnkRetry"></asp:HyperLink>
                                 <div class="db mt-3">
@@ -188,7 +188,7 @@
 
                         </div>
                     </div>
-                    <asp:Button ID="lnkCompany" runat="server" Text="Proceed" CssClass="btn btn-primary btn-sm btn-wide ch_comp_proc" />
+                    <asp:Button ID="lnkCompany" runat="server" Text="Proceed" CssClass="btn btn-primary btn-sm btn-wide ch_comp_proc" OnClientClick="showLoad()" />
                     <a href='/?logoff=1' class='logoff btn btn-default AlignCenter btn-sm btn-widi mb-4 mt-3' style='font-size:12px; line-height:24px;'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Logoff") %></a>
                 </div>
             </asp:View>
@@ -251,12 +251,12 @@
                         </div>
 
                         <div class="loginBoxWrp nb mt-4">
-                            <asp:Button ID="butPreRegister" runat="server" Text="Continue" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                            <asp:Button ID="butPreRegister" runat="server" Text="Continue" CssClass="btn btn-primary btn-lg btn-block register_proc" OnClientClick="showLoad()" />
                         </div>
                     </div>
                     <hr>
                     <span class="db cb t-6 mb-2"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "haveaccount") %></span>
-                    <asp:Button ID="butSignupLogin" runat="server" Text="Login" CssClass="btn btn-link t-6 btn-sm regbox_loginbtn"/>
+                    <asp:Button ID="butSignupLogin" runat="server" Text="Login" CssClass="btn btn-link t-6 btn-sm regbox_loginbtn" OnClientClick="showLoad()"/>
                 </div>
             </asp:View>
 
@@ -269,7 +269,7 @@
                     </div>
                     <asp:PlaceHolder ID="phCaptcha2" runat="server"></asp:PlaceHolder>
 
-                    <asp:Button ID="butForgot" runat="server" Text="Proceed" CssClass="btn btn-primary btn-block btn-lg mb-3" />
+                    <asp:Button ID="butForgot" runat="server" Text="Proceed" CssClass="btn btn-primary btn-block btn-lg mb-3" OnClientClick="showLoad()"/>
                     <a href="/login" class="btn-default btn btn-xs"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cancel") %></a>
                 </div>
             </asp:View>
@@ -299,7 +299,7 @@
                         <asp:TextBox ID="txtMobileCode" runat="server" CssClass="form-control mb-5 s__2 text-center AlignCenter" TextMode="SingleLine" placeholder="SMS code" autocomplete="off"></asp:TextBox>
 
                         <div class="loginBoxWrp nb mt-4">
-                            <asp:Button ID="butRegister" runat="server" Text="Register" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                            <asp:Button ID="butRegister" runat="server" Text="Register" CssClass="btn btn-primary btn-lg btn-block register_proc" OnClientClick="showLoad()" />
                         </div>
                     </div>
                 </div>
@@ -322,7 +322,7 @@
                     <asp:PlaceHolder ID="phCaptcha3" runat="server"></asp:PlaceHolder>
 
                     <div class="loginBoxWrp nb mt-4">
-                        <asp:Button ID="butStartRegister" runat="server" Text="" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                        <asp:Button ID="butStartRegister" runat="server" Text="" CssClass="btn btn-primary btn-lg btn-block register_proc" OnClientClick="showLoad()" />
                     </div>
                 </div>
             </asp:View>
@@ -360,7 +360,7 @@
                             </div>
                         </div>
                         <div class="loginBoxWrp nb mt-4">
-                            <asp:Button ID="butPreRegister2" runat="server" Text="" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                            <asp:Button ID="butPreRegister2" runat="server" Text="" CssClass="btn btn-primary btn-lg btn-block register_proc" OnClientClick="showLoad()" />
                         </div>
                     </div>
 
@@ -393,7 +393,7 @@
                             </div>
                         </div>
                         <div class="loginBoxWrp nb mt-4">
-                            <asp:Button ID="butSecurity" runat="server" Text="" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                            <asp:Button ID="butSecurity" runat="server" Text="" CssClass="btn btn-primary btn-lg btn-block register_proc" OnClientClick="showLoad()" />
                         </div>
                     </div>
 
@@ -833,6 +833,7 @@
 
     function EndRequest(sender, args) {
         runSumSub();
+        loading ? loading.classList.remove("visible") : void 0;
     }
 
     function runSumSub() {
@@ -842,6 +843,9 @@
         }
     }
 
+    function showLoad() {
+        loading ? loading.classList.add("visible") : void 0;
+    }
 
     function showPolicy(title,a) {
         popIt("message", "info", 700, title, {
@@ -1244,7 +1248,7 @@
                 $(".select2-phonecode").select2("close");
             }           
             txtPhone.focus();
-
+            /* !! */
             maskPhone("txtUserMobile", country);
         } else {
             document.querySelector(".phoneVerify").classList.remove("csel");
