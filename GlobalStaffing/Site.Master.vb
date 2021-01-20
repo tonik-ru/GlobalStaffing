@@ -273,7 +273,7 @@ Public Class SiteMaster
                     End If
                     If AllowTransfer OrElse AllowDepositSchedule Then
                         headerHTML.Append("<div Class='nav_item'>")
-                        headerHTML.Append("<a href = 'javascript: Void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & " <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
+                        headerHTML.Append("<a href='javascript:void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & " <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
                         headerHTML.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
                         If AllowTransfer Then
                             headerHTML.Append("<a class= 'dropdown-item' href='/Deposits'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Onetime Deposit") & "</a>")
@@ -288,7 +288,7 @@ Public Class SiteMaster
                         headerHTML.Append("<div Class='nav_item'><a href = '/Recipient'> " & LabelMgr.GetText(LabelMgr.eType.Label, "Recipients") & " </a></div>")
                     End If
                     If AllowTransfer Then
-                        headerHTML.Append("<div Class='nav_item'><a href='javascript: Void(0)' onclick='redirectStorage(""/Accounts"", ""search"", ""1"")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Accounts") & "</a></div>")
+                        headerHTML.Append("<div Class='nav_item'><a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""search"", ""1"")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Accounts") & "</a></div>")
                     End If
                     If AllowProfiles AndAlso AllowTransfer Then
                         headerHTML.Append("<div Class='nav_item'><a href = '/GiftCards'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Gift Cards") & "</a></div>")
