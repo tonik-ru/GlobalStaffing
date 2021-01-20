@@ -4059,8 +4059,8 @@ var transfersCalculate = {
                 let xFromItems = xFrom.querySelectorAll(".gs_cm_item");
 
                 let el_cboFrom = x0("#cboFrom");
-                var cboFromSelected = el_cboFrom.options[el_cboFrom.selectedIndex];
-                let selType = cboFromSelected.getAttribute("data-type");
+                let cboFromSelected2 = el_cboFrom.options[el_cboFrom.selectedIndex];
+                let selType = cboFromSelected2.getAttribute("data-type");
 
                 xToItems.forEach(function (xToI) {
                     let xType = xToI.getAttribute("data-type");
@@ -4070,26 +4070,14 @@ var transfersCalculate = {
                         } else {
                             xToI.style.display = "none";
                         }
-                    } else if (xType == "3") {
-                        if (xType == "1" || xType == "2") {
-                            xToI.style.display = "";
-                        } else {
-                            xToI.style.display = "none";
-                        }
                     } else {
-                        xToI.style.display = "";
+                        if ((selType != "1" && selType != "2") && xType == "3") {
+                            xToI.style.display = "none";
+                        } else {
+                            xToI.style.display = "";
+                        }
                     }
                 });
-
-                //xToItems.forEach(function (xToI) {
-                //    if (selType != "3") {
-                //        xToI.style.display = "";
-                //    } else {
-                //        if (xToI.getAttribute("data-type") != "1" && xToI.getAttribute("data-type") != "2") {
-                //            xToI.style.display = "none";
-                //        }
-                //    }
-                //});
 
                 xFromItems.forEach(function (xFromI) {
                     xFromI.style.display = "";
@@ -4097,6 +4085,11 @@ var transfersCalculate = {
 
                 /* clear toID selected dropdown if previosuly selected */
                 if (element == "fromaccount" || (fID != "" && fID != "0" && tID == "")) {
+
+                    let el_cboTo = x0("#cboTo");
+                    let cboToSelected2 = el_cboTo.options[el_cboTo.selectedIndex];
+                    let selTypeTo = cboToSelected2.getAttribute("data-type");
+
                     if (xTo) {
                         let xToItem = xTo.querySelector(".gs_cm_item[value='" + fID + "']");
                         if (xToItem) { xToItem.style.display = "none" }
@@ -4105,12 +4098,17 @@ var transfersCalculate = {
                         el_toID.value = "";
                         xTo.querySelector(".gs_cm_item.active").classList.remove("active");
                         xTo.querySelector("span[data-label]").innerHTML = xTo.querySelector("span[data-label]").getAttribute("data-label");
+                    } else if (selTypeTo == "3" && selType != "1" && selType != "2") {
+                        el_cboTo.value = "";
+                        xTo.querySelector(".gs_cm_item.active").classList.remove("active");
+                        xTo.querySelector("span[data-label]").innerHTML = xTo.querySelector("span[data-label]").getAttribute("data-label");
                     }
                 } else if (element == "toaccount") {
                     //if (xFrom) {
                     //    let xFromItem = xFrom.querySelector(".gs_cm_item[value='" + tID + "']");
                     //    if (xFromItem) { xFromItem.style.display = "none" }
                     //}
+                    
                     if (fID == tID) {
                         el_fromID.value = "";
                         xFrom.querySelector(".gs_cm_item.active").classList.remove("active");
