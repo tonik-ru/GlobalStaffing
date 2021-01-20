@@ -4063,14 +4063,34 @@ var transfersCalculate = {
                 let selType = cboFromSelected.getAttribute("data-type");
 
                 xToItems.forEach(function (xToI) {
-                    if (selType != "3") {
-                        xToI.style.display = "";
-                    } else {
-                        if (xToI.getAttribute("data-type") != "1" && xToI.getAttribute("data-type") != "2") {
+                    let xType = xToI.getAttribute("data-type");
+                    if (selType == "3") {
+                        if (xType == "1" || xType == "2") {
+                            xToI.style.display = "";
+                        } else {
                             xToI.style.display = "none";
                         }
+                    } else if (xType == "3") {
+                        if (xType == "1" || xType == "2") {
+                            xToI.style.display = "";
+                        } else {
+                            xToI.style.display = "none";
+                        }
+                    } else {
+                        xToI.style.display = "";
                     }
                 });
+
+                //xToItems.forEach(function (xToI) {
+                //    if (selType != "3") {
+                //        xToI.style.display = "";
+                //    } else {
+                //        if (xToI.getAttribute("data-type") != "1" && xToI.getAttribute("data-type") != "2") {
+                //            xToI.style.display = "none";
+                //        }
+                //    }
+                //});
+
                 xFromItems.forEach(function (xFromI) {
                     xFromI.style.display = "";
                 });
