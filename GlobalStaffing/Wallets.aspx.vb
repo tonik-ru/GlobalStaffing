@@ -95,7 +95,9 @@ Public Class Wallets
                     html.Append("       <div class='dtc text-center p-1 py-3'><span class='h5 t-6 db p0 text-primary mb-1'>" & stats.Value3 & "</span><span class='muted small db'>Number of Referrals</span></div>")
                     html.Append("</div>") 'end ref_box_stats
                     html.Append("</div>") 'end referralBox
-                    html.Append("       <a href='javascript:void(0)' class='btn btn-primary dn mdb mt-3'>Invite a Friend</a>")
+                    If isMobile Then
+                        html.Append("       <a href='javascript:void(0)' class='btn btn-primary dn mdb mt-3'>Invite a Friend</a>")
+                    End If
                 End If
 
                 html.Append("   </div>") 'end col-5

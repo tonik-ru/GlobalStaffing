@@ -723,7 +723,7 @@ Public Class siteWallets
                 Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
 
                 fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-type='" & X.Type & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
-                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
+                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "' data-type='" & X.Type & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
                 If X.ID = ID Then
                     fromCurrency = X.CoinCode
                     initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
@@ -733,7 +733,7 @@ Public Class siteWallets
         If fromCurrency = "" Then
             fromCurrency = ActiveCustomer.coinCode
         End If
-        html.Append("<span>" & initTitle & "</span>")
+        html.Append("<span data-label='" & selAccoutTitle & "'>" & initTitle & "</span>")
         html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         html.Append(fromOpt2)
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
@@ -742,7 +742,7 @@ Public Class siteWallets
 
         html.Append("<span class='transferFunds_lbl'>To Account</span>")
         html.Append("<div class='gsContextMenu funds_show s__2 to mb-4' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboTo'>
-                        <span>" & selAccoutTitle & "</span>
+                        <span data-label='" & selAccoutTitle & "'>" & selAccoutTitle & "</span>
                         <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         Dim toOpt As String = ""
         For Each X As Account In ActiveCustomer.Accounts
@@ -752,7 +752,7 @@ Public Class siteWallets
                 Else
                     toOpt &= ("<option value='" & X.ID & "' data-asset='" & X.CoinCode & "' data-type='" & X.Type & "' data-view='view'>" & X.DisplayName & "</Option>")
                 End If
-                html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
+                html.Append("<span class='gs_cm_item' value='" & X.ID & "' data-type='" & X.Type & "'><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu

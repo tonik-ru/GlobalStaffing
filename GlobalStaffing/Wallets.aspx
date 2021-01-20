@@ -86,6 +86,7 @@
                     modal: true,
                     onOpen: function () {
                         tc("setmaximums");
+                        tc("matchassets");
                     },
                     onClose: function () {
                 

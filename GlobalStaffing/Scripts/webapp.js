@@ -3895,13 +3895,13 @@ var transfersCalculate = {
 
             case "fromaccount":
                 let cboFrom = x0("#cboFrom");
-                let cboFromSelected = cboFrom.options[cboFrom.selectedIndex];
+                var cboFromSelected = cboFrom.options[cboFrom.selectedIndex];
                 // Update Server Fields
 
                 el_coinFrom.value = cboFromSelected.getAttribute("data-asset");
                 el_fromID.value = cboFromSelected.value;
                 tc("clearamount");
-                tc("matchassets", "switch");
+                tc("matchassets", "switch", "fromaccount");
                 tc("setmaximums");
                 tc("enableform");
 
@@ -3926,7 +3926,7 @@ var transfersCalculate = {
                 }
 
                 tc("clearamount");
-                tc("matchassets", "switch");
+                tc("matchassets", "switch", "toaccount");
                 tc("setmaximums");
                 tc("enableform");
 
@@ -4040,6 +4040,63 @@ var transfersCalculate = {
                 if (el_cboCurrency) {
                     el_cboCurrency.setAttribute("data-decimals", dataDecimals);
                 }
+
+                /* include/exclude compatible accounts */
+                /* types:    IncomeWallet = 1
+                            StorageWallet = 2
+                            InterestWalet = 3
+                            Bank = 4
+                            Exchange = 5
+                            DebitCard = 6
+                */
+                let fID = el_fromID.value || "";
+                let tID = el_toID.value || "";
+
+                /* hide selected fromID item from toID dropdown */
+                let xTo = x0(".gsContextMenu[data-update='cboTo']");
+                let xFrom = x0(".gsContextMenu[data-update='cboFrom']");
+                let xToItems = xTo.querySelectorAll(".gs_cm_item");
+                let xFromItems = xFrom.querySelectorAll(".gs_cm_item");
+
+                let el_cboFrom = x0("#cboFrom");
+                var cboFromSelected = el_cboFrom.options[el_cboFrom.selectedIndex];
+                let selType = cboFromSelected.getAttribute("data-type");
+
+                xToItems.forEach(function (xToI) {
+                    if (selType != "3") {
+                        xToI.style.display = "";
+                    } else {
+                        if (xToI.getAttribute("data-type") != "1" && xToI.getAttribute("data-type") != "2") {
+                            xToI.style.display = "none";
+                        }
+                    }
+                });
+                xFromItems.forEach(function (xFromI) {
+                    xFromI.style.display = "";
+                });
+
+                /* clear toID selected dropdown if previosuly selected */
+                if (element == "fromaccount" || (fID != "" && fID != "0" && tID == "")) {
+                    if (xTo) {
+                        let xToItem = xTo.querySelector(".gs_cm_item[value='" + fID + "']");
+                        if (xToItem) { xToItem.style.display = "none" }
+                    }
+                    if (fID == tID) {
+                        el_toID.value = "";
+                        xTo.querySelector(".gs_cm_item.active").classList.remove("active");
+                        xTo.querySelector("span[data-label]").innerHTML = xTo.querySelector("span[data-label]").getAttribute("data-label");
+                    }
+                } else if (element == "toaccount") {
+                    //if (xFrom) {
+                    //    let xFromItem = xFrom.querySelector(".gs_cm_item[value='" + tID + "']");
+                    //    if (xFromItem) { xFromItem.style.display = "none" }
+                    //}
+                    if (fID == tID) {
+                        el_fromID.value = "";
+                        xFrom.querySelector(".gs_cm_item.active").classList.remove("active");
+                        xFrom.querySelector("span[data-label]").innerHTML = xFrom.querySelector("span[data-label]").getAttribute("data-label");
+                    }
+                }           
 
                 break;
             case "sendamounttype":
@@ -5606,6 +5663,7 @@ function collectFingerprint() {
         //additional parameters
         var jscd = client();
 
+        
         var text = 'plugins=' + plugins +
             '&fonts=' + fonts +
             '&os=' + jscd.os +
@@ -5616,6 +5674,7 @@ function collectFingerprint() {
             '&cookies=' + jscd.cookies +
             '&resolution=' + jscd.screen +
             '&canvas=' + dataURL;
+
 
         return text;
     }
