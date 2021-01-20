@@ -23,12 +23,7 @@ Public Class InterestWalletHandler
                 For Each T In tList
                     If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = T
-                    Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso
-                                                    x.typeID = eAccountType.InterestWalet AndAlso
-                                                    x.App.bankID.ToLower = If(currentTransaction.typeID = eInvestTransactionType.Deposit, currentTransaction.fromWallet.ToLower, currentTransaction.toWallet.ToLower
-                                                    )
-                                                       )
-                    'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
+                    Dim W = FindInterestWallet(currentTransaction)
                     If W Is Nothing Then
                         Await CancelTransactionWithError(T, Nothing, Nothing, "Invest app not found").ConfigureAwait(False)
                         Return
@@ -40,12 +35,7 @@ Public Class InterestWalletHandler
                 For Each T In tList
                     If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = T
-                    Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso
-                                                    x.typeID = eAccountType.InterestWalet AndAlso
-                                                    x.App.bankID.ToLower = If(currentTransaction.typeID = eInvestTransactionType.Deposit, currentTransaction.fromWallet.ToLower, currentTransaction.toWallet.ToLower
-                                                    )
-                                                       )
-                    'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
+                    Dim W = FindInterestWallet(currentTransaction)
                     If W Is Nothing Then
                         Await CancelTransactionWithError(T, Nothing, Nothing, "Invest account not found").ConfigureAwait(False)
                         Return
@@ -57,12 +47,7 @@ Public Class InterestWalletHandler
                 For Each T In tList
                     If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = T
-                    Dim W = Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso
-                                                    x.typeID = eAccountType.InterestWalet AndAlso
-                                                    x.App.bankID.ToLower = If(currentTransaction.typeID = eInvestTransactionType.Deposit, currentTransaction.fromWallet.ToLower, currentTransaction.toWallet.ToLower
-                                                    )
-                                                       )
-                    'Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
+                    Dim W = FindInterestWallet(currentTransaction)
                     If W Is Nothing Then
                         Await CancelTransactionWithError(T, Nothing, Nothing, "Interest account not found").ConfigureAwait(False)
                         Return
@@ -101,6 +86,14 @@ Public Class InterestWalletHandler
         Finally
             SubTask.Exit()
         End Try
+    End Function
+
+    Private Function FindInterestWallet(currentTransaction As InvestTransaction) As CustomerAccount
+        Return Wallets.FirstOrDefault(Function(x) x.App IsNot Nothing AndAlso
+                                                            x.typeID = eAccountType.InterestWalet AndAlso
+                                                            x.App.bankID.ToLower = If(currentTransaction.typeID = eInvestTransactionType.Deposit, currentTransaction.toWallet.ToLower, currentTransaction.fromWallet.ToLower
+                                                            )
+                                                               )
     End Function
 
     Private Function LoadTransactions(confirmStatus As Integer) As Task(Of List(Of InvestTransaction))
@@ -247,7 +240,7 @@ Public Class InterestWalletHandler
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     'pList.Add(New SqlParameter("@appID", A.ID))
                     pList.Add(New SqlParameter("@accountID", W.ID))
-                    pList.Add(New SqlParameter("@toWallet", address))
+                    'pList.Add(New SqlParameter("@toWallet", address))
                     pList.Add(New SqlParameter("@txID", te.TxID))
                     pList.Add(New SqlParameter("@confirmStatus", 4))
                     pList.Add(New SqlParameter("@confirmDate", Now))
@@ -538,7 +531,7 @@ Public Class InterestWalletHandler
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     'pList.Add(New SqlParameter("@appID", A.ID))
                     pList.Add(New SqlParameter("@accountID", W.ID))
-                    pList.Add(New SqlParameter("@toWallet", address))
+                    'pList.Add(New SqlParameter("@toWallet", address))
                     pList.Add(New SqlParameter("@txID", te.TxID))
                     pList.Add(New SqlParameter("@confirmStatus", 4))
                     pList.Add(New SqlParameter("@confirmDate", Now))
