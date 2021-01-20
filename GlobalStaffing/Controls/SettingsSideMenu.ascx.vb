@@ -12,11 +12,13 @@
 
             lnkCustomer.Visible = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
             lnkNotify.Visible = True
+            lnkGateway.Visible = SessionBasket.CurrentVisitor.ActiveCustomer.BusinessAccountType > 0 OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
         Else
             lnkUsers.Visible = False
             lnkBilling.Visible = False
             lnkCustomer.Visible = False
             lnkNotify.Visible = False
+            lnkGateway.Visible = False
         End If
 
         Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
@@ -29,6 +31,7 @@
                 lnkSecurity.HRef = "javascript:void(redirectStorage('/settings', 'switchTabsClick', 'security'))"
                 lnkNotify.HRef = "javascript:void(redirectStorage('/settings', 'switchTabsClick', 'notify'))"
                 lnkAccounting.HRef = "javascript:void(redirectStorage('/settings', 'switchTabsClick', 'accounting'))"
+                lnkGateway.HRef = "javascript:void(redirectStorage('/settings', 'switchTabsClick', 'gateway'))"
         End Select
 
         If pageName = "Users" Then

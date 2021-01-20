@@ -2405,7 +2405,9 @@ Public Class SessionBasket
                 Else
                     tempAmount = OutputAmount
                 End If
-                OutputAmount = CDec(CoinRates.ConvertAmountAsync(OutputAmountCurrency.CoinCode, InputCoin.CoinCode, tempAmount).GetAwaiter.GetResult)
+                If Direction = eTransferDirection.Sending Then
+                    OutputAmount = CDec(CoinRates.ConvertAmountAsync(OutputAmountCurrency.CoinCode, InputCoin.CoinCode, tempAmount).GetAwaiter.GetResult)
+                End If
             End If
 
             Select Case (OutputCoin.CoinCode.ToLower)

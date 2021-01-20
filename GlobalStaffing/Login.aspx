@@ -223,7 +223,7 @@
                             </div>
                         </div>
                         <div class='form-group row'>
-                            <label Class='col-sm-4 col-form-label' for="txtUserMobile"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Mobile Phone") %>:</label>
+                            <label Class='col-sm-4 col-form-label' for="txtNewMobile"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Mobile Phone") %>:</label>
                             <div class='col-sm-8'>
                                 <div class="input-group mb-3 accver_verify phoneVerify">
                                     <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
@@ -1152,7 +1152,7 @@
             loading ? loading.classList.remove("visible") : void 0;
             if (validate == "phone") {
                 x0(".valbox_phone").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
-                x0("#txtUserMobile").value = data;
+                x0("#txtNewMobile").value = data;
                 let pwrp = x0(".phoneVerify");
                 pwrp.classList.add("ni");
                 highlightArea(true, pwrp);
@@ -1249,7 +1249,7 @@
             }           
             txtPhone.focus();
             /* !! */
-            maskPhone("txtUserMobile", country);
+            maskPhone("txtNewMobile", country);
         } else {
             document.querySelector(".phoneVerify").classList.remove("csel");
             txtPhone.value = "";

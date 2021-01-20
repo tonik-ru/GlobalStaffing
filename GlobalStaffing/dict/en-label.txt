@@ -581,6 +581,17 @@ First Sign in	First Sign in
 Browser	Browser
 IP Address	IP Address
 Location	Location
+Gateway	Gateway
+API Information	API Information
+Transaction Fees	Transaction Fees
+Chargeback	Chargeback
+Refunds	Refunds
+Postal Code	Postal Code
+Credit Card	Credit Card
+Avail_Primary	Available->Primary
+Avail_Debit_Primary	Available->Debit->Primary
+Debit_Primary	Debit->Primary
+Choose a country	Choose a country
 
 
 #grid

@@ -448,6 +448,183 @@
 
                                 </div>
                             </div>
+                            <div id="gateway" class="switch_tab_box">
+                                <div id="divGateway" runat="server" class="w100">
+                                    <h4 class="t-6 p30 m0 mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Gateway") %></h4>
+
+                                    <div class="switch_tabs w100 sub">
+                                        <!-- data-id variation of a sub menu > parent:sub -->
+                                        <a class="switch_tab active" data-id="gateway:gactivity" id="gatewayActivity"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Activity") %></a>
+                                        <a class="switch_tab" data-id="gateway:gsettings" id="gatewaySettings"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Settings") %></a>
+                                        <a class="switch_tab" data-id="gateway:gfee" id="gatewayfee" runat="server">Fee Settings</a>
+                                    </div>
+
+                                    <div class="switch_tabs_component sub">
+                                        <div id="gactivity" class="switch_tab_box active">
+                                            <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Activity") %></a>
+                                        </div>
+
+                                        <div id="gsettings" class="switch_tab_box">
+                                            <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Settings") %></a>
+                                            <div class="switch_tab_box_inr">
+                                                <div class="form_regular fl cb mb0 mp0">
+                                                    <h5 class="db mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "API Information") %></h5>
+                                                    <div class="form-group">
+                                                        <label for="txtAPIkey"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "API Key") %>:</label>
+                                                        <asp:TextBox ID="txtAPIkey" runat="server" CssClass="form-control" ReadOnly="True"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtAPISecret"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Key") %>:</label>
+                                                        <asp:TextBox ID="txtAPISecret" runat="server" CssClass="form-control" ReadOnly="True"></asp:TextBox>
+                                                    </div>
+
+                                                    <h5 class="db mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Billing") %></h5>
+                                                    <div class="form-group">
+                                                        <label for="cboGatewayRefunds"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Refunds") %>:</label>
+                                                        <asp:DropDownList ID="cboGatewayRefunds" runat="server" CssClass="form-control" AutoPostBack="True">
+                                                        </asp:DropDownList>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="cboGatewayFee"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transaction Fees") %>:</label>
+                                                        <asp:DropDownList ID="cboGatewayFee" runat="server" CssClass="form-control" AutoPostBack="True">
+                                                        </asp:DropDownList>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="cboGatewayChargeback"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Chargeback") %>:</label>
+                                                        <asp:DropDownList ID="cboGatewayChargeback" runat="server" CssClass="form-control" AutoPostBack="True">
+                                                        </asp:DropDownList>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="cboGatewayCountry"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Country") %>:</label>
+                                                        <asp:DropDownList ID="cboGatewayCountry" runat="server" CssClass="form-control select2-country cboCountry req" onchange="getStates()" ClientIDMode="Static"></asp:DropDownList>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayFirst"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "First Name") %>:</label>
+                                                        <asp:TextBox ID="txtGatewayFirst" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayLast"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Last Name") %>:</label>
+                                                        <asp:TextBox ID="txtGatewayLast" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayAddress1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 1") %>:</label>
+                                                        <asp:TextBox ID="txtGatewayAddress1" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayAddress2"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 2") %>:</label>
+                                                        <asp:TextBox ID="txtGatewayAddress2" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayCity"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "City") %>:</label>
+                                                        <asp:TextBox ID="txtGatewayCity" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="row med">
+                                                        <div class=" col-8 col-md-6" id="divGatewayState" runat="server">
+                                                            <div class="form-group" data-switch="state">
+                                                                <label for="cboGatewayState"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "State") %>:</label>
+                                                                <select ID="cboGatewayState" runat="server" Class="form-control req cboState" onchange="selStateUSC(this, 'hGatewayState')"></select>
+                                                                <asp:HiddenField ID="hGatewayState" runat="server" ClientIDMode="Static" />
+                                                            </div>
+                                                        </div>
+                                                        <div class=" col-4 col-md-6">
+                                                            <div class="form-group" data-switch="postal">
+                                                                <label for="txtGatewayPostalCode"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Postal Code") %>:</label>
+                                                                <asp:TextBox ID="txtGatewayPostalCode" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class='form-group row'>
+                                                        <label Class='col-sm-4 col-form-label' for="txtNewMobile"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Phone") %>:</label>
+                                                        <div class='col-sm-8'>
+                                                            <div class="input-group mb-3 accver_verify phoneVerify">
+                                                                <asp:DropDownList ID="cboGatewayPhone" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
+                                                                <asp:TextBox ID="txtGatewayPhone" runat="server" CssClass="form-control" TextMode="SingleLine" onkeydown="phInput(this)" ClientIDMode="static"></asp:TextBox>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayState"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Credit Card") %>:</label>
+                                                        <asp:TextBox ID="txtGatewayCC" runat="server" CssClass="form-control" ReadOnly="True"></asp:TextBox>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div id="divGatewayFees" runat="server">
+                                            <a href="javascript:void(0)" class="switch_tab_sub_mobTitle">Fee Settings</a>
+                                            <div class="switch_tab_box_inr">
+                                                <div id="gfee" class="switch_tab_box" >
+                                                    <h5 class="db mb-4">Reserve</h5>
+                                                    <div class="row med">
+                                                        <div class=" col-8 col-md-6" runat="server">
+                                                            <div class="form-group" data-switch="state">
+                                                                <label for="txtGatewayReserveD">Reserve $:</label>
+                                                                <asp:TextBox ID="txtGatewayReserveD" runat="server" CssClass="form-control req" ClientIDMode="Static" TextMode="Number"></asp:TextBox>
+
+                                                                <label for="txtGatewayReserveP">Reserve %:</label>
+                                                                <asp:TextBox ID="txtGatewayReserveP" runat="server" CssClass="form-control req" ClientIDMode="Static" TextMode="Number"></asp:TextBox>
+                                                            </div>
+                                                        </div>
+                                                        <div class=" col-4 col-md-6">
+                                                            <div class="form-group" data-switch="postal">
+                                                                <label for="txtGatewayDaysHold">Days Hold:</label>
+                                                                <asp:TextBox ID="txtGatewayDaysHold" runat="server" CssClass="form-control req" ClientIDMode="Static" TextMode="Number"></asp:TextBox>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <h5 class="db mb-4">Charge Fees</h5>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayCCLocalSwipeFee">CC Local Swipe %:</label>
+                                                        <asp:TextBox ID="txtGatewayCCLocalSwipeFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayCCInterSwipeFee">CC Inter Swipe %:</label>
+                                                        <asp:TextBox ID="txtGatewayCCInterSwipeFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayDebitLocalSwipeFee">Debit Local Swipe %:</label>
+                                                        <asp:TextBox ID="txtGatewayDebitLocalSwipeFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayDebitInterSwipeFee">Debit Inter Swipe %:</label>
+                                                        <asp:TextBox ID="txtGatewayDebitInterSwipeFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayCardKeyedSwipeFee">Card Keyed %:</label>
+                                                        <asp:TextBox ID="TextBox1" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayApplePayLocalFee">Applepay Local %:</label>
+                                                        <asp:TextBox ID="txtGatewayApplePayLocalFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayApplePayInterFee">Applepay Inter %:</label>
+                                                        <asp:TextBox ID="txtGatewayApplePayInterFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayTransactionFee">Transaction $:</label>
+                                                        <asp:TextBox ID="txtGatewayTransactionFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayMinMonthlyFee">Min Monthly $:</label>
+                                                        <asp:TextBox ID="txtGatewayMinMonthlyFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayChargebackFee">Chargeback $:</label>
+                                                        <asp:TextBox ID="txtGatewayChargebackFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="txtGatewayRetrievalFee">Retrieval $:</label>
+                                                        <asp:TextBox ID="txtGatewayRetrievalFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                             <div id="cus" class="switch_tab_box">
                                 <div id="divCustomer" runat="server" class="w100">
 

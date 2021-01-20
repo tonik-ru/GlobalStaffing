@@ -44,6 +44,14 @@ Public Class AdjustTransactionHandler
                 If T.blockNum > 0 Then
                     If T.ConfirmStatus = eTransactionStatus.Cancelled Then
                         Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Cancelled, D)
+
+                        pList.Clear()
+                        pList.Add(New SqlParameter("@id", D.transactionID))
+                        pList.Add(New SqlParameter("@customerID", D.customerID))
+                        pList.Add(New SqlParameter("@txID", D.txID))
+                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+
+                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                     Else
                         Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Complete, D)
                     End If

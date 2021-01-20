@@ -111,9 +111,6 @@ Public Class Wallets
         End Try
     End Sub
 
-    Private Function RecentTransactions() As String
-    End Function
-
     Private Function WalletBox(W As Account) As String
         Dim U As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
         Dim html As New StringBuilder

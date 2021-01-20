@@ -58,6 +58,8 @@ Public Class Settings
                 divSettingsFees.Visible = U.SuperUser
                 cusFee.Visible = U.SuperUser
                 divSettingsProfile.Visible = U.SuperUser
+                divGatewayFees.Visible = U.SuperUser
+                gatewayfee.Visible = U.SuperUser
             Else
                 divCustomer.Visible = False
             End If
@@ -93,7 +95,17 @@ Public Class Settings
 
                 cboLanguage.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "English"), "en"))
 
+                For Each value In [Enum].GetValues(GetType(GlobalStaffing.eMerchantFeeRule))
+                    cboGatewayFee.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, [Enum].GetName(GetType(GlobalStaffing.eMerchantFeeRule), value)), value))
+                    cboGatewayRefunds.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, [Enum].GetName(GetType(GlobalStaffing.eMerchantFeeRule), value)), value))
+                    cboGatewayChargeback.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, [Enum].GetName(GetType(GlobalStaffing.eMerchantFeeRule), value)), value))
+                Next
 
+                Dim DS As DataSet = SessionBasket.Countries
+                cboGatewayCountry.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose a country"), ""))
+                For Each R As DataRow In DS.Tables(0).Rows
+                    cboGatewayCountry.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
+                Next
             Else
                 Select Case hAction.Value
                     Case "customer"

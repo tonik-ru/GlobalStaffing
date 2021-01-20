@@ -437,6 +437,321 @@ Partial Public Class Settings
     Protected WithEvents chkConfirmOutgoing As Global.System.Web.UI.WebControls.CheckBox
     
     '''<summary>
+    '''divGateway control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divGateway As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''gatewayfee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents gatewayfee As Global.System.Web.UI.HtmlControls.HtmlAnchor
+    
+    '''<summary>
+    '''txtAPIkey control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAPIkey As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtAPISecret control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAPISecret As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboGatewayRefunds control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboGatewayRefunds As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''cboGatewayFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboGatewayFee As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''cboGatewayChargeback control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboGatewayChargeback As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''cboGatewayCountry control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboGatewayCountry As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtGatewayFirst control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayFirst As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayLast control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayLast As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayAddress1 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayAddress1 As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayAddress2 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayAddress2 As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayCity control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayCity As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''divGatewayState control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divGatewayState As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''cboGatewayState control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboGatewayState As Global.System.Web.UI.HtmlControls.HtmlSelect
+    
+    '''<summary>
+    '''hGatewayState control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hGatewayState As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''txtGatewayPostalCode control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayPostalCode As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboGatewayPhone control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboGatewayPhone As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtGatewayPhone control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayPhone As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayCC control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayCC As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''divGatewayFees control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divGatewayFees As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''txtGatewayReserveD control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayReserveD As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayReserveP control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayReserveP As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayDaysHold control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayDaysHold As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayCCLocalSwipeFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayCCLocalSwipeFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayCCInterSwipeFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayCCInterSwipeFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayDebitLocalSwipeFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayDebitLocalSwipeFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayDebitInterSwipeFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayDebitInterSwipeFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''TextBox1 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents TextBox1 As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayApplePayLocalFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayApplePayLocalFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayApplePayInterFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayApplePayInterFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayTransactionFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayTransactionFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayMinMonthlyFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayMinMonthlyFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayChargebackFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayChargebackFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGatewayRetrievalFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayRetrievalFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''divCustomer control.
     '''</summary>
     '''<remarks>

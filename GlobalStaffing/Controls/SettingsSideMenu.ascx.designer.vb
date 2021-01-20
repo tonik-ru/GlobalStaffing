@@ -68,6 +68,15 @@ Partial Public Class SettingsSideMenu
     Protected WithEvents lnkAccounting As Global.System.Web.UI.HtmlControls.HtmlAnchor
     
     '''<summary>
+    '''lnkGateway control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lnkGateway As Global.System.Web.UI.HtmlControls.HtmlAnchor
+    
+    '''<summary>
     '''lnkKYC control.
     '''</summary>
     '''<remarks>
