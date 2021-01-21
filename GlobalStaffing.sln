@@ -45,6 +45,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "Common\Common.csp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WyreApi", "WyreApi\WyreApi.csproj", "{666F4FD2-B700-4042-A70B-48E0F75CA223}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PaymentGatewayTester", "PaymentGatewayTester\PaymentGatewayTester.csproj", "{9DA6D6D5-754F-48B4-9A2D-9C84D225F2E2}"
+EndProject
 Global
 	GlobalSection(SubversionScc) = preSolution
 		Svn-Managed = True
@@ -227,6 +229,18 @@ Global
 		{666F4FD2-B700-4042-A70B-48E0F75CA223}.Release|x64.Build.0 = Release|Any CPU
 		{666F4FD2-B700-4042-A70B-48E0F75CA223}.Release|x86.ActiveCfg = Release|Any CPU
 		{666F4FD2-B700-4042-A70B-48E0F75CA223}.Release|x86.Build.0 = Release|Any CPU
+		{9DA6D6D5-754F-48B4-9A2D-9C84D225F2E2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9DA6D6D5-754F-48B4-9A2D-9C84D225F2E2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9DA6D6D5-754F-48B4-9A2D-9C84D225F2E2}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{9DA6D6D5-754F-48B4-9A2D-9C84D225F2E2}.Debug|x64.Build.0 = Debug|Any CPU
+		{9DA6D6D5-754F-48B4-9A2D-9C84D225F2E2}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{9DA6D6D5-754F-48B4-9A2D-9C84D225F2E2}.Debug|x86.Build.0 = Debug|Any CPU
+		{9DA6D6D5-754F-48B4-9A2D-9C84D225F2E2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9DA6D6D5-754F-48B4-9A2D-9C84D225F2E2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9DA6D6D5-754F-48B4-9A2D-9C84D225F2E2}.Release|x64.ActiveCfg = Release|Any CPU
+		{9DA6D6D5-754F-48B4-9A2D-9C84D225F2E2}.Release|x64.Build.0 = Release|Any CPU
+		{9DA6D6D5-754F-48B4-9A2D-9C84D225F2E2}.Release|x86.ActiveCfg = Release|Any CPU
+		{9DA6D6D5-754F-48B4-9A2D-9C84D225F2E2}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
