@@ -149,6 +149,22 @@ namespace WyreApi
             return res;
         }
 
+        public async Task<TransferResponse> GetTransfer(string transferId)
+        {
+            var req = new RestRequest("/v3/transfers/" + transferId, Method.GET, DataFormat.Json);
+            var res = await ExecuteRequest<TransferResponse>(req,null,EndpointSecurityType.Signed).ConfigureAwait(false);
+            return res;
+        }
+
+        public async Task<TransferList> GetTransfers(int limit=100, int offset=1)
+        {
+            var req = new RestRequest("/v3/transfers", Method.GET, DataFormat.Json);
+            req.AddQueryParameter("limit", limit.ToString());
+            req.AddQueryParameter("offset", offset.ToString());
+            var res = await ExecuteRequest<TransferList>(req,null,EndpointSecurityType.Signed).ConfigureAwait(false);
+            return res;
+        }
+
         protected async Task<T> ExecuteRequest<T>(IRestRequest req, object body, EndpointSecurityType endpointSecurity = EndpointSecurityType.None) where T : new()
         {
             if (body != null)

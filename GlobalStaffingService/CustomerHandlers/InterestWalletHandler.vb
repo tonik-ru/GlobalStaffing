@@ -434,8 +434,8 @@ Public Class InterestWalletHandler
     Private Async Function UpdateBalanceSendWyre(W As CustomerAccount, A As InvestBalance) As Task
         SubTask.Enter("UpdateBalanceSendWyre")
         Try
-            Dim api = New SendWyreApi.ApiClient(W.App.InvestAccessKey, W.App.InvestSecretKey)
-            Dim acc = Await api.GetWallet(W.App.InvestAccountID).ConfigureAwait(False)
+            Dim api = New WyreApi.ApiClient(W.App.InvestAccessKey, W.App.InvestSecretKey)
+            Dim acc = Await api.GetSubAccount(W.App.InvestAccountID).ConfigureAwait(False)
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", A.id))
             pList.Add(New SqlParameter("@accountID", W.ID))
@@ -489,9 +489,9 @@ Public Class InterestWalletHandler
         SubTask.Enter("ProcessSendWyre")
         Try
 
-            Dim api = New SendWyreApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey)
+            Dim api = New WyreApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey)
             If T.typeID = eInvestTransactionType.Deposit Then
-                Dim acc = Await api.GetWallet(A.InvestAccountID).ConfigureAwait(False)
+                Dim acc = Await api.GetSubAccount(A.InvestAccountID).ConfigureAwait(False)
                 Dim address = acc.depositAddresses("ETH") ' Deposit address for USDC is in ETH blockchain
                 Dim W = Wallets.FirstOrDefault(Function(x) x.address = T.fromWallet)
                 If W Is Nothing Then
@@ -538,10 +538,23 @@ Public Class InterestWalletHandler
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
                 End If
             ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
-                Dim acc = Await api.GetWallet(A.InvestAccountID).ConfigureAwait(False)
+                Dim acc = Await api.GetSubAccount(A.InvestAccountID).ConfigureAwait(False)
                 If acc IsNot Nothing Then
-                    If acc.availableBalances("USDC") >= T.amount Then
-                        Dim tr = Await api.CreateTransfer(acc.srn, T.amount, "USDC", "ethereum:" & T.toWallet, 0, "USDC", True, "I" & T.id, True, False).ConfigureAwait(False)
+                    If acc.AvailableBalances("USDC") >= T.amount Then
+                        Dim req As New WyreApi.Model.TransferRequest With {
+                            .Source = acc.Srn,
+                            .SourceAmount = T.amount,
+                            .SourceCurrency = "USDC",
+                            .Dest = "ethereum:" & T.toWallet,
+                            .DestAmount = 0,
+                            .DestCurrency = "USDC",
+                            .AutoConfirm = True,
+                            .CustomId = "I" & T.id,
+                            .AmountIncludesFees = True,
+                            .Preview = False
+                            }
+                        Dim tr = Await api.Transfer(req).ConfigureAwait(False)
+                        'Dim tr = Await api.CreateTransfer(acc.Srn, T.amount, "USDC", "ethereum:" & T.toWallet, 0, "USDC", True, "I" & T.id, True, False).ConfigureAwait(False)
                         T.marketTxID = tr.id
                         Dim pList As New List(Of SqlParameter)
                         pList.Add(New SqlParameter("@id", T.id))
@@ -570,7 +583,7 @@ Public Class InterestWalletHandler
             Dim newConfirmStatus As Integer
             Dim pList As New List(Of SqlParameter)
             Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.coinCode.ToLower)
-            Dim api = New SendWyreApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey)
+            Dim api = New WyreApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey)
             If T.typeID = eInvestTransactionType.Deposit Then
                 newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
                 If newConfirmStatus <> 4 Then
@@ -581,8 +594,8 @@ Public Class InterestWalletHandler
                     If newConfirmStatus = 2 Then
                         Dim trList = Await api.GetTransfers().ConfigureAwait(False)
                         Dim tr = trList.data.FirstOrDefault(Function(x) x?.blockchainTxId = T.txID)
-                        If tr IsNot Nothing AndAlso tr.completedAt.HasValue AndAlso tr.completedAt > 0 Then
-                            T.marketTxID = tr.id
+                        If tr IsNot Nothing AndAlso tr.CompletedAt.HasValue AndAlso tr.CompletedAt > #1/1/2000# Then
+                            T.marketTxID = tr.Id
                             pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
                             lastUpdated(CustomerID) = Today.AddDays(-1)
                         Else

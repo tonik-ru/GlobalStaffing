@@ -218,6 +218,10 @@
       <Project>{2B84201D-5BE5-4278-8244-2C368E2B8870}</Project>
       <Name>SumSub</Name>
     </ProjectReference>
+    <ProjectReference Include="..\WyreApi\WyreApi.csproj">
+      <Project>{666f4fd2-b700-4042-a70b-48e0f75ca223}</Project>
+      <Name>WyreApi</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>

@@ -267,9 +267,9 @@
       <Project>{debb5ae5-46f3-425a-a3e6-4ea8be8fb0ca}</Project>
       <Name>RightsignatureApi</Name>
     </ProjectReference>
-    <ProjectReference Include="..\SendWyreApi\SendWyreApi.csproj">
-      <Project>{607db37b-1f38-42fc-a765-cf232e487695}</Project>
-      <Name>SendWyreApi</Name>
+    <ProjectReference Include="..\WyreApi\WyreApi.csproj">
+      <Project>{666f4fd2-b700-4042-a70b-48e0f75ca223}</Project>
+      <Name>WyreApi</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

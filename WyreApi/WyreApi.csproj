@@ -60,6 +60,7 @@
     <Compile Include="Model\ErrorResponse.cs" />
     <Compile Include="Model\OrderInfo.cs" />
     <Compile Include="Model\ProcessCardRequest.cs" />
+    <Compile Include="Model\TransferList.cs" />
     <Compile Include="Model\TransferRequest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="TimeConverter.cs" />
