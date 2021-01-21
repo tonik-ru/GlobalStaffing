@@ -1011,7 +1011,7 @@ Public Class siteUsers
         params.Add(New SqlParameter("@typeID", 3))
         params.Add(New SqlParameter("@updateBy", UserID))
         params.Add(New SqlParameter("@name", "Savings"))
-        params.Add(New SqlParameter("@investAPR", 4.5))
+        params.Add(New SqlParameter("@investAPR", 6))
         params.Add(New SqlParameter("@appID", appID))
         DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
 

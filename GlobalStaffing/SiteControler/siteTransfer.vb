@@ -149,7 +149,7 @@ Public Class siteTransfer
                 End If
             End If
             If errors.Count = 0 Then
-                If T.Amount <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Label, "private") & " " & LabelMgr.GetText(LabelMgr.eType.Err, "invalidInvoiceAmount").Replace("XXX", T.PrivateInvoice.Total).Replace("YYY", T.Amount)})
+                If T.Amount <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "invalidInvoiceAmount").Replace("XXX", T.PrivateInvoice.Total).Replace("YYY", T.Amount)})
             End If
             If errors.Count = 0 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
                 If T.PublicInvoice.Items.Count > 0 AndAlso T.PublicInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice2.1"), .Value = LabelMgr.GetText(LabelMgr.eType.Label, "public") & " " & LabelMgr.GetText(LabelMgr.eType.Err, "invalidSaleInvoiceAmount")})

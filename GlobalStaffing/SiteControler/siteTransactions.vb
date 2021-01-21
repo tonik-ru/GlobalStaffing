@@ -72,7 +72,13 @@ Public Class siteTransactions
 
         html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</td></tr>")
         For Each R As DataRow In DS.Tables(1).Rows
-            html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, R("cat"), R("cat")) & "</td><td style='padding-bottom:10px;'>" & FormatCurrency(R("amount")) & "</tr>")
+            If R("pid") = 0 And R("aid") = 0 Then
+                html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, R("cat"), R("cat")) & "</td><td style='padding-bottom:10px;'>" & FormatCurrency(R("amount")) & "</td></tr>")
+            ElseIf R("pid") = 0 AndAlso R("aid") > 0 Then
+                html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'><a href='#' data-aid='" & R("aid") & "'>" & R("cat") & "</a></td><td style='padding-bottom:10px;'><a href='#' data-aid='" & R("aid") & "'>" & FormatCurrency(R("amount")) & "</a></td></tr>")
+            ElseIf R("pid") > 0 Then
+                html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'><a href='#' data-pid='" & R("pid") & "'>" & R("cat") & "</a></td><td style='padding-bottom:10px;'><a href='#' data-pid='" & R("pid") & "'>" & FormatCurrency(R("amount")) & "</a></td></tr>")
+            End If
             totalExpense += R("amount")
         Next
         html.Append("<tr><td style='font-weight:bold;padding-bottom:25px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Expense") & "</td><td style='font-weight:bold;padding-bottom:25px;border-top:1px solid black;'>" & FormatCurrency(totalExpense) & "</td></tr>")

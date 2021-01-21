@@ -82,7 +82,7 @@ profileTypeRequired	Profile Type Is required
 invoiceRequired	Invoice Is required
 invalidSaleInvoiceAmount	total must equal Private Invoice total
 invalidInvoice	Not valid invoice ID
-invalidInvoiceAmount	Invoice Amount [XXX] should equal Transfer Amount [YYY]
+invalidInvoiceAmount	Invoice Amount [XXX] should equal to Confirmation Amount [YYY]
 amountExceedsLimit	Amount exceeds allowed limit For XXX days
 salesRecieptRequired	Sales Receipt is required
 agreementRequired	Agreement URL Is missing
