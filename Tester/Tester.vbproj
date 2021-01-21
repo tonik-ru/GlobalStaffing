@@ -210,10 +210,6 @@
       <Project>{debb5ae5-46f3-425a-a3e6-4ea8be8fb0ca}</Project>
       <Name>RightsignatureApi</Name>
     </ProjectReference>
-    <ProjectReference Include="..\SendWyreApi\SendWyreApi.csproj">
-      <Project>{607db37b-1f38-42fc-a765-cf232e487695}</Project>
-      <Name>SendWyreApi</Name>
-    </ProjectReference>
     <ProjectReference Include="..\SumSub\SumSub.csproj">
       <Project>{2B84201D-5BE5-4278-8244-2C368E2B8870}</Project>
       <Name>SumSub</Name>
