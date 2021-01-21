@@ -13,7 +13,7 @@ namespace PaymentGateway.Models
             CreateDate = dataRow.Field<DateTime?>("createDate");
             OrderID = dataRow.Field<string>("orderID");
 
-            ConfirmStatus = dataRow.Field<int?>("confirmStatus");
+            ConfirmStatus = dataRow.Field<byte?>("confirmStatus");
             ConfirmReason = dataRow.Field<string>("confirmReason");
             ConfirmDate = dataRow.Field<DateTime?>("confirmDate");
 
@@ -54,7 +54,7 @@ namespace PaymentGateway.Models
         public int? CustomerID { get; set; }
         public DateTime? CreateDate { get; set; }
         public string OrderID { get; set; }
-        public int? ConfirmStatus { get; set; }
+        public byte? ConfirmStatus { get; set; }
         public string ConfirmReason { get; set; }
         public DateTime? ConfirmDate { get; set; }
         public string OrderStatus { get; set; }

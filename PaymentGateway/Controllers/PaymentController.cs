@@ -61,7 +61,7 @@ namespace PaymentGateway.Controllers
         public CreateChargeResponse CreateCharge(ChargeRequest req)
         {
             if (!ModelState.IsValid)
-                throw new ApplicationException("Model is not valid");
+                throw new ApplicationException($"Model is not valid. [{string.Join("; ", ModelState.Values.SelectMany(x => x.Errors).Select(x => x.ErrorMessage))}]");
 
             try
             {
@@ -117,7 +117,7 @@ namespace PaymentGateway.Controllers
 
                 var reservationResp = c.CreateWalletOrderReservation(reservationReq).GetAwaiter().GetResult();
                 if (string.IsNullOrEmpty(reservationResp.Reservation))
-                    throw new Exception("Empty Reservation");
+                    throw new ApplicationException("Empty Reservation");
 
                 VaultClient.IStorageKey ccKey = null;
                 if (merchantCC.CCId == null)
@@ -150,6 +150,10 @@ namespace PaymentGateway.Controllers
                     new CreateChargeResponse { ChargeId = 0, IsSuccessful = false };
                 return r;
             }
+            catch (ApplicationException)
+            {
+                throw;
+            }
             catch (Exception e)
             {
                 System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
@@ -178,7 +182,7 @@ namespace PaymentGateway.Controllers
                     clientCCOrder.PopulateClientCCOrder(dt.Rows[0]);
 
                     if (!string.IsNullOrEmpty(clientCCOrder.TransferID))
-                        throw new Exception("Order already settled!");
+                        throw new ApplicationException("Order already settled!");
 
                     #endregion
 
@@ -221,7 +225,7 @@ namespace PaymentGateway.Controllers
                     var processCardResponse = c.ProcessCard(processCardRequest).GetAwaiter().GetResult();
                     DbManager.SpSaveMerchantOrder(req.ChargeId, customerId, confirmStatus: (int)OrderStatus.Submitted);
                     if (!string.IsNullOrEmpty(processCardResponse.ErrorMessage?.ToString()))
-                        throw new Exception($"Process Card Failed. Message [{processCardResponse.ErrorMessage}]");
+                        throw new ApplicationException($"Process Card Failed. Message [{processCardResponse.ErrorMessage}]");
 
                     DbManager.SpSaveMerchantOrder(req.ChargeId, customerId, confirmStatus: (int)OrderStatus.Confirmed);
                     bool orderAccepted = false;
@@ -259,7 +263,11 @@ namespace PaymentGateway.Controllers
                     #endregion
                 }
                 else
-                    throw new Exception($"ChargeID [{req.ChargeId}] not found!");
+                    throw new ApplicationException($"ChargeID [{req.ChargeId}] not found!");
+            }
+            catch (ApplicationException)
+            {
+                throw;
             }
             catch (Exception e)
             {
@@ -288,13 +296,16 @@ namespace PaymentGateway.Controllers
                 var r = new CreateRefundResponse() { RefundResponse = "Refunded", IsSuccessful = true };
                 return r;
             }
+            catch (ApplicationException)
+            {
+                throw;
+            }
             catch (Exception e)
             {
                 System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
                     $"{DateTime.Now} - CreateRefund Error\r\n{e}\r\n");
                 throw;
-            }
-           
+            }           
         }
 
 
@@ -304,7 +315,7 @@ namespace PaymentGateway.Controllers
         public GetDataResponse GetData(GetDataRequest req)
         {
             if (!req.ClientId.Contains('.'))
-                throw new Exception("Invalid id");
+                throw new ApplicationException("Invalid id");
 
             try
             {
@@ -324,13 +335,16 @@ namespace PaymentGateway.Controllers
 
                 return new GetDataResponse { ErrorMessage = "No data found", IsSuccessful = false };
             }
+            catch (ApplicationException)
+            {
+                throw;
+            }
             catch (Exception e)
             {
                 System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
                     $"{DateTime.Now} - GetData Error\r\n{e}\r\n");
                 throw;
             }
-           
         }
 
         [Route("api/Payment/SetData")]
@@ -339,7 +353,7 @@ namespace PaymentGateway.Controllers
         public SetDataResponse SetData(SetDataRequest req)
         {
             if (!ModelState.IsValid)
-                throw new ApplicationException("Model is not valid");
+                throw new ApplicationException($"Model is not valid. [{string.Join("; ", ModelState.Values.SelectMany(x => x.Errors).Select(x => x.ErrorMessage))}]");
 
             try
             {
@@ -400,6 +414,10 @@ namespace PaymentGateway.Controllers
                     new SetDataResponse { IsSuccessful = false };
                 return r;
             }
+            catch (ApplicationException)
+            {
+                throw;
+            }
             catch (Exception e)
             {
                 System.IO.File.AppendAllText(@"C:\log\PaymentGatewayError.txt",
@@ -407,6 +425,5 @@ namespace PaymentGateway.Controllers
                 throw;
             }
         }
-
     }
 }
