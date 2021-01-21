@@ -123,7 +123,7 @@ Public Class SiteMaster
                 If(IsSuperUser, "<a href='/Reserves'>Reserves</a>", "") &
                 If(IsSuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
                 If(IsSuperUser, "<a href='/Proxies'>Proxies</a>", "") &
-                If(IsSuperUser, "<a href='/kyc'>Compliance</a>", "") &
+                "<a href='/kyc'>Compliance</a>" &
                 If(IsSuperUser, "</div>", "")
                 Dim userAction As String = "<a href='javascript:void(0)' id='hdrCompanySwitch' class='userHdr_switch dif flex-hc' data-customers-count='" & customersCount & "' data-hover='gsContextMenu' data-disable-click data-open-pos='right' data-hover-search data-url='/api/Site/usersAvailableCompanies' data-width='300' >" &
                                                 "<span class='df'><span class='userHdr_icon'><svg class='icon-user-mini svg-15'><use xlink:href='/content/icons/icons.svg#icon-user-mini'></use></svg></span>" &
@@ -303,8 +303,8 @@ Public Class SiteMaster
                         If AllowUsers Then
                             headerHTML.Append("                 <a class= 'dropdown-item' href='/NewCustomer'>New Customer</a>")
                         End If
+                        headerHTML.Append("                 <a class= 'dropdown-item' href='/KYC'>Compliance</a>")
                         If IsSuperUser Then
-                            headerHTML.Append("                 <a class= 'dropdown-item' href='/KYC'>Compliance</a>")
                             headerHTML.Append("                 <a class= 'dropdown-item' href='/Reserves'>Reserves</a>")
                             headerHTML.Append("                 <a class= 'dropdown-item' href='Exchanges'>Exchanges</a>")
                         End If

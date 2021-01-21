@@ -687,21 +687,10 @@ Public Class PendingTransactionHandler
                                         pl.Add(New SqlParameter("@parentTransactionID", T.id))
                                         Dim iaDT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestTransaction", pl.ToArray).ConfigureAwait(False)
                                         If iaDT.Rows.Count > 0 Then
-                                            If iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Complete Then
-                                                'forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
-                                                T.txID = iaDT.Rows(0)("txID").ToString()
-                                                pList.Add(New SqlParameter("@txID", T.txID))
-                                                T.toAmount = iaDT.Rows(0)("withdrawAmount")
-                                                T.toAmountFiat = iaDT.Rows(0)("withdrawAmountFiat")
-                                                amount = T.toAmount
-                                                newConfirmStatus = eTransactionStatus.Complete
-
-                                            ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
-                                                pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
-                                                newConfirmStatus = eTransactionStatus.Cancelled
-                                            End If
+                                            newConfirmStatus = eTransactionStatus.Processing
                                         Else
                                             Await InsertInvestTransaction(T, Wfrom, eInvestTransactionType.Withdrawal).ConfigureAwait(False) ' withdrawal
+                                            newConfirmStatus = eTransactionStatus.Processing
                                         End If
                                     End If
                                 End If
@@ -720,18 +709,10 @@ Public Class PendingTransactionHandler
                                         pl.Add(New SqlParameter("@parentTransactionID", T.id))
                                         Dim iaDT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestTransaction", pl.ToArray).ConfigureAwait(False)
                                         If iaDT.Rows.Count > 0 Then
-                                            If iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Complete Then
-                                                'forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
-                                                newConfirmStatus = eTransactionStatus.Complete
-                                                T.txID = iaDT.Rows(0)("txID").ToString()
-                                                pList.Add(New SqlParameter("@txID", T.txID))
-
-                                            ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
-                                                pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
-                                                newConfirmStatus = eTransactionStatus.Cancelled
-                                            End If
+                                            newConfirmStatus = eTransactionStatus.Processing
                                         Else
                                             Await InsertInvestTransaction(T, Wto, eInvestTransactionType.Deposit).ConfigureAwait(False) ' withdrawal
+                                            newConfirmStatus = eTransactionStatus.Processing
                                         End If
                                     End If
                                 End If
@@ -1075,14 +1056,54 @@ Public Class PendingTransactionHandler
     Private Async Function ProcessStep4(T As Transaction) As Task(Of Boolean)
         SubTask.Enter("ProcessStep4")
         Try
-
             'check wallet/wallet completion
             Dim pList As New List(Of SqlParameter)
 
+            Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Processing
             Dim resetCache As Boolean = False
-            Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
             Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
-            Dim newConfirmStatus As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
+            Dim Wfrom = FindWallet(T.fromAddress)
+            Dim Wto = FindWallet(T.toAddress)
+            If Wto.typeID = GlobalStaffing.eAccountType.InterestWalet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet Then
+                Dim pl As New List(Of SqlParameter)
+                pl.Add(New SqlParameter("@customerID", CustomerID))
+                pl.Add(New SqlParameter("@type", If(Wto.typeID = eAccountType.InterestWalet, eInvestTransactionType.Deposit, eInvestTransactionType.Withdrawal))) ' to interestWallet from IncomeWallet
+                pl.Add(New SqlParameter("@parentTransactionID", T.id))
+                Dim iaDT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestTransaction", pl.ToArray).ConfigureAwait(False)
+                If iaDT.Rows.Count > 0 Then
+                    If iaDT.Rows(0)("typeID") = eInvestTransactionType.Deposit Then
+                        If iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Complete Then
+                            'forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
+                            newConfirmStatus = eTransactionStatus.Complete
+                            T.txID = iaDT.Rows(0)("txID").ToString()
+                            pList.Add(New SqlParameter("@txID", T.txID))
+
+                        ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
+                            pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
+                            newConfirmStatus = eTransactionStatus.Cancelled
+                        End If
+                    Else  'withdrawal
+                        If iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Complete Then
+                            'forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
+                            T.txID = iaDT.Rows(0)("txID").ToString()
+                            T.toAmount = iaDT.Rows(0)("withdrawAmount")
+                            T.toAmountFiat = iaDT.Rows(0)("withdrawAmountFiat")
+                            pList.Add(New SqlParameter("@txID", T.txID))
+                            pList.Add(New SqlParameter("@toAmount", T.toAmount))
+                            pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
+                            newConfirmStatus = eTransactionStatus.Complete
+
+                        ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
+                            pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
+                            newConfirmStatus = eTransactionStatus.Cancelled
+                        End If
+                    End If
+
+                End If
+            Else
+                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
+            End If
+
             'If newConfirmStatus = eTransactionStatus.Processing AndAlso Not coin.isBtcBlockchain AndAlso (Now - T.sendTxDate).TotalMinutes > 2 Then
             '    Dim Wfrom = FindWallet(T.fromAddress)
             '    Dim newTxID = Await AdjustGasPriceAsync(CN, T.txID, T, 0, 0, 0, Wfrom.address, Wfrom.PrivateKey, Wfrom.SignerKey, T.toAddress, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), False, Nothing).ConfigureAwait(False)
@@ -1093,10 +1114,13 @@ Public Class PendingTransactionHandler
             'End If
             If newConfirmStatus <> eTransactionStatus.Processing Then
                 Dim detail = T.Details.LastOrDefault(Function(x) String.Compare(x.txID, T.txID, True) = 0)
-                Await SaveTransactionDetailStatus(CN, newConfirmStatus, detail)
+                If detail IsNot Nothing Then
+                    Await SaveTransactionDetailStatus(CN, newConfirmStatus, detail)
+                End If
             End If
 
             If T.fromCoinCode = T.toCoinCode Then
+
                 If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax AndAlso newConfirmStatus = eTransactionStatus.Complete Then
                     If coin.isEthBlockchain Then
                         Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
@@ -1115,6 +1139,7 @@ Public Class PendingTransactionHandler
                         If T.type = eTransactionType.ServiceReplenish Then
                             GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, "Fee Escrow Replenishment", FormatCurrency(T.fromAmountFiat))
                         Else
+                            Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
                             GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, P.Name, FormatCurrency(T.fromAmountFiat))
                         End If
                     Catch ex As Exception

@@ -160,7 +160,7 @@ Public Class KYC
         If SubmitDate > DateTime.MinValue Then params.Add(New SqlParameter("@submitDate", SubmitDate))
         params.Add(New SqlParameter("@rejectMessage", RejectMessage))
         params.Add(New SqlParameter("@RejectRequest", RejectRequest))
-        params.Add(New SqlParameter("@dob", Dob))
+        If Dob > #1/1/1900# Then params.Add(New SqlParameter("@dob", Dob))
         params.Add(New SqlParameter("@ssn", SSN))
         params.Add(New SqlParameter("@ssnID", SsnID))
         params.Add(New SqlParameter("@countryCode", CountryCode))

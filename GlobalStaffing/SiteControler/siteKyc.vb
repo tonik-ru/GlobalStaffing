@@ -1092,7 +1092,7 @@ Public Class siteKyc
         If type = "alert" Then
             Dim DS As DataSet = SessionBasket.MonitorAlerts(id)
             For Each ruleID As Integer In Split(ruleIDs, ",").Select(Function(x) Val(x))
-                Dim R As DataRow = DS.Tables("Rule").Select("id = " & ruleID)(0)
+                Dim R As DataRow = DS.Tables("Rule").Select("ruleid = " & ruleID)(0)
                 Dim rows As DataRow() = R.GetChildRows("Transactions")
 
                 R("reviewDate") = Now
