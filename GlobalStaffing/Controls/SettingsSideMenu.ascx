@@ -10,7 +10,7 @@
         <span class="switch_tab_s_title">Account Settings</span>
         <a class="switch_tab h-primary" id="lnkBilling" href="/Billing" runat="server" data-id="billing"><svg class="icon-invest svg-18 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-invest"></use></svg>Billing</a>
         <a class="switch_tab h-primary" id="lnkAccounting" data-id="accounting" runat="server"><svg class="icon-table svg-20 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-table"></use></svg>Accounting</a>
-        <a class="switch_tab h-primary" id="lnkGateway" data-id="gateway" runat="server"><svg class="icon-table svg-20 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-table"></use></svg>Processing Gateway</a>
+        <a class="switch_tab h-primary" id="lnkGateway" data-id="gateway" runat="server"><svg class="icon-sce-cart2 svg-20 mr-1""><use xlink:href="/Content/icons/icons.svg#icon-sce-cart2"></use></svg>Processing Gateway</a>
         <a class="switch_tab h-primary" id="lnkKYC" runat="server" href="/Verify/Personal"><svg class="icon-check svg-20 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg>Account Verification</a>
     </div>
 

@@ -862,7 +862,7 @@
 
                                                     <div class="form_regular fl cb mb0 mp0">
                                                         <div class="form-group">
-                                                            <label for="cboWalletType" class="db mb-3 h6">Wallet</label>
+                                                            <label for="cboWalletType" class="db mb-3 h6 t-6">Wallet</label>
                                                             <div class="form-group row">
                                                                 <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                                                 <div class="col-9">
@@ -895,7 +895,7 @@
 
                                                     <div class="form_regular fl cb mb0 mp0">
                                                         <div class="form-group">
-                                                            <label for="cboExType" class="db mb-3 h6">Exchange</label>
+                                                            <label for="cboExType" class="db mb-3 h6 t-6">Exchange</label>
                                                             <div class="form-group row">
                                                                 <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                                                 <div class="col-9">
@@ -903,7 +903,7 @@
                                                                 </div>
                                                             </div>
                                                             <div class="form-group row">
-                                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
+                                                                <label for="txtWalletFee" class="col-sm-3 t-6 col-form-label">Amount:</label>
                                                                 <div class="col-9">
                                                                     <asp:TextBox ID="txtExFee" runat="server" CssClass="form-control"></asp:TextBox>
                                                                 </div>
@@ -927,7 +927,7 @@
 
                                                     <div class="form_regular fl cb mb0 mp0">
                                                         <div class="form-group">
-                                                            <label for="cboAnonymous" class="db mb-3 h6">Anonymous</label>
+                                                            <label for="cboAnonymous" class="db mb-3 h6 t-6">Anonymous</label>
                                                             <div class="form-group row">
                                                                 <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                                                 <div class="col-9">
@@ -959,7 +959,7 @@
 
                                                     <div class="form_regular fl cb mb0 mp0">
                                                         <div class="form-group">
-                                                            <label for="cboWithdrawCoinbase" class="db mb-3 h6">Coinbase Withdrawal</label>
+                                                            <label for="cboWithdrawCoinbase" class="db mb-3 h6 t-6">Coinbase Withdrawal</label>
                                                             <div class="form-group row">
                                                                 <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                                                 <div class="col-9">
@@ -991,7 +991,7 @@
 
                                                     <div class="form_regular fl cb mb0 mp0">
                                                         <div class="form-group">
-                                                            <label for="cboWithdrawCoinbase" class="db mb-3 h6">Sendwyre Withdrawal USDC</label>
+                                                            <label for="cboWithdrawCoinbase" class="db mb-3 h6 t-6">Sendwyre Withdrawal USDC</label>
                                                             <div class="form-group row">
                                                                 <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                                                 <div class="col-9">
@@ -1023,7 +1023,7 @@
 
                                                     <div class="form_regular fl cb mb0 mp0">
                                                         <div class="form-group">
-                                                            <label for="cboWithdrawSWoth" class="db mb-3 h6">Sendwyre Withdrawal Other</label>
+                                                            <label for="cboWithdrawSWoth" class="db mb-3 h6 t-6">Sendwyre Withdrawal Other</label>
                                                             <div class="form-group row">
                                                                 <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                                                 <div class="col-9">
@@ -1055,7 +1055,7 @@
 
                                                     <div class="form_regular fl cb mb0 mp0">
                                                         <div class="form-group">
-                                                            <label for="cboCard" class="db mb-3 h6">Card</label>
+                                                            <label for="cboCard" class="db mb-3 h6 t-6">Card</label>
                                                             <div class="form-group row">
                                                                 <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                                                 <div class="col-9">
