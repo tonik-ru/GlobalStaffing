@@ -94,6 +94,8 @@ Public Class Customer
     Public Property AvgPayment As Decimal
     Public Property GiftCardCount As Integer
     Public Property GiftCardTotal As Decimal
+    Public Property MerchantApiKey As String
+    Public Property MerchantApiSecret As String
 
     Public Property kycBlockReason As String
     Public Property kycBlockLevel As Integer
@@ -185,7 +187,9 @@ Public Class Customer
             .BackupWalletBTC = R("backupWalletBTC").ToString
             .MaxEthGasPrice = Common.ConvertDecimal(R("maxEthGasPrice"))
             .DefaultLanguage = If(R("language").ToString = "", "en", R("language").ToString)
-            .businessAccountType = Common.ConvertInteger(R("businessAccountType"))
+            .BusinessAccountType = Common.ConvertInteger(R("businessAccountType"))
+            .MerchantApiKey = Common.ConvertInteger(R("MerchantApiKey"))
+            .MerchantApiSecret = Common.ConvertInteger(R("MerchantApiSecret"))
 
             If R.Table.Columns.Contains("PreferedCustomer") Then
                 .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer"))

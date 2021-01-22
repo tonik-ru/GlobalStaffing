@@ -1064,7 +1064,7 @@ Public Class PendingTransactionHandler
             Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
             Dim Wfrom = FindWallet(T.fromAddress)
             Dim Wto = FindWallet(T.toAddress)
-            If Wto.typeID = GlobalStaffing.eAccountType.InterestWalet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet Then
+            If Wto IsNot Nothing AndAlso Wfrom IsNot Nothing AndAlso (Wto.typeID = GlobalStaffing.eAccountType.InterestWalet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet) Then
                 Dim pl As New List(Of SqlParameter)
                 pl.Add(New SqlParameter("@customerID", CustomerID))
                 pl.Add(New SqlParameter("@type", If(Wto.typeID = eAccountType.InterestWalet, eInvestTransactionType.Deposit, eInvestTransactionType.Withdrawal))) ' to interestWallet from IncomeWallet

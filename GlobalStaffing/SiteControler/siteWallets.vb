@@ -1178,12 +1178,18 @@ Public Class siteWallets
     End Function
 
     Public Shared Function GetRecent(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(GetRecentTransactions)
+        res.Content = New StringContent(js.Serialize(GetRecentTransactions), Encoding.UTF8, "application/json")
         Return res
     End Function
 
-    Public Shared Function GetRecentTransactions() As String
+    Public Shared Function GetRecentTransactions() As Dictionary(Of String, Object)
+        Dim output As New Dictionary(Of String, Object)
+        Dim transactions As New List(Of DataItem)
+
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         Dim html As New StringBuilder
@@ -1272,6 +1278,11 @@ Public Class siteWallets
                     "               </td>" &
                     "           </tr>")
 
+                transactions.Add(New DataItem With {
+                            .ID = R("id"),
+                            .Value = CDate(R("createDate")),
+                            .Value2 = If(pending, "pending", If(R("confirmStatus").ToString() = "3", "cancelled", "complete"))
+                })
             Next
         End If
 
@@ -1283,6 +1294,8 @@ Public Class siteWallets
         End If
         html.Append("</div>") 'end grid_regular
 
-        Return html.ToString
+        output.Add("html", html.ToString)
+        output.Add("list", transactions)
+        Return output
     End Function
 End Class

@@ -3465,6 +3465,66 @@ Public Class SessionBasket
         End Select
         Return output
     End Function
+
+    Public Shared Property MerchantSettings(CustomerID As Long) As MerchantSettings
+        Get
+            Dim key As String = "merchantSettings" & CustomerID
+
+            Dim output As MerchantSettings = Nothing
+
+            output = CType(Web.HttpContext.Current.Items(key), MerchantSettings)
+            If output IsNot Nothing Then
+                Return output
+            End If
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), MerchantSettings)
+
+            If output Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim CN As SqlConnection = SessionBasket.CN
+
+                        Using CN
+                            Dim params As New List(Of SqlParameter)
+                            params.Add(New SqlParameter("@customerID", CustomerID))
+                            Dim DT = DB.ExecuteDT(CN, "spGetMerchantSettings", Nothing)
+
+                            output = New MerchantSettings(DT.Rows(0))
+
+                            cache.Insert(key, output, New CreatePolicy(60, True), True, False)
+                        End Using
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    output = CType(PollForCachedObj(key), MerchantSettings)
+                Catch ex As Exception
+                    Throw New Exception("Error getting MerchantSettings", ex)
+                End Try
+            End If
+
+            Web.HttpContext.Current.Items(key) = output
+            Return output
+        End Get
+        Set(value As MerchantSettings)
+            Dim key As String = "merchantSettings" & CustomerID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+            If value Is Nothing Then
+                cache.Remove(key)
+                Web.HttpContext.Current.Items(key) = Nothing
+            Else
+                cache.Insert(key, value, New CreatePolicy(60, True), True, False)
+            End If
+        End Set
+    End Property
+
     Public Shared Property TransactionCancelPending(TransactionID As Integer) As Boolean
         Get
             Dim key As String = "transactionCancel" & TransactionID

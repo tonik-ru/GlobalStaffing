@@ -543,6 +543,21 @@ Public Class SiteController
     Public Function usersUserLookup() As HttpResponseMessage
         Return SafeFunction(Function() siteUsers.UserLookup(Request))
     End Function
+
+    <HttpPost> <ActionName("usersGenerateMerchantAPI")>
+    Public Function usersGenerateMerchantAPI() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.GenerateMerchantAPI(Request))
+    End Function
+
+    <HttpPost> <ActionName("usersPrepareMerchantCard")>
+    Public Function usersPrepareMerchantCard() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.PrepareMerchantCard(Request))
+    End Function
+
+    <HttpPost> <ActionName("usersSaveMerchantCard")>
+    Public Function usersSaveMerchantCard() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.SaveMerchantCard(Request))
+    End Function
 #End Region
 
 

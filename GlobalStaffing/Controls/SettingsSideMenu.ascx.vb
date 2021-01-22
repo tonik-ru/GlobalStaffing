@@ -6,13 +6,14 @@
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
 
         Dim U As User = SessionBasket.CurrentVisitor.User
-        If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
-            lnkUsers.Visible = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
-            lnkBilling.Visible = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowTransfer OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
+        Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        If U IsNot Nothing AndAlso C IsNot Nothing Then
+            lnkUsers.Visible = C.Permission?.AllowUsers OrElse U.SuperUser
+            lnkBilling.Visible = C.Permission?.AllowTransfer OrElse U.SuperUser
 
-            lnkCustomer.Visible = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
+            lnkCustomer.Visible = C.MasterUserID = U.ID OrElse U.SuperUser
             lnkNotify.Visible = True
-            lnkGateway.Visible = SessionBasket.CurrentVisitor.ActiveCustomer.BusinessAccountType > 0 OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
+            lnkGateway.Visible = C.MasterUserID = U.ID AndAlso (C.BusinessAccountType > 0 OrElse U.SuperUser)
         Else
             lnkUsers.Visible = False
             lnkBilling.Visible = False

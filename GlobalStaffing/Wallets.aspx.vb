@@ -79,7 +79,7 @@ Public Class Wallets
 
                 html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-5'>")
                 If isMobile = False Then ' mobile recent view loads with ajax request walletGetRecent
-                    html.Append(siteWallets.GetRecentTransactions)
+                    html.Append(siteWallets.GetRecentTransactions("html"))
                 End If
 
                 If SessionBasket.CurrentTheme("").ProfitShareFriendAmount > 0 OrElse SessionBasket.CurrentTheme("").ProfitShareCustomerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
