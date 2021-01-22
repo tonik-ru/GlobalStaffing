@@ -1126,7 +1126,19 @@
         });
     }
 
+    function merchNewSecret() {
+        executePost({
+            send: [{ action: "merchNewSecret" }],
+            data: "",
+            success: [{ "merchSecretReturn": "data" }]
+        });
+    }
+
     function merchAPIReturn(data) {
+        alert(data);
+    }
+
+    function merchSecretReturn(data) {
         alert(data);
     }
 
