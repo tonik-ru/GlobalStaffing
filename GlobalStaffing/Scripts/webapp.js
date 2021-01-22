@@ -4731,6 +4731,7 @@ function clipBoard(x) {
         var saveVal = x.value;
         x.value = langdict.gl_clipboardSuccess;
         x.classList.add("copied");
+        $(".qtip").remove();
         setTimeout(function () {
             x.value = saveVal;
             x.classList.remove("copied");
@@ -4749,6 +4750,7 @@ function copyTextToClipboard(obj, text) {
     navigator.clipboard.writeText(text).then(function () {
         obj.setAttribute("data-cliptext", langdict.gl_clipboardSuccess)
         obj.classList.add("clipCopied");
+        $(".qtip").remove();
         setTimeout(function () {
             obj.classList.remove("clipCopied");
             obj.blur();

@@ -480,7 +480,12 @@
                                                     </div>
                                                     <div class="form-group">
                                                         <label for="txtAPISecret"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Key") %>:</label>
-                                                        <asp:TextBox ID="txtAPISecret" runat="server" CssClass="form-control" ReadOnly="True" ClientIDMode="Static"></asp:TextBox>
+                                                        <div class="input-group mb-3 btn-combo">
+                                                            <asp:TextBox ID="txtAPISecret" runat="server" CssClass="form-control" ReadOnly="True" ClientIDMode="Static"></asp:TextBox>
+                                                            <div class="input-group-append">
+                                                                <button id="btnMerchAPICopy" data-tooltip="Copy" type="button" onclick="copyTextToClipboard(this,'SECRET KEY')" class="btn btn-default btn-icon"><svg class="icon-files"><use xlink:href="/content/icons/icons.svg#icon-files"></use></svg>&nbsp;</button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                     <div class="form-group">
                                                         <a href="javascript:void(0)" class="btn btn-primary" onclick="merchNewApi()">Generate New API</a>
@@ -616,71 +621,73 @@
                                             <a href="javascript:void(0)" class="switch_tab_sub_mobTitle">Fee Settings</a>
                                             <div class="switch_tab_box_inr">
                                                 <div id="gfee" class="switch_tab_box" >
-                                                    <h5 class="db mb-4">Reserve</h5>
-                                                    <div class="row med">
-                                                        <div class=" col-8 col-md-6" runat="server">
-                                                            <div class="form-group" data-switch="state">
-                                                                <label for="txtGatewayReserveD">Reserve $:</label>
-                                                                <asp:TextBox ID="txtGatewayReserveD" runat="server" CssClass="form-control req" ClientIDMode="Static" TextMode="Number"></asp:TextBox>
 
-                                                                <label for="txtGatewayReserveP">Reserve %:</label>
-                                                                <asp:TextBox ID="txtGatewayReserveP" runat="server" CssClass="form-control req" ClientIDMode="Static" TextMode="Number"></asp:TextBox>
-                                                            </div>
+                                                    <div class="form_regular fl cb mb0 mp0">
+                                                        <h5 class="db mb-4">Reserve</h5>
+                                                        <div class="form-group">
+                                                            <label for="txtGatewayReserveD">Reserve $:</label>
+                                                            <asp:TextBox ID="txtGatewayReserveD" runat="server" data-format="currency" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                                         </div>
-                                                        <div class=" col-4 col-md-6">
-                                                            <div class="form-group" data-switch="postal">
-                                                                <label for="txtGatewayDaysHold">Days Hold:</label>
-                                                                <asp:TextBox ID="txtGatewayDaysHold" runat="server" CssClass="form-control req" ClientIDMode="Static" TextMode="Number"></asp:TextBox>
-                                                            </div>
+                                                        <div class="form-group">
+                                                            <label for="txtGatewayReserveP">Reserve %:</label>
+                                                            <asp:TextBox ID="txtGatewayReserveP" runat="server" CssClass="form-control req" ClientIDMode="Static" TextMode="Number"></asp:TextBox>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label for="txtGatewayDaysHold">Days Hold:</label>
+                                                            <asp:TextBox ID="txtGatewayDaysHold" runat="server" CssClass="form-control req" ClientIDMode="Static" TextMode="Number"></asp:TextBox>
+                                                        </div>            
+                                                        <br>
+
+                                                        <h5 class="db mb-4">Charge Fees</h5>
+                                                        <div class="form-group">
+                                                            <label for="txtGatewayCCLocalSwipeFee">CC Local Swipe %:</label>
+                                                            <asp:TextBox ID="txtGatewayCCLocalSwipeFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label for="txtGatewayCCInterSwipeFee">CC Inter Swipe %:</label>
+                                                            <asp:TextBox ID="txtGatewayCCInterSwipeFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label for="txtGatewayDebitLocalSwipeFee">Debit Local Swipe %:</label>
+                                                            <asp:TextBox ID="txtGatewayDebitLocalSwipeFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label for="txtGatewayDebitInterSwipeFee">Debit Inter Swipe %:</label>
+                                                            <asp:TextBox ID="txtGatewayDebitInterSwipeFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label for="txtGatewayCardKeyedSwipeFee">Card Keyed %:</label>
+                                                            <asp:TextBox ID="TextBox1" runat="server" CssClass="form-control"></asp:TextBox>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label for="txtGatewayApplePayLocalFee">Applepay Local %:</label>
+                                                            <asp:TextBox ID="txtGatewayApplePayLocalFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label for="txtGatewayApplePayInterFee">Applepay Inter %:</label>
+                                                            <asp:TextBox ID="txtGatewayApplePayInterFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label for="txtGatewayTransactionFee">Transaction $:</label>
+                                                            <asp:TextBox ID="txtGatewayTransactionFee" runat="server" CssClass="form-control" data-format="currency"></asp:TextBox>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label for="txtGatewayMinMonthlyFee">Min Monthly $:</label>
+                                                            <asp:TextBox ID="txtGatewayMinMonthlyFee" runat="server" CssClass="form-control" data-format="currency"></asp:TextBox>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label for="txtGatewayChargebackFee">Chargeback $:</label>
+                                                            <asp:TextBox ID="txtGatewayChargebackFee" runat="server" CssClass="form-control" data-format="currency"></asp:TextBox>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label for="txtGatewayRetrievalFee">Retrieval $:</label>
+                                                            <asp:TextBox ID="txtGatewayRetrievalFee" runat="server" CssClass="form-control" data-format="currency"></asp:TextBox>
                                                         </div>
                                                     </div>
-
-                                                    <h5 class="db mb-4">Charge Fees</h5>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayCCLocalSwipeFee">CC Local Swipe %:</label>
-                                                        <asp:TextBox ID="txtGatewayCCLocalSwipeFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayCCInterSwipeFee">CC Inter Swipe %:</label>
-                                                        <asp:TextBox ID="txtGatewayCCInterSwipeFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayDebitLocalSwipeFee">Debit Local Swipe %:</label>
-                                                        <asp:TextBox ID="txtGatewayDebitLocalSwipeFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayDebitInterSwipeFee">Debit Inter Swipe %:</label>
-                                                        <asp:TextBox ID="txtGatewayDebitInterSwipeFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayCardKeyedSwipeFee">Card Keyed %:</label>
-                                                        <asp:TextBox ID="TextBox1" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayApplePayLocalFee">Applepay Local %:</label>
-                                                        <asp:TextBox ID="txtGatewayApplePayLocalFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayApplePayInterFee">Applepay Inter %:</label>
-                                                        <asp:TextBox ID="txtGatewayApplePayInterFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayTransactionFee">Transaction $:</label>
-                                                        <asp:TextBox ID="txtGatewayTransactionFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayMinMonthlyFee">Min Monthly $:</label>
-                                                        <asp:TextBox ID="txtGatewayMinMonthlyFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayChargebackFee">Chargeback $:</label>
-                                                        <asp:TextBox ID="txtGatewayChargebackFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayRetrievalFee">Retrieval $:</label>
-                                                        <asp:TextBox ID="txtGatewayRetrievalFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-
+                                                        <hr class="fl cb w100 dt p0 m0">
+                                                        <div class="form_regular fl cb">
+                                                            <input id="butSaveGatewayFee" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save Settings") %>" class="btn btn-primary btn-wide" />
+                                                        </div>
                                                 </div>
                                             </div>
                                         </div>

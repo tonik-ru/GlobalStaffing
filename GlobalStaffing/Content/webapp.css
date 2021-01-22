@@ -461,7 +461,9 @@ input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px
 .form-control.error, input.error, select.error, textarea.error, .gsContextMenu[data-dropdown].error > span, .custom-checkbox.error { border: 2px solid var(--color-danger) !important; }
 .form-control.small-text { font-size:13px;}
 
-.form-group.tiny > label {font-size:80%; line-height:1.2;}
+.form-group:last-of-type { margin-bottom:0;}
+.form-group:last-of-type + .btn { margin-top: 1rem; }
+.form-group.tiny > label { font-size: 80%; line-height: 1.2; }
 .form-group.tiny > .form-control { height: 30px; font-size: .9em; line-height: 21px; }
 
 option.dataUnusable { color: #a7a7a7; font-style: italic; }
