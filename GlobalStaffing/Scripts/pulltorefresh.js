@@ -150,7 +150,7 @@
         }
 
         function _onTouchMove(e) {
-            if (document.body.classList.contains("dragging")) {
+            if (document.body.classList.contains("dragging") || x0('.gsContextMenu.active') || x0('.dashAccountsList.reodering')) {
                 return;
             }
             if (!(_el && _el.ptrElement && _shared.enable)) {

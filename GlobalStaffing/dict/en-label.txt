@@ -565,6 +565,7 @@ New Entity Created	New Entity Created (Payee, Wallet, App, etc)
 User Sign-in	User Sign-in
 Additional SMS Verifications	Additional SMS Verifications
 Outgoing payments	Outgoing payments
+Payment Method	Payment Method
 SMS	SMS
 Customer Information	Customer Information
 Customer Settings	Customer Settings

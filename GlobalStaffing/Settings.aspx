@@ -471,14 +471,24 @@
                                                     <h5 class="db mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "API Information") %></h5>
                                                     <div class="form-group">
                                                         <label for="txtAPIkey"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "API Key") %>:</label>
-                                                        <asp:TextBox ID="txtAPIkey" runat="server" CssClass="form-control" ReadOnly="True"></asp:TextBox>
+                                                        <div class="input-group mb-3 btn-combo">
+                                                            <asp:TextBox ID="txtAPIkey" runat="server" CssClass="form-control" ReadOnly="True" ClientIDMode="Static"></asp:TextBox>
+                                                            <div class="input-group-append">
+                                                                <button id="btnMerchAPICopy" data-tooltip="Copy" type="button" onclick="copyTextToClipboard(this,'API KEY')" class="btn btn-default btn-icon"><svg class="icon-files"><use xlink:href="/content/icons/icons.svg#icon-files"></use></svg>&nbsp;</button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                     <div class="form-group">
                                                         <label for="txtAPISecret"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Key") %>:</label>
-                                                        <asp:TextBox ID="txtAPISecret" runat="server" CssClass="form-control" ReadOnly="True"></asp:TextBox>
+                                                        <asp:TextBox ID="txtAPISecret" runat="server" CssClass="form-control" ReadOnly="True" ClientIDMode="Static"></asp:TextBox>
                                                     </div>
+                                                    <div class="form-group">
+                                                        <a href="javascript:void(0)" class="btn btn-primary" onclick="merchNewApi()">Generate New API</a>
+                                                        <a href="javascript:void(0)" class="btn btn-default" onclick="merchNewSecret()">New Secret Key</a>
+                                                    </div>
+                                                    <br>
 
-                                                    <h5 class="db mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Billing") %></h5>
+                                                    <h5 class="db mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Billing Information") %></h5>
                                                     <div class="form-group">
                                                         <label for="cboGatewayRefunds"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Refunds") %>:</label>
                                                         <asp:DropDownList ID="cboGatewayRefunds" runat="server" CssClass="form-control" AutoPostBack="True">
@@ -494,57 +504,109 @@
                                                         <asp:DropDownList ID="cboGatewayChargeback" runat="server" CssClass="form-control" AutoPostBack="True">
                                                         </asp:DropDownList>
                                                     </div>
-                                                    <div class="form-group">
-                                                        <label for="cboGatewayCountry"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Country") %>:</label>
-                                                        <asp:DropDownList ID="cboGatewayCountry" runat="server" CssClass="form-control select2-country cboCountry req" onchange="getStates()" ClientIDMode="Static"></asp:DropDownList>
+                                                    <br>
+
+                                                    <h5 class="db mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payment Method") %></h5>
+
+                                                    <div class="">
+                                                        <label class='db t-6 fs90'>Card Information</label>
+                                                        <span class="db"><svg class="icon-card svg-18 mr-1"><use xlink:href="/Content/icons/icons.svg#icon-card"></use></svg> ***** 4111</span>
+                                                        <br>
+                                                        <label class='db t-6 fs90'>Address</label>
+                                                        <span class="db">Jonathan J Czajkowski</span>
+                                                        <span class="db">4883  Horner Street</span>
+                                                        <span class="db">Cuyahoga Falls</span>
+                                                        <span class="db">OH</span>
+                                                        <span class="db">330-945-0609</span>
+                                                            
                                                     </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayFirst"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "First Name") %>:</label>
-                                                        <asp:TextBox ID="txtGatewayFirst" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayLast"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Last Name") %>:</label>
-                                                        <asp:TextBox ID="txtGatewayLast" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayAddress1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 1") %>:</label>
-                                                        <asp:TextBox ID="txtGatewayAddress1" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayAddress2"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 2") %>:</label>
-                                                        <asp:TextBox ID="txtGatewayAddress2" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayCity"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "City") %>:</label>
-                                                        <asp:TextBox ID="txtGatewayCity" runat="server" CssClass="form-control"></asp:TextBox>
-                                                    </div>
-                                                    <div class="row med">
-                                                        <div class=" col-8 col-md-6" id="divGatewayState" runat="server">
-                                                            <div class="form-group" data-switch="state">
-                                                                <label for="cboGatewayState"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "State") %>:</label>
+                                                    <br>
+
+                                                    <a href="javascript:void(0)" class="btn btn-primary" onclick="mercCard()">Add New Card</a>
+                                                    <a href="javascript:void(0)" class="btn btn-danger" onclick="mercCard('remove')">Remove Card</a>
+
+                                                    <div id="mercCardNew" class="dn">
+                                                        <div class="form-group row">
+                                                            <label class='col-sm-12 col-md-3 col-form-label' for="txtGatewayState"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Credit Card") %>:</label>
+                                                            <div class='col-sm-12 col-md-9'>
+                                                                <asp:TextBox ID="txtGatewayCC" runat="server" placeholder="Card Number" CssClass="form-control req"></asp:TextBox>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group row">
+                                                            <label class='col-sm-3 col-form-label' for="txtGatewayState">Expiration Date:</label>
+                                                            <div class='col-sm-12 col-md-9'>
+                                                                <asp:dropdownlist ID="cboCCMonth" runat="server" CssClass="form-control fl cn w49 req"><asp:ListItem>Month</asp:ListItem></asp:dropdownlist>
+                                                                <asp:dropdownlist ID="cboCCYear" runat="server" CssClass="form-control fr cn w49 req"><asp:ListItem>Year</asp:ListItem></asp:dropdownlist>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group row">
+                                                            <label class='col-sm-3 col-form-label' for="txtGatewayState">CVV Code:</label>
+                                                            <div class='col-sm-12 col-md-9'>
+                                                                <asp:TextBox ID="txtCVV" runat="server" placeholder="CVV" CssClass="form-control req"></asp:TextBox>
+                                                            </div>
+                                                        </div>
+
+
+                                                        <div class='form-group row rowSeparatorTitle'><span>Cardholder Information</span></div>
+
+                                                        <div class="form-group row">
+                                                            <label class='col-sm-3 col-form-label' for="cboGatewayCountry"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Country") %>:</label>
+                                                            <div class='col-sm-9'>
+                                                                <asp:DropDownList ID="cboGatewayCountry" runat="server" CssClass="form-control select2-country cboCountry req" onchange="getStates()" ClientIDMode="Static"></asp:DropDownList>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group row">
+                                                            <label class='col-sm-3 col-form-label' for="txtGatewayFirst"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "First Name") %>:</label>
+                                                            <div class='col-sm-9'>
+                                                                <asp:TextBox ID="txtGatewayFirst" runat="server" CssClass="form-control req"></asp:TextBox>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group row">
+                                                            <label class='col-sm-3 col-form-label' for="txtGatewayLast"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Last Name") %>:</label>
+                                                            <div class='col-sm-9'>
+                                                                <asp:TextBox ID="txtGatewayLast" runat="server" CssClass="form-control req"></asp:TextBox>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group row">
+                                                            <label class='col-sm-3 col-form-label' for="txtGatewayAddress1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 1") %>:</label>
+                                                            <div class='col-sm-9'>
+                                                                <asp:TextBox ID="txtGatewayAddress1" runat="server" CssClass="form-control req"></asp:TextBox>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group row">
+                                                            <label class='col-sm-3 col-form-label' for="txtGatewayAddress2"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 2") %>:</label>
+                                                            <div class='col-sm-9'>
+                                                                <asp:TextBox ID="txtGatewayAddress2" runat="server" CssClass="form-control"></asp:TextBox>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group row">
+                                                            <label class='col-sm-3 col-form-label' for="txtGatewayCity"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "City") %>:</label>
+                                                            <div class='col-sm-9'>
+                                                                <asp:TextBox ID="txtGatewayCity" runat="server" CssClass="form-control req"></asp:TextBox>
+                                                            </div>
+                                                        </div>
+                                                         <div class="form-group row" id="divGatewayState" runat="server">
+                                                            <label class='col-sm-3 col-form-label' for="cboGatewayState"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "State") %>:</label>
+                                                            <div class="col-sm-9">
                                                                 <select ID="cboGatewayState" runat="server" Class="form-control req cboState" onchange="selStateUSC(this, 'hGatewayState')"></select>
                                                                 <asp:HiddenField ID="hGatewayState" runat="server" ClientIDMode="Static" />
                                                             </div>
                                                         </div>
-                                                        <div class=" col-4 col-md-6">
-                                                            <div class="form-group" data-switch="postal">
-                                                                <label for="txtGatewayPostalCode"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Postal Code") %>:</label>
+                                                        <div class="form-group row">
+                                                            <label class='col-sm-3 col-form-label' for="txtGatewayPostalCode"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Postal Code") %>:</label>
+                                                            <div class="col-sm-9">
                                                                 <asp:TextBox ID="txtGatewayPostalCode" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                                             </div>
                                                         </div>
-                                                    </div>
-                                                    <div class='form-group row'>
-                                                        <label Class='col-sm-4 col-form-label' for="txtNewMobile"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Phone") %>:</label>
-                                                        <div class='col-sm-8'>
-                                                            <div class="input-group mb-3 accver_verify phoneVerify">
-                                                                <asp:DropDownList ID="cboGatewayPhone" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
-                                                                <asp:TextBox ID="txtGatewayPhone" runat="server" CssClass="form-control" TextMode="SingleLine" onkeydown="phInput(this)" ClientIDMode="static"></asp:TextBox>
+                                                        <div class='form-group row'>
+                                                            <label Class='col-sm-3 col-form-label' for="txtNewMobile"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Phone") %>:</label>
+                                                            <div class='col-sm-9'>
+                                                                <div class="input-group mb-3 phoneVerify">
+                                                                    <asp:DropDownList ID="cboGatewayPhone" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
+                                                                    <asp:TextBox ID="txtGatewayPhone" runat="server" CssClass="form-control" TextMode="SingleLine" onkeydown="phInput(this)" ClientIDMode="static"></asp:TextBox>
+                                                                </div>
                                                             </div>
                                                         </div>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label for="txtGatewayState"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Credit Card") %>:</label>
-                                                        <asp:TextBox ID="txtGatewayCC" runat="server" CssClass="form-control" ReadOnly="True"></asp:TextBox>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1043,6 +1105,29 @@
 
     function confirmResetQ() {
         window.location.href ='/login';
+    }
+
+    function mercCard(arg) {
+        let cFields = x0("#mercCardNew");
+        let popContent = "<form id='frmEdit' data-api='mercCCSave'>" + cFields.innerHTML + "</form>" ;
+        popIt('form', 'widget-form', 600, 'Add New Card', {
+            content: popContent,
+            align: "left",
+            footlink: [{ name: langdict.gl_Confirm, onclick: "popItGenericSave(\"frmEdit\")" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+        });
+
+    }
+
+    function merchNewApi() {
+        executePost({
+            send: [{ action: "merchNewApi" }],
+            data: "",
+            success: [{ "merchAPIReturn": "data" }]
+        });
+    }
+
+    function merchAPIReturn(data) {
+        alert(data);
     }
 
     function verify(flag) {

@@ -10,18 +10,20 @@
 
 :root {
     --text-color: #13171E;
-    --link-color: #2e6bf3;
-    --link-hover-color: #191727;
+    --text-muted: #6A768B;
+    --link-color: #1c60d6;
+    --link-hover-color: #0056b3;
     --color-primary: #FFD527;
     --color-danger: #dc3545;
     --color-success: #28a745;
     --color-warning: #ffc107;
     --color-muted: #6A768B;
     --bg-primary: #FFD527;
-    --bg-primary-text: #191727;
+    --bg-primary-text: white;
     --bg-primary-hover: #191727;
     --bg-primary-hover-text: white;
     --bg-default: #F2F4F6;
+    --bg-default-hover: #e1e3e5;
     --default-wire-border: #e1e3e5;
     --bg-danger-text: white;
     --bg-warning-text: #13171E;
@@ -41,7 +43,7 @@
     --shadow-s: 0px 2px 8px -2px rgba(7, 22, 64, 0.08);
     --shadow-m: 0px 2px 19px -4px rgb(10 27 74 / 8%);
     --shadow-l: 0px 2px 49px -5px rgba(7, 22, 64, 0.12);
-    --border-color :#ced4da;
+    --border-color :#DCE1E8;
     --border-color-light :#e7e7e7;
     --border-radius: 5px;
 } 
@@ -55,39 +57,6 @@ a:hover { color: #191727; }
 
 .form-control:focus { border-color: #fae16b; box-shadow: none; }
 .modRadioCards > input[type="radio"]:checked + label { border-color: #f5d432; }
-
-/* BACKGROUNDS */
-
-/* BORDER */
-.b-primary {border-color: #2e6bf3 !important;}
-
-.btn-glow { box-shadow: 0 4px 14px rgba(213, 186, 71, 0.48); }
-.btn-glow-soft { box-shadow: 0 4px 14px rgba(71, 213, 203,0.20); }
-.btn.black.wire { color: black; border: 2px solid black; background: none; }
-.btn.black.wire:hover { background: black; border-color: black; color: white; }
-.btn-xxs.black.wire, .btn-xxxs.black.wire { border: 1px solid black; }
-.btn-xxs.black.wire:hover, .btn-xxxs.black.wire:hover { border: 1px solid black; }
-.btn-success.wire { color: #28a745; background: none; border: 2px solid #28a745; }
-.btn-success.wire:hover { color: white; background: #28a745; border: 2px solid #28a745; }
-.btn-danger.wire { color: #dc3545; background: none; border: 2px solid #dc3545; }
-.btn-danger.wire:hover { color: white; background: #dc3545; border: 2px solid #dc3545; }
-.btn-primary.wire { color: #191727; background: none; border: 2px solid #191727; }
-.btn-primary.wire:hover { color: white; background: #191727; border: 2px solid #191727; }
-.btn.white.white { color: white; border: 2px solid white; background: none; }
-.btn.white.wire:hover { background: white; border-color: white; color: black; }
-
-.btn-default { background: #F2F4F6; color: #212529; }
-
-.btn-info { background: White; border-color: white; color: #FFD527; box-shadow: 0 4px 7px -2px rgba(0, 0, 0, 0.09); }
-.btn-info:hover, .btn-info:not(:disabled):not(.disabled):active, .btn-info:not(:disabled):not(.disabled).active, .show > .btn-info.dropdown-toggle { color: white; background-color: #FFD527; border-color: #FFD527; }
-
-.btn-primary { color: #191727; background-color: #FFD527; border-color: #FFD527; }
-.btn-primary:not(:disabled):not(.disabled):active, .btn-primary:not(:disabled):not(.disabled).active, .show > .btn-primary.dropdown-toggle { color: #fff; background-color: #191727; border-color: #191727; }
-.btn-primary:hover { color: #fff; background-color: #191727; border-color: #191727; }
-.btn-primary:focus, .btn-primary.focus, .btn-primary:not(:disabled):not(.disabled):active:focus, .btn-primary:not(:disabled):not(.disabled).active:focus, .show > .btn-primary.dropdown-toggle:focus { box-shadow: 0 0 0 0.2rem rgba(210, 205, 169, 0.45); }
-
-.muted { color: #6A768B; }
-.muted > a { color: #6A768B; }
 
 /* states */
 .h-primary:hover, .h-primary.active  { background: #FFD527 !important; color: #191727 !important; }

@@ -500,6 +500,42 @@ Partial Public Class Settings
     Protected WithEvents cboGatewayChargeback As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
+    '''txtGatewayCC control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGatewayCC As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboCCMonth control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboCCMonth As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''cboCCYear control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboCCYear As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtCVV control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtCVV As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''cboGatewayCountry control.
     '''</summary>
     '''<remarks>
@@ -606,15 +642,6 @@ Partial Public Class Settings
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtGatewayPhone As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
-    '''txtGatewayCC control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtGatewayCC As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
     '''divGatewayFees control.

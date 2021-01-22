@@ -4054,67 +4054,70 @@ var transfersCalculate = {
 
                 /* hide selected fromID item from toID dropdown */
                 let xTo = x0(".gsContextMenu[data-update='cboTo']");
-                let xFrom = x0(".gsContextMenu[data-update='cboFrom']");
-                let xToItems = xTo.querySelectorAll(".gs_cm_item");
-                let xFromItems = xFrom.querySelectorAll(".gs_cm_item");
+                if (xTo) {
+                    let xFrom = x0(".gsContextMenu[data-update='cboFrom']");
+                    let xToItems = xTo.querySelectorAll(".gs_cm_item");
+                    let xFromItems = xFrom.querySelectorAll(".gs_cm_item");
 
-                let el_cboFrom = x0("#cboFrom");
-                let cboFromSelected2 = el_cboFrom.options[el_cboFrom.selectedIndex];
-                let selType = cboFromSelected2.getAttribute("data-type");
+                    let el_cboFrom = x0("#cboFrom");
+                    let cboFromSelected2 = el_cboFrom.options[el_cboFrom.selectedIndex];
+                    let selType = cboFromSelected2.getAttribute("data-type");
 
-                xToItems.forEach(function (xToI) {
-                    let xType = xToI.getAttribute("data-type");
-                    if (selType == "3") {
-                        if (xType == "1" || xType == "2") {
-                            xToI.style.display = "";
+                    xToItems.forEach(function (xToI) {
+                        let xType = xToI.getAttribute("data-type");
+                        if (selType == "3") {
+                            if (xType == "1" || xType == "2") {
+                                xToI.style.display = "";
+                            } else {
+                                xToI.style.display = "none";
+                            }
                         } else {
-                            xToI.style.display = "none";
+                            if ((selType != "1" && selType != "2") && xType == "3") {
+                                xToI.style.display = "none";
+                            } else {
+                                xToI.style.display = "";
+                            }
                         }
-                    } else {
-                        if ((selType != "1" && selType != "2") && xType == "3") {
-                            xToI.style.display = "none";
-                        } else {
-                            xToI.style.display = "";
+                    });
+
+                    xFromItems.forEach(function (xFromI) {
+                        xFromI.style.display = "";
+                    });
+
+                    /* clear toID selected dropdown if previosuly selected */
+                    if (element == "fromaccount" || (fID != "" && fID != "0" && tID == "")) {
+
+                        let el_cboTo = x0("#cboTo");
+                        let cboToSelected2 = el_cboTo.options[el_cboTo.selectedIndex];
+                        let selTypeTo = cboToSelected2.getAttribute("data-type");
+
+                        if (xTo) {
+                            let xToItem = xTo.querySelector(".gs_cm_item[value='" + fID + "']");
+                            if (xToItem) { xToItem.style.display = "none" }
                         }
-                    }
-                });
-
-                xFromItems.forEach(function (xFromI) {
-                    xFromI.style.display = "";
-                });
-
-                /* clear toID selected dropdown if previosuly selected */
-                if (element == "fromaccount" || (fID != "" && fID != "0" && tID == "")) {
-
-                    let el_cboTo = x0("#cboTo");
-                    let cboToSelected2 = el_cboTo.options[el_cboTo.selectedIndex];
-                    let selTypeTo = cboToSelected2.getAttribute("data-type");
-
-                    if (xTo) {
-                        let xToItem = xTo.querySelector(".gs_cm_item[value='" + fID + "']");
-                        if (xToItem) { xToItem.style.display = "none" }
-                    }
-                    if (fID == tID) {
-                        el_toID.value = "";
-                        xTo.querySelector(".gs_cm_item.active").classList.remove("active");
-                        xTo.querySelector("span[data-label]").innerHTML = xTo.querySelector("span[data-label]").getAttribute("data-label");
-                    } else if (selTypeTo == "3" && selType != "1" && selType != "2") {
-                        el_cboTo.value = "";
-                        xTo.querySelector(".gs_cm_item.active").classList.remove("active");
-                        xTo.querySelector("span[data-label]").innerHTML = xTo.querySelector("span[data-label]").getAttribute("data-label");
-                    }
-                } else if (element == "toaccount") {
-                    //if (xFrom) {
-                    //    let xFromItem = xFrom.querySelector(".gs_cm_item[value='" + tID + "']");
-                    //    if (xFromItem) { xFromItem.style.display = "none" }
-                    //}
+                        if (fID == tID) {
+                            el_toID.value = "";
+                            xTo.querySelector(".gs_cm_item.active").classList.remove("active");
+                            xTo.querySelector("span[data-label]").innerHTML = xTo.querySelector("span[data-label]").getAttribute("data-label");
+                        } else if (selTypeTo == "3" && selType != "1" && selType != "2") {
+                            el_cboTo.value = "";
+                            xTo.querySelector(".gs_cm_item.active").classList.remove("active");
+                            xTo.querySelector("span[data-label]").innerHTML = xTo.querySelector("span[data-label]").getAttribute("data-label");
+                        }
+                    } else if (element == "toaccount") {
+                        //if (xFrom) {
+                        //    let xFromItem = xFrom.querySelector(".gs_cm_item[value='" + tID + "']");
+                        //    if (xFromItem) { xFromItem.style.display = "none" }
+                        //}
                     
-                    if (fID == tID) {
-                        el_fromID.value = "";
-                        xFrom.querySelector(".gs_cm_item.active").classList.remove("active");
-                        xFrom.querySelector("span[data-label]").innerHTML = xFrom.querySelector("span[data-label]").getAttribute("data-label");
-                    }
-                }           
+                        if (fID == tID) {
+                            el_fromID.value = "";
+                            xFrom.querySelector(".gs_cm_item.active").classList.remove("active");
+                            xFrom.querySelector("span[data-label]").innerHTML = xFrom.querySelector("span[data-label]").getAttribute("data-label");
+                        }
+                    }           
+                }
+
 
                 break;
             case "sendamounttype":
@@ -4893,6 +4896,7 @@ function popIt(type, style, size, title, content, extra, inner) {
         innerPop = true;
     }
     var type = 0;
+    var align = "text-center";
 
     var modal = false;
     if (type != "message") {
@@ -4995,6 +4999,11 @@ function popIt(type, style, size, title, content, extra, inner) {
         if (content.type) {
             type = content.type
         }
+        if (content.align) {
+            if (content.align == "left") {
+                align = "text-left";
+            }
+        }
     }
 
     var pFoot = "<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>" + langdict.gl_Close + "</a>";
@@ -5034,7 +5043,7 @@ function popIt(type, style, size, title, content, extra, inner) {
         overlayBox.setup({
             content: output,
             width: pSize,
-            customclass: "editModule popIt text-center " + cc,
+            customclass: "editModule popIt " + align +" " + cc,
             modal: modal,
             mobileSleek: true,
             onOpen: function () {
@@ -5062,6 +5071,32 @@ function popIt(type, style, size, title, content, extra, inner) {
                 execute({ dataF: onopen });
             }
         });
+    }
+}
+
+function popItGenericSave(form) {
+
+    let fEl = x0("#" + form);
+    let postAPI = "";
+    if (!fEl) { fEl = x0("." + form)}
+
+    if (fEl) {
+        if (validateForm(fEl)) {
+            loading ? loading.classList.add("visible") : void 0;
+            postAPI = fEl.getAttribute("data-api"); // ALWAYS PUT DATA-API ON GENERIC SAVE FORMS
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/" + postAPI,
+                    data: $(document.forms[form]).serialize(),
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                    }, error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                    }
+                });
+            });
+        }
     }
 }
 
