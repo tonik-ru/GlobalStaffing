@@ -488,8 +488,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="form-group">
-                                                        <a href="javascript:void(0)" class="btn btn-primary" onclick="merchNewApi()">Generate New API</a>
-                                                        <a href="javascript:void(0)" class="btn btn-default" onclick="merchNewSecret()">New Secret Key</a>
+                                                        <a href="javascript:void(0)" class="btn btn-primary" onclick="merchNewApi()">Generate New</a>
                                                     </div>
                                                     <br>
 
@@ -528,7 +527,6 @@
                                                     <br>
 
                                                     <a href="javascript:void(0)" class="btn btn-primary" onclick="mercCard()">Add New Card</a>
-                                                    <a href="javascript:void(0)" class="btn btn-danger" onclick="mercCard('remove')">Remove Card</a>
 
                                                     <div id="mercCardNew" class="dn">
                                                         <div class="form-group row">
