@@ -1115,14 +1115,20 @@
     }
 
     function mercCard(arg) {
-        let cFields = x0("#mercCardNew");
-        let popContent = "<form id='frmEdit' data-api='mercCCSave'>" + cFields.innerHTML + "</form>" ;
+
+        executePost({
+            send: [{ action: "PrepareMerchantCard" }],
+            data: "",
+            success: [{ "mercCardPopup": "data" }]
+        });
+    }
+
+    function mercCardPopup(data) {
         popIt('form', 'widget-form', 600, 'Add New Card', {
-            content: popContent,
+            content: data,
             align: "left",
             footlink: [{ name: langdict.gl_Confirm, onclick: "popItGenericSave(\"frmEdit\")" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
         });
-
     }
 
     function merchNewApi() {
