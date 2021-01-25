@@ -882,6 +882,7 @@ Public Class siteWallets
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim errors As New List(Of DataItem)
         Dim enterdAmount As Decimal = Val(ReqParams("txtAmount"))
+        Dim prefill As Integer = -Val(ReqParams("hPrefill"))
         Dim WalletFrom As Account = Nothing
         Dim WalletTo As Account = Nothing
 
@@ -962,7 +963,7 @@ Public Class siteWallets
                     End If
                 End If
 
-                If WalletFrom.CoinCode.ToLower = "btc" Then
+                If WalletFrom.CoinCode.ToLower = "btc" AndAlso prefill >= 0 Then
                     Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "BTC").Value
                     Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C)).GetAwaiter.GetResult())
                     Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))

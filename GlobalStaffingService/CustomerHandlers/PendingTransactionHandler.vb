@@ -152,18 +152,8 @@ Public Class PendingTransactionHandler
                     currentTransaction = Nothing
                 End If
 
-                Dim allowProceed As Boolean = True
-                DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 10), New SqlParameter("@status", -1)}).ConfigureAwait(False)
-                If DS.Tables(0).Rows.Count > 0 Then
-                    DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
-                    For Each R As DataRow In DS.Tables(0).Rows
-                        If R.GetChildRows("Details").Count > 0 Then
-                            allowProceed = False
-                            Exit For
-                        End If
-                    Next
-                End If
-                If allowProceed Then
+
+                If Await AllowToProceed.ConfigureAwait(False) Then
                     DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 1)}).ConfigureAwait(False)
                     DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
                     If DS.Tables(0).Rows.Count > 0 Then
@@ -183,7 +173,9 @@ Public Class PendingTransactionHandler
                     End If
                 End If
             Catch ex As Exception
-                If ex.ToString.Contains("There was no endpoint listening at") Then
+                If ex.Message.Contains("Sending Fees") Then
+                    Return
+                ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
                     Logger.Log("PendingTransactionHandler.RunAsync", ex)
                 Else
                     Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
@@ -213,6 +205,18 @@ Public Class PendingTransactionHandler
             SubTask.Exit()
         End Try
 
+    End Function
+    Private Async Function AllowToProceed() As Task(Of Boolean)
+        Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 10), New SqlParameter("@status", -1)}).ConfigureAwait(False)
+        If DS.Tables(0).Rows.Count > 0 Then
+            DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+            For Each R As DataRow In DS.Tables(0).Rows
+                If R.GetChildRows("Details").Count > 0 Then
+                    Return False
+                End If
+            Next
+        End If
+        Return True
     End Function
 
     Public Shared Async Function WaitReceipt(CN As SqlConnection, txID As String, T As Transaction, tiID As Integer, trID As Integer, iID As Integer, fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, isGas As Boolean, groupID As String) As Task(Of eTransactionStatus)
@@ -632,7 +636,7 @@ Public Class PendingTransactionHandler
                                 'End If
                                 'if bal>=cf("needed")
                                 Dim res = Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
-                                Return False
+                                Throw New Exception("Sending Fees")
                                 'End If
                             End If
                     End Select
@@ -2163,6 +2167,7 @@ Public Class PendingTransactionHandler
                                         Try
                                             Await GlobalStaffingCrypto.Crypto.CancelTask(res.TaskID)
                                         Catch ex As Exception
+                                            Logger.Log("CancelTask", ex)
                                         End Try
                                     Else
                                         newConfirmStatus = eTransactionStatus.Step7
