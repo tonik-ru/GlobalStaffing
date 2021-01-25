@@ -846,6 +846,12 @@ Namespace ExchangeService
         Private AddressTagField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private MemoField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NetworkField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private PrivateKeyField As String
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
@@ -880,6 +886,32 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.AddressTagField, value) <> true) Then
                     Me.AddressTagField = value
                     Me.RaisePropertyChanged("AddressTag")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Memo() As String
+            Get
+                Return Me.MemoField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.MemoField, value) <> true) Then
+                    Me.MemoField = value
+                    Me.RaisePropertyChanged("Memo")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Network() As String
+            Get
+                Return Me.NetworkField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.NetworkField, value) <> true) Then
+                    Me.NetworkField = value
+                    Me.RaisePropertyChanged("Network")
                 End If
             End Set
         End Property
@@ -2105,6 +2137,12 @@ Namespace ExchangeService
         Private AmountField As ExchangeService.AssetAmount
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private MemoField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NetworkField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private NominatedInField As ExchangeService.AssetInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -2129,6 +2167,32 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.AmountField, value) <> true) Then
                     Me.AmountField = value
                     Me.RaisePropertyChanged("Amount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Memo() As String
+            Get
+                Return Me.MemoField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.MemoField, value) <> true) Then
+                    Me.MemoField = value
+                    Me.RaisePropertyChanged("Memo")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Network() As String
+            Get
+                Return Me.NetworkField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.NetworkField, value) <> true) Then
+                    Me.NetworkField = value
+                    Me.RaisePropertyChanged("Network")
                 End If
             End Set
         End Property
@@ -5136,6 +5200,9 @@ Namespace ExchangeService
         Private InputAmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NetworkField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private OutputAmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -5178,6 +5245,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Network() As String
+            Get
+                Return Me.NetworkField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.NetworkField, value) <> true) Then
+                    Me.NetworkField = value
+                    Me.RaisePropertyChanged("Network")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property OutputAmount() As Decimal
             Get
                 Return Me.OutputAmountField
@@ -5199,6 +5279,53 @@ Namespace ExchangeService
                 If (Me.ProcessingTimeField.Equals(value) <> true) Then
                     Me.ProcessingTimeField = value
                     Me.RaisePropertyChanged("ProcessingTime")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="EstimateTransferResponseV2", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class EstimateTransferResponseV2
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ResultsField() As ExchangeService.EstimateTransferResponse
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Results() As ExchangeService.EstimateTransferResponse()
+            Get
+                Return Me.ResultsField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ResultsField, value) <> true) Then
+                    Me.ResultsField = value
+                    Me.RaisePropertyChanged("Results")
                 End If
             End Set
         End Property
@@ -6389,7 +6516,7 @@ Namespace ExchangeService
     Public Enum Blockchain As Integer
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        EthereumMainnet = 0
+        EthereumMainnet = 3
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         BBMainNet = 1
@@ -6400,9 +6527,9 @@ Namespace ExchangeService
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
-     System.Runtime.Serialization.DataContractAttribute(Name:="BurnTokensResult", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="CreateBurnTokensTaskResult", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
      System.SerializableAttribute()>  _
-    Partial Public Class BurnTokensResult
+    Partial Public Class CreateBurnTokensTaskResult
         Inherits Object
         Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
         
@@ -6410,7 +6537,7 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private TxIdField As String
+        Private TaskIdField As Integer
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -6423,14 +6550,14 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property TxId() As String
+        Public Property TaskId() As Integer
             Get
-                Return Me.TxIdField
+                Return Me.TaskIdField
             End Get
             Set
-                If (Object.ReferenceEquals(Me.TxIdField, value) <> true) Then
-                    Me.TxIdField = value
-                    Me.RaisePropertyChanged("TxId")
+                If (Me.TaskIdField.Equals(value) <> true) Then
+                    Me.TaskIdField = value
+                    Me.RaisePropertyChanged("TaskId")
                 End If
             End Set
         End Property
@@ -6558,6 +6685,53 @@ Namespace ExchangeService
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="CreateMintTokensTaskResult", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class CreateMintTokensTaskResult
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TaskIdField As Integer
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property TaskId() As Integer
+            Get
+                Return Me.TaskIdField
+            End Get
+            Set
+                If (Me.TaskIdField.Equals(value) <> true) Then
+                    Me.TaskIdField = value
+                    Me.RaisePropertyChanged("TaskId")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
      System.Runtime.Serialization.DataContractAttribute(Name:="MintTokensResult", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
      System.SerializableAttribute()>  _
     Partial Public Class MintTokensResult
@@ -6566,6 +6740,12 @@ Namespace ExchangeService
         
         <System.NonSerializedAttribute()>  _
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IsFinishedField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IsSuccessfulField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TxIdField As String
@@ -6577,6 +6757,111 @@ Namespace ExchangeService
             End Get
             Set
                 Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IsFinished() As Boolean
+            Get
+                Return Me.IsFinishedField
+            End Get
+            Set
+                If (Me.IsFinishedField.Equals(value) <> true) Then
+                    Me.IsFinishedField = value
+                    Me.RaisePropertyChanged("IsFinished")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IsSuccessful() As Boolean
+            Get
+                Return Me.IsSuccessfulField
+            End Get
+            Set
+                If (Me.IsSuccessfulField.Equals(value) <> true) Then
+                    Me.IsSuccessfulField = value
+                    Me.RaisePropertyChanged("IsSuccessful")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property TxId() As String
+            Get
+                Return Me.TxIdField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.TxIdField, value) <> true) Then
+                    Me.TxIdField = value
+                    Me.RaisePropertyChanged("TxId")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="BurnTokensResult", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class BurnTokensResult
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IsFinishedField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IsSuccessfulField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TxIdField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IsFinished() As Boolean
+            Get
+                Return Me.IsFinishedField
+            End Get
+            Set
+                If (Me.IsFinishedField.Equals(value) <> true) Then
+                    Me.IsFinishedField = value
+                    Me.RaisePropertyChanged("IsFinished")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IsSuccessful() As Boolean
+            Get
+                Return Me.IsSuccessfulField
+            End Get
+            Set
+                If (Me.IsSuccessfulField.Equals(value) <> true) Then
+                    Me.IsSuccessfulField = value
+                    Me.RaisePropertyChanged("IsSuccessful")
+                End If
             End Set
         End Property
         
@@ -6715,6 +7000,12 @@ Namespace ExchangeService
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/EstimateTransfer", ReplyAction:="http://tempuri.org/ITokensExchangeService/EstimateTransferResponse")>  _
         Function EstimateTransferAsync(ByVal req As ExchangeService.EstimateTransferRequest) As System.Threading.Tasks.Task(Of ExchangeService.EstimateTransferResponse)
         
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/EstimateTransferV2", ReplyAction:="http://tempuri.org/ITokensExchangeService/EstimateTransferV2Response")>  _
+        Function EstimateTransferV2(ByVal req As ExchangeService.EstimateTransferRequest) As ExchangeService.EstimateTransferResponseV2
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/EstimateTransferV2", ReplyAction:="http://tempuri.org/ITokensExchangeService/EstimateTransferV2Response")>  _
+        Function EstimateTransferV2Async(ByVal req As ExchangeService.EstimateTransferRequest) As System.Threading.Tasks.Task(Of ExchangeService.EstimateTransferResponseV2)
+        
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/LinkBitpayCard", ReplyAction:="http://tempuri.org/ITokensExchangeService/LinkBitpayCardResponse")>  _
         Function LinkBitpayCard(ByVal secret As String) As ExchangeService.LinkBitPayCardResponse
         
@@ -6760,16 +7051,28 @@ Namespace ExchangeService
         Function SetExchangeTaskDepositDetailsAsync(ByVal req As ExchangeService.ExchangeTaskDepositDetails) As System.Threading.Tasks.Task
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/BurnTokens", ReplyAction:="http://tempuri.org/ITokensExchangeService/BurnTokensResponse")>  _
-        Function BurnTokens(ByVal req As ExchangeService.BurnTokensRequest) As ExchangeService.BurnTokensResult
+        Function BurnTokens(ByVal req As ExchangeService.BurnTokensRequest) As ExchangeService.CreateBurnTokensTaskResult
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/BurnTokens", ReplyAction:="http://tempuri.org/ITokensExchangeService/BurnTokensResponse")>  _
-        Function BurnTokensAsync(ByVal req As ExchangeService.BurnTokensRequest) As System.Threading.Tasks.Task(Of ExchangeService.BurnTokensResult)
+        Function BurnTokensAsync(ByVal req As ExchangeService.BurnTokensRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateBurnTokensTaskResult)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/MintTokens", ReplyAction:="http://tempuri.org/ITokensExchangeService/MintTokensResponse")>  _
-        Function MintTokens(ByVal req As ExchangeService.MintTokensRequest) As ExchangeService.MintTokensResult
+        Function MintTokens(ByVal req As ExchangeService.MintTokensRequest) As ExchangeService.CreateMintTokensTaskResult
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/MintTokens", ReplyAction:="http://tempuri.org/ITokensExchangeService/MintTokensResponse")>  _
-        Function MintTokensAsync(ByVal req As ExchangeService.MintTokensRequest) As System.Threading.Tasks.Task(Of ExchangeService.MintTokensResult)
+        Function MintTokensAsync(ByVal req As ExchangeService.MintTokensRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateMintTokensTaskResult)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResult", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResultResponse")>  _
+        Function GetMintTokensTaskResult(ByVal mintTaskId As Integer) As ExchangeService.MintTokensResult
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResult", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResultResponse")>  _
+        Function GetMintTokensTaskResultAsync(ByVal mintTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.MintTokensResult)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResult", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultResponse")>  _
+        Function GetBurnTokensTaskResult(ByVal burnTaskId As Integer) As ExchangeService.BurnTokensResult
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResult", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultResponse")>  _
+        Function GetBurnTokensTaskResultAsync(ByVal burnTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.BurnTokensResult)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -6947,6 +7250,14 @@ Namespace ExchangeService
             Return MyBase.Channel.EstimateTransferAsync(req)
         End Function
         
+        Public Function EstimateTransferV2(ByVal req As ExchangeService.EstimateTransferRequest) As ExchangeService.EstimateTransferResponseV2 Implements ExchangeService.ITokensExchangeService.EstimateTransferV2
+            Return MyBase.Channel.EstimateTransferV2(req)
+        End Function
+        
+        Public Function EstimateTransferV2Async(ByVal req As ExchangeService.EstimateTransferRequest) As System.Threading.Tasks.Task(Of ExchangeService.EstimateTransferResponseV2) Implements ExchangeService.ITokensExchangeService.EstimateTransferV2Async
+            Return MyBase.Channel.EstimateTransferV2Async(req)
+        End Function
+        
         Public Function LinkBitpayCard(ByVal secret As String) As ExchangeService.LinkBitPayCardResponse Implements ExchangeService.ITokensExchangeService.LinkBitpayCard
             Return MyBase.Channel.LinkBitpayCard(secret)
         End Function
@@ -7003,20 +7314,36 @@ Namespace ExchangeService
             Return MyBase.Channel.SetExchangeTaskDepositDetailsAsync(req)
         End Function
         
-        Public Function BurnTokens(ByVal req As ExchangeService.BurnTokensRequest) As ExchangeService.BurnTokensResult Implements ExchangeService.ITokensExchangeService.BurnTokens
+        Public Function BurnTokens(ByVal req As ExchangeService.BurnTokensRequest) As ExchangeService.CreateBurnTokensTaskResult Implements ExchangeService.ITokensExchangeService.BurnTokens
             Return MyBase.Channel.BurnTokens(req)
         End Function
         
-        Public Function BurnTokensAsync(ByVal req As ExchangeService.BurnTokensRequest) As System.Threading.Tasks.Task(Of ExchangeService.BurnTokensResult) Implements ExchangeService.ITokensExchangeService.BurnTokensAsync
+        Public Function BurnTokensAsync(ByVal req As ExchangeService.BurnTokensRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateBurnTokensTaskResult) Implements ExchangeService.ITokensExchangeService.BurnTokensAsync
             Return MyBase.Channel.BurnTokensAsync(req)
         End Function
         
-        Public Function MintTokens(ByVal req As ExchangeService.MintTokensRequest) As ExchangeService.MintTokensResult Implements ExchangeService.ITokensExchangeService.MintTokens
+        Public Function MintTokens(ByVal req As ExchangeService.MintTokensRequest) As ExchangeService.CreateMintTokensTaskResult Implements ExchangeService.ITokensExchangeService.MintTokens
             Return MyBase.Channel.MintTokens(req)
         End Function
         
-        Public Function MintTokensAsync(ByVal req As ExchangeService.MintTokensRequest) As System.Threading.Tasks.Task(Of ExchangeService.MintTokensResult) Implements ExchangeService.ITokensExchangeService.MintTokensAsync
+        Public Function MintTokensAsync(ByVal req As ExchangeService.MintTokensRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateMintTokensTaskResult) Implements ExchangeService.ITokensExchangeService.MintTokensAsync
             Return MyBase.Channel.MintTokensAsync(req)
+        End Function
+        
+        Public Function GetMintTokensTaskResult(ByVal mintTaskId As Integer) As ExchangeService.MintTokensResult Implements ExchangeService.ITokensExchangeService.GetMintTokensTaskResult
+            Return MyBase.Channel.GetMintTokensTaskResult(mintTaskId)
+        End Function
+        
+        Public Function GetMintTokensTaskResultAsync(ByVal mintTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.MintTokensResult) Implements ExchangeService.ITokensExchangeService.GetMintTokensTaskResultAsync
+            Return MyBase.Channel.GetMintTokensTaskResultAsync(mintTaskId)
+        End Function
+        
+        Public Function GetBurnTokensTaskResult(ByVal burnTaskId As Integer) As ExchangeService.BurnTokensResult Implements ExchangeService.ITokensExchangeService.GetBurnTokensTaskResult
+            Return MyBase.Channel.GetBurnTokensTaskResult(burnTaskId)
+        End Function
+        
+        Public Function GetBurnTokensTaskResultAsync(ByVal burnTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.BurnTokensResult) Implements ExchangeService.ITokensExchangeService.GetBurnTokensTaskResultAsync
+            Return MyBase.Channel.GetBurnTokensTaskResultAsync(burnTaskId)
         End Function
     End Class
 End Namespace

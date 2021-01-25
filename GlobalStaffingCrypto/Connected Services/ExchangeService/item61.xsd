@@ -124,6 +124,8 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="AddressTag" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Memo" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="PrivateKey" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
@@ -284,6 +286,8 @@
   <xs:complexType name="AssetOutput">
     <xs:sequence>
       <xs:element minOccurs="0" name="Amount" nillable="true" type="tns:AssetAmount" />
+      <xs:element minOccurs="0" name="Memo" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="NominatedIn" nillable="true" type="tns:AssetInfo" />
       <xs:element minOccurs="0" name="OutputAddress" nillable="true" type="xs:string" />
     </xs:sequence>
@@ -847,11 +851,24 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="Fees" nillable="true" type="tns:ArrayOfFee" />
       <xs:element minOccurs="0" name="InputAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="OutputAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="ProcessingTime" type="ser:duration" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="EstimateTransferResponse" nillable="true" type="tns:EstimateTransferResponse" />
+  <xs:complexType name="EstimateTransferResponseV2">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Results" nillable="true" type="tns:ArrayOfEstimateTransferResponse" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="EstimateTransferResponseV2" nillable="true" type="tns:EstimateTransferResponseV2" />
+  <xs:complexType name="ArrayOfEstimateTransferResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="EstimateTransferResponse" nillable="true" type="tns:EstimateTransferResponse" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfEstimateTransferResponse" nillable="true" type="tns:ArrayOfEstimateTransferResponse" />
   <xs:complexType name="LinkBitPayCardResponse">
     <xs:sequence>
       <xs:element minOccurs="0" name="RawData" nillable="true" type="xs:string" />
@@ -926,18 +943,24 @@
   <xs:element name="BurnTokensRequest" nillable="true" type="tns:BurnTokensRequest" />
   <xs:simpleType name="Blockchain">
     <xs:restriction base="xs:string">
-      <xs:enumeration value="EthereumMainnet" />
+      <xs:enumeration value="EthereumMainnet">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">3</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="BBMainNet" />
       <xs:enumeration value="BBTestNet" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Blockchain" nillable="true" type="tns:Blockchain" />
-  <xs:complexType name="BurnTokensResult">
+  <xs:complexType name="CreateBurnTokensTaskResult">
     <xs:sequence>
-      <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TaskId" type="xs:int" />
     </xs:sequence>
   </xs:complexType>
-  <xs:element name="BurnTokensResult" nillable="true" type="tns:BurnTokensResult" />
+  <xs:element name="CreateBurnTokensTaskResult" nillable="true" type="tns:CreateBurnTokensTaskResult" />
   <xs:complexType name="MintTokensRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
@@ -948,10 +971,26 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="MintTokensRequest" nillable="true" type="tns:MintTokensRequest" />
+  <xs:complexType name="CreateMintTokensTaskResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="TaskId" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="CreateMintTokensTaskResult" nillable="true" type="tns:CreateMintTokensTaskResult" />
   <xs:complexType name="MintTokensResult">
     <xs:sequence>
+      <xs:element minOccurs="0" name="IsFinished" type="xs:boolean" />
+      <xs:element minOccurs="0" name="IsSuccessful" type="xs:boolean" />
       <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="MintTokensResult" nillable="true" type="tns:MintTokensResult" />
+  <xs:complexType name="BurnTokensResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="IsFinished" type="xs:boolean" />
+      <xs:element minOccurs="0" name="IsSuccessful" type="xs:boolean" />
+      <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="BurnTokensResult" nillable="true" type="tns:BurnTokensResult" />
 </xs:schema>

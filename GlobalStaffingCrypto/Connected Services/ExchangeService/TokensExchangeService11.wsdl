@@ -143,6 +143,12 @@
   <wsdl:message name="ITokensExchangeService_EstimateTransfer_OutputMessage">
     <wsdl:part name="parameters" element="tns:EstimateTransferResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_EstimateTransferV2_InputMessage">
+    <wsdl:part name="parameters" element="tns:EstimateTransferV2" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_EstimateTransferV2_OutputMessage">
+    <wsdl:part name="parameters" element="tns:EstimateTransferV2Response" />
+  </wsdl:message>
   <wsdl:message name="ITokensExchangeService_LinkBitpayCard_InputMessage">
     <wsdl:part name="parameters" element="tns:LinkBitpayCard" />
   </wsdl:message>
@@ -196,6 +202,18 @@
   </wsdl:message>
   <wsdl:message name="ITokensExchangeService_MintTokens_OutputMessage">
     <wsdl:part name="parameters" element="tns:MintTokensResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetMintTokensTaskResult_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetMintTokensTaskResult" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetMintTokensTaskResult_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetMintTokensTaskResultResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetBurnTokensTaskResult_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetBurnTokensTaskResult" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetBurnTokensTaskResult_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetBurnTokensTaskResultResponse" />
   </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
@@ -270,6 +288,10 @@
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/EstimateTransfer" message="tns:ITokensExchangeService_EstimateTransfer_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/EstimateTransferResponse" message="tns:ITokensExchangeService_EstimateTransfer_OutputMessage" />
     </wsdl:operation>
+    <wsdl:operation name="EstimateTransferV2">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/EstimateTransferV2" message="tns:ITokensExchangeService_EstimateTransferV2_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/EstimateTransferV2Response" message="tns:ITokensExchangeService_EstimateTransferV2_OutputMessage" />
+    </wsdl:operation>
     <wsdl:operation name="LinkBitpayCard">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/LinkBitpayCard" message="tns:ITokensExchangeService_LinkBitpayCard_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/LinkBitpayCardResponse" message="tns:ITokensExchangeService_LinkBitpayCard_OutputMessage" />
@@ -305,6 +327,14 @@
     <wsdl:operation name="MintTokens">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/MintTokens" message="tns:ITokensExchangeService_MintTokens_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/MintTokensResponse" message="tns:ITokensExchangeService_MintTokens_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetMintTokensTaskResult">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResult" message="tns:ITokensExchangeService_GetMintTokensTaskResult_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResultResponse" message="tns:ITokensExchangeService_GetMintTokensTaskResult_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetBurnTokensTaskResult">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResult" message="tns:ITokensExchangeService_GetBurnTokensTaskResult_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultResponse" message="tns:ITokensExchangeService_GetBurnTokensTaskResult_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -472,6 +502,15 @@
         <soap:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
+    <wsdl:operation name="EstimateTransferV2">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/EstimateTransferV2" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
     <wsdl:operation name="LinkBitpayCard">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/LinkBitpayCard" style="document" />
       <wsdl:input>
@@ -546,6 +585,24 @@
     </wsdl:operation>
     <wsdl:operation name="MintTokens">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/MintTokens" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetMintTokensTaskResult">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetMintTokensTaskResult" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetBurnTokensTaskResult">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResult" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>
