@@ -426,6 +426,7 @@ Fee Charge Confirmation	Fee Charge Confirmation
 #schedule
 Start Date	Start Date
 Stop Date	Stop Date
+Scheduled Payments	Scheduled Payments
 No Scheduled Payments.	No Scheduled Payments.
 Expired Payments	Expired Payments
 Enter Invoice ID	Enter Invoice ID
