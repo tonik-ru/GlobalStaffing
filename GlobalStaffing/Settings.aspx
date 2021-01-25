@@ -1115,14 +1115,12 @@
     }
 
     function mercCard(arg) {
-
         executePost({
-            send: [{ action: "PrepareMerchantCard" }],
+            send: [{ action: "usersPrepareMerchantCard" }],
             data: "",
             success: [{ "mercCardPopup": "data" }]
         });
     }
-
     function mercCardPopup(data) {
         popIt('form', 'widget-form', 600, 'Add New Card', {
             content: data,
