@@ -590,6 +590,9 @@ Chargeback	Chargeback
 Refunds	Refunds
 Postal Code	Postal Code
 Credit Card	Credit Card
+Card Number	Card Number
+Month	Month
+Year	Year
 Avail_Primary	Available->Primary
 Avail_Debit_Primary	Available->Debit->Primary
 Debit_Primary	Debit->Primary
@@ -597,6 +600,7 @@ Choose a country	Choose a country
 Expiration Date	Expiration Date
 CVV	CVV
 Cardholder Information	Cardholder Information
+Not Setup	Not Setup
 
 
 

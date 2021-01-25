@@ -12,7 +12,7 @@ Public Class Settings
     Protected phoneVerified As String
     Protected emailVerifiedCls As String
     Protected emailVerified As String
-
+    Protected CChtml As String
 
     Private VerifySuccess As String = "<span class='verify_check'>
                                                 <svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg>
@@ -60,6 +60,26 @@ Public Class Settings
                 divSettingsProfile.Visible = U.SuperUser
                 divGatewayFees.Visible = U.SuperUser
                 gatewayfee.Visible = U.SuperUser
+
+                If U.SuperUser OrElse SessionBasket.CurrentVisitor?.ActiveCustomer.BusinessAccountType > 0 Then
+                    Dim setting = SessionBasket.MerchantSettings(CustomerID)
+                    If setting.ccID <> "" Then
+                        CChtml = "
+                            <label class='db t-6 fs90'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Credit Card") & "</label>
+                            <span class='db'><svg class='icon-card svg-18 mr-1'><use xlink:href='/Content/icons/icons.svg#icon-card'></use></svg> ***** " & setting.ccLast4 & "</span>
+                            <br>
+                            <label class='db t-6 fs90'>Address</label>
+                            <span class='db'>" & setting.FirstName & " " & setting.LastName & "</span>
+                            <span class='db'>" & setting.Address1 & "</span>
+                            " & If(setting.Address2 <> "", "<span class='db'>" & setting.Address1 & "</span>", "") & "
+                            <span class='db'>" & setting.City & "</span>
+                            <span class='db'>" & setting.State & "</span>"
+                    Else
+                        CChtml = "
+                            <label class='db t-6 fs90'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Credit Card") & "</label>
+                            <label class='db t-6 fs90'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Not Setup") & "</label>"
+                    End If
+                End If
             Else
                 divCustomer.Visible = False
             End If
@@ -101,11 +121,6 @@ Public Class Settings
                     cboGatewayChargeback.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, [Enum].GetName(GetType(GlobalStaffing.eMerchantFeeRule), value)), value))
                 Next
 
-                Dim DS As DataSet = SessionBasket.Countries
-                cboGatewayCountry.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose a country"), ""))
-                For Each R As DataRow In DS.Tables(0).Rows
-                    cboGatewayCountry.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
-                Next
             Else
                 Select Case hAction.Value
                     Case "customer"
@@ -146,7 +161,7 @@ Public Class Settings
                             SessionBasket.Visitor.IsDirty = True
                             SessionBasket.Visitor = SessionBasket.Visitor
                         Else
-                            Master.PopError(False, "Company information is required", "")
+                            Master.PopError(False, "Company information Is required", "")
                         End If
                     Case "qbReset"
                         SessionBasket.ResetQbCache()
@@ -205,7 +220,7 @@ Public Class Settings
                         '                                                                 chkNotifyPaymentCompleteSMS.Checked OrElse
                         '                                                                 chkNotifyIncomeSMS.Checked OrElse
                         '                                                                 chkNotifyNewPayeeSMS.Checked) Then
-                        '        Master.PopError(True, "Mobile Phone number is required in order to activate SMS Notifications", "")
+                        '        Master.PopError(True, "Mobile Phone number Is required In order To activate SMS Notifications", "")
                         '        chkNotifyPaymentSMS.Checked = False
                         '        chkNotifyPaymentCompleteSMS.Checked = False
                         '        chkNotifyIncomeSMS.Checked = False
@@ -215,7 +230,7 @@ Public Class Settings
                         '                                                                chkNotifyPaymentCompleteEmail.Checked OrElse
                         '                                                                chkNotifyIncomeEmail.Checked OrElse
                         '                                                                chkNotifyNewPayeeEmail.Checked) Then
-                        '        Master.PopError(True, "Email Addreess is required in order to activate Email Notifications", "")
+                        '        Master.PopError(True, "Email Addreess Is required In order To activate Email Notifications", "")
                         '        chkNotifyPaymentEmail.Checked = False
                         '        chkNotifyPaymentCompleteEmail.Checked = False
                         '        chkNotifyIncomeEmail.Checked = False
@@ -1087,5 +1102,53 @@ Public Class Settings
         CType(Page.Master, SiteMaster).ShowInfo(LabelMgr.GetText(LabelMgr.eType.Label, "Save Successful"))
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
+    End Sub
+
+    Private Sub cboGatewayChargeback_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboGatewayChargeback.SelectedIndexChanged
+        Try
+            Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+            Dim Settings = SessionBasket.MerchantSettings(C.ID)
+            Settings.ChargeBackPaySteps = cboGatewayChargeback.SelectedValue
+            Settings.Save(CN)
+            SessionBasket.MerchantSettings(C.ID) = Settings
+        Catch ex As Exception
+            If ex.InnerException IsNot Nothing AndAlso (ex.InnerException.Message.Contains("] Is Not available") OrElse ex.InnerException.Message.Contains("Is outdated")) Then
+                Master.PopError(False, "Error", ex.InnerException.Message)
+            Else
+                Master.PopError(False, "Error", ex.ToString)
+            End If
+        End Try
+    End Sub
+
+    Private Sub cboGatewayFee_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboGatewayFee.SelectedIndexChanged
+        Try
+            Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+            Dim Settings = SessionBasket.MerchantSettings(C.ID)
+            Settings.FeePaySteps = cboGatewayFee.SelectedValue
+            Settings.Save(CN)
+            SessionBasket.MerchantSettings(C.ID) = Settings
+        Catch ex As Exception
+            If ex.InnerException IsNot Nothing AndAlso (ex.InnerException.Message.Contains("] Is Not available") OrElse ex.InnerException.Message.Contains("Is outdated")) Then
+                Master.PopError(False, "Error", ex.InnerException.Message)
+            Else
+                Master.PopError(False, "Error", ex.ToString)
+            End If
+        End Try
+    End Sub
+
+    Private Sub cboGatewayRefunds_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboGatewayRefunds.SelectedIndexChanged
+        Try
+            Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+            Dim Settings = SessionBasket.MerchantSettings(C.ID)
+            Settings.RefundPaySteps = cboGatewayRefunds.SelectedValue
+            Settings.Save(CN)
+            SessionBasket.MerchantSettings(C.ID) = Settings
+        Catch ex As Exception
+            If ex.InnerException IsNot Nothing AndAlso (ex.InnerException.Message.Contains("] Is Not available") OrElse ex.InnerException.Message.Contains("Is outdated")) Then
+                Master.PopError(False, "Error", ex.InnerException.Message)
+            Else
+                Master.PopError(False, "Error", ex.ToString)
+            End If
+        End Try
     End Sub
 End Class

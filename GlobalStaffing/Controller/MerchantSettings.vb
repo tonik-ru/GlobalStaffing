@@ -1,5 +1,8 @@
-﻿<Serializable()>
+﻿Imports System.Data.SqlClient
+
+<Serializable()>
 Public Class MerchantSettings
+    Public CustomerID As Integer
     Public RefundPaySteps As eMerchantFeeRule
     Public FeePaySteps As eMerchantFeeRule
     Public ChargeBackPaySteps As eMerchantFeeRule
@@ -27,7 +30,7 @@ Public Class MerchantSettings
     Public CountryCode As String
     Public Phone As String
     Public ccLast4 As String
-    Public ccExpDt As String
+    Public ccExpDt As DateTime
     Public ccID As String
     Public CreditLocalSwipeFeeCost As Decimal
     Public CreditInterSwipeFeeCost As Decimal
@@ -83,7 +86,7 @@ Public Class MerchantSettings
         CountryCode = R("CountryCode").ToString
         Phone = R("Phone").ToString
         ccLast4 = R("ccLast4").ToString
-        ccExpDt = R("ccExpDt").ToString
+        ccExpDt = Common.ConvertDate(R("ccExpDt"))
         ccID = R("cc").ToString
         CreditLocalSwipeFeeCost = Val(R("CreditLocalSwipeFeeCost").ToString)
         CreditInterSwipeFeeCost = Val(R("CreditInterSwipeFeeCost").ToString)
@@ -108,4 +111,64 @@ Public Class MerchantSettings
         ChargeBackFeePartner = Val(R("ChargeBackFeePartner").ToString)
         RetrievalFeePartner = Val(R("RetrievalFeePartner").ToString)
     End Sub
+
+    Public Function Save(CN As SqlConnection) As Boolean
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", CustomerID))
+        params.Add(New SqlParameter("@refundPaySteps", RefundPaySteps))
+        params.Add(New SqlParameter("@feePaySteps", FeePaySteps))
+        params.Add(New SqlParameter("@chargeBackPaySteps", ChargeBackPaySteps))
+        params.Add(New SqlParameter("@minReserveD", MinReserveD))
+        params.Add(New SqlParameter("@minReserveP", MinReserveP))
+        params.Add(New SqlParameter("@daysHold", DaysHold))
+        params.Add(New SqlParameter("@creditLocalSwipeFee", CreditLocalSwipeFee))
+        params.Add(New SqlParameter("@creditInterSwipeFee", CreditInterSwipeFee))
+        params.Add(New SqlParameter("@debitLocalSwipeFee", DebitLocalSwipeFee))
+        params.Add(New SqlParameter("@debitInterSwiteFee", DebitInterSwiteFee))
+        params.Add(New SqlParameter("@cardKeyedFee", CardKeyedFee))
+        params.Add(New SqlParameter("@applePayLocalFee", ApplePayLocalFee))
+        params.Add(New SqlParameter("@applePayInterFee", ApplePayInterFee))
+        params.Add(New SqlParameter("@transactionFee", TransactionFee))
+        params.Add(New SqlParameter("@minMonthlyFee", MinMonthlyFee))
+        params.Add(New SqlParameter("@chargeBackFee", ChargeBackFee))
+        params.Add(New SqlParameter("@retrievalFee", RetrievalFee))
+        params.Add(New SqlParameter("@firstName", FirstName))
+        params.Add(New SqlParameter("@lastName", LastName))
+        params.Add(New SqlParameter("@address1", Address1))
+        params.Add(New SqlParameter("@address2", Address2))
+        params.Add(New SqlParameter("@city", City))
+        params.Add(New SqlParameter("@state", State))
+        params.Add(New SqlParameter("@postalCode", PostalCode))
+        params.Add(New SqlParameter("@countryCode", CountryCode))
+        params.Add(New SqlParameter("@phone", Phone))
+        params.Add(New SqlParameter("@ccLast4", ccLast4))
+        If ccExpDt > #1/1/2000# Then params.Add(New SqlParameter("@ccExpDt", ccExpDt))
+        params.Add(New SqlParameter("@cc", ccID))
+        params.Add(New SqlParameter("@creditLocalSwipeFeeCost", CreditLocalSwipeFeeCost))
+        params.Add(New SqlParameter("@creditInterSwipeFeeCost", CreditInterSwipeFeeCost))
+        params.Add(New SqlParameter("@debitLocalSwipeFeeCost", DebitLocalSwipeFeeCost))
+        params.Add(New SqlParameter("@debitInterSwiteFeeCost", DebitInterSwiteFeeCost))
+        params.Add(New SqlParameter("@cardKeyedFeeCost", CardKeyedFeeCost))
+        params.Add(New SqlParameter("@applePayLocalFeeCost", ApplePayLocalFeeCost))
+        params.Add(New SqlParameter("@applePayInterFeeCost", ApplePayInterFeeCost))
+        params.Add(New SqlParameter("@transactionFeeCost", TransactionFeeCost))
+        params.Add(New SqlParameter("@minMonthlyFeeCost", MinMonthlyFeeCost))
+        params.Add(New SqlParameter("@chargeBackFeeCost", ChargeBackFeeCost))
+        params.Add(New SqlParameter("@retrievalFeeCost", RetrievalFeeCost))
+        params.Add(New SqlParameter("@creditLocalSwipeFeePartner", CreditLocalSwipeFeePartner))
+        params.Add(New SqlParameter("@creditInterSwipeFeePartner", CreditInterSwipeFeePartner))
+        params.Add(New SqlParameter("@debitLocalSwipeFeePartner", DebitLocalSwipeFeePartner))
+        params.Add(New SqlParameter("@debitInterSwiteFeePartner", DebitInterSwiteFeePartner))
+        params.Add(New SqlParameter("@cardKeyedFeePartner", CardKeyedFeePartner))
+        params.Add(New SqlParameter("@applePayLocalFeePartner", ApplePayLocalFeePartner))
+        params.Add(New SqlParameter("@applePayInterFeePartner", ApplePayInterFeePartner))
+        params.Add(New SqlParameter("@transactionFeePartner", TransactionFeePartner))
+        params.Add(New SqlParameter("@minMonthlyFeePartner", MinMonthlyFeePartner))
+        params.Add(New SqlParameter("@chargeBackFeePartner", ChargeBackFeePartner))
+        params.Add(New SqlParameter("@retrievalFeePartner", RetrievalFeePartner))
+
+        Dim DT = DB.ExecuteDT(CN, "spSaveMerchatSettings", params.ToArray)
+
+        Return True
+    End Function
 End Class

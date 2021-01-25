@@ -3490,9 +3490,14 @@ Public Class SessionBasket
                         Using CN
                             Dim params As New List(Of SqlParameter)
                             params.Add(New SqlParameter("@customerID", CustomerID))
-                            Dim DT = DB.ExecuteDT(CN, "spGetMerchantSettings", Nothing)
+                            Dim DT = DB.ExecuteDT(CN, "spGetMerchantSettings", params.ToArray)
 
-                            output = New MerchantSettings(DT.Rows(0))
+                            If DT.Rows.Count > 0 Then
+                                output = New MerchantSettings(DT.Rows(0))
+                            Else
+                                output = New MerchantSettings()
+                            End If
+                            output.CustomerID = CustomerID
 
                             cache.Insert(key, output, New CreatePolicy(60, True), True, False)
                         End Using

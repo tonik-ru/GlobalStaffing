@@ -907,96 +907,108 @@ Public Class siteUsers
     Public Shared Function PrepareMerchantCard(Request As HttpRequestMessage) As HttpResponseMessage
         Dim html As New StringBuilder
 
-        html.Append("<div class='app_pop_wrap'>")
+        Dim DS As DataSet = SessionBasket.Countries
+        Dim countryHTML As New StringBuilder
+        Dim yearHTML As New StringBuilder
+        Dim monthHTML As New StringBuilder
+        Dim phoneCountryHTML As New StringBuilder
 
-        html.Append("<div class='app_pop_hdr'>")
-        html.Append("<svg class='icon-giftcards mSleek_appIcon'><use xlink:href='/content/icons/icons.svg#icon-giftcards'></use></svg>")
-        html.Append("<h2 class='mSleek_title'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Credit Card") & "</h2>")
-        html.Append("</div>") 'end app_pop_hdr
-        html.Append("<div class='app_pop_content'>")
+        countryHTML.Append("<option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose a country") & "</option>")
+        For Each R As DataRow In DS.Tables(0).Rows
+            countryHTML.Append("<option value='" & R("countryCode") & "'>" & R("CountryName") & "</option>")
+            phoneCountryHTML.Append("<option data-code='+" & R("countryPhoneCode") & "' value='" & R("countryCode") & "'>" & R("CountryName") & "</option>")
+        Next
+        For i As Integer = Year(Today) To Year(Today) + 10
+            yearHTML.Append("<option value='" & i & "'>" & i & "</option>")
+        Next
+        For i As Integer = 1 To 12
+            monthHTML.Append("<option value='" & i & "'>" & i & "</option>")
+        Next
 
-        html.Append("<div class='row gEditPopMainRow'>")
-        html.Append("<div class='col-lg-12 col-sm-12'>")
 
         html.Append("
-                    <div Class='form-group row'>
-                        <Label Class='col-sm-12 col-md-3 col-form-label' for='txtCC'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Credit Card") & ":</label>
-                        <div Class='col-sm-12 col-md-9'>
-                            <input type='text' ID='txtCC' placeholder=" & LabelMgr.GetText(LabelMgr.eType.Label, "Credit Card") & " class='form-control req'/>
-                        </div>
+            <div Class='form-group row'>
+                <Label Class='col-sm-12 col-md-3 col-form-label' for='txtCC'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Credit Card") & ":</label>
+                <div Class='col-sm-12 col-md-9'>
+                    <input Type='text' ID='txtCC' placeholder='" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Card Number") & "' Class='form-control req' />
+                </div>
+            </div>
+            <div Class='form-group row'>
+                <Label Class='col-sm-3 col-form-label' for='cboCCMonth'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Expiration Date") & ":</label>
+                <div Class='col-sm-12 col-md-9'>
+                    <select ID='cboCCMonth' Class='form-control fl cn w49 req'><option value=''>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Month") & "</option>" & monthHTML.ToString & "</select>
+                    <select ID='cboCCYear' Class='form-control fl cn w49 req'><option value=''>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Year") & "</option>" & yearHTML.ToString & "</select>
+                </div>
+            </div>
+            <div Class='form-group row'>
+                <Label Class='col-sm-3 col-form-label' for='txtCVV'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "CVV") & ":</label>
+                <div Class='col-sm-12 col-md-9'>
+                    <input type='text' ID='txtCVV' placeholder='" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "CVV") & "' Class='form-control req' />
+                </div>
+            </div>
+
+            <div Class='form-group row rowSeparatorTitle'><span>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cardholder Information") & "</span></div>
+
+            <div Class='form-group row'>
+                <Label Class='col-sm-3 col-form-label' for='cboCountry'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Country") & ":</label>
+                <div Class='col-sm-9'>
+                    <select ID='cboCountry' Class='form-control select2-country cboCountry req' onchange='getStates()'>" & countryHTML.ToString & "</select>
+                </div>
+            </div>
+            <div Class='form-group row'>
+                <Label Class='col-sm-3 col-form-label' for='txtFirst'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "First Name") & ":</label>
+                <div Class='col-sm-9'>
+                    <input type='text' ID='txtFirst' Class='form-control req' />
+                </div>
+            </div>
+            <div Class='form-group row'>
+                <Label Class='col-sm-3 col-form-label' for='txtLast'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Last Name") & ":</label>
+                <div Class='col-sm-9'>
+                    <input type='text' ID='txtLast' Class='form-control req' />
+                </div>
+            </div>
+            <div Class='form-group row'>
+                <Label Class='col-sm-3 col-form-label' for='txtAddress1'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 1") & ":</label>
+                <div Class='col-sm-9'>
+                    <input type='text' id='txtAddress1' Class='form-control req' />
+                </div>
+            </div>
+            <div Class='form-group row'>
+                <Label Class='col-sm-3 col-form-label' for='txtAddress2'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 2") & ":</label>
+                <div Class='col-sm-9'>
+                    <input type='text' id='txtAddress2' Class='form-control req' />
+                </div>
+            </div>
+            <div Class='form-group row'>
+                <Label Class='col-sm-3 col-form-label' for='txtCity'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "City") & ":</label>
+                <div Class='col-sm-9'>
+                    <input type='text' id='txtCity' Class='form-control req' />
+                </div>
+            </div>
+            <div Class='form-group row' id='divGatewayState' runat='server'>
+                <Label Class='col-sm-3 col-form-label' for='cboState'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "State") & ":</label>
+                <div Class='col-sm-9'>
+                    <Select ID='cboState' Class='form-control req cboState' onchange='selStateUSC(this, 'hGatewayState')'></Select>
+                </div>
+            </div>
+            <div Class='form-group row'>
+                <Label Class='col-sm-3 col-form-label' for='txtPostalCode'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Postal Code") & ":</label>
+                <div Class='col-sm-9'>
+                    <input type='text' id='txtPostalCode' Class='form-control req' ClientIDMode='Static'/>
+                </div>
+            </div>
+            <div Class='form-group row'>
+                <Label Class='col-sm-3 col-form-label' for='txtNewMobile'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Phone") & ":</label>
+                <div Class='col-sm-9'>
+                    <div Class='input-group mb-3 phoneVerify'>
+                        <select id='cboPhone' Class='form-control select2-phonecode' onchange='phoneCodeInsert(this)' >" & phoneCountryHTML.ToString & "</select>
+                        <input type='text' ID='txtPhone' Class='form-control' onkeydown='phInput(this)'></asp:TextBox>
                     </div>
-                    <div Class='form-group row'>
-                        <Label Class='col-sm-3 col-form-label' for='cboMonth'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expiration Date") & ":</label>
-                        <div Class='col-sm-12 col-md-9'>
-                            <select id='cboMonth' class='form-control fl cn w49 req'></select>
-                            <select id='cboYear' class='form-control fl cn w49 req'></select>
-                        </div>
-                    </div>
-                    <div Class='form-group row'>
-                        <Label Class='col-sm-12 col-md-3 col-form-label' for='txtCVV'>" & LabelMgr.GetText(LabelMgr.eType.Label, "CVV") & ":</label>
-                        <div Class='col-sm-12 col-md-9'>
-                            <input type='text' ID='txtCVV' placeholder=" & LabelMgr.GetText(LabelMgr.eType.Label, "CVV") & " class='form-control req'/>
-                        </div>
-                    </div>
-                    <div Class='form-group row rowSeparatorTitle'><span>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cardholder Information") & "</span></div>
-                    <div Class='form-group row'>
-                        <Label Class='col-sm-12 col-md-3 col-form-label' for='cboCountry'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Country") & ":</label>
-                        <div Class='col-sm-12 col-md-9'>
-                            <select ID='cboCountry' placeholder=" & LabelMgr.GetText(LabelMgr.eType.Label, "Country") & " class='form-control req' onchange='getStates()'></select>
-                        </div>
-                    </div>
-                    <div Class='form-group row'>
-                        <Label Class='col-sm-12 col-md-3 col-form-label' for='txtFirst'>" & LabelMgr.GetText(LabelMgr.eType.Label, "First Name") & ":</label>
-                        <div Class='col-sm-12 col-md-9'>
-                            <input type='text' ID='txtFirst' placeholder=" & LabelMgr.GetText(LabelMgr.eType.Label, "First Name") & " class='form-control req'/>
-                        </div>
-                    </div>
-                    <div Class='form-group row'>
-                        <Label Class='col-sm-12 col-md-3 col-form-label' for='txtLast'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Name") & ":</label>
-                        <div Class='col-sm-12 col-md-9'>
-                            <input type='text' ID='txtLast' placeholder=" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Name") & " class='form-control req'/>
-                        </div>
-                    </div>
-                    <div Class='form-group row'>
-                        <Label Class='col-sm-12 col-md-3 col-form-label' for='txtAddress1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Address 1") & ":</label>
-                        <div Class='col-sm-12 col-md-9'>
-                            <input type='text' ID='txtAddress1' placeholder=" & LabelMgr.GetText(LabelMgr.eType.Label, "Address 1") & " class='form-control req'/>
-                        </div>
-                    </div>
-                    <div Class='form-group row'>
-                        <Label Class='col-sm-12 col-md-3 col-form-label' for='txtAddress2'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Address 2") & ":</label>
-                        <div Class='col-sm-12 col-md-9'>
-                            <input type='text' ID='txtAddress2' placeholder=" & LabelMgr.GetText(LabelMgr.eType.Label, "Address 2") & " class='form-control req'/>
-                        </div>
-                    </div>
-                    <div Class='form-group row'>
-                        <Label Class='col-sm-12 col-md-3 col-form-label' for='txtCity'>" & LabelMgr.GetText(LabelMgr.eType.Label, "City") & ":</label>
-                        <div Class='col-sm-12 col-md-9'>
-                            <input type='text' ID='txtCity' placeholder=" & LabelMgr.GetText(LabelMgr.eType.Label, "City") & " class='form-control req'/>
-                        </div>
-                    </div>
-                    <div Class='form-group row'>
-                        <Label Class='col-sm-12 col-md-3 col-form-label' for='cboState'>" & LabelMgr.GetText(LabelMgr.eType.Label, "State") & ":</label>
-                        <div Class='col-sm-12 col-md-9'>
-                            <select ID='cboState' placeholder=" & LabelMgr.GetText(LabelMgr.eType.Label, "State") & " class='form-control req'></select>
-                        </div>
-                    </div>
-                    <div Class='form-group row'>
-                        <Label Class='col-sm-12 col-md-3 col-form-label' for='txtPostalCode'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Postal Code") & ":</label>
-                        <div Class='col-sm-12 col-md-9'>
-                            <input type='text' ID='txtPostalCode' placeholder=" & LabelMgr.GetText(LabelMgr.eType.Label, "Postal Code") & " class='form-control req'/>
-                        </div>
-                    </div>
-                    <div Class='form-group row'>
-                        <Label Class='col-sm-3 col-form-label' for='txtPhone'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Phone") & ":</label>
-                        <div Class='col-sm-9'>
-                            <div Class='input-group mb-3 phoneVerify'>
-                                <select id='cboPhone' Class='form-control select2-phonecode' onchange='phoneCodeInsert(this)'></select>
-                                <input type='text' class='form-control' onkeydown='phInput(this)'/>
-                            </div>
-                        </div>
-                    </div>
-            ")
+                </div>
+            </div>
+        ")
+
+
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
@@ -1004,6 +1016,66 @@ Public Class siteUsers
     End Function
 
     Public Shared Function SaveMerchantCard(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim errors As New List(Of DataItem)
+
+        Dim dt As DateTime
+        DateTime.TryParse(ReqParams("cboCCMonth") & "/1/" & ReqParams("cboCCYear"), dt)
+
+        If ReqParams("txtCC").Trim = "" OrElse dt.AddMonths(1).AddDays(-1) < Today OrElse Val(ReqParams("txtCVV").Trim) = 0 Then
+            errors.Add(New DataItem With {.ID = "txtCC", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "ccRequired")})
+        ElseIf ReqParams("txtFirst").Trim = "" OrElse ReqParams("txtLast").Trim = "" Then
+            errors.Add(New DataItem With {.ID = "txtFirst", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "NameRequired")})
+        ElseIf ReqParams("cboCountry") = "" OrElse ReqParams("txtAddress1") = "" OrElse ReqParams("txtAddress1") = "" OrElse ReqParams("txtCity") = "" OrElse ReqParams("txtPostalCode") = "" Then
+            errors.Add(New DataItem With {.ID = "cboCountry", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "addressRequired")})
+        ElseIf ReqParams("txtPhone") = "" Then
+            errors.Add(New DataItem With {.ID = "txtPhone", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "phoneRequired")})
+        End If
+
+        If errors.Count = 0 Then
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+            Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+            Dim setting = SessionBasket.MerchantSettings(C.ID)
+
+            If setting.ccID <> "" Then
+                vault.RemoveData(New VaultClient.StorageKey(setting.ccID))
+            End If
+
+
+            Dim temp As IStorageKey = vault.AddString(ReqParams("txtCC") & "^" & ReqParams("txtCVV") & "^" & ReqParams("cboCCMonth") & "^" & ReqParams("cboCCYear"))
+            setting.ccID = temp.EncodedKey
+            setting.ccExpDt = New DateTime(ReqParams("cboCCYear"), ReqParams("cboCCMonth"), 1).AddMonths(1).AddDays(-1)
+            setting.ccLast4 = Right(ReqParams("txtCC"), 4)
+            setting.CountryCode = ReqParams("cboCountry")
+            setting.FirstName = ReqParams("txtFirst")
+            setting.LastName = ReqParams("txtLast")
+            setting.Address1 = ReqParams("txtAddress1")
+            setting.Address2 = ReqParams("txtAddress2")
+            setting.City = ReqParams("txtCity")
+            setting.State = ReqParams("cboState")
+            setting.PostalCode = ReqParams("txtPostalCode")
+            setting.Phone = ReqParams("txtPhone")
+
+            setting.Save(CN)
+
+            SessionBasket.MerchantSettings(C.ID) = setting
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            Return res
+        Else
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            Return res
+        End If
 
     End Function
 
