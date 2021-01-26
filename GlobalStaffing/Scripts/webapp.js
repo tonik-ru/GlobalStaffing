@@ -191,7 +191,6 @@ function execute(event) {
             fnparams[i] = fnparams[i].replace(/!!~!!/g, ',');
         }
     }
-
     /* auto convert "this" from onclick to DOM object, will only convert it you pass "this" as a part of parameters */
     if (Array.isArray(fnparams)) {
         //fnparams = fnparams.map(string => string.trim());
@@ -227,6 +226,7 @@ function execute(event) {
 function executePost(options) {
     const send = options.send || "";
     const data = options.data || "";
+    const ev = options.pass || "";
     const successful = options.success || "";
     var sendData = "";
     var apiPoint = "";
@@ -255,7 +255,9 @@ function executePost(options) {
     } else {
         sendData = window.location.href + "&" + sendData;
     }
-    loading ? loading.classList.add("visible") : void 0;
+    if (ev != "hideloading") {
+        loading ? loading.classList.add("visible") : void 0;
+    }
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
@@ -2389,7 +2391,7 @@ function mBarGo(page) {
     }
 }
 
-/* mobile switch pages pan */
+/* mobile switch pages pan // switchpage */
 function mPageSwitch(slide, optional) {
     let s = slide.toString().toLowerCase() || "";
     let hideBar = false;
@@ -2434,6 +2436,7 @@ function mPageSwitch(slide, optional) {
             } else if (window.location.pathname.toLowerCase().startsWith("/wallets")) {
                 controlName = "Dashboard";
                 exPost = "walletGetRecent";
+                collectIDs = true;
             }
             //if (extraTab.children.length === 0) {
             //}
@@ -2444,7 +2447,6 @@ function mPageSwitch(slide, optional) {
                     el_bgEl1.classList.remove("formHamBG");
                 }
                 //el_bgEl2.classList.remove("formHamBG");
-
                 if (controlName == "Settings") {
                     let setCont = x0(".Settings_content");
                     if (setCont) {
@@ -2472,14 +2474,9 @@ function mPageSwitch(slide, optional) {
         }
 
         if (exPost != "") {
-            executePost({
-                send: [{ action: exPost }],
-                data: "",
-                success: [{ "mPageSwitchAjax": "data, pnlExtraC" }]
-            });
+            gc(exPost, "", "pnlExtraC");
         }
     });
-
 
     if (hideBar) {
         bBar.classList.add("hide");
@@ -2488,18 +2485,192 @@ function mPageSwitch(slide, optional) {
     }
 }
 
-function mPageSwitchAjax(data, element) {
-    let postEl = ""
-    if (element != null && element != "") {
-        postEl = x0("#" + element);
-        if (!postEl) {
-            postEl = x0("." + element);
+function gc(command, event, element) {
+    let e1 = event || "";
+    let e2 = element || "";
+    generalProcess.match(command, e1, e2);
+}
+
+gcTmr = "";
+var generalProcess = {
+    match: function (command, event, element) {
+        let ev = event || "";
+        /* COMMAND PROCESS -- ADD NEW SCREENS HERE */
+        switch (command) {
+            case "walletGetRecent":
+                carryCase = command;
+                generalProcess.setup({
+                    action: "walletGetRecent",
+                    limitRequest: 10000,
+                    element: element,
+                    event: ev
+                    //precheck: "",
+                    //form: "frmEdit",
+                    //execute: "tcPopulate",
+                    //executeArg: "data",
+                    //isSwitch: isSwitch,
+                    //reFocusInput: reFocusInput,
+                });
+                break;
+        }
+    }, setup: function (options) {
+        gcSettings = $.extend({
+            action: "",
+            limitRequest: "",
+            data: "",
+            element: "",
+            event: ""
+            //precheck: "",
+            //form: "",
+            //execute: "",
+            //executeArg: "",
+            //isSwitch: false,
+            //reFocusInput: true,
+        }, options);
+        if (gcSettings.limitRequest != "") {
+            if (gcTmr == "") {
+                gcTmr = new Date().getTime();
+            } else {
+                let limitTime = new Date().getTime() - gcTmr;
+                if (limitTime < gcSettings.limitRequest) {
+                    if (gcSettings.action == "walletGetRecent") {
+                        collectSeenRTID();
+                    }
+                    return
+                } else {
+                    gcTmr = new Date().getTime();
+                }
+            }
+        }
+
+        let el = "";
+        if (gcSettings.element != "") {
+            el = x0("." + gcSettings.element);
+            if (!el) { el = x0("#" + gcSettings.element);}
+        }
+
+        if (gcSettings.action != "") {
+            if (el) {
+                gcPassElement = el;
+            }
+            executePost({
+                send: [{ action: gcSettings.action }],
+                data: gcSettings.data,
+                pass: gcSettings.event,
+                success: [{ "gcReturn": "data" }]
+            });
         }
     }
-    if (postEl && data != null && data != "") {
-        postEl.innerHTML = data;
+}
+
+function gcReturn(data) {
+    let element = "";
+    let getCase = "";
+    if (typeof gcPassElement != "undefined") {
+        element = gcPassElement;
+        delete gcPassElement;
+    }
+    if (typeof carryCase != "undefined") {
+        getCase = carryCase;
+        delete carryCase;
+    }
+
+    if (data != null && data != "") {
+        switch (getCase) {
+            case "walletGetRecent":
+                element.innerHTML = data.html;
+                if (data.list) {
+                    renderRecentCount(data.list);
+                }
+                break;
+            default:
+                if (typeof data == "object") {
+                    if (data.length <= 1) {
+                        element.innerHTML = data;
+                    } else {
+
+                    }
+                }
+                break;
+        }
     }
 }
+
+function collectSeenRTID() {
+    let seenID = [];
+    let rTbl = x0("#rTransTbl");
+    let collect = false;
+    if (typeof collectIDs != "undefined") {
+        rTbl.querySelectorAll("tr[data-id]").forEach(function (tr) {
+            collect = true;
+            seenID.push(tr.getAttribute("data-id"));
+        });
+        if (collect) {
+            localStorage.setItem("recentTr", seenID.join(","));
+        }
+        delete collectIDs;
+    }
+
+}
+
+function renderRecentCount(list) {
+    let rDate = "";
+    let rID = "";
+    let recentCount = 0;
+    let pendingCount = 0;
+    let now = new Date().getTime();
+    let timeLimit = 1000 * 60 * 60 * 24; // a day
+    let seenIDs = localStorage.getItem("recentTr") != null ? localStorage.getItem("recentTr").split(",") : void "";
+
+    for (let i = 0; i < list.length; i++) {
+        rDate = Date.parse(list[i].Value);
+        if ((now - rDate) < timeLimit) {
+            if (seenIDs != undefined) {
+                if (seenIDs.includes(list[i].ID)) {
+                    continue;
+                }
+            }
+            recentCount += 1;
+            if (list[i].Value2 == "pending") {
+                pendingCount += 1;
+            }
+        }
+    }
+
+    if (recentCount > 0) {
+        collectSeenRTID();
+        document.addEventListener('mPage-1', function (e) { recentIndicatorClear() });
+        let rcLbl = x0(".m_trans_bbl");
+        let rcText2 = x0(".m_rtrans_l2");
+        if (rcLbl) {
+            rcLbl.innerText = recentCount;
+            rcLbl.style.display = "block";
+        }
+        if (rcText2) {
+            rcText2.innerText = recentCount + " new";
+            if (pendingCount > 0) {
+                rcText2.innerText = rcText2.innerText + " (" + pendingCount + " pending)";
+            }
+            rcText2.style.display = "block";
+        }
+    }
+}
+
+function recentIndicatorClear() {
+    console.log("aaaa");
+    document.removeEventListener("mPage-1", arguments.callee);
+    let rcLbl = x0(".m_trans_bbl");
+    let rcText2 = x0(".m_rtrans_l2");
+    if (rcLbl) {
+        rcLbl.style.display = "";
+    }
+    if (rcText2) {
+        rcText2.style.display = "";
+    }
+}
+
+
+
 
 var iACTmr;
 function qTipLoad() {
@@ -3477,7 +3648,7 @@ var processAction = {
                     action: "walletInitiateFundCard",
                     precheck: "frmEdit",
                     form: "frmEdit",
-                    execute: "confirmCardTransfer"
+                    execute: "confirmTransfer"
                 });
                 break;
 
@@ -5419,9 +5590,37 @@ function catchEnterKey(f) {
     }, 300);
 }
 
+if (isMobile && window.location.pathname.toLowerCase() === "/wallets" ) {
+    function colorDashboardToolbar() {
+        let headerc1 = getComputedStyle(document.documentElement).getPropertyValue('--header-bg-mobile');
+        let metaThemeColor = document.querySelector("meta[name=theme-color]");
+        let metaThemeColor2 = document.querySelector("meta[name=msapplication-TileColor]");
+        let metaThemeColor3 = document.querySelector("meta[name=msapplication-navbutton-color]");
+        let metaThemeColor4 = document.querySelector("meta[name=apple-mobile-web-app-status-bar-style]");
+        if (metaThemeColor) {metaThemeColor.setAttribute("content", headerc1);}
+        if (metaThemeColor2) { metaThemeColor2.setAttribute("content", headerc1);}
+        if (metaThemeColor3) { metaThemeColor3.setAttribute("content", headerc1);}
+        if (metaThemeColor4) { metaThemeColor4.setAttribute("content", headerc1);}
+    }
+    colorDashboardToolbar();
+}
+
 /* DOCUMENT READY */
 head.ready(["jquery"], function () {
     $(document).ready(function () {
+
+        if (isMobile) {
+            if (window.location.pathname.toLowerCase() === "/wallets") {
+                /* run to generate recent transactions counts and panel */
+
+                gc("walletGetRecent", "hideloading", "pnlExtraC");
+            }
+            /* Mobile append hamburger into slide 1 */
+            let hamLoc = x0("#pnlHam");
+            if (hamLoc && hamLoc.children.length == 0) {
+                hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
+            }
+        }
 
         qTipLoad();
 
@@ -5447,11 +5646,6 @@ head.ready(["jquery"], function () {
         //    });
         //}
 
-        /* Mobile append hamburger into slide 1 */
-        let hamLoc = x0("#pnlHam");
-        if (hamLoc && hamLoc.children.length == 0) {
-            hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
-        }
 
         fancyScroll();
         formatCurrency();

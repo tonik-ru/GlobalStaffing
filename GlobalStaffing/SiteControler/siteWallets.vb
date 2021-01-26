@@ -1213,7 +1213,7 @@ Public Class siteWallets
         End If
         html.Append("<div class='grid_regular w_recenttbl scaleInSlight_2 " & marginB & "'>")
         html.Append(
-                    "    <Table Class=""cell-valignMiddle shadow-normal"">" &
+                    "    <Table id='rTransTbl' Class=""cell-valignMiddle shadow-normal"">" &
                     "        <thead>" &
                     "            <th >Date</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Account</th>" &
@@ -1262,7 +1262,7 @@ Public Class siteWallets
                                 "           </tr>")
                         End If
                 End Select
-                html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+                html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"" data-id='" & R("ID") & "' data-time='" & CDate(R("createDate")) & "'>" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
                     "                <td Class= ""d-none d-sm-table-cell"">" & W.DisplayName & "</td>" &
                     "                <td><span Class='w_rcnt_ac_n'>" & LabelMgr.GetText(LabelMgr.eType.Label, R("name").ToString, R("name").ToString) & "</span>" & If(R("description").ToString <> "", "<span class='w_rcnt_ac_v muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &

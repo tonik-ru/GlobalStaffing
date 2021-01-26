@@ -19,9 +19,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -336,6 +339,7 @@
     <Content Include="ContentTheme\3\favicon\ms-icon-150x150.png" />
     <Content Include="ContentTheme\3\favicon\ms-icon-310x310.png" />
     <Content Include="ContentTheme\3\favicon\ms-icon-70x70.png" />
+    <Content Include="ContentTheme\3\header.txt" />
     <Content Include="ContentTheme\3\logo-alt.png" />
     <Content Include="ContentTheme\3\logo.png" />
     <Content Include="ContentTheme\3\privacy.htm" />
@@ -369,6 +373,7 @@
     <Content Include="ContentTheme\4\favicon\ms-icon-150x150.png" />
     <Content Include="ContentTheme\4\favicon\ms-icon-310x310.png" />
     <Content Include="ContentTheme\4\favicon\ms-icon-70x70.png" />
+    <Content Include="ContentTheme\4\header.txt" />
     <Content Include="ContentTheme\4\logo-alt.png" />
     <Content Include="ContentTheme\4\logo.png" />
     <Content Include="ContentTheme\4\privacy.htm" />
@@ -402,6 +407,7 @@
     <Content Include="ContentTheme\5\favicon\ms-icon-150x150.png" />
     <Content Include="ContentTheme\5\favicon\ms-icon-310x310.png" />
     <Content Include="ContentTheme\5\favicon\ms-icon-70x70.png" />
+    <Content Include="ContentTheme\5\header.txt" />
     <Content Include="ContentTheme\5\logo-alt.png" />
     <Content Include="ContentTheme\5\logo.png" />
     <Content Include="ContentTheme\5\privacy.htm" />

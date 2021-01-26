@@ -38,13 +38,13 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
 /*HAM*/
 .hamOverlay { position: fixed; top: 0; left: 0; bottom: 0; width: 100%; height: 100%; z-index: 999; display: none; }
 .hamM { display:none; width: 100%; max-width: 400px; height:100%; position: fixed; top: 0; left: 0; z-index: 1000; will-change: transform; transform: translateZ(0); -webkit-transform: translateZ(0); }
-.hamM_in { width: 100%; padding-bottom:20px; background: #ffffff0f; border-top-left-radius: 15px; border-top-right-radius: 15px; padding-left:20px; padding-right:20px; }
+.hamM_in { width: 100%; padding-bottom: 20px; background: #ffffff12; border-top-left-radius: 15px; border-top-right-radius: 15px; padding-left: 20px; padding-right: 20px; }
 .hamTgl_v2 { width: 70px; height: 68px; padding: 20px; position: relative; display: block; float: right; clear: none; }
 
 .hamTop { display: table; width: 100%; }
 .hamTop .hdr_user { display: table-cell; width: 100%; vertical-align: middle; padding-left: 20px; }
-.hamM #WelcomeName span { color: #B1C0E8; display: block; }
-.hamM #WelcomeName span.cstmrName { color: #B1C0E8; }
+.hamM #WelcomeName span { color: #ffffffa1; display: block; }
+.hamM #WelcomeName span.cstmrName { color: #ffffffa1; }
 
 .hamListTitle { display: block; color: #ffffff7a; padding: 20px 0; font-weight: 600; font-size: 14px; line-height: 14px; border-bottom: 1px solid #ffffff0f; margin-bottom: 20px; }
 .hamList { width:100%; margin-bottom:20px;}
@@ -52,7 +52,7 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
 .hamList > .haMList_c:nth-child(n+5) { margin-top:25px;}
 .hamList_i { padding: 3px; text-align: center; color: white; }
 .hamList_i a span { color:white; font-weight:600; font-size:11px; display:block; clear:both;}
-.hamList_i a svg { width: 21px; height: 21px; clear: both; margin-bottom: 10px; fill: #c2dcff69; }
+.hamList_i a svg { width: 21px; height: 21px; clear: both; margin-bottom: 10px; fill: var(--hamburger-icons-primary); }
 
 .hamTgl_v2 > svg { fill:white;}
 
@@ -840,7 +840,7 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     }
     
     /* Hamburger */
-    #pnlHam { background: #0d1f3c; }
+    #pnlHam { background: var(--hamburger-bg); }
     #pnlHam .hamM { display: block; position: relative; box-shadow: none !important; margin-bottom:50px; }
 
 
@@ -982,7 +982,7 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
    ========================================================================== */
 @media (min-width: 768px) {
 
-    .hamM { background: rgb(12,36,76); overflow-y:auto !important;}
+    .hamM { background: var(--hamburger-bg); overflow-y: auto !important; }
     /* EDIT MODULE GENERAL OVERLAYBOX POPUP - REUSING */
     .editModule .overlayBoxTitle { padding: 20px 40px !important; }
     .editModuleBody { display: table; width: 100%; padding: 0 40px 20px 40px; }

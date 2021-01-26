@@ -733,6 +733,7 @@ a.gclink .gcamount {display:block; color:var(--text-color); font-size:12px; marg
 .nav_item > a > svg {margin-top:-3px;}
 .nav_itemMega { display: none; position: absolute; background: white; padding: 10px 0;; box-shadow: 0 3px 40px rgb(10 22 82 / 12%); z-index: 100; }
 .nav_item:hover .nav_itemMega { display: block; width: 280px; top: 49px; left: 0; border-top-left-radius:0; border-top-right-radius:0; }
+.nav_item:hover .nav_itemMega { display: block; width: 280px; top: 49px; left: 0; border-top-left-radius:0; border-top-right-radius:0; }
 .nav_item:hover .nav_itemMega.col-2 { display:table; width:400px; min-width:400px; }
 .main_nav .nav_itemMega .dropdown-item { padding: 7px 20px; }
 .main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { font-weight: 600; }
@@ -759,13 +760,11 @@ header .hdr_userName.isCmpny .userHdr_switch { min-width: 170px; }
 .leave-account { position: absolute; top: 9px; right: 10px; }
 
 span.companySwitchTitle { margin:1px 8px 0 0; font-size: 14px; color: #fff; text-align: left; }
-span.cstmrName { text-align: left; font-size: 11px; color: #B1C0E8; overflow: hidden; }
+span.cstmrName { text-align: left; font-size: 11px; color: #ffffff85; overflow: hidden; }
 span.companySwitchArrow { margin-right: 8px; color: #fff; }
 .menu-header-icon { width: 27px; height: 27px; cursor: pointer; color: #fff; border-radius: 50%; }
 .menu-header-icon.settings { background-color: #110D42; }
 .menu-header-icon.logoff { background-color: #D83C3C; }
-
-header a.wnuserslnk { padding: 3px 10px; border-radius: 50px; height:25px; font-size: 13px; line-height: 19px; text-decoration: none !important; display: inline-block; margin-left: 3px; }
 
 .topNotice { display: table; width: 100%; clear: both; background: #5130ca; cursor:pointer; }
 .topNotice:hover { opacity:0.96; }
@@ -776,7 +775,6 @@ header a.wnuserslnk { padding: 3px 10px; border-radius: 50px; height:25px; font-
 .tn_msg span { margin-left:10px; font-weight:600; font-size:12px; }
 
 /* is company*/
-header .isCmpny a.wnuserslnk { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .hdr_userName.isCmpny #WelcomeName { margin-right:0; }
 
 /* hamburger menu */
@@ -1720,7 +1718,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     body:not(.altStyle) #contentFrame > div::-webkit-scrollbar { display: none; }
     body:not(.altStyle) .topNotice + div #contentFrame { height: -webkit-fill-available; min-height: -webkit-fill-available; max-height: -webkit-fill-available; }
 
-    body:not(.altStyle) #contentFrame .bgEl1 { transition: all 0.s ease; -webkit-transition: all 0.5s ease; display: block; position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw; height: 150px; background: #18489a; }
+    body:not(.altStyle) #contentFrame .bgEl1 { transition: all 0.s ease; -webkit-transition: all 0.5s ease; display: block; position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw; height: 150px; background: var(--header-bg-mobile); }
     
     /* Bottom Bar */
     .mBar { position: fixed; bottom: 0; left: 0; z-index: 101; width: 100%; display: block; padding: 15px 20px 15px 20px; background: rgb(255,255,255); background: -moz-linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); background: -webkit-linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); background: linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#ffffff",endColorstr="#ffffff",GradientType=1); }
@@ -1944,6 +1942,9 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 @media (min-width: 768px) {
 
 
+    .main_hdr { color: White; background: var(--header-bg-primary); }
+    .main_nav_wrp { background: var(--header-bg-secondary); }
+
     .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary, .OverlayBoxWrapper .form-group.row .btn-default { font-size: 13px; height: 36px; line-height: 21px; }
     .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #DCE1E8; }
 
@@ -2043,11 +2044,12 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     .divError.floating > .alert { top: 57px;  word-break: normal;}
 
     /* home page */
-    .m_trans_bbl { position: absolute; top: 6px; left: 13px; background: #eb1f1f; width: 18px; height: 18px; border-radius: 50%; color: white; z-index: 5; text-align: center; font-size: 10px; line-height: 18px; }
+    .m_trans_bbl {display:none; position: absolute; top: 6px; left: 13px; background: #eb1f1f; width: 18px; height: 18px; border-radius: 50%; color: white; z-index: 5; text-align: center; font-size: 10px; line-height: 18px; }
     .m_rtrans_bt { margin-top: 15px; }
     .m_rtrans_bt > div { margin-left: 7px; }
     .m_rtrans_bt > div > span { font-size: 14px; line-height: 14px; font-weight: 600; }
     .m_rtrans_bt > div > span.m_rtrans_l2 { font-size: 12px; line-height: 12px; font-weight: 400; margin-top:3px;}
+    .m_rtrans_l2 { display:none;}
 
     /* hamburger */
     a.hamTgl { background: none; height: 65px; width: 70px; }

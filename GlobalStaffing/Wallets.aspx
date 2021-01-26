@@ -50,24 +50,6 @@
 
         }
 
-        function confirmCardTransfer() {
-            overlayBox.setup({
-                content: "<div class='editModuleBody'><div class='dt AlignCenter mt-4'><img src='/Content/icons/app/confirmation.svg' class='transfer-confirm-icon'></div> <h2>" + lblTransferLabel + "</h2></div> <div class='editModuleFooter widget'> <a href='/Wallets' class='btn btn-primary'>" + langdict.gl_Close + "</a> </div>",
-                width: 400,
-                customclass: "editModule gridEdit text-center",
-                modal: true,
-                hideX: true,
-                mobileSleek: true,
-                onOpen: function () {
-                    //qTipLoad();
-                },
-                onClose: function () {
-                    //localStorage.setItem('scrollpos', window.scrollY);
-                    //window.location.reload();
-                }
-            });
-        }
-
         function prepareTransfer(x, id) {
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
@@ -121,7 +103,7 @@
 
         function confirmTransfer() {
             overlayBox.setup({
-                content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>" + lblTransferLabel + "</h4><a href='/Wallets' class='btn btn-primary round mt-2'>" + langdict.gl_Close + "</a></div>",
+                content: "<div class='editModuleBody'><div class='dt AlignCenter mb-1 mt-4'>"+ iconset.checkanim +"</div> <h3 class='mb-3'>" + lblTransferLabel + "</h3><a href='/Wallets' onclick='showLoading()' class='btn btn-primary round mt-2'>" + langdict.gl_Close + "</a></div>",
                 width: 400,
                 customclass: "editModule gridEdit text-center",
                 modal: true,

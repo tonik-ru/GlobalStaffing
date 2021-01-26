@@ -171,13 +171,21 @@
         // NEW: function that changes the slide
         goToSlide = function (number, extraTitle) {
             el_bodyContent.classList.add('animate');
-            if( number < 0 )
+            let event2 = "";
+            if (number < 0) {
                 activeSlide = 0;
-            else if( number > slideCount - 1 )
-                activeSlide = slideCount - 1
-            else
+            } else if (number > slideCount - 1) {
+                activeSlide = slideCount - 1;
+                event = new CustomEvent("mPage0");
+            } else {
                 activeSlide = number;
+                event = new CustomEvent("TEALoaded");
+            }
             
+            let event1 = new CustomEvent("mPageSwipe");
+            event2 = new CustomEvent("mPage-" + activeSlide);
+            document.dispatchEvent(event1);
+            document.dispatchEvent(event2);
             var percentage = -( 100 / slideCount ) * activeSlide;
             var cssText = el_bodyContent.style.cssText.replace(/transform.*?;/, '');
             el_bodyContent.style.cssText = cssText + 'transform: translateX(' + percentage + '%); -webkit-transform: translateX(' + percentage + '%);';
