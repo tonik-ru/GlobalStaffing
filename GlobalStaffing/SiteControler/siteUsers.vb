@@ -930,20 +930,20 @@ Public Class siteUsers
             <div Class='form-group row'>
                 <Label Class='col-sm-12 col-md-3 col-form-label' for='txtCC'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Credit Card") & ":</label>
                 <div Class='col-sm-12 col-md-9'>
-                    <input Type='text' ID='txtCC' placeholder='" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Card Number") & "' Class='form-control req' />
+                    <input Type='text' ID='txtCC' name='txtCC' placeholder='" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Card Number") & "' Class='form-control req' />
                 </div>
             </div>
             <div Class='form-group row'>
                 <Label Class='col-sm-3 col-form-label' for='cboCCMonth'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Expiration Date") & ":</label>
                 <div Class='col-sm-12 col-md-9'>
-                    <select ID='cboCCMonth' Class='form-control fl cn w49 req'><option value=''>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Month") & "</option>" & monthHTML.ToString & "</select>
-                    <select ID='cboCCYear' Class='form-control fl cn w49 req'><option value=''>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Year") & "</option>" & yearHTML.ToString & "</select>
+                    <select ID='cboCCMonth' name='cboCCMonth' Class='form-control fl cn w49 req'><option value=''>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Month") & "</option>" & monthHTML.ToString & "</select>
+                    <select ID='cboCCYear' name='cboCCYear' Class='form-control fl cn w49 req'><option value=''>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Year") & "</option>" & yearHTML.ToString & "</select>
                 </div>
             </div>
             <div Class='form-group row'>
                 <Label Class='col-sm-3 col-form-label' for='txtCVV'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "CVV") & ":</label>
                 <div Class='col-sm-12 col-md-9'>
-                    <input type='text' ID='txtCVV' placeholder='" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "CVV") & "' Class='form-control req' />
+                    <input type='text' ID='txtCVV' name='txtCVV' placeholder='" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "CVV") & "' Class='form-control req' />
                 </div>
             </div>
 
@@ -952,57 +952,57 @@ Public Class siteUsers
             <div Class='form-group row'>
                 <Label Class='col-sm-3 col-form-label' for='cboCountry'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Country") & ":</label>
                 <div Class='col-sm-9'>
-                    <select ID='cboCountry' Class='form-control select2-country cboCountry req' onchange='getStates()'>" & countryHTML.ToString & "</select>
+                    <select ID='cboCountry' name='cboCountry' Class='form-control select2-country cboCountry req' onchange='getStates()'>" & countryHTML.ToString & "</select>
                 </div>
             </div>
             <div Class='form-group row'>
                 <Label Class='col-sm-3 col-form-label' for='txtFirst'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "First Name") & ":</label>
                 <div Class='col-sm-9'>
-                    <input type='text' ID='txtFirst' Class='form-control req' />
+                    <input type='text' ID='txtFirst' name='txtFirst' Class='form-control req' />
                 </div>
             </div>
             <div Class='form-group row'>
                 <Label Class='col-sm-3 col-form-label' for='txtLast'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Last Name") & ":</label>
                 <div Class='col-sm-9'>
-                    <input type='text' ID='txtLast' Class='form-control req' />
+                    <input type='text' ID='txtLast' name='txtLast' Class='form-control req' />
                 </div>
             </div>
             <div Class='form-group row'>
                 <Label Class='col-sm-3 col-form-label' for='txtAddress1'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 1") & ":</label>
                 <div Class='col-sm-9'>
-                    <input type='text' id='txtAddress1' Class='form-control req' />
+                    <input type='text' id='txtAddress1' name='txtAddress1' Class='form-control req' />
                 </div>
             </div>
             <div Class='form-group row'>
                 <Label Class='col-sm-3 col-form-label' for='txtAddress2'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 2") & ":</label>
                 <div Class='col-sm-9'>
-                    <input type='text' id='txtAddress2' Class='form-control' />
+                    <input type='text' id='txtAddress2' name='txtAddress2' Class='form-control' />
                 </div>
             </div>
             <div Class='form-group row'>
                 <Label Class='col-sm-3 col-form-label' for='txtCity'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "City") & ":</label>
                 <div Class='col-sm-9'>
-                    <input type='text' id='txtCity' Class='form-control req' />
+                    <input type='text' id='txtCity' name='txtCity' Class='form-control req' />
                 </div>
             </div>
             <div Class='form-group row' id='divGatewayState' runat='server'>
                 <Label Class='col-sm-3 col-form-label' for='cboState'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "State") & ":</label>
                 <div Class='col-sm-9'>
-                    <Select ID='cboState' Class='form-control req cboState' onchange='selStateUSC(this, 'hGatewayState')'></Select>
+                    <Select ID='cboState' name='cboState' Class='form-control req cboState' onchange='selStateUSC(this, 'hGatewayState')'></Select>
                 </div>
             </div>
             <div Class='form-group row'>
                 <Label Class='col-sm-3 col-form-label' for='txtPostalCode'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Postal Code") & ":</label>
                 <div Class='col-sm-9'>
-                    <input type='text' id='txtPostalCode' Class='form-control req' ClientIDMode='Static'/>
+                    <input type='text' id='txtPostalCode' name='txtPostalCode' Class='form-control req' ClientIDMode='Static'/>
                 </div>
             </div>
             <div Class='form-group row'>
                 <Label Class='col-sm-3 col-form-label' for='txtNewMobile'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Phone") & ":</label>
                 <div Class='col-sm-9'>
                     <div Class='input-group mb-3 phoneVerify'>
-                        <select id='cboPhone' Class='form-control select2-phonecode' onchange='phoneCodeInsert(this)' >" & phoneCountryHTML.ToString & "</select>
-                        <input type='text' ID='txtPhone' Class='form-control req' onkeydown='phInput(this)'></asp:TextBox>
+                        <select id='cboPhone' name='cboPhone' Class='form-control select2-phonecode' onchange='phoneCodeInsert(this)' >" & phoneCountryHTML.ToString & "</select>
+                        <input type='text' ID='txtPhone' name='txtPhone' Class='form-control req' onkeydown='phInput(this)'></asp:TextBox>
                     </div>
                 </div>
             </div>
