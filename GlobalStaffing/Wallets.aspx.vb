@@ -144,14 +144,14 @@ Public Class Wallets
             interest = "n/a"
 
             If W.Type = eAccountType.StorageWallet Then
-                walletIcon = "<svg class='icon-saving-1'><use xlink:href='/Content/icons/icons.svg#icon-saving-1'></use></svg>"
+                walletIcon = "<svg class='icon-saving-coins'><use xlink:href='/Content/icons/icons.svg#icon-saving-coins'></use></svg>"
                 wIconClass = "saving"
             End If
         Else
             interest = "0%"
             earned = "n/a"
             If W.Type = eAccountType.StorageWallet Then
-                walletIcon = "<svg class='icon-saving-1'><use xlink:href='/Content/icons/icons.svg#icon-saving-1'></use></svg>"
+                walletIcon = "<svg class='icon-saving-coins'><use xlink:href='/Content/icons/icons.svg#icon-saving-coins'></use></svg>"
                 wIconClass = "saving"
             End If
         End If
