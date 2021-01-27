@@ -1,6 +1,6 @@
 ﻿.altStyle_bg { display: none; }
 body.altStyle .altStyle_bg { display: block; position: fixed; width: 100%; height: 100%; z-index: 0; top: 0; left: 0; right: 0; bottom: 0; background-size: cover; background-repeat: no-repeat; background-position: center center; animation: breath 115s linear infinite; -webkit-animation: breath 115s linear infinite; }
-body.altStyle .pageWrap { display: table; }
+body.altStyle .pageWrap { display: table; height:100vh;}
 
 body.altStyle .body-content { position: relative; display: table-cell; width: 100%; height: 100%; vertical-align: middle; padding: 30px 0; }
 body.altStyle.kyc .body-content { vertical-align: top; }
