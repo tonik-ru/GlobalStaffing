@@ -976,7 +976,7 @@ Public Class siteUsers
             <div Class='form-group row'>
                 <Label Class='col-sm-3 col-form-label' for='txtAddress2'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 2") & ":</label>
                 <div Class='col-sm-9'>
-                    <input type='text' id='txtAddress2' Class='form-control req' />
+                    <input type='text' id='txtAddress2' Class='form-control' />
                 </div>
             </div>
             <div Class='form-group row'>
@@ -1002,7 +1002,7 @@ Public Class siteUsers
                 <div Class='col-sm-9'>
                     <div Class='input-group mb-3 phoneVerify'>
                         <select id='cboPhone' Class='form-control select2-phonecode' onchange='phoneCodeInsert(this)' >" & phoneCountryHTML.ToString & "</select>
-                        <input type='text' ID='txtPhone' Class='form-control' onkeydown='phInput(this)'></asp:TextBox>
+                        <input type='text' ID='txtPhone' Class='form-control req' onkeydown='phInput(this)'></asp:TextBox>
                     </div>
                 </div>
             </div>
@@ -1011,7 +1011,7 @@ Public Class siteUsers
 
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
+        res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off' data-api='usersSaveMerchantCard'>" & html.ToString & "</form>")
         Return res
     End Function
 

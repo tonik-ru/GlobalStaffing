@@ -5266,6 +5266,7 @@ function popItGenericSave(form) {
                         loading ? loading.classList.remove("visible") : void 0;
                     }, error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true)
                     }
                 });
             });

@@ -1,5 +1,4 @@
-﻿html.altStyle, body.altStyle { height: 100vh;}
-.altStyle_bg { display: none; }
+﻿.altStyle_bg { display: none; }
 body.altStyle .altStyle_bg { display: block; position: fixed; width: 100%; height: 100%; z-index: 0; top: 0; left: 0; right: 0; bottom: 0; background-size: cover; background-repeat: no-repeat; background-position: center center; animation: breath 115s linear infinite; -webkit-animation: breath 115s linear infinite; }
 body.altStyle .pageWrap { display: table; }
 
@@ -153,7 +152,7 @@ body .file-dz .dz-message .note { font-size:12px;}
    MOBILE ONLY
    ========================================================================== */
 @media (max-width: 767px) {
-    html.altStyle, body.altStyle { height: -webkit-fill-available; }
+    
 }
 
 

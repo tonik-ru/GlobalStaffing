@@ -37,7 +37,7 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
 
 /*HAM*/
 .hamOverlay { position: fixed; top: 0; left: 0; bottom: 0; width: 100%; height: 100%; z-index: 999; display: none; }
-.hamM { display:none; width: 100%; max-width: 400px; height:100%; position: fixed; top: 0; left: 0; z-index: 1000; will-change: transform; transform: translateZ(0); -webkit-transform: translateZ(0); }
+.hamM { display:none; width: 100%; height:100%; position: fixed; top: 0; left: 0; z-index: 1000; }
 .hamM_in { width: 100%; padding-bottom: 20px; background: #ffffff12; border-top-left-radius: 15px; border-top-right-radius: 15px; padding-left: 20px; padding-right: 20px; }
 .hamTgl_v2 { width: 70px; height: 68px; padding: 20px; position: relative; display: block; float: right; clear: none; }
 
@@ -885,7 +885,7 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     body.mobileSleek.mobilefull .OverlayBoxWrapperInner, body.mobileSleek.mobilefull .OverlayBox { position: fixed; width: 100%; height: 100% !important; top: 0; left: 0; }
     body.mobileSleek.mobilefull .OverlayBox { display: flex; flex-direction: column; -webkit-flex-direction: column; }
     body.mobileSleek.mobilefull .editModuleFooter { position: relative; flex-grow: 0; z-index: 3; background: white; padding: 20px; box-shadow: 0px -9px 36px -7px rgb(17 71 167 / 17%); border-top-left-radius: 10px; border-top-right-radius: 10px; }
-    body.mobileSleek.mobilefull .editModuleBody { padding: 0; flex-grow: 1; overflow: hidden; }
+    body.mobileSleek.mobilefull .editModuleBody { padding: 0; flex-grow: 1; overflow: hidden; height:100%;}
     body.mobileSleek.mobilefull .editModuleFooter.widget .btn-primary { display: block; width: 100%; }
     body.mobileSleek.mobilefull .editModuleFooter.widget .btn-danger { background: none; padding: 5px 12px; height: auto; line-height: 16px; }
 
@@ -893,7 +893,7 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     body.mobileSleek.mobilefull .app_pop_hdr { display: block; flex-grow: 0; text-align: center; padding: 20px; background: white; box-shadow: 0px -4px 36px -4px rgb(17 71 167 / 17%); position: relative; z-index: 3; }
     body.mobileSleek.mobilefull .app_pop_hdr .mSleek_appIcon { width: 30px !important; height: 29px !important; max-height: 30px; margin: 0; display: inline-block; position: relative; margin-right: 10px; margin-top: -10px; }
     body.mobileSleek.mobilefull .app_pop_hdr h2.mSleek_title { font-size: 20px; font-weight: 600; display: inline-block; margin: 0; }
-    body.mobileSleek.mobilefull .app_pop_content { margin: auto auto; overflow-y: auto; overflow-x: hidden; width: 100%; padding: 20px 20px 0 20px; }
+    body.mobileSleek.mobilefull .app_pop_content { margin: auto auto; overflow-y: scroll; overflow-x: hidden; width: 100%; padding: 20px 20px 0 20px; }
     body.mobileSleek.mobilefull .editModuleBody.no-edge .app_pop_content { padding: 0; }
     body.mobileSleek.mobilefull .app_pop_bottom { display: block; }
     body.mobileSleek.mobilefull .OverlayBox form, body.mobileSleek.mobilefull .s2fa_box.widget-form form, .OverlayBox form { display: block; width: 100%; height: 100%; max-height: 100%; }
@@ -964,6 +964,9 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(5) { -webkit-animation-name: a; animation-name: a; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
     .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(n+5) { -webkit-animation-name: a; animation-name: a; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
 
+
+    textarea { /*zero code to improve scroll performances on mobile*/ height: 100%; white-space: pre-wrap; word-wrap: break-word; overflow-x: hidden; overflow-y: auto; scroll-behavior: auto; -webkit-overflow-scrolling: auto; -moz-overflow-scrolling: auto; overflow-scrolling: auto; box-sizing: border-box; background-origin: border-box; background-clip: border-box; text-size-adjust: 100%; touch-action: manipulation; resize: none; user-zoom: none; -webkit-user-drag: none; -moz-user-drag: none; user-drag: none; }
+
 }
 
 
@@ -982,7 +985,7 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
    ========================================================================== */
 @media (min-width: 768px) {
 
-    .hamM { background: var(--hamburger-bg); overflow-y: auto !important; }
+    .hamM { background: var(--hamburger-bg); overflow-y: auto !important; max-width: 400px; }
     /* EDIT MODULE GENERAL OVERLAYBOX POPUP - REUSING */
     .editModule .overlayBoxTitle { padding: 20px 40px !important; }
     .editModuleBody { display: table; width: 100%; padding: 0 40px 20px 40px; }
