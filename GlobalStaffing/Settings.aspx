@@ -462,6 +462,7 @@
                                     <div class="switch_tabs_component sub">
                                         <div id="gactivity" class="switch_tab_box active">
                                             <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Activity") %></a>
+                                            <h4>No Activity</h4>
                                         </div>
 
                                         <div id="gsettings" class="switch_tab_box">

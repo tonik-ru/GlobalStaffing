@@ -6888,6 +6888,275 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetAssetDetailsRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetAssetDetailsRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AssetField As ExchangeService.AssetInfo
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeInfoField As ExchangeService.ExchangeAccountAuth
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Asset() As ExchangeService.AssetInfo
+            Get
+                Return Me.AssetField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AssetField, value) <> true) Then
+                    Me.AssetField = value
+                    Me.RaisePropertyChanged("Asset")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeInfo() As ExchangeService.ExchangeAccountAuth
+            Get
+                Return Me.ExchangeInfoField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ExchangeInfoField, value) <> true) Then
+                    Me.ExchangeInfoField = value
+                    Me.RaisePropertyChanged("ExchangeInfo")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetAssetDetailsResponse", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetAssetDetailsResponse
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AssetField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NetworksField() As ExchangeService.NetworkInfo
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Asset() As String
+            Get
+                Return Me.AssetField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AssetField, value) <> true) Then
+                    Me.AssetField = value
+                    Me.RaisePropertyChanged("Asset")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Networks() As ExchangeService.NetworkInfo()
+            Get
+                Return Me.NetworksField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.NetworksField, value) <> true) Then
+                    Me.NetworksField = value
+                    Me.RaisePropertyChanged("Networks")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="NetworkInfo", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class NetworkInfo
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AddressRegexField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private CoinField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IsDefaultField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NameField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NetworkField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private SpecialTipsField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TitleField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property AddressRegex() As String
+            Get
+                Return Me.AddressRegexField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AddressRegexField, value) <> true) Then
+                    Me.AddressRegexField = value
+                    Me.RaisePropertyChanged("AddressRegex")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Coin() As String
+            Get
+                Return Me.CoinField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.CoinField, value) <> true) Then
+                    Me.CoinField = value
+                    Me.RaisePropertyChanged("Coin")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IsDefault() As Boolean
+            Get
+                Return Me.IsDefaultField
+            End Get
+            Set
+                If (Me.IsDefaultField.Equals(value) <> true) Then
+                    Me.IsDefaultField = value
+                    Me.RaisePropertyChanged("IsDefault")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Name() As String
+            Get
+                Return Me.NameField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.NameField, value) <> true) Then
+                    Me.NameField = value
+                    Me.RaisePropertyChanged("Name")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Network() As String
+            Get
+                Return Me.NetworkField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.NetworkField, value) <> true) Then
+                    Me.NetworkField = value
+                    Me.RaisePropertyChanged("Network")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property SpecialTips() As String
+            Get
+                Return Me.SpecialTipsField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.SpecialTipsField, value) <> true) Then
+                    Me.SpecialTipsField = value
+                    Me.RaisePropertyChanged("SpecialTips")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Title() As String
+            Get
+                Return Me.TitleField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.TitleField, value) <> true) Then
+                    Me.TitleField = value
+                    Me.RaisePropertyChanged("Title")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
@@ -7073,6 +7342,12 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResult", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultResponse")>  _
         Function GetBurnTokensTaskResultAsync(ByVal burnTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.BurnTokensResult)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetAssetDetails", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetAssetDetailsResponse")>  _
+        Function GetAssetDetails(ByVal req As ExchangeService.GetAssetDetailsRequest) As ExchangeService.GetAssetDetailsResponse
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetAssetDetails", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetAssetDetailsResponse")>  _
+        Function GetAssetDetailsAsync(ByVal req As ExchangeService.GetAssetDetailsRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetAssetDetailsResponse)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -7344,6 +7619,14 @@ Namespace ExchangeService
         
         Public Function GetBurnTokensTaskResultAsync(ByVal burnTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.BurnTokensResult) Implements ExchangeService.ITokensExchangeService.GetBurnTokensTaskResultAsync
             Return MyBase.Channel.GetBurnTokensTaskResultAsync(burnTaskId)
+        End Function
+        
+        Public Function GetAssetDetails(ByVal req As ExchangeService.GetAssetDetailsRequest) As ExchangeService.GetAssetDetailsResponse Implements ExchangeService.ITokensExchangeService.GetAssetDetails
+            Return MyBase.Channel.GetAssetDetails(req)
+        End Function
+        
+        Public Function GetAssetDetailsAsync(ByVal req As ExchangeService.GetAssetDetailsRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetAssetDetailsResponse) Implements ExchangeService.ITokensExchangeService.GetAssetDetailsAsync
+            Return MyBase.Channel.GetAssetDetailsAsync(req)
         End Function
     End Class
 End Namespace

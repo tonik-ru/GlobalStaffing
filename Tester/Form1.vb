@@ -34,8 +34,8 @@ Public Class Form1
                                                                              End Function
 
 
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
-        Dim fee = Await Bitcoin.EstimateFeeAsync("L2BAU5pFL1u6n3nwzM8GfPPrK1BUenqkHas1N3uyvGvUG77XkLsf", "31qofbwUFXxuwzS3KsgeUjxW6s7dzdcabK", 0.1, "fast")
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
+        'Dim fee = Await Bitcoin.EstimateFeeAsync("L2BAU5pFL1u6n3nwzM8GfPPrK1BUenqkHas1N3uyvGvUG77XkLsf", "31qofbwUFXxuwzS3KsgeUjxW6s7dzdcabK", 0.1, "fast")
         'Dim gasPrice = GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast")
 
         'Dim wyre = New WyreApi
@@ -46,21 +46,21 @@ Public Class Form1
         'Dim o1 = Newtonsoft.Json.JsonConvert.DeserializeObject(Of SendWyreApi.Models.WalletList)(json)
         'o1.ToString()
 
-        Dim api = New WyreApi.ApiClient("AK-UAGJFRRT-LGTRT4UM-T2DNRJ3U-3AZ6HHZ4", "SK-D9MTLN93-VP9QLUUX-3RVEF4NG-4BAM6Q8B")
+        'Dim api = New WyreApi.ApiClient("AK-UAGJFRRT-LGTRT4UM-T2DNRJ3U-3AZ6HHZ4", "SK-D9MTLN93-VP9QLUUX-3RVEF4NG-4BAM6Q8B")
         'Dim resp = Await api.GetAccount().ConfigureAwait(False)
         'resp.ToString()
         'Dim resp1 = Await api.GetWalletsRaw().ConfigureAwait(False)
         'resp1.ToString()
-        Dim resp3 = Await api.GetSubAccount("WA_44QEBAP7QZW").ConfigureAwait(False)
-        resp3.ToString()
+        'Dim resp3 = Await api.GetSubAccount("WA_44QEBAP7QZW").ConfigureAwait(False)
+        'resp3.ToString()
         'Dim resp4 = Await api.GetExchangeRates().ConfigureAwait(False)
         'resp4.ToString()
         ''Dim resp5 = Await api.CreateTransfer("account:AC_XDR7MHLWWFW", 0D, "USDC", "wallet:WA_44QEBAP7QZW", 100D, "USDC", True, "TestDeposit001", False, False)
         ''resp5.ToString()
         'Dim resp6 = Await api.GetTransfer("TF_68EEMBEYR7C")
         'resp6.ToString()
-        Dim resp7 = Await api.GetTransfers("WA_44QEBAP7QZW").ConfigureAwait(False)
-        resp7.ToString()
+        'Dim resp7 = Await api.GetTransfers("WA_44QEBAP7QZW").ConfigureAwait(False)
+        'resp7.ToString()
         'Dim resp2 = Await api.CreateSavingsWallet("testUSDC", "", "test wallet for usdc").ConfigureAwait(False)
         'resp2.ToString()
 

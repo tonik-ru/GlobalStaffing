@@ -119,7 +119,7 @@ Public Class Bitcoin
         Dim builder = Network.Main.CreateTransactionBuilder()
         Dim t As Transaction = Nothing
         Try
-            t = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network.Main), New Money(amount, MoneyUnit.Satoshi)) _
+            t = builder.AddCoins(Coins).AddKeys(key).Send(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey, New Money(AvailableAmount / 2, MoneyUnit.Satoshi)) _
                 .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
                 .BuildTransaction(True)
             'Catch ex As NBitcoin.NotEnoughFundsException

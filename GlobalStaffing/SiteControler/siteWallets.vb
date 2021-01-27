@@ -566,6 +566,7 @@ Public Class siteWallets
                     profileId = Profile.ID
                 End If
                 Dim fees As FeeInfo = Nothing
+                Dim network As DataItem = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
                 fees = SessionBasket.GetTransferFee(
                             ActiveCustomer,
                             WalletFrom,
@@ -579,7 +580,7 @@ Public Class siteWallets
                             True,
                             Val(ReqParams("cboSpeed")),
                             Direction,
-                            Gurantee)
+                            Gurantee).FirstOrDefault(Function(x) String.IsNullOrEmpty(x.Network) OrElse x.Network = network.ID)
 
                 If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
                     fiatAmount = usdAmount

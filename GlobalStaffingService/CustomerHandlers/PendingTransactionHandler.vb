@@ -674,8 +674,9 @@ Public Class PendingTransactionHandler
                                         Case Else
                                             maxGasSpeed = Nothing
                                     End Select
-                                    Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.address, Wto.address, fromCoin, balance, maxGasSpeed).ConfigureAwait(False))
+                                    Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, Wto.address, fromCoin, balance * CDec(Math.Pow(10, fromCoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
                                     If fromCoin.isBtcBlockchain Then
+                                        balance -= gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                     ElseIf fromCoin.isEthBlockchain Then
                                         Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
                                         balance -= gas * gasPrice / Math.Pow(10, fromCoin.Decimals)

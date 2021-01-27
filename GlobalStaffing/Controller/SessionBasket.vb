@@ -2190,8 +2190,8 @@ Public Class SessionBasket
         Return cards
     End Function
 
-    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed, Direction As eTransferDirection, Guarantee As Boolean) As FeeInfo
-        Dim output As New FeeInfo
+    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed, Direction As eTransferDirection, Guarantee As Boolean) As List(Of FeeInfo)
+        Dim output As New List(Of FeeInfo)
         Dim RequestRequired As Boolean = False
 
         Dim outputAmountAsset As ExchangeService.Asset
@@ -2472,32 +2472,37 @@ Public Class SessionBasket
                 .TaskDestination = taskDestination
             }
 
-            Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
+            Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)
             Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
-            If IncludeProfit Then
-                If feetype = eFeeType.GlossBased Then
-                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
-                    output.ReceivingFee = 0
+            For Each res In response.Results
+                Dim out As New FeeInfo
+                If IncludeProfit Then
+                    If feetype = eFeeType.GlossBased Then
+                        out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                        out.ReceivingFee = 0
+                    Else
+                        If Direction = eTransferDirection.Sending Then
+                            out.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount  'true exchange cost
+                            out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount - out.ReceivingFee + gas
+                        ElseIf Direction = eTransferDirection.Receiving Then
+                            out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount + gas
+                            out.ReceivingFee = 0
+                        End If
+                    End If
                 Else
                     If Direction = eTransferDirection.Sending Then
-                        output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount  'true exchange cost
-                        output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount - output.ReceivingFee + gas
-                    ElseIf Direction = eTransferDirection.Receiving Then
-                        output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount + gas
-                        output.ReceivingFee = 0
+                        out.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                        out.SendingFee = gas
+                    Else
+                        out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount + gas
+                        out.ReceivingFee = 0
                     End If
                 End If
-            Else
-                If Direction = eTransferDirection.Sending Then
-                    output.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
-                    output.SendingFee = gas
-                Else
-                    output.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount + gas
-                    output.ReceivingFee = 0
-                End If
-            End If
+                out.Network = res.Network
+                out.Type = feetype
 
-            output.Type = feetype
+                output.Add(out)
+            Next
         Else
             Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
             If InputCoin.isBtcBlockchain Then
@@ -2505,24 +2510,93 @@ Public Class SessionBasket
             End If
             Dim x = Customer.TotalFee(Customer.eFee.Wallet, gas, usdAmount)
 
+            Dim out As New FeeInfo
+
             If IncludeProfit Then
-                output.ReceivingFee = 0
-                output.SendingFee = x.Amount
+                out.ReceivingFee = 0
+                out.SendingFee = x.Amount
             Else
-                output.ReceivingFee = 0
-                output.SendingFee = gas
+                out.ReceivingFee = 0
+                out.SendingFee = gas
             End If
-            output.Type = x.Type
+            out.Type = x.Type
+
+            output.Add(out)
         End If
 
-        If Guarantee Then
-            output.SendingFee += usdAmount * 0.02
-        End If
+        For Each fee In output
+            If Guarantee Then
+                fee.SendingFee += usdAmount * 0.02
+            End If
 
-        output.ReceivingFee = Math.Ceiling(output.ReceivingFee * 100) / 100
-        output.SendingFee = Math.Ceiling(output.SendingFee * 100) / 100
+            fee.ReceivingFee = Math.Ceiling(fee.ReceivingFee * 100) / 100
+            fee.SendingFee = Math.Ceiling(fee.SendingFee * 100) / 100
+        Next
 
         Return output
+    End Function
+
+    Public Shared Function AvailableNetworks(CoinCode As String) As List(Of DataItem)
+        Dim key As String = "AvailableNetworks" & CoinCode.ToUpper
+        Dim List As List(Of DataItem) = CType(Web.HttpContext.Current.Items(key), List(Of DataItem))
+        If List IsNot Nothing Then
+            Return List
+        End If
+
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        List = CType(cache.Retrieve(key, False), List(Of DataItem))
+
+        If List Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim asset As ExchangeService.Asset
+                    Select Case (CoinCode.ToLower)
+                        Case "btc"
+                            asset = ExchangeService.Asset.BTC
+                        Case "eth"
+                            asset = ExchangeService.Asset.ETH
+                        Case "eur"
+                            asset = ExchangeService.Asset.EUR
+                        Case "gbp"
+                            asset = ExchangeService.Asset.GBP
+                        Case "usdc"
+                            asset = ExchangeService.Asset.USDC
+                        Case "usdt"
+                            asset = ExchangeService.Asset.USDT
+                        Case "xmr"
+                            asset = ExchangeService.Asset.XMR
+                        Case Else
+                            asset = ExchangeService.Asset.ERC20Token
+                    End Select
+
+                    Dim client As New ExchangeService.TokensExchangeServiceClient
+                    Dim res = client.GetAssetDetails(New ExchangeService.GetAssetDetailsRequest With {
+                                                     .Asset = New ExchangeService.AssetInfo With {.Asset = asset},
+                                                     .ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {.Exchange = ExchangeService.Exchange.Binance, .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel}
+                                                     }
+                                                     )
+
+                    List = res.Networks.Select(Function(x) New DataItem With {.ID = x.Network, .Value = x.Title, .Value2 = x.AddressRegex, .Value3 = x.IsDefault}).ToList
+
+                    cache.Insert(key, List, New CreatePolicy(4320, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                List = CType(PollForCachedObj(key), List(Of DataItem))
+            Catch ex As Exception
+                Throw New Exception("Error getting AvailableNetworks", ex)
+            End Try
+        End If
+
+        Web.HttpContext.Current.Items(key) = List
+        Return List
     End Function
 
     Public Shared Property AvailableFeeFunds(CustomerID As Integer) As DataItem

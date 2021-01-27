@@ -215,6 +215,12 @@
   <wsdl:message name="ITokensExchangeService_GetBurnTokensTaskResult_OutputMessage">
     <wsdl:part name="parameters" element="tns:GetBurnTokensTaskResultResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetAssetDetails_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetAssetDetails" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetAssetDetails_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetAssetDetailsResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -335,6 +341,10 @@
     <wsdl:operation name="GetBurnTokensTaskResult">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResult" message="tns:ITokensExchangeService_GetBurnTokensTaskResult_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResultResponse" message="tns:ITokensExchangeService_GetBurnTokensTaskResult_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetAssetDetails">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetAssetDetails" message="tns:ITokensExchangeService_GetAssetDetails_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetAssetDetailsResponse" message="tns:ITokensExchangeService_GetAssetDetails_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -603,6 +613,15 @@
     </wsdl:operation>
     <wsdl:operation name="GetBurnTokensTaskResult">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetBurnTokensTaskResult" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAssetDetails">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetAssetDetails" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

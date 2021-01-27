@@ -993,4 +993,36 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="BurnTokensResult" nillable="true" type="tns:BurnTokensResult" />
+  <xs:complexType name="GetAssetDetailsRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Asset" nillable="true" type="tns:AssetInfo" />
+      <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetAssetDetailsRequest" nillable="true" type="tns:GetAssetDetailsRequest" />
+  <xs:complexType name="GetAssetDetailsResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Asset" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Networks" nillable="true" type="tns:ArrayOfNetworkInfo" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetAssetDetailsResponse" nillable="true" type="tns:GetAssetDetailsResponse" />
+  <xs:complexType name="ArrayOfNetworkInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="NetworkInfo" nillable="true" type="tns:NetworkInfo" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfNetworkInfo" nillable="true" type="tns:ArrayOfNetworkInfo" />
+  <xs:complexType name="NetworkInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AddressRegex" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Coin" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="IsDefault" type="xs:boolean" />
+      <xs:element minOccurs="0" name="Name" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SpecialTips" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Title" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="NetworkInfo" nillable="true" type="tns:NetworkInfo" />
 </xs:schema>
