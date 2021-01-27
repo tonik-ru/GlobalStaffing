@@ -210,11 +210,13 @@ Public Class Crypto
         End If
     End Function
 
-    Public Shared Async Function GetEstimateTransactionFeeAsync(toAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of BigInteger)
+    Public Shared Async Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger)
         If coin.isEthBlockchain Then
-            Return Await Eth.GetEstimateTransactionFeeAsync(toAddress, coin, amount).ConfigureAwait(False)
+            Return Await Eth.EstimateGasAsync(privateKey, toAddress, coin, amount).ConfigureAwait(False)
         ElseIf coin.isbbEthBlockchain Then
-            Return Await bbEth.GetEstimateTransactionFeeAsync(toAddress, coin, amount).ConfigureAwait(False)
+            Return Await bbEth.EstimateGasAsync(privateKey, toAddress, coin, amount).ConfigureAwait(False)
+        ElseIf coin.isBtcBlockchain Then
+            Return Await Bitcoin.EstimateFeeAsync(privateKey, toAddress, amount, speed).ConfigureAwait(False)
         End If
         Return Nothing
     End Function
@@ -733,7 +735,7 @@ Public Class Crypto
         Return Await Eth.GetGasPrices().ConfigureAwait(False)
     End Function
 
-    Public Shared Async Function MintCoin(coin As CryptoCoin, address As String, amount As Decimal, Optional isTest As Boolean = False) As Task(Of String)
+    Public Shared Async Function MintCoin(coin As CryptoCoin, address As String, amount As Decimal, Optional isTest As Boolean = False) As Task(Of Integer)
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Dim req As New MintTokensRequest
         req.Address = address
@@ -746,7 +748,7 @@ Public Class Crypto
 
     End Function
 
-    Public Shared Async Function BurnCoin(coin As CryptoCoin, address As String, amount As Decimal, Optional isTest As Boolean = False) As Task(Of String)
+    Public Shared Async Function BurnCoin(coin As CryptoCoin, address As String, amount As Decimal, Optional isTest As Boolean = False) As Task(Of Integer)
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Dim req As New BurnTokensRequest
         req.Address = address

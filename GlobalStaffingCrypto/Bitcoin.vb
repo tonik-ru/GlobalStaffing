@@ -104,6 +104,33 @@ Public Class Bitcoin
         End If
     End Function
 
+    Public Shared Async Function EstimateFeeAsync(privateKey As String, toAddress As String, amount As Decimal, feeRate As String) As Task(Of BigInteger)
+        Dim key As New BitcoinSecret(privateKey)
+        If String.IsNullOrEmpty(feeRate) Then
+            feeRate = "averageBTC"
+        ElseIf feeRate.ToLower.EndsWith("btc") = False Then
+            feeRate &= "BTC"
+        End If
+        Dim Coins = (Await GetUtxoList(key.GetAddress(ScriptPubKeyType.Legacy).ToString, amount, feeRate).ConfigureAwait(False)).ToList
+        Dim AvailableAmount = Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.Satoshi))
+        If AvailableAmount < amount Then
+            Return Nothing
+        End If
+        Dim builder = Network.Main.CreateTransactionBuilder()
+        Dim t As Transaction = Nothing
+        Try
+            t = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network.Main), New Money(amount, MoneyUnit.Satoshi)) _
+                .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
+                .BuildTransaction(True)
+            'Catch ex As NBitcoin.NotEnoughFundsException
+            '    Return Nothing
+        Catch ex As Exception
+            Return Nothing
+        End Try
+        If t Is Nothing Then Return Nothing
+        Return t.GetFee(Coins.ToArray).Satoshi
+    End Function
+
     Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, feeRate As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing) As Task(Of TransferEvent)
         If coin.CoinCode.ToLower <> "btc" Then Return Nothing
         Dim key As New BitcoinSecret(privateKey)

@@ -144,32 +144,32 @@ Public Class EthBase
         Return 4 ' Processing
     End Function
 
-    Friend Async Function GetEstimateTransactionFeeAsync(toAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of BigInteger)
-        If coin.CoinCode.ToLower = "btc" Then Return 0
-        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
-        Dim gasPrice As BigInteger
+    'Friend Async Function GetEstimateTransactionFeeAsync(toAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of BigInteger)
+    '    If coin.CoinCode.ToLower = "btc" Then Return 0
+    '    Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+    '    Dim gasPrice As BigInteger
 
-        Await Log("GetEstimateTransactionFeeAsync").ConfigureAwait(False)
+    '    Await Log("GetEstimateTransactionFeeAsync").ConfigureAwait(False)
 
-        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-        Try
-            gasPrice = (Await web3.Eth.GasPrice.SendRequestAsync().ConfigureAwait(False)).Value
-        Finally
-            NodeAccessLimit.Release(1)
-        End Try
-        Dim estimate As BigInteger
-        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-        Try
-            If coin.CoinCode.ToLower = "eth" Then
-                estimate = Await web3.Eth.GetEtherTransferService.EstimateGasAsync(toAddress, amount).ConfigureAwait(False)
-            Else
-                estimate = (Await web3.Eth.GetEtherTransferService.EstimateGasAsync(toAddress, amount).ConfigureAwait(False)) * 10
-            End If
-            Return gasPrice * estimate
-        Finally
-            NodeAccessLimit.Release(1)
-        End Try
-    End Function
+    '    Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+    '    Try
+    '        gasPrice = (Await web3.Eth.GasPrice.SendRequestAsync().ConfigureAwait(False)).Value
+    '    Finally
+    '        NodeAccessLimit.Release(1)
+    '    End Try
+    '    Dim estimate As BigInteger
+    '    Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+    '    Try
+    '        If coin.CoinCode.ToLower = "eth" Then
+    '            estimate = Await web3.Eth.GetEtherTransferService.EstimateGasAsync(toAddress, amount).ConfigureAwait(False)
+    '        Else
+    '            estimate = (Await web3.Eth.GetEtherTransferService.EstimateGasAsync(toAddress, amount).ConfigureAwait(False)) * 10
+    '        End If
+    '        Return gasPrice * estimate
+    '    Finally
+    '        NodeAccessLimit.Release(1)
+    '    End Try
+    'End Function
 
     Public Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing) As Task(Of TransferEvent)
         Dim needRestart = False
@@ -1322,6 +1322,38 @@ Public Class EthBase
         'gasTable.ToString()
 
         Return ret
+
+    End Function
+
+    Public Async Function EstimateGasAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of BigInteger)
+        Await Log("EstimateGasAsync").ConfigureAwait(False)
+        Try
+            Dim fromAddress As String = GetWalletAddress(privateKey)
+            Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+            Dim ti As TransactionInput = Nothing
+            If coin.CoinCode.ToLower = "eth" Then
+                ti = New TransactionInput With {
+                    .From = fromAddress,
+                    .[To] = toAddress,
+                    .Value = New HexBigInteger(New BigInteger(amount))
+                    }
+            Else
+                Dim svc As New FunctionMessageEncodingService(Of TransferFunction)
+                svc.SetContractAddress(coin.ContractAddress)
+                Dim func = New TransferFunction With {
+                        .[To] = toAddress,
+                        .Value = amount
+                    }
+                ti = svc.CreateTransactionInput(func)
+                ti.From = fromAddress
+            End If
+
+            If ti IsNot Nothing Then
+                Return Await web3.Eth.Transactions.EstimateGas.SendRequestAsync(ti).ConfigureAwait(False)
+            End If
+        Catch ex As Exception
+        End Try
+        Return Nothing
 
     End Function
 

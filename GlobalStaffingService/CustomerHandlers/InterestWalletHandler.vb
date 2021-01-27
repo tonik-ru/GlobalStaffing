@@ -294,6 +294,13 @@ Public Class InterestWalletHandler
                             Dim acc = Await PrepareCoinLoanSubAccount(A, T.coinCode).ConfigureAwait(False)
                             T.marketTxID = Await api.Deposit(acc, T.amount).ConfigureAwait(False)
                             pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
+
+                            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
+                            Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
+                            If gasUsedFiat <> 0 Then
+                                Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.amountFiat).Amount * -1, eTransactrionFeeType.Transaction, T.txID, 0, 0).ConfigureAwait(False)
+                            End If
+
                         Else
                             Return
                         End If
@@ -598,6 +605,12 @@ Public Class InterestWalletHandler
                             T.marketTxID = tr.Id
                             pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
                             lastUpdated(CustomerID) = Today.AddDays(-1)
+
+                            Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
+                            Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
+                            If gasUsedFiat <> 0 Then
+                                Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.amountFiat).Amount * -1, eTransactrionFeeType.Transaction, T.txID, 0, 0).ConfigureAwait(False)
+                            End If
                         Else
                             Return
                         End If
@@ -610,7 +623,8 @@ Public Class InterestWalletHandler
                 End If
             ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
                 Dim mtx = Await api.GetTransfer(T.marketTxID).ConfigureAwait(False)
-                If mtx?.completedAt.HasValue Then
+                If mtx?.CompletedAt.HasValue Then
+                    Dim txID = If(mtx.BlockchainTxId, If(mtx.BlockchainTx?.networkTxId, T.marketTxID))
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     'pList.Add(New SqlParameter("@appID", A.ID))
@@ -618,14 +632,16 @@ Public Class InterestWalletHandler
                     pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
                     pList.Add(New SqlParameter("@confirmDate", Now))
-                    pList.Add(New SqlParameter("@txID", If(mtx.blockchainTxId, mtx.blockchainTx.networkTxId)))
-                    pList.Add(New SqlParameter("@withdrawAmount", mtx.destAmount))
-                    pList.Add(New SqlParameter("@withdrawAmountFiat", mtx.destAmount))
-                    pList.Add(New SqlParameter("@withdrawFeeAmount", mtx.totalFees))
-                    pList.Add(New SqlParameter("@withdrawFeeAmountFiat", mtx.totalFees))
+                    pList.Add(New SqlParameter("@txID", txID))
+                    pList.Add(New SqlParameter("@withdrawAmount", mtx.DestAmount))
+                    pList.Add(New SqlParameter("@withdrawAmountFiat", mtx.DestAmount))
+                    pList.Add(New SqlParameter("@withdrawFeeAmount", mtx.TotalFees))
+                    pList.Add(New SqlParameter("@withdrawFeeAmountFiat", mtx.TotalFees))
 
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
-                ElseIf mtx?.cancelledAt.HasValue Then
+                    Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, T.id, 0, -mtx.TotalFees, 0, eTransactrionFeeType.Transaction, txID, 0, 0).ConfigureAwait(False)
+
+                ElseIf mtx?.CancelledAt.HasValue Then
                     Await CancelTransactionWithError(T, A, Nothing, "Cancelled on interest market").ConfigureAwait(False)
                 End If
             End If

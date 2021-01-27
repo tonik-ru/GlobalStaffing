@@ -103,6 +103,13 @@ Public Class ReplenishmentHandler
                 If receipt = GlobalStaffing.eTransactionStatus.Complete Then
                     Dim detail = T.Details?.LastOrDefault(Function(x) x.transactionID = T.id AndAlso x.intermediateID = tiID AndAlso x.reserveID = trID AndAlso x.investID = iID AndAlso x.isGas)
                     Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, GlobalStaffing.eTransactionStatus.Complete, detail).ConfigureAwait(False)
+
+                    Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(result.TxID, ethcoin).ConfigureAwait(False)
+                    Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
+                    If gasUsedFiat <> 0 Then
+                        Await PendingTransactionHandler.InsertTransactionFeeAsync(detail.customerID, T.id, 0, -gasUsedFiat, -gasUsedFiat, GlobalStaffing.eTransactrionFeeType.Gas, result.TxID, 0, 0).ConfigureAwait(False)
+                    End If
+
                     Return result.TxID
                 ElseIf receipt = GlobalStaffing.eTransactionStatus.Cancelled Then
                     Dim detail = T.Details?.LastOrDefault(Function(x) x.transactionID = T.id AndAlso x.intermediateID = tiID AndAlso x.reserveID = trID AndAlso x.investID = iID AndAlso x.isGas)

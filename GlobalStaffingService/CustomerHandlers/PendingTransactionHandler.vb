@@ -644,6 +644,7 @@ Public Class PendingTransactionHandler
 
                         Dim Wfrom = FindWallet(T.fromAddress)
                         Dim Wto = FindWallet(T.toAddress)
+                        Dim gasSpeed As String = Nothing
 
                         If amount < 0 AndAlso (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) Then
                             Dim balance As Decimal
@@ -658,9 +659,34 @@ Public Class PendingTransactionHandler
                                     balance = 0
                                 End If
                             End If
-                            amount = balance * amount / -100D
-                            T.fromAmount = amount
-                            T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
+                            If balance > 0 Then
+                                If amount = -100 AndAlso (fromCoin.CoinCode.ToLower = "eth" OrElse fromCoin.isBtcBlockchain) Then
+                                    Dim maxGasSpeed As String
+                                    Select Case T.transactionSpeed
+                                        Case eTransferSpeed.Safe
+                                            maxGasSpeed = "safeLow"
+                                        Case eTransferSpeed.Normal
+                                            maxGasSpeed = "average"
+                                        Case eTransferSpeed.Fast
+                                            maxGasSpeed = "fast"
+                                        Case eTransferSpeed.Urgent
+                                            maxGasSpeed = "fastest"
+                                        Case Else
+                                            maxGasSpeed = Nothing
+                                    End Select
+                                    Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.address, Wto.address, fromCoin, balance, maxGasSpeed).ConfigureAwait(False))
+                                    If fromCoin.isBtcBlockchain Then
+                                    ElseIf fromCoin.isEthBlockchain Then
+                                        Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
+                                        balance -= gas * gasPrice / Math.Pow(10, fromCoin.Decimals)
+                                    End If
+                                End If
+                                amount = balance * amount / -100D
+                                T.fromAmount = amount
+                                T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
+                            Else
+                                newConfirmStatus = eTransactionStatus.Cancelled
+                            End If
                         End If
 
                         'Replenish source wallet with eth for gas if needed before sending coins
@@ -675,7 +701,7 @@ Public Class PendingTransactionHandler
 
 
                         Dim forceTransfer = False
-                        If T.type = eTransactionType.Transfer Then 'account transfer
+                        If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso T.type = eTransactionType.Transfer Then 'account transfer
                             If Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet Then
                                 If Wto.typeID <> GlobalStaffing.eAccountType.IncomeWallet AndAlso Wto.typeID <> GlobalStaffing.eAccountType.StorageWallet Then
                                     pList.Add(New SqlParameter("@lastError", "Transfer Destination must be Checking or Saving Wallet."))
@@ -735,7 +761,7 @@ Public Class PendingTransactionHandler
                             End If
 
                         End If
-                        If (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) AndAlso T.fromCoinCode = T.toCoinCode AndAlso P.Anonymous = eAnonymousType.None AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 AndAlso (Wto Is Nothing OrElse Wto.typeID <> eAccountType.Exchange) Then
+                        If newConfirmStatus = eTransactionStatus.Cancelled AndAlso (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) AndAlso T.fromCoinCode = T.toCoinCode AndAlso P.Anonymous = eAnonymousType.None AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 AndAlso (Wto Is Nothing OrElse Wto.typeID <> eAccountType.Exchange) Then
                             If SessionBasket.TransactionCancelPending(T.id) Then
                                 newConfirmStatus = eTransactionStatus.Cancelled
                             Else
@@ -779,7 +805,7 @@ Public Class PendingTransactionHandler
                                 newConfirmStatus = eTransactionStatus.Processing
                             End If
                             'Send coins to destination wallet
-                        ElseIf Wfrom.typeID = eAccountType.Exchange OrElse
+                        ElseIf newConfirmStatus = eTransactionStatus.Cancelled AndAlso Wfrom.typeID = eAccountType.Exchange OrElse
                             fromCoin.isbbEthBlockchain OrElse
                             (P.Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
                             (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) OrElse
@@ -790,7 +816,7 @@ Public Class PendingTransactionHandler
                             pList.Add(New SqlParameter("@toAmount", T.toAmount))
                             pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
 
-                        Else 'If T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
+                        ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then 'If T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
                             'Prepare intermediate wallet
                             Dim info = Await PrepareIntermediate(T, T.fromCoinCode, P, amount).ConfigureAwait(False)
                             If info Is Nothing Then

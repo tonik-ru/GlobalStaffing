@@ -33,6 +33,11 @@ Public Class Form1
                                                                                  Return False
                                                                              End Function
 
+
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
+        Dim fee = Await Bitcoin.EstimateFeeAsync("L2BAU5pFL1u6n3nwzM8GfPPrK1BUenqkHas1N3uyvGvUG77XkLsf", "31qofbwUFXxuwzS3KsgeUjxW6s7dzdcabK", 0.1, "fast")
+        'Dim gasPrice = GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast")
+
         'Dim wyre = New WyreApi
         'Dim accountResponse As HttpWebResponse = wyre.Get("/v2/account")
         'Dim resp1 = GetResponseBody(accountResponse)
@@ -54,7 +59,7 @@ Public Class Form1
         ''resp5.ToString()
         'Dim resp6 = Await api.GetTransfer("TF_68EEMBEYR7C")
         'resp6.ToString()
-        Dim resp7 = Await api.GetTransfers().ConfigureAwait(False)
+        Dim resp7 = Await api.GetTransfers("WA_44QEBAP7QZW").ConfigureAwait(False)
         resp7.ToString()
         'Dim resp2 = Await api.CreateSavingsWallet("testUSDC", "", "test wallet for usdc").ConfigureAwait(False)
         'resp2.ToString()

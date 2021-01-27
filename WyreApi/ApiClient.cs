@@ -156,6 +156,15 @@ namespace WyreApi
             return res;
         }
 
+        public async Task<TransferList> GetTransfers(string walletID, int limit = 100, int offset = 1)
+        {
+            var req = new RestRequest($"/v2/transfers/wallet:{walletID}", Method.GET, DataFormat.Json);
+            req.AddQueryParameter("limit", limit.ToString());
+            req.AddQueryParameter("offset", offset.ToString());
+            var res = await ExecuteRequest<TransferList>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
+            return res;
+        }
+
         public async Task<TransferList> GetTransfers(int limit=100, int offset=1)
         {
             var req = new RestRequest("/v3/transfers", Method.GET, DataFormat.Json);
