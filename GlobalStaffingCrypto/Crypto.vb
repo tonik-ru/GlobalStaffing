@@ -742,7 +742,7 @@ Public Class Crypto
         req.Blockchain = If(isTest, Blockchain.BBTestNet, Blockchain.BBMainNet)
 
         Dim resp = Await client.MintTokensAsync(req).ConfigureAwait(False)
-        Return resp.TxId
+        Return resp.TaskId
 
     End Function
 
@@ -755,7 +755,7 @@ Public Class Crypto
         req.Blockchain = If(isTest, Blockchain.BBTestNet, Blockchain.BBMainNet)
 
         Dim resp = Await client.BurnTokensAsync(req).ConfigureAwait(False)
-        Return resp.TxId
+        Return resp.TaskId
 
     End Function
 End Class

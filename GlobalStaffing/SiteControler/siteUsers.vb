@@ -1066,7 +1066,14 @@ Public Class siteUsers
 
             SessionBasket.MerchantSettings(C.ID) = setting
 
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+
+            Dim output As New Dictionary(Of String, Object)
+            output.Add("action", "refresh")
+            output.Add("message", "")
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
             Return res
         Else
             Dim js As New Script.Serialization.JavaScriptSerializer()
