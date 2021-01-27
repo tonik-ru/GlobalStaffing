@@ -599,7 +599,7 @@ Public Class InterestWalletHandler
                     'pList.Add(New SqlParameter("@appID", A.ID))
                     pList.Add(New SqlParameter("@accountID", DBNull.Value))
                     If newConfirmStatus = 2 Then
-                        Dim trList = Await api.GetTransfers().ConfigureAwait(False)
+                        Dim trList = Await api.GetTransfers(A.InvestAccountID).ConfigureAwait(False)
                         Dim tr = trList.data.FirstOrDefault(Function(x) x?.blockchainTxId = T.txID)
                         If tr IsNot Nothing AndAlso tr.CompletedAt.HasValue AndAlso tr.CompletedAt > #1/1/2000# Then
                             T.marketTxID = tr.Id
