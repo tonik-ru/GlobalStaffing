@@ -434,8 +434,6 @@ Public Class siteGiftCards
             usdAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", ReqParams("txtAmount")).GetAwaiter.GetResult())
         End If
 
-        Dim network As DataItem = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
-
         Dim fees As FeeInfo = SessionBasket.GetTransferFee(
                                         ActiveCustomer,
                                         WalletFrom,
@@ -448,7 +446,7 @@ Public Class siteGiftCards
                                         usdAmount,
                                         True,
                                         Val(ReqParams("cboSpeed")),
-                                        eTransferDirection.Receiving, False).FirstOrDefault(Function(x) String.IsNullOrEmpty(x.Network) OrElse x.Network = network.ID)
+                                        eTransferDirection.Receiving, False, False).FirstOrDefault(Function(x) x.Choosen)
 
         If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
             fiatAmount = usdAmount

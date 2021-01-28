@@ -556,8 +556,10 @@ Public Class siteWallets
                 Dim usdAmount As Decimal
                 If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
                     usdAmount = Val(ReqParams("txtAmount"))
+                    fiatAmount = usdAmount
                 Else
                     usdAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", ReqParams("txtAmount")).GetAwaiter.GetResult())
+                    fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, usdAmount).GetAwaiter.GetResult())
                 End If
 
                 Dim profileId As Integer = 0
@@ -579,18 +581,15 @@ Public Class siteWallets
                             True,
                             Val(ReqParams("cboSpeed")),
                             Direction,
-                            Gurantee)
+                            Gurantee, False)
 
-                Dim network As DataItem = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
-                fees = allFees.FirstOrDefault(Function(x) String.IsNullOrEmpty(x.Network) OrElse x.Network = network.ID)
+                fees = allFees.FirstOrDefault(Function(x) x.Choosen)
 
                 For Each F In allFees
                     If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
-                        fiatAmount = usdAmount
                         F.FiatSendingFee = F.SendingFee
                         F.FiatReceivingFee = F.ReceivingFee
                     Else
-                        fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, usdAmount).GetAwaiter.GetResult())
                         F.FiatSendingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.SendingFee).GetAwaiter.GetResult())
                         F.FiatReceivingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.ReceivingFee).GetAwaiter.GetResult())
                     End If
@@ -601,6 +600,8 @@ Public Class siteWallets
                 Next
 
                 feeType = fees.Type
+            Else
+                fees = New FeeInfo
             End If
 
 
@@ -667,27 +668,24 @@ Public Class siteWallets
                 output.Add("maxCoinCurrency", temp)
             End If
 
-            If Not String.IsNullOrEmpty(fees.Network) Then
-                Dim networks As New List(Of DataItem)
-                For Each F In allFees.Where(Function(x) x.Network <> fees.Network)
-                    If F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee Then
-                        Dim d As New DataItem
-                        d.ID = F.Network
-                        d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
-                        d.Value2 = F.FiatSendingFee
-                        d.Value3 = F.FiatReceivingFee
+            Dim networks As New List(Of DataItem)
+            For Each F In allFees
+                If F.Choosen OrElse (F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee) Then
+                    Dim d As New DataItem
+                    d.ID = F.Network
+                    d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
+                    d.Value2 = F.FiatSendingFee
+                    d.Value3 = F.FiatReceivingFee
 
-                        networks.Add(d)
-                    End If
-                Next
-                If networks.Count > 0 Then
-                    output.Add("networks", networks)
-                Else
-                    output.Add("networks", "")
+                    networks.Add(d)
                 End If
+            Next
+            If networks.Count > 0 Then
+                output.Add("networks", networks)
             Else
                 output.Add("networks", "")
             End If
+
 
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500

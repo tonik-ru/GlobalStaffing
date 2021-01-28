@@ -2190,7 +2190,7 @@ Public Class SessionBasket
         Return cards
     End Function
 
-    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed, Direction As eTransferDirection, Guarantee As Boolean) As List(Of FeeInfo)
+    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed, Direction As eTransferDirection, Guarantee As Boolean, RequestAllNetworks As Boolean) As List(Of FeeInfo)
         Dim output As New List(Of FeeInfo)
         Dim RequestRequired As Boolean = False
 
@@ -2390,7 +2390,7 @@ Public Class SessionBasket
         End If
 
 
-        If RequestRequired Then
+        If RequestRequired OrElse RequestAllNetworks Then
             If ExchangeInfo1 Is Nothing Then
                 ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                         .Exchange = ExchangeService.Exchange.None
@@ -2474,6 +2474,7 @@ Public Class SessionBasket
 
             Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)
             Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
+            Dim network As DataItem = SessionBasket.AvailableNetworks(OutputCoin.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
             For Each res In response.Results
                 Dim out As New FeeInfo
                 If IncludeProfit Then
@@ -2501,9 +2502,14 @@ Public Class SessionBasket
                 out.Network = res.Network
                 out.Type = feetype
 
+                If network.ID = res.Network Then
+                    out.Choosen = True
+                End If
+
                 output.Add(out)
             Next
-        Else
+        End If
+        If Not RequestRequired Then
             Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
             If InputCoin.isBtcBlockchain Then
                 'Dim te = Bitcoin.PrepareSendAsync(FromAccount.Address, pk, ToAccount.Address, InputCoin, amount, Speed).GetAwaiter.getresult()
@@ -2521,6 +2527,7 @@ Public Class SessionBasket
             End If
             out.Type = x.Type
 
+            out.Choosen = True
             output.Add(out)
         End If
 
@@ -2531,8 +2538,13 @@ Public Class SessionBasket
 
             fee.ReceivingFee = Math.Ceiling(fee.ReceivingFee * 100) / 100
             fee.SendingFee = Math.Ceiling(fee.SendingFee * 100) / 100
+
+            If RequestRequired = False AndAlso RequestAllNetworks = True AndAlso String.IsNullOrEmpty(fee.Network) = False Then
+                fee.Choosen = False
+            End If
         Next
 
+        output.Sort()
         Return output
     End Function
 

@@ -932,6 +932,7 @@ Public Class siteTransfer
 
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim amount As Decimal
+        Dim IncludeAvailableNetworkHTML As Boolean = Val(ReqParams("networkHTML"))
 
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim WalletFrom As Account = Nothing
@@ -983,15 +984,16 @@ Public Class siteTransfer
         Dim usdcAmount As Decimal
         Dim allFees As List(Of FeeInfo) = Nothing
         Dim fees As FeeInfo = Nothing
-        Dim network As DataItem = Nothing
 
         Dim fiatAmount As Decimal
 
         If errors.Count = 0 Then
             If CoinCurrency.CoinCode = "USDC" Then
                 usdcAmount = amount
+                fiatAmount = usdcAmount
             Else
                 usdcAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", amount).GetAwaiter.GetResult())
+                fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, usdcAmount).GetAwaiter.GetResult())
             End If
             'ReqParams("cboCurrency")
 
@@ -1007,27 +1009,39 @@ Public Class siteTransfer
                                         CoinTo,
                                         usdcAmount,
                                         True,
-                                        Val(ReqParams("cboSpeed")), Direction, Gurantee)
+                                        Val(ReqParams("cboSpeed")), Direction, Gurantee, True)
 
-            If String.IsNullOrEmpty(ReqParams("txtToAddress")) Then
-                network = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
-            Else
-                For Each N In SessionBasket.AvailableNetworks(CoinTo.CoinCode)
-                    If Regex.IsMatch(ReqParams("txtToAddress"), N.Value2) Then
-                        network = N
-                        Exit For
-                    End If
-                Next
+            fees = allFees.FirstOrDefault(Function(x) x.Choosen)
+
+            If ReqParams("hNetwork") <> "" Then
+                If fees.Network <> ReqParams("hNetwork") Then
+                    Dim override = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.ID = ReqParams("hNetwork"))
+
+                    fees.Choosen = False
+
+                    fees = allFees.FirstOrDefault(Function(x) x.Network = override.ID)
+                    fees.Choosen = True
+
+                    allFees.Sort()
+                End If
+            ElseIf String.IsNullOrEmpty(ReqParams("txtToAddress")) = False Then
+                Dim list = SessionBasket.AvailableNetworks(CoinTo.CoinCode).Where(Function(x) Regex.IsMatch(ReqParams("txtToAddress"), x.Value2)).ToList
+                If list.Count > 0 AndAlso list.FirstOrDefault(Function(x) x.ID = fees.Network) Is Nothing Then
+                    fees.Choosen = False
+
+                    fees = allFees.FirstOrDefault(Function(x) x.Network = list(0).ID)
+                    fees.Choosen = True
+
+                    allFees.Sort()
+                End If
             End If
-            fees = allFees.FirstOrDefault(Function(x) String.IsNullOrEmpty(x.Network) OrElse x.Network = network.ID)
+
 
             For Each F In allFees
                 If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
-                    fiatAmount = usdcAmount
                     F.FiatSendingFee = F.SendingFee
                     F.FiatReceivingFee = F.ReceivingFee
                 Else
-                    fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, usdcAmount).GetAwaiter.GetResult())
                     F.FiatSendingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.SendingFee).GetAwaiter.GetResult())
                     F.FiatReceivingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.ReceivingFee).GetAwaiter.GetResult())
                 End If
@@ -1036,10 +1050,12 @@ Public Class siteTransfer
                     F.FiatSendingFee = Math.Round(F.FiatSendingFee * 1.15 * 100) / 100
                 End If
             Next
+        Else
+            fees = New FeeInfo
         End If
 
 
-        If amount <= 0 OrElse fees Is Nothing Then
+        If amount <= 0 Then
 
             output.Add("fromAmountFiat", 0)
             output.Add("fromAmount", 0)
@@ -1122,26 +1138,39 @@ Public Class siteTransfer
             output.Add("eta", "")
         End If
 
-        If Not String.IsNullOrEmpty(fees.Network) Then
-            Dim networks As New List(Of DataItem)
-            For Each F In allFees.Where(Function(x) x.Network <> fees.Network)
-                If F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee Then
-                    Dim d As New DataItem
-                    d.ID = F.Network
-                    d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
-                    d.Value2 = F.FiatSendingFee
-                    d.Value3 = F.FiatReceivingFee
+        Dim networks As New List(Of DataItem)
+        For Each F In allFees
+            If F.Choosen OrElse (F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee) Then
+                Dim d As New DataItem
+                d.ID = F.Network
+                d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
+                d.Value2 = F.FiatSendingFee
+                d.Value3 = F.FiatReceivingFee
+                d.Value4 = F.Choosen
 
-                    networks.Add(d)
-                End If
-            Next
-            If networks.Count > 0 Then
-                output.Add("networks", networks)
-            Else
-                output.Add("networks", "")
+                networks.Add(d)
             End If
+        Next
+        If networks.Count > 0 Then
+            output.Add("networks", networks)
         Else
             output.Add("networks", "")
+        End If
+
+        If IncludeAvailableNetworkHTML AndAlso networks.Count > 0 Then
+            Dim html As New StringBuilder
+            html.Append("<div>Networks")
+            For Each N In networks
+                Dim an = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.ID = N.ID)
+                html.Append("
+                    <div>
+                        <span class='" & If(N.Value4 = "True", "selected", "") & "' data-id='" & N.ID & "'>Network:" & an.Value & "</span>" &
+                        If(N.Value > 0, "<span>Saving: " & N.Value & "</span>", "") & "
+                    </div>
+                ")
+            Next
+            html.Append("</div>")
+            output.Add("networkHTML", html.ToString)
         End If
 
         Dim js As New Script.Serialization.JavaScriptSerializer()
@@ -1463,7 +1492,9 @@ Public Class siteTransfer
                     <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & fromCurrency & "'/>
                     <input type='hidden' name='CoinTo' id='CoinTo' value='" & Profile.toCoinCode.ToUpper & "'/>
                     <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & fromCurrency & "'/>
-                    <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
+                    <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
+                    <input type='hidden' id='hNetwork' name='hNetwork' value='' />
+                    ")
 
 
 

@@ -169,7 +169,7 @@ Public Class ReplenishmentHandler
 
                 Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower)
                 Dim fromAccount As New GlobalStaffing.Account With {.Type = CheckingWallet.typeID, .AppID = CheckingWallet.appID}
-                Dim estimatedFee = GlobalStaffing.SessionBasket.GetTransferFee(Customer, fromAccount, Nothing, Profile.ID, coin, ethBalance, ethcoin, ethcoin, fiatAmount, False, GlobalStaffing.eTransferSpeed.Auto, 1, False)
+                Dim estimatedFee = GlobalStaffing.SessionBasket.GetTransferFee(Customer, fromAccount, Nothing, Profile.ID, coin, ethBalance, ethcoin, ethcoin, fiatAmount, False, GlobalStaffing.eTransferSpeed.Auto, 1, False, False).FirstOrDefault(Function(x) x.Choosen)
 
                 Dim span As New TimeSpan(res.Ticks)
                 span = span.Subtract(New TimeSpan(Now.Ticks))
@@ -219,7 +219,7 @@ Public Class ReplenishmentHandler
                 params.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
 
                 params.Add(New SqlParameter("@timeToComplete", span.Ticks))
-                params.Add(New SqlParameter("@estimateFee", estimatedFee(0).SendingFee))
+                params.Add(New SqlParameter("@estimateFee", estimatedFee.SendingFee))
 
                 DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
                 Dim transactionID As Integer = DT.Rows(0).Item("id")
