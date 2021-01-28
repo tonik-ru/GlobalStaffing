@@ -542,9 +542,9 @@ Public Class siteWallets
                 CoinCurrency = New CryptoCoin With {.CoinCode = ReqParams("cboCurrency")}
             End If
 
-            Dim fiatFeesSending As Decimal
-            Dim fiatFeesReceiving As Decimal
             Dim fiatAmount As Decimal
+            Dim fees As FeeInfo = Nothing
+            Dim allFees As List(Of FeeInfo) = Nothing
             Dim feeType As eFeeType = eFeeType.None
             Dim Direction As eTransferDirection
             Dim Gurantee As Boolean
@@ -565,9 +565,8 @@ Public Class siteWallets
                     Dim Profile As DestinationProfile = GetProfile()
                     profileId = Profile.ID
                 End If
-                Dim fees As FeeInfo = Nothing
-                Dim network As DataItem = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
-                fees = SessionBasket.GetTransferFee(
+
+                allFees = SessionBasket.GetTransferFee(
                             ActiveCustomer,
                             WalletFrom,
                             WalletTo,
@@ -580,27 +579,32 @@ Public Class siteWallets
                             True,
                             Val(ReqParams("cboSpeed")),
                             Direction,
-                            Gurantee).FirstOrDefault(Function(x) String.IsNullOrEmpty(x.Network) OrElse x.Network = network.ID)
+                            Gurantee)
 
-                If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
-                    fiatAmount = usdAmount
-                    fiatFeesSending = fees.SendingFee
-                    fiatFeesReceiving = fees.ReceivingFee
-                Else
-                    fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, usdAmount).GetAwaiter.GetResult())
-                    fiatFeesSending = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees.SendingFee).GetAwaiter.GetResult())
-                    fiatFeesReceiving = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, fees.ReceivingFee).GetAwaiter.GetResult())
-                End If
+                Dim network As DataItem = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
+                fees = allFees.FirstOrDefault(Function(x) String.IsNullOrEmpty(x.Network) OrElse x.Network = network.ID)
 
-                If fiatFeesSending < 5 Then
-                    fiatFeesSending = Math.Round(fiatFeesSending * 1.15 * 100) / 100
-                End If
+                For Each F In allFees
+                    If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
+                        fiatAmount = usdAmount
+                        F.FiatSendingFee = F.SendingFee
+                        F.FiatReceivingFee = F.ReceivingFee
+                    Else
+                        fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, usdAmount).GetAwaiter.GetResult())
+                        F.FiatSendingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.SendingFee).GetAwaiter.GetResult())
+                        F.FiatReceivingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.ReceivingFee).GetAwaiter.GetResult())
+                    End If
+
+                    If F.FiatSendingFee < 5 Then
+                        F.FiatSendingFee = Math.Round(F.FiatSendingFee * 1.15 * 100) / 100
+                    End If
+                Next
 
                 feeType = fees.Type
             End If
 
 
-            Dim output As New Dictionary(Of String, String)
+            Dim output As New Dictionary(Of String, Object)
 
             If amount <= 0 Then
                 output.Add("fromAmountFiat", 0)
@@ -615,30 +619,30 @@ Public Class siteWallets
                 If CoinFrom.CoinCode = CoinCurrency.CoinCode Then
                     output.Add("fromAmount", amount)
                 Else
-                    output.Add("fromAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fiatFeesSending).GetAwaiter.GetResult()), CoinTo.RoundingDigits))
+                    output.Add("fromAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fees.FiatSendingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits))
                 End If
-                output.Add("fromAmountFiatTotal", fiatAmount + fiatFeesSending)
+                output.Add("fromAmountFiatTotal", fiatAmount + fees.FiatSendingFee)
 
                 output.Add("toAmountFiat", fiatAmount)
-                output.Add("toAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fiatFeesReceiving).GetAwaiter.GetResult()), CoinTo.RoundingDigits))
-                output.Add("toAmountFiatTotal", fiatAmount - fiatFeesReceiving)
+                output.Add("toAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fees.FiatReceivingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits))
+                output.Add("toAmountFiatTotal", fiatAmount - fees.FiatReceivingFee)
             Else
                 output.Add("fromAmountFiat", fiatAmount)
-                output.Add("fromAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fiatFeesSending).GetAwaiter.GetResult()), CoinFrom.RoundingDigits))
-                output.Add("fromAmountFiatTotal", fiatAmount + fiatFeesSending)
+                output.Add("fromAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fees.FiatSendingFee).GetAwaiter.GetResult()), CoinFrom.RoundingDigits))
+                output.Add("fromAmountFiatTotal", fiatAmount + fees.FiatSendingFee)
 
                 output.Add("toAmountFiat", fiatAmount)
                 If CoinTo.CoinCode = CoinCurrency.CoinCode Then
                     output.Add("toAmount", amount)
                 Else
-                    output.Add("toAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fiatFeesReceiving).GetAwaiter.GetResult()), CoinTo.RoundingDigits))
+                    output.Add("toAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fees.FiatReceivingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits))
                 End If
-                output.Add("toAmountFiatTotal", fiatAmount - fiatFeesReceiving)
+                output.Add("toAmountFiatTotal", fiatAmount - fees.FiatReceivingFee)
             End If
 
 
-            output.Add("fromFees", fiatFeesSending)
-            output.Add("toFees", fiatFeesReceiving)
+            output.Add("fromFees", fees.FiatSendingFee)
+            output.Add("toFees", fees.FiatReceivingFee)
             output.Add("feeType", feeType)
             output.Add("fromID", WalletFrom.ID)
             output.Add("toID", WalletTo.ID)
@@ -663,6 +667,27 @@ Public Class siteWallets
                 output.Add("maxCoinCurrency", temp)
             End If
 
+            If Not String.IsNullOrEmpty(fees.Network) Then
+                Dim networks As New List(Of DataItem)
+                For Each F In allFees.Where(Function(x) x.Network <> fees.Network)
+                    If F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee Then
+                        Dim d As New DataItem
+                        d.ID = F.Network
+                        d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
+                        d.Value2 = F.FiatSendingFee
+                        d.Value3 = F.FiatReceivingFee
+
+                        networks.Add(d)
+                    End If
+                Next
+                If networks.Count > 0 Then
+                    output.Add("networks", networks)
+                Else
+                    output.Add("networks", "")
+                End If
+            Else
+                output.Add("networks", "")
+            End If
 
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500

@@ -1009,7 +1009,16 @@ Public Class siteTransfer
                                         True,
                                         Val(ReqParams("cboSpeed")), Direction, Gurantee)
 
-            network = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
+            If String.IsNullOrEmpty(ReqParams("txtToAddress")) Then
+                network = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
+            Else
+                For Each N In SessionBasket.AvailableNetworks(CoinTo.CoinCode)
+                    If Regex.IsMatch(ReqParams("txtToAddress"), N.Value2) Then
+                        network = N
+                        Exit For
+                    End If
+                Next
+            End If
             fees = allFees.FirstOrDefault(Function(x) String.IsNullOrEmpty(x.Network) OrElse x.Network = network.ID)
 
             For Each F In allFees

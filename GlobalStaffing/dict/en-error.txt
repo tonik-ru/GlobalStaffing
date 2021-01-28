@@ -114,4 +114,5 @@ Missing Records	Missing Records
 appApiExists	Another App with this API key and Bank already exists
 appApiExists2	Another App with this API key already setup as coin-exchange
 ccRequired	Valid Credit Card is required
-addressRequired Valid Address is required
+addressRequired	Valid Address is required
+
