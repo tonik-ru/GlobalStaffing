@@ -762,7 +762,7 @@ Public Class PendingTransactionHandler
                             End If
 
                         End If
-                        If newConfirmStatus = eTransactionStatus.Cancelled AndAlso (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) AndAlso T.fromCoinCode = T.toCoinCode AndAlso P.Anonymous = eAnonymousType.None AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 AndAlso (Wto Is Nothing OrElse Wto.typeID <> eAccountType.Exchange) Then
+                        If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) AndAlso T.fromCoinCode = T.toCoinCode AndAlso P.Anonymous = eAnonymousType.None AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 AndAlso (Wto Is Nothing OrElse Wto.typeID <> eAccountType.Exchange) Then
                             If SessionBasket.TransactionCancelPending(T.id) Then
                                 newConfirmStatus = eTransactionStatus.Cancelled
                             Else
@@ -806,7 +806,7 @@ Public Class PendingTransactionHandler
                                 newConfirmStatus = eTransactionStatus.Processing
                             End If
                             'Send coins to destination wallet
-                        ElseIf newConfirmStatus = eTransactionStatus.Cancelled AndAlso Wfrom.typeID = eAccountType.Exchange OrElse
+                        ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso Wfrom.typeID = eAccountType.Exchange OrElse
                             fromCoin.isbbEthBlockchain OrElse
                             (P.Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
                             (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) OrElse
@@ -817,7 +817,7 @@ Public Class PendingTransactionHandler
                             pList.Add(New SqlParameter("@toAmount", T.toAmount))
                             pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
 
-                        ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then 'If T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
+                        ElseIf newConfirmStatus <> eTransactionStatus.Cancelled Then 'If T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
                             'Prepare intermediate wallet
                             Dim info = Await PrepareIntermediate(T, T.fromCoinCode, P, amount).ConfigureAwait(False)
                             If info Is Nothing Then
