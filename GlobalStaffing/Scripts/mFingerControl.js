@@ -254,23 +254,23 @@ function allowPanCase(ev) {
     return allow;
 
 }
-var el_mainContainer = x0("#ptr--plch");
-var el_triggerElement = x0("#pnlMain > .container");
-head.load({ ptr: "/Scripts/pulltorefresh.js" }, function () {
-    let el_pnlMain = x0("#pnlMain");
-    ptr = PullToRefresh.init({
-        mainElement: el_mainContainer,
-        triggerElement: el_pnlMain,
-        distIgnore: 50,
-        instructionsPullToRefresh: "Pull down to refresh",
-        instructionsReleaseToRefresh: "Release to refresh",
-        instructionsRefreshing: "Refreshing",
-        onRefresh() {
-            window.location.reload();
-        },
-        shouldPullToRefresh: () => el_pnlMain.scrollTop == 0 && el_pnlMain.classList.contains("pg_active")
-    });
-});
+//var el_mainContainer = x0("#ptr--plch");
+//var el_triggerElement = x0("#pnlMain > .container");
+//head.load({ ptr: "/Scripts/pulltorefresh.js" }, function () {
+//    let el_pnlMain = x0("#pnlMain");
+//    ptr = PullToRefresh.init({
+//        mainElement: el_mainContainer,
+//        triggerElement: el_pnlMain,
+//        distIgnore: 50,
+//        instructionsPullToRefresh: "Pull down to refresh",
+//        instructionsReleaseToRefresh: "Release to refresh",
+//        instructionsRefreshing: "Refreshing",
+//        onRefresh() {
+//            window.location.reload();
+//        },
+//        shouldPullToRefresh: () => el_pnlMain.scrollTop == 0 && el_pnlMain.classList.contains("pg_active")
+//    });
+//});
 
 //function assignPtr() {
 //    console.log("assign")

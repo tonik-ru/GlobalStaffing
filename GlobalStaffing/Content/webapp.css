@@ -1,6 +1,5 @@
-﻿html, body { overflow: visible; overflow-y: scroll; min-height: 100vh; }
-html { overflow-y:visible;}
-body { overflow-x: hidden; font-family: 'Open Sans', sans-serif; }
+﻿html, body { overflow: visible; min-height: 100vh; min-height: -webkit-fill-available; }
+body { overflow-x: hidden; overflow-y: scroll; font-family: 'Open Sans', sans-serif; }
 body > form {height:100%; overflow:visible !important; min-height:100vh;}
 body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 
@@ -1491,14 +1490,15 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
    MOBILE ONLY
    ========================================================================== */
 @media (max-width: 767px) {
-    html { overflow-y: hidden !important; overflow-x: hidden !important; height: 100vh; height: calc(var(--vh, 1vh) * 100); overscroll-behavior: none !important; }
-    body { height: 100vh; height: calc(var(--vh, 1vh) * 100); overflow-y: hidden !important; overscroll-behavior: none !important; }
+    html { overflow: auto; overflow-x: hidden !important; height: 100vh; height: -webkit-fill-available; }
+    body { height: 100vh; overflow-y:scroll; height: -webkit-fill-available; }
     html.mBodyScroll, body.mBodyScroll { overflow-y: scroll !important; -webkit-overflow-scrolling:touch !important;}
+    html.altStyle, body.altStyle { height: 100vh; height: -webkit-fill-available; overflow-y: auto !important; }
+
     body.contextOpen, html.contextOpen { overflow: hidden !important; }
 
-    html.altStyle, body.altStyle { height: 100vh; height: calc(var(--vh, 1vh) * 100); overflow-y: auto !important; }
     /*html.altStyle, body.altStyle { height: -webkit-fill-available; overflow-y: auto !important; }*/
-    body.altStyle .pageWrap { height: 100vh; height: calc(var(--vh, 1vh) * 100); }
+    body.altStyle .pageWrap { height: 100vh; height: -webkit-fill-available; }
 
     /* typography */
     h1, .h1 { font-size: 2rem; }
@@ -1728,9 +1728,9 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     body:not(.altStyle) #contentFrame { width: 200vw !important; position: absolute; transform: translateX(-100vw); -webkit-transform: translateX(-100vw); height: 100vh; overflow: hidden; touch-action: pan-y; }
     body:not(.altStyle) #contentFrame[data-pages='3'] { width: 300vw !important;}
     body:not(.altStyle) #contentFrame.animate { transition: all 0.25s; }
-    body:not(.altStyle) #contentFrame > div {overflow-y: scroll; overflow-x: hidden; position: relative; width: 100vw; height: 100%; max-height: 100vh; float: left; clear: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: none !important; -ms-overflow-style: none; /* IE and Edge */ scrollbar-width: none; /* Firefox */ }
+    body:not(.altStyle) #contentFrame > div {overflow-y: scroll; overflow-x: hidden; position: relative; width: 100vw; height: 100%; max-height: 100vh; float: left; clear: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; -ms-overflow-style: none; /* IE and Edge */ scrollbar-width: none; /* Firefox */ }
     body:not(.altStyle) #contentFrame > div::-webkit-scrollbar { display: none; }
-    body:not(.altStyle) .topNotice + div #contentFrame { height: 100vh; height: calc(var(--vh, 1vh) * 100); overscroll-behavior: none !important; }
+    body:not(.altStyle) .topNotice + div #contentFrame { height: 100vh; height: -webkit-fill-available; }
 
     body:not(.altStyle) #contentFrame .bgEl1 { transition: all 0.s ease; -webkit-transition: all 0.5s ease; display: block; position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw; height: 150px; background: var(--header-bg-mobile); }
     

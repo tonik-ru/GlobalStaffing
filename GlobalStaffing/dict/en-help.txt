@@ -67,6 +67,9 @@ hScanDepositToFund	Scan the QR-code to deposit the funds or use the address belo
 hConfirmChargePT1	Please confirm a charge of
 hConfirmChargePT2	to replenish your Fee Account and complete this transaction.
 InvoiceSubmitOK	Invoice was submitted successfully
+feesTipTitle	We Found Alternative Networks For You
+feesTipText	Alternatively you can use these networks and lower your fees.
+feesTipText2	Please note that you will need to use a different destination wallet address that matches the network.
 
 #accounts
 selectedBankName	Enter name for selected bank

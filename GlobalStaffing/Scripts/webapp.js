@@ -2671,7 +2671,7 @@ function renderRecentCount(list) {
         if (rcText2) {
             rcText2.innerText = recentCount + " new";
             if (pendingCount > 0) {
-                rcText2.innerText = rcText2.innerText + " (" + pendingCount + " pending)";
+                rcText2.innerText = rcText2.innerText + " (" + pendingCount + " " + langdict.gl_Pending +")";
             }
             rcText2.style.display = "block";
         }
@@ -4662,9 +4662,9 @@ var transfersCalculate = {
             AMOUNT.setAttribute("data-val", amountInclDecimal);
 
             // place calculating labels in summary
-            transfers_sendFiat ? transfers_sendFiat.innerHTML = "<span class='small'>Calculating...</span>" : void 0;
+            transfers_sendFiat ? transfers_sendFiat.innerHTML = "<span class='small'>" + langdict.gl_calculating +"...</span>" : void 0;
             transfers_sendCoin ? transfers_sendCoin.style.display = "none" : void 0;
-            transfers_receiveFiat ? transfers_receiveFiat.innerHTML = "<span class='small'>Calculating...</span>" : void 0;
+            transfers_receiveFiat ? transfers_receiveFiat.innerHTML = "<span class='small'>" + langdict.gl_calculating +"...</span>" : void 0;
             transfers_receiveCoin ? transfers_receiveCoin.style.display = "none" : void 0;
             transfers_send_fee ? transfers_send_fee.style.display = "none" : void 0;
             transfers_receive_fee ? transfers_receive_fee.style.display = "none" : void 0;
@@ -4843,15 +4843,15 @@ function tcPopulate(data) {
         transfers_receive_fee.style.display = "block";
     }
     let el_transfers_summary = x0(".transfers_summary");
-    if (typeof networks == "object" && networks.length > 0 && el_transfers_summary) {
+    if (typeof networks == "object" && networks.length > 1 && el_transfers_summary) {
         // el_transfers_summary.append("<a href='' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network'><use xlink:href='/Content/icons/icons.svg#icon-network'></use></svg> Get Lower Fees</a>");
-        let netHTML = "<p>Alternatively you can use these networks and lower your fees.<br><br> <b class='muted'>Please note that you will need to use a different destination wallet address that matches the network.</b></p>";
-        netHTML += "<table class='styled mt-4'><thead><tr><th class='fs90 nowrap'>Network</th><th class='fs90 nowrap'>Discount</th><th class='fs90 nowrap'>Your Fee</th><th class='fs90 nowrap'>Recipient's Fee</th></tr><tbody>";
+        let netHTML = "<p>" + langdict.gh_feesTipText + "<br><br> <b class='muted'>" + langdict.gh_feesTipText2 +"</b></p>";
+        netHTML += "<table class='styled mt-4'><thead><tr><th class='fs90 nowrap'>" + langdict.gl_Network + "</th><th class='fs90 nowrap'>" + langdict.gl_Discount + "</th><th class='fs90 nowrap'>" + langdict.gl_YourFee + "</th><th class='fs90 nowrap'>" + langdict.gl_RecipientFee +"</th></tr><tbody>";
         networks.forEach(function (net) {
             netHTML += "<tr><td>" + net.ID + "</td><td><span class='text-success t-6'>" + net.Value + "% off</span></td><td>" + formatter(net.Value2) + "</td><td>" + formatter(net.Value3) + "</td></tr>";
         });
         netHTML += "</tbody></table>";
-        el_transfers_summary.insertAdjacentHTML('beforeend', "<a href='javascript:void(0)' onclick='overlayBoxInnerPopup(\"" + escape(netHTML) + "\", \"We Found Alternative Networks For You\", false, 300, false, \"bottom\")' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network svg-13 mr-1'><use xlink:href='/Content/icons/icons.svg#icon-network'></use></svg>Lower Fees Available</a>");
+        el_transfers_summary.insertAdjacentHTML('beforeend', "<a href='javascript:void(0)' onclick='overlayBoxInnerPopup(\"" + escape(netHTML) + "\", \"" + langdict.gh_feesTipTitle + "\", false, 300, false, \"bottom\")' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network svg-13 mr-1'><use xlink:href='/Content/icons/icons.svg#icon-network'></use></svg>" + langdict.gl_lowerFeeAv +"</a>");
     }
 
     /* populate to estimate */
@@ -4861,9 +4861,40 @@ function tcPopulate(data) {
         x0(".transfers_receive_est_coin").style.display = "";
     }    
 
+    let el_appContent = x0(".app_pop_content");
+    if (el_appContent) {
+        el_appContent.scrollTop = el_appContent.scrollHeight;
+    }
+
     if (ob) {
         overlayBox.resize();
         overlayBox.setsize();
+    }
+}
+
+function payPopupSmartEvents(remove) {
+    let el_appContent = x0(".app_pop_content");
+    let el_app_pop_hdr = x0(".app_pop_hdr");
+    if (el_appContent) { el_appContent.classList.add("animate"); }
+    if (el_app_pop_hdr) { el_app_pop_hdr.classList.add("animate"); }
+    let ticking = false;
+    if (el_appContent) {
+        el_appContent.addEventListener('scroll', function (e) {
+            if (!ticking) {
+                window.requestAnimationFrame(function () {
+                    if (el_appContent.scrollTop > 5) {
+                        if (el_app_pop_hdr) { el_app_pop_hdr.classList.add("minifyUI") }
+                        if (el_appContent) { el_appContent.classList.add("minifyUI"); }
+                    } else if (el_appContent.scrollTop < 1 ){
+                        if (el_app_pop_hdr) { el_app_pop_hdr.classList.remove("minifyUI") }
+                        if (el_appContent) { el_appContent.classList.remove("minifyUI"); }
+                    }
+                    ticking = false;
+                });
+
+                ticking = true;
+            }
+        });
     }
 }
 
@@ -5728,7 +5759,7 @@ window.onbeforeunload = function () {
     if (!reload) {
         body.classList.add("leaving");
     }
-    
+
 };
 
 /* POSTBACK END REQUEST */

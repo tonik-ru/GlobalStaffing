@@ -430,6 +430,12 @@ Scheduled Payments	Scheduled Payments
 No Scheduled Payments.	No Scheduled Payments.
 Expired Payments	Expired Payments
 Enter Invoice ID	Enter Invoice ID
+Network	Network
+Discount	Discount
+YourFee	Your Fee
+RecipientFee	Recipient's Fee
+Lower Fees Available	Lower Fees Available
+Calculating	Calculating
 
 #transactions
 Credits	Credits

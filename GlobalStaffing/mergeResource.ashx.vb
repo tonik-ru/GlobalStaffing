@@ -366,6 +366,7 @@ Public Class mergeResource
             out.Append("langdict.gl_Selected = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Selected") & """; ")
             out.Append("langdict.gl_Note = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Note") & """; ")
             out.Append("langdict.gl_Transfer = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer") & """; ")
+            out.Append("langdict.gl_Pending = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pending") & """; ")
 
 
             'choices 
@@ -410,6 +411,15 @@ Public Class mergeResource
             out.Append("langdict.gl_DestinationWallet = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Destination Wallet") & """; ")
             out.Append("langdict.gl_TransactionCancelled = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transaction Cancelled") & """; ")
             out.Append("langdict.gl_Invoice = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Invoice") & """; ")
+            out.Append("langdict.gh_feesTipTitle = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "feesTipTitle") & """; ")
+            out.Append("langdict.gh_feesTipText = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "feesTipText") & """; ")
+            out.Append("langdict.gh_feesTipText2 = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "feesTipText2") & """; ")
+            out.Append("langdict.gl_Network = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Network") & """; ")
+            out.Append("langdict.gl_Discount = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Discount") & """; ")
+            out.Append("langdict.gl_YourFee = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "YourFee") & """; ")
+            out.Append("langdict.gl_lowerFeeAv = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Lower Fees Available") & """; ")
+            out.Append("langdict.gl_calculating = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Calculating") & """; ")
+
 
             'Billing 
             out.Append("langdict.gl_Billing = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Billing") & """; ")

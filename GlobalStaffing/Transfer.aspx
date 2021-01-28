@@ -1112,9 +1112,11 @@
                 format: "mobilefull",
                 onOpen: function () {
                     paintPayees(false);
+                    payPopupSmartEvents();
                     tc("fromaccount");
                 },
                 onClose: function () {
+                    payPopupSmartEvents(false);
                 }
             });
         }
