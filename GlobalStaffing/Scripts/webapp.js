@@ -846,7 +846,7 @@ function gridToggleRow(x) {
     }
 }
 
-function overlayBoxInnerPopup(text, title, hideClose, minHeight, hideOriginal) {
+function overlayBoxInnerPopup(text, title, hideClose, minHeight, hideOriginal, style) {
     /* run before / clear */
     $(".qtip").hide();
 
@@ -902,8 +902,13 @@ function overlayBoxInnerPopup(text, title, hideClose, minHeight, hideOriginal) {
         }
     }, 200);
 
+    let animStyle = "innerPopup animated animated-medium slideInLeft";
+    if (style == "bottom") {
+        animStyle = "innerPopup ip-bottom ha minH_40 animated animated-medium slideInUp";
+    }
+
     if (boxC <= 0) {
-        o.prepend("<div class='innerPopup animated animated-medium slideInLeft'></div>");
+        o.prepend("<div class='" + animStyle +"'></div>");
     }
     if (isOB) {
         o.closest(".OverlayBoxWrapper").addClass("inrPop");
@@ -928,7 +933,14 @@ function overlayBoxInnerPopup(text, title, hideClose, minHeight, hideOriginal) {
     box.append("<div id='innerPopupErrorBox' class='innerPopupErrorBox'></div>");
 
     if (hideClose == undefined || hideClose == false) {
-        box.prepend("<a href='javascript:void(0)' class='gc-info-close b-primary h-primary " + noTitle + "' onclick='overlayBoxInnerPopupClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> " + langdict.gl_Close +"</a>")
+        let closeBtn = "<a href='javascript:void(0)' class='gc-info-close b-primary h-primary " + noTitle + "' onclick='overlayBoxInnerPopupClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> " + langdict.gl_Close + "</a>";
+        if (style == "bottom") {
+            closeBtn = "<a href='javascript:void(0)' class='gc-info-close " + noTitle + "' onclick='overlayBoxInnerPopupClose()'><img class='db img-18' src='/Content/icons/close.svg' /></a>";
+        }
+        box.prepend(closeBtn);
+    }
+    if (text != "" && text.indexOf("%3Cp%3") > - 1) {
+        text = unescape(text);
     }
     box.append("<div class='inr_pop_content'>" + text + "</div>");
     setTimeout(function () {
@@ -957,8 +969,13 @@ function overlayBoxInnerPopupClose() {
     }
 
     var cardInstBox = $(".innerPopup");
-    cardInstBox.removeClass("slideInLeft");
-    cardInstBox.addClass("slideOutLeft");
+    if (cardInstBox.hasClass("ip-bottom")) {
+        cardInstBox.removeClass("slideInUp");
+        cardInstBox.addClass("slideOutDown");
+    } else {
+        cardInstBox.removeClass("slideInLeft");
+        cardInstBox.addClass("slideOutLeft");
+    }
     o.css({ "minHeight": "" });
 
 
@@ -972,8 +989,13 @@ function overlayBoxInnerPopupClose() {
     }, 250);
 
     setTimeout(function () {
-        cardInstBox.removeClass("slideOutLeft");
-        cardInstBox.addClass("slideInLeft");
+        if (cardInstBox.hasClass("ip-bottom")) {
+            cardInstBox.removeClass("slideOutDown");
+            cardInstBox.addClass("slideInUp");
+        } else {
+            cardInstBox.removeClass("slideOutLeft");
+            cardInstBox.addClass("slideInLeft");
+        }
         cardInstBox.removeClass("d-flex");
         cardInstBox.remove();
         if (isOB) {
@@ -4716,6 +4738,7 @@ function tcPopulate(data) {
     let toAmount = data['toAmount'] || "";
     let decimalLength = 2; 
     let AMOUNT = "";
+    let networks = data['networks'] || "";
 
     let ob = x0(".OverlayBox");
     let isPopup = true;
@@ -4818,6 +4841,17 @@ function tcPopulate(data) {
     if (transfers_receive_fee) {
         transfers_receive_fee.innerText = langdict.gl_Fee + ": " + formatter(toFees);
         transfers_receive_fee.style.display = "block";
+    }
+    let el_transfers_summary = x0(".transfers_summary");
+    if (typeof networks == "object" && networks.length > 0 && el_transfers_summary) {
+        // el_transfers_summary.append("<a href='' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network'><use xlink:href='/Content/icons/icons.svg#icon-network'></use></svg> Get Lower Fees</a>");
+        let netHTML = "<p>Alternatively you can use these networks and lower your fees.<br><br> <b class='muted'>Please note that you will need to use a different destination wallet address that matches the network.</b></p>";
+        netHTML += "<table class='styled mt-4'><thead><tr><th class='fs90 nowrap'>Network</th><th class='fs90 nowrap'>Discount</th><th class='fs90 nowrap'>Your Fee</th><th class='fs90 nowrap'>Recipient's Fee</th></tr><tbody>";
+        networks.forEach(function (net) {
+            netHTML += "<tr><td>" + net.ID + "</td><td><span class='text-success t-6'>" + net.Value + "% off</span></td><td>" + formatter(net.Value2) + "</td><td>" + formatter(net.Value3) + "</td></tr>";
+        });
+        netHTML += "</tbody></table>";
+        el_transfers_summary.insertAdjacentHTML('beforeend', "<a href='javascript:void(0)' onclick='overlayBoxInnerPopup(\"" + escape(netHTML) + "\", \"We Found Alternative Networks For You\", false, 300, false, \"bottom\")' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network svg-13 mr-1'><use xlink:href='/Content/icons/icons.svg#icon-network'></use></svg>Lower Fees Available</a>");
     }
 
     /* populate to estimate */
