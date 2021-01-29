@@ -305,6 +305,10 @@ Public Class SiteController
         Return SafeFunction(Function() siteProfiles.ActiveFlag(Request))
     End Function
 
+    <HttpPost> <ActionName("profilesAvailableNetwork")>
+    Public Function profilesAvailableNetwork() As HttpResponseMessage
+        Return SafeFunction(Function() siteProfiles.AvailableNetwork(Request))
+    End Function
 #End Region
 
 
