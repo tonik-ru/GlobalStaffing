@@ -501,7 +501,21 @@ Public Class EthBase
         End Try
     End Function
 
+    Shared lastBlockValue As ULong
+    Shared lastBlockDate As DateTime = DateTime.MinValue
+    Shared lastBlockLock As New SemaphoreSlim(1, 1)
+
     Public Async Function GetParityLastBlockAsync() As Task(Of ULong)
+        Await lastBlockLock.WaitAsync.ConfigureAwait(False)
+        Try
+            If lastBlockDate.AddSeconds(5) > Now Then
+                Return lastBlockValue
+            End If
+        Finally
+            lastBlockLock.Release()
+        End Try
+
+
         Await Log("GetParityLastBlockAsync" & vbTab & System.Environment.StackTrace.Replace(vbCr, " ").Replace(vbLf, " ")).ConfigureAwait(False)
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
@@ -518,6 +532,14 @@ Public Class EthBase
 
             Dim jo As Newtonsoft.Json.Linq.JObject = Newtonsoft.Json.JsonConvert.DeserializeObject(data)
             Dim retVal = jo("height").ToObject(Of ULong)
+
+            Await lastBlockLock.WaitAsync.ConfigureAwait(False)
+            Try
+                lastBlockValue = retVal
+                lastBlockDate = Now
+            Finally
+                lastBlockLock.Release()
+            End Try
 
             Return retVal
         Finally
@@ -631,6 +653,10 @@ Public Class EthBase
     End Function
 
     Public Async Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startblock As BigInteger, endBlock As BigInteger) As Task(Of List(Of String))
+        If startblock = 0 Then
+            startblock = endBlock
+        End If
+
         Dim wc As New WebClient
         Dim url As String = "http://144.168.49.233:3000/api/ETH/mainnet/address/transactions?fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString
 
