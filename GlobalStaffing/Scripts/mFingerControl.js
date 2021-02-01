@@ -10,6 +10,7 @@
 
         function initHammer() {
             return new Hammer( el_bodyContent, {
+                inputClass: Hammer.TouchMouseInput,
                 recognizers: [
                     [Hammer.Pan, { 
                         direction: 6, 
@@ -75,7 +76,7 @@
         el_bodyContent.children[activeSlide].addEventListener('touchend', function () {
             isScrolling = false;
         });
-        
+
         var percentage;        
         let allowSwipe;
 
@@ -150,7 +151,6 @@
             percentage = 100 / slideCount * e.deltaX / window.innerWidth;
             var transformPercentage = percentage - 100 / slideCount * activeSlide; // NEW
             (Math.abs(percentage) > 2 && transformPercentage <= 0) && setTransformation(transformPercentage);
-
             /* animate elements on pan */
             //let dX = Math.abs(percentage) * slideCount;
             //let dXD = dX / 100;
@@ -170,6 +170,7 @@
         
         // NEW: function that changes the slide
         goToSlide = function (number, extraTitle) {
+            const currentSlide = activeSlide;
             el_bodyContent.classList.add('animate');
             let event2 = "";
             if (number < 0) {
@@ -189,7 +190,7 @@
             var percentage = -( 100 / slideCount ) * activeSlide;
             var cssText = el_bodyContent.style.cssText.replace(/transform.*?;/, '');
             el_bodyContent.style.cssText = cssText + 'transform: translateX(' + percentage + '%); -webkit-transform: translateX(' + percentage + '%);';
-            mPageSwitch(activeSlide, extraTitle);
+            mPageSwitch(activeSlide, extraTitle, activeSlide !== currentSlide);
             body.classList.remove("dragging");
 
             //assignPtr();

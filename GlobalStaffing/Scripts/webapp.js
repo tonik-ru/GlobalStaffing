@@ -2414,7 +2414,7 @@ function mBarGo(page) {
 }
 
 /* mobile switch pages pan // switchpage */
-function mPageSwitch(slide, optional) {
+function mPageSwitch(slide, optional, isSlideChanged) {
     let s = slide.toString().toLowerCase() || "";
     let hideBar = false;
     let bBar = x0("#mBar");
@@ -2457,7 +2457,7 @@ function mPageSwitch(slide, optional) {
                 settingsContent.remove();
             } else if (window.location.pathname.toLowerCase().startsWith("/wallets")) {
                 controlName = "Dashboard";
-                exPost = "walletGetRecent";
+                exPost = isSlideChanged ? "walletGetRecent" : "";
                 collectIDs = true;
             }
             //if (extraTab.children.length === 0) {
