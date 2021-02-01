@@ -171,7 +171,7 @@ Public Class EthBase
     '    End Try
     'End Function
 
-    Public Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing) As Task(Of TransferEvent)
+    Public Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing) As Task(Of TransferEvent)
         Dim needRestart = False
         Dim throwEx As Exception = Nothing
 
@@ -187,7 +187,7 @@ Public Class EthBase
             If coin.CoinCode.ToLower = "eth" Then
                 ti = New TransactionInput With {
                     .From = fromAddress,
-                    .Gas = New HexBigInteger(21000),
+                    .Gas = If(gasLimit, New HexBigInteger(21000)),
                     .GasPrice = New HexBigInteger(RecommendedGasPrice(gasSpeed)),
                     .[To] = toAddress,
                     .Value = New HexBigInteger(BigInteger.Parse(Math.Floor(amount).ToString()))
@@ -203,7 +203,7 @@ Public Class EthBase
                         .[To] = toAddress,
                         .Value = amount,
                         .GasPrice = RecommendedGasPrice(gasSpeed),
-                        .Gas = New HexBigInteger(60000)
+                        .Gas = If(gasLimit, New HexBigInteger(60000))
                     }
                 If Nonce IsNot Nothing Then func.Nonce = Nonce.Value
                 ti = svc.CreateTransactionInput(func)
@@ -1404,7 +1404,7 @@ Public Class EthBase
         Return True
     End Function
 
-    Public Overridable Async Function SendMultisigAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing) As Task(Of TransferEvent)
+    Public Overridable Async Function SendMultisigAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing) As Task(Of TransferEvent)
         Return Nothing
     End Function
 

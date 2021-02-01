@@ -6,6 +6,7 @@ Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
 Imports Soss.Client
 Imports System.Linq
+Imports System.Numerics
 
 <WorkingPeriod(15.0)>
 Public Class PendingTransactionHandler
@@ -392,7 +393,7 @@ Public Class PendingTransactionHandler
 
     'End Function
 
-    Public Shared Async Function SendAsync(CN As SqlConnection, T As Transaction, tiID As Integer, trID As Integer, iID As Integer, fromAddress As String, privateKey As String, signerKey As String, privateKeyID As String, signerKeyID As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, isGas As Boolean, Optional WaitComplete As Boolean = False, Optional groupID As String = Nothing) As Task(Of TransferEvent)
+    Public Shared Async Function SendAsync(CN As SqlConnection, T As Transaction, tiID As Integer, trID As Integer, iID As Integer, fromAddress As String, privateKey As String, signerKey As String, privateKeyID As String, signerKeyID As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, isGas As Boolean, Optional WaitComplete As Boolean = False, Optional groupID As String = Nothing, Optional gasAmount As BigInteger = Nothing) As Task(Of TransferEvent)
         amount = Math.Floor(amount)
 
         Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
@@ -422,7 +423,7 @@ Public Class PendingTransactionHandler
                     }
 
                 If String.IsNullOrEmpty(te.RawTx) Then
-                    te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce)).ConfigureAwait(False)
+                    te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount)).ConfigureAwait(False)
 
                     Dim pDetail As New List(Of SqlParameter)
                     pDetail.Add(New SqlParameter("@transactionID", T.id))
@@ -465,7 +466,7 @@ Public Class PendingTransactionHandler
         End If
 
         If detail Is Nothing OrElse nonceToLow Then
-            te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID).ConfigureAwait(False)
+            te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, gasLimit:=New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount)).ConfigureAwait(False)
             If te.LastError IsNot Nothing Then
                 Return te
             End If
@@ -645,6 +646,7 @@ Public Class PendingTransactionHandler
                         Dim Wfrom = FindWallet(T.fromAddress)
                         Dim Wto = FindWallet(T.toAddress)
                         Dim gasSpeed As String = Nothing
+                        Dim gasAmount As BigInteger = Nothing
 
                         If amount < 0 AndAlso (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) Then
                             Dim balance As Decimal
@@ -677,9 +679,13 @@ Public Class PendingTransactionHandler
                                     Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, Wto.address, fromCoin, balance * CDec(Math.Pow(10, fromCoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
                                     If fromCoin.isBtcBlockchain Then
                                         balance -= gas / CDec(Math.Pow(10, fromCoin.Decimals))
+                                        gasAmount = gas
                                     ElseIf fromCoin.isEthBlockchain Then
                                         Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
                                         balance -= gas * gasPrice / Math.Pow(10, fromCoin.Decimals)
+                                        gasSpeed = "Special" & T.id.ToString()
+                                        GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
+                                        gasAmount = gas
                                     End If
                                 End If
                                 amount = balance * amount / -100D
@@ -767,7 +773,7 @@ Public Class PendingTransactionHandler
                                 newConfirmStatus = eTransactionStatus.Cancelled
                             Else
                                 amount = Math.Ceiling(amount * CDec(Math.Pow(10, fromCoin.Decimals)))
-                                Dim te = Await SendAsync(CN, T, 0, 0, 0, T.fromAddress, Wfrom.PrivateKey, Wfrom.SignerKey, Wfrom.PrivateKeyID, Wfrom.SignerKeyID, T.toAddress, fromCoin, amount, Nothing, T.lostTxID, False).ConfigureAwait(False)
+                                Dim te = Await SendAsync(CN, T, 0, 0, 0, T.fromAddress, Wfrom.PrivateKey, Wfrom.SignerKey, Wfrom.PrivateKeyID, Wfrom.SignerKeyID, T.toAddress, fromCoin, amount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount).ConfigureAwait(False)
 
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                     If Not String.IsNullOrEmpty(te?.TxID) Then
@@ -832,7 +838,7 @@ Public Class PendingTransactionHandler
                                 End If
                                 amount = Math.Ceiling(amount * CDec(Math.Pow(10, fromCoin.Decimals)))
                                 'Send coins to intermediate wallet
-                                Dim te = Await SendAsync(CN, T, info.it.ID, 0, 0, T.fromAddress, Wfrom.PrivateKey, Wfrom.SignerKey, Wfrom.PrivateKeyID, Wfrom.SignerKeyID, toAddress, fromCoin, amount, Nothing, T.lostTxID, False).ConfigureAwait(False)
+                                Dim te = Await SendAsync(CN, T, info.it.ID, 0, 0, T.fromAddress, Wfrom.PrivateKey, Wfrom.SignerKey, Wfrom.PrivateKeyID, Wfrom.SignerKeyID, toAddress, fromCoin, amount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount).ConfigureAwait(False)
 
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                     If Not String.IsNullOrEmpty(te?.TxID) Then

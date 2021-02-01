@@ -133,10 +133,10 @@ Public Class Crypto
         End If
     End Function
 
-    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As HexBigInteger = Nothing) As Task(Of TransferEvent)
+    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing) As Task(Of TransferEvent)
         If coin.isBtcBlockchain Then
             Try
-                Dim te = Await Bitcoin.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
+                Dim te = Await Bitcoin.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, fee:=gasLimit).ConfigureAwait(False)
                 Return te
             Catch ex As Exception
                 Return New TransferEvent(ex)
@@ -156,9 +156,9 @@ Public Class Crypto
                 End If
                 Dim te As TransferEvent
                 If Not String.IsNullOrEmpty(signerKey) Then
-                    te = Await EthMultiSig.SendMultisigAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, Nonce:=Nonce).ConfigureAwait(False)
+                    te = Await EthMultiSig.SendMultisigAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, Nonce:=Nonce, gasLimit:=gasLimit).ConfigureAwait(False)
                 Else
-                    te = Await Eth.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, Nonce:=Nonce).ConfigureAwait(False)
+                    te = Await Eth.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, Nonce:=Nonce, gasLimit:=gasLimit).ConfigureAwait(False)
                 End If
                 Return te
             Catch ex As Exception
@@ -177,7 +177,7 @@ Public Class Crypto
                         Return te1
                     End If
                 End If
-                Return Await bbEth.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, Nonce:=Nonce).ConfigureAwait(False)
+                Return Await bbEth.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, Nonce:=Nonce, gasLimit:=gasLimit).ConfigureAwait(False)
             Catch ex As Exception
                 Return New TransferEvent(ex)
             End Try

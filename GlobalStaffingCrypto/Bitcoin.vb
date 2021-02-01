@@ -5,6 +5,7 @@ Imports GlobalStaffingCrypto
 Imports NBitcoin
 Imports NBitcoin.Protocol
 Imports NBitcoin.RPC
+Imports Nethereum.Hex.HexTypes
 Imports Newtonsoft.Json
 
 Public Class Bitcoin
@@ -131,7 +132,7 @@ Public Class Bitcoin
         Return t.GetFee(Coins.ToArray).Satoshi
     End Function
 
-    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, feeRate As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing) As Task(Of TransferEvent)
+    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, feeRate As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing, Optional fee As HexBigInteger = Nothing) As Task(Of TransferEvent)
         If coin.CoinCode.ToLower <> "btc" Then Return Nothing
         Dim key As New BitcoinSecret(privateKey)
         If String.IsNullOrEmpty(feeRate) Then
@@ -150,9 +151,15 @@ Public Class Bitcoin
         builder.OptInRBF = True
         Dim t As Transaction = Nothing
         Try
-            t = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network.Main), New Money(amount, MoneyUnit.Satoshi)) _
-                .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
-                .BuildTransaction(True)
+            If fee Is Nothing Then
+                t = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network.Main), New Money(amount, MoneyUnit.Satoshi)) _
+                    .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
+                    .BuildTransaction(True)
+            Else
+                t = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network.Main), New Money(amount, MoneyUnit.Satoshi)) _
+                    .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendFees(New Money(fee.ToUlong)) _
+                    .BuildTransaction(True)
+            End If
         Catch ex As NBitcoin.NotEnoughFundsException
             'Dim Missing = DirectCast(ex.Missing, NBitcoin.Money).ToDecimal(MoneyUnit.Satoshi)
             'If Missing <= _RecommendedFeeRate(feeRate) * 226 Then
@@ -166,7 +173,7 @@ Public Class Bitcoin
                 Throw New Exception("Not enough funds to send full transaction + fee. Available amount: " & Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString())
             Catch expt As Exception
                 Throw New Exception("Error while building transaction with reduced amount", expt)
-                End Try
+            End Try
             'Else
             '    Throw New Exception("Error while building transaction", ex)
             'End If

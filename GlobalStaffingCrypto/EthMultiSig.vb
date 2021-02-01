@@ -71,7 +71,7 @@ Public Class EthMultiSig
         End If
     End Function
 
-    Public Overrides Async Function SendMultisigAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing) As Task(Of TransferEvent)
+    Public Overrides Async Function SendMultisigAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing) As Task(Of TransferEvent)
         Dim needRestart = False
         Dim throwEx As Exception = Nothing
 
@@ -127,7 +127,7 @@ Public Class EthMultiSig
                 Dim sig = (New EthereumMessageSigner()).SignAndCalculateV(opHash, signerKey)
                 Dim sg = (sig.To64ByteArray().ToHex(True) & sig.V.ToHex()).HexToByteArray()
                 Dim sendFunc = contract.GetFunction("sendMultiSigToken")
-                ti = sendFunc.CreateTransactionInput(account.Address, New HexBigInteger(120000), New HexBigInteger(RecommendedGasPrice(gasSpeed)), New HexBigInteger(0),
+                ti = sendFunc.CreateTransactionInput(account.Address, If(gasLimit, New HexBigInteger(120000)), New HexBigInteger(RecommendedGasPrice(gasSpeed)), New HexBigInteger(0),
                                                 toAddress, amount, coin.ContractAddress, expireTime, seqID, sg)
             End If
             If Nonce IsNot Nothing Then
@@ -144,7 +144,7 @@ Public Class EthMultiSig
             NodeAccessLimit.Release(1)
         End Try
         If needRestart Then
-            Return Await SendMultisigAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, tryCount - 1).ConfigureAwait(False)
+            Return Await SendMultisigAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, tryCount - 1, Nonce, gasLimit).ConfigureAwait(False)
         End If
 
         If throwEx IsNot Nothing Then Throw throwEx
