@@ -34,10 +34,11 @@
     --header-bg-secondary: #363177;
     --header-bg-mobile: #0c1f57;
     --hamburger-bg: #0c1f57;
+    --hamburger-boxbg:#0000006e;
     --hamburger-icons-primary: #959aebb5;
     --icon-fill-primary: #4471dc;
     --icon-fill-primary-alt: #1A3157;
-    --icon-fill-accent: #f9be18;
+    --icon-fill-accent: #ae9bf3;
     --table-th-bg: #f7f8fa;
     --table-th-border-color: #dfe2ef;
     --table-th-text-color: #6a7286;
