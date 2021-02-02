@@ -18,7 +18,7 @@ Public Class Wallets
             securityType = SessionBasket.CurrentVisitor.User.SecurityType
 
             Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
-            isMobile = myBrowserCaps.IsMobileDevice
+            isMobile = myBrowserCaps.IsMobileDevice And Request.UserAgent.Contains("iPad") = False And Request.UserAgent.Contains("Mobile") = True
 
             Dim html As New StringBuilder
             If Page.IsPostBack = False Then

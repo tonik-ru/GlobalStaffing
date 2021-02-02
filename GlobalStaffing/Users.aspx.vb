@@ -18,7 +18,7 @@ Public Class Users
             AllowCustomerProfile = SessionBasket.CurrentVisitor.User?.SuperUser
 
             Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
-            isMobile = myBrowserCaps.IsMobileDevice
+            isMobile = myBrowserCaps.IsMobileDevice And Request.UserAgent.Contains("iPad") = False And Request.UserAgent.Contains("Mobile") = True
 
             If Page.IsPostBack = False Then
                 html.Append(

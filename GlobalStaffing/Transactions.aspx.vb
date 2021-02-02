@@ -21,7 +21,7 @@ Public Class Transactions
             End If
 
             Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
-            isMobile = myBrowserCaps.IsMobileDevice
+            isMobile = myBrowserCaps.IsMobileDevice And Request.UserAgent.Contains("iPad") = False And Request.UserAgent.Contains("Mobile") = True
 
             If String.IsNullOrEmpty(Request.Params("aid")) Then
                 Dim label As String = ""

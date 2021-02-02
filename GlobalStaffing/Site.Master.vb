@@ -98,7 +98,8 @@ Public Class SiteMaster
             End If
 
             Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
-            isMobile = myBrowserCaps.IsMobileDevice
+            isMobile = myBrowserCaps.IsMobileDevice And Request.UserAgent.Contains("iPad") = False And Request.UserAgent.Contains("Mobile") = True
+
             'Dim hamAdditional As String = ""
 
             If HttpContext.Current.Request.IsLocal Then
