@@ -1159,13 +1159,13 @@ Public Class siteTransfer
 
         If IncludeAvailableNetworkHTML AndAlso networks.Count > 0 Then
             Dim html As New StringBuilder
-            html.Append("<div>Networks")
+            html.Append("<div class='netChoice_i'><span class='transferFunds_lbl'>Available Networks</span>")
             For Each N In networks
                 Dim an = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.ID = N.ID)
                 html.Append("
-                    <div>
-                        <span class='" & If(N.Value4 = "True", "selected", "") & "' data-id='" & N.ID & "'>Network:" & an.Value & "</span>" &
-                        If(N.Value > 0, "<span>Saving: " & N.Value & "</span>", "") & "
+                    <div class='netChoice_c " & If(N.Value4 = "True", "active", "") & "' onclick='netChoice(""" & N.ID & """, this)'>
+                        <div class='netChoice_n' data-id='" & N.ID & "'><span>Long name (" & N.ID & ")</span><span>" & an.Value & "</span></div>" &
+                        If(N.Value > 0, "<span class='netChoice_s'>Save: " & N.Value & "</span>", "") & "
                     </div>
                 ")
             Next
@@ -1401,7 +1401,7 @@ Public Class siteTransfer
 
 
             html.Append(If(Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw, "",
-                If(Profile.toAddress.Replace("123", "") = "", "<span class='transferFunds_lbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Destination Wallet") & "</span> <input type='text' id='txtToAddress' name='txtToAddress' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletAddress2") & "' class='form-control s__2 mb-4 req'/>", "")) & "
+                If(Profile.toAddress.Replace("123", "") = "", "<span class='transferFunds_lbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Destination Wallet") & "</span> <input type='text' id='txtToAddress' name='txtToAddress' oninput='tc(""destintionaddress"", event, this)' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletAddress2") & "' class='form-control s__2 mb-4 req'/> <div id='networkChoice'></div> ", "")) & "
                 ")
 
 
@@ -1438,7 +1438,7 @@ Public Class siteTransfer
               </div>"
             html.Append("<div class='mod_input_w_dd s__2 transfers_amount_box mb-4'>")
             html.Append(sendAmount)
-            html.Append("<span class='txtAmountWrap'><input inputmode='decimal' name='txtAmount' id='txtAmount' autocomplete='off' type='number' class='form-control req' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "' onkeyup='tc(""paybill"", event)' onchange='tc(""paybill"", event)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'></span>
+            html.Append("<span class='txtAmountWrap'><input inputmode='decimal' name='txtAmount' id='txtAmount' autocomplete='off' type='number' class='form-control req' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "' oninput='tc(""paybill"", event)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'></span>
                     " & dd & "
                 </div>")
 

@@ -71,6 +71,23 @@ function dispatchEvent(eventtype, element) {
     }
 }
 
+function wrap(object, wraptype, wrapid, wrapclass) {
+    let wt = wraptype || "div";
+    let wid = wrapid || "";
+    let newDiv = document.createElement(wt);
+    newDiv.setAttribute("id", wid);
+    newDiv.setAttribute("class", wrapclass);
+    object.before(newDiv);
+    newDiv.appendChild(object);
+}
+
+function unwrap(object) {
+    var el = object;
+    var parent = el.parentNode;
+    while (el.firstChild) parent.insertBefore(el.firstChild, el);
+    parent.removeChild(el);
+}
+
 var getAJAXRequests = (function () {
     var oldSend = XMLHttpRequest.prototype.send,
         currentRequests = [];
@@ -3947,7 +3964,7 @@ function paErrorResponse(data, ajax, pass) {
 
 /* TRANSFERS CALCULATIONS - ESTIMATES */
 var transCalcTmr;
-
+var serverTimer = 800;
 function tc(command, event, element) {
     let e1 = event || "";
     let e2 = element || "";
@@ -4057,7 +4074,6 @@ var transfersCalculate = {
                     element: element
                 });
                 break;
-
             case "paybill":
                 transfersCalculate.setup({
                     action: "transferTransferETA",
@@ -4463,17 +4479,49 @@ var transfersCalculate = {
                 }
                 break;
 
+            case "destintionaddress":
+                transfersCalculate.setup({
+                    action: "transferTransferETA",
+                    precheck: "",
+                    form: "frmEditQP",
+                    execute: "tcPopulate",
+                    executeArg: "data",
+                    event: event,
+                    reFocusInput: reFocusInput,
+                    element: element
+                });
+                break;
+
             case "loading":
-                txtAmountWrap = x0(".txtAmountWrap");
                 let flag = event;
+
+                if (flag != "full") {
+                    if (element == "") {
+                        txtAmountWrap = x0(".txtAmountWrap");
+                    } else {
+                        if (flag == true) {
+                            wrap(element, "span", "destAddrTmpW", "db w100");
+                        }
+                        txtAmountWrap = x0("#destAddrTmpW");
+                    }
+                }
+
                 if (flag == true) {
-                    //loading ? loading.classList.add("visible") : void 0;
-                    txtAmountWrap ? txtAmountWrap.classList.add("loading") : void 0;
+                    txtAmountWrap ? txtAmountWrap.classList.add("inlineLoading") : void 0;
                     body.classList.add("pca");
+                } else if (flag == "full") {
+                    loading ? loading.classList.add("visible") : void 0;
+                    body.classList.add("pc");
                 } else if (flag == false && calcRunning <= 0) {
-                    //loading ? loading.classList.remove("visible") : void 0;
-                    txtAmountWrap ? txtAmountWrap.classList.remove("loading") : void 0;
+                    txtAmountWrap ? txtAmountWrap.classList.remove("inlineLoading") : void 0;
+                    loading ? loading.classList.remove("visible") : void 0;
                     body.classList.remove("pca");
+                    body.classList.remove("pc");
+
+                    let tmp = x0("#destAddrTmpW");
+                    if (tmp) {
+                        unwrap(tmp);
+                    }
 
                     if (AMOUNT.value == "" || AMOUNT.value == "0" || el_fromID.value == "" || (el_toID.value == "" && el_hProfileIDV == "") || el_fromID.value == el_toID.value) {
                         AMOUNT.setAttribute("data-val", "") // clear previous AMOUNT amount
@@ -4547,7 +4595,6 @@ var transfersCalculate = {
         let transfers_send_fee = x0(".transfers_send_fee");
         let transfers_receive_fee = x0(".transfers_receive_fee");
 
-        let serverTimer = 800;
 
         /* ///// PRECHECK ////// */
         if (tcSettings.precheck != "") {
@@ -4602,72 +4649,93 @@ var transfersCalculate = {
             var valData = "";
             let isSwitch = tcSettings.isSwitch;
             let element = tcSettings.element;            
-
-            tc("loading", true);
+            let update = false;
+            let additionalPass = "";
+            let passedEvent = tcSettings.event;
 
             let elCV = AMOUNT.getAttribute("data-val") || "";
             let decimals = 2;
             let el_hPrefill = x0("#hPrefill");
+            let loadingType = true;
 
-            //AMOUNT.blur();
-            
-            /* set decimals of currency - element - clicked asset change */
-            if (isSwitch && el_cboCurrency && element != "") {
-                if (element.getAttribute("data-decimals")) {
-                    el_cboCurrency.setAttribute("data-decimals", element.getAttribute("data-decimals"))
+            if (typeof element == "object") {
+                if (element.id == "txtToAddress") {
+                    update = true;
+                    additionalPass = "&networkHTML=1"
                 }
-                let transferFunds_afill = x0(".transferFunds_afill");
-                let selectedAsset = element.getAttribute("value");
+                /* prevent passing when input value is empty */
+                if ((element.nodeName == "INPUT" || element.nodeName == "SELECT") && element.value == "" || element.value == "0") {
+                    return false;
+                } 
+            }
 
-                if (transferFunds_afill) {
-                    if (CoinFromV == selectedAsset && hSendType == "1") {
-                        transferFunds_afill.style.display = "";
-                    } else {
-                        transferFunds_afill.style.display = "none";
+            if (passedEvent == "update" && (AMOUNT.value != "" && AMOUNT.value != "0") ) {
+                update = true;
+                loadingType = "full";
+            }
+
+            if (!update) { /* update runs when something else changed other than amount // for example destination address enter */
+                tc("loading", loadingType);
+                /* set decimals of currency - element - clicked asset change */
+                if (isSwitch && el_cboCurrency && element != "") {
+                    if (element.getAttribute("data-decimals")) {
+                        el_cboCurrency.setAttribute("data-decimals", element.getAttribute("data-decimals"))
+                    }
+                    let transferFunds_afill = x0(".transferFunds_afill");
+                    let selectedAsset = element.getAttribute("value");
+
+                    if (transferFunds_afill) {
+                        if (CoinFromV == selectedAsset && hSendType == "1") {
+                            transferFunds_afill.style.display = "";
+                        } else {
+                            transferFunds_afill.style.display = "none";
+                        }
+                    }
+
+                    if (el_hPrefill) {
+                        let hPrefVal = el_hPrefill.value;
+                        if (hPrefVal != "" && CoinFromV != selectedAsset) {
+                            tc("clearamount");
+                        }
                     }
                 }
 
-                if (el_hPrefill) {
-                    let hPrefVal = el_hPrefill.value;
-                    if (hPrefVal != "" && CoinFromV != selectedAsset) {
-                        tc("clearamount");
-                    }
+                /* include decimals on amount */
+                if (el_cboCurrency && el_cboCurrency.getAttribute("data-decimals")) {
+                    decimals = parseInt(el_cboCurrency.getAttribute("data-decimals"));
                 }
-            }
-
-            /* include decimals on amount */
-            if (el_cboCurrency && el_cboCurrency.getAttribute("data-decimals")) {
-                decimals = parseInt(el_cboCurrency.getAttribute("data-decimals"));
-            }
-            let amountInclDecimal = Math.fixRounding(parseFloat(AMOUNT.value).toFixed(decimals), decimals);
-            if (AMOUNT.value == "" || AMOUNT.value == "0" || el_fromID.value == "" || (el_toID.value == "" && el_hProfileIDV == "") || el_fromID.value == el_toID.value) {
-                AMOUNT.setAttribute("data-val", "") // clear previous AMOUNT amount
+                let amountInclDecimal = Math.fixRounding(parseFloat(AMOUNT.value).toFixed(decimals), decimals);
+                if ( AMOUNT.value == "" || AMOUNT.value == "0" || el_fromID.value == "" || (el_toID.value == "" && el_hProfileIDV == "") || el_fromID.value == el_toID.value) {
+                    AMOUNT.setAttribute("data-val", "") // clear previous AMOUNT amount
                 
-                if (el_hPrefill) {
-                    el_hPrefill.value = "";
-                }
-                tc("resetEstimate");
-                tc("loading", false);
-                return false;
-            }
-
-            /* if amount didn't change don't go to server */
-            if (elCV != "" && !isSwitch) {
-                if (elCV == amountInclDecimal) {
+                    if (el_hPrefill) {
+                        el_hPrefill.value = "";
+                    }
+                    tc("resetEstimate");
                     tc("loading", false);
                     return false;
                 }
+
+                /* if amount didn't change don't go to server */
+                
+                if (elCV != "" && !isSwitch && passedEvent != "update") {
+                    if (elCV == amountInclDecimal) {
+                        tc("loading", false);
+                        return false;
+                    }
+                }
+
+                AMOUNT.setAttribute("data-val", amountInclDecimal);
+
+                // place calculating labels in summary
+                transfers_sendFiat ? transfers_sendFiat.innerHTML = "<span class='small'>" + langdict.gl_calculating +"...</span>" : void 0;
+                transfers_sendCoin ? transfers_sendCoin.style.display = "none" : void 0;
+                transfers_receiveFiat ? transfers_receiveFiat.innerHTML = "<span class='small'>" + langdict.gl_calculating +"...</span>" : void 0;
+                transfers_receiveCoin ? transfers_receiveCoin.style.display = "none" : void 0;
+                transfers_send_fee ? transfers_send_fee.style.display = "none" : void 0;
+                transfers_receive_fee ? transfers_receive_fee.style.display = "none" : void 0;
+
             }
-
-            AMOUNT.setAttribute("data-val", amountInclDecimal);
-
-            // place calculating labels in summary
-            transfers_sendFiat ? transfers_sendFiat.innerHTML = "<span class='small'>" + langdict.gl_calculating +"...</span>" : void 0;
-            transfers_sendCoin ? transfers_sendCoin.style.display = "none" : void 0;
-            transfers_receiveFiat ? transfers_receiveFiat.innerHTML = "<span class='small'>" + langdict.gl_calculating +"...</span>" : void 0;
-            transfers_receiveCoin ? transfers_receiveCoin.style.display = "none" : void 0;
-            transfers_send_fee ? transfers_send_fee.style.display = "none" : void 0;
-            transfers_receive_fee ? transfers_receive_fee.style.display = "none" : void 0;
 
             clearTimeout(transCalcTmr);
             transCalcTmr = setTimeout(function () {
@@ -4693,6 +4761,10 @@ var transfersCalculate = {
                     //tc("setmaximums");
                 }
 
+                if (additionalPass != "") {
+                    valData = valData + additionalPass;
+                }
+
                 $.ajax({
                     type: "POST",
                     url: "/api/Site/" + tcSettings.action,
@@ -4706,11 +4778,11 @@ var transfersCalculate = {
                     },
                     beforeSend: function () {
                         calcRunning += 1;
-                        tc("loading", true);
+                        tc("loading", loadingType, element);
                     },
                     complete: function (cstat) {
                         calcRunning -= 1;
-                        tc("loading", false);
+                        tc("loading", false, element);
                     }
                 });
             }, serverTimer);
@@ -4739,6 +4811,7 @@ function tcPopulate(data) {
     let decimalLength = 2; 
     let AMOUNT = "";
     let networks = data['networks'] || "";
+    let networksHTML = data['networkHTML'] || "";
 
     let ob = x0(".OverlayBox");
     let isPopup = true;
@@ -4755,6 +4828,7 @@ function tcPopulate(data) {
     let el_transAmount = "";
     let el_hFee = "";
     let el_hFeeType = "";
+    let el_hNetwork = "";
 
     if (isPopup) {
         el_fromID = x0(".OverlayBox #fromID");
@@ -4767,6 +4841,7 @@ function tcPopulate(data) {
         el_hFee = x0(".OverlayBox #hFee");
         el_hFeeType = x0(".OverlayBox #hFeeType");
         AMOUNT = x0(".OverlayBox #txtAmount");
+        el_hNetwork = x0(".OverlayBox #hNetwork"); 
     } else {
         el_fromID = x0(".pageWrap #fromID");
         el_toID = x0(".pageWrap #toID");
@@ -4817,10 +4892,37 @@ function tcPopulate(data) {
     el_transAmount.value = fromAmountFiat;
 
     /* Render Summary Box */
+    let el_transfers_summary = x0(".transfers_summary");
     let transfers_send_est = x0(".transfers_send_est");
     let transfers_send_fee = x0(".transfers_send_fee");
     let transfers_receive_est = x0(".transfers_receive_est");
     let transfers_receive_fee = x0(".transfers_receive_fee");
+
+    /* render network choices */
+    if (networksHTML != "") {
+        let ncPnl = x0("#networkChoice");
+        if (ncPnl) {
+            ncPnl.innerHTML = networksHTML;
+        }
+    }
+
+    if (typeof networks == "object") {
+        let selNet = networks[0].ID || "";
+        if (el_hNetwork) {
+            el_hNetwork.value = selNet;
+        }
+
+    }
+    if (typeof networks == "object" && networks.length > 1 && el_transfers_summary) {
+        // el_transfers_summary.append("<a href='' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network'><use xlink:href='/Content/icons/icons.svg#icon-network'></use></svg> Get Lower Fees</a>");
+        let netHTML = "<p>" + langdict.gh_feesTipText + "<br><br> <b class='muted'>" + langdict.gh_feesTipText2 +"</b></p>";
+        netHTML += "<table class='styled mt-4'><thead><tr><th class='fs90 nowrap'>" + langdict.gl_Network + "</th><th class='fs90 nowrap'>" + langdict.gl_Discount + "</th><th class='fs90 nowrap'>" + langdict.gl_YourFee + "</th><th class='fs90 nowrap'>" + langdict.gl_RecipientFee +"</th></tr><tbody>";
+        networks.forEach(function (net) {
+            netHTML += "<tr><td>" + net.ID + "</td><td><span class='text-success t-6'>" + net.Value + "% off</span></td><td>" + formatter(net.Value2) + "</td><td>" + formatter(net.Value3) + "</td></tr>";
+        });
+        netHTML += "</tbody></table>";
+        el_transfers_summary.insertAdjacentHTML('beforeend', "<a href='javascript:void(0)' onclick='overlayBoxInnerPopup(\"" + escape(netHTML) + "\", \"" + langdict.gh_feesTipTitle + "\", false, 300, false, \"bottom\")' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network svg-13 mr-1'><use xlink:href='/Content/icons/icons.svg#icon-network'></use></svg>" + langdict.gl_lowerFeeAv +"</a>");
+    }
 
     /* populate from estimate */
     if (transfers_send_est) {
@@ -4841,17 +4943,6 @@ function tcPopulate(data) {
     if (transfers_receive_fee) {
         transfers_receive_fee.innerText = langdict.gl_Fee + ": " + formatter(toFees);
         transfers_receive_fee.style.display = "block";
-    }
-    let el_transfers_summary = x0(".transfers_summary");
-    if (typeof networks == "object" && networks.length > 1 && el_transfers_summary) {
-        // el_transfers_summary.append("<a href='' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network'><use xlink:href='/Content/icons/icons.svg#icon-network'></use></svg> Get Lower Fees</a>");
-        let netHTML = "<p>" + langdict.gh_feesTipText + "<br><br> <b class='muted'>" + langdict.gh_feesTipText2 +"</b></p>";
-        netHTML += "<table class='styled mt-4'><thead><tr><th class='fs90 nowrap'>" + langdict.gl_Network + "</th><th class='fs90 nowrap'>" + langdict.gl_Discount + "</th><th class='fs90 nowrap'>" + langdict.gl_YourFee + "</th><th class='fs90 nowrap'>" + langdict.gl_RecipientFee +"</th></tr><tbody>";
-        networks.forEach(function (net) {
-            netHTML += "<tr><td>" + net.ID + "</td><td><span class='text-success t-6'>" + net.Value + "% off</span></td><td>" + formatter(net.Value2) + "</td><td>" + formatter(net.Value3) + "</td></tr>";
-        });
-        netHTML += "</tbody></table>";
-        el_transfers_summary.insertAdjacentHTML('beforeend', "<a href='javascript:void(0)' onclick='overlayBoxInnerPopup(\"" + escape(netHTML) + "\", \"" + langdict.gh_feesTipTitle + "\", false, 300, false, \"bottom\")' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network svg-13 mr-1'><use xlink:href='/Content/icons/icons.svg#icon-network'></use></svg>" + langdict.gl_lowerFeeAv +"</a>");
     }
 
     /* populate to estimate */
