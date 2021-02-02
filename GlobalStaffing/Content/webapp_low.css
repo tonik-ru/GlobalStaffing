@@ -34,6 +34,7 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
 .btn svg[class="icon-add-plus"] { position: relative; margin-right: 5px; }
 
 /* HEADER */
+body.rd-d.desktop .main_hdr { color: White; background: var(--header-bg-primary); }
 
 /*HAM*/
 .hamOverlay { position: fixed; top: 0; left: 0; bottom: 0; width: 100%; height: 100%; z-index: 999; display: none; }
