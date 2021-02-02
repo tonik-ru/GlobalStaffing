@@ -39,6 +39,7 @@ body.rd-d.desktop .main_hdr { color: White; background: var(--header-bg-primary)
 /*HAM*/
 .hamOverlay { position: fixed; top: 0; left: 0; bottom: 0; width: 100%; height: 100%; z-index: 999; display: none; }
 .hamM { display:none; width: 100%; height:100%; position: fixed; top: 0; left: 0; z-index: 1000; }
+body.rd-d.desktop .hamM { background: var(--hamburger-bg); overflow-y: auto !important; max-width: 400px; }
 .hamM_in { width: 100%; padding-bottom: 20px; background: var(--hamburger-boxbg); border-top-left-radius: 15px; border-top-right-radius: 15px; padding-left: 20px; padding-right: 20px; }
 .hamTgl_v2 { width: 70px; height: 68px; padding: 20px; position: relative; display: block; float: right; clear: none; }
 
@@ -835,7 +836,7 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     .tf_bn { font-size: 15px; }
     .mcache-update {width: 100%; position: fixed; bottom: 0; height: 185px; z-index: 1000; padding: 25px; text-align: center; background-color: #5130ca; color: #fff;}
 
-    .hamburgerMenu { display: none; }
+    /* .hamburgerMenu { display: none; } */
 
     /* animated with page switch */
     /*body:not(.altStyle) #contentFrame > div > *:not(i) {opacity:1; transition: all 0.33s ease; }
@@ -1004,7 +1005,6 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
    ========================================================================== */
 @media (min-width: 768px) {
 
-    .hamM { background: var(--hamburger-bg); overflow-y: auto !important; max-width: 400px; }
     /* EDIT MODULE GENERAL OVERLAYBOX POPUP - REUSING */
     .editModule .overlayBoxTitle { padding: 20px 40px !important; }
     .editModuleBody { display: table; width: 100%; padding: 0 40px 20px 40px; }
