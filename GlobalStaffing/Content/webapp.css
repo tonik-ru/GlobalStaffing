@@ -741,11 +741,11 @@ a.gclink .gcamount {display:block; color:var(--text-color); font-size:12px; marg
 .nav_item > a { display: block; font-size: 16px; line-height: 25px; height:49px; font-weight:600; padding: 12px 17px; text-decoration: none !important; }
 .nav_item > a > svg {margin-top:-3px;}
 .nav_itemMega { display: none; position: absolute; background: white; padding: 10px 0;; box-shadow: 0 3px 40px rgb(10 22 82 / 12%); z-index: 100; }
-html.no-touch .nav_item:hover .nav_itemMega { display: block; width: 280px; top: 49px; left: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
-html.no-touch .nav_item:hover .nav_itemMega { display: block; width: 280px; top: 49px; left: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
-html.no-touch .nav_item:hover .nav_itemMega.col-2 { display: table; width: 400px; min-width: 400px; }
+.nav_item:hover .nav_itemMega { display: block; width: 280px; top: 49px; left: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.nav_item:hover .nav_itemMega { display: block; width: 280px; top: 49px; left: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.nav_item:hover .nav_itemMega.col-2 { display: table; width: 400px; min-width: 400px; }
 .main_nav .nav_itemMega .dropdown-item { padding: 7px 20px; }
-html.no-touch .main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { font-weight: 600; }
+.main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { font-weight: 600; }
 .main_nav .nav_itemMega label { font-weight: 800; padding: 7px 20px 5px; font-size: 13px; color: var(--text-color); }
 
 .main_nav_wrp { display: table; width: 100%; }
