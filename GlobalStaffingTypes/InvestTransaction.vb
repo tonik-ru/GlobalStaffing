@@ -20,6 +20,7 @@
         updateBy = GlobalStaffing.Common.ConvertInteger(R("updateBy"))
         lastError = GlobalStaffing.Common.ConvertString(R("lastError"))
         lostTxID = GlobalStaffing.Common.ConvertString(R("lostTxID"))
+        ParentTransactionID = GlobalStaffing.Common.ConvertInteger(R("ParentTransactionID"))
     End Sub
 
     Public Property id As Integer
@@ -42,4 +43,5 @@
     Public Property updateBy As Integer
     Public Property lastError As String
     Public Property lostTxID As String
+    Public Property ParentTransactionID As Integer
 End Class

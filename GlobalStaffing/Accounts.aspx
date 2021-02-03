@@ -33,7 +33,7 @@
                     <div id="sw_Bank" class="switch_tab_box <%=If(hTabActive.Value = "Bank", "active", "")%>">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
-                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount('','')" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %>" class="btn btn-primary btn-glow btn-lg AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %></span></a>
+                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount()" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %>" class="btn btn-primary btn-glow btn-lg AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %></span></a>
                             </div>
                             <div class="recSearchWrp mt-4" id="noBanksSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -45,7 +45,7 @@
                                 <img src="/Content/images/modules/missingBank@2x.png" width="96" alt="Missing Payees" />
                                 <span class="messageTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Your Bank Account") %>.</span>
                                 <span class="messageText"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "addBankInfo") %></span>
-                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount('','')" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %>" class="btn btn-primary btn-glow btn-lg AlignCenter round btn-lg gridAddRowBtn"><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %></a>
+                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount()" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %>" class="btn btn-primary btn-glow btn-lg AlignCenter round btn-lg gridAddRowBtn"><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'</use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %></a>
                             </div>
                         </div>
                     </div>
@@ -294,7 +294,7 @@
         function testPlaid() {
         }
 
-        function newPlaidAccount(chainFunctionCall) {
+        function newPlaidAccount(replaceID) {
           var handler = Plaid.create({
                 clientName: 'Plaid Quickstart',
                 env: '<%= GlobalStaffing.PlaidTokenController.PLAID_ENV %>',
@@ -303,27 +303,35 @@
                 // Optional – use webhooks to get transaction and error updates
                 //webhook: 'https://requestb.in',
                 onLoad: function () {},
-                onSuccess: function(public_token, metadata) {
-                    popIt("form", "single", 500, langdict.gl_BankName, {
-                        text: langdict.gh_selectedBankName,
-                        input: [{ id: "bankAddName", value: metadata["institution"].name, class: "form-control s__2 AlignCenter", style: "width:100%;" }],
-                        footlink: [{ name: "OK", onclick: "bankAddFinalize(\"" + public_token + "\", " + chainFunctionCall + ")" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
-                        toggle: [{ id: "createAcc", class: "AlignCenter", label: langdict.gl_createNewAccont, checked: false, runAfter: "bridgeNewAccount()" }],
-                        passObject: metadata
-                    });
+              onSuccess: function (public_token, metadata) {
+                    if (replaceID == null || replaceID == '')
+                        popIt("form", "single", 500, langdict.gl_BankName, {
+                            text: langdict.gh_selectedBankName,
+                            input: [{ id: "bankAddName", value: metadata["institution"].name, class: "form-control s__2 AlignCenter", style: "width:100%;" }],
+                            footlink: [{ name: "OK", onclick: "bankAddFinalize(\"" + public_token + "\", \"" + replaceID + "\")" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                            toggle: [{ id: "createAcc", class: "AlignCenter", label: langdict.gl_createNewAccont, checked: false, runAfter: "bridgeNewAccount()" }],
+                            passObject: metadata
+                        });
+                  else
+                        bankAddFinalize(public_token, replaceID, metadata)
                 },
-              onExit: function (err, metadata) {},
-                onEvent: function(eventName, metadata) {}
+              onExit: function (err, metadata) { },
+              onEvent: function(eventName, metadata) {}
             })
 
             handler.open();
         }
 
-        function bankAddFinalize(token, chainFunctionCall) {
-            const chain = chainFunctionCall || "";
-            if (popItPassObject) {
+        function bankAddFinalize(token, replaceID, passObject) {
+            if (passObject)
+                popItPassObject = passObject;
+
+            if (typeof popItPassObject != "undefined" && popItPassObject) {
                 loading ? loading.classList.add("visible") : void 0;
-                var bankName = document.getElementById("bankAddName").value;
+                var bankName = '';
+                if (document.getElementById("bankAddName"))
+                     bankName = document.getElementById("bankAddName").value;
+
                 $.post(window.location.protocol + "//" + window.location.host + '/api/PlaidToken/RetrieveToken', {
                     public_token: token,
                     institution_id: popItPassObject["institution"].institution_id,
@@ -331,6 +339,7 @@
                     accounts: popItPassObject["accounts"],
                     userID: <%= GlobalStaffing.SessionBasket.CurrentVisitor.User.ID %>,
                     customerID: <%=GlobalStaffing.SessionBasket.CurrentVisitor.ActiveCustomer.ID %>,
+                    replaceID: replaceID,
                     name: bankName
                 }).done(function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
@@ -339,12 +348,13 @@
                         eval(runAfter.getAttribute("data-runafter"));
                         return true;
                     }
-                    if (chain != '') {
-                        eval(chain.replace(/~/g, '"'));
-                    } else {
-                        overlayBoxClose();
-                        search(3);
-                    }
+
+                    overlayBoxClose();
+                    search(3);
+
+                    if (passObject)
+                        delete popItPassObject;
+                    
                 });
             } else {
                 loading ? loading.classList.remove("visible") : void 0;

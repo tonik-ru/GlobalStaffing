@@ -409,7 +409,9 @@ Public Class PendingTransactionHandler
         Dim nonceToLow As Boolean = False
 
         If detail IsNot Nothing Then
-            te = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, detail.txID).ConfigureAwait(False)
+            If detail.txID <> "" Then
+                te = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, detail.txID).ConfigureAwait(False)
+            End If
 
             If te Is Nothing Then
                 te = New TransferEvent(coin, detail.txID) With {
@@ -417,13 +419,13 @@ Public Class PendingTransactionHandler
                         .From = detail.fromWallet,
                         .GasLimit = detail.gasLimit,
                         .GasPrice = detail.gasPrice,
-                        .Nonce = detail.nonce,
+                        .Nonce = If(detail.nonce > 0, detail.nonce, Nothing),
                         .RawTx = detail.rawTx,
                         .[To] = detail.toWallet
                     }
 
                 If String.IsNullOrEmpty(te.RawTx) Then
-                    te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount)).ConfigureAwait(False)
+                    te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing)).ConfigureAwait(False)
 
                     Dim pDetail As New List(Of SqlParameter)
                     pDetail.Add(New SqlParameter("@transactionID", T.id))
@@ -466,7 +468,7 @@ Public Class PendingTransactionHandler
         End If
 
         If detail Is Nothing OrElse nonceToLow Then
-            te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, gasLimit:=New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount)).ConfigureAwait(False)
+            te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, gasLimit:=If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing)).ConfigureAwait(False)
             If te.LastError IsNot Nothing Then
                 Return te
             End If
@@ -697,7 +699,7 @@ Public Class PendingTransactionHandler
                         End If
 
                         'Replenish source wallet with eth for gas if needed before sending coins
-                        If fromCoin.isEthBlockchain AndAlso isEthReplenishmentAvailable Then
+                        If Wfrom.typeID <> eAccountType.Exchange AndAlso fromCoin.isEthBlockchain AndAlso isEthReplenishmentAvailable Then
                             Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
                             Dim fromAddress As String = GlobalStaffingCrypto.Crypto.GetWalletAddress(Wfrom.PrivateKey, fromCoin)
                             Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode, T.toAddress).ConfigureAwait(False)
@@ -817,6 +819,37 @@ Public Class PendingTransactionHandler
                             (P.Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
                             (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) OrElse
                             Wfrom.typeID <> eAccountType.IncomeWallet Then
+
+                            If gasAmount > 0 Then
+                                Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
+                                                                                               Return String.Compare(x.fromWallet, T.fromAddress, True) = 0 AndAlso
+                                                                          String.Compare(x.toWallet, T.toAddress, True) = 0 AndAlso
+                                                                          x.intermediateID = 0 AndAlso
+                                                                          x.reserveID = 0 AndAlso
+                                                                          x.investID = 0 AndAlso
+                                                                          (x.isGas = False OrElse x.fromAmount = amount)
+                                                                                           End Function)
+
+                                Dim pDetail As New List(Of SqlParameter)
+                                If detail IsNot Nothing Then
+                                    pDetail.Add(New SqlParameter("@id", detail.id))
+                                End If
+                                pDetail.Add(New SqlParameter("@transactionID", T.id))
+                                pDetail.Add(New SqlParameter("@rawTx", ""))
+                                pDetail.Add(New SqlParameter("@fromWallet", T.fromAddress))
+                                pDetail.Add(New SqlParameter("@toWallet", T.toAddress))
+                                pDetail.Add(New SqlParameter("@fromCoinCode", T.fromCoinCode))
+                                pDetail.Add(New SqlParameter("@fromAmount", amount * CDec(Math.Pow(10, fromCoin.Decimals))))
+                                pDetail.Add(New SqlParameter("@gasLimit", CDec(gasAmount)))
+                                pDetail.Add(New SqlParameter("@gasPrice", CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed))))
+                                pDetail.Add(New SqlParameter("@nonce", 0))
+                                pDetail.Add(New SqlParameter("@isGas", 0))
+                                pDetail.Add(New SqlParameter("@pkID", PrivateKeyID))
+                                pDetail.Add(New SqlParameter("@skID", SignerKeyID))
+                                pDetail.Add(New SqlParameter("@groupID", "fundbinance"))
+                                Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
+                            End If
+
                             newConfirmStatus = eTransactionStatus.Step6
                             pList.Add(New SqlParameter("@fromAmount", amount))
                             pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
@@ -1888,6 +1921,31 @@ Public Class PendingTransactionHandler
 
                         Dim toAddress = T.toAddress
 
+                        Dim outputAmount As Decimal
+                        If wTo IsNot Nothing AndAlso wTo.typeID = eAccountType.Exchange Then
+                            outputAmount = 0
+                            toAddress = Nothing
+                        ElseIf T.toAmountFixed Then
+                            outputAmount = T.toAmount
+                        ElseIf T.fromAmountFixed Then
+                            If T.fromCoinCode = T.toCoinCode Then
+                                outputAmount = fromAmount
+                            Else
+                                outputAmount = -1
+                            End If
+                        ElseIf T.fromCoinCode = T.toCoinCode AndAlso fromCoin.isStableCoin Then
+                            outputAmount = fromAmount
+                            'ElseIf T.toAmountFiat > 0 Then
+                            '    outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, FiatCode, T.toAmountFiat).ConfigureAwait(False)
+                        Else
+                            outputAmount = -1
+                        End If
+                        If toCoin.isStableCoin Then
+                            outputAmount = Math.Round(outputAmount, 6)
+                        Else
+                            outputAmount = Math.Round(outputAmount, 8)
+                        End If
+
 
                         Dim fromWallet As WalletAccount
                         If wFrom IsNot Nothing AndAlso wFrom.typeID = eAccountType.Exchange Then
@@ -1927,31 +1985,6 @@ Public Class PendingTransactionHandler
                             End If
                         End If
 
-
-                        Dim outputAmount As Decimal
-                        If wTo IsNot Nothing AndAlso wTo.typeID = eAccountType.Exchange Then
-                            outputAmount = 0
-                            toAddress = Nothing
-                        ElseIf T.toAmountFixed Then
-                            outputAmount = T.toAmount
-                        ElseIf T.fromAmountFixed Then
-                            If T.fromCoinCode = T.toCoinCode Then
-                                outputAmount = fromAmount
-                            Else
-                                outputAmount = -1
-                            End If
-                        ElseIf T.fromCoinCode = T.toCoinCode AndAlso fromCoin.isStableCoin Then
-                            outputAmount = fromAmount
-                            'ElseIf T.toAmountFiat > 0 Then
-                            '    outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, FiatCode, T.toAmountFiat).ConfigureAwait(False)
-                        Else
-                            outputAmount = -1
-                        End If
-                        If toCoin.isStableCoin Then
-                            outputAmount = Math.Round(outputAmount, 6)
-                        Else
-                            outputAmount = Math.Round(outputAmount, 8)
-                        End If
 
 
                         Dim exchangeID = eExchangeType.Binance
@@ -2159,6 +2192,8 @@ Public Class PendingTransactionHandler
                             Dim wa As WalletAccount = Nothing
                             If P.Type = eDestinationProfileType.BitPay Then
                                 wa = fromWallet
+                            ElseIf wFrom.IsWalletSource = False Then
+                                wa = New WalletAccount With {.amount = outputAmount, .coin = toCoin, .Tag = "exchange"}
                             End If
                             Dim res As ExchangeTaskResult = Nothing
                             Try
@@ -2191,8 +2226,27 @@ Public Class PendingTransactionHandler
                                 newConfirmStatus = eTransactionStatus.Cancelled
                             Else
                                 toAddress = res.DepositAddress
-                                If wa Is Nothing AndAlso Not String.IsNullOrEmpty(toAddress) Then
-                                    Dim te = Await SendAsync(CN, T, 0, 0, 0, fromWallet.address, fromWallet.privateKey, fromWallet.signerKey, fromWallet.privateKeyID, fromWallet.signerKeyID, toAddress, fromWallet.coin, fromAmount * CDec(Math.Pow(10, fromWallet.coin.Decimals)), Nothing, Nothing, False, False, "fundbinance").ConfigureAwait(False)
+                                If wa Is Nothing AndAlso Not String.IsNullOrEmpty(toAddress) AndAlso wFrom.IsWalletSource Then
+                                    Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
+                                                                                                   Return String.Compare(x.fromWallet, T.fromAddress, True) = 0 AndAlso
+                                                                          String.Compare(x.toWallet, T.toAddress, True) = 0 AndAlso
+                                                                          x.intermediateID = 0 AndAlso
+                                                                          x.reserveID = 0 AndAlso
+                                                                          x.investID = 0 AndAlso
+                                                                          (x.isGas = False OrElse x.fromAmount = fromAmount)
+                                                                                               End Function)
+                                    Dim gasLimit As BigInteger = Nothing
+                                    Dim gasSpeed As String = Nothing
+                                    If detail IsNot Nothing AndAlso fromCoin.CoinCode.ToLower = "eth" Then
+                                        gasLimit = detail.gasLimit
+                                        gasSpeed = "Special" & T.id
+                                        GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = detail.gasPrice
+                                        detail.toWallet = toAddress
+                                    ElseIf detail IsNot Nothing AndAlso fromCoin.isBtcBlockchain Then
+                                        gasLimit = detail.gasLimit
+                                        detail.toWallet = toAddress
+                                    End If
+                                    Dim te = Await SendAsync(CN, T, 0, 0, 0, fromWallet.address, fromWallet.privateKey, fromWallet.signerKey, fromWallet.privateKeyID, fromWallet.signerKeyID, toAddress, fromWallet.coin, fromAmount * CDec(Math.Pow(10, fromWallet.coin.Decimals)), gasSpeed, Nothing, False, False, "fundbinance", gasLimit).ConfigureAwait(False)
                                     If te Is Nothing OrElse te.LastError IsNot Nothing Then
                                         Await FakeRefund(T).ConfigureAwait(False)
                                         newConfirmStatus = eTransactionStatus.Cancelled
@@ -2505,6 +2559,7 @@ Public Class PendingTransactionHandler
                             Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
                             If Direction = eTransferDirection.Sending Then
                                 filedFee -= realFee
+                                realFee -= Math.Floor(result.Fees.Sum(Function(x) x.AmountUSD) * 100) / 100
                             End If
                             Dim feeID As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                             '!!!!! Await InsertTransactionFeeDetailsAsync(feeID, T.id, T.fromAmountFiat, result.Fees, Direction).ConfigureAwait(False)

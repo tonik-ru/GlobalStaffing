@@ -16,6 +16,7 @@ Public Class PlaidTokenController
         Public Property customerID As Integer
         Public Property userID As String
         Public Property name As String
+        Public Property replaceID As String
     End Class
 
     Public Shared PLAID_PUBLIC_KEY As String = ConfigurationManager.AppSettings.Item("plaidPublicKey")
@@ -62,7 +63,13 @@ Public Class PlaidTokenController
 
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@id", -1))
+            If String.IsNullOrEmpty(req.replaceID) = False AndAlso req.replaceID.StartsWith("link-replace") Then
+                req.name = ""
+                params.Add(New SqlParameter("@id", 0))
+                params.Add(New SqlParameter("@updateID", req.replaceID.Replace("link-replace", "")))
+            Else
+                params.Add(New SqlParameter("@id", -1))
+            End If
             params.Add(New SqlParameter("@customerID", req.customerID))
             params.Add(New SqlParameter("@name", req.name))
             params.Add(New SqlParameter("@updateBy", req.userID))

@@ -127,6 +127,7 @@ Invalidate	Invalidate
 Initiate Transfer	Initiate Transfer
 Edit Payee	Edit Payee
 Remove Payee	Remove Payee
+Replace	Replace
 Refreshing	Refreshing...
 
 

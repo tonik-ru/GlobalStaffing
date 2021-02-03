@@ -625,17 +625,18 @@ Public Class Crypto
             Next
         End If
         Dim FundsSource As FundsSource = FundsSource.None
-        Dim source As ExchangeService.WalletAccount
-        If fromWallet IsNot Nothing Then
+        Dim source As ExchangeService.WalletAccount = Nothing
+        If fromWallet IsNot Nothing AndAlso fromWallet.Tag <> "exchange" Then
             source = New ExchangeService.WalletAccount With {
             .Address = fromWallet.address,
             .PrivateKey = fromWallet.privateKey
             }
             Addresses.Add(New AddressInfo With {.Address = fromWallet.address, .Tag = fromWallet.Tag})
             FundsSource = FundsSource.Wallet
+        ElseIf fromWallet IsNot Nothing AndAlso fromWallet.Tag = "exchange" Then
+            FundsSource = FundsSource.ExchangeFunds
         Else
             FundsSource = FundsSource.AwaitDeposit
-            source = Nothing
         End If
 
         If ExchangeInfo?.Exchange = ExchangeService.Exchange.SendWyreExternal Then ExchangeInfo.Exchange = ExchangeService.Exchange.SendWyre

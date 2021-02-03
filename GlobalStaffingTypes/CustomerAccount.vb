@@ -91,4 +91,16 @@ Public Class CustomerAccount
     Public Overrides Function ToString() As String
         Return ID & ": " & name
     End Function
+
+    Public ReadOnly Property IsWalletSource As Boolean
+        Get
+            If typeID = eAccountType.IncomeWallet OrElse typeID = eAccountType.StorageWallet Then
+                Return True
+            ElseIf typeID = eAccountType.InterestWalet AndAlso App.InvestTypeID = eInvestAccountType.CoinLoan Then
+                Return True
+            Else
+                Return False
+            End If
+        End Get
+    End Property
 End Class

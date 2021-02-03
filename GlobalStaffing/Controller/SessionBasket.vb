@@ -2544,15 +2544,22 @@ Public Class SessionBasket
             End If
         Next
 
+        If output.Count = 1 Then
+            output(0).Choosen = True
+        End If
+
         output.Sort()
         Return output
     End Function
 
     Public Shared Function AvailableNetworks(CoinCode As String) As List(Of DataItem)
         Dim key As String = "AvailableNetworks" & CoinCode.ToUpper
-        Dim List As List(Of DataItem) = CType(Web.HttpContext.Current.Items(key), List(Of DataItem))
-        If List IsNot Nothing Then
-            Return List
+        Dim List As List(Of DataItem)
+        If Web.HttpContext.Current IsNot Nothing Then
+            List = CType(Web.HttpContext.Current.Items(key), List(Of DataItem))
+            If List IsNot Nothing Then
+                Return List
+            End If
         End If
 
 
@@ -2607,7 +2614,10 @@ Public Class SessionBasket
             End Try
         End If
 
-        Web.HttpContext.Current.Items(key) = List
+        If Web.HttpContext.Current IsNot Nothing Then
+            Web.HttpContext.Current.Items(key) = List
+        End If
+
         Return List
     End Function
 

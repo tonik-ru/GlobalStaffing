@@ -3,7 +3,7 @@ Imports System.Data.SqlClient
 Imports System.Web.Script.Serialization
 Imports GlobalStaffing
 
-<DailyStartTime("1 am")>
+<WorkingPeriod(3600)>
 Public Class DailyAgreementHandler
     Inherits CommonHandlerBase
 
@@ -12,6 +12,7 @@ Public Class DailyAgreementHandler
             Dim ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactionsForAgreement", New SqlClient.SqlParameter() {}).ConfigureAwait(False)
             ds.Tables(0).TableName = "Transactions"
             ds.Tables(1).TableName = "Agreements"
+            ds.Tables(2).TableName = "NeedRetry"
 
             Dim Transactions = Enumerable.Repeat(New With {.T = New Transaction, .customerID = 0, .dt = Now, .agreementTriggerID = 0, .url = "", .rightSignatureAPI = "", .signerName = "", .SignerEmail = "", .agreementAmount = 0D, .Ratio = 0D}, 0).ToList()
             Dim Agreements = Enumerable.Repeat(New With {.triggerID = 0, .agreementID = 0, .Sum = 0D, .Amount = 0D}, 0).ToList()
@@ -71,13 +72,9 @@ Public Class DailyAgreementHandler
                 Dim amount = g.Sum(Function(x) x.T.fromAmountFiat - x.agreementAmount)
                 If amount > 0 Then
 
-                    Dim dtUS As String = g.Key.createDate.ToString("MM.dd.yyyy")
-                    Dim dtUA As String = g.Key.createDate.ToString("dd.MM.yyyy")
-
                     Dim pList As New List(Of SqlParameter)
                     Dim CoinAmount As Decimal = Math.Floor(amount * 100) / 100
 
-                    Dim usd As Decimal = Math.Floor(CoinAmount * g.First.Ratio * 100) / 100
                     pList.Add(New SqlParameter("@amount", CoinAmount))
                     pList.Add(New SqlParameter("@source", 1))
                     pList.Add(New SqlParameter("@type", 3))
@@ -87,54 +84,11 @@ Public Class DailyAgreementHandler
                     Dim agreementID = dt.Rows(0).Item("id")
                     Dim counterID = dt.Rows(0).Item("counterID")
 
-
-                    Dim client = New RightSignatureApi.ApiClient(Convert.ToBase64String(System.Text.Encoding.Default.GetBytes(g.Key.rightSignatureAPI)))
-                    Dim r3 = Await client.GetReusableTemplates()
-                    Dim tempTemplate
                     Try
-                        tempTemplate = r3.ReusableTemplates.Where(Function(x) x.Name.Trim = g.Key.url).First()
+                        Await SubmitToRightSignature(g.Key.createDate, CoinAmount, g.First.Ratio, agreementID, counterID, g.Key.rightSignatureAPI, g.Key.url, g.Key.signerName, g.Key.SignerEmail).ConfigureAwait(False)
                     Catch ex As Exception
-                        Throw New Exception("Error retriving template " & g.Key.url, ex)
+                        Throw New Exception("agreement error id:" & agreementID & " url:" & g.Key.url, ex)
                     End Try
-
-                    Dim r4 = Await client.GetReusableTemplate(tempTemplate.Id)
-                    Dim Template = r4.ReusableTemplate
-
-                    Dim doc = New RightSignatureApi.Model.SendDocumentRequest With {
-                                .Name = g.Key.url,
-                                .ExpiresIn = 30,
-                                .Message = "Signature required",
-                                .CallbackUrl = "https://portal.globalstaffing.io/api/RightSignature/ProcessNotification" '"http://ca01dc9fad09.ngrok.io/api/Rightsignature/ProcessNotification"
-                        }
-
-                    Dim docBuilder = New RightSignatureApi.SendDocumentBuilder(doc, Template)
-                    docBuilder.AddRole("Signer", g.Key.signerName, g.Key.SignerEmail)
-
-
-                    docBuilder.AddFieldByName("number", counterID)
-                    docBuilder.AddFieldByName("usd", usd)
-                    docBuilder.AddFieldByName("usdc", CoinAmount)
-                    Try
-                        docBuilder.AddFieldByName("dt1", dtUA)
-                    Catch
-                    End Try
-                    docBuilder.AddFieldByName("dt2", dtUS)
-
-                    Dim exc As Exception = Nothing
-                    Try
-                        Dim r5 = Await client.SendDocument(Template.Id, docBuilder.Build())
-                        Dim id = r5.Document.Id
-
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)}).ConfigureAwait(False)
-                    Catch ex As Exception
-                        exc = ex
-                        Logger.Log("DailyAgreementHandler.RunAsync", "error making agreement " + ex.ToString)
-                    End Try
-
-                    If exc IsNot Nothing Then
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@lastError", "making agreement: " & exc.Message)}).ConfigureAwait(False)
-                    End If
-
 
                     For Each T In g
                         pList.Clear()
@@ -143,10 +97,14 @@ Public Class DailyAgreementHandler
                         pList.Add(New SqlParameter("@amount", T.T.fromAmountFiat - T.agreementAmount))
                         Await GlobalStaffing.DB.ExecuteAsync(CN, "spUpdateTransactionAgreement", pList.ToArray()).ConfigureAwait(False)
                     Next
-
                 End If
             Next
 
+            For Each R In ds.Tables("NeedRetry").Rows
+                If Await SubmitToRightSignature(R("dt"), R("amount"), R("ratio"), R("id"), R("counterID"), R("rightSignatureAPI"), R("url"), R("signerName"), R("email")).ConfigureAwait(False) = False Then
+                    Exit For 'retry again later
+                End If
+            Next
 
             'For Each R As DataRow In ds.Tables(0).Rows
             '    Dim customerID As Integer = GlobalStaffing.Common.ConvertInteger(R("customerID"))
@@ -219,5 +177,76 @@ Public Class DailyAgreementHandler
         Catch ex As Exception
             Logger.Log("DailyAgreementHandler.RunAsync", ex)
         End Try
+    End Function
+
+    Private Async Function SubmitToRightSignature(CreateDate As DateTime, CoinAmount As Decimal, Ratio As Decimal, AgreementID As Integer, counterID As Integer, rightSignatureAPI As String, URL As String, signerName As String, signerEmail As String) As Task(Of Boolean)
+
+        Dim dtUS As String = CreateDate.ToString("MM.dd.yyyy")
+        Dim dtUA As String = CreateDate.ToString("dd.MM.yyyy")
+        Dim usd As Decimal = Math.Floor(CoinAmount * Ratio * 100) / 100
+
+        Dim pList As New List(Of SqlParameter)
+
+
+        Dim client = New RightSignatureApi.ApiClient(Convert.ToBase64String(System.Text.Encoding.Default.GetBytes(rightSignatureAPI)))
+        Dim r3 = Await client.GetReusableTemplates()
+        Dim tempTemplate
+        Try
+            tempTemplate = r3.ReusableTemplates.Where(Function(x) x.Name.Trim = URL).First()
+        Catch ex As Exception
+            Throw New Exception("Error retriving template " & URL, ex)
+        End Try
+
+        Dim r4 = Await client.GetReusableTemplate(tempTemplate.Id)
+        Dim Template = r4.ReusableTemplate
+
+        Dim doc = New RightSignatureApi.Model.SendDocumentRequest With {
+                                .Name = URL,
+                                .ExpiresIn = 30,
+                                .Message = "Signature required",
+                                .CallbackUrl = "https://portal.globalstaffing.io/api/RightSignature/ProcessNotification" '"http://ca01dc9fad09.ngrok.io/api/Rightsignature/ProcessNotification"
+                        }
+
+        Dim docBuilder = New RightSignatureApi.SendDocumentBuilder(doc, Template)
+        docBuilder.AddRole("Signer", signerName, signerEmail)
+
+
+        docBuilder.AddFieldByName("number", counterID)
+        docBuilder.AddFieldByName("usd", usd)
+        docBuilder.AddFieldByName("usdc", CoinAmount)
+        Try
+            docBuilder.AddFieldByName("dt1", dtUA)
+        Catch
+        End Try
+        Try
+            docBuilder.AddFieldByName("dt2", dtUS)
+        Catch
+        End Try
+
+        Dim exc As Exception = Nothing
+        Try
+            Dim r5 = Await client.SendDocument(Template.Id, docBuilder.Build())
+            Dim id = r5.Document.Id
+
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", AgreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)}).ConfigureAwait(False)
+            Await Task.Delay(10000).ConfigureAwait(False)
+        Catch ex As Exception
+            exc = ex
+            If ex.ToString.ToLower.Contains(" limit") = False Then
+                Logger.Log("DailyAgreementHandler.RunAsync", "error making agreement " + ex.ToString)
+            End If
+        End Try
+
+        If exc IsNot Nothing Then
+            Dim mes As String
+            If exc.ToString.ToLower.Contains(" limit") = False Then
+                mes = "making agreement: " & exc.Message
+            Else
+                mes = "retry - " & exc.Message
+            End If
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", AgreementID), New SqlParameter("@lastError", mes)}).ConfigureAwait(False)
+        End If
+
+        Return (exc Is Nothing)
     End Function
 End Class

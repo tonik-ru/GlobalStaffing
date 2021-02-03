@@ -322,6 +322,7 @@ Public Class siteAccounts
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a class='gs_cm_item' id='lnkLinkEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'link" & R("id") & "', 0, 600)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "</a>
+                                        <a class='gs_cm_item' id='lnkLinkReplace" & R("id") & "' href = ""javascript:void(0)"" onclick=""newPlaidAccount('link-replace" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Replace") & "</a>
                                         <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" data-name='" & R("name").ToString & "' onclick=""gridRowRemove(this, 'link" & R("id") & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>
                                     </div>
                                  </div>" &
@@ -984,7 +985,7 @@ Public Class siteAccounts
 
     Private Shared Function SaveLinkName(Request As HttpRequestMessage, Delete As Boolean, ID As String) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim newRow As Boolean = ID = -1
+        Dim newRow As Boolean = (ID = -1)
         Dim errors As New List(Of DataItem)
 
         If Not Delete Then
