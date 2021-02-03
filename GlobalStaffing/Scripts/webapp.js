@@ -2696,7 +2696,6 @@ function renderRecentCount(list) {
 }
 
 function recentIndicatorClear() {
-    console.log("aaaa");
     document.removeEventListener("mPage-1", arguments.callee);
     let rcLbl = x0(".m_trans_bbl");
     let rcText2 = x0(".m_rtrans_l2");
@@ -7015,3 +7014,10 @@ function handleVisibilityChange() {
         }
     }
 }
+
+
+head.load("/Scripts/fastclick.js", function () {
+    if ('addEventListener' in document) {
+        FastClick.attach(document.body);
+    }
+});

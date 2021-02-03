@@ -14,6 +14,8 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
     body .bg-blur { background: rgba(255, 255, 255, 0.7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 }
 
+html, body, #contentFrame > div { overscroll-behavior: auto !important; touch-action:pan-x pan-y; }
+
 *[onclick^='toggleActive'] { cursor: pointer; }
 
 /* CSS ARROWS */
@@ -34,7 +36,6 @@ input[type=search]::-ms-reveal { display: none; width: 0; height: 0; }
 .btn svg[class="icon-add-plus"] { position: relative; margin-right: 5px; }
 
 /* HEADER */
-body.rd-d.desktop .main_hdr { color: White; background: var(--header-bg-primary); }
 
 /*HAM*/
 .hamOverlay { position: fixed; top: 0; left: 0; bottom: 0; width: 100%; height: 100%; z-index: 999; display: none; }
@@ -386,7 +387,7 @@ html.no-touch .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default:hover
 html.no-touch .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default.wire:hover, .s2fa_box.widget-form .btn.btn-default.wire:hove { border: 1px solid black; background: black; color: white; }
 
 
-html.oBoxMobile, html.oBoxMobile > body { overflow: hidden; position: fixed; /* Disables pull-to-refresh but allows overscroll glow effects. */ overscroll-behavior-y: contain; }
+html.oBoxMobile, html.oBoxMobile > body { overflow: hidden; position: fixed; overscroll-behavior-y: auto; }
 html.oBoxMobile .OverlayBox { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .OverlayBoxBG { background: #050a13; left: 0; opacity: 0; height: 100% !important; min-height: 100% !important; position: fixed; top: 0; z-index: 1000; transition: all 0.1s ease-in-out; -webkit-transition: all 0.1s ease-in-out; }
 .OverlayBoxWrapper { box-shadow: 0 0 15px rgba(0, 0, 0, 0.3); background: #FFF; opacity: 0; position: fixed; z-index: 1001; width: 100%; transition: left 0.2s ease, opacity 0.2s ease transform 0.5s ease; -webkit-transition: left 0.2s ease, opacity 0.2s ease transform 0.5s ease; border-radius: 5px; }

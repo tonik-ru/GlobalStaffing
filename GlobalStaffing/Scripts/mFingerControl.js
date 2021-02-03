@@ -9,7 +9,7 @@
         let bg1 = x0(".bgEl1");
 
         function initHammer() {
-            return new Hammer( el_bodyContent, {
+            return new Hammer( body, {
                 recognizers: [
                     [Hammer.Pan, { 
                         direction: 6, 
@@ -42,7 +42,7 @@
 
         // Making the event listener passive means we don't get any delays between
         // the user scrolling and the browser having checked if it should prevent that event
-        el_bodyContent.children[activeSlide].addEventListener('scroll', function () {
+        document.addEventListener('scroll', function () {
             isScrolling = true;
             if ($(document).scrollLeft() > 0) {
                 $(document).scrollLeft(0);
@@ -53,7 +53,7 @@
         }, { passive: true });
 
          var WindowCustomEventsModule = (function () {
-             var _scrollEndTimeout = 400;
+             var _scrollEndTimeout = 300;
              var _delayedExec = function (callback) {
                  var timer;
                  return function () {
@@ -62,7 +62,7 @@
                  }
              };
              var onScrollEnd = function (callback) {
-                 el_bodyContent.children[activeSlide].addEventListener('scroll', _delayedExec(callback), false);
+                 document.addEventListener('scroll', _delayedExec(callback), false);
              };
              return {
                  onScrollEnd: onScrollEnd
@@ -72,7 +72,7 @@
              isScrolling = false;
          });
 
-        el_bodyContent.children[activeSlide].addEventListener('touchend', function () {
+        document.addEventListener('touchend', function () {
             isScrolling = false;
         });
 
