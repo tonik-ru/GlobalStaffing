@@ -10,6 +10,7 @@
 
         function initHammer() {
             return new Hammer( body, {
+                inputClass: Hammer.TouchMouseInput,
                 recognizers: [
                     [Hammer.Pan, { 
                         direction: 6, 
