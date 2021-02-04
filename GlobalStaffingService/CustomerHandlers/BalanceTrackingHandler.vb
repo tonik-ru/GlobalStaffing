@@ -392,7 +392,7 @@ Public Class BalanceTrackingHandler
             PrivateInvoice.Save(CN, 1, transactionID, Customer.ID)
             PublicInvoice.Save(CN, 2, transactionID, Customer.ID)
 
-            Notifications.SendPaymentNotification(Profile.Name, transactionID, FormatCurrency(Amount), ThemeURL)
+            'Notifications.SendPaymentNotification(Profile.Name, transactionID, FormatCurrency(Amount), ThemeURL)
 
             Return True
         Finally

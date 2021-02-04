@@ -179,6 +179,9 @@ Public Class DailyAgreementHandler
         End Try
     End Function
 
+    Private ReusableTemplates As New Dictionary(Of String, RightSignatureApi.Model.GetReusableTemplatesResponse)
+    Private templates As New Dictionary(Of String, RightSignatureApi.Model.GetReusableTemplateResponse)
+
     Private Async Function SubmitToRightSignature(CreateDate As DateTime, CoinAmount As Decimal, Ratio As Decimal, AgreementID As Integer, counterID As Integer, rightSignatureAPI As String, URL As String, signerName As String, signerEmail As String) As Task(Of Boolean)
 
         Dim dtUS As String = CreateDate.ToString("MM.dd.yyyy")
@@ -189,15 +192,30 @@ Public Class DailyAgreementHandler
 
 
         Dim client = New RightSignatureApi.ApiClient(Convert.ToBase64String(System.Text.Encoding.Default.GetBytes(rightSignatureAPI)))
-        Dim r3 = Await client.GetReusableTemplates()
-        Dim tempTemplate
+
+        Dim r3 As RightSignatureApi.Model.GetReusableTemplatesResponse
+        If ReusableTemplates.ContainsKey(rightSignatureAPI) Then
+            r3 = ReusableTemplates(rightSignatureAPI)
+        Else
+            r3 = Await client.GetReusableTemplates().ConfigureAwait(False)
+            ReusableTemplates.Add(rightSignatureAPI, r3)
+        End If
+
+        Dim tempTemplate As RightSignatureApi.Model.ReusableTemplate
         Try
             tempTemplate = r3.ReusableTemplates.Where(Function(x) x.Name.Trim = URL).First()
         Catch ex As Exception
             Throw New Exception("Error retriving template " & URL, ex)
         End Try
 
-        Dim r4 = Await client.GetReusableTemplate(tempTemplate.Id)
+        Dim r4 As RightSignatureApi.Model.GetReusableTemplateResponse
+        If templates.ContainsKey(tempTemplate.Id) Then
+            r4 = templates(tempTemplate.Id)
+        Else
+            r4 = Await client.GetReusableTemplate(tempTemplate.Id).ConfigureAwait(False)
+            templates.Add(tempTemplate.Id, r4)
+        End If
+
         Dim Template = r4.ReusableTemplate
 
         Dim doc = New RightSignatureApi.Model.SendDocumentRequest With {
@@ -225,7 +243,7 @@ Public Class DailyAgreementHandler
 
         Dim exc As Exception = Nothing
         Try
-            Dim r5 = Await client.SendDocument(Template.Id, docBuilder.Build())
+            Dim r5 = Await client.SendDocument(Template.Id, docBuilder.Build()).ConfigureAwait(False)
             Dim id = r5.Document.Id
 
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", AgreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)}).ConfigureAwait(False)
