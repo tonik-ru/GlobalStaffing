@@ -39,18 +39,33 @@
         //         [Hammer.Pan, { direction: Hammer.DIRECTION_HORIZONTAL, threshold:10 }]
         //     ]
         // });
+         // // Making the event listener passive means we don't get any delays between
+        // // the user scrolling and the browser having checked if it should prevent that event
 
-        // Making the event listener passive means we don't get any delays between
-        // the user scrolling and the browser having checked if it should prevent that event
+        function isMaxScrollPosition() {
+            const initialPosition = $(document).scrollTop();
+            setTimeout(() => {
+                const topNoticeHeight = x0('.topNotice').getBoundingClientRect().height;
+                const curPosition = $(document).scrollTop();
+                if (initialPosition !== curPosition) {
+                    isMaxScrollPosition();
+                } else {
+                    const activeSlideHeight = el_bodyContent.children[activeSlide].getBoundingClientRect().height;
+                    const heightDiff = activeSlideHeight - window.innerHeight;
+                    const maxVerticalScroll = heightDiff > 0 ? heightDiff + topNoticeHeight : 0; 
+                    if ($(document).scrollTop() > maxVerticalScroll) {
+                        requestAnimationFrame(function() {
+                            window.scroll({top:maxVerticalScroll, behavior: 'smooth'});
+                        });
+                    }    
+                }
+            }, 50);
+        }
+
         document.addEventListener('scroll', function () {
             isScrolling = true;
-            if ($(document).scrollLeft() > 0) {
-                $(document).scrollLeft(0);
-            }
-            if (activeSlide == 1) {
-                //window.pageYOffset
-            }
-        }, { passive: true });
+            // isMaxScrollPosition();
+        });
 
          var WindowCustomEventsModule = (function () {
              var _scrollEndTimeout = 300;
@@ -62,7 +77,7 @@
                  }
              };
              var onScrollEnd = function (callback) {
-                 document.addEventListener('scroll', _delayedExec(callback), false);
+                document.addEventListener('scroll', _delayedExec(callback), false);
              };
              return {
                  onScrollEnd: onScrollEnd
@@ -74,6 +89,7 @@
 
         document.addEventListener('touchend', function () {
             isScrolling = false;
+            isMaxScrollPosition();
         });
 
         var percentage;        
@@ -95,9 +111,11 @@
                 requestAnimationFrame(function (timestamp) {
                     if (percentage < -15 || (percentage < -2 && velX > 0.8)) {
                         el_bodyContent.classList.add('animate');
+                        window.scroll(0, 0);
                         goToSlide(activeSlide + 1);
                     } else if (percentage > 15 || (percentage > 2 && velX > 0.8)) {
                         el_bodyContent.classList.add('animate');
+                        window.scroll(0, 0);
                         goToSlide(activeSlide - 1);
                     } else {
                         el_bodyContent.classList.add('animate');
