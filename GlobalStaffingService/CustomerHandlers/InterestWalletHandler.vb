@@ -498,8 +498,24 @@ Public Class InterestWalletHandler
 
             Dim api = New WyreApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey)
             If T.typeID = eInvestTransactionType.Deposit Then
+                If String.IsNullOrEmpty(A.InvestAccountID) Then
+                    Dim req = New WyreApi.Model.CreateSubAccountRequest() With {
+                        .Name = "Savings" & A.customerID.ToString & "-" & T.coinCode,
+                        .Type = "SAVINGS"
+                        }
+                    Dim resp = Await api.CreateSubAccount(req).ConfigureAwait(False)
+                    Dim pList As New List(Of SqlParameter)
+                    pList.Add(New SqlParameter("@id", A.ID))
+                    pList.Add(New SqlParameter("@customerID", A.customerID))
+                    pList.Add(New SqlParameter("@groupID", A.groupID))
+                    pList.Add(New SqlParameter("@investAccountID", resp.Id))
+                    Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray()).ConfigureAwait(False)
+                    If dt.Rows(0)("id") = A.ID Then
+                        A.InvestAccountID = resp.Id
+                    End If
+                End If
                 Dim acc = Await api.GetSubAccount(A.InvestAccountID).ConfigureAwait(False)
-                Dim address = acc.depositAddresses("ETH") ' Deposit address for USDC is in ETH blockchain
+                Dim address = acc.DepositAddresses("ETH") ' Deposit address for USDC is in ETH blockchain
                 Dim W = Wallets.FirstOrDefault(Function(x) x.address = T.fromWallet)
                 If W Is Nothing Then
                     Await CancelTransactionWithError(T, A, W, T.fromWallet & " wallet not found").ConfigureAwait(False)
