@@ -239,8 +239,10 @@ Public Class BalanceTrackingHandler
                 End If
 
                 If currentBalance > 0 AndAlso W.App.autoReplinish AndAlso W.App.autoReplinishMinTrigger >= currentBalance Then
-                    Logger.Log("BalanceTrackingHandler.ProcessDebitCard", "SUCCES - funding debit card " & W.ToString & " - customerid: " & W.customerID & " - balance: " & currentBalance & " / trigger: " & W.App.autoReplinishMinTrigger)
-                    FundDebitCard(W, W.App.autoReplinishAmount)
+                    If (Await AllowToProceed().ConfigureAwait(False)) = True Then
+                        Logger.Log("BalanceTrackingHandler.ProcessDebitCard", "SUCCES - funding debit card " & W.ToString & " - customerid: " & W.customerID & " - balance: " & currentBalance & " / trigger: " & W.App.autoReplinishMinTrigger)
+                        FundDebitCard(W, W.App.autoReplinishAmount)
+                    End If
                 End If
 
             Catch ex As Exception
@@ -264,7 +266,6 @@ Public Class BalanceTrackingHandler
     Private Function FundDebitCard(W As CustomerAccount, Amount As Decimal) As Boolean
         SubTask.Enter("FundDebitCard")
         Try
-
             Dim defaultProfile As String = "BitPay Debit " & W.name & " (" & W.App.bankID & ")"
             Dim rows = SessionBasket.ProfilesForCustomerAsync(CustomerID).GetAwaiter.GetResult.Tables(0).Select("name='" & defaultProfile & "'")
             If rows.Count = 0 Then
@@ -411,5 +412,15 @@ Public Class BalanceTrackingHandler
         pList.Add(New SqlParameter("@amountCoin", entry.amountCoin))
         pList.Add(New SqlParameter("@pending", entry.pending))
         Return Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBankBalance", pList.ToArray()).ConfigureAwait(False)
+    End Function
+
+    Private Async Function AllowToProceed() As Task(Of Boolean)
+        Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", -1)}).ConfigureAwait(False)
+        If DS.Tables(0).Rows.Count > 0 Then
+            If DS.Tables(0).Select("confirmStatus not in (0,2,3)").Count > 0 Then
+                Return False
+            End If
+        End If
+        Return True
     End Function
 End Class

@@ -130,24 +130,27 @@ Public Class siteBilling
         Dim DS As DataSet = DB.ExecuteDS(CN, "spGetTransactionDetails", params.ToArray)
 
         Dim html As New StringBuilder
-        html.Append("<table>
-            <tr>
-                <td>Type</td>
-                <td>Gas</td>
-                <td>From</td>
-                <td>To</td>
-            </tr>               
-        ")
 
-        For Each R As DataRow In DS.Tables(0).Select("", "dt")
-            html.Append("<tr>
-                <td>" & If(R("isGas") = 1, "Gas", "Transfer") & "</td>
-                <td>" & FormatCurrency(R("gasFiat")) & "</td>
-                <td>" & R("fromWallet") & "</td>
-                <td>" & R("toWallet") & "</td>
-            </tr>")
-        Next
-        html.Append("</table>")
+        If DS.Tables(0).Rows.Count > 0 Then
+            html.Append("<table>
+                <tr>
+                    <td>Type</td>
+                    <td>Gas</td>
+                    <td>From</td>
+                    <td>To</td>
+                </tr>               
+            ")
+
+            For Each R As DataRow In DS.Tables(0).Select("", "dt")
+                html.Append("<tr>
+                    <td>" & If(R("isGas") = 1, "Gas", "Transfer") & "</td>
+                    <td>" & FormatCurrency(R("gasFiat")) & "</td>
+                    <td>" & R("fromWallet") & "</td>
+                    <td>" & R("toWallet") & "</td>
+                </tr>")
+            Next
+            html.Append("</table>")
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(html.ToString)

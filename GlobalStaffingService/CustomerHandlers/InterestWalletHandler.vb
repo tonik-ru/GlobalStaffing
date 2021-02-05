@@ -56,7 +56,7 @@ Public Class InterestWalletHandler
                 Next
 
             Catch ex As Exception
-                Logger.Log("InterestWalletHandler.RunAsync", ex)
+                Logger.Log("InterestWalletHandler.RunAsync. customerID: " & CustomerID, ex)
             End Try
             Try
                 Dim udt As DateTime
