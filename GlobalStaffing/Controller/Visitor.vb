@@ -284,6 +284,7 @@ Public Class Visitor
                     Case "medium" : data("abuse_velocity") = 2
                     Case "low" : data("abuse_velocity") = 1
                     Case "none" : data("abuse_velocity") = 0
+                    Case Else : data("abuse_velocity") = 0 'ex: Premium required.
                 End Select
                 data("fraud_score") = Val(d("fraud_score"))
             End If
