@@ -1496,7 +1496,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
    ========================================================================== */
 @media (max-width: 767px) {
     html {overflow-x: hidden !important; }
-    body { }
+    body.iphone { height: calc(100vh + 1px); }
     html.mBodyScroll, body.mBodyScroll { overflow-y: scroll !important;}
     html.altStyle, body.altStyle { height: 100vh; /*height: -webkit-fill-available;*/ overflow-y: auto !important; }
 
@@ -1733,10 +1733,9 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     body.rd-m.mobile:not(.altStyle) #contentFrame { width: 200vw !important; position: relative; overflow-y: visible !important; overflow-x: hidden !important; transform: translateX(-100vw); -webkit-transform: translateX(-100vw); height: 100vh;/*touch-action: pan-y;*/ }
     body.rd-m.mobile:not(.altStyle) #contentFrame[data-pages='3'] { width: 300vw !important;}
     body.rd-m.mobile:not(.altStyle) #contentFrame.animate { transition: all 0.25s; }
-    body.rd-m.mobile:not(.altStyle) #contentFrame > div {overflow: visible;  position: relative; width: 100vw; min-height:100%; float: left; clear: none; /*touch-action: pan-y;*/ }
+    body.rd-m.mobile:not(.altStyle) #contentFrame > div {overflow-y: scroll;  position: relative; width: 100vw; height:100vh; float: left; clear: none; /*touch-action: pan-y;*/ }
     body.rd-m.mobile:not(.altStyle) #contentFrame > div::-webkit-scrollbar { display: none; }
-    body.rd-m.mobile:not(.altStyle) .topNotice + div #contentFrame { min-height: 100vh; overflow:visible !important; /*touch-action:none;*/ }
-
+    
     body.rd-m.mobile:not(.altStyle) #contentFrame .bgEl1 { transition: all 0.s ease; -webkit-transition: all 0.5s ease; display: block; position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw; height: 150px; background: var(--header-bg-mobile); }
     
     /* Bottom Bar */

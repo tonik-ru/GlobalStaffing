@@ -2,14 +2,24 @@
 
     if (!body.classList.contains("altStyle")) {
 
+        function isIos() {
+            const userAgent = window.navigator.userAgent.toLowerCase();
+            return /iphone|ipad|ipod/.test( userAgent );
+        }
+
+        function isInStandaloneMode() {
+            return ('standalone' in window.navigator) && (window.navigator.standalone);
+        } 
+
         let el_bodyContent = x0("#contentFrame");
         let slideCount = el_bodyContent.children.length;
         var activeSlide = 1;
         var sliderManager = initHammer();
         let bg1 = x0(".bgEl1");
 
+
         function initHammer() {
-            return new Hammer( body, {
+            return new Hammer(el_bodyContent, {
                 inputClass: Hammer.TouchMouseInput,
                 recognizers: [
                     [Hammer.Pan, { 
@@ -21,7 +31,11 @@
             });
         }
 
-        let isScrolling = false;
+        let isScrolling = false;                
+
+        if (isIos() && !isInStandaloneMode()) {
+            document.body.classList.add('iphone');
+        }
 
         // sliderManager.add( new Hammer.Pan({ 
         //     direction: Hammer.DIRECTION_ALL, 
@@ -44,19 +58,19 @@
         // // the user scrolling and the browser having checked if it should prevent that event
 
         function isMaxScrollPosition() {
-            const initialPosition = $(document).scrollTop();
+            const initialPosition = $(el_bodyContent).scrollTop();
             setTimeout(() => {
                 const topNoticeHeight = x0('.topNotice').getBoundingClientRect().height;
-                const curPosition = $(document).scrollTop();
+                const curPosition = $(el_bodyContent).scrollTop();
                 if (initialPosition !== curPosition) {
                     isMaxScrollPosition();
                 } else {
                     const activeSlideHeight = el_bodyContent.children[activeSlide].getBoundingClientRect().height;
-                    const heightDiff = activeSlideHeight - window.innerHeight;
+                    const heightDiff = activeSlideHeight - window.screen.height;
                     const maxVerticalScroll = heightDiff > 0 ? heightDiff + topNoticeHeight : 0; 
-                    if ($(document).scrollTop() > maxVerticalScroll) {
+                    if ($(el_bodyContent).scrollTop() > maxVerticalScroll) {
                         requestAnimationFrame(function() {
-                            window.scroll({top:maxVerticalScroll, behavior: 'smooth'});
+                            el_bodyContent.scroll({top:maxVerticalScroll, behavior: 'smooth'});
                         });
                     }    
                 }
@@ -65,7 +79,6 @@
 
         document.addEventListener('scroll', function () {
             isScrolling = true;
-            // isMaxScrollPosition();
         });
 
          var WindowCustomEventsModule = (function () {
@@ -90,7 +103,9 @@
 
         document.addEventListener('touchend', function () {
             isScrolling = false;
-            isMaxScrollPosition();
+            if (isIos() && !isInStandaloneMode()) {
+                isMaxScrollPosition();
+            }
         });
 
         var percentage;        
@@ -112,11 +127,9 @@
                 requestAnimationFrame(function (timestamp) {
                     if (percentage < -15 || (percentage < -2 && velX > 0.8)) {
                         el_bodyContent.classList.add('animate');
-                        window.scroll(0, 0);
                         goToSlide(activeSlide + 1);
                     } else if (percentage > 15 || (percentage > 2 && velX > 0.8)) {
                         el_bodyContent.classList.add('animate');
-                        window.scroll(0, 0);
                         goToSlide(activeSlide - 1);
                     } else {
                         el_bodyContent.classList.add('animate');
