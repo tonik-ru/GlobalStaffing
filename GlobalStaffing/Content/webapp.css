@@ -686,7 +686,7 @@ table.modv2.collapsible > tbody > tr[onclick].active > td:last-of-type:after { t
 html.no-touch table.modv2.collapsible > tbody > tr[onclick]:hover > td:last-of-type:after { opacity: 1; }
 html.no-touch table.modv2 > tbody > tr[onclick]:hover { box-shadow: 0px 0px 10px rgba(5, 38, 95, 0.05); cursor: pointer; }
 table.collapsible > tbody > tr:not([onclick]).active { display: table-row; }
-table.collapsible > tbody > tr[onclick].active > td { background: #F5F5F5; border-color: #F5F5F5; transition: all 0.2s ease; font-size: 15px; }
+table.collapsible > tbody > tr[onclick].active > td { background: #F5F5F5; border-color: #F5F5F5; transition: all 0.2s ease; font-size: 14px; }
 table.collapsible.colActive > tbody > tr:not(.active) { opacity:0.6;}
 table.collapsible > tbody > tr:not([onclick]).active > td { background: #F5F5F5; position: relative; padding: 0 20px 20px 20px; }
 table.collapsible > tbody > tr:not([onclick]).active > td table { background: white; border-radius: 5px; box-shadow: 0px 0px 10px rgba(5, 38, 95, 0.05); }

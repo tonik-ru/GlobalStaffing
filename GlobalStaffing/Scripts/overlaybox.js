@@ -1,14 +1,17 @@
 ﻿
 /* Universal Function Call to Close the OverlayBox */
-function overlayBoxClose() {
+function overlayBoxClose(closeAll) {
     // if s2fa box was opened ontop of overlaybox and is visible, close that instead
     let s2fa = false;
     let ob = false;
+    let forceCloseAll = closeAll || "";
     if ($(".s2fa_box").is(":visible")) { s2fa = true; }
     if ($(".OverlayBox").is(":visible")) { ob = true; }
     if (s2fa) {
         close2fa(false);
-        return false;
+        if (closeAll != true) {
+            return false;
+        }
     }
 
     let bodyhtml = $('body, html');

@@ -88,6 +88,15 @@ function unwrap(object) {
     parent.removeChild(el);
 }
 
+// example truncText("STRINGxxx",10,5)
+function truncText(str, firstCharCount = str.length, endCharCount = 0, dotCount = 3) {
+    var convertedStr = "";
+    convertedStr += str.substring(0, firstCharCount);
+    convertedStr += ".".repeat(dotCount);
+    convertedStr += str.substring(str.length - endCharCount, str.length);
+    return convertedStr;
+}
+
 var getAJAXRequests = (function () {
     var oldSend = XMLHttpRequest.prototype.send,
         currentRequests = [];
@@ -2766,36 +2775,66 @@ function inputNumCheck(x) {
 }
 
 function tableCollapseRow(element, command) {
-    let ev = event;
-    if (typeof ev.target == "object") {
-        if (ev.target.classList.contains("gsContextMenu") || ev.target.closest(".gsContextMenu") || ev.target.classList.contains("btn")) {
-            /* prevent collapse if table action button was clicked */
-            return false;
-        }
-    }
-    let trig = element || "";
-    let com = command || "";
-    let t = event.target || "";
-    let pass = true;
-    if (t != "" && typeof t == "object") {
-        if (t.nodeName == "A") { pass = false;}
-    }
-    if (trig != "" && pass) {
-        if (trig.classList.contains("active")) {
-            trig.classList.remove("active");
-            trig.closest("table").classList.remove("colActive");
-            if (com == "next") {
-                let n = trig.nextElementSibling;
-                n.classList.remove("active");
+    if (typeof jQuery != "undefined") {
+        if (typeof event != "undefined") {
+            let ev = event;
+            if (typeof ev.target == "object") {
+                if (typeof ev.target.classList != "undefined") {
+                    if (ev.target.classList.contains("gsContextMenu") || ev.target.closest(".gsContextMenu") || ev.target.classList.contains("btn")) {
+                        /* prevent collapse if table action button was clicked */
+                        return false;
+                    }
+                }
             }
-        } else {
-            let tbl = trig.closest("table");
-            tbl.querySelectorAll(".active").forEach(function (ele) { ele.classList.remove("active") });
-            tbl.classList.add("colActive");
-            trig.classList.add("active");
-            if (com == "next") {
-                let n = trig.nextElementSibling;
-                n.classList.add("active");
+        }
+
+        let trig = element || "";
+        let com = command || "";
+        let t = event.target || "";
+        let pass = true;
+        if (t != "" && typeof t == "object") {
+            if (t.nodeName == "A") { pass = false;}
+        }
+        if (trig != "" && pass) {
+            if (x0("#TRColTempTR")) {
+                x0("#TRColTempTR").remove();
+            }
+            if (trig.classList.contains("active")) {
+                trig.classList.remove("active");
+                trig.closest("table").classList.remove("colActive");
+                if (com == "next") {
+                    let n = trig.nextElementSibling;
+                    n.classList.remove("active");
+                }
+                $(window).off("resize.tcolrow");
+            } else {
+                let tbl = trig.closest("table");
+                tbl.querySelectorAll(".active").forEach(function (ele) { ele.classList.remove("active") });
+                tbl.classList.add("colActive");
+                trig.classList.add("active");
+                if (com == "next") {
+                    let n = trig.nextElementSibling;
+                    if (n.getAttribute("onclick") != null || n.getAttribute("onclick") != "") {
+                        let newTR = document.createElement("tr");
+                        let newTD = document.createElement("td");
+                        let colspan = $(tbl).find("th:visible").length || 1;
+                        newTR.setAttribute("id", "TRColTempTR");
+                        newTR.setAttribute("class", "tempTR active");
+                        newTD.setAttribute("id", "TRColTempTD");
+                        newTD.setAttribute("class", "tempTD");
+                        newTD.setAttribute("colspan", "" + colspan + "");
+                        newTR.append(newTD);
+                        n.before(newTR);
+                        let trcTmp = x0("#TRColTempTD");
+                        $(window).off("resize.tcolrow").on("resize.tcolrow", function () {
+                            colspan = $(tbl).find("th:visible").length;
+                            trcTmp.setAttribute("colspan", colspan);
+                        });
+                        return newTD
+                    } else {
+                        n.classList.add("active");
+                    }
+                }
             }
         }
     }
@@ -5243,7 +5282,7 @@ function popIt(type, style, size, title, content, extra, inner) {
 
     var icon = "";
     if (style == "success") {
-        icon = "<div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div>";
+        icon = "<div class='dt AlignCenter mb-3 mt-4'>"+ iconset.checkanim +"</div>";
     } else if (style == "warning") {
         icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
     } else if (style == "danger") {
@@ -5265,6 +5304,7 @@ function popIt(type, style, size, title, content, extra, inner) {
 
     var pMes = "";
     var onopen = "";
+    let closeAll = false;
     if (content && content != "" && content != null && typeof content != "object") {
         pMes = "<p class='popIt_text'>" + content + "</p>";
     } else if (content && typeof content == "object") {
@@ -5278,6 +5318,10 @@ function popIt(type, style, size, title, content, extra, inner) {
         if (content.text && content.text != "") {
             pMes += "<p class='popIt_text text-center'>" + content.text + "</p>";   
         }
+        if (content.closeall) {
+            closeAll = content.closeall
+        }
+
         if (content.input) {
             pMes += "<div class='popIt_form'>";
             content.input.forEach(function (el) {
@@ -5334,7 +5378,7 @@ function popIt(type, style, size, title, content, extra, inner) {
         }
     }
 
-    var pFoot = "<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>" + langdict.gl_Close + "</a>";
+    var pFoot = "<a href='javascript:void(0)' onclick='overlayBoxClose(" + closeAll +")' class='btn btn-primary'>" + langdict.gl_Close + "</a>";
     if (content && typeof content == "object") {
         if (content.footlink) {
             pFoot = "";

@@ -49,18 +49,19 @@
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFees", New SqlClient.SqlParameter() {
                                                             New SqlClient.SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
-                                                            New SqlClient.SqlParameter("@fromDt", Today.AddMonths(-1))})
+                                                            New SqlClient.SqlParameter("@fromDt", Today.AddMonths(-10))})
 
                 Dim html As New StringBuilder
-                html.Append("<table class='cell-valignMiddle noAction'>
-                    <tr>
-                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Date") & "</td>
-                        <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "ID") & "</td>
-                        <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</td>
-                        <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</td>
-                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</td>
-                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Fee") & "</td>
-                   ")
+                html.Append("<table class='styled cell-valignMiddle tlf modv2 collapsible noAction'>
+                    <thead><tr>
+                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Date") & "</th>
+                        <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "ID") & "</th>
+                        <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & "</th>
+                        <th Class=""d-none d-lg-table-cell"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</th>
+                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</th>
+                        <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Fee") & "</th>
+                        </tr>
+                        </thead>")
                 Dim count As Integer = 0
                 If DT.Rows.Count = 0 Then
                     html.Append("<tr><td colspan=5>" & LabelMgr.GetText(LabelMgr.eType.Label, "No records were found") & "</td></tr>")
@@ -98,7 +99,7 @@
                             amount = "<a href='#' onclick='feeDetails(" & R("transactionID") & ")'>" & amount & "</a>"
                         End If
 
-                        html.Append("<tr>
+                        html.Append("<tr onclick='feeDetails(this, " & R("transactionID") & ")'>
                         <td>" & CDate(R("createDate")).ToShortDateString & "</td>
                         <td Class=""d-none d-lg-table-cell"">" & R("transactionID") & "</td>
                         <td Class=""d-none d-lg-table-cell"">" & type & "</td>

@@ -139,20 +139,61 @@
             }
 
 
-            function feeDetails(id) {
-                loading ? loading.classList.add("visible") : void 0;
-                var content = "";
+            function feeDetails(element, id) {
+                if (!element.classList.contains("active")) {
+                    loading ? loading.classList.add("visible") : void 0;
+                    var content = "";
 
-                postAjax('/api/Site/billingGetFeeDetails', {id: id}, function (data) {
-                    loading ? loading.classList.remove("visible") : void 0;
-                    debugger
+                    postAjax('/api/Site/billingGetFeeDetails', { id: id }, function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        let ph = tableCollapseRow(element, 'next');
 
-                }, function (data) {
-                    loading ? loading.classList.remove("visible") : void 0;
-                    ajaxErrorMulti(data, true);
-                });
+                        let d = JSON.parse(data);
+                        let colw = "12";
+                        let secCol = "";
+                        if (typeof d.details == "object" && d.details.length > 0) {
+                            colw = "6";
+                            secCol = "<div class='col col-" + colw + "'>" +
+                                "       <span class='h5 fs120 t-6 mb-3 db'>Fee Details</span>" +
+                                "       <label class='muted t-6 db mb-1 fs90'>" + d.details[0].Value + "</label> <span class='fs120 mb-2 db'>" + formatter(d.details[0].Value2) + "</span>" +
+                                "   </div>" +
+                                "</div>";
+                        }
+                        var feeDetailHTML = "<div class='bg-white borderRadius shadow-normal fl cb w49 animated animated-fast fadeIn p20'>" +
+                            "<div class='row'>" +
+                            "   <div class='col col-"+ colw +"'>" +
+                            "       <span class='h5 fs120 t-6 mb-3 db'>Transaction</span>" +
+                            "       <label class='muted t-6 db mb-1 fs90'>Sending Amount</label> <span class='fs120 mb-2 db'>" + d.fromAmount + "</span>" +
+                            "       <label class='muted t-6 db mb-1 fs90'>Receiving Amount</label> <span class='fs120 mb-2 db'>" + d.toAmount + "</span>" +
+                            "       <label class='muted t-6 db mb0 fs90'>Fee</label> <span class='fs120 mb-2 db'>" + d.fee + "</span>" +
+                            "   </div>" +
+                            secCol +
+                        "</div>";
+                        setTimeout(function () {
+                            ph.innerHTML = feeDetailHTML;
+
+                            billingFeeDetails(id);
+                        }, 100);
+                        //debugger
+
+                    }, function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    });
+                } else {
+                    tableCollapseRow(element, 'next')
+                }
             }
 
+             function billingFeeDetails(id) {
+                executePost({
+                    send: [{ action: "billingGetTransactionDetails", id: id }],
+                     success: [{ "bFeeDetailsRender": "data"}]
+                })
+            }
+
+            function bFeeDetailsRender(data) {
+            }
 
             function prepareReplenishSettings(el) {
                 loading ? loading.classList.add("visible") : void 0;
@@ -192,7 +233,10 @@
                             loading ? loading.classList.remove("visible") : void 0;
                             //window.location.reload();
                             //qTipLoad();
-                            popIt("message", "success", 550, langdict.gl_transactionSuccessful, langdict.gl_accountFundShortly);
+                            popIt("message", "success", 550, langdict.gl_transactionSuccessful, {
+                                content: langdict.gl_accountFundShortly,
+                                closeall: true
+                            });
                         },
                         error: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;
@@ -201,6 +245,8 @@
                     });
                 });
             }
+
+           
 
             function autoRepl() {
                 let autoReplAm = document.getElementById("cboAutoReplenish").value;
