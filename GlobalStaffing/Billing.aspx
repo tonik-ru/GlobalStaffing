@@ -149,30 +149,34 @@
                         let ph = tableCollapseRow(element, 'next');
 
                         let d = JSON.parse(data);
-                        let colw = "12";
-                        let secCol = "";
+                        let secCol = "<div class='fl cn db'><label class='muted t-6 db mb-1 fs90'>Fee</label> <span class='fs120 mb-2 db'>" + d.fee + "</span></div>";
+
                         if (typeof d.details == "object" && d.details.length > 0) {
-                            colw = "6";
-                            secCol = "<div class='col col-" + colw + "'>" +
-                                "       <span class='h5 fs120 t-6 mb-3 db'>Fee Details</span>" +
-                                "       <label class='muted t-6 db mb-1 fs90'>" + d.details[0].Value + "</label> <span class='fs120 mb-2 db'>" + formatter(d.details[0].Value2) + "</span>" +
-                                "   </div>" +
-                                "</div>";
+                            for (var i = 0; i < d.details.length; i++) {
+                                secCol += "<div class='fl cn db ml-5'><label class='muted t-6 db mb-1 fs90'>" + d.details[i].Value + "</label> <span class='fs120 mb-2 db'>" + formatter(d.details[i].Value2) + "</span>" +
+                                "   </div>";
+                            }
                         }
-                        var feeDetailHTML = "<div class='bg-white borderRadius shadow-normal fl cb w49 animated animated-fast fadeIn p20'>" +
+                        
+
+                        var feeDetailHTML = "<div class='bg-white borderRadius bbl0 bbr0 db w100 animated animated-fast fadeIn p20'>" +
                             "<div class='row'>" +
-                            "   <div class='col col-"+ colw +"'>" +
-                            "       <span class='h5 fs120 t-6 mb-3 db'>Transaction</span>" +
-                            "       <label class='muted t-6 db mb-1 fs90'>Sending Amount</label> <span class='fs120 mb-2 db'>" + d.fromAmount + "</span>" +
-                            "       <label class='muted t-6 db mb-1 fs90'>Receiving Amount</label> <span class='fs120 mb-2 db'>" + d.toAmount + "</span>" +
-                            "       <label class='muted t-6 db mb0 fs90'>Fee</label> <span class='fs120 mb-2 db'>" + d.fee + "</span>" +
-                            "   </div>" +
+                            "   <div class='col col-12'>" +
+                            "       <div class='fl cn db mr-5'>" +
+                            "           <label class='muted t-6 db mb-1 fs90'>Sending Amount</label> <span class='fs120 mb-2 db'>" + d.fromAmount + "</span>" +
+                            "       </div>" +
+                            "       <div class='fl cn db mr-5'>" +
+                            "           <label class='muted t-6 db mb-1 fs90'>Receiving Amount</label> <span class='fs120 mb-2 db'>" + d.toAmount + "</span>" +
+                            "       </div>" +
                             secCol +
+                            "   </div>" +
                         "</div>";
                         setTimeout(function () {
                             ph.innerHTML = feeDetailHTML;
-
-                            billingFeeDetails(id);
+                            executePost({
+                                send: [{ action: "billingGetTransactionDetails", id: id }],
+                                success: [{ "bFeeDetailsRender": "data," + ph.id }]
+                            });
                         }, 100);
                         //debugger
 
@@ -185,14 +189,13 @@
                 }
             }
 
-             function billingFeeDetails(id) {
-                executePost({
-                    send: [{ action: "billingGetTransactionDetails", id: id }],
-                     success: [{ "bFeeDetailsRender": "data"}]
-                })
-            }
-
-            function bFeeDetailsRender(data) {
+            function bFeeDetailsRender(data, elID) {
+                let p = x0("#" + elID);
+                if (!p) { p = x0("." + elID);}
+                if (p) {
+                    p.innerHTML =  p.innerHTML + "<hr class='m0 p0'><div class='dt w100 animated animated-fast fadeIn p0 mt0 bg-white'>" + data + 
+                    "</div>";
+                }
             }
 
             function prepareReplenishSettings(el) {

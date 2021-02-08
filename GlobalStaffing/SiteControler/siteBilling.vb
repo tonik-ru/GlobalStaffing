@@ -132,10 +132,10 @@ Public Class siteBilling
         Dim html As New StringBuilder
 
         If DS.Tables(0).Rows.Count > 0 Then
-            html.Append("<table>
+            html.Append("<table class='styled tlf'>
                 <tr>
                     <td>Type</td>
-                    <td>Gas</td>
+                    <td>Gas Amount</td>
                     <td>From</td>
                     <td>To</td>
                 </tr>               
@@ -145,8 +145,8 @@ Public Class siteBilling
                 html.Append("<tr>
                     <td>" & If(R("isGas") = 1, "Gas", "Transfer") & "</td>
                     <td>" & FormatCurrency(R("gasFiat")) & "</td>
-                    <td>" & R("fromWallet") & "</td>
-                    <td>" & R("toWallet") & "</td>
+                    <td><span data-cb data-fw='" & R("fromWallet") & "'>0x7a...55de</span></td>
+                    <td><span data-cb data-fw='" & R("fromWallet") & "'>0x7a...55de</span></td>
                 </tr>")
             Next
             html.Append("</table>")

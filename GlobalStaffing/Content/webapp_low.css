@@ -627,7 +627,7 @@ html.no-touch .kycDet_rej_pointer:hover { background: var(--bg-default); }
 /* MISC */
 .qtip { max-width: 400px; }
 .clipCopied { position: relative; }
-.clipCopied:before { content: attr(data-cliptext); display: block; position: absolute; top: -120%; transform: translate(-50%,0); -webkit-transform: translate(-50%,0); left: 50%; z-index: 100; background: #fff; box-shadow: 0 8px 18px -5px rgba(16, 27, 53, 0.31); white-space: nowrap; font-size: 13px; line-height: 13px; padding: 11px; border-radius: 5px; }
+.clipCopied:before { content: ""; background: url(/Content/icons/check-black.svg) center center no-repeat white; background-size: 12px 12px; display: block; position: absolute; top: calc(50% - 11px); transform: translate(-50%,0); -webkit-transform: translate(-50%,0); left: 50%; z-index: 100; box-shadow: 0 8px 18px -5px rgba(16, 27, 53, 0.31); white-space: nowrap; font-size: 13px; line-height: 13px; padding: 11px; border-radius: 5px; }
 .dp-below { z-index: 1005; }
 .dp-modal { z-index: 1005; background: #00000040 !important; }
 input.copied { background: #f5f5f5; }

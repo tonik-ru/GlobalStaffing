@@ -8,7 +8,8 @@ var isMouseDown = false;
 var Selector = {
     DISMISS: '[data-dismiss="alert"]',
     DATAFLY: '[data-fly]',
-    DATAUPDATE: '[data-update]'
+    DATAUPDATE: '[data-update]',
+    DATACB: '[data-cb]'
 };
 
 Math.fixRounding = function fixRounding(value, precision) {
@@ -2751,6 +2752,37 @@ function qTipLoad() {
                 delay: 100
             }
         });
+
+        $('[data-fw!=""]').qtip({
+            events: {
+                render: function (event, api) {
+                    let $el = $(api.elements.target[0]);
+                    const fixed = $($el[0]).attr("data-tfixed") || true;
+                    if (fixed == "false") {
+                        $el.qtip().set({
+                            'hide.fixed': false,
+                            'hide.delay': 0
+                        });
+                    }
+                }
+            },
+            content: {
+                attr: 'data-fw' // Tell qTip2 to look inside this attr for its content
+            },
+            position: {
+                my: 'bottom center',  // Position my top left...
+                at: 'top center', // at the bottom right of...
+                viewport: $(window)
+            },
+            style: {
+                classes: 'qtip-bootstrap'
+            },
+            hide: {
+                fixed: true,
+                delay: 100
+            }
+        });        
+
     });
 }
 
@@ -5087,22 +5119,33 @@ function selectAll() {
     document.execCommand("selectall", null, false);
 }
 
-function clipBoard(x) {
+function clipBoard(x, event) {
+    let copy = x;
+
+    if (typeof x != "string") {
+        copy = x.value;
+    } else {
+    }
+
     if (!navigator.clipboard) {
-        fallbackCopyTextToClipboard(x.value);
+        fallbackCopyTextToClipboard(copy);
         return;
     }
-    navigator.clipboard.writeText(x.value).then(function () {
-        var saveVal = x.value;
-        x.value = langdict.gl_clipboardSuccess;
-        x.classList.add("copied");
-        $(".qtip").remove();
-        setTimeout(function () {
-            x.value = saveVal;
-            x.classList.remove("copied");
-        }, 1500);
+    navigator.clipboard.writeText(copy).then(function () {
+        if (typeof x != "string") {
+            var saveVal = copy;
+            copy = langdict.gl_clipboardSuccess;
+            x.classList.add("copied");
+            $(".qtip").remove();
+            setTimeout(function () {
+                copy = saveVal;
+                x.classList.remove("copied");
+            }, 1500);
+        }
     }, function (err) {
-        x.classList.add("copied error");
+        if (typeof x != "string") {
+            x.classList.add("copied error");
+        }
     });
 }
 
@@ -5596,6 +5639,7 @@ function activeLoad() {
 
     let df = x(Selector.DATAFLY);
     let du = x(Selector.DATAUPDATE);
+    let dcb = x(Selector.DATACB);
 
     if (du.length > 0) {
         du.forEach(function (dupdate, index) {
@@ -5615,6 +5659,20 @@ function activeLoad() {
                         }
                     }
                 }
+            }
+        });
+    }
+    if (dcb.length > 0) {
+        dcb.forEach(function (clip, index) {
+            if (!clip.parentElement.classList.contains("g-cb")) {
+                let cb = clip.innerText;
+                if (clip.getAttribute("data-fw") != null) {
+                    cb = clip.getAttribute("data-fw");
+                } else if (clip.getAttribute("data-cb") != null && clip.getAttribute("data-cb") != "") {
+                    cb = clip.getAttribute("data-cb");
+                }
+                wrap(clip, "span", "", "g-cb");
+                clip.insertAdjacentHTML('afterend', '<a href="javascript:void(0)" onclick="clipBoard(\'' + cb +'\')"><svg class="icon-clone svg-14"><use xlink:href="/Content/icons/icons.svg#icon-clone"></use></svg></a>');
             }
         });
     }
@@ -5882,6 +5940,11 @@ head.ready(["jquery"], function () {
 
     hoverContextMenus();
 
+    $(document).ajaxComplete(function () {
+        qTipLoad();
+        activeLoad();
+    });
+
 });
 /* Document Ready End */
 
@@ -5909,6 +5972,7 @@ prm.add_endRequest(function (s, e) {
     fancyScroll();
     formatCurrency();
     activeLoad();
+    qTipLoad();
 });
 
 function fancyScroll() {
