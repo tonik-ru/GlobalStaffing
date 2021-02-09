@@ -1164,7 +1164,7 @@ Public Class siteTransfer
                 Dim an = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.ID = N.ID)
                 html.Append("
                     <div class='netChoice_c " & If(N.Value4 = "True", "active", "") & "' onclick='netChoice(""" & N.ID & """, this)'>
-                        <div class='netChoice_n' data-id='" & N.ID & "'><span>Long name (" & N.ID & ")</span><span>" & an.Value & "</span></div>" &
+                        <div class='netChoice_n' data-id='" & N.ID & "'><span>" & an.Value & " (" & N.ID & ")</span><span>" & an.Value & "</span></div>" &
                         If(N.Value > 0, "<span class='netChoice_s'>Save: " & N.Value & "</span>", "") & "
                     </div>
                 ")

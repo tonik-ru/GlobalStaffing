@@ -2223,6 +2223,23 @@ function updateContextMenu(eID, value) {
     }
 }
 
+function generateContextMenu(eID) {
+    let id = eID;
+    if (typeof id == "object") {
+        id = eID.id;
+    }
+    let matchContext1 = x0(".gsContextMenu[data-update='" + id + "']");
+    let cmgs_cmw = matchContext1.querySelector(".gs_cmw");
+    cmgs_cmw.innerHTML = "";
+    let gOptions = eID.querySelectorAll("option");
+    if (gOptions.length > 0) {
+        gOptions.forEach(function (op) {
+            cmgs_cmw.insertAdjacentHTML('beforeend', '<span class="gs_cm_item" value="' + op.value + '" selected="selected">' + op.innerHTML + '</span> </span>');
+        });
+    }
+
+}
+
 function gsContextMenuClose() {
     $(".gsContextMenu").removeClass("active");
     $(".gsContextMenu").blur();

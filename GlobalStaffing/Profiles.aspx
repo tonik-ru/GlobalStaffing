@@ -175,6 +175,23 @@
             }
         }
 
+        function profileNetworkGet(el) {
+            let coin = el.value;
+            executePost({
+                send: [{ action: "profilesAvailableNetwork", coinCode: coin }],
+                success: [{ "profileNetworkPop": "data" }]
+            });
+        }
+
+        function profileNetworkPop(data) {
+            let el_cboNetwork = x0("#cboNetwork");
+            el_cboNetwork.innerHTML = "";
+            data.forEach(function (dt) {
+                el_cboNetwork.insertAdjacentHTML('beforeend', '<option value=' + dt.Value + '>' + dt.ID + '</option>');
+            });
+            generateContextMenu(el_cboNetwork);
+        }
+
         head.ready(["jquery"], function () {
             $(document).ready(function () {
                 if (localStorage.length > 0) {

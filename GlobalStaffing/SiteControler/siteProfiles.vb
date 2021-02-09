@@ -157,7 +157,7 @@ Public Class siteProfiles
         Dim coins As String = ""
         Dim aCoin As String = "Select a Coin"
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & ":</label><div class='col-sm-9'>
-            <select id='cboCoin' name='cboCoin' class='form-control d-none' onchange='profilesEditXtra()'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
+            <select id='cboCoin' name='cboCoin' class='form-control d-none' onchange='profilesEditXtra(this); profileNetworkGet(this)'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
         For Each coin As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
             html.Append("<option value='" & coin.Key & "' " & If(Profile.toCoinCode = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
             coins &= "<span class='gs_cm_item " & If(Profile.toCoinCode = coin.Key, "active", "") & "' value='" & coin.Key & "' " & If(Profile.toCoinCode = coin.Key, " selected='selected' ", "") & "> <span class='p-r' style='top:-2px;'><img style='width:21px; height:21px;' src='/Content/icons/crypto/" & coin.Key.ToLower & ".svg' /><span class='p-r ml-1' style='top:2px;'>" & coin.Key & "</span></span> </span>"
@@ -185,6 +185,18 @@ Public Class siteProfiles
         Next
         html.Append("")
         html.Append("</select></div></div>")
+
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Network") & ":</label><div class='col-sm-9'>
+            <select id='cboNetwork' name='cboNetwork' class='form-control d-none'></select>")
+        html.Append("       <div class='gsContextMenu tiny w100' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboNetwork'>
+                                <span></span>
+                                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
+                                </div>
+                            </div>")
+        html.Append("</div></div>")
+
+
 
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet") & ":</label><div class='col-sm-9'>")
