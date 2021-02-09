@@ -512,6 +512,7 @@ Public Class InterestWalletHandler
                     Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray()).ConfigureAwait(False)
                     If dt.Rows(0)("id") = A.ID Then
                         A.InvestAccountID = resp.Id
+                        SessionBasket.Apps(CustomerID) = Nothing
                     End If
                 End If
                 Dim acc = Await api.GetSubAccount(A.InvestAccountID).ConfigureAwait(False)

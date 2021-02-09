@@ -142,11 +142,20 @@ Public Class siteBilling
             ")
 
             For Each R As DataRow In DS.Tables(0).Select("", "dt")
+                Dim type As String
+                If R("isGas") Then
+                    type = "Gas"
+                ElseIf val(R("intermediateID").ToString) > 0 Then
+                    type = "Proxy Transfer"
+                Else
+                    type = "Transfer"
+                End If
+
                 html.Append("<tr>
-                    <td>" & If(R("isGas") = 1, "Gas", "Transfer") & "</td>
-                    <td>" & FormatCurrency(R("gasFiat")) & "</td>
-                    <td><span data-cb data-fw='" & R("fromWallet") & "'>0x7a...55de</span></td>
-                    <td><span data-cb data-fw='" & R("fromWallet") & "'>0x7a...55de</span></td>
+                    <td>" & type & "</td>
+                    <td>" & FormatCurrency(Math.Abs(Val(R("gasFiat")))) & "</td>
+                    <td><span data-cb data-fw='" & R("fromWallet") & "'>" & Left(R("fromWallet"), 4) & "..." & Right(R("fromWallet"), 4) & "</span></td>
+                    <td><span data-cb data-fw='" & R("fromWallet") & "'>" & Left(R("toWallet"), 4) & "..." & Right(R("toWallet"), 4) & "</span></td>
                 </tr>")
             Next
             html.Append("</table>")
@@ -168,31 +177,85 @@ Public Class siteBilling
         params.Add(New SqlParameter("@transactionID", id))
 
         Dim DS As DataSet = DB.ExecuteDS(CN, "spGetTransactionFeeDetails", params.ToArray)
+        DS.Tables(0).TableName = "info"
+        DS.Tables(1).TableName = "fees"
+        DS.Tables(2).TableName = "transactions"
+
+
 
         Dim output As New Dictionary(Of String, Object)
-        output.Add("fromAmount", FormatCurrency(DS.Tables(0).Rows(0)("fromAmountFiat")))
-        output.Add("toAmount", FormatCurrency(DS.Tables(0).Rows(0)("toAmountFiat")))
-        output.Add("fee", FormatCurrency(DS.Tables(0).Rows(0)("serviceFee")))
-        output.Add("withdrawLoss", FormatCurrency(DS.Tables(0).Rows(0)("withdrawLoss")))
+        output.Add("fromAmount", FormatCurrency(DS.Tables("info").Rows(0)("fromAmountFiat")))
+        output.Add("toAmount", FormatCurrency(DS.Tables("info").Rows(0)("toAmountFiat")))
+        output.Add("fee", FormatCurrency(Math.Abs(DS.Tables("info").Rows(0)("serviceFee"))))
+        output.Add("withdrawLoss", FormatCurrency(DS.Tables("info").Rows(0)("withdrawLoss")))
 
-        Dim list As New List(Of DataItem)
-        list = DS.Tables(1).Rows.Cast(Of DataRow).Select(Function(x)
-                                                             Dim type As String
-                                                             Select Case x("typeID")
-                                                                 Case 1 : type = "Gas"
-                                                                 Case 2 : type = "Exchange"
-                                                                 Case 3 : type = "Withdrawal"
-                                                                 Case 4 : type = "Replenishment"
-                                                                 Case 5 : type = If(x("amount") < 0, "Reserve Used", "Refund")
-                                                                 Case Else : type = "unknown"
-                                                             End Select
-                                                             Return New DataItem With {.ID = x("typeID"),
-                                                                      .Value = type,
-                                                                      .Value2 = x("amount")}
-                                                         End Function).ToList
+        Dim html As New StringBuilder
 
-        output.Add("details", list)
+        If DS.Tables("fees").Rows.Count > 0 Then
+            html.Append("<table class='styled tlf'>
+                <tr>
+                    <td>Type</td>
+                    <td>Amount</td>
+                </tr>               
+            ")
 
+            html.Append(
+                Join(
+                DS.Tables("fees").Rows.Cast(Of DataRow).Select(Function(x)
+                                                                   Dim type As String
+                                                                   Select Case x("typeID")
+                                                                       Case 1 : type = "Gas"
+                                                                       Case 2 : type = "Exchange"
+                                                                       Case 3 : type = "Withdrawal"
+                                                                       Case 4 : type = "Replenishment"
+                                                                       Case 5 : type = If(x("amount") < 0, "Reserve Used", "Refund")
+                                                                       Case Else : type = "unknown"
+                                                                   End Select
+
+                                                                   Return "<tr>" &
+                                                                    "   <td>" & type & "</td>" &
+                                                                    "   <td>" & FormatCurrency(Math.Abs(Val(x("amount")))) & "</td>" &
+                                                                    "</tr>"
+                                                               End Function).ToArray, " ")
+                )
+
+            html.Append("</table>")
+        End If
+        output.Add("feeHTML", html.ToString)
+
+
+        html.Clear()
+        If DS.Tables("transactions").Rows.Count > 0 Then
+            html.Append("<table class='styled tlf'>
+                <tr>
+                    <td>Type</td>
+                    <td>Gas Amount</td>
+                    <td>From</td>
+                    <td>To</td>
+                </tr>               
+            ")
+
+            html.Append(
+                Join(
+                DS.Tables("transactions").Rows.Cast(Of DataRow).Select(Function(x)
+                                                                           Dim type As String
+                                                                           If x("isGas") Then : type = "Gas"
+                                                                           ElseIf Val(x("intermediateID").ToString) > 0 Then : type = "Proxy Transfer"
+                                                                           Else
+                                                                               type = "Transfer"
+                                                                           End If
+
+                                                                           Return "<tr>" &
+                                                                            "   <td>" & type & "</td>" &
+                                                                            "   <td>" & FormatCurrency(Math.Abs(Val(x("gasFiat")))) & "</td>" &
+                                                                            "   <td><span data-cb data-fw='" & x("fromWallet") & "'>" & Left(x("fromWallet"), 4) & "..." & Right(x("fromWallet"), 4) & "</span></td>" &
+                                                                            "   <td><span data-cb data-fw='" & x("fromWallet") & "'>" & Left(x("toWallet"), 4) & "..." & Right(x("toWallet"), 4) & "</span></td>" &
+                                                                            "</tr>"
+                                                                       End Function).ToArray, " ")
+                )
+            html.Append("</table>")
+        End If
+        output.Add("transactionHTML", html.ToString)
 
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
