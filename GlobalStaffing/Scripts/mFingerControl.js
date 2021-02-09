@@ -9,7 +9,7 @@
 
         function isInStandaloneMode() {
             return ('standalone' in window.navigator) && (window.navigator.standalone);
-        } 
+        }
 
         let el_bodyContent = x0("#contentFrame");
         let slideCount = el_bodyContent.children.length;
@@ -20,7 +20,7 @@
 
         function initHammer() {
             return new Hammer(el_bodyContent, {
-                inputClass: Hammer.TouchMouseInput,
+                inputClass: isIos() ? Hammer.TouchMouseInput : null,
                 recognizers: [
                     [Hammer.Pan, { 
                         direction: 6, 
@@ -31,11 +31,11 @@
             });
         }
 
-        let isScrolling = false;                
-
         if (isIos() && !isInStandaloneMode()) {
             document.body.classList.add('iphone');
         }
+
+        let isScrolling = false;
 
         // sliderManager.add( new Hammer.Pan({ 
         //     direction: Hammer.DIRECTION_ALL, 
@@ -54,32 +54,12 @@
         //         [Hammer.Pan, { direction: Hammer.DIRECTION_HORIZONTAL, threshold:10 }]
         //     ]
         // });
-         // // Making the event listener passive means we don't get any delays between
-        // // the user scrolling and the browser having checked if it should prevent that event
 
-        function isMaxScrollPosition() {
-            const initialPosition = $(el_bodyContent).scrollTop();
-            setTimeout(() => {
-                const topNoticeHeight = x0('.topNotice').getBoundingClientRect().height;
-                const curPosition = $(el_bodyContent).scrollTop();
-                if (initialPosition !== curPosition) {
-                    isMaxScrollPosition();
-                } else {
-                    const activeSlideHeight = el_bodyContent.children[activeSlide].getBoundingClientRect().height;
-                    const heightDiff = activeSlideHeight - window.screen.height;
-                    const maxVerticalScroll = heightDiff > 0 ? heightDiff + topNoticeHeight : 0; 
-                    if ($(el_bodyContent).scrollTop() > maxVerticalScroll) {
-                        requestAnimationFrame(function() {
-                            el_bodyContent.scroll({top:maxVerticalScroll, behavior: 'smooth'});
-                        });
-                    }    
-                }
-            }, 50);
-        }
-
-        document.addEventListener('scroll', function () {
+        // Making the event listener passive means we don't get any delays between
+        // the user scrolling and the browser having checked if it should prevent that event
+        el_bodyContent.children[activeSlide].addEventListener('scroll', function () {
             isScrolling = true;
-        });
+        }, { passive: true });
 
          var WindowCustomEventsModule = (function () {
              var _scrollEndTimeout = 300;
@@ -91,7 +71,7 @@
                  }
              };
              var onScrollEnd = function (callback) {
-                document.addEventListener('scroll', _delayedExec(callback), false);
+                 el_bodyContent.children[activeSlide].addEventListener('scroll', _delayedExec(callback), false);
              };
              return {
                  onScrollEnd: onScrollEnd
@@ -101,11 +81,8 @@
              isScrolling = false;
          });
 
-        document.addEventListener('touchend', function () {
+        el_bodyContent.children[activeSlide].addEventListener('touchend', function () {
             isScrolling = false;
-            if (isIos() && !isInStandaloneMode()) {
-                isMaxScrollPosition();
-            }
         });
 
         var percentage;        
