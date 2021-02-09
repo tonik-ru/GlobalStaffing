@@ -410,6 +410,7 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
             params.Add(New SqlParameter("@estimateFee", T.EstimatedFees))
+            params.Add(New SqlParameter("@network", Profile.PreferredNetwork))
 
             If T.FeeType = eFeeType.GlossBased Then
                 params.Add(New SqlParameter("@fromAmountFixed", 1))
@@ -539,7 +540,7 @@ Public Class siteTransfer
                 toCoin = info.Asset
             End If
         Else
-            If profileRow("destinationWallet").ToString.Replace("123", "") = "" AndAlso ReqParams("txtToAddress") = "" Then
+            If Profile.toAddress.Replace("123", "") = "" AndAlso ReqParams("txtToAddress") = "" Then
                 If Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw Then
                     'wallet not needed
                 Else
@@ -547,10 +548,20 @@ Public Class siteTransfer
                 End If
             ElseIf Profile.toAddress.Replace("123", "") <> "" Then
                 toAddress = Profile.toAddress
+                If String.IsNullOrEmpty(network) Then
+                    network = Profile.PreferredNetwork
+                End If
             Else
                 toAddress = ReqParams("txtToAddress").Replace("123", "")
-                If toAddress <> "123" AndAlso Profile.Type <> eDestinationProfileType.BitPay AndAlso Common.isValidCoinAddress(toCoin, toAddress) = False Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtToAddress"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletInvalid2")})
+                If toAddress <> "123" AndAlso Profile.Type <> eDestinationProfileType.BitPay Then
+                    If network <> "" Then
+                        Dim n = SessionBasket.AvailableNetworks(toCoin).FirstOrDefault(Function(x) x.ID = network)
+                        If Regex.IsMatch(toAddress, n.Value2) = False Then
+                            errors.Add(New DataItem With {.ID = FindKey("txtToAddress"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletInvalid2")})
+                        End If
+                    ElseIf Common.isValidCoinAddress(toCoin, toAddress) = False Then
+                        errors.Add(New DataItem With {.ID = FindKey("txtToAddress"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletInvalid2")})
+                    End If
                 End If
             End If
         End If
