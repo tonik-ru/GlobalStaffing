@@ -29,6 +29,7 @@ Public Class DestinationProfile
         exchangeSplit = GlobalStaffing.Common.ConvertInteger(R("exchangeSplit"))
         accountingCompanySale = GlobalStaffing.Common.ConvertString(R("accountingCompanySale"))
         accountingCompanySaleProxyID = GlobalStaffing.Common.ConvertInteger(R("accountingCompanySaleProxyID"))
+        PreferredNetwork = Common.ConvertString(R("preferredNetwork"))
         lastTransaction = GlobalStaffing.Common.ConvertDate(R("lastTransaction"))
         lastAmount = GlobalStaffing.Common.ConvertDecimal(R("lastAmount"))
 
@@ -84,4 +85,5 @@ Public Class DestinationProfile
     Public Property exchangeSplit As Integer
     Public Property accountingCompanySale As String
     Public Property accountingCompanySaleProxyID As Integer
+    Public Property PreferredNetwork As String
 End Class

@@ -495,6 +495,7 @@ Public Class siteTransfer
         Dim feeType As eFeeType = Val(ReqParams("hFeeType"))
         Dim Gurantee As Boolean = (ReqParams("hGuarantee") = "2")
         Dim prefill As Integer = -Val(ReqParams("hPrefill"))
+        Dim network As String = ReqParams("hNetwork")
 
         Dim WalletFrom As Account = Nothing
 
@@ -757,6 +758,7 @@ Public Class siteTransfer
             End If
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
             params.Add(New SqlParameter("@estimateFee", fees))
+            params.Add(New SqlParameter("@network", network))
 
             If ReqParams("txtInvoiceID") <> "" Then
                 'bitpay invoice

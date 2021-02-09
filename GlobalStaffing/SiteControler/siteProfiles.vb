@@ -187,14 +187,21 @@ Public Class siteProfiles
         html.Append("</select></div></div>")
 
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Network") & ":</label><div class='col-sm-9'>
-            <select id='cboNetwork' name='cboNetwork' class='form-control d-none'></select>")
-        html.Append("       <div class='gsContextMenu tiny w100' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboNetwork'>
+        If newRow OrElse Profile.PreferredNetwork <> "" Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Network") & ":</label><div class='col-sm-9'>
+                <select id='cboNetwork' name='cboNetwork' class='form-control d-none'>")
+            If Profile.PreferredNetwork <> "" Then
+                Dim N = SessionBasket.AvailableNetworks(Profile.toCoinCode).FirstOrDefault(Function(x) x.ID = Profile.PreferredNetwork)
+                html.Append("<option value='" & N.ID & "'>" & N.Value & "</option>")
+            End If
+            html.Append("</select>")
+            html.Append("       <div class='gsContextMenu tiny w100' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboNetwork'>
                                 <span></span>
                                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                 </div>
                             </div>")
-        html.Append("</div></div>")
+            html.Append("</div></div>")
+        End If
 
 
 
@@ -750,7 +757,8 @@ Public Class siteProfiles
             accountingCompanySaleProxyID As String = ReqParams("cboProxy"),
             exchangeDelay As String = ReqParams("txtExchangeDelay"),
             exchangeSplit As String = ReqParams("txtExchangeSplit"),
-            incomingCategoryID As String = ReqParams("cboCategory")
+            incomingCategoryID As String = ReqParams("cboCategory"),
+            network As String = ReqParams("cboNetwork")
 
         If Id.StartsWith("vendor") Then
             Id = Id.Replace("vendor", "")
@@ -841,18 +849,26 @@ Public Class siteProfiles
             End If
 
             If TypeID = eDestinationProfileType.BitPay Then
+                network = ""
                 If ReqParams("txtWalletAmazonCard") <> "" AndAlso ReqParams("txtWalletAmazonCard").StartsWith("card:") Then
                     Wallet = ReqParams("txtWalletAmazonCard")
                 Else
                     Wallet = ""
                 End If
             ElseIf withdrawApp IsNot Nothing AndAlso exchangeID = ExchangeService.Exchange.SendWyre Then
+                network = ""
                 Wallet = ""
             ElseIf String.IsNullOrEmpty(Wallet) = False AndAlso Wallet.Contains("...") = False AndAlso TypeID <> eDestinationProfileType.Withdraw Then
-                If Wallet <> "" AndAlso Common.isValidCoinAddress(CoinCode, Wallet) = False Then
+                If network <> "" Then
+                    Dim n = SessionBasket.AvailableNetworks(CoinCode).FirstOrDefault(Function(x) x.ID = network)
+                    If Regex.IsMatch(Wallet, n.Value2) = False Then
+                        errors.Add(New DataItem With {.ID = "txtWallet", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "invalidWallet")})
+                    End If
+                ElseIf Common.isValidCoinAddress(CoinCode, Wallet) = False Then
                     errors.Add(New DataItem With {.ID = "txtWallet", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "invalidWallet")})
                 End If
             Else
+                network = ""
                 Wallet = ""
             End If
             If (Anonymous <> eAnonymousType.None OrElse CoinCode.ToLower = "btc") AndAlso accountingCompanySale <> "" Then
@@ -861,6 +877,7 @@ Public Class siteProfiles
             If Anonymous = eAnonymousType.Monero AndAlso SessionBasket.Apps.Select("exchangeID=1 and locked=1 and lockedType=2").Count = 0 Then
                 errors.Add(New DataItem With {.ID = "cboAnonymous", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "exchangeMissing")})
             End If
+
         ElseIf Delete AndAlso screenMode = "vendor" Then
             Dim DT As DataTable = SessionBasket.Profiles
             Dim rows = DT.Select("id=" & Id)
@@ -957,6 +974,7 @@ Public Class siteProfiles
             params.Add(New SqlParameter("@accountingCompanySale", accountingCompanySale))
             params.Add(New SqlParameter("@accountingCompanySaleProxyID", accountingCompanySaleProxyID))
             params.Add(New SqlParameter("@incomingCategoryID", incomingCategoryID))
+            params.Add(New SqlParameter("@preferredNetwork", network))
 
             DT = SessionBasket.Profiles
             Dim rows As DataRow() = DT.Select("id=" & Id)

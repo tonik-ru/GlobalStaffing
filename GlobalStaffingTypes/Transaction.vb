@@ -49,6 +49,7 @@
         reserveProfileID = Common.ConvertInteger(R("reserveProfileID"))
         reserveAmount = Common.ConvertDecimal(R("reserveAmount"))
         estimateFee = Common.ConvertDecimal(R("estimateFee"))
+        Network = Common.ConvertString(R("network"))
         additionalReserve = Common.ConvertDecimal(R("additionalReserve"))
         cancelBy = Common.ConvertDecimal(R("cancelBy"))
         lostTxID = GlobalStaffing.Common.ConvertString(R("lostTxID"))
@@ -107,6 +108,7 @@
     Public Property reserveProfileID As Integer
     Public Property reserveAmount As Decimal
     Public Property estimateFee As Decimal
+    Public Property Network As String
     Public Property additionalReserve As Decimal
     Public Property cancelBy As Integer
     Public Property lostTxID As String
