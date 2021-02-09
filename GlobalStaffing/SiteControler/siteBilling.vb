@@ -116,56 +116,6 @@ Public Class siteBilling
         End If
     End Function
 
-    Public Shared Function GetTransactionDetails(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
-
-        Dim id As Integer = ReqParams("id")
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@transactionID", id))
-        params.Add(New SqlParameter("@status", 2))
-
-        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetTransactionDetails", params.ToArray)
-
-        Dim html As New StringBuilder
-
-        If DS.Tables(0).Rows.Count > 0 Then
-            html.Append("<table class='styled tlf'>
-                <tr>
-                    <td>Type</td>
-                    <td>Gas Amount</td>
-                    <td>From</td>
-                    <td>To</td>
-                </tr>               
-            ")
-
-            For Each R As DataRow In DS.Tables(0).Select("", "dt")
-                Dim type As String
-                If R("isGas") Then
-                    type = "Gas"
-                ElseIf val(R("intermediateID").ToString) > 0 Then
-                    type = "Proxy Transfer"
-                Else
-                    type = "Transfer"
-                End If
-
-                html.Append("<tr>
-                    <td>" & type & "</td>
-                    <td>" & FormatCurrency(Math.Abs(Val(R("gasFiat")))) & "</td>
-                    <td><span data-cb data-fw='" & R("fromWallet") & "'>" & Left(R("fromWallet"), 4) & "..." & Right(R("fromWallet"), 4) & "</span></td>
-                    <td><span data-cb data-fw='" & R("fromWallet") & "'>" & Left(R("toWallet"), 4) & "..." & Right(R("toWallet"), 4) & "</span></td>
-                </tr>")
-            Next
-            html.Append("</table>")
-        End If
-
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(html.ToString)
-        Return res
-    End Function
-
     Public Shared Function GetFeeDetails(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
