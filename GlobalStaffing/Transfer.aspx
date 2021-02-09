@@ -1115,7 +1115,7 @@
         function quickPayGenerate(data) {
             overlayBox.setup({
                 content: data,
-                width: 460,
+                width: 480,
                 customclass: "",
                 modal: true,
                 hideX: true,

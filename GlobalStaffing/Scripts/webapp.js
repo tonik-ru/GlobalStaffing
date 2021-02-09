@@ -734,6 +734,7 @@ function profilesEditXtra(x) {
     var cboType = document.getElementById("cboType");
     var txtWallet = document.getElementById("txtWallet");
     var cboCoin = document.getElementById("cboCoin");
+    var el_cboCoinCM = x0(".gsContextMenu[data-update='cboCoin']");
     let cboAnonymous = document.getElementById("cboAnonymous");
     let exDelay = document.getElementById("txtExchangeDelay");
     let exSplit = document.getElementById("txtExchangeSplit");
@@ -748,6 +749,10 @@ function profilesEditXtra(x) {
         } else {
             txtLimit.removeAttribute("readonly");
         }
+    }
+
+    if (el_cboCoinCM) {
+        el_cboCoinCM.classList.add("disabled");
     }
 
     if (cboType) {
