@@ -138,6 +138,8 @@ function postAjax(url, data, success, error) {
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
     xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
     xhr.send(params);
+    var event = new CustomEvent("ajaxComplete");
+    document.dispatchEvent(event);
     return xhr;
 }
 // example request
@@ -751,7 +753,8 @@ function profilesEditXtra(x) {
         }
     }
 
-    if (el_cboCoinCM) {
+    
+    if (el_cboCoinCM && cboCoin.value != "") {
         el_cboCoinCM.classList.add("disabled");
     }
 
@@ -5975,6 +5978,13 @@ head.ready(["jquery"], function () {
 
 });
 /* Document Ready End */
+document.addEventListener('ajaxComplete', function (e) {
+    setTimeout(function () {
+        qTipLoad();
+        activeLoad();
+    }, 300);
+});
+
 
 window.onbeforeunload = function () {
     let reload = false;

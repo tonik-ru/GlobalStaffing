@@ -149,36 +149,8 @@
                         let ph = tableCollapseRow(element, 'next');
 
                         let d = JSON.parse(data);
-                        let secCol = "<div class='fl cn db'><label class='muted t-6 db mb-1 fs90'>Fee</label> <span class='fs120 mb-2 db'>" + d.fee + "</span></div>";
 
-                        if (typeof d.details == "object" && d.details.length > 0) {
-                            for (var i = 0; i < d.details.length; i++) {
-                                secCol += "<div class='fl cn db ml-5'><label class='muted t-6 db mb-1 fs90'>" + d.details[i].Value + "</label> <span class='fs120 mb-2 db'>" + formatter(d.details[i].Value2) + "</span>" +
-                                "   </div>";
-                            }
-                        }
-                        
-
-                        var feeDetailHTML = "<div class='bg-white borderRadius bbl0 bbr0 db w100 animated animated-fast fadeIn p20'>" +
-                            "<div class='row'>" +
-                            "   <div class='col col-12'>" +
-                            "       <div class='fl cn db mr-5'>" +
-                            "           <label class='muted t-6 db mb-1 fs90'>Sending Amount</label> <span class='fs120 mb-2 db'>" + d.fromAmount + "</span>" +
-                            "       </div>" +
-                            "       <div class='fl cn db mr-5'>" +
-                            "           <label class='muted t-6 db mb-1 fs90'>Receiving Amount</label> <span class='fs120 mb-2 db'>" + d.toAmount + "</span>" +
-                            "       </div>" +
-                            secCol +
-                            "   </div>" +
-                        "</div>";
-                        setTimeout(function () {
-                            ph.innerHTML = feeDetailHTML;
-                            executePost({
-                                send: [{ action: "billingGetTransactionDetails", id: id }],
-                                success: [{ "bFeeDetailsRender": "data," + ph.id }]
-                            });
-                        }, 100);
-                        //debugger
+                        ph.innerHTML = d.feeHTML + d.transactionHTML;
 
                     }, function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
