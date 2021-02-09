@@ -2234,7 +2234,13 @@ function generateContextMenu(eID) {
     let gOptions = eID.querySelectorAll("option");
     if (gOptions.length > 0) {
         gOptions.forEach(function (op) {
-            cmgs_cmw.insertAdjacentHTML('beforeend', '<span class="gs_cm_item" value="' + op.value + '" selected="selected">' + op.innerHTML + '</span> </span>');
+            //let defCls = "";
+            //let defAttr = "";
+            //if (op.Value == defaultv) {
+            //    defCls = "active";
+            //    defAttr = "selected=\"selected\"";
+            //}
+            cmgs_cmw.insertAdjacentHTML('beforeend', '<span class="gs_cm_item" value="' + op.value + '">' + op.innerHTML + '</span> </span>');
         });
     }
 
@@ -4595,14 +4601,14 @@ var transfersCalculate = {
 
                 if (flag == true) {
                     txtAmountWrap ? txtAmountWrap.classList.add("inlineLoading") : void 0;
-                    body.classList.add("pca");
+                    body.classList.add("pc");
                 } else if (flag == "full") {
                     loading ? loading.classList.add("visible") : void 0;
                     body.classList.add("pc");
                 } else if (flag == false && calcRunning <= 0) {
                     txtAmountWrap ? txtAmountWrap.classList.remove("inlineLoading") : void 0;
                     loading ? loading.classList.remove("visible") : void 0;
-                    body.classList.remove("pca");
+                    //body.classList.remove("pca");
                     body.classList.remove("pc");
 
                     let tmp = x0("#destAddrTmpW");

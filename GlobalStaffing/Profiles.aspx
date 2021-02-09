@@ -140,7 +140,18 @@
         function wChange_extra(option) {
             let cboDynamicWallet = x0("#cboDynamicWallet");
             let o = option || "";
+            let el_cboNetwork = x0("#cboNetwork");
             if (cboDynamicWallet) {
+                if (el_cboNetwork) {
+                    if (o == "dynamic" || o == "bitpay") {
+                        el_cboNetwork.setAttribute("disabled", "disabled");
+                        x0(".cboNetworkRow").style.display = "none";
+                    } else {
+                        el_cboNetwork.removeAttribute("disabled");
+                        x0(".cboNetworkRow").style.display = "";
+                    }
+                    overlayBox.setsize();
+                }
                 if (o != "") {
                     cboDynamicWallet.value = 1;
                 } else {
@@ -185,11 +196,18 @@
 
         function profileNetworkPop(data) {
             let el_cboNetwork = x0("#cboNetwork");
-            el_cboNetwork.innerHTML = "";
-            data.forEach(function (dt) {
-                el_cboNetwork.insertAdjacentHTML('beforeend', '<option value=' + dt.Value + '>' + dt.ID + '</option>');
-            });
-            generateContextMenu(el_cboNetwork);
+            if (el_cboNetwork) {
+                el_cboNetwork.innerHTML = "";
+                data.forEach(function (dt) {
+                    let select = "";
+                    if (dt.Value3 == "True") {
+                        el_cboNetwork.value = dt.ID;
+                        select = "selected=\"selected\""
+                    }
+                    el_cboNetwork.insertAdjacentHTML('beforeend', '<option value=' + dt.ID + ' '+ select +'>' + dt.ID + '</option>');
+                });
+                generateContextMenu(el_cboNetwork);
+            }
         }
 
         head.ready(["jquery"], function () {

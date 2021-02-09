@@ -188,7 +188,7 @@ Public Class siteProfiles
 
 
         If newRow OrElse Profile.PreferredNetwork <> "" Then
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Network") & ":</label><div class='col-sm-9'>
+            html.Append("<div class='form-group row cboNetworkRow'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Network") & ":</label><div class='col-sm-9'>
                 <select id='cboNetwork' name='cboNetwork' class='form-control d-none'>")
             If Profile.PreferredNetwork <> "" Then
                 Dim N = SessionBasket.AvailableNetworks(Profile.toCoinCode).FirstOrDefault(Function(x) x.ID = Profile.PreferredNetwork)
@@ -223,7 +223,7 @@ Public Class siteProfiles
                                 <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                     <span Class='gs_cm_item' value='1' onclick='wChange_extra()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet") & "</span>
                                     <span Class='gs_cm_item' value='1' onclick='wChange_extra(""dynamic"")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletDynamic") & "</span>
-                                    " & If(newRow, "<span class='gs_cm_item' value='4' onclick='wChange_extra()'>" & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletBitpay") & "</span>", "") & "
+                                    " & If(newRow, "<span class='gs_cm_item' value='4' onclick='wChange_extra(""bitpay"")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletBitpay") & "</span>", "") & "
                                 </div>
                             </div>")
         html.Append("   </div>") 'end d-flex
