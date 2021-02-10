@@ -118,7 +118,7 @@
                             </div>
                             <div class="recSearchWrp mt-4" id="noAccountsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                <input type="text" id="recSearchA" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="Search Accounts..." autocomplete="off">
+                                <input type="text" id="recSearchA" class="recSearch form-control" onkeyup="searchTable('appsTable')" onpaste="searchTable('appsTable')" placeholder="Search Accounts..." autocomplete="off">
                             </div>
                             <div id="divResultAccounts" class="trans_results wSearch"></div>
 

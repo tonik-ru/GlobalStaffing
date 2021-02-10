@@ -758,7 +758,7 @@ function profilesEditXtra(x) {
         el_cboCoinCM.classList.add("disabled");
         if (el_cboNetworkCM) {
             el_cboNetworkCM.classList.add("disabled");
-            x0("#cboNetwork").setAttribute("disabled", "disabled");
+            x0("#cboNetwork").setAttribute("readonly", "readonly");
         }
     }
 

@@ -169,6 +169,10 @@ Public Class siteAccounts
         End Select
 
         Dim balances = ""
+        Dim address As String = ""
+        If A.Address IsNot Nothing Then
+            address = A.Address
+        End If
         Select Case A.Type
             Case eAccountType.Exchange, eAccountType.Bank
                 balances = If(A.CheckBalance, "activated", "disabled")
@@ -181,6 +185,7 @@ Public Class siteAccounts
             "                <td class='nowrap'>" & A.TypeName & "</td>" &
             "                <td class='nowrap d-none d-lg-table-cell'>" & If(A.IsTransferAllowed, "allowed", "restricted") & "</td>" &
             "                <td class='nowrap d-none d-lg-table-cell'>" & balances & "</td>" &
+            "                <td class='d-none'>" & address & "</td>" &
             "                <td Class=""action"">" &
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
