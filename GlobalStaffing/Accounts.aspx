@@ -930,7 +930,7 @@
                 popIt("form", "widget-form", 660, title, {
                     content: bodyContent,
                     onopen: "accountsEditProp()",
-                    footlink: [{ name: langdict.gl_Save, onclick: "accountsNewSave(\"" + type + "\")" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
+                    footlink: [{ name: langdict.gl_Save, onclick: "accountsNewSave(\"" + type + "\", this)" }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }]
                 }, "", true);
 
                 setTimeout(function () {
@@ -946,42 +946,45 @@
 
         }
 
-        function accountsNewSave(type) {
-            loading ? loading.classList.add("visible") : void 0;
-            head.ready(["jquery"], function () {
-                $.ajax({
-                    type: "POST",
-                    url: "/api/Site/accountsSave?id=" + type,
-                    data: $(".s2fa_box").find("#frmEdit").serialize(),
-                    beforeSend: function () {
-                    },
-                    success: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
+        function accountsNewSave(type, element) {
+            let frm = element.closest(".editModule").querySelector("form")
+            if (frm && validateForm(frm)) {
+                head.ready(["jquery"], function () {
+                    loading ? loading.classList.add("visible") : void 0;
+                    $.ajax({
+                            type: "POST",
+                            url: "/api/Site/accountsSave?id=" + type,
+                            data: $(".s2fa_box").find("#frmEdit").serialize(),
+                            beforeSend: function () {
+                            },
+                            success: function (data) {
+                                loading ? loading.classList.remove("visible") : void 0;
 
-                        if (type.startsWith("wallet") || type.startsWith("app")) {
-                            let rowID = "";
-                            let rowName = "";
-                            if (typeof data == "string" && data.match(/data-rowid="(\d+)/)) {
-                                rowID = data.match(/data-rowid="(\d+)/)[1];
-                                rowName = data.match(/data-rowname="(.*?)"/g)[0].split('"')[1];
+                                if (type.startsWith("wallet") || type.startsWith("app")) {
+                                    let rowID = "";
+                                    let rowName = "";
+                                    if (typeof data == "string" && data.match(/data-rowid="(\d+)/)) {
+                                        rowID = data.match(/data-rowid="(\d+)/)[1];
+                                        rowName = data.match(/data-rowname="(.*?)"/g)[0].split('"')[1];
+                                    }
+                                    close2fa();
+
+                                    let x = document.getElementById("cboApp");
+                                    let option = document.createElement("option");
+                                    option.text = rowName;
+                                    option.value = rowID;
+                                    x.add(option);
+                                    x.value = rowID;
+
+                                }
+                            },
+                            error: function (data) {
+                                loading ? loading.classList.remove("visible") : void 0;
+                                ajaxErrorMulti(data, true);
                             }
-                            close2fa();
-
-                            let x = document.getElementById("cboApp");
-                            let option = document.createElement("option");
-                            option.text = rowName;
-                            option.value = rowID;
-                            x.add(option);
-                            x.value = rowID;
-
-                        }
-                    },
-                    error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        ajaxErrorMulti(data, true);
-                    }
+                        });
                 });
-            });
+            }
         }
 
         function showArchive(id, title) {

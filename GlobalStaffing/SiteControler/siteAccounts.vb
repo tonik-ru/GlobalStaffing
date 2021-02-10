@@ -442,7 +442,7 @@ Public Class siteAccounts
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-5 col-form-label'>Name</label><div class='col-sm-7'> <input id='txtPlaidName' name='txtPlaidName' class='form-control' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "' value='" & R("name").ToString & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-5 col-form-label'>Name</label><div class='col-sm-7'> <input id='txtPlaidName' name='txtPlaidName' class='form-control req' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "' value='" & R("name").ToString & "' /> </div></div>")
         html.Append("<hr/>")
         For Each aR In R.GetChildRows("Account")
             html.Append("<div class='form-group row'><Label Class='col-sm-5 col-form-label'>" & aR("name").ToString & " " & aR("mask").ToString & "</label><div class='col-sm-7'> <input id='txtPlaidAccount" & aR("id") & "' name='txtPlaidAccount" & aR("id") & "' class='form-control' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pSendWyre Mask") & "' value='" & aR("maskCustom").ToString & "' /> </div></div>")
@@ -573,14 +573,14 @@ Public Class siteAccounts
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Connector") & ":</label><div class='col-sm-9'><select id='cboExchange' name='cboExchange' onChange='getProfileBankAccounts(""" & ReqParams("id") & """); cboExchangeChange(); accountsEditProp()' class='form-control'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "none") & "</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Connector") & ":</label><div class='col-sm-9'><select id='cboExchange' name='cboExchange' onChange='getProfileBankAccounts(""" & ReqParams("id") & """); cboExchangeChange(); accountsEditProp()' class='form-control req'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "none") & "</option>")
         html.Append("<option value='1' " & If(exchangeID = eExchangeType.Binance, " selected='selected' ", "") & ">Binance</Option>")
         html.Append("<option value='7' " & If(exchangeID = eExchangeType.BinanceJE, " selected='selected' ", "") & ">Binance Jersey</Option>")
         html.Append("<option value='2' " & If(exchangeID = eExchangeType.Coinbase, " selected='selected' ", "") & ">Coinbase</Option>")
         html.Append("<option value='3' " & If(exchangeID = eExchangeType.SendWyre, " selected='selected' ", "") & ">SendWyre</Option>")
         'html.Append("<option value='5' " & If(R("exchangeID").ToString = "5", " selected='selected' ", "") & ">SendWyre External</Option>")
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='' value='" & If(Val(ReqParams("clonefromid")) > 0, "", R("name").ToString) & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & "</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control req' placeholder='' value='" & If(Val(ReqParams("clonefromid")) > 0, "", R("name").ToString) & "' /> </div></div>")
         Dim onChange As String = If(R("exchangeID").ToString = "5", " onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' ", "")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Proxy") & ":</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' class='mr-2' onclick='profTestProxy(this,""cboProxy"")' " & onChange & " data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "Test") & "</span></a>" & proxyDD.ToString & "</div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "API Key") & ":</label><div class='col-sm-9'>
@@ -901,7 +901,7 @@ Public Class siteAccounts
         'html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Account Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & appName & ":</label><div class='col-sm-9'>
             <div class='d-flex'>
-            <select id='cboApp' name='cboApp' class='form-control' onchange='cboAppChange()' " & readOnlyMode & "><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "None") & "</option>")
+            <select id='cboApp' name='cboApp' class='form-control req' onchange='cboAppChange()' " & readOnlyMode & "><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "None") & "</option>")
         For Each aR In SessionBasket.Apps.Select(whereClause)
             If mode = "accountW" Then
                 Dim name As String
@@ -939,13 +939,13 @@ Public Class siteAccounts
         '    Next
         '    html.Append("</select></div></div>")
         'End If
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & ":</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pAccount Name") & "' value='" & W.Name & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & ":</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control req' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pAccount Name") & "' value='" & W.Name & "' /> </div></div>")
         If W.Type = eAccountType.StorageWallet AndAlso (W.ID <= 0 OrElse W.PrivateKeyID <> "") Then
             html.Append("<input type='hidden' id='chkBalance' name='chkBalance' value='1'/>")
             html.Append("<div class='form-group row rowEarnIntr'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Earn Interest") & ":</label>")
             html.Append("<div class='col-sm-9'>")
             'html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' onChange='walletAutoEarn()' name='chkInvest' value='1'" & If(W.AutoInvest, " checked='checked' ", "") & "/><label for='chkInvest'></label></div>")
-            html.Append("   <select id='cboInterest' name='cboInterest' class='form-control' onchange='walletAutoEarn()'>")
+            html.Append("   <select id='cboInterest' name='cboInterest' class='form-control req' onchange='walletAutoEarn()'>")
             html.Append("       <option value ='' disabled " & If(W.ID = -1, " selected ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
             html.Append("       <option value ='0'" & If(W.ID > 0 AndAlso Not W.AutoInvest, " selected ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "No") & "</option>")
             html.Append("       <option value ='1'" & If(W.ID > 0 AndAlso W.AutoInvest, " selected ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Yes") & "</option></select>")
