@@ -980,7 +980,7 @@ Public Class siteProfiles
             If rows.Count > 0 Then
                 params.Add(New SqlParameter("@versionStamp", rows(0).Item("timeStamp")))
             Else
-                params.Add(New SqlParameter("@versionStamp", DBNull.Value))r
+                params.Add(New SqlParameter("@versionStamp", DBNull.Value))
             End If
 
             params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
