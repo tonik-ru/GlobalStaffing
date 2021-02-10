@@ -389,7 +389,7 @@
             document.getElementById("txtSecretKey").value = '< '+ langdict.gl_New.toUpperCase() +' >';
         }
         function markExistingWallet(box) {
-            overlayBoxInnerPopup("<p class='text-center'>"+ langdict.gl_enterPrivateKey +"</p> <input id='importWKey' class='form-control s__2 text-center mt-4 mb-4' style='width:100%;' placeholder='"+ langdict.gl_PrivateKey +"' />" + "<div class='profileNewBankAction'><button id='lnkSave' class='btn btn-primary round btn-wide' onclick='importWKey()'>"+ langdict.gl_Done +"</button></div>", langdict.gl_PrivateKey, false, 260, true);
+            overlayBoxInnerPopup("<p class='text-center'>"+ langdict.gl_enterPrivateKey +"</p> <input id='importWKey' class='form-control s__2 text-center mt-4 mb-4' style='width:100%;' placeholder='"+ langdict.gl_PrivateKey +"' />" + "<div class='profileNewBankAction'><button id='lnkSave' class='btn btn-primary round btn-wide' onclick='importWKey()'>"+ langdict.gl_Done +"</button></div>", langdict.gl_PrivateKey, false, 260, false, "bottom");
         }
         function importWKey() {
             var keyi = document.getElementById("importWKey");
@@ -591,6 +591,13 @@
             var cboCoin = document.getElementById("cboCoin");
             let cboRecreate = x0("#cboRecreate");
             let chkReplenish = x0("#chkReplenish");
+            let el_cboCoinCM = x0(".gsContextMenu[data-update='cboCoin']");
+            let el_cboNetworkCM = x0(".gsContextMenu[data-update='cboNetwork']");
+            let el_butImportWallet = x0("#butImportWallet");
+            let isNew = false;
+            if (el_butImportWallet) {
+                isNew = true;
+            }
 
             if (cboExchange) {
                 let cboLockedR = x0(".cboLocked");
@@ -618,6 +625,16 @@
                         autpRepRow.classList.remove("disabled");
                     }
                 }
+
+                if (!isNew && cboCoin.value != "") {
+                    el_cboCoinCM.classList.add("disabled");
+                    cboCoin.setAttribute("readonly", "readonly");
+                    if (el_cboNetworkCM) {
+                        el_cboNetworkCM.classList.add("disabled");
+                        x0("#cboNetwork").setAttribute("readonly", "readonly");
+                    }
+                }
+
             }
             if (cboRecreate) {
                 let floatWarning = x0("#floatWarning");

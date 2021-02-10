@@ -736,8 +736,8 @@ function profilesEditXtra(x) {
     var cboType = document.getElementById("cboType");
     var txtWallet = document.getElementById("txtWallet");
     var cboCoin = document.getElementById("cboCoin");
-    var el_cboCoinCM = x0(".gsContextMenu[data-update='cboCoin']");
-    var el_cboNetworkCM = x0(".gsContextMenu[data-update='cboNetwork']");
+    let el_cboCoinCM = x0(".gsContextMenu[data-update='cboCoin']");
+    let el_cboNetworkCM = x0(".gsContextMenu[data-update='cboNetwork']");
     let cboAnonymous = document.getElementById("cboAnonymous");
     let exDelay = document.getElementById("txtExchangeDelay");
     let exSplit = document.getElementById("txtExchangeSplit");
@@ -6998,6 +6998,34 @@ function searchAdvanced(element) {
         }
     });
 }
+
+/* SHARED PAGES SCRIPTS */
+function profileNetworkGet(el) {
+    let coin = el.value;
+    executePost({
+        send: [{ action: "profilesAvailableNetwork", coinCode: coin }],
+        success: [{ "profileNetworkPop": "data" }]
+    });
+}
+
+function profileNetworkPop(data) {
+    let el_cboNetwork = x0("#cboNetwork");
+    if (el_cboNetwork) {
+        el_cboNetwork.innerHTML = "";
+        data.forEach(function (dt) {
+            let select = "";
+            if (dt.Value3 == "True") {
+                el_cboNetwork.value = dt.ID;
+                select = "selected=\"selected\""
+            }
+            el_cboNetwork.insertAdjacentHTML('beforeend', '<option value=' + dt.ID + ' ' + select + '>' + dt.ID + '</option>');
+        });
+        generateContextMenu(el_cboNetwork);
+    }
+}
+/* SHARED END PAGES SCRIPTS */
+
+/* MISC SCRIPTS */
 
 function autocompleteActions() {
     try {

@@ -184,31 +184,7 @@
                     cboCoin.selectedIndex = 0;
                 }
             }
-        }
-
-        function profileNetworkGet(el) {
-            let coin = el.value;
-            executePost({
-                send: [{ action: "profilesAvailableNetwork", coinCode: coin }],
-                success: [{ "profileNetworkPop": "data" }]
-            });
-        }
-
-        function profileNetworkPop(data) {
-            let el_cboNetwork = x0("#cboNetwork");
-            if (el_cboNetwork) {
-                el_cboNetwork.innerHTML = "";
-                data.forEach(function (dt) {
-                    let select = "";
-                    if (dt.Value3 == "True") {
-                        el_cboNetwork.value = dt.ID;
-                        select = "selected=\"selected\""
-                    }
-                    el_cboNetwork.insertAdjacentHTML('beforeend', '<option value=' + dt.ID + ' '+ select +'>' + dt.ID + '</option>');
-                });
-                generateContextMenu(el_cboNetwork);
-            }
-        }
+        }        
 
         head.ready(["jquery"], function () {
             $(document).ready(function () {

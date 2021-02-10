@@ -720,7 +720,7 @@ Public Class siteAccounts
             walletButton = "<button id='butPrivateToken' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Copy") & "' type='button' onclick='copyTextToClipboard(this,""" & R("bankID") & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
         ElseIf R("bankID").ToString = "" Then
             walletButton = "<button id='butPrivateToken' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Create a New Wallet") & "' type='button' onclick='markNewWallet(this)' class='btn btn-secondary ml-1 btn-xs'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "New") & "</button>" &
-                "<button id='butPrivateToken' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Import Existing Wallet") & "' type='button' onclick='markExistingWallet(this)' class='btn btn-secondary ml-1 btn-xs'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Import") & "</button>"
+                "<button id='butImportWallet' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Import Existing Wallet") & "' type='button' onclick='markExistingWallet(this)' class='btn btn-secondary ml-1 btn-xs'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Import") & "</button>"
         End If
         Dim primaryAccount As Boolean = R("id") = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.AppID
 
@@ -733,20 +733,32 @@ Public Class siteAccounts
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet Name") & "' value='" & R("Name").ToString & "' /> </div></div>")
 
         If Not primaryAccount Then
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>" &
-            "<div class='d-flex mdb'>" &
-            If(wallet.Contains("..."), "<div class='input_extrabtn'>", "") &
-            If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & R("bankID") & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "View") & "</a>", "") &
-            "<input type='text' id='cboBank' name='cboBank' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletAddress") & "' class='form-control mr-1" & If(wallet.Contains("..."), " mr-1", "") & " mmb-1' value='" & wallet & "' " & If(wallet.Contains("..."), " readonly='readonly' ", "") & "/>" &
-            If(wallet.Contains("..."), "</div>", "") & "<div class='nowrap text-right'>" & walletButton & "</div>" & "</div></div></div>")
 
-
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Private Key") & ":</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' autocomplete='off' class='form-control' value='' " & If(ID = -1, "readonly='readonly'", "") & " " & If(R("secretKeyID").ToString <> "", "placeholder='< " & LabelMgr.GetText(LabelMgr.eType.Label, "hidden") & " >'", "") & " /> <small class='muted'>*" & LabelMgr.GetText(LabelMgr.eType.Help, "readonlyWalletNote") & "</small> </div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & ":</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' onchange='accountsEditProp()' class='form-control'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
+            Dim coins As String = ""
+            Dim aCoin As String = "Select a Coin"
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & ":</label><div class='col-sm-9'>
+            <select id='cboCoin' name='cboCoin' class='form-control d-none' onchange='accountsEditProp(); profileNetworkGet(this)'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
             For Each coin As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-                html.Append("<option value='" & coin.Key & "' " & If(R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
+                html.Append("<option value='" & coin.Key & "' " & If(newRow = False AndAlso R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
+                coins &= "<span class='gs_cm_item " & If(newRow = False AndAlso R("bankName").ToString = coin.Key, "active", "") & "' value='" & coin.Key & "' " & If(newRow = False AndAlso R("bankName").ToString = coin.Key, " selected='selected' ", "") & "> <span class='p-r' style='top:-2px;'><img style='width:21px; height:21px;' src='/Content/icons/crypto/" & coin.Key.ToLower & ".svg' /><span class='p-r ml-1' style='top:2px;'>" & coin.Key & "</span></span> </span>"
+                If newRow = False AndAlso R("bankName").ToString = coin.Key Then
+                    aCoin = coin.Key
+                End If
             Next
-            html.Append("</select></div></div>")
+            html.Append("</select>")
+            html.Append("       <div class='gsContextMenu tiny w100' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboCoin'>
+                                <span>" & aCoin & "</span>
+                                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
+                                    " & coins & "
+                                </div>
+                            </div>")
+            html.Append("</div></div>")
+
+            'html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & ":</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' onchange='accountsEditProp(); profileNetworkGet(this)' class='form-control'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
+            'For Each coin As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+            '    html.Append("<option value='" & coin.Key & "' " & If(newRow, "", If(R("bankName").ToString = coin.Key, " selected='selected' ", "")) & " >" & coin.Key & "</Option>") ' " & If(R("bankName").ToString = coin.Key, " selected='selected' ", "") &
+            'Next
+            'html.Append("</select></div></div>")
 
             html.Append("<div class='form-group row cboNetworkRow'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Network") & ":</label><div class='col-sm-9'>
                 <select id='cboNetwork' name='cboNetwork' class='form-control d-none'>")
@@ -761,6 +773,18 @@ Public Class siteAccounts
             html.Append("           </div>
                             </div>")
             html.Append("</div></div>")
+
+
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>" &
+            "<div class='d-flex mdb'>" &
+            If(wallet.Contains("..."), "<div class='input_extrabtn'>", "") &
+            If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & R("bankID") & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>" & LabelMgr.GetText(LabelMgr.eType.Label, "View") & "</a>", "") &
+            "<input type='text' id='cboBank' name='cboBank' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletAddress") & "' class='form-control mr-1" & If(wallet.Contains("..."), " mr-1", "") & " mmb-1' value='" & wallet & "' " & If(wallet.Contains("..."), " readonly='readonly' ", "") & "/>" &
+            If(wallet.Contains("..."), "</div>", "") & "<div class='nowrap text-right'>" & walletButton & "</div>" & "</div></div></div>")
+
+
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Private Key") & ":</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' autocomplete='off' class='form-control' value='' " & If(ID = -1, "readonly='readonly'", "") & " " & If(R("secretKeyID").ToString <> "", "placeholder='< " & LabelMgr.GetText(LabelMgr.eType.Label, "hidden") & " >'", "") & " /> <small class='muted'>*" & LabelMgr.GetText(LabelMgr.eType.Help, "readonlyWalletNote") & "</small> </div></div>")
+
         Else
             html.Append("<input type='hidden' id='cboCoin' name='cboCoin' value='" & R("bankName").ToString & "' />")
             html.Append("<input type='hidden' id='cboNetwork' name='cboNetwork' value='" & R("network").ToString & "' />")
