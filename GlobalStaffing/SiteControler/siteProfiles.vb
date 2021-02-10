@@ -192,7 +192,7 @@ Public Class siteProfiles
                 <select id='cboNetwork' name='cboNetwork' class='form-control d-none'>")
         If Profile.PreferredNetwork <> "" Then
             Dim N = SessionBasket.AvailableNetworks(Profile.toCoinCode).FirstOrDefault(Function(x) x.ID = Profile.PreferredNetwork)
-            html.Append("<option value='" & N.ID & "'>" & N.Value & "</option>")
+            html.Append("<option value='" & N.ID & "' selected>" & N.Value & "</option>")
         End If
         html.Append("</select>")
         html.Append("       <div class='gsContextMenu tiny w100' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboNetwork'>
