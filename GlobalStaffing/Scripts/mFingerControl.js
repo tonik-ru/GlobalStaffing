@@ -89,9 +89,14 @@
         let allowSwipe;
 
         document.addEventListener('touchend', onTouchEnd, { passive: true });
-
+        
         function onTouchEnd() {
             body.classList.remove("dragging");
+            if (/android.*mobile/i.test(window.navigator.userAgent)) {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                }
+            }        
         }
 
         sliderManager.on('panend', function (e) {
