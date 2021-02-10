@@ -15,6 +15,7 @@ Public Class CustomerApp
         signerKeyID = GlobalStaffing.Common.ConvertString(R("signerKeyID"))
         bankID = GlobalStaffing.Common.ConvertString(R("bankID"))
         bankName = GlobalStaffing.Common.ConvertString(R("bankName"))
+        Network = Common.ConvertString(R("network"))
         proxyID = GlobalStaffing.Common.ConvertInteger(R("proxyID"))
         Me.proxy = Proxy
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
@@ -73,6 +74,7 @@ Public Class CustomerApp
     End Property
     Public Property bankID As String
     Public Property bankName As String
+    Public Property Network As String
     Public Property proxyID As Integer
     Public Property proxy As String
     Public Property createDate As DateTime

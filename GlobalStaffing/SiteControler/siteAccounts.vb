@@ -747,8 +747,23 @@ Public Class siteAccounts
                 html.Append("<option value='" & coin.Key & "' " & If(R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
             Next
             html.Append("</select></div></div>")
+
+            html.Append("<div class='form-group row cboNetworkRow'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Network") & ":</label><div class='col-sm-9'>
+                <select id='cboNetwork' name='cboNetwork' class='form-control d-none'>")
+            If R("network").ToString <> "" Then
+                Dim N = SessionBasket.AvailableNetworks(R("bankName").ToString).FirstOrDefault(Function(x) x.ID = R("network").ToString)
+                html.Append("<option value='" & N.ID & "' selected>" & N.Value & "</option>")
+            End If
+            html.Append("</select>")
+            html.Append("       <div class='gsContextMenu tiny w100' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboNetwork'>
+                                <span></span>
+                                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
+            html.Append("           </div>
+                            </div>")
+            html.Append("</div></div>")
         Else
             html.Append("<input type='hidden' id='cboCoin' name='cboCoin' value='" & R("bankName").ToString & "' />")
+            html.Append("<input type='hidden' id='cboNetwork' name='cboNetwork' value='" & R("network").ToString & "' />")
         End If
 
         html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Floating Wallet") & ": <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "floatingWalletNote") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Floating Wallet") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
@@ -1282,6 +1297,7 @@ Public Class siteAccounts
         Dim txtSecretKey = Common.ConvertString(ReqParams("txtSecretKey")).Trim
         Dim cboBank = Common.ConvertString(ReqParams("cboBank")).Trim
         Dim cboCoin = Common.ConvertString(ReqParams("cboCoin"))
+        Dim network = Common.ConvertString(ReqParams("cboNetwork"))
         Dim cboProxy = Common.ConvertString(ReqParams("cboProxy"))
         Dim txtAppName = Common.ConvertString(ReqParams("txtAppName"))
         Dim autoReplenish = Val(ReqParams("chkReplenish"))
@@ -1323,7 +1339,17 @@ Public Class siteAccounts
 
             If mode = "wallet" Then
                 If newRow AndAlso cboBank = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletRequired")})
-                If newRow AndAlso cboBank <> "< NEW >" AndAlso Common.isValidCoinAddress(cboCoin, cboBank) = False Then errors.Add(New DataItem With {.ID = "cboBank", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletInvalid")})
+                If newRow AndAlso cboBank <> "< NEW >" Then
+                    If network <> "" Then
+                        Dim n = SessionBasket.AvailableNetworks(cboCoin).FirstOrDefault(Function(x) x.ID = network)
+                        If Regex.IsMatch(cboBank, n.Value2) = False Then
+                            errors.Add(New DataItem With {.ID = "cboBank", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletInvalid")})
+                        End If
+                    ElseIf Common.isValidCoinAddress(cboCoin, cboBank) = False Then
+                        errors.Add(New DataItem With {.ID = "cboBank", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletInvalid")})
+                    End If
+                End If
+
                 If newRow AndAlso txtSecretKey <> "" AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank & "' and id <> " & ID & " and bankName = '" & cboCoin & "'").Count > 0 Then
                     errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletExists")})
                 ElseIf newRow AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank & "' and id <> " & ID & " and bankname = '" & cboCoin & "'").Count > 0 Then
@@ -1446,6 +1472,8 @@ Public Class siteAccounts
                 params.Add(New SqlParameter("@BankID", cboBank))
             End If
             If BankName.Trim <> "" Then params.Add(New SqlParameter("@BankName", BankName))
+            If network <> "" Then params.Add(New SqlParameter("@network", network))
+
             If mode = "debit" Then
                 If cardExternalID <> "" Then params.Add(New SqlParameter("@cardExternalID", cardExternalID))
                 params.Add(New SqlParameter("@autoReplenish", autoReplenish))
@@ -1461,79 +1489,78 @@ Public Class siteAccounts
                 params.Add(New SqlParameter("@tag", txtTag))
             End If
 
-
             If Val(cboProxy) > 0 Then params.Add(New SqlParameter("@ProxyID", Val(cboProxy)))
 
-            If cboLocked > 0 Then
-                params.Add(New SqlParameter("@locked", 1))
-                params.Add(New SqlParameter("@lockedType", cboLocked))
-            ElseIf mode = "app" Then
-                params.Add(New SqlParameter("@locked", 0))
-                params.Add(New SqlParameter("@lockedType", 0))
-            End If
-
-            Try
-                DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
-            Catch ex As Exception
-                If ex.ToString.Contains("Profile exists from selected app") Then
-                    Throw New Exception("Profile attached to selected app")
-                ElseIf ex.ToString.Contains("Account exists from selected app") Then
-                    Throw New Exception("Account attached to selected app")
-                ElseIf ex.ToString.Contains("Recurring Deposit exists from selected app") Then
-                    Throw New Exception("Recurring Deposit attached to selected app")
-                Else
-                    Throw
+                If cboLocked > 0 Then
+                    params.Add(New SqlParameter("@locked", 1))
+                    params.Add(New SqlParameter("@lockedType", cboLocked))
+                ElseIf mode = "app" Then
+                    params.Add(New SqlParameter("@locked", 0))
+                    params.Add(New SqlParameter("@lockedType", 0))
                 End If
-            End Try
-            ID = DT.Rows(0).Item("id") 'refresh if new record
 
-            SessionBasket.Apps = Nothing
-
-            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-            If Not Delete Then 'not delete
-                DT = SessionBasket.Apps
-                Dim rows = DT.Select("id=" & ID)
-                If rows.Count > 0 Then
-                    If mode = "app" Then
-                        res.Content = New StringContent(BuildAppRow(rows(0), True))
-                    ElseIf mode = "debit" Then
-                        res.Content = New StringContent(BuildDebitRow(rows(0), True))
+                Try
+                    DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+                Catch ex As Exception
+                    If ex.ToString.Contains("Profile exists from selected app") Then
+                        Throw New Exception("Profile attached to selected app")
+                    ElseIf ex.ToString.Contains("Account exists from selected app") Then
+                        Throw New Exception("Account attached to selected app")
+                    ElseIf ex.ToString.Contains("Recurring Deposit exists from selected app") Then
+                        Throw New Exception("Recurring Deposit attached to selected app")
                     Else
-                        res.Content = New StringContent(BuildWalletRow(rows(0), True))
+                        Throw
                     End If
+                End Try
+                ID = DT.Rows(0).Item("id") 'refresh if new record
 
-                    SessionBasket.Profiles = Nothing
-                    SessionBasket.DepositSchedule = Nothing
+                SessionBasket.Apps = Nothing
+
+                Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+                If Not Delete Then 'not delete
+                    DT = SessionBasket.Apps
+                    Dim rows = DT.Select("id=" & ID)
+                    If rows.Count > 0 Then
+                        If mode = "app" Then
+                            res.Content = New StringContent(BuildAppRow(rows(0), True))
+                        ElseIf mode = "debit" Then
+                            res.Content = New StringContent(BuildDebitRow(rows(0), True))
+                        Else
+                            res.Content = New StringContent(BuildWalletRow(rows(0), True))
+                        End If
+
+                        SessionBasket.Profiles = Nothing
+                        SessionBasket.DepositSchedule = Nothing
+                    End If
                 End If
-            End If
 
-            If Delete AndAlso String.IsNullOrEmpty(extKey) = False Then
-                Dim vault As New DataManager(Nothing) With {
+                If Delete AndAlso String.IsNullOrEmpty(extKey) = False Then
+                    Dim vault As New DataManager(Nothing) With {
                         .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                         .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                         .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-                If ID > 0 Then
-                    vault.RemoveData(New StorageKey(extKey))
+                    If ID > 0 Then
+                        vault.RemoveData(New StorageKey(extKey))
+                    End If
                 End If
-            End If
 
-            If newRow Then
-                Dim Entity As String = ""
-                If mode = "app" Then
-                    Entity = "App"
-                ElseIf mode = "wallet" Then
-                    Entity = "Storage Wallet"
-                ElseIf mode = "debit" Then
-                    Entity = "Debit Card"
-                Else
-                    Entity = "unknown"
+                If newRow Then
+                    Dim Entity As String = ""
+                    If mode = "app" Then
+                        Entity = "App"
+                    ElseIf mode = "wallet" Then
+                        Entity = "Storage Wallet"
+                    ElseIf mode = "debit" Then
+                        Entity = "Debit Card"
+                    Else
+                        Entity = "unknown"
+                    End If
+                    Notifications.SendNewEntityNotification(Entity, txtAppName)
                 End If
-                Notifications.SendNewEntityNotification(Entity, txtAppName)
-            End If
-            Return res
-        Else
-            Dim js As New Script.Serialization.JavaScriptSerializer()
+                Return res
+            Else
+                Dim js As New Script.Serialization.JavaScriptSerializer()
             js.RecursionLimit = 500
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
