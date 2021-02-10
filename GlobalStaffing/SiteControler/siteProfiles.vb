@@ -973,14 +973,14 @@ Public Class siteProfiles
             params.Add(New SqlParameter("@accountingCompanySale", accountingCompanySale))
             params.Add(New SqlParameter("@accountingCompanySaleProxyID", accountingCompanySaleProxyID))
             params.Add(New SqlParameter("@incomingCategoryID", incomingCategoryID))
-            params.Add(New SqlParameter("@preferredNetwork", network))
+            If String.IsNullOrEmpty(network) = False Then params.Add(New SqlParameter("@preferredNetwork", network))
 
             DT = SessionBasket.Profiles
             Dim rows As DataRow() = DT.Select("id=" & Id)
             If rows.Count > 0 Then
                 params.Add(New SqlParameter("@versionStamp", rows(0).Item("timeStamp")))
             Else
-                params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+                params.Add(New SqlParameter("@versionStamp", DBNull.Value))r
             End If
 
             params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
