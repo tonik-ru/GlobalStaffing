@@ -227,10 +227,19 @@ var overlayBox = {
         }
 
         if (settings.renderInForm == false) {
-            $('body').append(overlay + overlaybox);
+            //$('body').append(overlay + overlaybox);
+            body.insertAdjacentHTML("beforeend", overlay + overlaybox);
         } else {
-            $('#Form').append(overlay + overlaybox);
+            //$('#Form').append(overlay + overlaybox);
+            document.getElementById("Form").insertAdjacentHTML("beforeend", overlay + overlaybox);
         }
+
+        catchEnterKey(true);
+        qTipLoad();
+        gsContextMenuClose();
+        fancyScroll();
+        formatCurrency();
+        activeLoad();
 
         if (settings.format === "full") {
             $('.OverlayBoxWrapper').addClass('full');
@@ -339,6 +348,7 @@ var overlayBox = {
 
             if (typeof winScr != "undefined") {
                 $(window).scrollTop(winScr);
+                debugger
             }
 
             catchEnterKey(false);
@@ -356,14 +366,7 @@ var overlayBox = {
         $('.CloseOverlayBoxLink').click(function (event) {
             event.preventDefault();
             overlayBoxClose();
-        });
-
-        catchEnterKey(true);
-        qTipLoad();
-        gsContextMenuClose();
-        fancyScroll();
-        formatCurrency();
-        activeLoad();
+        });       
 
     },
     setsize: function (width) {
@@ -387,7 +390,7 @@ var overlayBox = {
         } else {
             extraTop = 37;
         }
-        
+
         /* If OverlayBox is in popup mode, not full screen - format */
         if (settings.format == "popup" || (((settings.format != "mobilefull" && settings.format != "full") && isMobile) || settings.format == "mobilefull" && !isMobile)) {
             /* If Resize is NOT allowed */

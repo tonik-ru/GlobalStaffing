@@ -187,21 +187,20 @@ Public Class siteProfiles
         html.Append("</select></div></div>")
 
 
-        If newRow OrElse Profile.PreferredNetwork <> "" Then
-            html.Append("<div class='form-group row cboNetworkRow'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Network") & ":</label><div class='col-sm-9'>
+
+        html.Append("<div class='form-group row cboNetworkRow'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Network") & ":</label><div class='col-sm-9'>
                 <select id='cboNetwork' name='cboNetwork' class='form-control d-none'>")
-            If Profile.PreferredNetwork <> "" Then
-                Dim N = SessionBasket.AvailableNetworks(Profile.toCoinCode).FirstOrDefault(Function(x) x.ID = Profile.PreferredNetwork)
-                html.Append("<option value='" & N.ID & "'>" & N.Value & "</option>")
-            End If
-            html.Append("</select>")
-            html.Append("       <div class='gsContextMenu tiny w100' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboNetwork'>
-                                <span></span>
-                                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                </div>
-                            </div>")
-            html.Append("</div></div>")
+        If Profile.PreferredNetwork <> "" Then
+            Dim N = SessionBasket.AvailableNetworks(Profile.toCoinCode).FirstOrDefault(Function(x) x.ID = Profile.PreferredNetwork)
+            html.Append("<option value='" & N.ID & "'>" & N.Value & "</option>")
         End If
+        html.Append("</select>")
+        html.Append("       <div class='gsContextMenu tiny w100' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboNetwork'>
+                                <span></span>
+                                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
+        html.Append("           </div>
+                            </div>")
+        html.Append("</div></div>")
 
 
 

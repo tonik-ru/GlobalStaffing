@@ -737,6 +737,7 @@ function profilesEditXtra(x) {
     var txtWallet = document.getElementById("txtWallet");
     var cboCoin = document.getElementById("cboCoin");
     var el_cboCoinCM = x0(".gsContextMenu[data-update='cboCoin']");
+    var el_cboNetworkCM = x0(".gsContextMenu[data-update='cboNetwork']");
     let cboAnonymous = document.getElementById("cboAnonymous");
     let exDelay = document.getElementById("txtExchangeDelay");
     let exSplit = document.getElementById("txtExchangeSplit");
@@ -753,9 +754,12 @@ function profilesEditXtra(x) {
         }
     }
 
-    
-    if (el_cboCoinCM && cboCoin.value != "") {
+    if (el_cboCoinCM && cboCoin.value != "" && x == "") {
         el_cboCoinCM.classList.add("disabled");
+        if (el_cboNetworkCM) {
+            el_cboNetworkCM.classList.add("disabled");
+            x0("#cboNetwork").setAttribute("disabled", "disabled");
+        }
     }
 
     if (cboType) {
@@ -765,7 +769,7 @@ function profilesEditXtra(x) {
             let cboDynamicWallet = x0("#cboDynamicWallet");
 
             if (selType == "1") {
-                if (clicked != "") {
+                if (typeof clicked == "object" && clicked.id == "cboType") {
                     if (cboDynamicWallet) {
                         if (cboDynamicWallet.value == "1") {
                             txtWallet.setAttribute("placeholder", "< " + langdict.gl_pWalletDynamic +" >");
@@ -5667,7 +5671,6 @@ function formatCurrency() {
 
 function activeLoad() {
     /* triggers on any page load, postback end and popup open */
-
     let df = x(Selector.DATAFLY);
     let du = x(Selector.DATAUPDATE);
     let dcb = x(Selector.DATACB);
@@ -5687,6 +5690,11 @@ function activeLoad() {
                         duList.setAttribute("selected", "selected");
                         if (dupdate.getAttribute("data-keeplabel") == null) {
                             dupdate.getElementsByTagName("span")[0].innerHTML = duList.innerHTML;
+                        }
+                    } else if (dupdate.querySelectorAll(".gs_cm_item").length <= 0) {
+                        dupdate.querySelector(".gs_cmw").insertAdjacentHTML('beforeend', '<span class="gs_cm_item active" value="' + uVal + '" selected="selected">' + uVal +'</span>');
+                        if (dupdate.getAttribute("data-keeplabel") == null) {
+                            dupdate.getElementsByTagName("span")[0].innerHTML = uVal;
                         }
                     }
                 }
@@ -5978,12 +5986,12 @@ head.ready(["jquery"], function () {
 
 });
 /* Document Ready End */
-document.addEventListener('ajaxComplete', function (e) {
-    setTimeout(function () {
-        qTipLoad();
-        activeLoad();
-    }, 300);
-});
+//document.addEventListener('ajaxComplete', function (e) {
+//    setTimeout(function () {
+//        qTipLoad();
+//        activeLoad();
+//    }, 300);
+//});
 
 
 window.onbeforeunload = function () {
