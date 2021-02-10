@@ -730,14 +730,14 @@ Public Class siteAccounts
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet Name") & "' value='" & R("Name").ToString & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control req' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet Name") & "' value='" & R("Name").ToString & "' /> </div></div>")
 
         If Not primaryAccount Then
 
             Dim coins As String = ""
             Dim aCoin As String = "Select a Coin"
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & ":</label><div class='col-sm-9'>
-            <select id='cboCoin' name='cboCoin' class='form-control d-none' onchange='accountsEditProp(); profileNetworkGet(this)'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
+            <select id='cboCoin' name='cboCoin' class='form-control d-none req' onchange='accountsEditProp(); profileNetworkGet(this)'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
             For Each coin As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
                 html.Append("<option value='" & coin.Key & "' " & If(newRow = False AndAlso R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
                 coins &= "<span class='gs_cm_item " & If(newRow = False AndAlso R("bankName").ToString = coin.Key, "active", "") & "' value='" & coin.Key & "' " & If(newRow = False AndAlso R("bankName").ToString = coin.Key, " selected='selected' ", "") & "> <span class='p-r' style='top:-2px;'><img style='width:21px; height:21px;' src='/Content/icons/crypto/" & coin.Key.ToLower & ".svg' /><span class='p-r ml-1' style='top:2px;'>" & coin.Key & "</span></span> </span>"
@@ -761,7 +761,7 @@ Public Class siteAccounts
             'html.Append("</select></div></div>")
 
             html.Append("<div class='form-group row cboNetworkRow'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Network") & ":</label><div class='col-sm-9'>
-                <select id='cboNetwork' name='cboNetwork' class='form-control d-none'>")
+                <select id='cboNetwork' name='cboNetwork' class='form-control d-none req'>")
             If R("network").ToString <> "" Then
                 Dim N = SessionBasket.AvailableNetworks(R("bankName").ToString).FirstOrDefault(Function(x) x.ID = R("network").ToString)
                 html.Append("<option value='" & N.ID & "' selected>" & N.Value & "</option>")

@@ -523,111 +523,113 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
     var pos = document.querySelector("table.editing tbody");
 
     if (frm) {
-        document.forms[formID].querySelectorAll(".form-control").forEach((el) => el.classList.remove("error"));
-        head.ready(["jquery"], function () {
-            $.ajax({
-                type: "POST",
-                url: "/api/Site/" + action +"?id=" + id,
-                data: $(document.forms[formID]).serialize(),
-                beforeSend: function () {
-                    if (popup) {
-                        $(popup).append(popupLoading);
-                    }
-                },
-                success: function (data) {
-                    /* redirect back to a previous page also get rowid if present */
-                    var rowID = "";
-                    if (typeof data == "string" && data.match(/data-rowid="(\d+)/)) {
-                        rowID = data.match(/data-rowid="(\d+)/)[1];
-                    }
-                    if (redirect != "") {
-                        loading ? loading.classList.add("visible") : void 0;
-                        window.location.replace(redirect + rowID);
-                        return true;
-                    }
-
-                    /* reopen previous popup */
-                    var popLoad = "";
-                    if (popup) {
-                        popLoad = popup.querySelector(".loadingAnimation");
-                    }
-                    var r = false;
-
-                    if (chainFunctionCall != "undefined" && chainFunctionCall != null && chainFunctionCall != "null" && chainFunctionCall != "") {
-                        //chainFunctionCall opens additional popup | scheduled deposits links add
-                        execute({ dataF: chainFunctionCall });
-
-                        //eval(chainFunctionCall.replace(/~/g, '"'));
-                        if (popLoad != "") {
-                            popLoad.remove();
+        frm.querySelectorAll(".form-control").forEach((el) => el.classList.remove("error"));
+        if (validateForm(frm)) {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/" + action +"?id=" + id,
+                    data: $(document.forms[formID]).serialize(),
+                    beforeSend: function () {
+                        if (popup) {
+                            $(popup).append(popupLoading);
                         }
-                        r = true;
-                    }
-
-                    if (isNew) {
-                        if ($(".missingDataMessage:visible").length > 0 && !r) {
-                            window.location.reload();
+                    },
+                    success: function (data) {
+                        /* redirect back to a previous page also get rowid if present */
+                        var rowID = "";
+                        if (typeof data == "string" && data.match(/data-rowid="(\d+)/)) {
+                            rowID = data.match(/data-rowid="(\d+)/)[1];
+                        }
+                        if (redirect != "") {
+                            loading ? loading.classList.add("visible") : void 0;
+                            window.location.replace(redirect + rowID);
                             return true;
                         }
-                    }
 
-                    if (data != null && data[0] != undefined && data[0].ID != undefined) {
-                        popIt("message", "success", "400", data[0].Value, data[0].Value2);
-                        return true;
-                    }
-
-                    if (action && action == "2fa") {
-                        popIt("message", "success", 400, langdict.gl_2faRestarted);
-                        return true;
-                    }
-
-                    /* accounts id */
-                    if (id.toString().endsWith("-1")) {
-                        id = "-1";
-                    }
-                    
-                    if (isGrid && !r) {
-                        if (id != null && id != "null" && id != -1 && id != "-1") {
-                            var trOrig = document.querySelector(".gridRow.editing");
-                            if (trOrig) {
-                                trOrig.innerHTML = data;
-                                flashRow(trOrig);
-                            }
-                        } else {
-                            if (pos) {
-                                let ch = pos.innerHTML;
-                                pos.innerHTML = data + ch;
-                            } else {
-                                window.location.reload();
-                            }
-                        }
-                    }
-                    if (!r) {
-                        var runAfter = document.querySelector("[data-runafter]");
-                        if (runAfter && runAfter.checked) {
-                            eval(runAfter.getAttribute("data-runafter"));
-                        }
-                        if (popLoad != "") {
-                            popLoad.remove();
-                        }
+                        /* reopen previous popup */
+                        var popLoad = "";
                         if (popup) {
-                            overlayBox.setsize();
-                            overlayBoxClose();
+                            popLoad = popup.querySelector(".loadingAnimation");
                         }
+                        var r = false;
+
+                        if (chainFunctionCall != "undefined" && chainFunctionCall != null && chainFunctionCall != "null" && chainFunctionCall != "") {
+                            //chainFunctionCall opens additional popup | scheduled deposits links add
+                            execute({ dataF: chainFunctionCall });
+
+                            //eval(chainFunctionCall.replace(/~/g, '"'));
+                            if (popLoad != "") {
+                                popLoad.remove();
+                            }
+                            r = true;
+                        }
+
+                        if (isNew) {
+                            if ($(".missingDataMessage:visible").length > 0 && !r) {
+                                window.location.reload();
+                                return true;
+                            }
+                        }
+
+                        if (data != null && data[0] != undefined && data[0].ID != undefined) {
+                            popIt("message", "success", "400", data[0].Value, data[0].Value2);
+                            return true;
+                        }
+
+                        if (action && action == "2fa") {
+                            popIt("message", "success", 400, langdict.gl_2faRestarted);
+                            return true;
+                        }
+
+                        /* accounts id */
+                        if (id.toString().endsWith("-1")) {
+                            id = "-1";
+                        }
+                    
+                        if (isGrid && !r) {
+                            if (id != null && id != "null" && id != -1 && id != "-1") {
+                                var trOrig = document.querySelector(".gridRow.editing");
+                                if (trOrig) {
+                                    trOrig.innerHTML = data;
+                                    flashRow(trOrig);
+                                }
+                            } else {
+                                if (pos) {
+                                    let ch = pos.innerHTML;
+                                    pos.innerHTML = data + ch;
+                                } else {
+                                    window.location.reload();
+                                }
+                            }
+                        }
+                        if (!r) {
+                            var runAfter = document.querySelector("[data-runafter]");
+                            if (runAfter && runAfter.checked) {
+                                eval(runAfter.getAttribute("data-runafter"));
+                            }
+                            if (popLoad != "") {
+                                popLoad.remove();
+                            }
+                            if (popup) {
+                                overlayBox.setsize();
+                                overlayBoxClose();
+                            }
+                        }
+                        qTipLoad();
+                    },
+                    error: function (data) {
+                        if (popup && popup.querySelector(".loadingAnimation")) {
+                            popup.querySelector(".loadingAnimation").remove();
+                        }
+                        //ajaxErrorMulti(data, true);
+                        paErrorResponse(data, this, passArgs);
+                        return false;
+                        overlayBox.setsize();
                     }
-                    qTipLoad();
-                },
-                error: function (data) {
-                    if (popup && popup.querySelector(".loadingAnimation")) {
-                        popup.querySelector(".loadingAnimation").remove();
-                    }
-                    //ajaxErrorMulti(data, true);
-                    paErrorResponse(data, this, passArgs);
-                    return false;
-                    overlayBox.setsize();
-                }
+                });
             });
-        });
+        }
     }
 }
 
@@ -3634,6 +3636,11 @@ function validateForm(element) {
                 pass = true;
                 if (req.value == "" && req.getAttribute("readonly") == null && req.getAttribute("disabled") == null) {
                     req.classList.add("error");
+                    let findCM = x0(".gsContextMenu[data-update='" + req.id + "']");
+                    if (findCM) {
+                        findCM.classList.add("req");
+                        findCM.classList.add("error");
+                    }
                     pass = false;
                 } else if (req.type == "checkbox") { /* if html version checkbox */
                     if (req.parentElement.classList.contains("custom-checkbox")) {
