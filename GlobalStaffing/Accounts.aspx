@@ -382,11 +382,25 @@
             }
             overlayBoxInnerPopupClose();
         }
-        function markNewWallet(x) {
-            document.getElementById("cboBank").setAttribute("readonly", "readonly");
-            document.getElementById("cboBank").value = '< '+ langdict.gl_New.toUpperCase() +' >';
-            document.getElementById("txtSecretKey").setAttribute("readonly", "readonly");
-            document.getElementById("txtSecretKey").value = '< '+ langdict.gl_New.toUpperCase() +' >';
+        function markNewWallet(x, cmd) {
+            let el_butPrivateToken = x0("#butPrivateToken");
+            let el_butClearNew = x0("#butClearNew");
+            if (cmd == "new") {
+                el_butPrivateToken.style.display = "none";
+                el_butClearNew.style.display = "";
+                document.getElementById("cboBank").setAttribute("readonly", "readonly");
+                document.getElementById("cboBank").value = '< '+ langdict.gl_New.toUpperCase() +' >';
+                document.getElementById("txtSecretKey").setAttribute("readonly", "readonly");
+                document.getElementById("txtSecretKey").value = '< '+ langdict.gl_New.toUpperCase() +' >';
+            } else if (cmd == "manual") {
+                el_butPrivateToken.style.display = "";
+                el_butClearNew.style.display = "none";
+                document.getElementById("cboBank").removeAttribute("readonly");
+                document.getElementById("cboBank").value = '';
+                document.getElementById("txtSecretKey").removeAttribute("readonly");
+                document.getElementById("txtSecretKey").value = '';
+            }
+            
         }
         function markExistingWallet(box) {
             overlayBoxInnerPopup("<p class='text-center'>"+ langdict.gl_enterPrivateKey +"</p> <input id='importWKey' class='form-control s__2 text-center mt-4 mb-4' style='width:100%;' placeholder='"+ langdict.gl_PrivateKey +"' />" + "<div class='profileNewBankAction'><button id='lnkSave' class='btn btn-primary round btn-wide' onclick='importWKey()'>"+ langdict.gl_Done +"</button></div>", langdict.gl_PrivateKey, false, 260, false, "bottom");

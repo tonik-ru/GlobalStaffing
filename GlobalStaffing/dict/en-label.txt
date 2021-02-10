@@ -36,6 +36,7 @@ Service Fee	Service Fee
 Tax Fee	Tax Fee
 Fee Escrow	Fee Escrow
 Are you sure you want to proceed	Are you sure you want to proceed?
+Clear	Clear
 Clear All	Clear All
 Balance Updated	Balance Updated
 Your new account balance	Your new account balance
@@ -252,6 +253,7 @@ ARDisabled	Auto Replenish Disabled
 Minimal Balance	Minimal Balance
 Replenish Amount	Replenish Amount
 Create a New Wallet	Create a New Wallet
+Enter Wallet Address	Enter Wallet Address
 Import Existing Wallet	Import Existing Wallet
 Floating Wallet	Floating Wallet
 Every XXX days	Every XXX days	
