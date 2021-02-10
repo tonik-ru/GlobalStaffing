@@ -531,6 +531,7 @@
     <Content Include="Scripts\growl\light-theme.min.css" />
     <Content Include="Scripts\hammer.min.js" />
     <Content Include="Scripts\ie-cssvar-poly.min.js" />
+    <Content Include="Scripts\inobounce.js" />
     <Content Include="Scripts\jquery-2.2.4.min.js" />
     <Content Include="Scripts\jquery.qtip.min.js" />
     <Content Include="Scripts\lightgallery\css\lg-transitions.min.css" />
