@@ -1,7 +1,6 @@
 ﻿head.load({ hammer: "/Scripts/hammer.min.js" }, function () {
 
     if (!body.classList.contains("altStyle")) {
-
         function isIos() {
             const userAgent = window.navigator.userAgent.toLowerCase();
             return /iphone|ipad|ipod/.test( userAgent );
@@ -130,9 +129,8 @@
             el_bodyContent.style.webkitTransform  = 'translateX( ' + transformPercentage + '% )';
         }
 
-        sliderManager.on('pan', function( e ) {
+        sliderManager.on('pan', function (e) {
             const matrix = getComputedStyle(el_bodyContent).transform.match(/matrix.*\((.+)\)/)[1].split(',');
-
             if (!allowPanCase(e.additionalEvent)
             || x0('.gsContextMenu.active')
             || x0('.dashAccountsList.reodering')
@@ -190,21 +188,25 @@
                 activeSlide = 0;
             } else if (number > slideCount - 1) {
                 activeSlide = slideCount - 1;
-                event = new CustomEvent("mPage0");
+                //event = new CustomEvent("mPage0");
             } else {
                 activeSlide = number;
-                event = new CustomEvent("TEALoaded");
+                //event = new CustomEvent("TEALoaded");
             }
             
-            let event1 = new CustomEvent("mPageSwipe");
-            event2 = new CustomEvent("mPage-" + activeSlide);
-            document.dispatchEvent(event1);
-            document.dispatchEvent(event2);
             var percentage = -( 100 / slideCount ) * activeSlide;
             var cssText = el_bodyContent.style.cssText.replace(/transform.*?;/, '');
             el_bodyContent.style.cssText = cssText + 'transform: translateX(' + percentage + '%); -webkit-transform: translateX(' + percentage + '%);';
             mPageSwitch(activeSlide, extraTitle, activeSlide !== currentSlide);
             body.classList.remove("dragging");
+
+            requestAnimationFrame(function (timestamp) {
+                let event1 = new CustomEvent("mPageSwipe");
+                event2 = new CustomEvent("mPage-" + activeSlide);
+                document.dispatchEvent(event1);
+                document.dispatchEvent(event2);
+            });
+
 
             //assignPtr();
         };
