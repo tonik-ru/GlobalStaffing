@@ -96,7 +96,7 @@
                             name = R("name").ToString & If(R("description").ToString <> "", " <span class='muted smaller'>" & R("description").ToString & "</span>", "")
                             transactionAmount = FormatCurrency(Val(R("fromAmountFiat").ToString))
 
-                            amount = "<a href='#' onclick='feeDetails(" & R("transactionID") & ")'>" & amount & "</a>"
+                            amount = "<span>" & amount & "</span>"
                         End If
 
                         html.Append("<tr onclick='feeDetails(this, " & R("transactionID") & ")'>
