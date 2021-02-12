@@ -1624,12 +1624,17 @@ function gsContextMenu(element, event, option) {
                 $("body").unbind("click.toggleActiveFunction");
                 //$("body").unbind("resize.contextmenu");
                 $(document).unbind("keydown.gscontext");
-                context.append("<div id='gs_mob_close'></div>");
+                // context.append("<div id='gs_mob_close'></div>");
+                if (isMobile && cb.is('.funds_show')) {
+                    $('.editModuleFooter').hide();
+                }
+                
                 cb.addClass("active");
                 /* fix mobile context menu because of transform change on screen swipes */
                 if (isMobile && !isPopup && opt.includes("in-fixed") == false) {
                    context[0].style.cssText = `left: ${x0('.Settings_content') ? '200' : '100'}vw !important;`;
                 }
+                
                 if (opt.includes("mbar-keep") == false && isMobile) {
                     $('.mBar').hide();
                 }
@@ -2060,6 +2065,9 @@ function gsContextMenu(element, event, option) {
                     (selectclose && (!target.hasClass("gs_cmw") && target.closest(".gs_cmw").length <= 0)) ||
                     (!selectclose && (!target.hasClass("gs_cmw") && target.closest(".gs_cmw").length <= 0 && !target.hasClass("gsSubMenuItem")))
                 )) {
+                    if (isMobile && cb.is('.funds_show')) {
+                        $('.editModuleFooter').show();
+                    }    
                     cb.removeClass("active");
                     $("#gs_mob_close").remove();
                     /* clear - fix mobile context menu because of transform change on screen swipes */

@@ -31,7 +31,23 @@
         }
 
         if (isIos() && !isInStandaloneMode()) {
-            document.body.classList.add('iphone');
+            const deviceHeight = window.screen.height;
+            if (document.documentElement.getBoundingClientRect().height !== window.innerHeight) {
+                if (deviceHeight < 800) {
+                    document.body.classList.add('iphone', 'iphone-sm');
+                } else {
+                    document.body.classList.add('iphone', 'iphone-lg');
+                }
+            }
+            
+            window.addEventListener('resize', function() {
+                if (document.documentElement.getBoundingClientRect().height === window.innerHeight) {
+                    document.body.classList.remove('iphone');
+                } else {
+                    document.body.classList.add('iphone');
+                }
+            });
+    
         }
 
         let isScrolling = false;
@@ -145,6 +161,7 @@
             || (['panleft'].includes(e.additionalEvent) && activeSlide === 0 && e.deltaX > 0)
             || (['panright'].includes(e.additionalEvent) && activeSlide === slideCount - 1 && e.deltaX < 0)
             || (e.type === 'pan' && !e.additionalEvent)
+            || (isIos() && !isInStandaloneMode() && (Math.abs(e.deltaX) < Math.abs(e.deltaY)))
             ) {
                 allowSwipe = false;
                 return;

@@ -1738,7 +1738,9 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     body.rd-m.mobile:not(.altStyle) #contentFrame > div::-webkit-scrollbar { display: none; }
     
     body.rd-m.mobile:not(.altStyle) #contentFrame .bgEl1 { transition: all 0.s ease; -webkit-transition: all 0.5s ease; display: block; position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw; height: 150px; background: var(--header-bg-mobile); }
-    
+    body.iphone.iphone-lg #contentFrame { padding-bottom: 80px;}
+    body.iphone.iphone-sm #contentFrame { padding-bottom: 45px;}
+
     /* Bottom Bar */
     .mBar { position: fixed; bottom: 0; left: 0; z-index: 101; width: 100%; display: block; padding: 15px 20px 15px 20px; background: rgb(255,255,255); background: -moz-linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); background: -webkit-linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); background: linear-gradient(180deg, rgba(255,255,255,0) 8%, rgba(255,255,255,0.8860586470916492) 100%); filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#ffffff",endColorstr="#ffffff",GradientType=1); }
     .mBar_i { margin: 0 auto; display: flex; background: white; border-radius: 50px; box-shadow: 0 2px 40px -12px rgb(7 14 64 / 38%); }
