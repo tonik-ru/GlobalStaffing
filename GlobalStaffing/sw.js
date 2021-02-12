@@ -104,6 +104,6 @@ workbox.routing.registerRoute(
 /* PRECACHE */
 workbox.precaching.precacheAndRoute([
     { url: '/Content/icons/icons.svg', revision: '11.362' },
-    { url: '/Content/icons/close.svg', revision: '1' },
-    { url: '/Content/icons/close-white.svg', revision: '1' }
+    { url: '/Content/icons/close.svg', revision: '11.362' },
+    { url: '/Content/icons/close-white.svg', revision: '11.362' }
 ]);

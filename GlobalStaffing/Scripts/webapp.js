@@ -1989,7 +1989,7 @@ function gsContextMenu(element, event, option) {
                         });
                     });
                     cb.unbind("mouseout").bind("mouseout", function (event) {
-                        if (!event.toElement.closest('.userHdr_switch')) {
+                        if (typeof event.toElement != "undefined" && !event.toElement.closest('.userHdr_switch')) {
                             clearTimeout(hoverContextTmr);
                         }
                         
