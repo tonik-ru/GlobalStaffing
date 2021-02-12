@@ -5,8 +5,8 @@ workbox.setConfig({ debug: false })
 /* skip waiting and install new worker instantly. Testing this, if problems with lazy loading or similar appear, remove this function */
 workbox.core.skipWaiting();
 
-var cache_styles = 'v11.361:css-cache';
-var cache_scripts = 'v11.361:scripts-cache';
+var cache_styles = 'v11.362:css-cache';
+var cache_scripts = 'v11.362:scripts-cache';
 var cache_images = 'v9.09:image-cache';
 var cache_googlefs = 'v1.100:google-fonts-stylesheets';
 var cache_googlewf = 'v1.100:google-fonts-webfonts';
@@ -103,7 +103,7 @@ workbox.routing.registerRoute(
 
 /* PRECACHE */
 workbox.precaching.precacheAndRoute([
-    { url: '/Content/icons/icons.svg', revision: '11.361' },
+    { url: '/Content/icons/icons.svg', revision: '11.362' },
     { url: '/Content/icons/close.svg', revision: '1' },
     { url: '/Content/icons/close-white.svg', revision: '1' }
 ]);

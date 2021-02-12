@@ -2853,6 +2853,7 @@ function inputNumCheck(x) {
 
 function tableCollapseRow(element, command) {
     if (typeof jQuery != "undefined") {
+        let t = "";
         if (typeof event != "undefined") {
             let ev = event;
             if (typeof ev.target == "object") {
@@ -2863,11 +2864,11 @@ function tableCollapseRow(element, command) {
                     }
                 }
             }
+            t = event.target || "";
         }
 
         let trig = element || "";
         let com = command || "";
-        let t = event.target || "";
         let pass = true;
         if (t != "" && typeof t == "object") {
             if (t.nodeName == "A") { pass = false;}

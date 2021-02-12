@@ -146,12 +146,11 @@
 
                     postAjax('/api/Site/billingGetFeeDetails', { id: id }, function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
+                        
                         let ph = tableCollapseRow(element, 'next');
 
                         let d = JSON.parse(data);
-
                         ph.innerHTML = d.feeHTML + d.transactionHTML;
-
                     }, function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         ajaxErrorMulti(data, true);

@@ -417,6 +417,7 @@ Public Class mergeResource
             out.Append("langdict.gl_Network = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Network") & """; ")
             out.Append("langdict.gl_Discount = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Discount") & """; ")
             out.Append("langdict.gl_YourFee = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "YourFee") & """; ")
+            out.Append("langdict.gl_RecipientFee = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "RecipientFee") & """; ")
             out.Append("langdict.gl_lowerFeeAv = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Lower Fees Available") & """; ")
             out.Append("langdict.gl_calculating = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Calculating") & """; ")
 
