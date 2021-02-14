@@ -168,6 +168,9 @@ Public Class BalanceTrackingHandler
                     Dim Coin As GlobalStaffingCrypto.CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = a.Asset)
                     If Coin IsNot Nothing Then
                         Dim currentBalance As Decimal = a.Balance
+                        If Coin.CoinCode = "USDC" Then 'add USD amount to it as well
+                            currentBalance += res.Balances.FirstOrDefault(Function(x) x.Asset = "USD")?.Balance
+                        End If
                         Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(Coin.CoinCode, "USD", currentBalance).ConfigureAwait(False)
 
                         Dim entry As New BalanceTrackerEntry With {

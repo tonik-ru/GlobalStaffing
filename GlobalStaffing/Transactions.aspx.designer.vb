@@ -158,6 +158,15 @@ Partial Public Class Transactions
     Protected WithEvents txtFtoDate As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''chkMonthly control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkMonthly As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
     '''cboType control.
     '''</summary>
     '''<remarks>

@@ -568,6 +568,13 @@ Public Class siteWallets
                     profileId = Profile.ID
                 End If
 
+                Dim allReceivingFee As Boolean = False
+                If WalletFrom.Type = eAccountType.Exchange Then
+                    If SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)("exchangeID") = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
+                        allReceivingFee = True
+                    End If
+                End If
+
                 allFees = SessionBasket.GetTransferFee(
                             ActiveCustomer,
                             WalletFrom,
@@ -594,8 +601,13 @@ Public Class siteWallets
                         F.FiatReceivingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.ReceivingFee).GetAwaiter.GetResult())
                     End If
 
-                    If F.FiatSendingFee < 5 Then
-                        F.FiatSendingFee = Math.Round(F.FiatSendingFee * 1.15 * 100) / 100
+                    If allReceivingFee Then
+                        F.FiatReceivingFee += F.FiatSendingFee
+                        F.FiatSendingFee = 0
+                    Else
+                        If F.FiatSendingFee < 5 Then
+                            F.FiatSendingFee = Math.Round(F.FiatSendingFee * 1.15 * 100) / 100
+                        End If
                     End If
                 Next
 
@@ -669,17 +681,19 @@ Public Class siteWallets
             End If
 
             Dim networks As New List(Of DataItem)
-            For Each F In allFees
-                If F.Choosen OrElse (F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee) Then
-                    Dim d As New DataItem
-                    d.ID = F.Network
-                    d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
-                    d.Value2 = F.FiatSendingFee
-                    d.Value3 = F.FiatReceivingFee
+            If allFees IsNot Nothing Then
+                For Each F In allFees
+                    If F.Choosen OrElse (F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee) Then
+                        Dim d As New DataItem
+                        d.ID = F.Network
+                        d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
+                        d.Value2 = F.FiatSendingFee
+                        d.Value3 = F.FiatReceivingFee
 
-                    networks.Add(d)
-                End If
-            Next
+                        networks.Add(d)
+                    End If
+                Next
+            End If
             If networks.Count > 0 Then
                 output.Add("networks", networks)
             Else
@@ -1131,6 +1145,14 @@ Public Class siteWallets
             params.Add(New SqlParameter("@fromWallet", fromAddress))
             params.Add(New SqlParameter("@toWallet", toAddress))
             params.Add(New SqlParameter("@fromCoinCode", fromCoin))
+
+            Dim sendWyreWithdraw As Boolean = False
+            If WalletFrom.Type = eAccountType.Exchange Then
+                If SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)("exchangeID") = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
+                    sendWyreWithdraw = True
+                End If
+            End If
+
             If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Sending OrElse Gurantee OrElse feeType = eFeeType.GlossBased) Then
                 Dim convertedAmount As Decimal
                 If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
@@ -1138,7 +1160,15 @@ Public Class siteWallets
                 Else
                     convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, amount).GetAwaiter.GetResult)
                 End If
-                params.Add(New SqlParameter("@fromAmount", If(prefill < 0, prefill, convertedAmount)))
+
+                If sendWyreWithdraw = False Then
+                    params.Add(New SqlParameter("@fromAmount", If(prefill < 0, prefill, convertedAmount)))
+                ElseIf prefill >= 0 Then
+                    params.Add(New SqlParameter("@fromAmount", convertedAmount))
+                Else
+                    params.Add(New SqlParameter("@fromAmount", convertedAmount * Math.Abs(prefill) / 100))
+                End If
+
                 params.Add(New SqlParameter("@fromAmountFixed", 1))
                 If Direction = eTransferDirection.Sending OrElse feeType = eFeeType.GlossBased Then
                     params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
@@ -1162,8 +1192,16 @@ Public Class siteWallets
                 End If
             End If
             If CoinCurrency.isFiat Then
+                Dim convertedAmount As Decimal = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult
+
                 params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
-                params.Add(New SqlParameter("@fromAmount", If(prefill < 0, prefill, GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult)))
+                If sendWyreWithdraw = False Then
+                    params.Add(New SqlParameter("@fromAmount", If(prefill < 0, prefill, convertedAmount)))
+                ElseIf prefill >= 0 Then
+                    params.Add(New SqlParameter("@fromAmount", convertedAmount))
+                Else
+                    params.Add(New SqlParameter("@fromAmount", convertedAmount * Math.Abs(prefill) / 100))
+                End If
             End If
             params.Add(New SqlParameter("@fromAmountFiat", fiatAmount))
             params.Add(New SqlParameter("@toAmountFiat", fiatAmount))

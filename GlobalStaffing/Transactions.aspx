@@ -99,6 +99,12 @@
                                     <asp:TextBox ID="txtFtoDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
+                            <div class="col col-sm-4">
+                                <div class="form-group">
+                                    <label for="txtFtoDate"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Monthly") %>:</label>
+                                    <asp:checkbox ID="chkMonthly" runat="server" CssClass="form-control" autocomplete="off" ClientIDMode="Static"></asp:checkbox>
+                                </div>
+                            </div>
                         </div>
 
                         <button type="button" value="Search" onclick="search(4);" class="btn btn-primary btn-wide btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
@@ -118,13 +124,13 @@
                             <%End if %>
                             <div class="col col-sm-3">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "From") %>:</label>
+                                    <label for="txtFromDate"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "From") %>:</label>
                                     <asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="col col-sm-3">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "To") %>:</label>
+                                    <label for="txtToDate"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "To") %>:</label>
                                     <asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
@@ -135,7 +141,7 @@
                             <% if isMobile = False Then%>
                             <div class="col col-sm-3">
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "ID") %>:</label>
+                                    <label for="txtID"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "ID") %>:</label>
                                     <asp:TextBox ID="txtID" runat="server" CssClass="form-control" autocomplete="off" TextMode="Number" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
