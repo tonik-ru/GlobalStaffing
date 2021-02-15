@@ -7,5 +7,7 @@ Public Class WalletBalance
     Public Property WalletAddress As String
     Public Property CoinCode As String
 
+    Public Property Dt As DateTime
+
     Public Property Total As Decimal 'for saving investment
 End Class

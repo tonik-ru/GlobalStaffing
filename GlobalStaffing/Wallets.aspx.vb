@@ -120,7 +120,7 @@ Public Class Wallets
         Dim balance As Decimal = walletBalance.availableFiat
         Dim coinBalance As Decimal = Math.Round(CDec(If(coin.isStableCoin, walletBalance.availableFiat, walletBalance.availableCoin)), CryptoCoin.RoundingDigits(W.CoinCode))
         'Dim coin As String = If(W.CoinCode = "USDC", "", " <span class='dsh_coin'>(<img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg' />" & W.CoinCode & ")</span>")
-        Dim coinText As String = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & If(coin.isStableCoin, "", " " & coinBalance & " ") & W.CoinCode & "</span>"
+        Dim coinText As String
         Dim transferLock As String = If(balance > 0, "", " disabled")
         Dim removeLock As String = If(balance < 1, "", " disabled")
         Dim activityURL As String = ""
@@ -131,6 +131,7 @@ Public Class Wallets
         Dim wIconClass As String = "checking"
         Dim display As String = "d-none"
         Dim pin As String = "unpinned"
+        Dim showBalanceDetails As Boolean = False
         If W.Favorite OrElse W.Type = eAccountType.InterestWalet OrElse W.Type = eAccountType.IncomeWallet Then
             pin = "pinned"
             display = "dt"
@@ -154,6 +155,13 @@ Public Class Wallets
                 walletIcon = "<svg class='icon-saving-coins'><use xlink:href='/Content/icons/icons.svg#icon-saving-coins'></use></svg>"
                 wIconClass = "saving"
             End If
+        End If
+
+        If W.CoinCode <> SessionBasket.CurrentVisitor.ActiveCustomer.coinCode AndAlso walletBalance.availableCoin > 0 Then
+            showBalanceDetails = True
+            coinText = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & " " & coinBalance & " " & W.CoinCode & "</span>"
+        Else
+            coinText = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/> " & W.CoinCode & "</span>"
         End If
 
         If W.Type = eAccountType.Exchange Then
@@ -212,9 +220,9 @@ Public Class Wallets
         html.Append("                    <div class='w_icon'>" & walletIcon & "</div>")
         html.Append("                    <div Class='fl cn p-r dash_wal_hdr'>")
         If W.Type = eAccountType.StorageWallet OrElse W.Type = eAccountType.IncomeWallet Then
-            html.Append("                        <span Class='w_currency'>" & mobileWalletIcon & W.TypeName & " Account</span><div class='df flex-aifs'><a class='edit-wallet-name-icon mdn' href='javascript:void(0)' title='Edit Account Name' onClick='renameWallet(""" & aID & """, """ & W.Name & """, this)'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a><a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "','" & blockChainURL.Replace("' target='_blank", "") & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></div></span>")
+            html.Append("                        <span Class='w_currency'>" & mobileWalletIcon & W.TypeName & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Account") & "</span><div class='df flex-aifs'><a class='edit-wallet-name-icon mdn' href='javascript:void(0)' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit Account Name") & "' onClick='renameWallet(""" & aID & """, """ & W.Name & """, this)'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a><a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "','" & blockChainURL.Replace("' target='_blank", "") & "', '<small>" & W.TypeName & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Account") & "</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></div></span>")
         Else
-            html.Append("                        <span Class='w_currency'>" & mobileWalletIcon & W.TypeName & " Account</span><div class='df flex-aifs'><a class='edit-wallet-name-icon mdn' href='javascript:void(0)' title='Edit Account Name' onClick='renameWallet(""" & aID & """, """ & W.Name & """, this)'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a><a href='" & activityURL & "' class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></div></span>")
+            html.Append("                        <span Class='w_currency'>" & mobileWalletIcon & W.TypeName & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Account") & "</span><div class='df flex-aifs'><a class='edit-wallet-name-icon mdn' href='javascript:void(0)' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit Account Name") & "' onClick='renameWallet(""" & aID & """, """ & W.Name & """, this)'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a><a href='" & activityURL & "' class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></div></span>")
         End If
         html.Append("                    </div>")
         If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
@@ -231,39 +239,39 @@ Public Class Wallets
 
         If W.Type = eAccountType.IncomeWallet Then
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
-                html.Append("    <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Pay Bills</a>")
-                html.Append("    <a href='javascript:void(0)' onclick='quickDeposit(""" & W.Address.ToString & """)' class='gs_cm_item'>Deposit Funds</a>")
-                html.Append("    <a href='/Pay/Withdraw' class='gs_cm_item " & transferLock & "'>Withdraw</a>")
+                html.Append("    <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay Bills") & "</a>")
+                html.Append("    <a href='javascript:void(0)' onclick='quickDeposit(""" & W.Address.ToString & """)' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit Funds") & "</a>")
+                html.Append("    <a href='/Pay/Withdraw' class='gs_cm_item " & transferLock & "'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Withdraw") & "</a>")
                 countTopLinks += 1
             End If
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse (U.AllowProfiles AndAlso U.AllowTransfer) Then
-                html.Append("    <a href='/GiftCards' class='gs_cm_item'>Buy Gift Cards</a>")
+                html.Append("    <a href='/GiftCards' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Buy Gift Cards") & "</a>")
                 countTopLinks += 1
             End If
         ElseIf W.Type = eAccountType.StorageWallet Then
-            html.Append("    <a href='javascript:void(0)' onclick='quickDeposit(""" & W.Address.ToString & """)' class='gs_cm_item'>Deposit Funds</a>")
+            html.Append("    <a href='javascript:void(0)' onclick='quickDeposit(""" & W.Address.ToString & """)' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit Funds") & "</a>")
             countTopLinks += 1
         End If
 
         If (SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer) AndAlso W.IsTransferAllowed Then
-            html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>Transfer Funds</a>")
+            html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Funds") & "</a>")
             countTopLinks += 1
         ElseIf (SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer) AndAlso W.Type = eAccountType.DebitCard Then
-            html.Append("    <a href='javascript:void(prepareFundCard(this," & W.ID & "))' class='gs_cm_item'>Fund Card</a>")
+            html.Append("    <a href='javascript:void(prepareFundCard(this," & W.ID & "))' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Fund Card") & "</a>")
             countTopLinks += 1
         End If
 
         If activityURL <> "" Then
-            html.Append("    <a href='" & activityURL & "' class='gs_cm_item'>Account Activity</a>")
+            html.Append("    <a href='" & activityURL & "' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Account Activity") & "</a>")
             countTopLinks += 1
         End If
         If W.Type = eAccountType.IncomeWallet Then
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowDepositSchedule Then
-                html.Append("    <a href='/DepositSchedule' class='gs_cm_item'>Recurring Deposits</a>")
+                html.Append("    <a href='/DepositSchedule' class='gs_cm_item'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recurring Deposits") & "</a>")
                 countTopLinks += 1
             End If
         ElseIf W.Type = eAccountType.Bank Then
-            html.Append("    <a href='javascript:void(forceBalanceRefresh(this,""" & W.ID & """))' class='gs_cm_item'><svg class='icon-refresh'><use xlink:href='/content/icons/icons.svg#icon-refresh'></use></svg> Refresh Balance</a>")
+            html.Append("    <a href='javascript:void(forceBalanceRefresh(this,""" & W.ID & """))' class='gs_cm_item'><svg class='icon-refresh'><use xlink:href='/content/icons/icons.svg#icon-refresh'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Refresh Balance") & "</a>")
             countTopLinks += 1
         End If
 
@@ -281,13 +289,13 @@ Public Class Wallets
             'End If
 
             If W.Type <> eAccountType.Bank AndAlso W.Type <> eAccountType.Exchange AndAlso W.Type <> eAccountType.DebitCard Then
-                html.Append("    <a href='" & blockChainURL & "' class='gs_cm_item'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
+                html.Append("    <a href='" & blockChainURL & "' class='gs_cm_item'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "View Blockchain") & "</a>")
             End If
 
 
-            html.Append("    <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""editAcc"", """ & aID & """)' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
+            html.Append("    <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""editAcc"", """ & aID & """)' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Edit Account") & "</a>")
             If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
-                html.Append("<a class='gs_cm_item text-danger' href=""javascript:void(0)"" data-name='" & W.DisplayName & "' onclick=""walletRemovePre(this, '" & aID & "')"">Remove</a>")
+                html.Append("<a class='gs_cm_item text-danger' href=""javascript:void(0)"" data-name='" & W.DisplayName & "' onclick=""walletRemovePre(this, '" & aID & "')"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Remove") & "</a>")
             End If
 
         End If
@@ -295,21 +303,21 @@ Public Class Wallets
         html.Append("</div>") 'end gsContextMenu
 
         If activityURL <> "" Then
-            html.Append("                   <a href='" & activityURL & "' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Activity</a>")
+            html.Append("                   <a href='" & activityURL & "' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Activity") & "</a>")
         End If
         If balance = 0 AndAlso W.Type <> eAccountType.DebitCard Then
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
                 If W.Type = eAccountType.StorageWallet OrElse W.Type = eAccountType.IncomeWallet Then
-                    html.Append("                   <a href='javascript:void(0)' onclick='quickDeposit(""" & W.Address.ToString & """)' class='w_tr_lnk db fr cn'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Deposit</a>")
+                    html.Append("                   <a href='javascript:void(0)' onclick='quickDeposit(""" & W.Address.ToString & """)' class='w_tr_lnk db fr cn'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & "</a>")
                 End If
             End If
         Else
             If W.Type = eAccountType.IncomeWallet Then
                 If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
-                    html.Append("                   <a href='/Pay/Bill' class='w_tr_lnk db fr cn " & transferLock & "'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Pay Bills</a>")
+                    html.Append("                   <a href='/Pay/Bill' class='w_tr_lnk db fr cn " & transferLock & "'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Pay Bills") & "</a>")
                 End If
             ElseIf W.Type = eAccountType.DebitCard Then
-                html.Append("                   <a href='javascript:void(prepareFundCard(this," & W.ID & "))' class='w_tr_lnk db fr cn'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Fund Card</a>")
+                html.Append("                   <a href='javascript:void(prepareFundCard(this," & W.ID & "))' class='w_tr_lnk db fr cn'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Fund Card") & "</a>")
             End If
         End If
 
@@ -322,39 +330,39 @@ Public Class Wallets
         Select Case W.Type
             Case eAccountType.IncomeWallet, eAccountType.StorageWallet
                 html.Append("<div class='w_c_bl storage'>")
-                html.Append("   <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & If(walletBalance.availableCoin < 0, "n/a", FormatCurrency(balance)) & "</span>" & coinText & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
+                html.Append("   <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & If(walletBalance.availableCoin < 0, "n/a", FormatCurrency(balance)) & "</span>" & coinText & "<span class='fl cb w_c_blnc muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Balance") & " " & If(showBalanceDetails, LabelMgr.GetText(LabelMgr.eType.Label, "as of") & " " & Common.DateText(walletBalance.Dt, 2), "") & " </span></div>")
                 html.Append("</div>")
                 html.Append("<div class='w_c_br storage'>")
-                html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "','" & blockChainURL.Replace("' target='_blank", "") & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>        </div>")
+                html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "','" & blockChainURL.Replace("' target='_blank", "") & "', '<small>" & W.TypeName & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Account") & "</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>        </div>")
                 html.Append("</div>")
             Case eAccountType.Bank, eAccountType.DebitCard
                 html.Append("<div class='w_c_bl debit'>")
-                html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6' id='bankBalance" & W.ID & "'>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", FormatCurrency(balance)) & "</span> <span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
+                html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6' id='bankBalance" & W.ID & "'>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", FormatCurrency(balance)) & "</span> <span class='fl cb w_c_blnc muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Balance") & "</span></div>")
                 html.Append("</div>")
                 html.Append("<div class='w_c_br debit'>")
-                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb ' id='bankDate" & W.ID & "'>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", W.BalanceLastCheckDt.ToShortDateString) & "</span><span class='fl cb muted'>Last Check</span>
+                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb ' id='bankDate" & W.ID & "'>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", W.BalanceLastCheckDt.ToShortDateString) & "</span><span class='fl cb muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Check") & "</span>
                                              " & If(W.BalanceLastError = "", "", "<span class='gridErrorSymb' data-tooltip='" & Left(W.BalanceLastError, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>") & "
                                              </div>")
                 html.Append("</div>")
             Case eAccountType.Exchange
                 html.Append("<div class='w_c_bl exchange'>")
-                html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", FormatCurrency(balance)) & "</span> <span style='padding-left:10px; font-size:14px;' class='muted'>(combined)</span> <span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
+                html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", FormatCurrency(balance)) & "</span> <span style='padding-left:10px; font-size:14px;' class='muted'>(" & LabelMgr.GetText(LabelMgr.eType.Label, "combined") & ")</span> <span class='fl cb w_c_blnc muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Balance") & "</span></div>")
                 html.Append("</div>")
                 html.Append("<div class='w_c_br exchange'>")
-                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb '>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", W.BalanceLastCheckDt.ToShortDateString) & "</span><span class='fl cb muted'>Last Check</span>
+                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb '>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", W.BalanceLastCheckDt.ToShortDateString) & "</span><span class='fl cb muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Check") & "</span>
                                             " & If(W.BalanceLastError = "", "", "<span class='gridErrorSymb' data-tooltip='" & Left(W.BalanceLastError, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>") & "
                                              </div>")
                 html.Append("</div>")
             Case eAccountType.InterestWalet
                 html.Append("<div class='w_c_bl interest'>")
-                html.Append("                <div Class='w_cline fl cb'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span><span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
-                html.Append("                <div Class='w_cline fl cb'><span class='w_c_blncSml fl cb w_c_curr'>" & FormatCurrency(walletBalance.Total) & "</span><span class='fl cb w_c_blnc muted'>Invested</span></div>")
+                html.Append("                <div Class='w_cline fl cb'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span><span class='fl cb w_c_blnc muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Balance") & "</span></div>")
+                html.Append("                <div Class='w_cline fl cb'><span class='w_c_blncSml fl cb w_c_curr'>" & FormatCurrency(walletBalance.Total) & "</span><span class='fl cb w_c_blnc muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Invested") & "</span></div>")
                 html.Append("</div>")
                 html.Append("<div class='w_c_br interest'>")
-                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & W.InvestAPR & "%</span><span class='fl cb muted'>Interest Rate</span></div>")
-                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & FormatCurrency(walletBalance.availableFiat - walletBalance.Total) & "</span><span class='fl cb muted'>Earned Interests</span></div>")
-                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & FormatCurrency(walletBalance.waitingTransaction) & "</span><span class='fl cb muted'>Unpaid Interests</span></div>")
-                html.Append("               <div class='w_cline_wide'><span class='w_c_nextpay'><svg class='icon-cw'><use xlink:href='/content/icons/icons.svg#icon-cw'></use></svg> Next Interest Payout: " & New DateTime(Today.Year, Today.Month, 1).AddMonths(1).ToShortDateString & "</span></div>")
+                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & W.InvestAPR & "%</span><span class='fl cb muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Interest Rate") & "</span></div>")
+                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & FormatCurrency(walletBalance.availableFiat - walletBalance.Total) & "</span><span class='fl cb muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Earned Interest") & "</span></div>")
+                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & FormatCurrency(walletBalance.waitingTransaction) & "</span><span class='fl cb muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Unpaid Interest") & "</span></div>")
+                html.Append("               <div class='w_cline_wide'><span class='w_c_nextpay'><svg class='icon-cw'><use xlink:href='/content/icons/icons.svg#icon-cw'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Next Interest Payout") & ": " & New DateTime(Today.Year, Today.Month, 1).AddMonths(1).ToShortDateString & "</span></div>")
                 html.Append("</div>")
         End Select
         html.Append("            </div>")

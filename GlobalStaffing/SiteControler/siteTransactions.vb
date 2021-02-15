@@ -148,6 +148,13 @@ Public Class siteTransactions
                     If rows.Count > 0 Then
                         value = rows(0)("amount")
                     End If
+                    If R("pid") = 0 AndAlso R("aid") > 0 Then
+                        dataAttr = "data-aid='" & R("aid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'"
+                    ElseIf R("pid") > 0 Then
+                        dataAttr = "data-pid='" & R("pid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'"
+                    Else
+                        dataAttr = ""
+                    End If
                     html.Append("<td style='padding-bottom:10px;'><a " & dataAttr & ">" & FormatCurrency(value) & "</a></td>")
                     If totalsE.ContainsKey(c) Then
                         totalsE(c) += value
@@ -179,13 +186,16 @@ Public Class siteTransactions
 
             html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</td></tr>")
             For Each R As DataRow In DS.Tables(1).Rows
-                If R("pid") = 0 And R("aid") = 0 Then
-                    html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, R("cat"), R("cat")) & "</td><td style='padding-bottom:10px;'>" & FormatCurrency(R("amount")) & "</td></tr>")
-                ElseIf R("pid") = 0 AndAlso R("aid") > 0 Then
-                    html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'><a href='#' data-aid='" & R("aid") & "'>" & R("cat") & "</a></td><td style='padding-bottom:10px;'><a href='#' data-aid='" & R("aid") & "'>" & FormatCurrency(R("amount")) & "</a></td></tr>")
+                Dim dataAttr As String
+                If R("pid") = 0 AndAlso R("aid") > 0 Then
+                    dataAttr = "data-aid='" & R("aid") & "' data-from='" & dtFrom & "' data-to='" & dtTo & "'"
                 ElseIf R("pid") > 0 Then
-                    html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'><a href='#' data-pid='" & R("pid") & "'>" & R("cat") & "</a></td><td style='padding-bottom:10px;'><a href='#' data-pid='" & R("pid") & "'>" & FormatCurrency(R("amount")) & "</a></td></tr>")
+                    dataAttr = "data-pid='" & R("pid") & "' data-from='" & dtFrom & "' data-to='" & dtTo & "'"
+                Else
+                    dataAttr = ""
                 End If
+
+                html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'><a href='#' " & dataAttr & ">" & R("cat") & "</a></td><td style='padding-bottom:10px;'><a href='#' " & dataAttr & ">" & FormatCurrency(R("amount")) & "</a></td></tr>")
                 totalExpense += R("amount")
             Next
             html.Append("<tr><td style='font-weight:bold;padding-bottom:25px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Expense") & "</td><td style='font-weight:bold;padding-bottom:25px;border-top:1px solid black;'>" & FormatCurrency(totalExpense) & "</td></tr>")

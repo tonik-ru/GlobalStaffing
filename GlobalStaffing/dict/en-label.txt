@@ -173,6 +173,15 @@ Balance Refreshed	Balance Refreshed
 Balance Refreshed Text	Account balance has been succesfully refreshed.
 Wallet Name	Wallet Name
 enterwallet	Please enter a name for this wallet.
+Refresh Balance	Refresh Balance
+Last Check	Last Check
+combined	combined
+Invested	Invested
+Interest Rate	Interest Rate
+Earned Interest	Earned Interest
+Unpaid Interest	Unpaid Interest
+Next Interest Payout	Next Interest Payout
+as of	as of
 
 #tranfer/pay popup
 Authentication Needed	Authentication Needed
@@ -280,6 +289,7 @@ Bank Name	Bank Name
 Earn Interest Terms	Earn Interest Terms
 ArchivedWallets	Archived Wallet Addresses
 Tag	Tag
+Edit Account Name	Edit Account Name
 
 Add Bank	Add Bank
 Add Wallet	Add Wallet
@@ -387,6 +397,7 @@ Customers	Customers
 Bank Withdrawal	Bank Withdrawal
 Wire Transfer	Wire Transfer
 Pay Bills	Pay Bills
+Deposit Funds	Deposit Funds
 Manage	Manage
 Withdraw To Bank	Withdraw To Bank
 Send Wire Transfer	Send Wire Transfer
@@ -439,6 +450,7 @@ YourFee	Your Fee
 RecipientFee	Recipient's Fee
 Lower Fees Available	Lower Fees Available
 Calculating	Calculating
+Buy Gift Cards	Buy Gift Cards
 
 #transactions
 Credits	Credits

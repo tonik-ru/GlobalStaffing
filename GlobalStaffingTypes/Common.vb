@@ -348,13 +348,26 @@ Public Class Common
             If ShowTime = 1 Then 'absoulte
                 Return "Today at " & Dt.ToShortTimeString
             ElseIf ShowTime = 2 Then 'range
-                Dim range As TimeSpan = Dt.Subtract(Today)
-                If range.TotalHours > 2 Then
-                    Return "Today in " & CInt(range.TotalHours) & " hrs"
-                ElseIf range.TotalHours > 0 Then
-                    Return "Today in " & CInt(range.TotalHours) & " hrs " & range.TotalMinutes - (range.TotalHours * 60) & " min"
+                If Dt > Now Then
+                    Dim range As TimeSpan = Dt.Subtract(Today)
+                    If range.TotalHours > 2 Then
+                        Return "Today in " & CInt(range.TotalHours) & " hrs"
+                    ElseIf range.TotalHours > 0 Then
+                        Return "Today in " & CInt(range.TotalHours) & " hrs " & range.TotalMinutes - (range.TotalHours * 60) & " min"
+                    Else
+                        Return "Today in " & CInt(range.TotalMinutes) & " min"
+                    End If
                 Else
-                    Return "Today in " & CInt(range.TotalMinutes) & " min"
+                    Dim range As TimeSpan = Now.Subtract(Dt)
+                    If range.TotalHours > 2 Then
+                        Return CInt(range.TotalHours) & " hrs ago"
+                    ElseIf range.TotalHours > 1 Then
+                        Return CInt(range.TotalHours) & " hrs and " & range.TotalMinutes - (range.TotalHours * 60) & " min ago"
+                    ElseIf range.TotalMinutes > 1 Then
+                        Return CInt(range.TotalMinutes) & " min ago"
+                    Else
+                        Return CInt(range.TotalMinutes) & " few sec ago"
+                    End If
                 End If
             Else
                 Return "Today"
@@ -365,7 +378,7 @@ Public Class Common
             Else
                 Return "Yesterday"
             End If
-        ElseIf Dt < Now Then
+        ElseIf Dt < today Then
             Return CInt(Today.Subtract(Dt).TotalDays) & " days ago"
         ElseIf Dt >= Today.AddDays(2) Then
             Return "In " & CInt(Dt.Subtract(Today).TotalDays) & " days"

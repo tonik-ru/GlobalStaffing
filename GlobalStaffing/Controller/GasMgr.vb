@@ -115,6 +115,23 @@ Public Class GasMgr
 
             Try
                 cache.Insert(key, output, New CreatePolicy(2, True), True, False)
+
+                Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                Dim params As New List(Of SqlClient.SqlParameter)
+                params.Add(New SqlClient.SqlParameter("@coinCode", "ETH"))
+                params.Add(New SqlClient.SqlParameter("@slow", CDec(output("safeLow")) / 1000000000.0))
+                params.Add(New SqlClient.SqlParameter("@average", CDec(output("average")) / 1000000000.0))
+                params.Add(New SqlClient.SqlParameter("@fast", CDec(output("fast")) / 1000000000.0))
+                params.Add(New SqlClient.SqlParameter("@veryfast", CDec(output("fastest")) / 1000000000.0))
+                Await DB.ExecuteDTAsync(CN, "spSaveNetworkGas", params.ToArray).ConfigureAwait(False)
+
+                params.Clear()
+                params.Add(New SqlClient.SqlParameter("@coinCode", "BTC"))
+                params.Add(New SqlClient.SqlParameter("@slow", CDec(output("safeLowBTC"))))
+                params.Add(New SqlClient.SqlParameter("@average", CDec(output("averageBTC"))))
+                params.Add(New SqlClient.SqlParameter("@fast", CDec(output("fastBTC"))))
+                params.Add(New SqlClient.SqlParameter("@veryfast", CDec(output("fastestBTC"))))
+                Await DB.ExecuteDTAsync(CN, "spSaveNetworkGas", params.ToArray).ConfigureAwait(False)
             Catch ex As Exception
                 Throw New Exception("Populate Cache Error", ex)
             Finally
@@ -126,24 +143,6 @@ Public Class GasMgr
         Catch ex As Exception
             Throw New Exception("Error getting RefreshGasPriceAsync", ex)
         End Try
-
-        Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim params As New List(Of SqlClient.SqlParameter)
-        params.Add(New SqlClient.SqlParameter("@coinCode", "ETH"))
-        params.Add(New SqlClient.SqlParameter("@slow", CDec(output("safeLow")) / 1000000000.0))
-        params.Add(New SqlClient.SqlParameter("@average", CDec(output("average")) / 1000000000.0))
-        params.Add(New SqlClient.SqlParameter("@fast", CDec(output("fast")) / 1000000000.0))
-        params.Add(New SqlClient.SqlParameter("@veryfast", CDec(output("fastest")) / 1000000000.0))
-        Await DB.ExecuteDTAsync(CN, "spSaveNetworkGas", params.ToArray).ConfigureAwait(False)
-
-        params.Clear()
-        params.Add(New SqlClient.SqlParameter("@coinCode", "BTC"))
-        params.Add(New SqlClient.SqlParameter("@slow", CDec(output("safeLowBTC"))))
-        params.Add(New SqlClient.SqlParameter("@average", CDec(output("averageBTC"))))
-        params.Add(New SqlClient.SqlParameter("@fast", CDec(output("fastBTC"))))
-        params.Add(New SqlClient.SqlParameter("@veryfast", CDec(output("fastestBTC"))))
-        Await DB.ExecuteDTAsync(CN, "spSaveNetworkGas", params.ToArray).ConfigureAwait(False)
-
 
         Return output
     End Function
