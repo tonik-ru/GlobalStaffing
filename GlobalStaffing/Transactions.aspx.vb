@@ -97,10 +97,10 @@ Public Class Transactions
 
                 txtScheduleFromDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pFromDate"))
                 txtScheduleToDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pToDate"))
-                txtID.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pToDate"))
-                txtIDMobile.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pToDate"))
-                txtFromDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pTranID"))
-                txtToDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pTranID"))
+                txtID.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pTranID"))
+                txtIDMobile.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pTranID"))
+                txtFromDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pFromDate"))
+                txtToDate.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pToDate"))
                 txtFromDate.Text = Today.AddDays(-3)
 
                 txtFfromDate.Text = "1/1/" & Year(Today)

@@ -589,9 +589,10 @@ html.no-touch .proxies_actions .btn-icon:hover { background: #dde0e4; }
 .statusBadge { display: block; font-size: 13px; }
 .statusBadge svg { width: 12px; height: 12px; position: relative; margin: -2px 3px 0 0; }
 
-
+/* BILLING PAGE */
+.b_feeDet_i { margin:0 20px 20px 0;}
 /* KYC Manager Popups*/
-.kycView_w { margin-bottom:110px;}
+.kycView_w { margin-bottom: 110px; }
 .kyc_userd_w ul { margin: 0; padding: 0; list-style: none; }
 .kyc_userd_w ul li { position:relative; width:100%; background:white; margin-bottom:5px; border:1px solid black; border-radius:5px; display:table;}
 .kyc_userd_w ul li .gsContextMenu { position: absolute; top:3px; right:5px; }

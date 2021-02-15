@@ -142,12 +142,8 @@ Public Class siteBilling
         Dim html As New StringBuilder
 
         If DS.Tables("fees").Rows.Count > 0 Then
-            html.Append("<table class='styled tlf'>
-                <tr>
-                    <td>Type</td>
-                    <td>Amount</td>
-                </tr>               
-            ")
+            html.Append("<div class='b_feeDet db fl cb bg-white px20 b-r shadow_s mb-3 mt-4 w100'>")
+            html.Append("<h6 class='t-6 mt-4 mb-3'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transaction Fees") & "</h6>")
 
             html.Append(
                 Join(
@@ -162,20 +158,21 @@ Public Class siteBilling
                                                                        Case Else : type = "unknown"
                                                                    End Select
 
-                                                                   Return "<tr>" &
-                                                                    "   <td>" & type & "</td>" &
-                                                                    "   <td>" & FormatCurrency(Math.Abs(Val(x("amount")))) & "</td>" &
-                                                                    "</tr>"
+                                                                   Return "<div class='b_feeDet_i fl cn'>" &
+                                                                    "   <span class='muted db fs90'>" & type & "</span>" &
+                                                                    "   <span class='db fs120 t-6'>" & FormatCurrency(Math.Abs(Val(x("amount")))) & "</span>" &
+                                                                    "</div>"
                                                                End Function).ToArray, " ")
                 )
 
-            html.Append("</table>")
+            html.Append("</div>") 'end b_feeDet
         End If
         output.Add("feeHTML", html.ToString)
 
 
         html.Clear()
         If DS.Tables("transactions").Rows.Count > 0 Then
+            html.Append("<h6 class='t-6 mb-3 mt-3 db fl cb'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transaction Details") & "</h6>")
             html.Append("<table class='styled tlf'>
                 <tr>
                     <td>Type</td>

@@ -238,8 +238,15 @@ body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 .py-4 { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
 .py-5 { padding-top: 3rem !important; padding-bottom: 3rem !important; }
 
+.px5 { padding-left:5px !important; padding-right:5px !important;}
+.px10 { padding-left:10px !important; padding-right:10px !important;}
+.px15 { padding-left:15px !important; padding-right:15px !important;}
+.px20 { padding-left:20px !important; padding-right:20px !important;}
+.px25 { padding-left:25px !important; padding-right:25px !important;}
+.px30 { padding-left:30px !important; padding-right:30px !important;}
+.px40 { padding-left:40px !important; padding-right:40px !important;}
+.px50 { padding-left:50px !important; padding-right:50px !important;}
 /* typography */
-
 p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 
 .nowrap { white-space: nowrap; }
