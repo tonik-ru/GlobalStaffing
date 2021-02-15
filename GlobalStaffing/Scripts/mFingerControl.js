@@ -107,13 +107,13 @@
         
         function onTouchEnd(e) {
             body.classList.remove("dragging");
-            if (e.cancelable) {
-                if (/android.*mobile/i.test(window.navigator.userAgent)) {
-                    if (!document.fullscreenElement) {
-                        document.documentElement.requestFullscreen();
-                    }
-                }            
-            }
+            // if (e.cancelable) {
+            //     if (/android.*mobile/i.test(window.navigator.userAgent)) {
+            //         if (!document.fullscreenElement) {
+            //             document.documentElement.requestFullscreen();
+            //         }
+            //     }            
+            // }
         }
 
         sliderManager.on('panend', function (e) {
