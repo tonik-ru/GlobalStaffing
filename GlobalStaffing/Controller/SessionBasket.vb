@@ -2512,7 +2512,7 @@ Public Class SessionBasket
                 output.Add(out)
             Next
         End If
-        If Not RequestRequired Then
+        If RequestRequired = False Then
             Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
             If InputCoin.isBtcBlockchain Then
                 'Dim te = Bitcoin.PrepareSendAsync(FromAccount.Address, pk, ToAccount.Address, InputCoin, amount, Speed).GetAwaiter.getresult()
@@ -2529,9 +2529,22 @@ Public Class SessionBasket
                 out.SendingFee = gas
             End If
             out.Type = x.Type
-
+            If InputCoin.isBtcBlockchain Then
+                out.Network = "BTC"
+            ElseIf InputCoin.isEthBlockchain Then
+                out.Network = "ETH"
+            Else
+                out.Network = "BB"
+            End If
             out.Choosen = True
-            output.Add(out)
+
+            Dim existing = output.FirstOrDefault(Function(z) z.Network = out.Network)
+            If existing Is Nothing OrElse existing.SendingFee + existing.ReceivingFee > out.SendingFee + out.ReceivingFee Then
+                output.Add(out)
+                If existing IsNot Nothing Then
+                    output.Remove(existing)
+                End If
+            End If
         End If
 
         For Each fee In output
