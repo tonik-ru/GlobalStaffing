@@ -101,8 +101,10 @@
                             </div>
                             <div class="col col-sm-4">
                                 <div class="form-group">
-                                    <label for="txtFtoDate"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Monthly") %>:</label>
-                                    <asp:checkbox ID="chkMonthly" runat="server" CssClass="form-control" autocomplete="off" ClientIDMode="Static"></asp:checkbox>
+                                    <div class="modCheckBox">
+                                        <label for="chkMonthly"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Monthly") %>:</label>
+                                        <asp:checkbox ID="chkMonthly" runat="server" CssClass=""  autocomplete="off" ClientIDMode="Static"></asp:checkbox>
+                                    </div>
                                 </div>
                             </div>
                         </div>

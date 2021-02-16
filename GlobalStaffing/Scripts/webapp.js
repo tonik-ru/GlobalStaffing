@@ -4638,6 +4638,7 @@ var transfersCalculate = {
                     reFocusInput: reFocusInput,
                     element: element
                 });
+
                 break;
 
             case "loading":
