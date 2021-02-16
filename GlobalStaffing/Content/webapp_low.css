@@ -86,7 +86,7 @@ html.no-touch .grid_tbl_actions:hover .tbl_actMega { display: block; }
 .grid_tbl_actions.active .tbl_actMega { display: block; }
 
 /* 2FA POPUP */
-.s2fa_bg { background: #00000080; left: 0; position: fixed; top: 0; z-index: 1000; transition: all 0.1s ease-in-out; -webkit-transition: all 0.1s ease-in-out; width: 100%; height: 100%; }
+.s2fa_bg { background: #050a1394; left: 0; position: fixed; top: 0; z-index: 1000; transition: all 0.1s ease-in-out; -webkit-transition: all 0.1s ease-in-out; width: 100%; height: 100%; }
 .s2fa_box { background: white; border-radius: 5px; position: fixed; z-index: 1001; top: 0px; left: 50%; }
 .s2fa_boxinr { display: table; width: 100%; clear: both; }
 .s2fa_content { padding: 25px; display: table; width: 100%; }

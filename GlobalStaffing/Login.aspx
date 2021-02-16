@@ -411,7 +411,7 @@
     <%--                            <h4 data-group='accver' onclick="toggleActive(this,'-1', '', '', true)">Personal Information</h4>--%>
                                 <div class="form_verify_i">
                                     <h5 class="mt0">User Information</h5>
-                                    <div class="row">
+                                    <div class="row med">
                                         <div class="col-lg-6">
                                             <div class="form-group">
                                                 <label for="txtFirst">First name:</label>
@@ -439,7 +439,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="row">
+                                    <div class="row med">
                                         <div class="col-lg-6">
                                             <div class="form-group">
                                                 <label for="txtDOB">Date of Birth:</label>
@@ -453,7 +453,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row">
+                                    <div class="row med">
                                         <div class="col-lg-4">
                                             <div class="form-group">
                                                 <label for="txtOccupation">Occupation:</label>
@@ -705,6 +705,52 @@
                                     </div>
                             
                                 </div>    
+
+                                <div id="div1" runat="server" class="form_verify_i mt0 pt0">
+                                    <h5 class="mt0">Bank Connection</h5>
+
+                                    <h6 class="mb-3"><small class="db fl cb" style="line-height:13px;">Option 1:</small><span class="db fl cb">Enter bank information manually</span></h6>
+                                    <div id="bankAll" >
+                                        <div class="row med">
+                                            <div class="col-12 col-md-6">
+                                                <div class="form-group">
+                                                    <label for="txtRouting">Routing Number:</label>
+                                                    <asp:TextBox ID="txtRouting" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-md-6">
+                                                <div class="form-group">
+                                                    <label for="txtAccount">Account Number:</label>
+                                                    <asp:TextBox ID="txtAccount" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row med">
+                                            <div class="col-12 col-md-6">
+                                                <div class="form-group">
+                                                    <label for="cboAccountType">Account Type:</label>
+                                                    <asp:DropDownList ID="cboAccountType" runat="server" CssClass="form-control" ClientIDMode="Static">
+                                                        <asp:ListItem Value="0" Text="Choose One" />
+                                                        <asp:ListItem Value="1" Text="Checking" />
+                                                        <asp:ListItem Value="2" Text="Saving" />
+                                                    </asp:DropDownList>
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-md-6">
+                                                <div class="form-group">
+                                                    <label for="txtNotes">Additional Information:</label>
+                                                    <asp:TextBox ID="txtNotes" runat="server" CssClass="form-control" placeholder='Notes for our compliance team' ClientIDMode="Static"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group connectAcc">
+                                        <h6 class="mb-3 mt-4"><small class="db fl cb" style="line-height:13px;">Option 2:</small><span class="db fl cb">Connect your bank account using Plaid (US only)</span></h6>
+                                        <a href="javascript:void(0)" onclick="newPlaidAccount()" class="btn btn-default round"><svg class="icon-add-plus p-r mr-2 svg-14"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect With Plaid</span></a>
+                                    </div>
+                                </div>
+
 
                                 <div id="divDocBus" runat="server" class="form_verify_i mt0 pt0">
                                     <h5 class="mt0 mb-1">Business Verify</h5>

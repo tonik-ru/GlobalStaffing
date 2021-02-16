@@ -1079,40 +1079,39 @@ function ajaxErrorMulti(data, scroll) {
         }
 
         if (!errorBox) {
-            head.ready(["jquery"], function () {
-                let eb = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>";
-                switch (popType) {
-                    case 1:
-                        let form = $(".OverlayBox");
-                        let oedit = $(".OverlayBox .editModuleBody");
-                        if (isAppPop) {
-                            /* if app pop always append errorbox inside app_pop_wrap */
-                            let appPopWrap = $(".app_pop_wrap");
-                            appPopWrap.prepend(eb);
-                            errorBox = appPop.querySelector("#popupProfileEditError");
+            let eb = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>";
+            switch (popType) {
+                case 1:
+                    let form = x0(".OverlayBox");
+                    let oedit = x0(".OverlayBox .editModuleBody");
+                    if (isAppPop) {
+                        /* if app pop always append errorbox inside app_pop_wrap */
+                        let appPopWrap = x0(".app_pop_wrap");
+                        appPopWrap.insertAdjacentHTML('afterbegin', eb);
+                        errorBox = appPop.querySelector("#popupProfileEditError");
+                    } else {
+                        if (form.length > 0) {
+                            form.insertAdjacentHTML('afterbegin', eb);
+                            errorBox = overlaybox.querySelector("#popupProfileEditError");
+                        } else if (oedit.length > 0) {
+                            oedit.prepend(eb);
+                            oedit.insertAdjacentHTML('afterbegin', eb);
+                            errorBox = overlaybox.querySelector("#popupProfileEditError");
                         } else {
-                            if (form.length > 0) {
-                                form.prepend(eb);
-                                errorBox = overlaybox.querySelector("#popupProfileEditError");
-                            } else if (oedit.length > 0) {
-                                oedit.prepend(eb);
-                                errorBox = overlaybox.querySelector("#popupProfileEditError");
-                            } else {
-                                $(".OverlayBox").prepend(eb);
-                                errorBox = overlaybox.querySelector("#popupProfileEditError");
-                            }
+                            form.insertAdjacentHTML('afterbegin', eb);
+                            errorBox = overlaybox.querySelector("#popupProfileEditError");
                         }
-                        break;
-                    case 2:
-                        $(".s2fa_content").before(eb);
-                        errorBox = s2fapop.querySelector("#popupProfileEditError");
-                        break;
-                    case 3:
-                        $(".inr_pop_content").insertBefore("<div id='innerPopupErrorBox' class='innerPopupErrorBox'></div>");
-                        errorBox = document.getElementById("innerPopupErrorBox");
-                        break;
-                }
-            });
+                    }
+                    break;
+                case 2:
+                    x0(".s2fa_content").insertAdjacentHTML('beforebegin', eb);
+                    errorBox = s2fapop.querySelector("#popupProfileEditError");
+                    break;
+                case 3:
+                    x0(".inr_pop_content").insertAdjacentHTML('beforebegin', '<div id="innerPopupErrorBox" class="innerPopupErrorBox"></div>');
+                    errorBox = document.getElementById("innerPopupErrorBox");
+                    break;
+            }
         }
     } else {
         var errorBox = document.querySelectorAll(".divError");
@@ -1121,16 +1120,21 @@ function ajaxErrorMulti(data, scroll) {
         }
         var prevErFields = document.querySelectorAll(".error");
     }
-    prevErFields.forEach((el) => {
-        el.classList.remove("error");
-    });
-    
+    //prevErFields.forEach((el) => {
+    //    el.classList.remove("error");
+    //});
+
     if (errorBox) {
         if (errorBox.length > 0) {
             errorBox = errorBox[0];
         }
         var text = "";
         if (errorData.toString().indexOf("[") > -1 && errorData.length > 0 && errorData[0].ID != undefined) {
+            if (prevErFields.length > 0) {
+                prevErFields.forEach((el) => {
+                    el.classList.remove("error");
+                });
+            }
             for (let i = 0; i < errorData.length; i++) {
                 text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
                 var eID = errorData[i].ID;
@@ -1143,7 +1147,11 @@ function ajaxErrorMulti(data, scroll) {
         } else {
             if (errorData.responseText != undefined && errorData.responseText.toString().startsWith("[") && errorData.responseJSON.Message == undefined) {
                 errorData = data.responseJSON;
-
+                if (prevErFields.length > 0) {
+                    prevErFields.forEach((el) => {
+                        el.classList.remove("error");
+                    });
+                }
                 for (let i = 0; i < errorData.length; i++) {
                     text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
                     var eID = errorData[i].ID;
@@ -3776,6 +3784,12 @@ var processAction = {
         /* COMMAND PROCESS -- ADD NEW SCREENS HERE */
         switch (command) {
             case "quickpay":
+
+                let proceedBtn = x0("[onclick='pa(\"quickpay\")']");
+                if (proceedBtn && proceedBtn.classList.contains("disabled")) {
+                    return false;
+                }
+
                 processAction.setup({
                     action: "transferInitiateQuickPay",
                     precheck: "frmEditQP",
@@ -4022,13 +4036,12 @@ var processAction = {
 function paErrorResponse(data, ajax, pass) {
     let response = data.responseJSON || "";
     let pValidatePass = pass || "";
-
     if (typeof ajax != "undefined" || ajax != null) {
         paEResStoreAjax = ajax;
     }
 
     ajaxErrorHide();
-    
+
     if (typeof response == "object") {
 
         if (typeof response.length != "undefined") {
@@ -4120,6 +4133,8 @@ var transfersCalculate = {
         let el_hProfileIDV = "";
         let el_error = "";
         let el_hFeeType = "";
+        let proceedBtn = x0("[onclick='pa(\"quickpay\")']");
+
         if (isPopup) {
             el_fromID = x0(".OverlayBox #fromID");
             el_toID = x0(".OverlayBox #toID");
@@ -4148,8 +4163,12 @@ var transfersCalculate = {
             el_hFeeType = x0(".pageWrap #hFeeType");
         }
 
-        if (el_error) {
+        if (el_error && command != "loading" && command != "resetEstimate") {
             el_error.style.display = "none";
+            
+            if (proceedBtn) {
+                proceedBtn.classList.remove("disabled");
+            }
         }
 
         if (el_hProfileID) {
@@ -4600,6 +4619,12 @@ var transfersCalculate = {
                 }
                 break;
 
+            case "preventcontinue":
+                if (proceedBtn) {
+                    proceedBtn.classList.add("disabled");
+                }
+                break;
+
             case "destintionaddress":
                 transfersCalculate.setup({
                     action: "transferTransferETA",
@@ -4608,6 +4633,8 @@ var transfersCalculate = {
                     execute: "tcPopulate",
                     executeArg: "data",
                     event: event,
+                    error: "preventcontinue",
+                    errorElement: "txtToAddress",
                     reFocusInput: reFocusInput,
                     element: element
                 });
@@ -4663,7 +4690,9 @@ var transfersCalculate = {
             isSwitch: false,
             event: "",
             reFocusInput: true,
-            element: ""
+            element: "",
+            error: "",
+            errorElement: ""
         }, options);
 
         let AMOUNT = "";
@@ -4895,7 +4924,18 @@ var transfersCalculate = {
                     },
                     error: function (data) {
                         tc("resetEstimate");
-                        paErrorResponse(data, this);
+                        if (tcSettings.error == "preventcontinue") {
+                            tc("preventcontinue");
+                        }
+                        if (tcSettings.errorElement != "") {
+                            let errEl = x0("#" + tcSettings.errorElement);
+                            if (!errEl) { errEl = x0("." + tcSettings.errorElement); }
+                            if (errEl) {
+                                errEl.classList.add("req");
+                                errEl.classList.add("error");
+                            }
+                        }
+                        paErrorResponse(data, this, tcSettings.error);
                     },
                     beforeSend: function () {
                         calcRunning += 1;
@@ -4933,6 +4973,7 @@ function tcPopulate(data) {
     let AMOUNT = "";
     let networks = data['networks'] || "";
     let networksHTML = data['networkHTML'] || "";
+    let el_error = "";
 
     let ob = x0(".OverlayBox");
     let isPopup = true;
@@ -4963,6 +5004,7 @@ function tcPopulate(data) {
         el_hFeeType = x0(".OverlayBox #hFeeType");
         AMOUNT = x0(".OverlayBox #txtAmount");
         el_hNetwork = x0(".OverlayBox #hNetwork"); 
+        el_error = x0(".OverlayBox .popupError");
     } else {
         el_fromID = x0(".pageWrap #fromID");
         el_toID = x0(".pageWrap #toID");
@@ -4974,10 +5016,22 @@ function tcPopulate(data) {
         el_hFee = x0(".pageWrap #hFee");
         el_hFeeType = x0(".pageWrap #hFeeType");
         AMOUNT = x0(".pageWrap .txtAmountInvoice");
+        el_error = x0(".pageWrap .divError");
     }
 
     if (el_cboCurrency) {
         decimalLength = cboCurrency.getAttribute("data-decimals");
+    }
+
+    if (el_error) {
+        el_error.style.display = "none";
+    }
+
+    let prevErFields = document.querySelectorAll(".error");
+    if (prevErFields.length > 0) {
+        prevErFields.forEach((el) => {
+            el.classList.remove("error");
+        });
     }
 
     if (!AMOUNT) { AMOUNT = x0(".txtAmount"); }

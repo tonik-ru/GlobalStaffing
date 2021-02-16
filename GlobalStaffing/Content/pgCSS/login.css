@@ -115,7 +115,8 @@ body.kyc .altStylePage_wrp.login .divError { max-width:800px;}
 
 .form_verify { max-width:800px; width:100%;}
 .form_verify, #kyc_form_success > div { background: white; padding: 0; display: table; margin: 0 auto 0 auto; }
-.form_verify h5 { font-size: 16px; font-weight: 600; line-height: 22px; margin: 20px 0 25px; display:block; float:left; clear:both; width:100%; }
+.form_verify h5 { font-size: 17px; font-weight: 600; line-height: 23px; margin: 20px 0 25px; display:block; float:left; clear:both; width:100%; }
+.form_verify h6 { font-size: 14px; font-weight: 600; line-height: 22px; display:block; float:left; clear:both; width:100%; }
 .form_verify_i { padding: 30px; display: block; }
 .form_verify .form-group label { text-align: left; font-size: 12px; line-height: 25px; font-weight: 600; display: block; }
 .form_verify .custom-checkbox label { font-size:13px; line-height:22px; font-weight: 400; margin-bottom:10px; float: left; clear: none; }
