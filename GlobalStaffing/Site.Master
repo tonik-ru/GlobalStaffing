@@ -58,7 +58,7 @@
             }
             var devSet = 1;
             
-            if (window.innerWidth < 769 && device != "mobile" && realDevice == "mobile") {
+            if (device != "mobile" && realDevice == "mobile") {
                 htmlTag.classList.remove("desktop");
                 htmlTag.classList.remove("tablet");
                 htmlTag.classList.remove("no-mobile");
@@ -75,25 +75,6 @@
                 isDesktop = false;
 
                 device = "mobile";
-                devSet = 0;
-            } else if (window.innerWidth > 768 && window.innerWidth < 992 && realDevice == "mobile") {
-                /* mobile but in landscape mode */
-                htmlTag.classList.remove("mobile");
-                htmlTag.classList.remove("no-desktop");
-
-                bodyTag.classList.remove("mobile");
-                bodyTag.classList.remove("no-desktop");
-
-                htmlTag.classList.add("desktop");
-                htmlTag.classList.add("tablet");
-                bodyTag.classList.add("desktop");
-                bodyTag.classList.add("tablet");
-
-                isMobile = false;
-                isTablet = true;
-                isDesktop = false;
-
-                device = "tablet";
                 devSet = 0;
             } else if (window.innerWidth < 769 && device != "mobile" && realDevice == "desktop") {
                 htmlTag.classList.remove("mobile");

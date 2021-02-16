@@ -861,22 +861,10 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
         20% { background: #5b129e }
         100% { background: #17253c; }
     }
-    
-    /* Hamburger */
-    #pnlHam { background: var(--hamburger-bg); }
-    #pnlHam .hamM { display: block; position: relative; box-shadow: none !important; margin-bottom:50px; }
-
 
     /* PAGE */
     .pageWrap { transform: translateZ(); -webkit-transform: translateZ(); }
-    /* Panel Extra */
-    #pnlExtraC { padding-left: 20px; padding-right: 20px; }
-    .pnlExtraC { margin-bottom:130px;}
-
-    /* Bottom Bar */
-    .mBar { transition: all 0.3s ease; -webkit-transition: all 0.3s ease; }
-    .mBar.hide { transition: all 0.3s ease; -webkit-transition: all 0.3s ease; transform: translateY(100%); -webkit-transform: translateY(100%); }
-
+    
     /* **** OVERLAYBOX **** */
     body.mobilefull .pageWrap { animation: pageWrapMoveDownUp 2.2s ease forwards; -webkit-animation: pageWrapMoveDownUp 2.2s ease forwards; }
     body.mobilefull header { animation: pageWrapMoveDownUp 2.2s ease forwards; -webkit-animation: pageWrapMoveDownUp 2.2s ease forwards; }
@@ -990,6 +978,47 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     textarea { /*zero code to improve scroll performances on mobile*/ height: 100%; white-space: pre-wrap; word-wrap: break-word; overflow-x: hidden; overflow-y: auto; scroll-behavior: auto; -webkit-overflow-scrolling: auto; -moz-overflow-scrolling: auto; overflow-scrolling: auto; box-sizing: border-box; background-origin: border-box; background-clip: border-box; text-size-adjust: 100%; touch-action: manipulation; resize: none; user-zoom: none; -webkit-user-drag: none; -moz-user-drag: none; user-drag: none; }
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   MOBILE AND TABLETS ONLY
+   ========================================================================== */
+   @media (max-width: 991px) {
+    /* Hamburger */
+    body.rd-m.mobile #pnlHam { background: var(--hamburger-bg); }
+    body.rd-m.mobile #pnlHam .hamM { display: block; position: relative; box-shadow: none !important; margin-bottom:50px; }
+
+    /* Panel Extra */
+    body.rd-m.mobile #pnlExtraC { padding-left: 20px; padding-right: 20px; }
+    body.rd-m.mobile .pnlExtraC { margin-bottom:130px;}
+
+    /* Bottom Bar */
+    body.rd-m.mobile .mBar { transition: all 0.3s ease; -webkit-transition: all 0.3s ease; }
+    body.rd-m.mobile .mBar.hide { transition: all 0.3s ease; -webkit-transition: all 0.3s ease; transform: translateY(100%); -webkit-transform: translateY(100%); }
+   }
+
+
+
+
+
+
+   
+
+
 
 
 
