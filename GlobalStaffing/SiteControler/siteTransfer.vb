@@ -1178,8 +1178,8 @@ Public Class siteTransfer
 
         Dim networks As New List(Of DataItem)
         For Each F In allFees
-            If F.Choosen OrElse (F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee) Then
-                Dim d As New DataItem
+            'If F.Choosen OrElse (F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee) Then
+            Dim d As New DataItem
                 d.ID = F.Network
                 d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
                 d.Value2 = F.FiatSendingFee
@@ -1187,7 +1187,7 @@ Public Class siteTransfer
                 d.Value4 = F.Choosen
 
                 networks.Add(d)
-            End If
+            'End If
         Next
         If networks.Count > 0 Then
             output.Add("networks", networks)

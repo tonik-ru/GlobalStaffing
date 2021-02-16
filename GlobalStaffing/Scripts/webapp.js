@@ -4584,7 +4584,7 @@ var transfersCalculate = {
                                 let number = dMax * parseInt(passAmount) / 100
                                 AMOUNT.value = Math.fixRounding(number, dLength);
                                 AMOUNT.setAttribute("data-prefill", "true");
-                                let newEvent = new Event('keyup');
+                                let newEvent = new Event('input');
                                 AMOUNT.dispatchEvent(newEvent);
                             }
                         },
