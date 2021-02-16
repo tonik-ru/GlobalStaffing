@@ -495,7 +495,7 @@ Public Class siteTransfer
         Dim Direction As eTransferDirection = Val(ReqParams("hSendType"))
         Dim feeType As eFeeType = Val(ReqParams("hFeeType"))
         Dim Gurantee As Boolean = (ReqParams("hGuarantee") = "2")
-        Dim prefill As Integer = -Val(ReqParams("hPrefill"))
+        Dim prefill As Integer = Val(ReqParams("hPrefill"))
         Dim network As String = ReqParams("hNetwork")
 
         Dim WalletFrom As Account = Nothing

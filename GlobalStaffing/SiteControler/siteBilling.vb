@@ -47,7 +47,7 @@ Public Class siteBilling
                 params.Add(New SqlParameter("@toCoinCode", "USDC"))
                 params.Add(New SqlParameter("@fromAmount", Val(ReqParams("chkFund"))))
                 params.Add(New SqlParameter("@fromAmountFiat", Val(ReqParams("chkFund"))))
-                params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ServiceFee))
+                params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ServiceReplenish))
                 params.Add(New SqlParameter("@confirmStatus", 1))
                 params.Add(New SqlParameter("@confirmDate", Now))
                 params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))

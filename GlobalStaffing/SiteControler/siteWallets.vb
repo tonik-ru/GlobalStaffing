@@ -366,7 +366,8 @@ Public Class siteWallets
 
     Public Shared Function InitiateFundCard(Request As HttpRequestMessage) As HttpResponseMessage
         Dim totalAmount As Decimal = Web.HttpContext.Current.Request.Params("txtAmount")
-        Dim prefill As Integer = -Val(Web.HttpContext.Current.Request.Params("hPrefill"))
+        Dim prefill As Integer = Val(Web.HttpContext.Current.Request.Params("hPrefill"))
+        Dim fees As Decimal = Web.HttpContext.Current.Request.Params("hFee")
 
         Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "cardLoad", totalAmount, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"))
         If errorResponse IsNot Nothing Then
@@ -460,7 +461,17 @@ Public Class siteWallets
             newItem.Description = ""
             PublicInvoice.Items.Add(newItem)
 
+            If prefill > 0 Then
+                totalAmount = SessionBasket.AvailableFunds()
 
+                Dim cf = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, 0, 0, 0)
+                Select Case cf("result")
+                    Case "confirm", "success"
+                        totalAmount -= cf("needed")
+                End Select
+
+                totalAmount = totalAmount * prefill / 100
+            End If
 
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
@@ -472,16 +483,16 @@ Public Class siteWallets
             params.Add(New SqlParameter("@fromCoinCode", "USDC"))
             params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
             params.Add(New SqlParameter("@fromAmountFiat", totalAmount))
-            params.Add(New SqlParameter("@fromAmount", If(prefill < 0, prefill, totalAmount)))
+            params.Add(New SqlParameter("@fromAmount", totalAmount))
             params.Add(New SqlParameter("@toAmountFiat", totalAmount))
             params.Add(New SqlParameter("@toAmount", totalAmount))
             params.Add(New SqlParameter("@confirmStatus", If(Not holdPayment, 1, -1)))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", Val(Web.HttpContext.Current.Request.Params("cboSpeed"))))
-            params.Add(New SqlParameter("@estimateFee", Web.HttpContext.Current.Request.Params("hFee")))
+                params.Add(New SqlParameter("@estimateFee", fees))
 
-            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
             params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
             DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
@@ -1072,7 +1083,8 @@ Public Class siteWallets
             Dim Direction As eTransferDirection = Val(ReqParams("hSendType"))
             Dim feeType As eFeeType = Val(ReqParams("hFeeType"))
             Dim Gurantee As Boolean = (ReqParams("hGuarantee") = "2")
-            Dim prefill As Integer = -Val(ReqParams("hPrefill"))
+            Dim prefill As Integer = Val(ReqParams("hPrefill"))
+            Dim fees As Decimal = Val(ReqParams("hFee"))
 
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim Profile As DataRow = SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0)
@@ -1155,20 +1167,29 @@ Public Class siteWallets
 
             If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Sending OrElse Gurantee OrElse feeType = eFeeType.GlossBased) Then
                 Dim convertedAmount As Decimal
-                If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
-                    convertedAmount = amount
+
+
+                If prefill > 0 Then
+                    convertedAmount = SessionBasket.AvailableFunds(WalletFrom.Address, WalletFrom.CoinCode)
+
+                    If WalletFrom Is SessionBasket.Visitor.ActiveCustomer.EntryWallet AndAlso sendWyreWithdraw = False Then
+                        Dim cf = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, 0, 0, 0)
+                        Select Case cf("result")
+                            Case "confirm", "success"
+                                convertedAmount -= cf("needed")
+                        End Select
+                    End If
+
+                    convertedAmount = convertedAmount * prefill / 100
                 Else
-                    convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, amount).GetAwaiter.GetResult)
+                    If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
+                        convertedAmount = amount
+                    Else
+                        convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, amount).GetAwaiter.GetResult)
+                    End If
                 End If
 
-                If sendWyreWithdraw = False Then
-                    params.Add(New SqlParameter("@fromAmount", If(prefill < 0, prefill, convertedAmount)))
-                ElseIf prefill >= 0 Then
-                    params.Add(New SqlParameter("@fromAmount", convertedAmount))
-                Else
-                    params.Add(New SqlParameter("@fromAmount", convertedAmount * Math.Abs(prefill) / 100))
-                End If
-
+                params.Add(New SqlParameter("@fromAmount", convertedAmount))
                 params.Add(New SqlParameter("@fromAmountFixed", 1))
                 If Direction = eTransferDirection.Sending OrElse feeType = eFeeType.GlossBased Then
                     params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
@@ -1195,13 +1216,7 @@ Public Class siteWallets
                 Dim convertedAmount As Decimal = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult
 
                 params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
-                If sendWyreWithdraw = False Then
-                    params.Add(New SqlParameter("@fromAmount", If(prefill < 0, prefill, convertedAmount)))
-                ElseIf prefill >= 0 Then
-                    params.Add(New SqlParameter("@fromAmount", convertedAmount))
-                Else
-                    params.Add(New SqlParameter("@fromAmount", convertedAmount * Math.Abs(prefill) / 100))
-                End If
+                params.Add(New SqlParameter("@fromAmount", convertedAmount))
             End If
             params.Add(New SqlParameter("@fromAmountFiat", fiatAmount))
             params.Add(New SqlParameter("@toAmountFiat", fiatAmount))
@@ -1219,7 +1234,7 @@ Public Class siteWallets
             Dim span As New TimeSpan(res.Ticks)
             span = span.Subtract(New TimeSpan(Now.Ticks))
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
-            params.Add(New SqlParameter("@estimateFee", Val(ReqParams("hFee"))))
+            params.Add(New SqlParameter("@estimateFee", fees))
 
             params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
             params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))

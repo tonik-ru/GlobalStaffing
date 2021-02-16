@@ -2896,9 +2896,9 @@ Public Class SessionBasket
             End If
         ElseIf Common.ConvertInteger(R("cancelBy")) > 0 AndAlso Not finished Then
             If OutputText Then
-                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancelling") & " ...</span></div>"
+                Return "<div class='tStatus w_progrs'><div Class='progress thin'><div Class='progress-bar' data-id='" & ID & "' style='width:0%;'>&nbsp;</div></div> <span class='stat_prog_txt mt-1 mb-1' style='font-size: 11px;display: block;line-height: 12px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancelling") & " ...</span></div><span class='t_status_eta muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "ETA") & ": 1 " & LabelMgr.GetText(LabelMgr.eType.Label, "min") & "</span>"
             Else
-                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancelling") & " ...</span></div>"}
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus w_progrs'><div Class='progress thin'><div Class='progress-bar' data-id='" & ID & "' style='width:0%;'>&nbsp;</div></div> <span class='stat_prog_txt mt-1 mb-1' style='font-size: 11px;display: block;line-height: 12px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancelling") & " ...</span></div><span class='t_status_eta muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "ETA") & ": 1 " & LabelMgr.GetText(LabelMgr.eType.Label, "min") & "</span>"}
             End If
         ElseIf (confirmStatus = eTransactionStatus.Processing _
                                     OrElse confirmStatus = eTransactionStatus.ProcessingInt _

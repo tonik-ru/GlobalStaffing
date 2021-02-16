@@ -625,6 +625,8 @@ Public Class PendingTransactionHandler
                             (Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) Then
 
                                 'let it go negaive if funding primary account
+                            ElseIf T.type = eTransactionType.ServiceReplenish Then
+                                'let it go negative if manually replenishing fee account
                             Else
                                 pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount."))
                                 feeFailed = True
