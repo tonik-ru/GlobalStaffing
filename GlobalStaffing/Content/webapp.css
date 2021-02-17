@@ -2547,6 +2547,9 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
     header select.groupsDropdown option { color:black !important; min-width:100px; width:100px;}
     header .hdr_sw_filterwrp { width: 60px; margin-right: 0px; padding-right: 0px; }
 
+    .pageWrap {min-height:calc(100vh - 120px); } /*120px is HEADER height, might have to adjust on devices, min height is important on this element to prevent contenxt menus getting cut when less content on screen*/
+
+
     /* CONTEXT MENU */
     html.no-touch .gsContextMenu:hover { background-color: #d3d6e0; }
     html.no-touch .dashSort:hover, html.no-touch .dashPin:hover { background: #d3d6e0; }
