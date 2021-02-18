@@ -47,7 +47,6 @@ Public Class Deposits
                     coinbaseAPI = ""
                 End If
 
-                phSW.Controls.Add(New LiteralControl(siteDeposits.WyreDepositHTML))
 
                 txtHistoryFromDate.Text = Now.AddMonths(-1).ToShortDateString
                 hChangelly.Value = "<script src=""https://widget.changelly.com/affiliate.js""></script> <iframe src=""https://widget.changelly.com?currencies=gusd,usdt,tusd,dash,bch,bcd,usdt20,xrp,eos,etc,dai,bnb,usdc,btc,eth&from=eth&to=usdc&amount=1&address=" & tempWallet & "&fiat=true&fixedTo=true&theme=deep-purple&merchant_id=yhi3rluo2x2lfdyy&payment_id="" width=""100%"" height=""600"" class=""changelly"" scrolling=""no"" onLoad=""function ce(e){var t=e.target,n=t.parentNode,r=t.contentWindow,o=function(){return r.postMessage({width:n.offsetWidth},V.url)};window.addEventListener(""""resize"""",o),o()};ce.apply(this, arguments);"" style=""min-width: 100%; width: 100px; overflow-y: hidden; border: none"">Cannot load widget</iframe>"
