@@ -1168,19 +1168,23 @@ Public Class siteWallets
             If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Sending OrElse Gurantee OrElse feeType = eFeeType.GlossBased) Then
                 Dim convertedAmount As Decimal
 
-
                 If prefill > 0 Then
-                    convertedAmount = SessionBasket.AvailableFunds(WalletFrom.Address, WalletFrom.CoinCode)
+                    convertedAmount = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode).availableCoin
 
                     If WalletFrom Is SessionBasket.Visitor.ActiveCustomer.EntryWallet AndAlso sendWyreWithdraw = False Then
                         Dim cf = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, 0, 0, 0)
                         Select Case cf("result")
                             Case "confirm", "success"
-                                convertedAmount -= cf("needed")
+                                If WalletFrom.CoinCode = "USDC" Then
+                                    convertedAmount -= cf("needed")
+                                Else
+                                    convertedAmount -= CDec(CoinRates.GetAmountFromCoinAsync("USDC", WalletFrom.CoinCode, cf("needed")).GetAwaiter.GetResult)
+                                End If
                         End Select
                     End If
 
                     convertedAmount = convertedAmount * prefill / 100
+                    fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, convertedAmount).GetAwaiter.GetResult())
                 Else
                     If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
                         convertedAmount = amount
@@ -1200,6 +1204,9 @@ Public Class siteWallets
                 End If
             End If
             If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Receiving OrElse Gurantee) Then
+                If prefill > 0 Then
+                    Throw New Exception("use case not supported")
+                End If
                 Dim convertedAmount As Decimal
                 If CoinCurrency.CoinCode = WalletTo.CoinCode Then
                     convertedAmount = amount
@@ -1213,6 +1220,10 @@ Public Class siteWallets
                 End If
             End If
             If CoinCurrency.isFiat Then
+                If prefill > 0 Then
+                    Throw New Exception("use case not supported")
+                End If
+
                 Dim convertedAmount As Decimal = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult
 
                 params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))

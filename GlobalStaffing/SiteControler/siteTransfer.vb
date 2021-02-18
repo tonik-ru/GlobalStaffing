@@ -725,19 +725,34 @@ Public Class siteTransfer
 
             If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Sending OrElse Gurantee OrElse feeType = eFeeType.GlossBased) Then
                 Dim convertedAmount As Decimal
-                If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
-                    convertedAmount = enteredAmount
+
+
+                If prefill > 0 Then
+                    convertedAmount = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode).availableCoin
+
+                    If WalletFrom Is SessionBasket.Visitor.ActiveCustomer.EntryWallet AndAlso sendWyreWithdraw = False Then
+                        Dim cf = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, 0, 0, 0)
+                        Select Case cf("result")
+                            Case "confirm", "success"
+                                If WalletFrom.CoinCode = "USDC" Then
+                                    convertedAmount -= cf("needed")
+                                Else
+                                    convertedAmount -= CDec(CoinRates.GetAmountFromCoinAsync("USDC", WalletFrom.CoinCode, cf("needed")).GetAwaiter.GetResult)
+                                End If
+                        End Select
+                    End If
+
+                    convertedAmount = convertedAmount * prefill / 100
+                    fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, convertedAmount).GetAwaiter.GetResult())
                 Else
-                    convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, enteredAmount).GetAwaiter.GetResult)
-                End If
-                If sendWyreWithdraw = False Then
-                    params.Add(New SqlParameter("@fromAmount", If(prefill < 0, prefill, convertedAmount)))
-                ElseIf prefill >= 0 Then
-                    params.Add(New SqlParameter("@fromAmount", convertedAmount))
-                Else
-                    params.Add(New SqlParameter("@fromAmount", convertedAmount * Math.Abs(prefill) / 100))
+                    If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
+                        convertedAmount = enteredAmount
+                    Else
+                        convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, enteredAmount).GetAwaiter.GetResult)
+                    End If
                 End If
 
+                params.Add(New SqlParameter("@fromAmount", convertedAmount))
                 params.Add(New SqlParameter("@fromAmountFixed", 1))
                 If Direction = eTransferDirection.Sending OrElse feeType = eFeeType.GlossBased Then
                     params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
@@ -748,6 +763,10 @@ Public Class siteTransfer
                 End If
             End If
             If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Receiving OrElse Gurantee) Then
+                If prefill > 0 Then
+                    Throw New Exception("use case not supported")
+                End If
+
                 Dim convertedAmount As Decimal
                 If CoinCurrency.CoinCode = toCoin Then
                     convertedAmount = enteredAmount
@@ -761,6 +780,10 @@ Public Class siteTransfer
                 End If
             End If
             If CoinCurrency.isFiat Then
+                If prefill > 0 Then
+                    Throw New Exception("use case not supported")
+                End If
+
                 Dim convertedAmount As Decimal
                 If CoinCurrency.CoinCode = toCoin Then
                     convertedAmount = fiatAmount
