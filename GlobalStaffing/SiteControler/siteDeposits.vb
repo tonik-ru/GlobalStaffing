@@ -143,7 +143,9 @@ Public Class siteDeposits
         Return output
     End Function
 
-    Public Shared Function WyreDepositListHTML() As String
+    Public Shared Function WyreDepositList(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim html As New StringBuilder
+
         Dim rows = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.SendWyre)
         If rows.Count > 0 Then
             Dim vault As New VaultClient.DataManager(Nothing) With {
@@ -169,9 +171,8 @@ Public Class siteDeposits
                 .StartPos = 0
                 }
 
-            Dim res = ec.ListDeposits(req)
+            Dim r = ec.ListDeposits(req)
 
-            Dim html As New StringBuilder
             html.Append("<table>
                             <tr>
                                 <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Date") & "<th>
@@ -180,7 +181,7 @@ Public Class siteDeposits
                                 <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Source") & "</th>
                                 <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "ID") & "</th>
                             </tr>")
-            For Each D In res.Data
+            For Each D In r.Data
                 If D.CreatedAt.AddMonths(2) < Now Then
                     Exit For
                 End If
@@ -193,11 +194,12 @@ Public Class siteDeposits
                             </tr>")
             Next
             html.Append("</table>")
-
-            Return html.ToString
-        Else
-            Return ""
         End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(html.ToString)
+        Return res
+
     End Function
 
     Public Shared Function BuildWyreDepositBox(Request As HttpRequestMessage) As HttpResponseMessage

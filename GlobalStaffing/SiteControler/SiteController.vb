@@ -186,6 +186,21 @@ Public Class SiteController
 #End Region
 
 #Region "Deposits"
+    <HttpPost> <ActionName("depositWyreDepositList")>
+    Public Function depositWyreDepositList() As HttpResponseMessage
+        Return SafeFunction(Function() siteDeposits.WyreDepositList(Request))
+    End Function
+
+    <HttpPost> <ActionName("deposiBuildWyreDepositBox")>
+    Public Function deposiBuildWyreDepositBox() As HttpResponseMessage
+        Return SafeFunction(Function() siteDeposits.BuildWyreDepositBox(Request))
+    End Function
+
+    <HttpPost> <ActionName("depositSaveWyreDeposit")>
+    Public Function depositSaveWyreDeposit() As HttpResponseMessage
+        Return SafeFunction(Function() siteDeposits.SaveWyreDeposit(Request))
+    End Function
+
     <HttpPost> <ActionName("depositsSearch")>
     Public Function depositsSearch() As HttpResponseMessage
         Return SafeFunction(Function() siteDeposits.Search(Request))
