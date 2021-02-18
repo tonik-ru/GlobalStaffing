@@ -95,6 +95,15 @@ Partial Public Class Deposits
     Protected WithEvents phQR As Global.System.Web.UI.WebControls.PlaceHolder
     
     '''<summary>
+    '''phSW control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents phSW As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
     '''txtHistoryFromDate control.
     '''</summary>
     '''<remarks>

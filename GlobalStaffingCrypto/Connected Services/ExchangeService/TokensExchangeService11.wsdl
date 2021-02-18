@@ -221,6 +221,18 @@
   <wsdl:message name="ITokensExchangeService_GetAssetDetails_OutputMessage">
     <wsdl:part name="parameters" element="tns:GetAssetDetailsResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_CreateSendWyreDeposit_InputMessage">
+    <wsdl:part name="parameters" element="tns:CreateSendWyreDeposit" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_CreateSendWyreDeposit_OutputMessage">
+    <wsdl:part name="parameters" element="tns:CreateSendWyreDepositResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_ListDeposits_InputMessage">
+    <wsdl:part name="parameters" element="tns:ListDeposits" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_ListDeposits_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ListDepositsResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -345,6 +357,14 @@
     <wsdl:operation name="GetAssetDetails">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetAssetDetails" message="tns:ITokensExchangeService_GetAssetDetails_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetAssetDetailsResponse" message="tns:ITokensExchangeService_GetAssetDetails_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="CreateSendWyreDeposit">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateSendWyreDeposit" message="tns:ITokensExchangeService_CreateSendWyreDeposit_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateSendWyreDepositResponse" message="tns:ITokensExchangeService_CreateSendWyreDeposit_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ListDeposits">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/ListDeposits" message="tns:ITokensExchangeService_ListDeposits_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/ListDepositsResponse" message="tns:ITokensExchangeService_ListDeposits_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -622,6 +642,24 @@
     </wsdl:operation>
     <wsdl:operation name="GetAssetDetails">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetAssetDetails" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateSendWyreDeposit">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/CreateSendWyreDeposit" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListDeposits">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/ListDeposits" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

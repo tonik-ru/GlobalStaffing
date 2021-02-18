@@ -252,6 +252,9 @@
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.EstimateTransferResponseV2.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
+    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.ExchangeDepositDto.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.ExchangeTaskStatus.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
@@ -280,6 +283,9 @@
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.ListCarouselAccountsResult.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.ListDepositsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.MintTokensResult.datasource">

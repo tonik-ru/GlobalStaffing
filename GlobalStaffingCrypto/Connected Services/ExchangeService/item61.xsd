@@ -286,6 +286,7 @@
   <xs:complexType name="AssetOutput">
     <xs:sequence>
       <xs:element minOccurs="0" name="Amount" nillable="true" type="tns:AssetAmount" />
+      <xs:element minOccurs="0" name="FeesIncluded" type="xs:boolean" />
       <xs:element minOccurs="0" name="Memo" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="NominatedIn" nillable="true" type="tns:AssetInfo" />
@@ -1025,4 +1026,68 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="NetworkInfo" nillable="true" type="tns:NetworkInfo" />
+  <xs:complexType name="CreateDepositRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Currency" type="tns:Asset" />
+      <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
+      <xs:element minOccurs="0" name="Message" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="PaymentMethodId" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="CreateDepositRequest" nillable="true" type="tns:CreateDepositRequest" />
+  <xs:complexType name="ExchangeDepositDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="CompletedAt" nillable="true" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="CreatedAt" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="Id" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SourceName" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Status" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="WireDetails" nillable="true" type="tns:WireDetailsDto" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ExchangeDepositDto" nillable="true" type="tns:ExchangeDepositDto" />
+  <xs:complexType name="WireDetailsDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AbaNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="AccountNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="AccountType" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BankAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BankPhone" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Beneficiary" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BranchCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="City" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Country" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Iban" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Instructions" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="IntermediaryBank" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="RoutingNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SwiftCode" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="WireDetailsDto" nillable="true" type="tns:WireDetailsDto" />
+  <xs:complexType name="ListDepositsRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
+      <xs:element minOccurs="0" name="StartPos" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ListDepositsRequest" nillable="true" type="tns:ListDepositsRequest" />
+  <xs:complexType name="ListDepositsResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Data" nillable="true" type="tns:ArrayOfExchangeDepositDto" />
+      <xs:element minOccurs="0" name="Position" type="xs:int" />
+      <xs:element minOccurs="0" name="RecordsReceived" type="xs:int" />
+      <xs:element minOccurs="0" name="RecordsTotal" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ListDepositsResponse" nillable="true" type="tns:ListDepositsResponse" />
+  <xs:complexType name="ArrayOfExchangeDepositDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="ExchangeDepositDto" nillable="true" type="tns:ExchangeDepositDto" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfExchangeDepositDto" nillable="true" type="tns:ArrayOfExchangeDepositDto" />
 </xs:schema>

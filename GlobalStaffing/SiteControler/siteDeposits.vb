@@ -117,7 +117,7 @@ Public Class siteDeposits
         Return res
     End Function
 
-    Public Shared Function QRhtml(workingWallet As Account, tempWallet As String, walletPendingCoin As String)
+    Public Shared Function QRhtml(workingWallet As Account, tempWallet As String, walletPendingCoin As String) As String
         Dim output As String =
             "<div Class='depoQRPopup'>" &
             "    <span Class='h6 t-6 mb-1 db'>Deposit " & workingWallet.CoinCode & " only!</span>" &
@@ -141,5 +141,141 @@ Public Class siteDeposits
         output &= "</div>" 'end depoQRPopup
 
         Return output
+    End Function
+
+    Public Shared Function WyreDepositListHTML() As String
+        Dim rows = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.SendWyre)
+        If rows.Count > 0 Then
+            Dim vault As New VaultClient.DataManager(Nothing) With {
+                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+            Dim secretKeyText = vault.GetString(0, New VaultClient.StorageKey(rows(0)("secretKeyID").ToString))
+            Dim proxy As String = ""
+            If rows(0)("proxyID").ToString <> "" Then
+                proxy = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, Val(rows(0)("proxyID").ToString), True)
+            End If
+            Dim ec As New ExchangeService.TokensExchangeServiceClient()
+            Dim req As New ExchangeService.ListDepositsRequest With {
+                .ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                                        .Credentials = New ExchangeService.ExchangeApi With {
+                                        .ApiKey = rows(0)("apiKey"),
+                                        .ApiSecret = secretKeyText,
+                                        .Email = rows(0)("tag").ToString},
+                                .Exchange = ExchangeService.Exchange.SendWyre,
+                                .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                                .Proxy = If(Not String.IsNullOrEmpty(proxy), New ExchangeService.ProxyAccount With {.RawData = proxy}, Nothing)},
+                .StartPos = 0
+                }
+
+            Dim res = ec.ListDeposits(req)
+
+            Dim html As New StringBuilder
+            html.Append("<table>
+                            <tr>
+                                <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Date") & "<th>
+                                <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</th>
+                                <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Status") & "<th>
+                                <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Source") & "</th>
+                                <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "ID") & "</th>
+                            </tr>")
+            For Each D In res.Data
+                If D.CreatedAt.AddMonths(2) < Now Then
+                    Exit For
+                End If
+                html.Append("<tr>
+                                <td>" & D.CreatedAt.ToShortDateString & "</td>
+                                <td>" & FormatCurrency(D.Amount) & "</td>
+                                <td>" & D.Status & "</td>
+                                <td>" & D.SourceName & "</td>
+                                <td>" & D.Id & "</td>
+                            </tr>")
+            Next
+            html.Append("</table>")
+
+            Return html.ToString
+        Else
+            Return ""
+        End If
+    End Function
+
+    Public Shared Function BuildWyreDepositBox(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim html As New StringBuilder
+        Dim appR = SessionBasket.Apps.Select("id=" & ReqParams("id"))(0)
+
+        Dim proxy As String = ""
+        If appR("proxyID").ToString <> "" Then
+            proxy = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, Val(appR("proxyID").ToString), True)
+        End If
+
+        Dim accounts = SessionBasket.ExchangeBankAccounts(ExchangeService.Exchange.SendWyre, appR("apiKey"), appR("secretKeyID"), proxy)
+
+
+        html.Append("<div class='row gEditPopMainRow'>")
+        html.Append("<div class='col-lg-12 col-sm-12'>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Account") & ":</label><div class='col-sm-9'><select id='cboAccount' name='cboAccount' class='form-control req'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "none") & "</option>")
+        For Each a In accounts
+            html.Append("<option value='" & a.ID & "'>" & a.Value & "</Option>")
+        Next
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</label><div class='col-sm-9'> <input id='txtAmount' name='txtAmount' class='form-control req' placeholder='' value='' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Message") & "</label><div class='col-sm-9'> <input id='txtMessage' name='txtMessage' class='form-control req' placeholder='' value='' /> </div></div>")
+
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end gEditPopMainRow
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
+        Return res
+    End Function
+
+    Public Shared Function SaveWyreDeposit(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim rows = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.SendWyre)
+
+        Dim vault As New VaultClient.DataManager(Nothing) With {
+                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+        Dim secretKeyText = vault.GetString(0, New VaultClient.StorageKey(rows(0)("secretKeyID").ToString))
+        Dim proxy As String = ""
+        If rows(0)("proxyID").ToString <> "" Then
+            proxy = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, Val(rows(0)("proxyID").ToString), True)
+        End If
+        Dim ec As New ExchangeService.TokensExchangeServiceClient()
+        Dim req As New ExchangeService.CreateDepositRequest With {
+                .ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                                        .Credentials = New ExchangeService.ExchangeApi With {
+                                        .ApiKey = rows(0)("apiKey"),
+                                        .ApiSecret = secretKeyText,
+                                        .Email = rows(0)("tag").ToString},
+                                .Exchange = ExchangeService.Exchange.SendWyre,
+                                .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                                .Proxy = If(Not String.IsNullOrEmpty(proxy), New ExchangeService.ProxyAccount With {.RawData = proxy}, Nothing)},
+                .Amount = ReqParams("txtAmount"),
+                .Currency = "USD",
+                .Message = ReqParams("txtMessage"),
+                .PaymentMethodId = ReqParams("cboAccount")
+                }
+        Dim r = ec.CreateSendWyreDeposit(req)
+
+
+        Dim html As New StringBuilder
+        html.Append("Instructions: " & r.WireDetails.Instructions.Replace("\n", "<br/>"))
+        html.Append("Amount to Send: " & FormatCurrency(ReqParams("txtAmount")))
+        html.Append("Send From: " & r.SourceName)
+        html.Append("Bank: " & r.WireDetails.BankAddress.Replace("\n", "<br/>"))
+        html.Append("Account # " & r.WireDetails.AccountNumber)
+        html.Append("Routing # " & r.WireDetails.RoutingNumber)
+        html.Append("Beneficiary " & r.WireDetails.Beneficiary & "<br/>" & r.WireDetails.BeneficiaryAddress.Replace("\n", "<br/>"))
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(html.ToString)
+        Return res
     End Function
 End Class

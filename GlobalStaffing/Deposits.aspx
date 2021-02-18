@@ -20,6 +20,7 @@
                 <div class="switch_tabs w100">
                     <a class="switch_tab <%=If(hTabActive.Value = "DepositW", "active", "")%>" data-id="sw_depositw">Wallet Deposit</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" data-id="sw_depositc">Coinbase Deposit</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "DepositSW", "active", "")%>" data-id="sw_depositsw">Wyre Deposit</a>
                 </div>
             </div>
         </div>
@@ -92,6 +93,11 @@
                     </div>
                 </div>
 
+                <div id="sw_depositsw" class="switch_tab_box <%=If(hTabActive.Value = "DepositSW", "active", "")%>">
+                    <div class="form_regular deposit fl cl borderRadius shadow-normal">
+                        <asp:PlaceHolder ID='phSW' runat='server'></asp:PlaceHolder>
+                    </div>
+                </div>
 
                 <div id="sw_history" class="switch_tab_box <%=If(hTabActive.Value = "History", "active", "")%>">
                     <div class="row tight scheduleBoxWrp">
