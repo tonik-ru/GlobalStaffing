@@ -570,7 +570,6 @@ Public Class InterestWalletHandler
                             .SourceAmount = T.amount,
                             .SourceCurrency = "USDC",
                             .Dest = "ethereum:" & T.toWallet,
-                            .DestAmount = 0,
                             .DestCurrency = "USDC",
                             .AutoConfirm = True,
                             .CustomId = "I" & T.id,
