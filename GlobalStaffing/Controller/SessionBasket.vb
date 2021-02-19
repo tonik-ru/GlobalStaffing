@@ -2485,12 +2485,25 @@ Public Class SessionBasket
                         out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
                         out.ReceivingFee = 0
                     Else
+                        out.FeeDetails = New SortedDictionary(Of String, Decimal)
+
+                        Dim trueCost As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount  'true exchange cost
+                        Dim price As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                        Dim serviceFee As Decimal = price - trueCost
+
                         If Direction = eTransferDirection.Sending Then
-                            out.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount  'true exchange cost
-                            out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount - out.ReceivingFee + gas
+                            out.ReceivingFee = trueCost
+                            out.SendingFee = serviceFee + gas
+
+                            out.FeeDetails.Add("Gas", gas)
+                            out.FeeDetails.Add("Service Fee", serviceFee)
                         ElseIf Direction = eTransferDirection.Receiving Then
-                            out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount + gas
+                            out.SendingFee = price + gas
                             out.ReceivingFee = 0
+
+                            out.FeeDetails.Add("Gas", gas)
+                            out.FeeDetails.Add("Service Fee", serviceFee)
+                            out.FeeDetails.Add("Exchange Fee", trueCost)
                         End If
                     End If
                 Else
@@ -2538,6 +2551,10 @@ Public Class SessionBasket
             End If
             out.Choosen = True
 
+            out.FeeDetails = New SortedDictionary(Of String, Decimal)
+            out.FeeDetails.Add("Gas", gas)
+            out.FeeDetails.Add("Service Fee", x.Amount - gas)
+
             Dim existing = output.FirstOrDefault(Function(z) z.Network = out.Network)
             If existing Is Nothing OrElse existing.SendingFee + existing.ReceivingFee > out.SendingFee + out.ReceivingFee Then
                 output.Add(out)
@@ -2550,6 +2567,7 @@ Public Class SessionBasket
         For Each fee In output
             If Guarantee Then
                 fee.SendingFee += usdAmount * 0.02
+                fee.FeeDetails.Add("Gurantee", usdAmount * 0.02)
             End If
 
             fee.ReceivingFee = Math.Ceiling(fee.ReceivingFee * 100) / 100
@@ -2753,6 +2771,7 @@ Public Class SessionBasket
         ElseIf need <= Customer.feeReplenishAmount Then
             output.Add("result", "success")
             output.Add("message", "")
+            need = 0
         ElseIf need > 0 AndAlso Customer.feeReplenishAmount <= 0 Then
             output.Add("result", "fail")
             output.Add("message", "Not Enough Funds in Fee Account. Auto-Replenishment is OFF")

@@ -559,6 +559,7 @@ Public Class siteWallets
             Dim feeType As eFeeType = eFeeType.None
             Dim Direction As eTransferDirection
             Dim Gurantee As Boolean
+            Dim allReceivingFee As Boolean = False
 
             If amount > 0 Then
                 Direction = Val(ReqParams("hSendType"))
@@ -579,7 +580,6 @@ Public Class siteWallets
                     profileId = Profile.ID
                 End If
 
-                Dim allReceivingFee As Boolean = False
                 If WalletFrom.Type = eAccountType.Exchange Then
                     If SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)("exchangeID") = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
                         allReceivingFee = True
@@ -641,6 +641,36 @@ Public Class siteWallets
             ElseIf Direction = eTransferDirection.Sending Then
                 output.Add("fromAmountFiat", fiatAmount)
                 If CoinFrom.CoinCode = CoinCurrency.CoinCode Then
+                    Dim prefill As Integer = Val(ReqParams("hPrefill"))
+                    If prefill > 0 Then
+                        If allReceivingFee = False Then
+                            If WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC" Then
+                                Dim maxGasSpeed As String
+                                Select Case Val(ReqParams("cboSpeed"))
+                                    Case eTransferSpeed.Safe : maxGasSpeed = "safeLow"
+                                    Case eTransferSpeed.Normal : maxGasSpeed = "average"
+                                    Case eTransferSpeed.Fast : maxGasSpeed = "fast"
+                                    Case eTransferSpeed.Urgent : maxGasSpeed = "fastest"
+                                    Case Else : maxGasSpeed = Nothing
+                                End Select
+                                Dim vault As New VaultClient.DataManager(Nothing) With {
+                                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                                Dim privateKey = vault.GetString(0, New VaultClient.StorageKey(WalletFrom.PrivateKeyID))
+
+                                Dim Coin = SessionBasket.Visitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
+                                Dim gas = CDec(GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(privateKey, WalletTo.Address, Coin, amount * CDec(Math.Pow(10, Coin.Decimals)), maxGasSpeed).GetAwaiter.GetResult)
+                                If Coin.isBtcBlockchain Then
+                                    amount -= gas / CDec(Math.Pow(10, Coin.Decimals))
+                                ElseIf Coin.isEthBlockchain Then
+                                    Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
+                                    amount -= gas * gasPrice / Math.Pow(10, Coin.Decimals)
+                                End If
+                            End If
+                        End If
+                    End If
                     output.Add("fromAmount", amount)
                 Else
                     output.Add("fromAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fees.FiatSendingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits))
@@ -711,6 +741,9 @@ Public Class siteWallets
                 output.Add("networks", "")
             End If
 
+            If fees.FeeDetails IsNot Nothing Then
+                output.Add("details", fees.FeeDetails)
+            End If
 
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500
@@ -1181,6 +1214,34 @@ Public Class siteWallets
                                     convertedAmount -= CDec(CoinRates.GetAmountFromCoinAsync("USDC", WalletFrom.CoinCode, cf("needed")).GetAwaiter.GetResult)
                                 End If
                         End Select
+                    End If
+
+                    If sendWyreWithdraw = False Then
+                        If WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC" Then
+                            Dim maxGasSpeed As String
+                            Select Case Val(ReqParams("cboSpeed"))
+                                Case eTransferSpeed.Safe : maxGasSpeed = "safeLow"
+                                Case eTransferSpeed.Normal : maxGasSpeed = "average"
+                                Case eTransferSpeed.Fast : maxGasSpeed = "fast"
+                                Case eTransferSpeed.Urgent : maxGasSpeed = "fastest"
+                                Case Else : maxGasSpeed = Nothing
+                            End Select
+                            Dim vault As New VaultClient.DataManager(Nothing) With {
+                                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                            Dim privateKey = vault.GetString(0, New VaultClient.StorageKey(WalletFrom.PrivateKeyID))
+
+                            Dim Coin = SessionBasket.Visitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
+                            Dim gas = CDec(GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(privateKey, toAddress, Coin, convertedAmount * CDec(Math.Pow(10, Coin.Decimals)), maxGasSpeed).GetAwaiter.GetResult)
+                            If Coin.isBtcBlockchain Then
+                                convertedAmount -= gas / CDec(Math.Pow(10, Coin.Decimals))
+                            ElseIf Coin.isEthBlockchain Then
+                                Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
+                                convertedAmount -= gas * gasPrice / Math.Pow(10, Coin.Decimals)
+                            End If
+                        End If
                     End If
 
                     convertedAmount = convertedAmount * prefill / 100
