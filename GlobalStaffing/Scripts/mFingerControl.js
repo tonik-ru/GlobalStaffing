@@ -139,6 +139,7 @@
                 el_bodyContent.classList.add('animate');
                 goToSlide(activeSlide);
             }
+            isScrolling = false;
             //assignPtr();
         });  
         
@@ -161,9 +162,13 @@
             || (['panleft'].includes(e.additionalEvent) && activeSlide === 0 && e.deltaX > 0)
             || (['panright'].includes(e.additionalEvent) && activeSlide === slideCount - 1 && e.deltaX < 0)
             || (e.type === 'pan' && !e.additionalEvent)
-            || (isIos() && !isInStandaloneMode() && (Math.abs(e.deltaX) < Math.abs(e.deltaY)))
             ) {
                 allowSwipe = false;
+                return;
+            }
+
+            if (isIos() && !isInStandaloneMode() && (Math.abs(e.deltaX) < Math.abs(e.deltaY))) {
+                isScrolling = true;
                 return;
             }
 
