@@ -75,7 +75,16 @@ Public Class StorageWalletBalanceHandler
 
     Private Async Function ethCheck(storageLastBlock As ULong) As Task
         Dim aLastBlock As ULong = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").First).ConfigureAwait(False))
-        Dim activeWallets As List(Of String) = (Await GlobalStaffingCrypto.Crypto.GetActiveWalletsAsync(addresses, storageLastBlock, aLastBlock).ConfigureAwait(False))?.Select(Function(x) x.ToLower)?.ToList
+        Dim activeWallets As New List(Of String)
+        Dim startBlock As Integer = storageLastBlock
+        Do While startBlock < aLastBlock
+            Dim endBlock = Math.Min(startBlock + 1000, aLastBlock)
+            Dim wallets = (Await GlobalStaffingCrypto.Crypto.GetActiveWalletsAsync(addresses, startBlock, endBlock).ConfigureAwait(False))?.Select(Function(x) x.ToLower)?.ToList
+            activeWallets.AddRange(wallets)
+            startBlock = endBlock
+        Loop
+        activeWallets = activeWallets.Distinct
+
         If activeWallets Is Nothing Then
             Return
         End If

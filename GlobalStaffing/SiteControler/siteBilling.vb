@@ -194,9 +194,9 @@ Public Class siteBilling
 
                                                                            Return "<tr>" &
                                                                             "   <td>" & type & "</td>" &
-                                                                            "   <td>" & FormatCurrency(Math.Abs(Val(x("gasFiat")))) & "</td>" &
-                                                                            "   <td><span data-cb data-fw='" & x("fromWallet") & "'>" & Left(x("fromWallet"), 4) & "..." & Right(x("fromWallet"), 4) & "</span></td>" &
-                                                                            "   <td><span data-cb data-fw='" & x("fromWallet") & "'>" & Left(x("toWallet"), 4) & "..." & Right(x("toWallet"), 4) & "</span></td>" &
+                                                                            "   <td>" & FormatCurrency(Math.Abs(Val(x("gasFiat").ToString))) & "</td>" &
+                                                                            "   <td><span data-cb data-fw='" & x("fromWallet").ToString & "'>" & Left(x("fromWallet").ToString, 4) & "..." & Right(x("fromWallet").ToString, 4) & "</span></td>" &
+                                                                            "   <td><span data-cb data-fw='" & x("fromWallet").ToString & "'>" & Left(x("toWallet").ToString, 4) & "..." & Right(x("toWallet").ToString, 4) & "</span></td>" &
                                                                             "</tr>"
                                                                        End Function).ToArray, " ")
                 )
