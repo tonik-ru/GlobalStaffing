@@ -86,30 +86,34 @@
                     </div>
 
                     <div id="sw_financial" class="switch_tab_box <%=If(hTabActive.Value = "Financial", "active", "")%>">
-                        <div class="row tight scheduleBoxWrp">
-                            <div class="col col-sm-4">
-                                <div class="form-group">
-                                    <label for="txtFfromDate"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "From") %>:</label>
+
+                        <div class="bg-white borderRadius shadow-normal mb-3 fl cb w100">
+                            <div class="row med p25">
+                                <div class="col col-12 col-md-3 mb-3 dmb0">
+                                    <label for="txtFfromDate" class="muted t-6"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "From") %>:</label>
                                     <asp:TextBox ID="txtFfromDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
-                            </div>
-                            <div class="col col-sm-4">
-                                <div class="form-group">
-                                    <label for="txtFtoDate"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "To") %>:</label>
+                                <div class="col col-12 col-md-3 mb-3 dmb0">
+                                    <label for="txtFtoDate" class="muted t-6"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "To") %>:</label>
                                     <asp:TextBox ID="txtFtoDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
-                            </div>
-                            <div class="col col-sm-4">
-                                <div class="form-group">
-                                    <div class="modCheckBox">
-                                        <label for="chkMonthly"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Monthly") %>:</label>
-                                        <asp:checkbox ID="chkMonthly" runat="server" CssClass=""  autocomplete="off" ClientIDMode="Static"></asp:checkbox>
+                                <div class="col col-12 col-md-4 mb-3 dmb0">
+                                    <label for="" class="muted t-6 db"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Monthly") %>:</label>
+                                    <div class="modCheckBox mt-1_5">
+                                        <input type="checkbox" ID="chkMonthly" name="chkMonthly" />
+                                        <label for="chkMonthly"></label>
+                                    </div>
+                                </div>
+                                <div class="col col-12 col-md-12 col-lg-2">
+                                    <div class="w100">
+                                        <label for="" class="dn ddb">&nbsp;</label>
+                                        <span class="df flex-vm mdt tdt w100">
+                                            <button type="button" value="Search" onclick="search(4);" class="btn btn-primary btn-block mdt tdt mround tround mbtn-lg tbtn-lg"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
+                                        </span>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
-                        <button type="button" value="Search" onclick="search(4);" class="btn btn-primary btn-wide btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>
                         <div id="divResultFinancial" class="trans_results"></div>
                     </div>
 
@@ -392,6 +396,7 @@
                         } else if (type == 4) {
                             document.getElementById("divResultFinancial").innerHTML = data;
                             document.getElementById("divResultFinancial").scrollIntoView({ behavior: 'smooth' });
+                            loadDT();
                         }
 
                         qTipLoad();
@@ -658,8 +663,15 @@
 
         head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
             assignDateFields();
-
         });
+
+        function loadDT() {
+            head.load({ stickytbl: "/Scripts/stickytable/jquery-stickytable.min.js" }, { stickytblcss: "/Scripts/stickytable/jquery-stickytable.css" }, { sb: "/Scripts/smooth-scrollbar.js" }, function () {
+                $('.stickytable').stickyTable({ overflowy: true }); 
+                //var Scrollbar = window.Scrollbar;
+                //Scrollbar.init(document.querySelector('.sticky-wrap'));
+            });
+        }
 
         var prm = Sys.WebForms.PageRequestManager.getInstance();
         prm.add_endRequest(function (s, e) {
