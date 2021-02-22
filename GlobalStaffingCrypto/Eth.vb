@@ -1361,7 +1361,7 @@ Public Class EthBase
                 ti = New TransactionInput With {
                     .From = fromAddress,
                     .[To] = toAddress,
-                    .Value = New HexBigInteger(New BigInteger(amount))
+                    .Value = New HexBigInteger(New BigInteger(1))
                     }
             Else
                 Dim svc As New FunctionMessageEncodingService(Of TransferFunction)

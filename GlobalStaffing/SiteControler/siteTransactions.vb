@@ -53,9 +53,18 @@ Public Class siteTransactions
         Else
             dtTo = Today
         End If
+
+        Dim entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
+        Dim targetWalletAddress As String = ReqParams("w")
+        If targetWalletAddress = "" AndAlso ReqParams(FindKey("hWallet")) <> "" Then
+            targetWalletAddress = ReqParams(FindKey("hWallet"))
+        End If
+        If targetWalletAddress = "" Then targetWalletAddress = entryWallet
+
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@walletAddress", targetWalletAddress))
         params.Add(New SqlParameter("@fromDt", dtFrom))
         params.Add(New SqlParameter("@toDt", dtTo))
         If ReqParams(FindKey("chkMonthly")) <> "" Then
@@ -63,6 +72,9 @@ Public Class siteTransactions
         End If
 
         Dim DS As DataSet = DB.ExecuteDS(CN, "spGetPandL", params.ToArray)
+        DS.Tables(0).TableName = "Income"
+        DS.Tables(1).TableName = "Expense"
+        DS.Tables(2).TableName = "Breakdown"
 
         Dim html As New StringBuilder
         Dim totalIncome As Decimal = 0
@@ -77,6 +89,7 @@ Public Class siteTransactions
             Dim categories As List(Of String) = DS.Tables(0).Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
             Dim vendors As List(Of String) = DS.Tables(1).Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
 
+
             Dim dt As DateTime = dtFrom
             Dim counter As Integer = 0
             Do While dt < dtTo
@@ -85,7 +98,7 @@ Public Class siteTransactions
             Loop
 
 
-            html.Append("<table>")
+            html.Append("<table border=1>")
 
             html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</td></tr>")
             html.Append("<tr><td style='font-weight:bold;'>&nbsp;</td>")
@@ -114,12 +127,30 @@ Public Class siteTransactions
                 Next
                 html.Append("</tr>")
             Next
+            For Each cat In categories
+                html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'></td>")
+                For Each c In columns
+                    Dim rowsB = DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
+                    If rowsB.Count > 0 Then
+                        html.Append("<td style='padding-left:30px;padding-right:15px;padding-bottom:10px;'><table border=1>")
+                        For Each r2 In rowsB
+                            html.Append("<tr><td><a href='#' data-pid='" & r2("pid") & "'>" & r2("pname") & "</a> (<a href='#' data-aid='" & r2("aid") & "'>" & r2("aname") & "</a>)</td><td style='padding-bottom:10px;'>" & FormatCurrency(r2("amount")) & "</tr>")
+                        Next
+                        html.Append("</table></td>")
+                    End If
+                Next
+
+                html.Append("</tr>")
+            Next
+
+
             html.Append("<tr><td style='font-weight:bold;padding-bottom:15px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & "</td>")
             For Each c In columns
                 html.Append("<td style='padding-bottom:15px;border-top:1px solid black;'>" & FormatCurrency(totalsI(c)) & "</td>")
             Next
             html.Append("</tr>")
             html.Append("<tr><td style='font-weight:bold;padding-bottom:15px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</td><td style='font-weight:bold;padding-bottom:15px;border-top:1px solid black;'>" & FormatCurrency(totalsI.Values.ToList.Sum) & "</td></tr>")
+
 
 
             html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</td></tr>")
@@ -132,39 +163,63 @@ Public Class siteTransactions
             html.Append("<tr><td style='font-weight:bold;'>&nbsp;</td>")
             For Each cat In vendors
                 Dim R = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''") & "'")(0)
-                Dim dataAttr As String
+
+                Dim catText As String
                 If R("pid") = 0 AndAlso R("aid") > 0 Then
-                    dataAttr = "data-aid='" & R("aid") & "'"
+                    catText = "<a data-aid='" & R("aid") & "'>" & cat & "</a>"
                 ElseIf R("pid") > 0 Then
-                    dataAttr = "data-pid='" & R("pid") & "'"
+                    catText = "<a data-pid='" & R("pid") & "'>" & cat & "</a>"
                 Else
-                    dataAttr = ""
+                    catText = R("cat")
                 End If
 
-                html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'><a " & dataAttr & ">" & cat & "</a></td>")
+                html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'>" & catText & "</td>")
                 For Each c In columns
-                    Dim rows = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
+                    Dim rows = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
                     Dim value As Decimal = 0
                     If rows.Count > 0 Then
                         value = rows(0)("amount")
                     End If
+
                     If R("pid") = 0 AndAlso R("aid") > 0 Then
-                        dataAttr = "data-aid='" & R("aid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'"
+                        catText = "<a data-aid='" & R("aid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & FormatCurrency(value) & "</a>"
                     ElseIf R("pid") > 0 Then
-                        dataAttr = "data-pid='" & R("pid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'"
+                        catText = "<a data-pid='" & R("pid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & FormatCurrency(value) & "</a>"
                     Else
-                        dataAttr = ""
+                        catText = FormatCurrency(value)
                     End If
-                    html.Append("<td style='padding-bottom:10px;'><a " & dataAttr & ">" & FormatCurrency(value) & "</a></td>")
+
+                    html.Append("<td style='padding-bottom:10px;'>" & catText & "</a></td>")
                     If totalsE.ContainsKey(c) Then
                         totalsE(c) += value
                     Else
                         totalsE(c) = value
                     End If
+                Next
+                html.Append("</tr>")
 
+                html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'></td>")
+                For Each c In columns
+                    Dim rowsB As DataRow()
+                    If cat = "uncategorized" Then
+                        rowsB = DS.Tables("Breakdown").Select("catId = -2 and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
+                    Else
+                        rowsB = DS.Tables("Breakdown").Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
+                    End If
+
+                    html.Append("<td style='padding-left:30px;padding-right:15px;padding-bottom:10px;'>")
+                    If rowsB.Count > 0 Then
+                        html.Append("<table border=1>")
+                        For Each r2 In rowsB
+                            html.Append("<tr><td><a href='#' data-pid='" & r2("pid") & "'>" & r2("pname") & "</a> (<a href='#' data-aid='" & r2("aid") & "'>" & r2("aname") & "</a>)</td><td style='padding-bottom:10px;'>" & FormatCurrency(r2("amount")) & "</tr>")
+                        Next
+                        html.Append("</table>")
+                    End If
+                    html.Append("</td>")
                 Next
                 html.Append("</tr>")
             Next
+
             html.Append("<tr><td style='font-weight:bold;padding-bottom:15px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & "</td>")
             For Each c In columns
                 html.Append("<td style='padding-bottom:15px;border-top:1px solid black;'>" & FormatCurrency(totalsE(c)) & "</td>")
@@ -180,22 +235,45 @@ Public Class siteTransactions
             html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</td></tr>")
             For Each R As DataRow In DS.Tables(0).Rows
                 html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'>" & R("cat") & "</td><td style='padding-bottom:10px;'>" & FormatCurrency(R("amount")) & "</tr>")
+                Dim rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
+                If rowsB.Count > 0 Then
+                    html.Append("<tr><td style='padding-left:30px;padding-right:15px;padding-bottom:10px;'><table border=1>")
+                    For Each r2 In rowsB
+                        html.Append("<tr><td><a href='#' data-pid='" & r2("pid") & "'>" & r2("pname") & "</a> (<a href='#' data-aid='" & r2("aid") & "'>" & r2("aname") & "</a>)</td><td style='padding-bottom:10px;'>" & FormatCurrency(r2("amount")) & "</tr>")
+                    Next
+                    html.Append("</table></td></tr>")
+                End If
                 totalIncome += R("amount")
             Next
             html.Append("<tr><td style='font-weight:bold;padding-bottom:15px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</td><td style='font-weight:bold;padding-bottom:15px;border-top:1px solid black;'>" & FormatCurrency(totalIncome) & "</td></tr>")
 
             html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</td></tr>")
             For Each R As DataRow In DS.Tables(1).Rows
-                Dim dataAttr As String
+                Dim rowsB As DataRow() = Nothing
+                Dim cat As String = ""
+                Dim amount As String = ""
+
                 If R("pid") = 0 AndAlso R("aid") > 0 Then
-                    dataAttr = "data-aid='" & R("aid") & "' data-from='" & dtFrom & "' data-to='" & dtTo & "'"
+                    cat = "<a href='#' data-aid='" & R("aid") & "'>" & R("cat") & "</a>"
+                    amount = "<a href='#' data-aid='" & R("aid") & "'>" & FormatCurrency(R("amount")) & "</a>"
                 ElseIf R("pid") > 0 Then
-                    dataAttr = "data-pid='" & R("pid") & "' data-from='" & dtFrom & "' data-to='" & dtTo & "'"
+                    cat = "<a href='#' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
+                    amount = "<a href='#' data-pid='" & R("pid") & "'>" & FormatCurrency(R("amount")) & "</a>"
                 Else
-                    dataAttr = ""
+                    cat = R("cat")
+                    rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
+                    amount = FormatCurrency(R("amount"))
                 End If
 
-                html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'><a href='#' " & dataAttr & ">" & R("cat") & "</a></td><td style='padding-bottom:10px;'><a href='#' " & dataAttr & ">" & FormatCurrency(R("amount")) & "</a></td></tr>")
+                html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'>" & cat & "</td><td style='padding-bottom:10px;'>" & amount & "</td></tr>")
+
+                If rowsB IsNot Nothing AndAlso rowsB.Count > 0 Then
+                    html.Append("<tr><td style='padding-left:30px;padding-right:15px;padding-bottom:10px;'><table border=1>")
+                    For Each r2 In rowsB
+                        html.Append("<tr><td><a href='#' data-pid='" & R("pid") & "'>" & r2("pname") & "</a> (<a href='#' data-aid='" & R("aid") & "'>" & r2("aname") & "</a>)</td><td style='padding-bottom:10px;'><a href='#' data-pid='" & R("pid") & "'>" & FormatCurrency(r2("amount")) & "</a></td></tr>")
+                    Next
+                    html.Append("</table></td></tr>")
+                End If
                 totalExpense += R("amount")
             Next
             html.Append("<tr><td style='font-weight:bold;padding-bottom:25px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Expense") & "</td><td style='font-weight:bold;padding-bottom:25px;border-top:1px solid black;'>" & FormatCurrency(totalExpense) & "</td></tr>")
@@ -314,7 +392,7 @@ Public Class siteTransactions
                 End If
                 If targetWalletAddress = "" Then targetWalletAddress = entryWallet
                 Dim targetWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, targetWalletAddress) = 0)
-
+                Dim appGroupID = SessionBasket.Apps.Select("id = " & targetWallet.AppID)(0)("groupID")
 
                 Dim U As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
                 Dim transactionID As String = ReqParams(FindKey("txtID"))
@@ -514,11 +592,13 @@ Public Class siteTransactions
                         "                </td>" &
                         "           </tr>")
 
-                        totalTransactions += 1
-                        If type = eTransactionType.Incoming Then
-                            totalMoney += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
-                        Else
-                            totalMoney2 += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
+                        If R("confirmStatus") = 2 Then
+                            totalTransactions += 1
+                            If Val(R("toGroupID").ToString) = appGroupID Then
+                                totalMoney += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
+                            Else
+                                totalMoney2 += If(R.IsNull("fromAmountFiat"), 0D, R("fromAmountFiat"))
+                            End If
                         End If
                     Next
 

@@ -83,7 +83,7 @@ Public Class StorageWalletBalanceHandler
             activeWallets.AddRange(wallets)
             startBlock = endBlock
         Loop
-        activeWallets = activeWallets.Distinct
+        activeWallets = activeWallets.Distinct.ToList
 
         If activeWallets Is Nothing Then
             Return

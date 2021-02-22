@@ -25,7 +25,9 @@
                                 <asp:PlaceHolder ID="divAccounts" runat="server"></asp:PlaceHolder>
 
                     </div>
+                    <%If Me.Master.IsSuperUser Then%>
                     <span class="wModWrp"><span class="addTtl">Available:</span><b><%=availableFunds.ToString.Replace("(", "").Replace(")", "") %></b> <%If walletFunds <> "" Then %>(<%=walletFunds %>)<%end if%> <a id="lnkMissingRecords" runat="server" href="javascript:void(0)" class="btn btn-default wire" onclick="missingTransactions()"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Missing Records") %></a></span>
+                    <%End if%>
 
                 </div>
                 <div class="switch_tabs w100">
