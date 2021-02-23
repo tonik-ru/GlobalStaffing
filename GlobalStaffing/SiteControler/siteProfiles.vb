@@ -972,7 +972,7 @@ Public Class siteProfiles
             params.Add(New SqlParameter("@AnonymousType", Anonymous))
             params.Add(New SqlParameter("@accountingCompanySale", accountingCompanySale))
             params.Add(New SqlParameter("@accountingCompanySaleProxyID", accountingCompanySaleProxyID))
-            params.Add(New SqlParameter("@incomingCategoryID", incomingCategoryID))
+            'params.Add(New SqlParameter("@incomingCategoryID", incomingCategoryID))
             If String.IsNullOrEmpty(network) = False Then params.Add(New SqlParameter("@preferredNetwork", network))
 
             DT = SessionBasket.Profiles

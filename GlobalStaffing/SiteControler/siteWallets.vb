@@ -544,7 +544,7 @@ Public Class siteWallets
                 WalletFrom = ActiveCustomer.EntryWallet
             End If
 
-            Dim CoinFrom = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
+            Dim CoinFrom = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode OrElse (x.Key = "USDC" AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletFrom.CoinCode.Length > 6)).Value
 
             Dim coinCode As String = If(WalletTo.CoinCode = "USD" OrElse WalletTo.CoinCode = "", "USDC", WalletTo.CoinCode)  'needed for debit Visa card, as its USD
             Dim CoinTo = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = coinCode).Value
@@ -798,16 +798,22 @@ Public Class siteWallets
         Dim fromCurrency As String = ""
         For Each X As Account In ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
-                Dim coin = New CryptoCoin With {.CoinCode = X.CoinCode}
-                Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, X.Address, X.CoinCode)
+                Dim coinCode As String
+                If ActiveCustomer.Coins.Exists(Function(z) String.Compare(z.Key, X.CoinCode, True) = 0) Then
+                    coinCode = X.CoinCode
+                Else
+                    coinCode = "USDC" 'might contain bank name for exchanges
+                End If
+                Dim coin = New CryptoCoin With {.CoinCode = coinCode}
+                Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, X.Address, coinCode)
                 Dim balance As Decimal = item.availableFiat
                 Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
-                Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
+                Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coinCode & ")")
 
-                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-type='" & X.Type & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
+                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & coinCode & "' data-type='" & X.Type & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
                 fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "' data-type='" & X.Type & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
                 If X.ID = ID Then
-                    fromCurrency = X.CoinCode
+                    fromCurrency = coinCode
                     initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
                 End If
             End If
@@ -829,12 +835,19 @@ Public Class siteWallets
         Dim toOpt As String = ""
         For Each X As Account In ActiveCustomer.Accounts
             If X.IsTransferAllowed OrElse X.Type = eAccountType.StorageWallet Then
-                If X.IsTransferAllowed Then
-                    toOpt &= ("<option value='" & X.ID & "' data-asset='" & X.CoinCode & "' data-type='" & X.Type & "' data-view=''>" & X.DisplayName & "</Option>")
+                Dim coinCode As String
+                If ActiveCustomer.Coins.Exists(Function(z) String.Compare(z.Key, X.CoinCode, True) = 0) Then
+                    coinCode = X.CoinCode
                 Else
-                    toOpt &= ("<option value='" & X.ID & "' data-asset='" & X.CoinCode & "' data-type='" & X.Type & "' data-view='view'>" & X.DisplayName & "</Option>")
+                    coinCode = "USDC" 'might have bank name for exchanges
                 End If
-                html.Append("<span class='gs_cm_item' value='" & X.ID & "' data-type='" & X.Type & "'><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
+
+                If X.IsTransferAllowed Then
+                    toOpt &= ("<option value='" & X.ID & "' data-asset='" & coinCode & "' data-type='" & X.Type & "' data-view=''>" & X.DisplayName & "</Option>")
+                Else
+                    toOpt &= ("<option value='" & X.ID & "' data-asset='" & coinCode & "' data-type='" & X.Type & "' data-view='view'>" & X.DisplayName & "</Option>")
+                End If
+                html.Append("<span class='gs_cm_item' value='" & X.ID & "' data-type='" & X.Type & "'><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, coinCode)) & "</span></span>")
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu

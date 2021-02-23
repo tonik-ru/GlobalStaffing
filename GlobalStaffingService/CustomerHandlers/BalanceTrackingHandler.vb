@@ -26,11 +26,11 @@ Public Class BalanceTrackingHandler
                             Await ProcessBank(CustomerID, W, CN).ConfigureAwait(False)
                         End If
                     Case GlobalStaffing.eAccountType.Exchange
-                        If W.balanceLastCheckDt.AddHours(1) < Now Then
+                        If W.balanceLastCheckDt.AddMinutes(30) < Now Then
                             Await ProcessExchange(CustomerID, W, CN).ConfigureAwait(False)
                         End If
                     Case GlobalStaffing.eAccountType.DebitCard
-                        If W.balanceLastCheckDt.AddHours(1) < Now Then
+                        If W.balanceLastCheckDt.AddMinutes(30) < Now Then
                             Await ProcessDebitCard(CustomerID, W, CN).ConfigureAwait(False)
                         End If
                 End Select
@@ -179,6 +179,7 @@ Public Class BalanceTrackingHandler
                         .currency = Coin.CoinCode,
                         .accountID = W.ID,
                         .amountFiat = amount,
+                        .amountCoin = currentBalance,
                         .pending = False
                         }
 

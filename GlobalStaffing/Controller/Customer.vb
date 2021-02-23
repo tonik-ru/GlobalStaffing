@@ -217,7 +217,7 @@ Public Class Customer
                     Dim address As String
                     If rr("Address").ToString = "" AndAlso Val(rr("plaidID").ToString) > 0 Then
                         address = "plaid" & Val(rr("plaidID").ToString)
-                    ElseIf rr("Address").ToString = "" AndAlso Val(rr("exchangeID").ToString) > 0 Then
+                    ElseIf Val(rr("exchangeID").ToString) > 0 Then 'andalso rr("Address").ToString = ""
                         address = "exchange" & Val(rr("appID").ToString)
                     Else
                         address = rr("Address").ToString

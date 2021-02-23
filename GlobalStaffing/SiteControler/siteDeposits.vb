@@ -266,7 +266,7 @@ Public Class siteDeposits
                                 .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
                                 .Proxy = If(Not String.IsNullOrEmpty(proxy), New ExchangeService.ProxyAccount With {.RawData = proxy}, Nothing)},
                 .Amount = ReqParams("txtAmount"),
-                .Currency = "USD",
+                .Currency = ExchangeService.Asset.USD,
                 .Message = ReqParams("txtMessage"),
                 .PaymentMethodId = ReqParams("cboAccount")
                 }
