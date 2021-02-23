@@ -285,9 +285,13 @@ function allowPanCase(ev) {
     let el_pnlExtra = x0("#pnlExtra");
 
     // SETTINGS PAGE
-    if ((el_pnlMain.classList.contains("pg_active") && event == "panleft") && window.location.pathname.toLowerCase().startsWith("/settings") || window.location.pathname.toLowerCase().startsWith("/users") || window.location.pathname.toLowerCase().startsWith("/billing")) {
-        allow = false;
-    } else if (x0(".ptr--ptr") && x0(".ptr--ptr").style.minHeight != "" && x0(".ptr--ptr").style.minHeight.toLowerCase() != "0px") {
+    if (
+        ((el_pnlMain.classList.contains("pg_active") && event == "panleft") 
+        && (window.location.pathname.toLowerCase().startsWith("/settings") 
+            || window.location.pathname.toLowerCase().startsWith("/users")
+            || window.location.pathname.toLowerCase().startsWith("/billing")))
+        || (x0(".ptr--ptr") && x0(".ptr--ptr").style.minHeight != "" && x0(".ptr--ptr").style.minHeight.toLowerCase() != "0px")
+        ) {
         allow = false;
     }
 

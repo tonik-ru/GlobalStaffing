@@ -134,7 +134,7 @@
 
                 <div class="Settings_content borderRadius">
                     <div class="switch_tabs_component side">
-                        <div class="switch_tabs_content dt w100 m0 bg-white mbg-none">
+                        <div class="switch_tabs_content dt w100 m0 bg-white">
                             <div id="security" class="switch_tab_box">
                                 <h4 class="t-6 p30 m0 mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Security") %></h4>
 
@@ -743,10 +743,9 @@
                                             </div>
                                         </div>
 
-                                        <div id="divSettingsFees" runat="server">
+                                        <div id="fee" class="switch_tab_box">
                                             <a href="javascript:void(0)" class="switch_tab_sub_mobTitle">Fee Settings</a>
                                             <div class="switch_tab_box_inr">
-                                                <div id="fee" class="switch_tab_box" >
                                                     <div class="form_regular fl cb mb0 mp0">
 
                                                         <div class="form-group">
@@ -982,9 +981,6 @@
                                                     <div class="form_regular fl cb">
                                                         <input id="butSaveCustomer" type="button" value="Save Settings" onclick="saveCustomer()" class="btn btn-primary btn-wide" />
                                                     </div>
-
-
-                                                </div>
                                             </div>
                                         </div>
 

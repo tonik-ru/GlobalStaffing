@@ -221,7 +221,7 @@
 
             <div class="Settings_content borderRadius">
                  <div class="switch_tabs_component side">
-                    <div class="switch_tabs_content dt w100 m0 bg-white mbg-none">
+                    <div class="switch_tabs_content dt w100 m0 bg-white">
                         <div id="sw_ab" class="switch_tab_box active">
                             <div class="content_title wBtn mdn">
                                 <h4 class="t-6">Users</h4>
@@ -232,7 +232,7 @@
                             <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow btn-lg mb-4 fr cb"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span>Invite User</span></a>
                             <% End If %>
 
-                            <div Class="grid_regular borderRadius shadow-normal mz85">
+                            <div Class="grid_regular borderRadius shadow-normal">
                                 <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
                                 <asp:UpdatePanel ID="updUsers" runat="server">
                                 <ContentTemplate>

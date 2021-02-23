@@ -10,7 +10,7 @@
     
             <div class="Settings_content borderRadius">
                 <div class="switch_tabs_component side">
-                    <div class="switch_tabs_content dt w100 m0 bg-white mbg-none">
+                    <div class="switch_tabs_content dt w100 m0 bg-white">
                         <div id="billing" class="switch_tab_box active">
                             <h4 class="t-6 p30 m0 mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Billing Information") %></h4>
 

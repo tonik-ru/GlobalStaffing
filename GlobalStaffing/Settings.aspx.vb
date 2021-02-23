@@ -55,7 +55,6 @@ Public Class Settings
 
             If U.SuperUser OrElse SessionBasket.CurrentVisitor?.ActiveCustomer.MasterUserID = U.ID Then
                 divCustomer.Visible = True
-                divSettingsFees.Visible = U.SuperUser
                 cusFee.Visible = U.SuperUser
                 divSettingsProfile.Visible = U.SuperUser
                 divGatewayFees.Visible = U.SuperUser

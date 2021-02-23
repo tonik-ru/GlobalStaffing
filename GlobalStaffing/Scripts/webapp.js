@@ -1640,7 +1640,9 @@ function gsContextMenu(element, event, option) {
                 cb.addClass("active");
                 /* fix mobile context menu because of transform change on screen swipes */
                 if (isMobile && !isPopup && opt.includes("in-fixed") == false) {
-                   context[0].style.cssText = `left: ${x0('.Settings_content') ? '200' : '100'}vw !important;`;
+                    if (window.innerWidth < 768) {
+                        context[0].style.cssText = `left: ${x0('.Settings_content') ? '200' : '100'}vw !important;`;
+                    }
                 }
                 
                 if (opt.includes("mbar-keep") == false && isMobile) {
@@ -2493,6 +2495,13 @@ function mBarGo(page) {
     }
 }
 
+function appendHamburgerToSlide() {
+    let hamLoc = x0("#pnlHam");
+    if (hamLoc.children.length == 0) {
+        hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
+    }
+}
+
 /* mobile switch pages pan // switchpage */
 function mPageSwitch(slide, optional, isSlideChanged) {
     let s = slide.toString().toLowerCase() || "";
@@ -2513,10 +2522,7 @@ function mPageSwitch(slide, optional, isSlideChanged) {
     switch (s) {
         case "0":
             controlName = "Hamburger";
-            let hamLoc = x0("#pnlHam");
-            if (hamLoc.children.length == 0) {
-                hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
-            }
+            appendHamburgerToSlide();
             hideBar = true;
             //if (eWrp.children[slide].querySelector(".hamMid")) {
             //    eWrp.children[slide].querySelector(".hamMid").scroll(0, 0);
@@ -2530,7 +2536,9 @@ function mPageSwitch(slide, optional, isSlideChanged) {
             break;
         case "2":
             const settingsContent = x0('.Settings_content');
-            if (window.location.pathname.toLowerCase().startsWith("/settings") || window.location.pathname.toLowerCase().startsWith("/users") || window.location.pathname.toLowerCase().startsWith("/billing")) {
+            if (window.location.pathname.toLowerCase().startsWith("/settings")
+            || window.location.pathname.toLowerCase().startsWith("/users")
+            || window.location.pathname.toLowerCase().startsWith("/billing")) {
                 controlName = "Settings";
                 extraTab.innerHTML = "";
                 extraTab.insertAdjacentHTML('beforeend', settingsContent.outerHTML);
@@ -3021,10 +3029,10 @@ document.addEventListener('click', function (e) {
                 let subID = target.closest(".switch_tab_box").id || "";
                 let a = target.closest(".switch_tab_box");
                 let parentBox = a.parentNode.closest(".switch_tab_box");
-                let parentID = parentBox.id || "";
+                let parentID = parentBox ? (parentBox.id || "") : "";
                 if (parentID != "" && subID != "") {
-                    let tabTarget = parentBox.querySelector(".switch_tabs a[data-id='" + parentID + ":" + subID + "']");
-                    if (tabTarget.classList.contains("active")) {
+                    let tabTarget = parentBox.querySelector(".switch_tabs a[data-id='" + parentID + ":" + (subID === "MainContent_divSettingsFees" ? "fee" : subID) + "']");
+                    if (tabTarget.classList.contains("active") && a.classList.contains("active")) {
                         /* mobile display of subs is in accordion style, this allows active toggle on click show/hide and is an exception */
                         tabTarget.classList.remove("active");
                         x0("#" + subID).classList.remove("active");
@@ -3109,16 +3117,14 @@ document.addEventListener('click', function (e) {
                                 }
 
                                 //mobileHeaderPopulate(tabBtn);
-                                if (typeof goToSlide == "function") {
-                                    let el_pnlExtra = x0("#pnlExtra");
-                                    if (el_pnlExtra && !el_pnlExtra.classList.contains("pg_active")) {
-                                        goToSlide(2, tabBtn);
-                                    }
-                                }
-
+                                goToExtraSlide(tabBtn);
                             }
                         }
-                        if (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") <= 0) { } else {
+                        if (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") <= 0) {
+                            if (isMobile && e.target.classList.contains('active')) {
+                                goToExtraSlide(e.target);
+                            } 
+                         } else {
                             switchTabsClick(e.target);
                         }
                     }
@@ -3128,6 +3134,16 @@ document.addEventListener('click', function (e) {
 
     }
 });
+
+function goToExtraSlide(parentTab) {
+    if (typeof goToSlide == "function") {
+        let el_pnlExtra = x0("#pnlExtra");
+        if (el_pnlExtra && !el_pnlExtra.classList.contains("pg_active")) {
+            goToSlide(2, parentTab);
+        }
+    }
+
+}
 
 /* SWITCH TABS ON LOAD */
 document.addEventListener("DOMContentLoaded", function (event) {
@@ -3198,12 +3214,7 @@ document.addEventListener("DOMContentLoaded", function (event) {
         if (aParentTab && stCompSide) {
             //mobileHeaderPopulate(aParentTab);
             head.load({ hammer: "/Scripts/hammer.min.js" }, function () {
-                if (typeof goToSlide == "function") {
-                    let el_pnlExtra = x0("#pnlExtra");
-                    if (el_pnlExtra && !el_pnlExtra.classList.contains("pg_active")) {
-                        goToSlide(2, aParentTab);
-                    }
-                }
+                goToExtraSlide(aParentTab);
             });
         }
     } 
@@ -3405,12 +3416,7 @@ function switchTabsClick(a, parent, scroll) {
             if (isSide && isMobile) {
                 let parentTab = x0("[data-id='" + tabBox + "']");
                 //mobileHeaderPopulate(parentTab);
-                if (typeof goToSlide == "function") {
-                    let el_pnlExtra = x0("#pnlExtra");
-                    if (el_pnlExtra && !el_pnlExtra.classList.contains("pg_active")) {
-                        goToSlide(2, parentTab);
-                    }
-                }
+                goToExtraSlide(parentTab);
             }
 
         }
@@ -5978,15 +5984,16 @@ head.ready(["jquery"], function () {
     $(document).ready(function () {
 
         if (isMobile) {
-            if (window.location.pathname.toLowerCase() === "/wallets") {
+            var path = window.location.pathname;
+            if (path.toLowerCase() !== "/login") {
+                /* Mobile append hamburger into slide 1 */
+                appendHamburgerToSlide();
+            }
+
+            if (path.toLowerCase() === "/wallets") {
                 /* run to generate recent transactions counts and panel */
 
                 gc("walletGetRecent", "hideloading", "pnlExtraC");
-            }
-            /* Mobile append hamburger into slide 1 */
-            let hamLoc = x0("#pnlHam");
-            if (hamLoc && hamLoc.children.length == 0) {
-                hamLoc.insertAdjacentHTML('beforeend', x0(".hamM").outerHTML);
             }
         }
 
