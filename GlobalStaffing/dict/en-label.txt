@@ -745,3 +745,4 @@ New Passowrd	New Passowrd
 Force Reset	Force Reset
 Change Master User	Change Master User
 ViewOnly	View Only
+Message	Message
