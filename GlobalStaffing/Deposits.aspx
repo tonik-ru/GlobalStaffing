@@ -16,11 +16,12 @@
             <div class="container">
                 <div class="content_title wBtn">
                     <h2><%: Title %></h2>
+                    <a href="javascript:void(0)" class="btn btn-primary AlignCenter gridAddRowBtn tdn ddn btn-glow btn-lg" data-temporary="replace-on-load" ><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg></a>
                 </div>
                 <div class="switch_tabs w100">
-                    <a class="switch_tab <%=If(hTabActive.Value = "DepositW", "active", "")%>" data-id="sw_depositw">Wallet Deposit</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" data-id="sw_depositc">Coinbase Deposit</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "DepositSW", "active", "")%>" data-id="sw_depositsw">Wyre Deposit</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "DepositW", "active", "")%>" data-id="sw_depositw" data-switchrun="assignActionBtn()">Wallet Deposit</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" data-id="sw_depositc" data-switchrun="assignActionBtn()">Coinbase Deposit</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "DepositSW", "active", "")%>" data-id="sw_depositsw" data-switchrun="loadWyreDeposit()">Wyre Deposit</a>
                 </div>
             </div>
         </div>
@@ -94,7 +95,7 @@
                 </div>
 
                 <div id="sw_depositsw" class="switch_tab_box <%=If(hTabActive.Value = "DepositSW", "active", "")%>">
-                    <div class="form_regular deposit fl cl borderRadius shadow-normal">
+                    <div id="wyreDeposit" class="grid_regular borderRadius shadow-normal">
                         <asp:PlaceHolder ID='phSW' runat='server'></asp:PlaceHolder>
                     </div>
                 </div>
@@ -133,6 +134,99 @@
     <script>
         function saveMapping(id) {
             __doPostBack('saveMapping', id);
+        }
+
+        function assignActionBtn(type) {
+            let fakeBtn = x0("[data-temporary]");
+            if (fakeBtn) { fakeBtn.remove(); }
+
+            if (type == null || type == "") {
+                let btnDepMain = x0("#btnDepositMain");
+                if (btnDepMain) {
+                    btnDepMain.remove();
+                }
+            }
+        }
+
+        function loadActionBtn(type) {
+            let fakeBtn = x0("[data-temporary]");
+            if (fakeBtn) { fakeBtn.remove(); }
+
+            if (type == 1) {
+                let oBtn = x0(".content_title a");
+                let ttl = x0(".content_title");
+                if (oBtn) {
+                    oBtn.parentNode.removeChild(oBtn);
+                }
+                actionBtn = '<a href="javascript:void(0)" id="btnDepositMain" onclick="requestWyreDep();" data-title="' + langdict.gl_reqWyreDeposit + '" class="btn btn-primary btn-glow btn-lg AlignCenter gridAddRowBtn"><span>' + langdict.gl_reqWyreDeposit + '</span></a>';
+                ttl.insertAdjacentHTML('beforeend', actionBtn);
+                //ttl.querySelector("h2").innerHTML = langdict.gl_ManageAccounts;
+            }
+        }
+
+        function loadWyreDeposit() {
+            loading ? loading.classList.add("visible") : void 0;
+            postAjax("/api/Site/depositWyreDepositList", { id: "" }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                let wDep = x0("#wyreDeposit");
+                if (wDep) { wDep.innerHTML = data; }
+                loadActionBtn(1);
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        }
+
+        function requestWyreDep() {
+            loading ? loading.classList.add("visible") : void 0;
+            postAjax("/api/Site/deposiBuildWyreDepositBox", { id: "" }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                popIt("form", "single", 700, langdict.gl_reqWyreDeposit, {
+                    text: data,
+                    align : "left",
+                    footlink: [{ name: langdict.gl_Request, onclick: "saveReqWyreDep()" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }]
+                });
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        }
+
+        function saveReqWyreDep() {
+            head.ready(["jquery"], function () {
+                let frm = $(document.forms["frmEdit"]);
+                if (frm.length > 0 && validateForm(frm[0])) {
+                    loading ? loading.classList.add("visible") : void 0;
+                    $.ajax({
+                        type: "POST",
+                        url: "/api/Site/depositSaveWyreDeposit",
+                        data: frm.serialize(),
+                        success: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            popIt('message', "success", 690, langdict.gl_reqWyreDeposit, {
+                                text: data,
+                                align : "left",
+                                footlink: [{ name: langdict.gl_Close, onclick: "pageReload()" }]
+                            });
+
+                        }, error: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            ajaxErrorMulti(data, true);
+                        }
+                    });  
+                }
+            });
+
+            //postAjax("/api/Site/depositSaveWyreDeposit", { id: "" }, function (data) {
+            //    loading ? loading.classList.remove("visible") : void 0;
+            //    popIt("form", "single", 700, langdict.gl_reqWyreDeposit, {
+            //        text: data,
+            //        footlink: [{ name: langdict.gl_Request, onclick: "saveReqWyreDep()" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }]
+            //    });
+            //}, function (data) {
+            //    loading ? loading.classList.remove("visible") : void 0;
+            //    ajaxErrorMulti(data, true);
+            //});
         }
 
         function exchangeDeposit() {

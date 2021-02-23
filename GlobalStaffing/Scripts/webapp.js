@@ -98,6 +98,10 @@ function truncText(str, firstCharCount = str.length, endCharCount = 0, dotCount 
     return convertedStr;
 }
 
+function pageReload() {
+    location.reload();
+}
+
 var getAJAXRequests = (function () {
     var oldSend = XMLHttpRequest.prototype.send,
         currentRequests = [];

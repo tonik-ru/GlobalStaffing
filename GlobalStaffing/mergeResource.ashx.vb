@@ -367,6 +367,7 @@ Public Class mergeResource
             out.Append("langdict.gl_Note = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Note") & """; ")
             out.Append("langdict.gl_Transfer = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer") & """; ")
             out.Append("langdict.gl_Pending = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pending") & """; ")
+            out.Append("langdict.gl_Request = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Request") & """; ")
 
 
             'choices 
@@ -435,6 +436,7 @@ Public Class mergeResource
 
             'Deposit 
             out.Append("langdict.gh_hScanDepositToFund = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "hScanDepositToFund") & """; ")
+            out.Append("langdict.gl_reqWyreDeposit = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Request Wyre Deposit") & """; ")
 
             'ERRORS
             out.Append("langdict.ge_Oops = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Err, "Oops") & """; ")

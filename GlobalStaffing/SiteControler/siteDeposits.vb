@@ -229,8 +229,8 @@ Public Class siteDeposits
             html.Append("<option value='" & a.ID & "'>" & a.Value & "</Option>")
         Next
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</label><div class='col-sm-9'> <input id='txtAmount' name='txtAmount' class='form-control req' placeholder='' value='' /> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Message") & "</label><div class='col-sm-9'> <input id='txtMessage' name='txtMessage' class='form-control req' placeholder='' value='' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</label><div class='col-sm-9'> <input id='txtAmount' name='txtAmount' class='form-control req' placeholder='' data-format='currency' value='' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Message") & "</label><div class='col-sm-9'> <input id='txtMessage' name='txtMessage' class='form-control' placeholder='' value='' /> </div></div>")
 
 
         html.Append("</div>") 'end col-lg-6 col-sm-12

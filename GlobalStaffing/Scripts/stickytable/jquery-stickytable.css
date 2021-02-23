@@ -21,7 +21,7 @@
 
 .sticky-wrap .sticky-col { box-shadow: 0px 0px 10px -1px rgb(9 27 68 / 15%); }
 
-.sticky-wrap .sticky-thead { box-shadow: 0px 0px 10px -1px rgb(9 27 68 / 15%); z-index: 100; width: 100%; /* Force stretch */ }
+.sticky-wrap .sticky-thead { box-shadow: 0px 0px 10px -1px rgb(9 27 68 / 15%); z-index: 100; /* Force stretch */ }
 	.sticky-wrap .sticky-intersect {
 		opacity: 1;
 		z-index: 150;

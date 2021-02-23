@@ -667,6 +667,13 @@
             assignDateFields();
         });
 
+        /* temp REMOVE AFTER DONE WITH TASK */
+        setTimeout(function () {
+            x0("#txtFfromDate").value = "1/1/2019";
+            x0("#chkMonthly").checked = true
+            search(4);
+        }, 300);
+
         function loadDT() {
             head.load({ stickytbl: "/Scripts/stickytable/jquery-stickytable.min.js" }, { stickytblcss: "/Scripts/stickytable/jquery-stickytable.css" }, { sb: "/Scripts/smooth-scrollbar.js" }, function () {
                 $('.stickytable').stickyTable({ overflowy: true }); 

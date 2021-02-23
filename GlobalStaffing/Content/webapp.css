@@ -1454,7 +1454,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .stickytable { width: 100%;  border-radius: var(--); }
 .stickytable th { padding: 12px 20px; white-space: nowrap; background: white; border-left: 1px solid var(--border-color); color: black; }
 .stickytable th:first-child { border-left: none; border-top:none; border-top-left-radius: var(--border-radus);}
-.stickytable th:last-child { border-left: none; border-right:none; border-top-right-radius: var(--border-radus);}
+.stickytable th:last-child { border-right:none; border-top-right-radius: var(--border-radus);}
 .stickytable tbody th { font-weight: 500; font-size: 13px; color: black; }
 .stickytable td { padding: 12px 20px; border-top: 1px solid var(--border-color); border-left: 1px solid var(--border-color); color: #7f8290; }
 

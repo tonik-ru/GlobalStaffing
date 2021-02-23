@@ -49,6 +49,7 @@ Send	Send
 Funds	Funds
 Item	Item
 Selected	Selected
+Request	Request
 
 Language	Language
 English	English	
@@ -298,6 +299,7 @@ Add Card	Link New Debit Card
 NewDebitCard	New Debit Card
 Add Account	Add Account
 Add Deposit	Add Deposit
+Request Wyre Deposit	Request Wyre Deposit
 Add a Payee	Add a Payee
 Add a Customer	Add a Customer
 Add a Withdrawal	Add a Withdrawal
