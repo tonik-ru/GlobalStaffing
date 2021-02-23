@@ -205,7 +205,13 @@ Public Class siteDeposits
     Public Shared Function BuildWyreDepositBox(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim html As New StringBuilder
-        Dim appR = SessionBasket.Apps.Select("id=" & ReqParams("id"))(0)
+        Dim appR As DataRow
+        If ReqParams("id") <> "" Then
+            appR = SessionBasket.Apps.Select("id=" & ReqParams("id"))(0)
+        Else
+            appR = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.SendWyre)(0)
+        End If
+
 
         Dim proxy As String = ""
         If appR("proxyID").ToString <> "" Then
