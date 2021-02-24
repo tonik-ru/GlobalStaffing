@@ -922,10 +922,6 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     .transfers_summary { margin-bottom:20px;}
 
     /* **** END OVERLAYBOX **** */
-    /* SUB MENUS */
-    #swTabsMobile_dd { background: rgba(250, 250, 250, 0.969); position: fixed; top: 0; left: 50%; right: 0; bottom: 0; width: 100vw; height: 100%; z-index: 1000; display: table; }
-    body:not(.altStyle) #contentFrame[data-pages='3'] #swTabsMobile_dd { left: calc(50% - 50vw); }
-    #swTabsMobile_dd_i { display: table-cell; height: 100%; vertical-align: middle; padding: 20px 0; }
 
     /* DASHBOARD */
     .dashAccountsList.reodering .dashAcc:after { right: auto; left: 18px;}
@@ -967,12 +963,12 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     #contentFrame[data-pg='dashboard'] .ptr--ptr .ptr--icon, #contentFrame[data-pg='dashboard'] .ptr--text { color: #ffffff5e; position: relative; z-index: 10; }
 
     /* ANIMATIONS */
-    .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(1) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.2s; animation-timing-function: ease; -webkit-animation-timing-function: ease; -webkit-animation-duration: 0.2s; }
-    .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(2) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.4s; animation-timing-function: ease; -webkit-animation-duration: 0.4s; -webkit-animation-timing-function: ease; }
-    .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(3) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.6s; animation-timing-function: ease; -webkit-animation-duration: 0.6s; -webkit-animation-timing-function: ease; }
-    .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(4) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.8s; animation-timing-function: ease; -webkit-animation-duration: 0.8s; -webkit-animation-timing-function: ease; }
-    .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(5) { -webkit-animation-name: a; animation-name: a; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
-    .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(n+5) { -webkit-animation-name: a; animation-name: a; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
+    body.rd-m.mobile .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(1) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.2s; animation-timing-function: ease; -webkit-animation-timing-function: ease; -webkit-animation-duration: 0.2s; }
+    body.rd-m.mobile .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(2) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.4s; animation-timing-function: ease; -webkit-animation-duration: 0.4s; -webkit-animation-timing-function: ease; }
+    body.rd-m.mobile .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(3) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.6s; animation-timing-function: ease; -webkit-animation-duration: 0.6s; -webkit-animation-timing-function: ease; }
+    body.rd-m.mobile .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(4) { -webkit-animation-name: a; animation-name: a; animation-duration: 0.8s; animation-timing-function: ease; -webkit-animation-duration: 0.8s; -webkit-animation-timing-function: ease; }
+    body.rd-m.mobile .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(5) { -webkit-animation-name: a; animation-name: a; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
+    body.rd-m.mobile .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab:nth-child(n+5) { -webkit-animation-name: a; animation-name: a; animation-duration: 1s; animation-timing-function: ease; -webkit-animation-duration: 1s; -webkit-animation-timing-function: ease; }
 
 
     textarea { /*zero code to improve scroll performances on mobile*/ height: 100%; white-space: pre-wrap; word-wrap: break-word; overflow-x: hidden; overflow-y: auto; scroll-behavior: auto; -webkit-overflow-scrolling: auto; -moz-overflow-scrolling: auto; overflow-scrolling: auto; box-sizing: border-box; background-origin: border-box; background-clip: border-box; text-size-adjust: 100%; touch-action: manipulation; resize: none; user-zoom: none; -webkit-user-drag: none; -moz-user-drag: none; user-drag: none; }
@@ -1009,6 +1005,11 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     /* Bottom Bar */
     body.rd-m.mobile .mBar { transition: all 0.3s ease; -webkit-transition: all 0.3s ease; }
     body.rd-m.mobile .mBar.hide { transition: all 0.3s ease; -webkit-transition: all 0.3s ease; transform: translateY(100%); -webkit-transform: translateY(100%); }
+
+    /* SUB MENUS */
+    body.rd-m.mobile #swTabsMobile_dd { background: rgba(250, 250, 250, 0.969); position: fixed; top: 0; left: 50%; right: 0; bottom: 0; width: 100vw; height: 100%; z-index: 1000; display: table; }
+    body.rd-m.mobile:not(.altStyle) #contentFrame[data-pages='3'] #swTabsMobile_dd { left: calc(50% - 50vw); }
+    body.rd-m.mobile #swTabsMobile_dd_i { display: table-cell; height: 100%; vertical-align: middle; padding: 20px 0; }    
    }
 
 

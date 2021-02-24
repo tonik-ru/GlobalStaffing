@@ -3007,7 +3007,7 @@ document.addEventListener('click', function (e) {
 
     /* SWITCH TABS */
     let OverlayBox = x0(".OverlayBox");
-    if (!isMobile || (isMobile && OverlayBox)) {
+    if (!isMobile || (isMobile && (OverlayBox || (window.innerWidth > 767 && e.target.classList.contains("switch_tab"))))) {
         if (e.target.classList.contains("switch_tab")) {
             if (e.target.getAttribute("onclick") || (e.target.getAttribute("href") && e.target.getAttribute("href").indexOf("javascript:void(") > -1 && e.target.getAttribute("href").indexOf("javascript:void(0") < 0)) {
                 if (e.target.getAttribute("onclick") && e.target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
