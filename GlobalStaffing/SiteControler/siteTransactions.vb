@@ -157,7 +157,7 @@ Public Class siteTransactions
                 html.Append("<td>" & FormatCurrency(totalsI(c)) & "</td>")
             Next
             html.Append("</tr>")
-            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</th><td class='t-6 freezecol'>" & FormatCurrency(totalsI.Values.ToList.Sum) & "</td></tr>")
+            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</th><td class='t-6'>" & FormatCurrency(totalsI.Values.ToList.Sum) & "</td></tr>")
 
 
 
