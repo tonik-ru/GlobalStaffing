@@ -6,14 +6,14 @@ body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 
 /* visibility */
 
-.db { display: block !important; }
-.dn { display: none !important; }
-.dt { display: table !important; }
-.dtc { display: table-cell !important; }
-.di { display: inline !important; }
-.dib { display: inline-block !important; }
-.df { display: -webkit-box !important; display: flex !important; }
-.dif { display: inline-flex !important; }
+.db { display: block; }
+.dn { display: none; }
+.dt { display: table; }
+.dtc { display: table-cell; }
+.di { display: inline; }
+.dib { display: inline-block; }
+.df { display: -webkit-box; display: flex; }
+.dif { display: inline-flex; }
 
 .opacity0 { opacity: 0; }
 .opacity1 { opacity: 1; }
