@@ -852,7 +852,7 @@ Public Class siteWallets
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
         html.Append("<select id='cboTo' name='cboTo' class='form-control d-none req' onchange='tc(""toaccount"", ""switch"")'><option value='0'>" & selAccoutTitle & "</option>" & toOpt & "</select>")
-        html.Append("<span class='viewOnlyWarning df d-none'><span class=''><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span> <span>" & LabelMgr.GetText(LabelMgr.eType.Help, "ViewOnlyWarning") & "</span></span>")
+        html.Append("<span class='viewOnlyWarning dn'><span class=''><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span> <span>" & LabelMgr.GetText(LabelMgr.eType.Help, "ViewOnlyWarning") & "</span></span>")
 
 
         html.Append("<span class='transferFunds_lbl fl cl disabled'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Send Amount") & "

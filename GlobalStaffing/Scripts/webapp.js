@@ -4281,9 +4281,11 @@ var transfersCalculate = {
                 // transfer into read only wallet warning
                 if (voWarn) {
                     if (viewOnly == "view") {
-                        voWarn.classList.remove("d-none");
+                        voWarn.classList.remove("dn");
+                        voWarn.classList.add("df");
                     } else {
-                        voWarn.classList.add("d-none");
+                        voWarn.classList.remove("df");
+                        voWarn.classList.add("dn");
                     }
                 }
 

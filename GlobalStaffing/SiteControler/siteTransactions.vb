@@ -157,7 +157,7 @@ Public Class siteTransactions
                 html.Append("<td>" & FormatCurrency(totalsI(c)) & "</td>")
             Next
             html.Append("</tr>")
-            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</th><td>" & FormatCurrency(totalsI.Values.ToList.Sum) & "</td></tr>")
+            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</th><td class='t-6 freezecol'>" & FormatCurrency(totalsI.Values.ToList.Sum) & "</td></tr>")
 
 
 
@@ -262,7 +262,7 @@ Public Class siteTransactions
                 End If
                 totalIncome += R("amount")
             Next
-            html.Append("<tr><td style='font-weight:bold;padding-bottom:15px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</td><td style='font-weight:bold;padding-bottom:15px;border-top:1px solid black;'>" & FormatCurrency(totalIncome) & "</td></tr>")
+            html.Append("<tr><td style='font-weight:bold;padding-bottom:15px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</td><td class=''>" & FormatCurrency(totalIncome) & "</td></tr>")
 
             html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</td></tr>")
             For Each R As DataRow In DS.Tables(1).Rows
