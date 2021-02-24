@@ -55,7 +55,7 @@ body.rd-d.desktop .hamM { background: var(--hamburger-bg); overflow-y: auto !imp
 .hamList > .haMList_c:nth-child(n+5) { margin-top:25px;}
 .hamList_i { padding: 3px; text-align: center; color: white; }
 .hamList_i a span { color:white; font-weight:600; font-size:11px; display:block; clear:both;}
-.hamList_i a svg { width: 21px; height: 21px; clear: both; margin-bottom: 10px; fill: var(--hamburger-icons-primary); }
+.hamList_i a svg { width: 24px; height: 24px; clear: both; margin-bottom: 10px; fill: var(--hamburger-icons-primary); }
 
 .hamTgl_v2 > svg { fill:white;}
 

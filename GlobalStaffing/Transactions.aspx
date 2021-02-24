@@ -675,11 +675,9 @@
         }, 300);
 
         function loadDT() {
-            head.load({ stickytbl: "/Scripts/stickytable/jquery-stickytable.min.js" }, { stickytblcss: "/Scripts/stickytable/jquery-stickytable.css" }, { sb: "/Scripts/smooth-scrollbar.js" }, function () {
-                $('.stickytable').stickyTable({ overflowy: true }); 
+                //$('.stickytable').stickyTable({ overflowy: true }); 
                 //var Scrollbar = window.Scrollbar;
-                //Scrollbar.init(document.querySelector('.sticky-wrap'));
-            });
+                //Scrollbar.init(document.querySelector('.stickytable_wrp'));
         }
 
         var prm = Sys.WebForms.PageRequestManager.getInstance();

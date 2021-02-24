@@ -98,7 +98,10 @@ Public Class siteTransactions
             Loop
 
 
-            html.Append("<table class='stickytable'>")
+            html.Append("<div class='grid_regular db fl cb w100 borderRadius shadow-normal mb-5'>")
+            html.Append("<div class='stickytable_wrp fl cb'>")
+
+            html.Append("<table class='trans_fin styled collapsible noAction'>")
 
             html.Append("<thead>")
             html.Append("<tr><th>&nbsp;</th>")
@@ -114,7 +117,7 @@ Public Class siteTransactions
             counter = categories.Count
 
             For Each cat In categories
-                html.Append("<tr><th>" & cat & "</th>")
+                html.Append("<tr data-id='2'  onclick=""tableCollapseRow(this,'next')""><th>" & cat & "</th>")
                 For Each c In columns
                     Dim rows = DS.Tables(0).Select("cat = '" & cat.Replace("'", "''") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
                     Dim value As Decimal = 0
@@ -133,7 +136,7 @@ Public Class siteTransactions
             Next
             'expand inner categories
             For Each cat In categories
-                html.Append("<tr><th></th>")
+                html.Append("<tr data-id='3' class='animated slideDown animated-fast'><th></th>")
                 For Each c In columns
                     Dim rowsB = DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
                     If rowsB.Count > 0 Then
@@ -294,6 +297,8 @@ Public Class siteTransactions
 
             html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "NET Profit") & "</td><td style='font-weight:bold;'>" & FormatCurrency(totalIncome - totalExpense) & "</td></tr>")
             html.Append("</table>")
+            html.Append("</div>") 'end stickytable_wrp
+            html.Append("</div>") 'end grid_regular
         End If
 
 

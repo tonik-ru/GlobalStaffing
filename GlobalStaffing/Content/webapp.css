@@ -6,14 +6,14 @@ body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 
 /* visibility */
 
-.db { display: block; }
-.dn { display: none; }
-.dt { display: table; }
-.dtc { display: table-cell; }
-.di { display: inline; }
-.dib { display: inline-block; }
-.df { display: -webkit-box; display: flex; }
-.dif { display: inline-flex; }
+.db { display: block !important; }
+.dn { display: none !important; }
+.dt { display: table !important; }
+.dtc { display: table-cell !important; }
+.di { display: inline !important; }
+.dib { display: inline-block !important; }
+.df { display: -webkit-box !important; display: flex !important; }
+.dif { display: inline-flex !important; }
 
 .opacity0 { opacity: 0; }
 .opacity1 { opacity: 1; }
@@ -665,7 +665,7 @@ html.no-touch .grid_regular .gsContextMenu:hover, html.no-touch td.action .gsCon
 .grid_regular table > thead th:last-of-type, table.styled > thead th:last-of-type { padding-right: 20px; width: 60px; }
 .grid_regular table.noAction th:last-of-type, table.styled.noAction th:last-of-type { width: auto; }
 .grid_regular table th a, table.styled th a { display: block; position: relative; text-decoration: none !important; padding-right:20px; }
-.grid_regular table th a:after, table.styled th a:after { width: 16px; height: 16px; background: url(/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }
+.grid_regular table thead th a:after, table.styled thead th a:after { width: 16px; height: 16px; background: url(/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }
 html.no-touch .grid_regular table th a:hover:after, html.no-touch table.styled th a:hover:after { opacity: 1; }
 .grid_regular table tr td, table.styled tr td { vertical-align: top; padding: 17px 10px; border-bottom: 1px solid #eaecef; font-size: 13px; line-height: 16px; }
 .grid_regular table tr:not(.tempTR):nth-child(2n) td, table.styled tr:not(.tempTR):nth-child(2n) td { background: #fcfcfc; }
@@ -700,6 +700,7 @@ table.modv2 > tbody > tr[onclick].active > td {font-weight:600;}
 table.modv2.collapsible > tbody > tr[onclick].active > td:last-of-type:after { transform: rotate(180deg); -webkit-transform: rotate(180deg); opacity: 1; }
 html.no-touch table.modv2.collapsible > tbody > tr[onclick]:hover > td:last-of-type:after { opacity: 1; }
 html.no-touch table.modv2 > tbody > tr[onclick]:hover { box-shadow: 0px 0px 10px rgba(5, 38, 95, 0.05); cursor: pointer; }
+table.collapsible > tbody > tr:not([onclick]).animated { display: none; }
 table.collapsible > tbody > tr:not([onclick]).active { display: table-row; }
 table.collapsible > tbody > tr[onclick].active > td { background: #F5F5F5; border-color: #F5F5F5; transition: all 0.2s ease; font-size: 14px; }
 table.collapsible.colActive > tbody > tr:not(.active) { opacity:0.6;}
@@ -1450,14 +1451,19 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .select2-container { width:100% !important; }
 .progress.thin { height: 6px; }
 
-.sticky-wrap {-webkit-overflow-scrolling:touch !important;}
-.stickytable { width: 100%;  border-radius: var(--); }
-.stickytable th { padding: 12px 20px; white-space: nowrap; background: white; border-left: 1px solid var(--border-color); color: black; }
-.stickytable th:first-child { border-left: none; border-top:none; border-top-left-radius: var(--border-radus);}
-.stickytable th:last-child { border-right:none; border-top-right-radius: var(--border-radus);}
-.stickytable tbody th { font-weight: 500; font-size: 13px; color: black; }
-.stickytable td { padding: 12px 20px; border-top: 1px solid var(--border-color); border-left: 1px solid var(--border-color); color: #7f8290; }
+.stickytable_wrp { max-width: 100%; max-height: 70vh; overflow: scroll; position: relative; }
+.stickytable_wrp > table { width: 100%; position: relative; }
+.stickytable_wrp > table th { }
+.stickytable_wrp > table th:first-child { }
+.stickytable_wrp > table th:last-child {  }
+.stickytable_wrp > table tbody th {  }
+.stickytable_wrp > table td {  }
 
+.stickytable_wrp > table thead th { position: -webkit-sticky; /* for Safari */ position: sticky; top: 0; }
+.stickytable_wrp > table thead th:first-child { left: 0; z-index: 1; }
+.stickytable_wrp > table tbody th { position: -webkit-sticky; position: sticky; left: 0; }
+
+.trans_fin { }
 /*stickyhead stickycolumn*/
 /* ==========================================================================
    MOBILE ONLY

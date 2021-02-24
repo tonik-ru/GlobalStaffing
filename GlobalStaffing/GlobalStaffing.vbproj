@@ -568,8 +568,6 @@
     <Content Include="Scripts\smooth-scrollbar.js" />
     <Content Include="Scripts\Sortable.min.js" />
     <Content Include="Scripts\sticky.min.js" />
-    <Content Include="Scripts\stickytable\jquery-stickytable.css" />
-    <Content Include="Scripts\stickytable\jquery-stickytable.min.js" />
     <Content Include="Scripts\textMask\createNumberMask.js" />
     <Content Include="Scripts\textMask\vanillaTextMask.js" />
     <Content Include="Settings.aspx" />

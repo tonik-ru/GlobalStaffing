@@ -179,7 +179,7 @@
     }
 
     function confirmGC() {
-        overlayBoxClose();
+        overlayBoxClose(true);
         searchCards(1);
         switchTabsClick("sw_active");
     }

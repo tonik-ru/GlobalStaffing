@@ -147,7 +147,7 @@
                     postAjax('/api/Site/billingGetFeeDetails', { id: id }, function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         
-                        let ph = tableCollapseRow(element, 'next');
+                        let ph = tableCollapseRow(element);
 
                         let d = JSON.parse(data);
                         ph.innerHTML = d.feeHTML + d.transactionHTML;
@@ -156,7 +156,7 @@
                         ajaxErrorMulti(data, true);
                     });
                 } else {
-                    tableCollapseRow(element, 'next')
+                    tableCollapseRow(element)
                 }
             }
 

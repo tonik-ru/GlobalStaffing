@@ -2912,6 +2912,9 @@ function tableCollapseRow(element, command) {
                 trig.classList.add("active");
                 if (com == "next") {
                     let n = trig.nextElementSibling;
+                    n.classList.add("active");
+                } else {
+                    let n = trig.nextElementSibling;
                     if (n.getAttribute("onclick") != null || n.getAttribute("onclick") != "") {
                         let newTR = document.createElement("tr");
                         let newTD = document.createElement("td");

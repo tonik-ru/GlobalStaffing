@@ -348,7 +348,6 @@ var overlayBox = {
 
             if (typeof winScr != "undefined") {
                 $(window).scrollTop(winScr);
-                debugger
             }
 
             catchEnterKey(false);

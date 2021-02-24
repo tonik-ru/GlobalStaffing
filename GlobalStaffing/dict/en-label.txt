@@ -273,7 +273,7 @@ Threat Monitor	Threat Monitor
 Earn Interest	Earn Interest
 In Accordance With	In Accordance With
 Terms Of Contract	Terms Of Contract
-Pin on Dashbard	Pin on Dashbard
+Pin on Dashboard	Pin on Dashboard
 Track Balances	Track Balances
 Wallet Export	Wallet Export
 Add Your Bank Account	Add Your Bank Account
