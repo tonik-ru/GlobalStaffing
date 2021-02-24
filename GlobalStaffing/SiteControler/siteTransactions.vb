@@ -181,7 +181,7 @@ Public Class siteTransactions
                     catText = R("cat")
                 End If
 
-                html.Append("<tr id='1'><th>" & catText & "</th>")
+                html.Append("<tr data-id='4' onclick=""tableCollapseRow(this,'next')""><th>" & catText & "</th>")
                 For Each c In columns
                     Dim rows = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
                     Dim value As Decimal = 0
@@ -206,7 +206,7 @@ Public Class siteTransactions
                 Next
                 html.Append("</tr>")
 
-                html.Append("<tr id='2'>")
+                html.Append("<tr data-id='5' class='animated slideDown animated-fast' >")
                 Dim colCount = 0
                 For Each c In columns
                     Dim rowsB As DataRow()
