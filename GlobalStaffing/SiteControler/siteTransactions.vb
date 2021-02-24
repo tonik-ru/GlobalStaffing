@@ -38,6 +38,14 @@ Public Class siteTransactions
         Return res
     End Function
 
+
+    Private Shared Function reportCurrencyFormat(Value As Decimal) As String
+        If Value <= 0 Then
+            Return ""
+        Else
+            Return FormatCurrency(Value)
+        End If
+    End Function
     Private Shared Function PandLcontent() As String
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
@@ -88,7 +96,8 @@ Public Class siteTransactions
             Dim totalsE As New Dictionary(Of String, Decimal)
             Dim categories As List(Of String) = DS.Tables(0).Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
             Dim vendors As List(Of String) = DS.Tables(1).Select("").Select(Function(x) x("cat").ToString).Distinct.ToList
-
+            Dim catRows As Dictionary(Of String, List(Of DataRow))
+            Dim rowCounter As Integer = 1
 
             Dim dt As DateTime = dtFrom
             Dim counter As Integer = 0
@@ -96,6 +105,7 @@ Public Class siteTransactions
                 columns.Add(Year(dt) & "-" & Month(dt))
                 dt = DateAdd(DateInterval.Month, 1, dt)
             Loop
+            columns.Add("Total")
 
 
             html.Append("<div class='grid_regular db fl cb w100 borderRadius shadow-normal mb-5'>")
@@ -117,58 +127,78 @@ Public Class siteTransactions
             counter = categories.Count
 
             For Each cat In categories
-                html.Append("<tr data-id='2'  onclick=""tableCollapseRow(this,'next')""><th>" & cat & "</th>")
+                catRows = New Dictionary(Of String, List(Of DataRow))
+                html.Append("<tr data-id='" & rowCounter & "'  onclick=""tableCollapseRow(this,'next')""><th>" & cat & "</th>")
                 For Each c In columns
-                    Dim rows = DS.Tables(0).Select("cat = '" & cat.Replace("'", "''") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
-                    Dim value As Decimal = 0
-                    If rows.Count > 0 Then
-                        value = rows(0)("amount")
-                    End If
-                    html.Append("<td>" & FormatCurrency(value) & "</td>")
-                    If totalsI.ContainsKey(c) Then
-                        totalsI(c) += value
+                    If c <> "Total" Then
+                        Dim rows = DS.Tables(0).Select("cat = '" & cat.Replace("'", "''") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
+                        Dim value As Decimal = 0
+                        If rows.Count > 0 Then
+                            value = rows(0)("amount")
+                        End If
+                        html.Append("<td>" & reportCurrencyFormat(value) & "</td>")
+                        If totalsI.ContainsKey(c) Then
+                            totalsI(c) += value
+                        Else
+                            totalsI(c) = value
+                        End If
+
+                        catRows.Add(c, DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1)).ToList)
                     Else
-                        totalsI(c) = value
-                    End If
-
-                Next
-                html.Append("</tr>")
-            Next
-            'expand inner categories
-            For Each cat In categories
-                html.Append("<tr data-id='3' class='animated slideDown animated-fast'><th></th>")
-                For Each c In columns
-                    Dim rowsB = DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
-                    If rowsB.Count > 0 Then
-                        html.Append("<td style='padding-left:30px;padding-right:15px;padding-bottom:10px;'><table border=1>")
-                        For Each r2 In rowsB
-                            html.Append("<tr><td><a href='#' data-pid='" & r2("pid") & "'>" & r2("pname") & "</a> (<a href='#' data-aid='" & r2("aid") & "'>" & r2("aname") & "</a>)</td><td style='padding-bottom:10px;'>" & FormatCurrency(r2("amount")) & "</tr>")
-                        Next
-                        html.Append("</table></td>")
+                        html.Append("<td>" & reportCurrencyFormat(totalsI.Values.ToList.Sum) & "</td>")
                     End If
                 Next
-
                 html.Append("</tr>")
+
+                'expand inner categories
+                Dim tempLists As New List(Of DataRow)
+                For Each item In catRows.Values
+                    tempLists.AddRange(item)
+                Next
+                Dim vendorList = tempLists.Select(Function(x) x("pid").ToString & "," & x("pname").ToString & "," & x("aid").ToString & "," & x("aname").ToString).Distinct.ToList
+                vendorList.Sort()
+
+                For Each vRaw In vendorList
+                    Dim parts = Split(vRaw, ",")
+                    Dim pID = parts(0)
+                    Dim pName = parts(1)
+                    Dim aID = parts(2)
+                    Dim aName = parts(3)
+
+                    html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast active'><th><a href='#' data-pid='" & pID & "'>" & pName & "</a> (<a href='#' data-aid='" & aID & "'>" & aName & "</a>)</th>")
+                    For Each c In columns
+                        If c <> "Total" Then
+                            Dim rowsB = catRows(c).Where(Function(x) x("pid") = pID AndAlso x("aid") = aID)
+                            If rowsB.Count > 0 Then
+                                html.Append("<td style='padding-bottom:10px;'>" & reportCurrencyFormat(rowsB(0)("amount")) & "</td>")
+                            Else
+                                html.Append("<td style='padding-bottom:10px;'>" & reportCurrencyFormat(0) & "</td>")
+                            End If
+                        Else
+                            Dim amount = DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and pid = " & pID & " and aid = " & aID).Sum(Function(x) Val(x("amount").ToString))
+                            html.Append("<td style='padding-bottom:10px;'>" & reportCurrencyFormat(amount) & "</td>")
+                        End If
+                    Next
+                    html.Append("</tr>")
+                Next
+
+
+                rowCounter += 1
             Next
 
-
-            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & "</th>")
+            html.Append("<tr data-parentid='" & rowCounter & "'><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & "</th>")
             For Each c In columns
-                html.Append("<td>" & FormatCurrency(totalsI(c)) & "</td>")
+                If c <> "Total" Then
+                    html.Append("<td>" & reportCurrencyFormat(totalsI(c)) & "</td>")
+                Else
+                    html.Append("<td>" & reportCurrencyFormat(totalsI.Values.ToList.Sum) & "</td>")
+                End If
             Next
             html.Append("</tr>")
-            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</th><td class='t-6'>" & FormatCurrency(totalsI.Values.ToList.Sum) & "</td></tr>")
 
 
-
-            html.Append("<tr>
-                            <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</th>")
-            html.Append("<td colspan=" & counter & "></td>")
-            html.Append("</tr>")
-            'For Each c In columns
-            '    html.Append("<td>" & c & "</td>")
-            'Next
-
+            'EXPENSE
+            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</th></tr>")
             For Each cat In vendors
                 Dim R = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''") & "'")(0)
 
@@ -181,68 +211,98 @@ Public Class siteTransactions
                     catText = R("cat")
                 End If
 
-                html.Append("<tr data-id='4' onclick=""tableCollapseRow(this,'next')""><th>" & catText & "</th>")
+                catRows = New Dictionary(Of String, List(Of DataRow))
+                html.Append("<tr data-id='" & rowCounter & "'  onclick=""tableCollapseRow(this,'next')""><th>" & catText & "</th>")
                 For Each c In columns
-                    Dim rows = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
-                    Dim value As Decimal = 0
-                    If rows.Count > 0 Then
-                        value = rows(0)("amount")
-                    End If
-
-                    If R("pid") = 0 AndAlso R("aid") > 0 Then
-                        catText = "<a data-aid='" & R("aid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & FormatCurrency(value) & "</a>"
-                    ElseIf R("pid") > 0 Then
-                        catText = "<a data-pid='" & R("pid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & FormatCurrency(value) & "</a>"
-                    Else
-                        catText = FormatCurrency(value)
-                    End If
-
-                    html.Append("<td>" & catText & "</a></td>")
-                    If totalsE.ContainsKey(c) Then
-                        totalsE(c) += value
-                    Else
-                        totalsE(c) = value
-                    End If
-                Next
-                html.Append("</tr>")
-
-                html.Append("<tr data-id='5' class='animated slideDown animated-fast' >")
-                Dim colCount = 0
-                For Each c In columns
-                    Dim rowsB As DataRow()
-                    If cat = "uncategorized" Then
-                        rowsB = DS.Tables("Breakdown").Select("catId = -2 and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
-                    Else
-                        rowsB = DS.Tables("Breakdown").Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
-                    End If
-
-                    If colCount = 0 Then
-                        html.Append("<th></th>")
-                    Else
-                        html.Append("<td>")
-                        If rowsB.Count > 0 Then
-                            html.Append("<table border=1>")
-                            For Each r2 In rowsB
-                                html.Append("<tr><td><a href='#' data-pid='" & r2("pid") & "'>" & r2("pname") & "</a> (<a href='#' data-aid='" & r2("aid") & "'>" & r2("aname") & "</a>)</td><td style='padding-bottom:10px;'>" & FormatCurrency(r2("amount")) & "</tr>")
-                            Next
-                            html.Append("</table>")
+                    If c <> "Total" Then
+                        Dim rows = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
+                        Dim value As Decimal = 0
+                        If rows.Count > 0 Then
+                            value = rows(0)("amount")
                         End If
-                        html.Append("</td>")
+
+                        If R("pid") = 0 AndAlso R("aid") > 0 Then
+                            catText = "<a href='#' data-aid='" & R("aid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & reportCurrencyFormat(value) & "</a>"
+                        ElseIf R("pid") > 0 Then
+                            catText = "<a href='#' data-pid='" & R("pid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & reportCurrencyFormat(value) & "</a>"
+                        Else
+                            catText = reportCurrencyFormat(value)
+                        End If
+
+                        html.Append("<td>" & catText & "</a></td>")
+                        If totalsE.ContainsKey(c) Then
+                            totalsE(c) += value
+                        Else
+                            totalsE(c) = value
+                        End If
+
+                        If cat = "uncategorized" Then
+                            catRows.Add(c, DS.Tables("Breakdown").Select("catId = -2 and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1)).ToList)
+                        Else
+                            catRows.Add(c, DS.Tables("Breakdown").Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1)).ToList)
+                        End If
+                    Else
+                        html.Append("<td>" & reportCurrencyFormat(totalsE.Values.ToList.Sum) & "</td>")
                     End If
-
-
-                    colCount += 1
                 Next
                 html.Append("</tr>")
+
+                'expand inner categories
+                Dim tempLists As New List(Of DataRow)
+                For Each item In catRows.Values
+                    tempLists.AddRange(item)
+                Next
+                Dim vendorList = tempLists.Select(Function(x) x("pid").ToString & "," & x("pname").ToString & "," & x("aid").ToString & "," & x("aname").ToString).Distinct.ToList
+                vendorList.Sort()
+
+                For Each vRaw In vendorList
+                    Dim parts = Split(vRaw, ",")
+                    Dim pID = parts(0)
+                    Dim pName = parts(1)
+                    Dim aID = parts(2)
+                    Dim aName = parts(3)
+
+                    html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast active'><th><a href='#' data-pid='" & pID & "'>" & pName & "</a> (<a href='#' data-aid='" & aID & "'>" & aName & "</a>)</th>")
+                    For Each c In columns
+                        If c <> "Total" Then
+                            Dim rowsB = catRows(c).Where(Function(x) x("pid") = pID AndAlso x("aid") = aID)
+                            If rowsB.Count > 0 Then
+                                html.Append("<td style='padding-bottom:10px;'>" & reportCurrencyFormat(rowsB(0)("amount")) & "</td>")
+                            Else
+                                html.Append("<td style='padding-bottom:10px;'>" & reportCurrencyFormat(0) & "</td>")
+                            End If
+                        Else
+                            Dim amount = DS.Tables("Breakdown").Select("(catId=-1 or cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "') and pid = " & pID & " and aid = " & aID).Sum(Function(x) Val(x("amount").ToString))
+                            html.Append("<td style='padding-bottom:10px;'>" & reportCurrencyFormat(amount) & "</td>")
+                        End If
+                    Next
+                    html.Append("</tr>")
+                Next
+
+                rowCounter += 1
+
             Next
 
-            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & "</th>")
+            html.Append("<tr><th>Total Expense</th>")
             For Each c In columns
-                html.Append("<td>" & FormatCurrency(totalsE(c)) & "</td>")
+                If c <> "Total" Then
+                    html.Append("<td>" & reportCurrencyFormat(totalsE(c)) & "</td>")
+                Else
+                    html.Append("<td>" & reportCurrencyFormat(totalsE.Values.ToList.Sum) & "</td>")
+                End If
             Next
             html.Append("</tr>")
-            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Expense") & "</th><td class='t-6'>" & FormatCurrency(totalsE.Values.ToList.Sum) & "</td></tr>")
-            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "NET Profit") & "</th><td class='t-6'>" & FormatCurrency(totalsI.Values.ToList.Sum - totalsE.Values.ToList.Sum) & "</td></tr>")
+
+
+            html.Append("<tr><th>NET</th>")
+            For Each c In columns
+                If c <> "Total" Then
+                    html.Append("<td>" & reportCurrencyFormat(totalsI(c) - totalsE(c)) & "</td>")
+                Else
+                    html.Append("<td>" & reportCurrencyFormat(totalsI.Values.ToList.Sum - totalsE.Values.ToList.Sum) & "</td>")
+                End If
+            Next
+            html.Append("</tr>")
 
             html.Append("</tbody>")
             html.Append("</table>")
@@ -251,18 +311,18 @@ Public Class siteTransactions
 
             html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</td></tr>")
             For Each R As DataRow In DS.Tables(0).Rows
-                html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'>" & R("cat") & "</td><td style='padding-bottom:10px;'>" & FormatCurrency(R("amount")) & "</tr>")
+                html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'>" & R("cat") & "</td><td style='padding-bottom:10px;'>" & reportCurrencyFormat(R("amount")) & "</tr>")
                 Dim rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
                 If rowsB.Count > 0 Then
                     html.Append("<tr><td style='padding-left:30px;padding-right:15px;padding-bottom:10px;'><table border=1>")
                     For Each r2 In rowsB
-                        html.Append("<tr><td><a href='#' data-pid='" & r2("pid") & "'>" & r2("pname") & "</a> (<a href='#' data-aid='" & r2("aid") & "'>" & r2("aname") & "</a>)</td><td style='padding-bottom:10px;'>" & FormatCurrency(r2("amount")) & "</tr>")
+                        html.Append("<tr><td><a href='#' data-pid='" & r2("pid") & "'>" & r2("pname") & "</a> (<a href='#' data-aid='" & r2("aid") & "'>" & r2("aname") & "</a>)</td><td style='padding-bottom:10px;'>" & reportCurrencyFormat(r2("amount")) & "</tr>")
                     Next
                     html.Append("</table></td></tr>")
                 End If
                 totalIncome += R("amount")
             Next
-            html.Append("<tr><td style='font-weight:bold;padding-bottom:15px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</td><td class=''>" & FormatCurrency(totalIncome) & "</td></tr>")
+            html.Append("<tr><td style='font-weight:bold;padding-bottom:15px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</td><td class=''>" & reportCurrencyFormat(totalIncome) & "</td></tr>")
 
             html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</td></tr>")
             For Each R As DataRow In DS.Tables(1).Rows
@@ -272,14 +332,14 @@ Public Class siteTransactions
 
                 If R("pid") = 0 AndAlso R("aid") > 0 Then
                     cat = "<a href='#' data-aid='" & R("aid") & "'>" & R("cat") & "</a>"
-                    amount = "<a href='#' data-aid='" & R("aid") & "'>" & FormatCurrency(R("amount")) & "</a>"
+                    amount = "<a href='#' data-aid='" & R("aid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
                 ElseIf R("pid") > 0 Then
                     cat = "<a href='#' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
-                    amount = "<a href='#' data-pid='" & R("pid") & "'>" & FormatCurrency(R("amount")) & "</a>"
+                    amount = "<a href='#' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
                 Else
                     cat = R("cat")
                     rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
-                    amount = FormatCurrency(R("amount"))
+                    amount = reportCurrencyFormat(R("amount"))
                 End If
 
                 html.Append("<tr><td style='padding-left:10px;padding-right:15px;padding-bottom:10px;'>" & cat & "</td><td style='padding-bottom:10px;'>" & amount & "</td></tr>")
@@ -287,15 +347,15 @@ Public Class siteTransactions
                 If rowsB IsNot Nothing AndAlso rowsB.Count > 0 Then
                     html.Append("<tr><td style='padding-left:30px;padding-right:15px;padding-bottom:10px;'><table border=1>")
                     For Each r2 In rowsB
-                        html.Append("<tr><td><a href='#' data-pid='" & R("pid") & "'>" & r2("pname") & "</a> (<a href='#' data-aid='" & R("aid") & "'>" & r2("aname") & "</a>)</td><td style='padding-bottom:10px;'><a href='#' data-pid='" & R("pid") & "'>" & FormatCurrency(r2("amount")) & "</a></td></tr>")
+                        html.Append("<tr><td><a href='#' data-pid='" & R("pid") & "'>" & r2("pname") & "</a> (<a href='#' data-aid='" & R("aid") & "'>" & r2("aname") & "</a>)</td><td style='padding-bottom:10px;'><a href='#' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(r2("amount")) & "</a></td></tr>")
                     Next
                     html.Append("</table></td></tr>")
                 End If
                 totalExpense += R("amount")
             Next
-            html.Append("<tr><td style='font-weight:bold;padding-bottom:25px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Expense") & "</td><td style='font-weight:bold;padding-bottom:25px;border-top:1px solid black;'>" & FormatCurrency(totalExpense) & "</td></tr>")
+            html.Append("<tr><td style='font-weight:bold;padding-bottom:25px;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Expense") & "</td><td style='font-weight:bold;padding-bottom:25px;border-top:1px solid black;'>" & reportCurrencyFormat(totalExpense) & "</td></tr>")
 
-            html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "NET Profit") & "</td><td style='font-weight:bold;'>" & FormatCurrency(totalIncome - totalExpense) & "</td></tr>")
+            html.Append("<tr><td style='font-weight:bold;'>" & LabelMgr.GetText(LabelMgr.eType.Label, "NET Profit") & "</td><td style='font-weight:bold;'>" & reportCurrencyFormat(totalIncome - totalExpense) & "</td></tr>")
             html.Append("</table>")
             html.Append("</div>") 'end stickytable_wrp
             html.Append("</div>") 'end grid_regular

@@ -175,9 +175,9 @@ Public Class siteDeposits
 
             html.Append("<table>
                             <tr>
-                                <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Date") & "<th>
+                                <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Date") & "</th>
                                 <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Amount") & "</th>
-                                <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Status") & "<th>
+                                <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Status") & "</th>
                                 <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Source") & "</th>
                                 <th>" & LabelMgr.GetText(LabelMgr.eType.Label, "ID") & "</th>
                             </tr>")
@@ -274,13 +274,15 @@ Public Class siteDeposits
 
 
         Dim html As New StringBuilder
-        html.Append("Instructions: " & r.WireDetails.Instructions.Replace("\n", "<br/>"))
-        html.Append("Amount to Send: " & FormatCurrency(ReqParams("txtAmount")))
-        html.Append("Send From: " & r.SourceName)
-        html.Append("Bank: " & r.WireDetails.BankAddress.Replace("\n", "<br/>"))
-        html.Append("Account # " & r.WireDetails.AccountNumber)
-        html.Append("Routing # " & r.WireDetails.RoutingNumber)
-        html.Append("Beneficiary " & r.WireDetails.Beneficiary & "<br/>" & r.WireDetails.BeneficiaryAddress.Replace("\n", "<br/>"))
+        html.Append("<div class='text-left'>")
+        html.Append("<span class='db'>Instructions: " & r.WireDetails.Instructions.Replace(vbLf, "<br/>") & "</span>")
+        html.Append("<span class='db mt-3'><span class='t-6'>Amount to Send:</span> " & FormatCurrency(ReqParams("txtAmount")) & "</span>")
+        html.Append("<span class='db mt-3'><span class='t-6'>Send From:</span> " & r.SourceName & "</span>")
+        html.Append("<span class='db mt-3'><span class='t-6'>Bank:</span> " & r.WireDetails.BankAddress.Replace(vbLf, "<br/>") & "</span>")
+        html.Append("<span class='db mt-3'><span class='t-6'>Account #</span> " & r.WireDetails.AccountNumber & "</span>")
+        html.Append("<span class='db mt-3'><span class='t-6'>Routing #</span> " & r.WireDetails.RoutingNumber & "</span>")
+        html.Append("<span class='db mt-3'><span class='t-6'>Beneficiary</span> " & r.WireDetails.Beneficiary & "<br/>" & r.WireDetails.BeneficiaryAddress.Replace(vbLf, "<br/>") & "</span>")
+        html.Append("</div>")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(html.ToString)
