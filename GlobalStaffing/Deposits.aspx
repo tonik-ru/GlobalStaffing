@@ -12,6 +12,13 @@
         <asp:HiddenField ID="hActionValue" runat="server" EnableViewState="False" />
         <asp:HiddenField ID="hChangelly" runat="server" ClientIDMode="Static" EnableViewState="false" Value='<script src="https://widget.changelly.com/affiliate.js"></script> <iframe src="https://widget.changelly.com?currencies=gusd,usdt,tusd,dash,bch,bcd,usdt20,xrp,eos,etc,dai,bnb,usdc,btc,eth&from=eth&to=usdc&amount=1&address=<%=tempWallet %>&fiat=true&fixedTo=true&theme=deep-purple&merchant_id=yhi3rluo2x2lfdyy&payment_id=" width="100%" height="600" class="changelly" scrolling="no" onLoad="function ce(e){var t=e.target,n=t.parentNode,r=t.contentWindow,o=function(){return r.postMessage({width:n.offsetWidth},V.url)};window.addEventListener(""resize"",o),o()};ce.apply(this, arguments);" style="min-width: 100%; width: 100px; overflow-y: hidden; border: none">Cannot load widget</iframe>' />
     
+        <script>
+            var activeTab = localStorage.getItem("switchTabsClick") || "";
+            if (!activeTab || (activeTab && !"sw_depositc, sw_depositw, sw_depositsw".includes(activeTab))) {
+                localStorage.setItem("switchTabsClick", document.getElementById("<%=hTabActive.ClientID %>").value === "DepositC"  ? "sw_depositc" : "sw_depositw");
+            }
+        </script>
+
         <div class="page_top_wTabs">
             <div class="container">
                 <div class="content_title wBtn">
@@ -19,9 +26,9 @@
                     <a href="javascript:void(0)" class="btn btn-primary AlignCenter gridAddRowBtn tdn ddn btn-glow btn-lg" data-temporary="replace-on-load" ><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg></a>
                 </div>
                 <div class="switch_tabs w100">
-                    <a class="switch_tab <%=If(hTabActive.Value = "DepositW", "active", "")%>" data-id="sw_depositw" data-switchrun="assignActionBtn()">Wallet Deposit</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" data-id="sw_depositc" data-switchrun="assignActionBtn()">Coinbase Deposit</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "DepositSW", "active", "")%>" data-id="sw_depositsw" data-switchrun="loadWyreDeposit()">Wyre Deposit</a>
+                    <a class="switch_tab" data-id="sw_depositw" data-switchrun="assignActionBtn()">Wallet Deposit</a>
+                    <a class="switch_tab" data-id="sw_depositc" data-switchrun="assignActionBtn()">Coinbase Deposit</a>
+                    <a class="switch_tab" data-id="sw_depositsw" data-switchrun="loadWyreDeposit()">Wyre Deposit</a>
                 </div>
             </div>
         </div>
@@ -30,7 +37,7 @@
             <div class="switch_tabs_component">
 
             <div class="switch_tabs_content">
-                <div id="sw_depositc" class="switch_tab_box <%=If(hTabActive.Value = "DepositC", "active", "")%>">
+                <div id="sw_depositc" class="switch_tab_box">
                     <div class="form_regular deposit fl cb borderRadius shadow-normal">
                         <div id="coinbaseDeposit" class="conbaseDepo <%=If(coinbaseAPI = "", "d-none", "") %>">
                             <h3>Deposit</h3>
@@ -86,7 +93,7 @@
                     </div>
                 </div>
 
-                <div id="sw_depositw" class="switch_tab_box <%=If(hTabActive.Value = "DepositW", "active", "")%>">
+                <div id="sw_depositw" class="switch_tab_box">
 
                     <div class="form_regular deposit fl cl borderRadius shadow-normal">
                         <asp:PlaceHolder ID='phQR' runat='server'></asp:PlaceHolder>
@@ -94,7 +101,7 @@
                     </div>
                 </div>
 
-                <div id="sw_depositsw" class="switch_tab_box <%=If(hTabActive.Value = "DepositSW", "active", "")%>">
+                <div id="sw_depositsw" class="switch_tab_box">
                     <div id="wyreDeposit" class="grid_regular borderRadius shadow-normal">
                         <asp:PlaceHolder ID='phSW' runat='server'></asp:PlaceHolder>
                     </div>

@@ -8,7 +8,12 @@
     <ContentTemplate>
 
         <asp:HiddenField ID="hTabActive" runat="server" />
-
+        <script>
+            var activeTab = localStorage.getItem("switchTabsClick") || "";
+            if (!activeTab) {
+                localStorage.setItem("switchTabsClick", document.getElementById("<%=hTabActive.ClientID %>").value === "Accounts"  ? "sw_Account" : "sw_App");
+            }
+        </script>
 
         <div class="page_top_wTabs">
             <div class="container">
@@ -17,11 +22,11 @@
                     <a href="javascript:void(0)" class="btn btn-primary AlignCenter gridAddRowBtn tdn ddn btn-glow btn-lg" data-temporary="replace-on-load" ><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg></a>
                 </div>  
                 <div class="switch_tabs">
-                    <a class="switch_tab <%=If(hTabActive.Value = "Accounts", "active", "")%>" data-id="sw_Account" data-switchrun="search(1)">Accounts</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "Wallets", "active", "")%>" data-id="sw_Wallet" data-switchrun="search(4)">Wallet</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "App", "active", "")%>" data-id="sw_App" data-switchrun="search(2)">Apps</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_Debit" data-switchrun="search(5)">Debit Cards</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "Bank", "active", "")%>" data-id="sw_Bank" data-switchrun="search(3)">Banks</a>
+                    <a class="switch_tab" data-id="sw_Account" data-switchrun="search(1)">Accounts</a>
+                    <a class="switch_tab" data-id="sw_Wallet" data-switchrun="search(4)">Wallet</a>
+                    <a class="switch_tab" data-id="sw_App" data-switchrun="search(2)">Apps</a>
+                    <a class="switch_tab" data-id="sw_Debit" data-switchrun="search(5)">Debit Cards</a>
+                    <a class="switch_tab" data-id="sw_Bank" data-switchrun="search(3)">Banks</a>
                 </div>
             </div>
         </div>
@@ -30,7 +35,7 @@
             <div class="switch_tabs_component">
             
                 <div class="switch_tabs_content">
-                    <div id="sw_Bank" class="switch_tab_box <%=If(hTabActive.Value = "Bank", "active", "")%>">
+                    <div id="sw_Bank" class="switch_tab_box">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
                                 <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount()" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %>" class="btn btn-primary btn-glow btn-lg AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Bank") %></span></a>
@@ -50,7 +55,7 @@
                         </div>
                     </div>
 
-                    <div id="sw_Wallet" class="switch_tab_box <%=If(hTabActive.Value = "Wallets", "active", "")%>">
+                    <div id="sw_Wallet" class="switch_tab_box">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
                                 <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %>" data-load="accountsEditProp()" class="btn btn-primary btn-glow btn-lg AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Wallet") %></span></a>
@@ -70,7 +75,7 @@
                         </div>
                     </div>
 
-                    <div id="sw_App" class="switch_tab_box <%=If(hTabActive.Value = "Apps", "active", "")%>">
+                    <div id="sw_App" class="switch_tab_box">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
                                 <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 660, '', 'Add App');" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add App") %>" class="btn btn-primary btn-glow btn-lg AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add App") %></span></a>
@@ -90,7 +95,7 @@
                         </div>
                     </div>
 
-                    <div id="sw_Debit" class="switch_tab_box <%=If(hTabActive.Value = "Debit", "active", "")%>">
+                    <div id="sw_Debit" class="switch_tab_box">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
                                 <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %>" class="btn btn-primary btn-glow btn-lg AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add Card") %></span></a>
@@ -110,7 +115,7 @@
                         </div>
                     </div>
 
-                    <div id="sw_Account" class="switch_tab_box <%=If(hTabActive.Value = "Accounts", "active", "")%>">
+                    <div id="sw_Account" class="switch_tab_box">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn p0">
 <%--                                <h2>Accounts</h2>--%>

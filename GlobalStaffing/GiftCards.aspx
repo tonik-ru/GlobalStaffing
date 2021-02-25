@@ -1,13 +1,19 @@
 ﻿<%@ Page Title="Gift Cards" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="GiftCards.aspx.vb" Inherits="GlobalStaffing.GiftCards" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+    <script>
+        var activeTab = localStorage.getItem("switchTabsClick") || "";
+        if (!activeTab || (activeTab && !"new, sw_active, sw_used, sw_maange".includes(activeTab))) {
+            localStorage.setItem("switchTabsClick", "new");
+        }
+    </script>
     <div class="page_top_wTabs">
         <div class="container">
             <div class="content_title mdn">
                 <h2><%: Title %></h2>
             </div>
             <div class="switch_tabs w100">
-                <a class="switch_tab active" data-id="new">Create a Card</a>
+                <a class="switch_tab" data-id="new">Create a Card</a>
                 <a class="switch_tab" data-id="sw_active" onclick="searchCards(1)">Active Cards</a>
                 <a class="switch_tab" data-id="sw_used" onclick="searchCards(2)">Used Cards</a>
                 <a class="switch_tab" data-id="sw_maange" onclick="searchCards(3)">Advanced Settings</a>
@@ -18,7 +24,7 @@
     <div class="container page_main clearfix">
     <div class="switch_tabs_component">
             <div class="switch_tabs_content">
-                <div id="new" class="switch_tab_box active">
+                <div id="new" class="switch_tab_box">
                     <div class="gcListBoxWrp">
 
                         <div class="recSearchWrp gCards">
