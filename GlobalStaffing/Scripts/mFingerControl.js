@@ -3,7 +3,7 @@
     if (!body.classList.contains("altStyle")) {
         function isIos() {
             const userAgent = window.navigator.userAgent.toLowerCase();
-            return /iphone|ipad|ipod/.test( userAgent );
+            return /iphone|ipad/.test( userAgent );
         }
 
         function isInStandaloneMode() {
@@ -167,7 +167,7 @@
                 return;
             }
 
-            if (isIos() && !isInStandaloneMode() && (Math.abs(e.deltaX) < Math.abs(e.deltaY))) {
+            if (isIos() && (Math.abs(e.deltaX) < Math.abs(e.deltaY))) {
                 isScrolling = true;
                 return;
             }
