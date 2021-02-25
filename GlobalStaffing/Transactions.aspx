@@ -281,6 +281,22 @@
             });
         }
 
+        function transFinOpenDet(element) {
+            let pID = element.getAttribute("data-pid") || "";
+            let aID = element.getAttribute("data-aid") || "";
+            let el_txtFfromDate = x0("#txtFfromDate");
+            let el_txtFtoDate = x0("#txtFtoDate");
+            let el_txtFromDate = x0("#txtFromDate");
+            let el_txtToDate = x0("#txtToDate");
+            let el_cboProfile = x0("#cboProfile");
+            switchTabsClick("sw_debit");
+
+            el_txtFromDate.value = el_txtFfromDate.value;
+            el_txtToDate.value = el_txtFtoDate.value;
+            selectOptionByValue(el_cboProfile, pID);
+            search(2);
+        }
+
         function missingTransactions() {
             loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {

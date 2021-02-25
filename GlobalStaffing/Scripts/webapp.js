@@ -2903,6 +2903,9 @@ function tableCollapseRow(element, command) {
                 if (com == "next") {
                     let n = trig.nextElementSibling;
                     n.classList.remove("active");
+                } else if (com != "" && com != "next") {
+                    let n = x("[data-parentid='" + com + "']");
+                    n.forEach(function (a) { a.classList.remove("active"); });
                 }
                 $(window).off("resize.tcolrow");
             } else {
@@ -2913,6 +2916,9 @@ function tableCollapseRow(element, command) {
                 if (com == "next") {
                     let n = trig.nextElementSibling;
                     n.classList.add("active");
+                } else if (com != "" && com != "next") {
+                    let n = x("[data-parentid='" + com + "']");
+                    n.forEach(function (a) { a.classList.add("active"); });
                 } else {
                     let n = trig.nextElementSibling;
                     if (n.getAttribute("onclick") != null || n.getAttribute("onclick") != "") {
