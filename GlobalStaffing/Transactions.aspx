@@ -463,7 +463,6 @@
                         } else if (type == 4) {
                             document.getElementById("divResultFinancial").innerHTML = data;
                             document.getElementById("divResultFinancial").scrollIntoView({ behavior: 'smooth' });
-                            loadDT();
                         }
 
                         qTipLoad();
@@ -733,17 +732,11 @@
         });
 
         /* temp REMOVE AFTER DONE WITH TASK */
-        setTimeout(function () {
-            x0("#txtFfromDate").value = "1/1/2019";
-            x0("#chkMonthly").checked = true
-            search(4);
-        }, 300);
-
-        function loadDT() {
-                //$('.stickytable').stickyTable({ overflowy: true }); 
-                //var Scrollbar = window.Scrollbar;
-                //Scrollbar.init(document.querySelector('.stickytable_wrp'));
-        }
+        //setTimeout(function () {
+        //    x0("#txtFfromDate").value = "1/1/2019";
+        //    x0("#chkMonthly").checked = true
+        //    search(4);
+        //}, 300);
 
         var prm = Sys.WebForms.PageRequestManager.getInstance();
         prm.add_endRequest(function (s, e) {
