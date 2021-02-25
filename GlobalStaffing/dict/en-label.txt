@@ -32,6 +32,7 @@ Available Balance	Available Balance
 Unexpected Error	Unexpected Error!
 Error	Error!
 Save Successful	Save Successful
+Edit Successful	Edit Successful
 Service Fee	Service Fee
 Tax Fee	Tax Fee
 Fee Escrow	Fee Escrow

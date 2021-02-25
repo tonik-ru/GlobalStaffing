@@ -289,12 +289,61 @@
             let el_txtFromDate = x0("#txtFromDate");
             let el_txtToDate = x0("#txtToDate");
             let el_cboProfile = x0("#cboProfile");
+
+            if (aID != "") {
+                let rajaxEditURL = "recipientsEdit";
+                let rajaxRemoveURL = "recipientsRemove";
+                postAjax("/api/Site/" + rajaxEditURL, { id: aID}, function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + langdict.gl_Edit  + "</h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transFinRecSave(\'"+ aID +"\')' class='btn btn-primary'>" + langdict.gl_Save + "</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel +"</a> </div>";
+                    overlayBox.setup({
+                        content: content,
+                        width: 800,
+                        customclass: "editModule gridEdit widget-form",
+                        modal: true,
+                        hideX: true,
+                        mobileSleek: true,
+                        onOpen: function () {
+                        },
+                        onClose: function () {
+                        }
+                    });
+                }, function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    ajaxErrorMulti(data, true);
+                });
+
+                return;
+            }
+
             switchTabsClick("sw_debit");
 
             el_txtFromDate.value = el_txtFfromDate.value;
             el_txtToDate.value = el_txtFtoDate.value;
             selectOptionByValue(el_cboProfile, pID);
             search(2);
+        }
+
+        function transFinRecSave(aID) {
+            if (validateForm($(document.forms['frmEdit'])[0])) {
+                head.ready(["jquery"], function () {
+                    $.ajax({
+                        type: "POST",
+                        url: "/api/Site/recipientsSave?id='"+ aID +"'",
+                        data:  $(document.forms['frmEdit']).serialize(),
+                        success: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            overlayBoxClose(true);
+                            quickConfirm(langdict.gl_EditSuccessful);
+                        },
+                        error: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            ajaxErrorMulti(data, true);
+                        }
+                    });
+                });
+            }
+
         }
 
         function missingTransactions() {

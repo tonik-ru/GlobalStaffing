@@ -312,6 +312,7 @@ Public Class mergeResource
             out.Append("langdict.gl_Agree = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Agree") & """; ")
             out.Append("langdict.gl_Disagree = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Disagree") & """; ")
             out.Append("langdict.gl_New = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New") & """; ")
+            out.Append("langdict.gl_Edit = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Edit") & """; ")
             out.Append("langdict.gl_Add = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add") & """; ")
             out.Append("langdict.gl_AddNew = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Add New") & """; ")
             out.Append("langdict.gl_Done = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Done") & """; ")
@@ -432,6 +433,7 @@ Public Class mergeResource
 
             'Misc 
             out.Append("langdict.gl_clipboardSuccess = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "clipboardSuccess") & """; ")
+            out.Append("langdict.gl_EditSuccessful = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Edit Successful") & """; ")
             out.Append("langdict.gh_h2faEnter = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "h2faEnter") & """; ")
 
             'Deposit 

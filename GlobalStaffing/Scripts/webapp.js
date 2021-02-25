@@ -5704,6 +5704,14 @@ function highlightArea(success, element) {
     }
 }
 
+function quickConfirm(title) {
+    let t = title || "";
+    popIt('message', "success", 400, t);
+    setTimeout(function () {
+        overlayBoxClose(true);
+    }, 1800);
+}
+
 function maskPhone(id, country) {
     head.load("/Scripts/textMask/vanillaTextMask.js", "/Scripts/textMask/createNumberMask.js", function () {
         let c = country || "";
