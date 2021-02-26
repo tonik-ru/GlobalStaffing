@@ -16,6 +16,7 @@ tranferBetweenEx	Cannot transfer money between Exchanges
 amountMustBeMin	Amount must be greater than $15
 amountMustBeMin2	Transfer Amount must be greater than 15 or Minimum Balance must be defined
 coinmissing	Coin wasn't found
+exchangeDirection	Exchange fee cannot be covered when source of funds is 'exchange' type
 amountRequired	Amount is required
 NameRequired	Name is required
 accountNameRequired	Account Name is required

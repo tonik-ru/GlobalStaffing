@@ -309,22 +309,25 @@ Public Class siteTransactions
             html.Append("</tbody>")
             html.Append("</table>")
         Else
+            Dim rowCounter As Integer = 1
             html.Append("<div class='grid_regular db-i fl cb w100 borderRadius shadow-normal mb-5'>")
 
             html.Append("<table class=' styled nostrip collapsible no-h noAction tlf'>")
 
             html.Append("<tr><td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</td></tr>")
             For Each R As DataRow In DS.Tables(0).Rows
-                html.Append("<tr><td>" & R("cat") & "</td><td>" & reportCurrencyFormat(R("amount")) & "</tr>")
+                html.Append("<tr data-id='" & rowCounter & "'><td>" & R("cat") & "</td><td>" & reportCurrencyFormat(R("amount")) & "</tr>")
                 Dim rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
                 If rowsB.Count > 0 Then
                     html.Append("<tr><td><table border=1>")
                     For Each r2 In rowsB
-                        html.Append("<tr><td><a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgname t-4' data-pid='" & r2("pid") & "'>" & r2("pname") & "</a> <a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgsubname t-4' data-aid='" & r2("aid") & "'>" & r2("aname") & "</a></td><td style='padding-bottom:10px;'>" & reportCurrencyFormat(r2("amount")) & "</tr>")
+                        html.Append("<tr data-parentid='" & rowCounter & "'><td><a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgname t-4' data-pid='" & r2("pid") & "'>" & r2("pname") & "</a> <a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgsubname t-4' data-aid='" & r2("aid") & "'>" & r2("aname") & "</a></td><td style='padding-bottom:10px;'>" & reportCurrencyFormat(r2("amount")) & "</tr>")
                     Next
                     html.Append("</table></td></tr>")
                 End If
                 totalIncome += R("amount")
+
+                rowCounter += 1
             Next
             html.Append("<tr><td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</td><td class=''>" & reportCurrencyFormat(totalIncome) & "</td></tr>")
 
@@ -346,10 +349,10 @@ Public Class siteTransactions
                     amount = reportCurrencyFormat(R("amount"))
                 End If
 
-                html.Append("<tr><td>" & cat & "</td><td>" & amount & "</td></tr>")
+                html.Append("<tr data-id='" & rowCounter & "'><td>" & cat & "</td><td>" & amount & "</td></tr>")
 
                 If rowsB IsNot Nothing AndAlso rowsB.Count > 0 Then
-                    html.Append("<tr><td><table border=1>")
+                    html.Append("<tr data-parentid='" & rowCounter & "'><td><table border=1>")
                     For Each r2 In rowsB
                         html.Append("<tr><td><a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgname t-4' data-pid='" & R("pid") & "'>" & r2("pname") & "</a> <a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgsubname t-4' data-aid='" & R("aid") & "'>" & r2("aname") & "</a></td><td><a href='#' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(r2("amount")) & "</a></td></tr>")
                     Next

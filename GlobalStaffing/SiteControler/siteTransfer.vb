@@ -566,8 +566,9 @@ Public Class siteTransfer
             End If
         End If
 
-
-        If usdcAmount = 0 Then
+        If Direction = eTransferDirection.Receiving AndAlso WalletFrom.Type = eAccountType.Exchange Then
+            errors.Add(New DataItem With {.ID = "cboFrom", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "exchangeDirection")})
+        ElseIf usdcAmount = 0 Then
             errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
         ElseIf usdcAmount <= 15 Then
             errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
@@ -1030,7 +1031,7 @@ Public Class siteTransfer
         Else
             WalletFrom = ActiveCustomer.EntryWallet
         End If
-        Dim CoinFrom = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
+        Dim CoinFrom = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode OrElse (x.Key = "USDC" AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletFrom.CoinCode.Length > 6)).Value
         Dim CoinTo As GlobalStaffingCrypto.CryptoCoin
         Dim CoinCurrency As GlobalStaffingCrypto.CryptoCoin
         Dim Profile As DataRow = Nothing
@@ -1464,16 +1465,23 @@ Public Class siteTransfer
                     fromID = X.ID
                 End If
                 If X.IsTransferAllowed Then
-                    Dim coin = New CryptoCoin With {.CoinCode = X.CoinCode}
-                    Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, X.Address, X.CoinCode)
+                    Dim cc As String
+                    If SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Exists(Function(z) String.Compare(z.Key, X.CoinCode, True) = 0) Then
+                        cc = X.CoinCode
+                    Else
+                        cc = "USDC" 'might have bank name for exchanges
+                    End If
+
+                    Dim coin = New CryptoCoin With {.CoinCode = cc}
+                    Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, X.Address, cc)
                     Dim balance As Decimal = item.availableFiat
                     Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
-                    Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
+                    Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & cc & ")")
 
-                    fromOpt &= ("<option value='" & X.ID & "' " & If(count = 0, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
+                    fromOpt &= ("<option value='" & X.ID & "' " & If(count = 0, " selected='selected'", "") & " data-asset='" & cc & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
                     fromOpt2 &= ("<span class='gs_cm_item " & If(count = 0, "active", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
                     If count = 0 Then
-                        fromCurrency = X.CoinCode
+                        fromCurrency = cc
                         initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
                     End If
                 End If

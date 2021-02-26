@@ -980,6 +980,7 @@ Public Class siteWallets
         Dim prefill As Integer = -Val(ReqParams("hPrefill"))
         Dim WalletFrom As Account = Nothing
         Dim WalletTo As Account = Nothing
+        Dim Direction As eTransferDirection = Val(ReqParams("hSendType"))
 
         If ReqParams("cboFrom") <> "" AndAlso ReqParams("cboTo") <> "" Then
             WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
@@ -1009,6 +1010,10 @@ Public Class siteWallets
 
             If CoinCurrency Is Nothing Then
                 errors.Add(New DataItem With {.ID = "cboCurrency", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "coinmissing")})
+            End If
+
+            If Direction = eTransferDirection.Receiving AndAlso WalletFrom.Type = eAccountType.Exchange Then
+                errors.Add(New DataItem With {.ID = "cboFrom", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "exchangeDirection")})
             End If
 
             If errors.Count = 0 Then
