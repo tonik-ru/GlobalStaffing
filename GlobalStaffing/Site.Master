@@ -225,16 +225,22 @@
                 <div class="mBar_i">
                     <span onclick="mBarGo('dash')" class="<%If Request.Url.AbsolutePath.ToLower = "/wallets" Then%>active<%end If%>"><svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg></span>
                     <span onclick="mBarGo('gc')" class="<%If Request.Url.AbsolutePath.ToLower = "/giftcards" Then%>active<%end If%>"><svg class="icon-gift-full"><use xlink:href="/Content/icons/icons.svg#icon-gift-full"></use></svg></span>
-                    <span onclick="mBarGo('trans')" class="p-r <%If Request.Url.AbsolutePath.ToLower = "/transactions" Then%>active<%end If%>">
-                        <div class='gsContextMenu fr cn' onclick='gsContextMenu(this,event, "in-fixed,mbar-keep")' style='position:absolute;top: 10px;left: 13px;'>
-                            <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                <a href='/Pay/Bill' class='gs_cm_item'>Pay Bills</a>
-                                <a href='/Wallets?tb=1' class='gs_cm_item'>Transfer Funds</a>
-                                <a href='/Pay/Wire' class='gs_cm_item'>Wire Transfer</a>
-                                <a href='/Pay/Withdraw' class='gs_cm_item'>Withdraw to Bank</a>
-                                <hr>
-                                <a href='/Recipient' class='gs_cm_item'>Manage Recipients</a>
-                                <a href='/Accounts' class='gs_cm_item'>Manage Accounts</a>
+                    <span onclick="mBarGo('trans')" class="df flex-hc flex-vm p-r <%If Request.Url.AbsolutePath.ToLower = "/transactions" Then%>active<%end If%>">
+                        <div class="df flex-hc flex-vm p-a mBarContextMenuBtn">
+                            <div class="df flex-hc flex-vm p-a">
+                                
+                                <div class='gsContextMenu fr cn df flex-hc flex-vm' onclick='gsContextMenu(this,event, "in-fixed,mbar-keep")'>
+                                    <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
+                                        <a href='/Pay/Bill' class='gs_cm_item'><svg class="icon-bolt" fill=""><use xlink:href="/Content/icons/icons.svg#icon-bolt"></use></svg>Pay Bills</a>
+                                        <a href='/Wallets?tb=1' class='gs_cm_item'><svg class="icon-transfer"><use xlink:href="/Content/icons/icons.svg#icon-transfer"></use></svg>Transfer Funds</a>
+                                        <a href='/Pay/Withdraw' class='gs_cm_item'><svg class="icon-university"><use xlink:href="/Content/icons/icons.svg#icon-university"></use></svg>Withdraw to Bank</a>
+                                        <a href='/Pay/Wire' class='gs_cm_item'>Wire Transfer</a>
+                                        <hr>
+                                        <a href='/Recipient' class='gs_cm_item'><svg class="icon-payees"><use xlink:href="/Content/icons/icons.svg#icon-payees"></use></svg>Manage Recipients</a>
+                                        <a href='/Accounts' class='gs_cm_item'><svg class="icon-wallet"><use xlink:href="/Content/icons/icons.svg#icon-wallet"></use></svg>Manage Accounts</a>
+                                    </div>
+                                    <svg class="icon-transfer-1"><use xlink:href="/Content/icons/icons.svg#icon-transfer-1"></use></svg>
+                                </div>
                             </div>
                         </div>
                         <%--<svg class="icon-transfer-1"><use xlink:href="/Content/icons/icons.svg#icon-transfer-1"></use></svg>--%>
