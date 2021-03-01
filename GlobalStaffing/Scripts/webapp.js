@@ -1902,14 +1902,14 @@ function gsContextMenu(element, event, option) {
                                         if (search) {
                                             if (groups.length > 1) {
                                                 groups.unshift('<div class="gsSubMenuItem"  onclick="filterGroup(this)"  data-group="">' + langdict.gl_All +'</div>');
-                                                context.prepend('<div class="p-a df p15 w100 bg-blur z2 shadow_m" style="top: 59px;">' +
+                                                context.prepend('<div class="p-a df p15 w100 bg-blur z2 shadow_m recSearchBlock">' +
                                                 '<div class="recGroupWrp w20">' +
                                                 '<div class="gsSubMenu p5 w100" onclick="toggleSubMenu(this)">' +
                                                 '<span><svg class=\'icon-filter\'><use xlink:href=\'/content/icons/icons.svg#icon-filter\'></use></svg></span>' +
                                                 '</div>'+
                                                 '</div>'+
                                                 
-                                                '<div class="recSearchWrp p-r w80" style="top: 0;">' +
+                                                '<div class="recSearchWrp p-r w80">' +
                                                 '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
                                                     '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + langdict.gl_Search + ' ' + langdict.gl_Accounts +'..." autocomplete="off">' +
                                                     "<a href='/?switchcompany=1' title='" + langdict.gl_Leaveaccount +"' class='leave-account fr cn text-danger'><svg class='icon-sign-in'><use xlink:href='/Content/icons/icons.svg#icon-sign-in'></use></svg></a>" +
@@ -1933,10 +1933,10 @@ function gsContextMenu(element, event, option) {
                                                     }
                                                 });
                                             } else {
-                                                context.prepend('<div class="recSearchWrp w100">' +
+                                                context.prepend('<div class="p-a p15 df w100 bg-blur z2 shadow_m recSearchBlock"><div class="recSearchWrp w100 p-r p0">' +
                                                     '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
                                                     '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="' + langdict.gl_Search +'..." autocomplete="off">' +
-                                                    '</div>');
+                                                    '</div></div>');
                                             }
                                         }
 
