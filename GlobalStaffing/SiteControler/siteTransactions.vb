@@ -625,10 +625,10 @@ Public Class siteTransactions
                         If inputNeeded OrElse inputResetNeeded Then
                             status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Invoice") & " <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
                         ElseIf cancelAllowed Then
-                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel") & " <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
+                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel") & " <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
                         End If
                         If inputResetNeeded Then
-                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 mb-1 btn btn-default btn-xxxs round' onclick='transStatusReset(" & R("id") & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Reset Invoice") & " <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-ccw'></use></svg></a></div>"
+                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusReset(" & R("id") & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Reset Invoice") & " <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-ccw'></use></svg></a></div>"
                         End If
                         If R("lastError").ToString <> "" Then
                             status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
