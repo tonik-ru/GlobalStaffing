@@ -53,6 +53,8 @@
     <Compile Include="Model\AccountModelConverter.cs" />
     <Compile Include="Model\CreateAccountRequest.cs" />
     <Compile Include="Model\CreateApiKeyResponse.cs" />
+    <Compile Include="Model\CreatePaymentMethodRequestV2.cs" />
+    <Compile Include="Model\CreatePaymentMethodResponse.cs" />
     <Compile Include="Model\CreateSubAccountRequest.cs" />
     <Compile Include="Model\CreateWalletOrderReservationRequest.cs" />
     <Compile Include="Model\Enums.cs" />

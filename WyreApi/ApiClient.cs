@@ -174,6 +174,21 @@ namespace WyreApi
             return res;
         }
 
+        public Task<CreatePaymentMethodResponse> CreatePaymentMethodUsingProcessorToken(string plaidProcessorToken, string accountId, bool masquerade = false)
+        {
+            var req = new RestRequest($"/v2/paymentMethods", Method.POST);
+            if (masquerade)
+                req.AddQueryParameter("masqueradeAs", accountId);
+
+            var r = new CreatePaymentMethodRequestV2
+            {
+                country = "US",
+                paymentMethodType = "LOCAL_TRANSFER",
+                plaidProcessorToken = plaidProcessorToken
+            };
+            return ExecuteRequest<CreatePaymentMethodResponse>(req, r, EndpointSecurityType.Signed);
+        }
+
         protected async Task<T> ExecuteRequest<T>(IRestRequest req, object body, EndpointSecurityType endpointSecurity = EndpointSecurityType.None) where T : new()
         {
             if (body != null)
