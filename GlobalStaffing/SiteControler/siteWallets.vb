@@ -1063,6 +1063,10 @@ Public Class siteWallets
                     End If
                 End If
 
+                If WalletTo.Type = eAccountType.InterestWalet AndAlso WalletFrom.CoinCode <> "USDC" Then
+                    errors.Add(New DataItem With {.ID = "cboFrom", .Value = "USDC " & LabelMgr.GetText(LabelMgr.eType.Err, "coinRestriction")})
+                End If
+
                 If WalletFrom.CoinCode.ToLower = "btc" AndAlso prefill >= 0 Then
                     Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "BTC").Value
                     Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C)).GetAwaiter.GetResult())
