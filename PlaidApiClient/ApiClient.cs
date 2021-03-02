@@ -133,6 +133,23 @@ namespace PlaidApiClient
             return ExecuteRequest<ListTransactionsResponse>(req, r1);
         }
 
+        public CreateAccessTokenResponse CreateProcessorToken(string access_token, string account_id, string processor)
+        {
+            var req = new RestRequest("/processor/token/create", Method.POST, DataFormat.Json);
+
+            var r1 = new CreateAccessTokenRequest { access_token = access_token, account_id = account_id, processor = processor };
+
+            return ExecuteRequest<CreateAccessTokenResponse>(req, r1);
+        }
+
+        public CreateLinkTokenResponse CreateLinkToken(string clientName, string language, string[] country_codes, LinkTokenUser user, string[] products)
+        {
+            var req = new RestRequest("/link/token/create", Method.POST, DataFormat.Json);
+            var r1 = new CreateLinkTokenRequest { client_name = clientName, language = language, country_codes = country_codes, user = user, products = products };
+
+            return ExecuteRequest<CreateLinkTokenResponse>(req, r1);
+        }
+
         protected T ExecuteRequest<T>(IRestRequest req, object body) where T : new()
         {
             if (body is IRequestWithAuth)

@@ -69,6 +69,8 @@
     <Compile Include="ApiClient.cs" />
     <Compile Include="Enums.cs" />
     <Compile Include="JsonNetSerializer.cs" />
+    <Compile Include="Models\CreateAccessTokenRequest.cs" />
+    <Compile Include="Models\CreateLinkTokenRequest.cs" />
     <Compile Include="Models\CreateTokenResponse.cs" />
     <Compile Include="Models\ErrorResponse.cs" />
     <Compile Include="Models\ExchangeTokenRequest.cs" />
