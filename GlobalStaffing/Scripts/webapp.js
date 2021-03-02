@@ -2426,7 +2426,7 @@ function refreshHeadAmount() {
     if (document.getElementById("WelcomeName")) {
         $.ajax({
             type: "POST",
-            url: "/api/Site/availbalance?url=" + window.location.pathname, //  window.location.pathname + "/?action=availbalance",
+            url: "/api/Site/availbalance?escrow=1&gas=1&url=" + window.location.pathname, //  window.location.pathname + "/?action=availbalance",
             data: "",
             success: function (data) {
 
