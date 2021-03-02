@@ -9,19 +9,40 @@ Imports QRCoder
 
 Public Class siteCommon
     Public Shared Function AvailableBalance(Request As HttpRequestMessage) As HttpResponseMessage
-        'Dim total As Decimal = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Sum(Function(W) SessionBasket.AvailableFunds(W.Address, W.CoinCode))
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim output As New Dictionary(Of String, String)
+
         Dim available As Decimal = SessionBasket.AvailableFunds
 
-        Dim output As String
-        'If total <> available Then
-        'output = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")"
-        'Else
-        output = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>"
-        'End If
+        Dim outputBalance As String
+        outputBalance = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>"
+
+        output.Add("availableBalanceHTML", outputBalance)
+
+        If ReqParams("escrow") = "1" Then
+            Dim bal As DataItem = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            Dim balance As Decimal = bal.Value
+            Dim formattedBalance As String
+            If balance >= 0 Then
+                formattedBalance = FormatCurrency(balance)
+            Else
+                formattedBalance = "<span style='color:red'> -" & FormatCurrency(Math.Abs(balance)) & "</span>"
+            End If
+            output.Add("escrowBalanceHTML", formattedBalance)
+        End If
+        If ReqParams("gas") = "1" Then
+            output.Add("gasPriceERC20usdc", GasMgr.NetworkFee("USDC", eTransferSpeed.Fast))
+            output.Add("gasPriceERC20unit", GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast))
+            output.Add("gasPriceBTCusdc", GasMgr.NetworkFee("BTC", eTransferSpeed.Fast))
+            output.Add("gasPriceBTCunit", GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast))
+        End If
+
+
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(output)
-        Return res
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+            Return res
     End Function
 
     Public Shared Function QRImg(Request As HttpRequestMessage) As HttpResponseMessage

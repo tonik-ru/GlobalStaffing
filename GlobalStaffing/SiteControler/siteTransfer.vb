@@ -781,13 +781,15 @@ Public Class siteTransfer
                     End If
                 End If
 
-                params.Add(New SqlParameter("@fromAmount", convertedAmount))
-                params.Add(New SqlParameter("@fromAmountFixed", 1))
-                If Direction = eTransferDirection.Sending OrElse feeType = eFeeType.GlossBased Then
-                    params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
+                If Direction = eTransferDirection.Sending Then
+                    params.Add(New SqlParameter("@fromAmount", convertedAmount))
+                    params.Add(New SqlParameter("@fromAmountFixed", 1))
+                    If Direction = eTransferDirection.Sending OrElse feeType = eFeeType.GlossBased Then
+                        params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
 
-                    If feeType = eFeeType.GlossBased Then
-                        params.Add(New SqlParameter("@toAmountFixed", 1))
+                        If feeType = eFeeType.GlossBased Then
+                            params.Add(New SqlParameter("@toAmountFixed", 1))
+                        End If
                     End If
                 End If
             End If

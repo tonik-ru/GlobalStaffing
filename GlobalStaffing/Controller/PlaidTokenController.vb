@@ -18,6 +18,10 @@ Public Class PlaidTokenController
         Public Property name As String
         Public Property replaceID As String
     End Class
+    Public Class CreateLinkTokenResult
+        Public Property link_token As String
+    End Class
+
 
     Public Shared PLAID_PUBLIC_KEY As String = ConfigurationManager.AppSettings.Item("plaidPublicKey")
     Public Shared client_id As String = ConfigurationManager.AppSettings.Item("plaidClientID")
@@ -108,6 +112,15 @@ Public Class PlaidTokenController
         End Try
 
     End Sub
+
+    <HttpPost> <ActionName("CreateLinkToken")>
+    Public Function CreateLinkToken() As CreateLinkTokenResult
+        Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim apiClient = New PlaidApiClient.ApiClient(PlaidEnv, client_id, Secret, PLAID_PUBLIC_KEY)
+        Dim res = apiClient.CreateLinkToken(Customer.Name, "en", New String() {"US"}, New PlaidApiClient.Models.LinkTokenUser With {.client_user_id = "ID" & Customer.ID}, New String() {"transactions", "auth"})
+        Return New CreateLinkTokenResult With {.link_token = res.link_token}
+    End Function
+
 
     <HttpGet>
     Public Function ListAccounts(token As String) As String

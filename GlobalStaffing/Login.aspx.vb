@@ -1160,6 +1160,19 @@ Public Class Login
             Else
                 divThankyou.Attributes.Add("style", "display:block")
             End If
+
+
+            'create plaid token for wyre
+            'public class CreateAccessTokenResponse
+            '{
+            '    public string processor_token { get; set; }
+            '    public string request_id { get; set; }
+            '}
+            'var apiClient = CreateClient();
+            'var Accounts = apiClient.ListAccounts(token);
+            'var Res = apiClient.CreateProcessorToken(token, Accounts.accounts[0].account_id, "wyre");
+            'Return Res.processor_token;
+
         Catch ex As Exception
             LoginShowError(ex.ToString)
         End Try
