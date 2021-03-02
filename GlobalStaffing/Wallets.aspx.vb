@@ -83,6 +83,21 @@ Public Class Wallets
                 End If
 
                 If SessionBasket.CurrentTheme("").ProfitShareFriendAmount > 0 OrElse SessionBasket.CurrentTheme("").ProfitShareCustomerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
+
+
+                    html.Append("<div class='gasStation'>")
+                    html.Append("   <span class='h6 t-6 mb-3 db mh5 mAlignCenter scaleInSlight db cb'>Gas Station</span>")
+                    html.Append("   <div class='gas_escrow mb-2'>Your Escrow Account balance: <b>$100,00</b> <a href='/Billing' class='btn btn-xxxs round btn-default'>Manage</a></div>")
+
+                    html.Append("   <div class='gas_netlist df w100 flex-sb jc-l'>")
+                    html.Append("       <a href='javascript:void(0)' onclick='gasHeat(""eth"")' class='gas_net_i bg-white b-r shadow_m text-center text-default h-primary'><b class='db'>$6,00</b><i class='db'>120 GWEI</i><span class='db muted'>ETH Blockchain</span></a>")
+                    html.Append("       <a href='javascript:void(0)' onclick='gasHeat(""eth"")' class='gas_net_i bg-white b-r shadow_m text-center text-default h-primary'><b class='db'>$6,00</b><i class='db'>120 GWEI</i><span class='db muted'>ETH Blockchain</span></a>")
+                    html.Append("       <a href='javascript:void(0)' onclick='gasHeat(""eth"")' class='gas_net_i bg-white b-r shadow_m text-center text-default h-primary'><b class='db'>$6,00</b><i class='db'>120 GWEI</i><span class='db muted'>ETH Blockchain</span></a>")
+                    html.Append("   </div>") 'end gas_netlist
+                    html.Append("</div>") 'end gasStation
+
+
+
                     Dim stats As DataItem = SessionBasket.ReferralStats
                     html.Append("<div class='referralBox shadow-normal borderRadius bg-white scaleInSlight_3'>")
                     html.Append("   <div class='ref_box_hdr p15 dt w100 shadow_s bg-white borderRadius bbl0 bbr0'>")

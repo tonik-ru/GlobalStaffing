@@ -1,6 +1,6 @@
 ﻿<%@ Page Title="Manage" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Accounts.aspx.vb" Inherits="GlobalStaffing.Accounts" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
+    <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js" async></script>
 
     <asp:HiddenField ID="hEarnInterestTerms" Value="Dummy text replace with real's terms..." runat="server" ClientIDMode="Static" />
 

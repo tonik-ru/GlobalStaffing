@@ -627,6 +627,10 @@ html.no-touch .kycDet_rej_pointer:hover { background: var(--bg-default); }
 .kyc_usr_riskbeh .kyc_usr_riskb {display:none; }
 .kyc_usr_riskbeh.active .kyc_usr_riskb {display:block; }
 
+/* Statistics */
+/*heatmap for gas prices*/
+#heatmap { min-height:200px;}
+#heatmap canvas { display: table; margin: 0 auto; }
 /* MISC */
 .qtip { max-width: 400px; }
 .clipCopied { position: relative; }

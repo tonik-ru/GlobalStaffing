@@ -109,7 +109,7 @@ Public Class siteTransactions
             html.Append("<div class='grid_regular db-i fl cb w100 borderRadius shadow-normal mb-5'>")
             html.Append("<div class='stickytable_wrp fl cb'>")
 
-            html.Append("<table class='trans_fin styled nostrip collapsible no-h noAction'>")
+            html.Append("<table class='trans_fin styled modv3 nostrip collapsible no-h noAction'>")
 
             html.Append("<thead>")
             html.Append("<tr><th>&nbsp;</th>")
@@ -122,7 +122,7 @@ Public Class siteTransactions
             counter = categories.Count
             cCount = columns.Count
             html.Append("<tbody>")
-            html.Append("<tr><th class='pt-5'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</th><td colspan='" & cCount & "'></td></tr>")
+            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</th><td colspan='" & cCount & "'></td></tr>")
 
 
             For Each cat In categories
@@ -212,7 +212,7 @@ Public Class siteTransactions
 
 
             'EXPENSE
-            html.Append("<tr><th class='pt-5'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</th><td colspan='" & cCount & "'></td></tr>")
+            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</th><td colspan='" & cCount & "'></td></tr>")
             For Each cat In vendors
                 Dim R = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''") & "'")(0)
 
@@ -249,24 +249,24 @@ Public Class siteTransactions
                         End If
 
                         html.Append("<td>" & catText & "</a></td>")
-                            If totalsE.ContainsKey(c) Then
-                                totalsE(c) += value
-                            Else
-                                totalsE(c) = value
-                            End If
-                            If totalCat.ContainsKey(c & cat) Then
-                                totalCat(c & cat) += value
-                            Else
-                                totalCat(c & cat) = value
-                            End If
-
-                            If cat = "uncategorized" Then
-                                catRows.Add(c, DS.Tables("Breakdown").Select("catId = -2 and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1)).ToList)
-                            Else
-                                catRows.Add(c, DS.Tables("Breakdown").Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1)).ToList)
-                            End If
+                        If totalsE.ContainsKey(c) Then
+                            totalsE(c) += value
                         Else
-                            html.Append("<td class='t-6'>" & reportCurrencyFormat(totalsE.Values.ToList.Sum) & "</td>")
+                            totalsE(c) = value
+                        End If
+                        If totalCat.ContainsKey(c & cat) Then
+                            totalCat(c & cat) += value
+                        Else
+                            totalCat(c & cat) = value
+                        End If
+
+                        If cat = "uncategorized" Then
+                            catRows.Add(c, DS.Tables("Breakdown").Select("catId = -2 and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1)).ToList)
+                        Else
+                            catRows.Add(c, DS.Tables("Breakdown").Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1)).ToList)
+                        End If
+                    Else
+                        html.Append("<td class='t-6'>" & reportCurrencyFormat(totalsE.Values.ToList.Sum) & "</td>")
                     End If
                 Next
                 html.Append("</tr>")
@@ -345,7 +345,7 @@ Public Class siteTransactions
             Dim rowCounter As Integer = 1
             html.Append("<div class='grid_regular db-i fl cb w100 borderRadius shadow-normal mb-5'>")
 
-            html.Append("<table class=' styled nostrip collapsible no-h noAction tlf'>")
+            html.Append("<table class=' styled modv3 nostrip collapsible no-h noAction tlf'>")
 
             html.Append("<tr><td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</td></tr>")
             For Each R As DataRow In DS.Tables(0).Rows

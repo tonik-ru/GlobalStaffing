@@ -732,11 +732,11 @@
         });
 
         /* temp REMOVE AFTER DONE WITH TASK */
-        //setTimeout(function () {
-        //    x0("#txtFfromDate").value = "1/1/2019";
-        //    x0("#chkMonthly").checked = true
-        //    search(4);
-        //}, 300);
+        setTimeout(function () {
+            x0("#txtFfromDate").value = "1/1/2020";
+            x0("#chkMonthly").checked = true
+            search(4);
+        }, 300);
 
         var prm = Sys.WebForms.PageRequestManager.getInstance();
         prm.add_endRequest(function (s, e) {

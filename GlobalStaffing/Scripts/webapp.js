@@ -2426,12 +2426,14 @@ function refreshHeadAmount() {
     if (document.getElementById("WelcomeName")) {
         $.ajax({
             type: "POST",
-            url: "/api/Site/availbalance", //  window.location.pathname + "/?action=availbalance",
+            url: "/api/Site/availbalance?url=" + window.location.pathname, //  window.location.pathname + "/?action=availbalance",
             data: "",
             success: function (data) {
+
+                let d_avbal = data.availableBalanceHTML;
                 var newAmount = 0;
-                if (data.match(/data-amount="(\d+)/)) {
-                    newAmount = data.match(/data-amount="(\d+)/)[1];
+                if (d_avbal.match(/data-amount="(\d+)/)) {
+                    newAmount = d_avbal.match(/data-amount="(\d+)/)[1];
                 }
                 
                 var prevAmount = 0;
@@ -2440,7 +2442,7 @@ function refreshHeadAmount() {
                     prevAmount = extData.innerHTML.match(/data-amount="(\d+)/)[1];
                 }
 
-                document.querySelectorAll(".span_hdr_funds").forEach(function (el) { el.innerHTML = data });
+                document.querySelectorAll(".span_hdr_funds").forEach(function (el) { el.innerHTML = d_avbal });
 
                 if (parseFloat(prevAmount) > 0 && parseFloat(newAmount) > parseFloat(prevAmount)) {
                     head.load({ gs: "/Scripts/growl/growl-notification.min.js" }, { gc: "/Scripts/growl/light-theme.min.css" }, function () {
@@ -5712,6 +5714,74 @@ function quickConfirm(title) {
     }, 1800);
 }
 
+function gasHeat(net) {
+    let chartH = 400;
+    let bodyContent = "<div id='heatmap' style='min-height:" + chartH +"px' ></div>";
+
+    content = "<div class='editModuleBody'><h2 class='mSleek_title'>Prices By Average</h2>" + bodyContent + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
+    overlayBox.setup({
+        content: content,
+        width: 800,
+        customclass: "editModule gridEdit widget-form",
+        mobileSleek: true,
+        onOpen: function () {
+            head.load("https://uicdn.toast.com/chart/latest/toastui-chart.min.css", "https://uicdn.toast.com/chart/latest/toastui-chart.min.js", function () {
+                const el = document.getElementById('heatmap');
+                const data = {
+                    categories: {
+                        x: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                        y: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                    },
+                    series: [
+                        [-3.5, -1.1, 4.0, 11.3, 17.5, 21.5, 24.9, 25.2, 20.4, 13.9, 6.6, -0.6],
+                        [3.8, 5.6, 7.0, 9.1, 12.4, 15.3, 17.5, 17.8, 15.0, 10.6, 6.4, 3.7],
+                        [22.1, 22.0, 20.9, 18.3, 15.2, 12.8, 11.8, 13.0, 15.2, 17.6, 19.4, 21.2],
+                        [-10.3, -9.1, -4.1, 4.4, 12.2, 16.3, 18.5, 16.7, 10.9, 4.2, -2.0, -7.5],
+                        [-13.2, -13.7, -13.1, -10.3, -6.1, -3.2, 0.0, -0.1, -1.8, -4.5, -9.0, -10.9],
+                        [-13.2, -13.7, -13.1, -10.3, -6.1, -3.2, 0.0, -0.1, -1.8, -4.5, -9.0, -10.9],
+                        [-13.2, -13.7, -13.1, -10.3, -6.1, -3.2, 0.0, -0.1, -1.8, -4.5, -9.0, -10.9],
+                    ],
+                };
+                const theme = {
+                    series: {
+                        borderWidth: 1,
+                        borderColor: '#ffffff',
+                        select: {
+                            color: '#fdfd96',
+                            borderWidth: 2,
+                            borderColor: '#80CEE1',
+                        }
+                    },
+                };
+                const options = {
+                    chart: { title: '24-hr Gas Prices', width: 700, height: chartH },
+                    xAxis: {
+                        title: 'Hour',
+                    },
+                    yAxis: {
+                        title: 'Day',
+                    },
+                    tooltip: {
+                        formatter: (value) => `$${value}`,
+                    },
+                    legend: {
+                        align: 'bottom',
+                    },
+                    theme,
+                    series: {
+                        dataLabels: { visible: true }
+                    }
+                };
+                const chart = toastui.Chart.heatmapChart({ el, data, options });
+            });
+        },
+        onClose: function () {
+
+        }
+    });
+
+}
+
 function maskPhone(id, country) {
     head.load("/Scripts/textMask/vanillaTextMask.js", "/Scripts/textMask/createNumberMask.js", function () {
         let c = country || "";
@@ -6071,7 +6141,6 @@ head.ready(["jquery"], function () {
                 execute({ dataF: clickScript });
             }
         }
-
     });
 
     var headAmountTmr = setInterval(function () {
