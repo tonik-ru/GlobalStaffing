@@ -1384,7 +1384,7 @@ Public Class siteWallets
         End If
         html.Append("<div class='grid_regular w_recenttbl scaleInSlight_2 " & marginB & "'>")
         html.Append(
-                    "    <Table id='rTransTbl' Class=""cell-valignMiddle shadow-normal"">" &
+                    "    <Table id='rTransTbl' Class=""cell-valignMiddle shadow_m"">" &
                     "        <thead>" &
                     "            <th >Date</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Account</th>" &

@@ -5779,11 +5779,11 @@ function gasHeat(coinCode) {
                             borderWidth: 1,
                             borderColor: '#ffffff',
                             select: {
-                                color: '#fdfd96',
+                                color: '#fff',
                                 borderWidth: 2,
                                 borderColor: '#80CEE1',
                             }
-                        },
+                        }
                     };
                     const options = {
                         chart: { title: d.title, width: 700, height: chartH },
