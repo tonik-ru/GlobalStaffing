@@ -1459,10 +1459,15 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 /* gas station */
 .gasStation { margin-bottom:40px;}
 .gas_net_i { padding:10px; font-size:12px; margin:5px; width:100%; text-decoration:none !important;}
-.gas_net_i b { font-size:14px; line-height:16px; margin-top:3px;}
+.gas_net_i b { font-size:14px; line-height:16px;}
 .gas_net_i span { margin-top:3px;}
 .gas_net_i:first-child { margin-left:0px;}
 .gas_net_i:last-child { margin-right:0px;}
+
+/* refferal box */
+.refbox_list > div { padding: 10px; font-size: 12px; margin: 5px; width: 100%;}
+.refbox_list > div:first-child { margin-left: 0px; }
+.refbox_list > div:last-child { margin-right: 0px; }
 
 /* billing page - replenish fee page */
 .manReplOptions label > span { font-size: 18px; font-weight: 600; }

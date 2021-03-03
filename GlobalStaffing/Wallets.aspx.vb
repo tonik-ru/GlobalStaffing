@@ -94,30 +94,31 @@ Public Class Wallets
                     html.Append("   <span class='h6 t-6 mb-3 db mh5 mAlignCenter scaleInSlight db cb'>Gas Station</span>")
 
                     html.Append("   <div class='gas_netlist df w100 flex-sb jc-l'>")
-                    html.Append("       <a href='javascript:void(0)' data-gasid='ETH' onclick='gasHeat(""ETH"")' class='gas_net_i bg-white b-r shadow_m text-center text-default h-primary'>
+                    html.Append("       <a href='javascript:void(0)' data-gasid='ETH' onclick='gasHeat(""ETH"")' class='gas_net_i bg-white b-r shadow_s text-center text-default h-primary'>
                                             <b class='db'>" & FormatCurrency(GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)) & "</b>
-                                            <i class='db'>" & GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei</i>
+                                            <i Class='db'>" & GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei</i>
                                             <span class='db muted'>ERC20 Blockchain</span>
                                         </a>")
-                    html.Append("       <a href='javascript:void(0)' data-gasid='BTC' onclick='gasHeat(""BTC"")' class='gas_net_i bg-white b-r shadow_m text-center text-default h-primary'>
+                    html.Append("       <a href='javascript:void(0)' data-gasid='BTC' onclick='gasHeat(""BTC"")' class='gas_net_i bg-white b-r shadow_s text-center text-default h-primary'>
                                             <b class='db'>" & FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast)) & "</b>
-                                            <i class='db'>" & GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat</i>
+                                            <i Class='db'>" & GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat</i>
                                             <span class='db muted'>Bitcoin Blockchain</span>
                                         </a>")
                     html.Append("   </div>") 'end gas_netlist
-                    html.Append("   <div class='gas_escrow mb-2'><span class='fs90'>Your Escrow Account balance:</span> <b id='w_escrowBalance'>" & formattedBalance & "</b> <a href='/Billing' class='btn btn-xxxs round btn-default mt--1 p-r ml-1'>Manage</a></div>")
+
+                    html.Append("   <div class='gas_escrow mt-2'><span class='fs90'>Your Escrow Account balance:</span> <b id='w_escrowBalance'>" & formattedBalance & "</b> <a href='/Billing' class='btn btn-xxxs round btn-default mt--1 p-r ml-1'>Manage</a></div>")
                     html.Append("</div>") 'end gasStation
 
 
 
                     Dim stats As DataItem = SessionBasket.ReferralStats
-                    html.Append("<div class='referralBox shadow-normal borderRadius bg-white scaleInSlight_3'>")
-                    html.Append("   <div class='ref_box_hdr p15 dt w100 shadow_s bg-white borderRadius bbl0 bbr0'>")
+                    html.Append("<div class='referralBox scaleInSlight_3'>")
+                    html.Append("   <div class='ref_box_hdrdt w100'>")
                     html.Append("       <span class='p-r db fl cl' style='padding-left:38px;'><img src='/Content/icons/app/gift.svg' class='p-a l-l' width='31' style='top:2px;' /><span class='h6 t-6 db p0 m0'>Referral Payouts</span><span class='db' style='line-height:14px;'>Invite a friend and you'll earn <b>" & SessionBasket.CurrentTheme("").ProfitShareFriendAmount & "%</b> <a class='muted' style='font-size: 11px;' href='javascript:void(0)' onclick='referHelp()'>more info</a></span></span>")
                     html.Append("       <a href='javascript:void(0)' class='btn btn-primary fr cr mdn'>Invite</a>")
                     html.Append("   </div>")
                     html.Append("   <div class='ref_box_stats dt w100 tlf'>")
-                    html.Append("       <div class='dtc text-center p-1 py-3'><span class='h5 t-6 db p0 text-warning mb-1'>" & FormatCurrency(stats.Value) & "</span><span class='muted small db'>Pending Payout</span></div>")
+                    html.Append("       <div class='dtc text-center p-1 py-3 '><span class='h5 t-6 db p0 text-warning mb-1'>" & FormatCurrency(stats.Value) & "</span><span class='muted small db'>Pending Payout</span></div>")
                     html.Append("       <div class='dtc text-center p-1 py-3 b-1 bt-0 bb-0 b-whitesmoke'><span class='h5 t-6 db p0 text-success mb-1'>" & FormatCurrency(stats.Value2) & "</span><span class='muted small db'>Lifetime Payouts</span></div>")
                     html.Append("       <div class='dtc text-center p-1 py-3'><span class='h5 t-6 db p0 text-primary mb-1'>" & stats.Value3 & "</span><span class='muted small db'>Number of Referrals</span></div>")
                     html.Append("</div>") 'end ref_box_stats

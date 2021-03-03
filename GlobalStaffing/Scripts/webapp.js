@@ -5748,7 +5748,7 @@ function gasHeat(coinCode) {
         let chartH = 400;
         let bodyContent = "<div id='heatmap' style='min-height:" + chartH + "px' ></div>";
 
-        content = "<div class='editModuleBody'><h2 class='mSleek_title'>Prices By Average</h2>" + bodyContent + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
+        content = "<div class='editModuleBody'><h2 class='mSleek_title'>Average Transaction Price</h2>" + bodyContent + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
         overlayBox.setup({
             content: content,
             width: 800,
@@ -5774,6 +5774,8 @@ function gasHeat(coinCode) {
                     };
                     const theme = {
                         series: {
+                            startColor: "#CCCDCF",
+                            endColor: "#11181D",
                             borderWidth: 1,
                             borderColor: '#ffffff',
                             select: {
@@ -5784,7 +5786,7 @@ function gasHeat(coinCode) {
                         },
                     };
                     const options = {
-                        chart: { title: '24-hr Gas Prices', width: 700, height: chartH },
+                        chart: { title: d.title, width: 700, height: chartH },
                         xAxis: {
                             title: 'Hour',
                         },
@@ -5792,7 +5794,7 @@ function gasHeat(coinCode) {
                             title: 'Day',
                         },
                         tooltip: {
-                            formatter: (value) => `$${value}`,
+                            formatter: (value) => `${value}`,
                         },
                         legend: {
                             align: 'bottom',
