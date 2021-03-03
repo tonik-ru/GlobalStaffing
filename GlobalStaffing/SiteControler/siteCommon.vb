@@ -33,10 +33,10 @@ Public Class siteCommon
             output.Add("escrowBalanceHTML", formattedBalance)
         End If
         If gasPrices OrElse ReqParams("gas") = "1" Then
-            output.Add("gasPriceERC20usdc", GasMgr.NetworkFee("USDC", eTransferSpeed.Fast))
-            output.Add("gasPriceERC20unit", GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast))
-            output.Add("gasPriceBTCusdc", GasMgr.NetworkFee("BTC", eTransferSpeed.Fast))
-            output.Add("gasPriceBTCunit", GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast))
+            output.Add("gasPriceERC20usdc", FormatCurrency(GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)))
+            output.Add("gasPriceERC20unit", GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei")
+            output.Add("gasPriceBTCusdc", FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast)))
+            output.Add("gasPriceBTCunit", GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat")
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -55,8 +55,13 @@ Public Class siteCommon
         pList.Add(New SqlParameter("@coinCode", ReqParams("coinCode")))
         DT = DB.ExecuteDT(CN, "spNetworkGasWeeklyReport", pList.ToArray)
 
-        Dim output As New Dictionary(Of String, String())
-
+        Dim output As New Dictionary(Of String, Object)
+        Select Case ReqParams("coinCode")
+            Case "ETH"
+                output.Add("title", "ERC20 Network Gas Price in Gwei")
+            Case "BTC"
+                output.Add("title", "Bitcoin Network Gas Price in Satoshi")
+        End Select
         output.Add("x", New String() {"10pm-2am", "2am-6am", "6am-10am", "10am-2pm", "2pm-6pm", "6pm-10pm"})
         output.Add("y", New String() {"Sun", "Mon", "Tue", "Wed", "Thurs", "Fri", "Sat"})
 
