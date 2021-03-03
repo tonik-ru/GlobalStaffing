@@ -1436,7 +1436,11 @@ Public Class siteWallets
                 html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"" data-id='" & R("ID") & "' data-time='" & CDate(R("createDate")) & "'>" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
                     "                <td Class= ""d-none d-sm-table-cell"">" & W.DisplayName & "</td>" &
-                    "                <td><span Class='w_rcnt_ac_n'>" & LabelMgr.GetText(LabelMgr.eType.Label, R("name").ToString, R("name").ToString) & "</span>" & If(R("description").ToString <> "", "<span class='w_rcnt_ac_v muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
+                    "                <td>" &
+                    "                  <span Class='w_rcnt_ac_n'>" & LabelMgr.GetText(LabelMgr.eType.Label, R("name").ToString, R("name").ToString) & "</span>" &
+                                       If(R("description").ToString <> "", "<span class='w_rcnt_ac_v muted smaller'>" & R("description").ToString & "</span>", "") &
+                                       If(R("exchangeData").ToString <> "", "<div class='w_rcnt_ac_code muted'><span data-cb>" & R("exchangeData").ToString & "</span></div>", "") &
+                    "                </td>" &
                     "                <td Class=""nowrap text-right""" & If(pending, "data-tooltip=""" & SessionBasket.ProcessingState(R, True, False) & """", """") & ">")
                 If pending Then
                     html.Append("<span class='w_rcnt_pendinglbl " & If(R("confirmStatus").ToString() = "3", "mr-3", "") & "'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pending") & "</span>")
