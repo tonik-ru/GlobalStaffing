@@ -109,7 +109,7 @@ Public Class Wallets
                     html.Append("   </div>") 'end gas_netlist
 
                     html.Append("   <span class='db fs90 t-6 muted mt-3'>Escrow Account</span>")
-                    html.Append("   <div class='gas_escrow mt-2 p15 bg-white shadow_s'><span class='fs90'>Your Account Balance: </span> <b id='w_escrowBalance'>" & formattedBalance & "</b> <a href='/Billing' class='btn btn-xxxs round btn-default mt--1 p-r ml-1 fr'>Manage</a></div>")
+                    html.Append("   <div class='gas_escrow mt-2 p15 bg-white shadow_s'><span class='fs90'>Your Account Balance: </span> <b id='w_escrowBalance'>" & formattedBalance & "</b> <a href='/Billing' class='btn btn-xxxs round btn-default fr mmt--1'>Manage</a></div>")
                     html.Append("</div>") 'end gasStation
 
 
