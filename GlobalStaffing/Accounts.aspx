@@ -309,14 +309,14 @@
                     // 2a. Send the public_token to your app server.
                     // The onSuccess function is called when the user has successfully
                     // authenticated and selected an account to use.
-                    let response = await fetch('api/PlaidToken/RetrieveToken', {
-                        method: 'POST',
-                        body: JSON.stringify({ public_token: public_token }),
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                    });
-                    let token = await response.json();
+                    //let response = await fetch('api/PlaidToken/RetrieveToken', {
+                    //    method: 'POST',
+                    //    body: JSON.stringify({ public_token: public_token }),
+                    //    headers: {
+                    //        'Content-Type': 'application/json'
+                    //    },
+                    //});
+                    //let token = await response.json();
                     //document.getElementById("lblToken").innerHTML = token;
 
                     if (replaceID == null || replaceID == '')
