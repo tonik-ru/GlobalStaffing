@@ -234,7 +234,7 @@
                                         <a href='/Pay/Bill' class='gs_cm_item'><svg class="icon-bolt" fill=""><use xlink:href="/Content/icons/icons.svg#icon-bolt"></use></svg>Pay Bills</a>
                                         <a href='/Wallets?tb=1' class='gs_cm_item'><svg class="icon-transfer"><use xlink:href="/Content/icons/icons.svg#icon-transfer"></use></svg>Transfer Funds</a>
                                         <a href='/Pay/Withdraw' class='gs_cm_item'><svg class="icon-university"><use xlink:href="/Content/icons/icons.svg#icon-university"></use></svg>Withdraw to Bank</a>
-                                        <a href='/Pay/Wire' class='gs_cm_item'>Wire Transfer</a>
+                                        <a href='/Pay/Wire' class='gs_cm_item'><svg class="icon-layers-outline"><use xlink:href="/Content/icons/icons.svg#icon-layers-outline"></use></svg>Wire Transfer</a>
                                         <hr>
                                         <a href='/Recipient' class='gs_cm_item'><svg class="icon-payees"><use xlink:href="/Content/icons/icons.svg#icon-payees"></use></svg>Manage Recipients</a>
                                         <a href='/Accounts' class='gs_cm_item'><svg class="icon-wallet"><use xlink:href="/Content/icons/icons.svg#icon-wallet"></use></svg>Manage Accounts</a>
@@ -504,9 +504,15 @@
     <script>
 
         let pbar = x0(".progress-line");
-        window.onbeforeunload = function(){
+        window.addEventListener("beforeunload", onunload);
+
+        function onunload(){
             pbar.style.display = "flex";
         };
+
+        //window.onbeforeunload = function(){
+        //    pbar.style.display = "flex";
+        //};
 
         window.addEventListener('load', function () {
             pbar.style.display = "none";
