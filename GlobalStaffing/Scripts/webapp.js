@@ -5714,7 +5714,7 @@ function quickConfirm(title) {
     }, 1800);
 }
 
-function gasHeat(net) {
+function gasHeat(coinCode) {
     let chartH = 400;
     let bodyContent = "<div id='heatmap' style='min-height:" + chartH +"px' ></div>";
 

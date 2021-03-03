@@ -83,16 +83,28 @@ Public Class Wallets
                 End If
 
                 If SessionBasket.CurrentTheme("").ProfitShareFriendAmount > 0 OrElse SessionBasket.CurrentTheme("").ProfitShareCustomerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
-
-
+                    Dim balance As Decimal = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Value
+                    Dim formattedBalance As String
+                    If balance >= 0 Then
+                        formattedBalance = FormatCurrency(balance)
+                    Else
+                        formattedBalance = "<span style='color:red'> -" & FormatCurrency(Math.Abs(balance)) & "</span>"
+                    End If
                     html.Append("<div class='gasStation'>")
                     html.Append("   <span class='h6 t-6 mb-3 db mh5 mAlignCenter scaleInSlight db cb'>Gas Station</span>")
-                    html.Append("   <div class='gas_escrow mb-2'>Your Escrow Account balance: <b>$100,00</b> <a href='/Billing' class='btn btn-xxxs round btn-default mt--1 p-r ml-1'>Manage</a></div>")
+                    html.Append("   <div class='gas_escrow mb-2'>Your Escrow Account balance: <b>" & formattedBalance & "</b> <a href='/Billing' class='btn btn-xxxs round btn-default mt--1 p-r ml-1'>Manage</a></div>")
 
                     html.Append("   <div class='gas_netlist df w100 flex-sb jc-l'>")
-                    html.Append("       <a href='javascript:void(0)' onclick='gasHeat(""eth"")' class='gas_net_i bg-white b-r shadow_m text-center text-default h-primary'><b class='db'>$6,00</b><i class='db'>120 GWEI</i><span class='db muted'>ETH Blockchain</span></a>")
-                    html.Append("       <a href='javascript:void(0)' onclick='gasHeat(""eth"")' class='gas_net_i bg-white b-r shadow_m text-center text-default h-primary'><b class='db'>$6,00</b><i class='db'>120 GWEI</i><span class='db muted'>ETH Blockchain</span></a>")
-                    html.Append("       <a href='javascript:void(0)' onclick='gasHeat(""eth"")' class='gas_net_i bg-white b-r shadow_m text-center text-default h-primary'><b class='db'>$6,00</b><i class='db'>120 GWEI</i><span class='db muted'>ETH Blockchain</span></a>")
+                    html.Append("       <a href='javascript:void(0)' onclick='gasHeat(""ETH"")' class='gas_net_i bg-white b-r shadow_m text-center text-default h-primary'>
+                                            <b class='db'>" & FormatCurrency(GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)) & "</b>
+                                            <i class='db'>" & GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei</i>
+                                            <span class='db muted'>ERC20 Blockchain</span>
+                                        </a>")
+                    html.Append("       <a href='javascript:void(0)' onclick='gasHeat(""BTC"")' class='gas_net_i bg-white b-r shadow_m text-center text-default h-primary'>
+                                            <b class='db'>" & FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast)) & "</b>
+                                            <i class='db'>" & GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat</i>
+                                            <span class='db muted'>Bitcoin Blockchain</span>
+                                        </a>")
                     html.Append("   </div>") 'end gas_netlist
                     html.Append("</div>") 'end gasStation
 
