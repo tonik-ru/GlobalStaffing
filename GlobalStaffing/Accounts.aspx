@@ -296,19 +296,29 @@
             }
         }
 
-        function testPlaid() {
-        }
+        async function initPlaid(replaceID) {
+            const fetchLinkToken = async () => {
+                const response = await fetch('/api/PlaidToken/CreateLinkToken', { method: 'POST' });
+                const responseJSON = await response.json();
+                return responseJSON.link_token;
+            };
+            const configs = {
+                // 1. Pass a new link_token to Link.
+                token: await fetchLinkToken(),
+                onSuccess: async function (public_token, metadata) {
+                    // 2a. Send the public_token to your app server.
+                    // The onSuccess function is called when the user has successfully
+                    // authenticated and selected an account to use.
+                    let response = await fetch('api/PlaidToken/RetrieveToken', {
+                        method: 'POST',
+                        body: JSON.stringify({ public_token: public_token }),
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                    });
+                    let token = await response.json();
+                    //document.getElementById("lblToken").innerHTML = token;
 
-        function newPlaidAccount(replaceID) {
-          var handler = Plaid.create({
-                clientName: 'Plaid Quickstart',
-                env: '<%= GlobalStaffing.PlaidTokenController.PLAID_ENV %>',
-                key: '<%= GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY %>',
-                product: ['auth'],
-                // Optional – use webhooks to get transaction and error updates
-                //webhook: 'https://requestb.in',
-                onLoad: function () {},
-              onSuccess: function (public_token, metadata) {
                     if (replaceID == null || replaceID == '')
                         popIt("form", "single", 500, langdict.gl_BankName, {
                             text: langdict.gh_selectedBankName,
@@ -317,14 +327,61 @@
                             toggle: [{ id: "createAcc", class: "AlignCenter", label: langdict.gl_createNewAccont, checked: false, runAfter: "bridgeNewAccount()" }],
                             passObject: metadata
                         });
-                  else
+                    else
                         bankAddFinalize(public_token, replaceID, metadata)
                 },
-              onExit: function (err, metadata) { },
-              onEvent: function(eventName, metadata) {}
+                onExit: async function (err, metadata) {
+                    // 2b. Gracefully handle the invalid link token error. A link token
+                    // can become invalidated if it expires, has already been used
+                    // for a link session, or is associated with too many invalid logins.
+                    //if (err != null && err.error_code === 'INVALID_LINK_TOKEN') {
+                    //    linkHandler.destroy();
+                    //    linkHandler = Plaid.create({
+                    //        ...configs,
+                    //        token: await fetchLinkToken(),
+                    //    });
+                    //}
+                    if (err != null) {
+                        // Handle any other types of errors.
+                    }
+                    // metadata contains information about the institution that the
+                    // user selected and the most recent API request IDs.
+                    // Storing this information can be helpful for support.
+                },
+            };
+
+            var linkHandler = Plaid.create(configs);
+                linkHandler.open();
+        };
+    
+
+        function newPlaidAccount(replaceID) {
+            initPlaid(replaceID);
+          <%--var handler = Plaid.create({
+                clientName: 'Plaid Quickstart',
+                env: '<%= GlobalStaffing.PlaidTokenController.PLAID_ENV %>',
+                key: '<%= GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY %>',
+                product: ['auth'],
+                // Optional – use webhooks to get transaction and error updates
+                //webhook: 'https://requestb.in',
+                onLoad: function () {},
+                onSuccess: function (public_token, metadata) {
+                    if (replaceID == null || replaceID == '')
+                        popIt("form", "single", 500, langdict.gl_BankName, {
+                            text: langdict.gh_selectedBankName,
+                            input: [{ id: "bankAddName", value: metadata["institution"].name, class: "form-control s__2 AlignCenter", style: "width:100%;" }],
+                            footlink: [{ name: "OK", onclick: "bankAddFinalize(\"" + public_token + "\", \"" + replaceID + "\")" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                            toggle: [{ id: "createAcc", class: "AlignCenter", label: langdict.gl_createNewAccont, checked: false, runAfter: "bridgeNewAccount()" }],
+                            passObject: metadata
+                        });
+                    else
+                        bankAddFinalize(public_token, replaceID, metadata)
+                },
+                onExit: function (err, metadata) { },
+                onEvent: function(eventName, metadata) {}
             })
 
-            handler.open();
+            handler.open();--%>
         }
 
         function bankAddFinalize(token, replaceID, passObject) {
@@ -354,6 +411,9 @@
                         return true;
                     }
 
+                    let el_missingBank = x0("#MainContent_noBanksMsg") || "";
+                    el_missingBank != "" ? el_missingBank.style.display = "none" : "";
+                    
                     overlayBoxClose();
                     search(3);
 
