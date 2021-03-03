@@ -19,7 +19,9 @@ Public Class siteCommon
 
         output.Add("availableBalanceHTML", outputBalance)
 
-        If ReqParams("escrow") = "1" Then
+        Dim gasPrices As Boolean = Web.HttpContext.Current.Request.UrlReferrer.ToString.ToLower.EndsWith("/wallets")
+
+        If gasPrices OrElse ReqParams("escrow") = "1" Then
             Dim bal As DataItem = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
             Dim balance As Decimal = bal.Value
             Dim formattedBalance As String
@@ -30,19 +32,46 @@ Public Class siteCommon
             End If
             output.Add("escrowBalanceHTML", formattedBalance)
         End If
-        If ReqParams("gas") = "1" Then
+        If gasPrices OrElse ReqParams("gas") = "1" Then
             output.Add("gasPriceERC20usdc", GasMgr.NetworkFee("USDC", eTransferSpeed.Fast))
             output.Add("gasPriceERC20unit", GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast))
             output.Add("gasPriceBTCusdc", GasMgr.NetworkFee("BTC", eTransferSpeed.Fast))
             output.Add("gasPriceBTCunit", GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast))
         End If
 
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+        Return res
 
+    End Function
+
+    Public Shared Function GasHeatmap(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT As DataTable
+        Dim pList = New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@coinCode", ReqParams("coinCode")))
+        DT = DB.ExecuteDT(CN, "spNetworkGasWeeklyReport", pList.ToArray)
+
+        Dim output As New Dictionary(Of String, String())
+
+        output.Add("x", New String() {"10pm-2am", "2am-6am", "6am-10am", "10am-2pm", "2pm-6pm", "6pm-10pm"})
+        output.Add("y", New String() {"Sun", "Mon", "Tue", "Wed", "Thurs", "Fri", "Sat"})
+
+        For col As Integer = 1 To 7
+            Dim values As New List(Of String)
+            For Each R As DataRow In DT.Rows
+                values.Add(R(col).ToString)
+            Next
+            output.Add("series" & col, values.ToArray)
+        Next
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-            Dim js As New Script.Serialization.JavaScriptSerializer()
-            res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
-            Return res
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+        Return res
     End Function
 
     Public Shared Function QRImg(Request As HttpRequestMessage) As HttpResponseMessage

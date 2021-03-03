@@ -33,6 +33,11 @@ Public Class SiteController
         Return SafeFunction(Function() siteCommon.AvailableBalance(Request))
     End Function
 
+    <HttpPost> <ActionName("gasHeatmap")>
+    Public Function GasHeatmap() As HttpResponseMessage
+        Return SafeFunction(Function() siteCommon.AvailableBalance(Request))
+    End Function
+
     <HttpGet> <ActionName("qrimg")>
     Public Function QRImg() As HttpResponseMessage
         Return SafeFunction(Function() siteCommon.QRImg(Request))
