@@ -35,7 +35,7 @@ Public Class SiteController
 
     <HttpPost> <ActionName("gasHeatmap")>
     Public Function GasHeatmap() As HttpResponseMessage
-        Return SafeFunction(Function() siteCommon.AvailableBalance(Request))
+        Return SafeFunction(Function() siteCommon.GasHeatmap(Request))
     End Function
 
     <HttpGet> <ActionName("qrimg")>

@@ -2426,7 +2426,7 @@ function refreshHeadAmount() {
     if (document.getElementById("WelcomeName")) {
         $.ajax({
             type: "POST",
-            url: "/api/Site/availbalance?escrow=1&gas=1&url=" + window.location.pathname, //  window.location.pathname + "/?action=availbalance",
+            url: "/api/Site/availbalance?escrow=1&gas=1",
             data: "",
             success: function (data) {
 
@@ -2464,6 +2464,10 @@ function refreshHeadAmount() {
                     });
 
                 }
+
+                if (data.escrowBalanceHTML && window.location.pathname.indexOf("wallets") > -1) {
+                    gasPrices(data);
+                }
                 //prevAmount = newAmount
 
             },
@@ -2479,6 +2483,26 @@ function refreshHeadAmount() {
         });
     }
 }
+
+function gasPrices(data) {
+    let el_w_escrowBalance = x0("#w_escrowBalance") || "";
+    let el_gases = x("[data-gasid]");
+
+    el_w_escrowBalance != "" ? el_w_escrowBalance.innerHTML = data.escrowBalanceHTML : "";
+    el_gases.forEach(function (gasi) {
+        switch (gasi.getAttribute("data-gasid")) {
+            case "ETH":
+                gasi.querySelector("b").innerHTML = data.gasPriceERC20usdc;
+                gasi.querySelector("i").innerHTML = data.gasPriceERC20unit;
+                break;
+            case "BTC":
+                gasi.querySelector("b").innerHTML = data.gasPriceBTCusdc;
+                gasi.querySelector("i").innerHTML = data.gasPriceBTCunit;
+                break;
+        }
+    });
+}
+
 
 /* mobile bottom bar linking */
 function mBarGo(page) {
@@ -5715,6 +5739,17 @@ function quickConfirm(title) {
 }
 
 function gasHeat(coinCode) {
+    loading ? loading.classList.add("visible") : void 0;
+    postAjax('/api/Site/gasHeatmap', { coinCode: coinCode}, function (data) {
+        loading ? loading.classList.remove("visible") : void 0;
+        debugger
+    }, function (data) {
+        loading ? loading.classList.remove("visible") : void 0;
+        ajaxErrorMulti(data, true);
+    });
+
+    return false;
+
     let chartH = 400;
     let bodyContent = "<div id='heatmap' style='min-height:" + chartH +"px' ></div>";
 
