@@ -1502,7 +1502,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .stickytable_wrp > table thead th { position: -webkit-sticky; /* for Safari */ position: sticky; top: 0; z-index: 6; background: #eceef1; border-left: 1px solid #cfd0d6; }
 .stickytable_wrp > table tbody tr > td { border-left: 1px solid #eaecef; }
 .stickytable_wrp > table thead th:first-child { left: 0; z-index: 7; }
-.stickytable_wrp > table tbody th { position: -webkit-sticky; position: sticky; left: 0; z-index: 5; border-bottom-color:transparent;}
+.stickytable_wrp > table tbody th { position: -webkit-sticky !important; position: sticky !important; left: 0; z-index: 5; border-bottom-color:transparent;}
 .stickytable_wrp > table tbody th a { color: var(--link-color); }
 .stickytable_wrp > table tbody td.freezecol { position: -webkit-sticky; position: sticky; left: 0; z-index: 5; }
 
