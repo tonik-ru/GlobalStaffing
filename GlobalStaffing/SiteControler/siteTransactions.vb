@@ -388,6 +388,7 @@ Public Class siteTransactions
                 Dim rowsB As DataRow() = Nothing
                 Dim cat As String = ""
                 Dim amount As String = ""
+                Dim dataID As String = ""
 
                 If R("pid") > 0 AndAlso R("aid") > 0 Then
                     cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
@@ -402,6 +403,7 @@ Public Class siteTransactions
                     cat = R("cat")
                     rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
                     amount = reportCurrencyFormat(R("amount"))
+                    dataID = "data-id='" & rowCounter & "' onclick=""tableCollapseRow(this,'" & rowCounter & "')"""
                 End If
 
                 If totalCat.ContainsKey(R("cat")) Then
@@ -410,7 +412,7 @@ Public Class siteTransactions
                     totalCat(R("cat")) = R("amount")
                 End If
 
-                html.Append("<tr data-id='" & rowCounter & "' onclick=""tableCollapseRow(this,'" & rowCounter & "')""><th>" & cat & "</th><td class='text-left'>" & amount & "</td></tr>")
+                html.Append("<tr " & dataID & "><th>" & cat & "</th><td class='text-left'>" & amount & "</td></tr>")
 
                 If rowsB IsNot Nothing AndAlso rowsB.Count > 0 Then
                     For Each r2 In rowsB
