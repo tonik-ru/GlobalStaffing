@@ -2,6 +2,7 @@
 Imports System.Web.Script.Serialization
 Imports VaultClient
 Imports GlobalStaffingCrypto
+Imports System.Globalization
 
 Public Class Wallets
     Inherits PageBase
@@ -190,7 +191,7 @@ Public Class Wallets
 
         If W.CoinCode <> SessionBasket.CurrentVisitor.ActiveCustomer.coinCode AndAlso walletBalance.availableCoin > 0 Then
             showBalanceDetails = True
-            coinText = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & " " & coinBalance & " " & W.CoinCode & "</span>"
+            coinText = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & " " & coinBalance.ToString("#,0." & New String("0", CryptoCoin.RoundingDigits(W.CoinCode)), CultureInfo.InvariantCulture) & " " & W.CoinCode & "</span>"
         Else
             coinText = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/> " & W.CoinCode & "</span>"
         End If
@@ -392,7 +393,7 @@ Public Class Wallets
                 html.Append("<div class='w_c_br interest'>")
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & W.InvestAPR & "%</span><span class='fl cb muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Interest Rate") & "</span></div>")
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & If(walletBalance.waitingTransaction = 0, FormatCurrency(walletBalance.availableFiat - walletBalance.Total), LabelMgr.GetText(LabelMgr.eType.Label, "Pending")) & "</span><span class='fl cb muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Earned Interest") & "</span></div>")
-                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & FormatCurrency(walletBalance.waitingTransaction) & "</span><span class='fl cb muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Unpaid Interest") & "</span></div>")
+                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & FormatCurrency(walletBalance.interestFiatPending) & "</span><span class='fl cb muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Unpaid Interest") & "</span></div>")
                 html.Append("               <div class='w_cline_wide'><span class='w_c_nextpay'><svg class='icon-cw'><use xlink:href='/content/icons/icons.svg#icon-cw'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Next Interest Payout") & ": " & New DateTime(Today.Year, Today.Month, 1).AddMonths(1).ToShortDateString & "</span></div>")
                 html.Append("</div>")
         End Select

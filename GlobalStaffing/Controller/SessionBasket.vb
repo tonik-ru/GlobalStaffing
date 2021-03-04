@@ -788,6 +788,7 @@ Public Class SessionBasket
                                                         .WalletAddress = WalletAddress,
                                                         .availableFiat = If(value < 0, 0, value), 'value
                                                         .waitingTransaction = DT.Rows(0)("waitingTransaction"), 'value2
+                                                        .interestFiatPending = DT.Rows(0)("interestFiatPending"),
                                                         .Total = DT.Rows(0)("amountFiatTotal"),
                                                         .Dt = d
                                                         }
