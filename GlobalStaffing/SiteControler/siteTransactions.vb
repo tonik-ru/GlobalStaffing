@@ -226,12 +226,12 @@ Public Class siteTransactions
                     catText = "<a data-pid='" & R("pid") & "'>" & cat & "</a>"
                 Else
                     catText = R("cat")
-                    dataID = "data-id='" & rowCounter & "'"
+                    dataID = "data-id='" & rowCounter & "' onclick=""tableCollapseRow(this,'" & rowCounter & "')"""
                 End If
 
                 totalCat = New Dictionary(Of String, Decimal)
                 catRows = New Dictionary(Of String, List(Of DataRow))
-                html.Append("<tr " & dataID & " onclick=""tableCollapseRow(this,'" & rowCounter & "')""><th>" & catText & "</th>")
+                html.Append("<tr " & dataID & "><th>" & catText & "</th>")
                 For Each c In columns
                     If c <> "Total" Then
                         Dim rows = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1))
@@ -355,10 +355,10 @@ Public Class siteTransactions
                 Dim rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
 
                 If rowsB.Count > 0 Then
-                    dataID = "data-id='" & rowCounter & "'"
+                    dataID = "data-id='" & rowCounter & "' onclick=""tableCollapseRow(this,'" & rowCounter & "')"""
                 End If
 
-                html.Append("<tr " & dataID & " onclick=""tableCollapseRow(this,'" & rowCounter & "')""><th>" & R("cat") & "</th><td class='text-left'>" & reportCurrencyFormat(R("amount")) & "</tr>")
+                html.Append("<tr " & dataID & "><th>" & R("cat") & "</th><td class='text-left'>" & reportCurrencyFormat(R("amount")) & "</tr>")
 
                 If totalCat.ContainsKey(R("cat")) Then
                     totalCat(R("cat")) += R("amount")
