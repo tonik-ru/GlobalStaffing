@@ -370,7 +370,7 @@ function requestAjaxRemoveUrl() {
 function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTitle, redirectAfterSave) {
     loading ? loading.classList.add("visible") : void 0;
     var el = "";
-    if (element && element != undefined && element != null && element != "null") {
+    if (element && element != undefined && element != null && element != "null" && element != "") {
         el = element;
     }
     if (el == "ex__rememberbtn") {
@@ -387,44 +387,46 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
         popSize = size;
     }
 
-    if (!el.toString().endsWith("-1")) {
-        if (id != null && id != -1 && id.toString().indexOf("-1") <= -1) {
-            if (el.closest(".gridRow")) {
-                el.closest(".gridRow").classList.add("editing");
-            } else if (el.closest(".tempTR")) {
-                el.closest(".tempTR").previousSibling.classList.add("editing");
-            }
-            let tbl = el.closest("table");
-            if (tbl && tbl.classList.contains("d-none")) {
-                tbl.classList.remove("d-none");
-            }
-        } else {
-            if (el.closest(".grid_regular")) {
-                let tbl = el.closest(".grid_regular").querySelector("table");
-                if (tbl) {
-                    tbl.classList.add("editing");
-                    if (tbl.classList.contains("d-none")) {
-                        tbl.classList.remove("d-none");
-                    }
+    if (el != "") {
+        if (!el.toString().endsWith("-1")) {
+            if (id != null && id != -1 && id.toString().indexOf("-1") <= -1) {
+                if (el.closest(".gridRow")) {
+                    el.closest(".gridRow").classList.add("editing");
+                } else if (el.closest(".tempTR")) {
+                    el.closest(".tempTR").previousSibling.classList.add("editing");
+                }
+                let tbl = el.closest("table");
+                if (tbl && tbl.classList.contains("d-none")) {
+                    tbl.classList.remove("d-none");
                 }
             } else {
-                head.ready(["jquery"], function () {
-                    let tbl = $(".grid_regular:visible").find("table");
-                    tbl.addClass("editing");
-                    if (tbl.hasClass("d-none")) {
-                        tbl.removeClass("d-none");
+                if (el.closest(".grid_regular")) {
+                    let tbl = el.closest(".grid_regular").querySelector("table");
+                    if (tbl) {
+                        tbl.classList.add("editing");
+                        if (tbl.classList.contains("d-none")) {
+                            tbl.classList.remove("d-none");
+                        }
                     }
-                });
+                } else {
+                    head.ready(["jquery"], function () {
+                        let tbl = $(".grid_regular:visible").find("table");
+                        tbl.addClass("editing");
+                        if (tbl.hasClass("d-none")) {
+                            tbl.removeClass("d-none");
+                        }
+                    });
+                }
             }
+        } else {
+            head.ready(["jquery"], function () {
+                let tbl = $(".grid_regular:visible").find("table");
+                tbl.addClass("editing");
+                if (tbl.hasClass("d-none")) {
+                    tbl.removeClass("d-none");
+                }
+            });
         }
-    } else {
-        head.ready(["jquery"], function () {
-            let tbl = $(".grid_regular:visible").find("table");
-            tbl.addClass("editing");
-            if (tbl.hasClass("d-none")) {
-                tbl.removeClass("d-none");
-            }
-        });
     }
 
     if (customTitle == undefined || customTitle == null || customTitle == "") {
@@ -468,7 +470,8 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
                 if (error != "") {
                     ajaxErrorMulti(error);
                 }
-                if (el != -1) {
+                
+                if (el != "" && !el.toString().endsWith("-1")) {
                     var load = el.getAttribute("data-load");
                     if (load != undefined && load != null) {
                         execute({ dataF: load });
@@ -5637,6 +5640,17 @@ function popIt(type, style, size, title, content, extra, inner) {
             width: pSize,
             onOpen2fa: function () {
                 execute({ dataF: onopen });
+            },
+            onClose2fa: function () {
+                if (extra && typeof extra == "object") {
+                    const onclose = extra.onclose || "";
+                    if (onclose != "") {
+                        var f = new Function(onclose);
+                        if (typeof f == "function") {
+                            f.apply(this, []);
+                        }
+                    }
+                }
             }
         });
     }

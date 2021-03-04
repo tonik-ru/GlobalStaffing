@@ -118,7 +118,7 @@ Public Class Wallets
                     html.Append("<div class='referralBox scaleInSlight_3' style='border-top: 2px solid #ededed;padding-top: 30px;'>")
                     html.Append("   <div class='ref_box_hdrdt w100 dt'>")
                     html.Append("       <span class='p-r db fl cl' style='padding-left:38px;'><img src='/Content/icons/app/gift.svg' class='p-a l-l' width='31' style='top:2px;' /><span class='h6 t-6 db p0 m0'>Referral Payouts</span><span class='db' style='line-height:14px;'>Invite a friend and you'll earn <b>" & SessionBasket.CurrentTheme("").ProfitShareFriendAmount & "%</b> <a class='muted' style='font-size: 11px;' href='javascript:void(0)' onclick='referHelp()'>more info</a></span></span>")
-                    html.Append("       <a href='javascript:void(0)' class='btn btn-primary fr cr mdn mmt--1'>Invite</a>")
+                    html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""Users"", ""invite"", ""1"")' class='btn btn-primary fr cr mdn mmt--1'>Invite</a>")
                     html.Append("   </div>")
                     html.Append("   <div class='refbox_list df w100 flex-sb jc-l mt-2'>")
                     html.Append("       <div class='bg-white b-r shadow_s text-center'><span class='h5 t-6 db p0 text-warning mb-1'>" & FormatCurrency(stats.Value) & "</span><span class='muted small db'>Pending Payout</span></div>")
@@ -127,7 +127,7 @@ Public Class Wallets
                     html.Append("</div>") 'end ref_box_stats
                     html.Append("</div>") 'end referralBox
                     If isMobile Then
-                        html.Append("       <a href='javascript:void(0)' class='btn btn-primary dn mdb mt-3'>Invite a Friend</a>")
+                        html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""Users"", ""invite"", ""1"")' class='btn btn-primary dn mdb mt-3'>Invite a Friend</a>")
                     End If
                 End If
 

@@ -339,6 +339,7 @@ img.img-40 { width:40px !important; height:40px !important;}
 .bt-0 { border-top:none;}
 .bt-h { border-top-color:transparent !important;}
 .bb-0 { border-bottom: none; }
+.bb-1 { border-bottom: 1px solid transparent; }
 .bb-h { border-bottom-color: transparent !important; }
 .bl-0 { border-left: none; }
 .bl-h { border-left-color: transparent !important; }
@@ -725,15 +726,19 @@ table.modv2.collapsible.wAction > thead th:last-of-type, table.collapsible.wActi
 /* style 3*/
 .grid_regular table.modv3, table.styled.modv3 { }
 .grid_regular table.modv3 > thead th, table.modv3 > thead th { padding:9px; background:white;border:none; border-top:1px solid black; border-bottom:1px solid black;}
-.grid_regular table.modv3 > tbody th, table.modv3 > tbody th { padding: 9px; background: white; border: none; }
+.grid_regular table.modv3 > tbody th, table.modv3 > tbody th { padding: 9px; background: white; border: none; position:relative;}
 .grid_regular table.modv3 > tbody td, table.modv3 > tbody td { padding:9px; border:none; }
+.grid_regular table.modv3 .bb-1 {  border-bottom:1px solid black !important;}
 .grid_regular table.modv3 > tbody tr[onclick]:hover td, table.modv3 > tbody tr[onclick]:hover td, .grid_regular table.modv3 > tbody tr[onclick]:hover th, table.modv3 > tbody tr[onclick]:hover th { background: #f7f7f7; }
 .grid_regular table.modv3 > tbody tr[data-parentid] th, table.modv3 > tbody tr[data-parentid] th { padding-left:26px; }
 .grid_regular table.modv3 > tbody tr.active th, table.modv3 > tbody tr.active th { background: white; }
 .grid_regular table.modv3 > tbody tr.active:hover th, table.modv3 > tbody tr.active:hover th { background: #f7f7f7; }
 table.collapsible.modv3 > tbody > tr:not([onclick]).active > td { background:white;}
 table.collapsible.modv3 > tbody > tr:not([onclick]).active:hover > td { background: #f7f7f7; }
-table.collapsible.modv3 > tbody > tr[onclick].active > td { transition: none; }
+table.collapsible.modv3 > tbody > tr[onclick]:not(.active) td, table.collapsible.modv3 > tbody > tr[onclick]:not(.active) th { border-bottom: 1px solid black; }
+/*table.collapsible.modv3 > tbody > tr[onclick]:nth-child(2) td, table.collapsible.modv3 > tbody > tr[onclick]:nth-child(2) th { border-top: 1px solid black; }*/
+table.collapsible.modv3 > tbody > tr[onclick].active > td, table.collapsible.modv3 > tbody > tr[onclick].active:hover th { transition: none; background: white; }
+table.modv3 tbody th a { color: var(--link-color); }
 
 .gridErrorSymb { margin-left: 5px; display: inline-block; cursor: not-allowed; }
 .gridErrorSymb svg { fill: #e64343; width: 18px; height: 18px; }
@@ -1509,10 +1514,11 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 html.mobile .stickytable_wrp > table { zoom:0.7;}
 
 .trans_fin { text-align: left; font-size:12px; }
-.trans_fin thead th { width: 140px; min-width: 140px; white-space: nowrap; text-align:right;}
+.trans_fin thead th {  min-width: 120px; white-space: nowrap; text-align:right;}
 .trans_fin tbody th { font-size: 12px; }
 .trans_fin tbody tr[onclick] th { font-weight:400; white-space:nowrap;}
 .trans_fin tbody tr[onclick].active td { font-weight:600;}
+.trans_fin tbody tr[onclick].active td { opacity:0;}
 .trans_fin tbody tr:not([data-parentid]).active th { border-color: transparent; }
 .trans_fin tbody tr[onclick] th:before { content: ""; display: block; width: 10px; height: 10px; background: url("/Content/icons/arrow-down.svg"); background-size: 10px; position: absolute; top: calc(50% - 5px); left: 11px; z-index: 100; transition: all 0.2s ease; transform: rotate( 270deg ); }
 .trans_fin tbody tr[onclick].active th:before { transform: rotate( 0deg) ; }

@@ -200,19 +200,19 @@ Public Class siteTransactions
                 rowCounter += 1
             Next
 
-            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & "</th>")
+            html.Append("<tr><th class='bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & "</th>")
             For Each c In columns
                 If c <> "Total" Then
-                    html.Append("<td class='t-6'>" & reportCurrencyFormat(totalsI(c)) & "</td>")
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsI(c)) & "</td>")
                 Else
-                    html.Append("<td class='t-6'>" & reportCurrencyFormat(totalsI.Values.ToList.Sum) & "</td>")
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsI.Values.ToList.Sum) & "</td>")
                 End If
             Next
             html.Append("</tr>")
 
 
             'EXPENSE
-            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</th><td colspan='" & cCount & "'></td></tr>")
+            html.Append("<tr><th class='pt30'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</th><td colspan='" & cCount & "'></td></tr>")
             For Each cat In vendors
                 Dim R = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''") & "'")(0)
 
@@ -239,11 +239,11 @@ Public Class siteTransactions
                         End If
 
                         If R("pid") > 0 AndAlso R("aid") > 0 Then
-                            catText = "<a href='#' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & reportCurrencyFormat(value) & "</a>"
+                            catText = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & reportCurrencyFormat(value) & "</a>"
                         ElseIf R("aid") > 0 Then
-                            catText = "<a href='#' data-aid='" & R("aid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & reportCurrencyFormat(value) & "</a>"
+                            catText = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & reportCurrencyFormat(value) & "</a>"
                         ElseIf R("pid") > 0 Then
-                            catText = "<a href='#' data-pid='" & R("pid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & reportCurrencyFormat(value) & "</a>"
+                            catText = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "' data-from='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1) & "' data-to='" & New DateTime(Split(c, "-")(0), Split(c, "-")(1), 1).AddMonths(1).AddDays(-1) & "'>" & reportCurrencyFormat(value) & "</a>"
                         Else
                             catText = reportCurrencyFormat(value)
                         End If
@@ -317,23 +317,23 @@ Public Class siteTransactions
 
             Next
 
-            html.Append("<tr><th>Total Expense</th>")
+            html.Append("<tr><th class='bb-1'>Total Expense</th>")
             For Each c In columns
                 If c <> "Total" Then
-                    html.Append("<td class='t-6'>" & reportCurrencyFormat(totalsE(c)) & "</td>")
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsE(c)) & "</td>")
                 Else
-                    html.Append("<td class='t-6'>" & reportCurrencyFormat(totalsE.Values.ToList.Sum) & "</td>")
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsE.Values.ToList.Sum) & "</td>")
                 End If
             Next
             html.Append("</tr>")
 
 
-            html.Append("<tr><th>NET</th>")
+            html.Append("<tr><th class='bb-1'>NET</th>")
             For Each c In columns
                 If c <> "Total" Then
-                    html.Append("<td class='t-6'>" & reportCurrencyFormat(totalsI(c) - totalsE(c)) & "</td>")
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsI(c) - totalsE(c)) & "</td>")
                 Else
-                    html.Append("<td class='t-6'>" & reportCurrencyFormat(totalsI.Values.ToList.Sum - totalsE.Values.ToList.Sum) & "</td>")
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsI.Values.ToList.Sum - totalsE.Values.ToList.Sum) & "</td>")
                 End If
             Next
             html.Append("</tr>")
@@ -345,11 +345,11 @@ Public Class siteTransactions
             Dim rowCounter As Integer = 1
             html.Append("<div class='grid_regular db-i fl cb w100 borderRadius shadow-normal mb-5'>")
 
-            html.Append("<table class=' styled modv3 nostrip collapsible no-h noAction tlf'>")
+            html.Append("<table class='trans_fin styled modv3 nostrip collapsible no-h noAction tlf'>")
 
-            html.Append("<tr><td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</td></tr>")
+            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</th></tr>")
             For Each R As DataRow In DS.Tables(0).Rows
-                html.Append("<tr data-id='" & rowCounter & "' onclick=""tableCollapseRow(this,'" & rowCounter & "')""><td>" & R("cat") & "</td><td>" & reportCurrencyFormat(R("amount")) & "</tr>")
+                html.Append("<tr data-id='" & rowCounter & "' onclick=""tableCollapseRow(this,'" & rowCounter & "')""><th>" & R("cat") & "</th><td class='text-left'>" & reportCurrencyFormat(R("amount")) & "</tr>")
 
                 If totalCat.ContainsKey(R("cat")) Then
                     totalCat(R("cat")) += R("amount")
@@ -360,11 +360,11 @@ Public Class siteTransactions
                 Dim rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
                 If rowsB.Count > 0 Then
                     For Each r2 In rowsB
-                        html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><td><a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgname t-4' data-pid='" & r2("pid") & "'>" & r2("pname") & "</a> <a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgsubname t-4' data-aid='" & r2("aid") & "'>" & r2("aname") & "</a></td><td style='padding-bottom:10px;'>" & reportCurrencyFormat(r2("amount")) & "</tr>")
+                        html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th><a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgname t-4' data-pid='" & r2("pid") & "'>" & r2("pname") & "</a> <a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgsubname t-4' data-aid='" & r2("aid") & "'>" & r2("aname") & "</a></th><td class='text-left'>" & reportCurrencyFormat(r2("amount")) & "</tr>")
                     Next
 
                     html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & R("cat") & "</th>")
-                    html.Append("<td class='t-6'>" & reportCurrencyFormat(totalCat(R("cat"))) & "</td>")
+                    html.Append("<td class='t-6 text-left'>" & reportCurrencyFormat(totalCat(R("cat"))) & "</td>")
                     html.Append("</tr>")
                 End If
 
@@ -372,9 +372,9 @@ Public Class siteTransactions
             Next
             Dim totalIncome As Decimal = totalCat.Values.Sum()
 
-            html.Append("<tr><td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</td><td class=''>" & reportCurrencyFormat(totalIncome) & "</td></tr>")
+            html.Append("<tr><th class='bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</th><td class='bb-1 text-left'>" & reportCurrencyFormat(totalIncome) & "</td></tr>")
 
-            html.Append("<tr><td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</td></tr>")
+            html.Append("<tr><th class='pt30'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</th></tr>")
             totalCat = New Dictionary(Of String, Decimal)
             For Each R As DataRow In DS.Tables(1).Rows
                 Dim rowsB As DataRow() = Nothing
@@ -382,14 +382,14 @@ Public Class siteTransactions
                 Dim amount As String = ""
 
                 If R("pid") > 0 AndAlso R("aid") > 0 Then
-                    cat = "<a href='#' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
-                    amount = "<a href='#' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
+                    cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
+                    amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
                 ElseIf R("aid") > 0 Then
-                    cat = "<a href='#' data-aid='" & R("aid") & "'>" & R("cat") & "</a>"
-                    amount = "<a href='#' data-aid='" & R("aid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
+                    cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "'>" & R("cat") & "</a>"
+                    amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-aid='" & R("aid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
                 ElseIf R("pid") > 0 Then
-                    cat = "<a href='#' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
-                    amount = "<a href='#' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
+                    cat = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "'>" & R("cat") & "</a>"
+                    amount = "<a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(R("amount")) & "</a>"
                 Else
                     cat = R("cat")
                     rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
@@ -402,11 +402,11 @@ Public Class siteTransactions
                     totalCat(R("cat")) = R("amount")
                 End If
 
-                html.Append("<tr data-id='" & rowCounter & "' onclick=""tableCollapseRow(this,'" & rowCounter & "')""><td>" & cat & "</td><td>" & amount & "</td></tr>")
+                html.Append("<tr data-id='" & rowCounter & "' onclick=""tableCollapseRow(this,'" & rowCounter & "')""><th>" & cat & "</th><td class='text-left'>" & amount & "</td></tr>")
 
                 If rowsB IsNot Nothing AndAlso rowsB.Count > 0 Then
                     For Each r2 In rowsB
-                        html.Append("<tr><td data-parentid='" & rowCounter & "'><a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgname t-4' data-pid='" & R("pid") & "'>" & r2("pname") & "</a> <a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgsubname t-4' data-aid='" & R("aid") & "'>" & r2("aname") & "</a></td><td><a href='#' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(r2("amount")) & "</a></td></tr>")
+                        html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th><a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgname t-4' data-pid='" & R("pid") & "'>" & r2("pname") & "</a> <a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgsubname t-4' data-aid='" & R("aid") & "'>" & r2("aname") & "</a></th><td class='text-left'><a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(r2("amount")) & "</a></td></tr>")
                     Next
 
                     html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & R("cat") & "</th>")
@@ -418,9 +418,9 @@ Public Class siteTransactions
             Next
             Dim totalExpense As Decimal = totalCat.Values.Sum
 
-            html.Append("<tr><td>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Expense") & "</td><td>" & reportCurrencyFormat(totalExpense) & "</td></tr>")
+            html.Append("<tr><th class='bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Expense") & "</th><td class='bb-1 text-left'>" & reportCurrencyFormat(totalExpense) & "</td></tr>")
 
-            html.Append("<tr><td>" & LabelMgr.GetText(LabelMgr.eType.Label, "NET Profit") & "</td><td>" & reportCurrencyFormat(totalIncome - totalExpense) & "</td></tr>")
+            html.Append("<tr><th class='bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "NET Profit") & "</th><td class='bb-1 text-left'>" & reportCurrencyFormat(totalIncome - totalExpense) & "</td></tr>")
             html.Append("</table>")
             html.Append("</div>") 'end stickytable_wrp
             html.Append("</div>") 'end grid_regular

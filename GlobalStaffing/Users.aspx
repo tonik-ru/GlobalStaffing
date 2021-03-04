@@ -257,4 +257,19 @@
          
     </div>
 
+
+    <script>
+
+        head.ready(["jquery"], function () {
+            $(document).ready(function () {
+                if (localStorage.invite) {
+                    gridEditRow("", -1, 0, 600, "inviteComplete()", "New Invitation");
+                    localStorage.removeItem("invite");
+                }
+            });
+        });
+
+
+    </script>
+
 </asp:Content>
