@@ -763,7 +763,7 @@ Public Class siteTransfer
                             Dim Coin = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
                             Dim gas = CDec(GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(privateKey, toAddress, Coin, convertedAmount * CDec(Math.Pow(10, Coin.Decimals)), maxGasSpeed).GetAwaiter.GetResult)
                             If Coin.isBtcBlockchain Then
-                                convertedAmount -= gas / CDec(Math.Pow(10, Coin.Decimals))
+                                convertedAmount -= gas * 1.1 / CDec(Math.Pow(10, Coin.Decimals))
                             ElseIf Coin.isEthBlockchain Then
                                 Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
                                 convertedAmount -= gas * gasPrice / Math.Pow(10, Coin.Decimals)

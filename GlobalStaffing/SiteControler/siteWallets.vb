@@ -663,7 +663,7 @@ Public Class siteWallets
                                 Dim Coin = SessionBasket.Visitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
                                 Dim gas = CDec(GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(privateKey, WalletTo.Address, Coin, amount * CDec(Math.Pow(10, Coin.Decimals)), maxGasSpeed).GetAwaiter.GetResult)
                                 If Coin.isBtcBlockchain Then
-                                    amount -= gas / CDec(Math.Pow(10, Coin.Decimals))
+                                    amount -= gas * 1.1 / CDec(Math.Pow(10, Coin.Decimals))
                                 ElseIf Coin.isEthBlockchain Then
                                     Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
                                     amount -= gas * gasPrice / Math.Pow(10, Coin.Decimals)

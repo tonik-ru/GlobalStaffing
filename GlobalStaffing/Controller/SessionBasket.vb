@@ -2803,7 +2803,10 @@ Public Class SessionBasket
                 If Fees > 0 AndAlso Wallet.CoinCode <> "USDC" Then
                     Fees = CoinRates.ConvertAmountAsync("USD", Wallet.CoinCode, Fees).GetAwaiter.GetResult
                 End If
-                TransactionAmount += Fees
+
+                If Wallet.Type = eAccountType.IncomeWallet Then
+                    TransactionAmount += Fees
+                End If
             End If
         End If
 
