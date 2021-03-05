@@ -770,11 +770,6 @@
 
 
     <script>
-
-
-
-
-
         function openModal(x) {
             head.ready(["jquery"], function () {
                 switch (x) {
@@ -788,10 +783,9 @@
             });
         }
 
-
-     document.addEventListener("DOMContentLoaded", function(event) {
-        search(2);
-     });
+        document.addEventListener("DOMContentLoaded", function (event) {
+            localStorage.getItem("switchTabsClick") == "sw_debit" ? search(2): "";
+         });
 
     </script>
 </asp:Content>

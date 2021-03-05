@@ -122,7 +122,7 @@ Public Class siteTransactions
             counter = categories.Count
             cCount = columns.Count
             html.Append("<tbody>")
-            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</th><td colspan='" & cCount & "'></td></tr>")
+            html.Append("<tr class='no-h'><th class='t-6 pt30 bb-0'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</th><td class='bb-0' colspan='" & cCount & "'></td></tr>")
 
 
             For Each cat In categories
@@ -187,12 +187,12 @@ Public Class siteTransactions
                     html.Append("</tr>")
                 Next
 
-                html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat & "</th>")
+                html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th class='t-6 bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat & "</th>")
                 For Each c In columns
                     If c <> "Total" Then
-                        html.Append("<td class='t-6'>" & reportCurrencyFormat(totalCat(c & cat)) & "</td>")
+                        html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalCat(c & cat)) & "</td>")
                     Else
-                        html.Append("<td class='t-6'>" & reportCurrencyFormat(totalCat.Values.ToList.Sum) & "</td>")
+                        html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalCat.Values.ToList.Sum) & "</td>")
                     End If
                 Next
                 html.Append("</tr>")
@@ -200,7 +200,7 @@ Public Class siteTransactions
                 rowCounter += 1
             Next
 
-            html.Append("<tr><th class='bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & "</th>")
+            html.Append("<tr><th class='bb-1 t-6'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & "</th>")
             For Each c In columns
                 If c <> "Total" Then
                     html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalsI(c)) & "</td>")
@@ -212,7 +212,7 @@ Public Class siteTransactions
 
 
             'EXPENSE
-            html.Append("<tr><th class='pt30'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</th><td colspan='" & cCount & "'></td></tr>")
+            html.Append("<tr class='no-h'><th class='pt30 t-6 bb-0'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</th><td class='bb-0' colspan='" & cCount & "'></td></tr>")
             For Each cat In vendors
                 Dim R = DS.Tables(1).Select("cat = '" & cat.Replace("'", "''") & "'")(0)
 
@@ -305,12 +305,12 @@ Public Class siteTransactions
                     html.Append("</tr>")
                 Next
 
-                html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat & "</th>")
+                html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th class='t-6 bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat & "</th>")
                 For Each c In columns
                     If c <> "Total" Then
-                        html.Append("<td class='t-6'>" & reportCurrencyFormat(totalCat(c & cat)) & "</td>")
+                        html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalCat(c & cat)) & "</td>")
                     Else
-                        html.Append("<td class='t-6'>" & reportCurrencyFormat(totalCat.Values.ToList.Sum) & "</td>")
+                        html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalCat.Values.ToList.Sum) & "</td>")
                     End If
                 Next
                 html.Append("</tr>")
@@ -349,7 +349,8 @@ Public Class siteTransactions
 
             html.Append("<table class='trans_fin styled modv3 nostrip collapsible no-h noAction tlf'>")
 
-            html.Append("<tr><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</th></tr>")
+            html.Append("<tr class='no-h'><th class='t-6 bb-0'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Incomes") & "</th></tr>")
+
             For Each R As DataRow In DS.Tables(0).Rows
                 Dim dataID As String = ""
                 Dim rowsB = DS.Tables("Breakdown").Select("catID=" & R("catID"))
@@ -371,18 +372,17 @@ Public Class siteTransactions
                         html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th><a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgname t-4' data-pid='" & r2("pid") & "'>" & r2("pname") & "</a> <a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgsubname t-4' data-aid='" & r2("aid") & "'>" & r2("aname") & "</a></th><td class='text-left'>" & reportCurrencyFormat(r2("amount")) & "</tr>")
                     Next
 
-                    html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & R("cat") & "</th>")
-                    html.Append("<td class='t-6 text-left'>" & reportCurrencyFormat(totalCat(R("cat"))) & "</td>")
+                    html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th class='t-6 bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & R("cat") & "</th>")
+                    html.Append("<td class='t-6 text-left bb-1'>" & reportCurrencyFormat(totalCat(R("cat"))) & "</td>")
                     html.Append("</tr>")
                 End If
-
                 rowCounter += 1
             Next
             Dim totalIncome As Decimal = totalCat.Values.Sum()
 
-            html.Append("<tr><th class='bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</th><td class='bb-1 text-left'>" & reportCurrencyFormat(totalIncome) & "</td></tr>")
+            html.Append("<tr><th class='bb-1 t-6'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Income") & "</th><td class='bb-1 text-left'>" & reportCurrencyFormat(totalIncome) & "</td></tr>")
 
-            html.Append("<tr><th class='pt30'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</th></tr>")
+            html.Append("<tr class='no-h'><th class='pt30 t-6 bb-0'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Expenses") & "</th></tr>")
             totalCat = New Dictionary(Of String, Decimal)
             For Each R As DataRow In DS.Tables(1).Rows
                 Dim rowsB As DataRow() = Nothing
@@ -419,8 +419,8 @@ Public Class siteTransactions
                         html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th><a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgname t-4' data-pid='" & R("pid") & "'>" & r2("pname") & "</a> <a href='javascript:void(0)' onclick='transFinOpenDet(this)' class='trans_fin_colgsubname t-4' data-aid='" & R("aid") & "'>" & r2("aname") & "</a></th><td class='text-left'><a href='javascript:void(0)' onclick='transFinOpenDet(this)' data-pid='" & R("pid") & "'>" & reportCurrencyFormat(r2("amount")) & "</a></td></tr>")
                     Next
 
-                    html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & R("cat") & "</th>")
-                    html.Append("<td class='t-6'>" & reportCurrencyFormat(totalCat(R("cat"))) & "</td>")
+                    html.Append("<tr data-parentid='" & rowCounter & "' class='animated slideDown animated-fast'><th class='t-6 bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & R("cat") & "</th>")
+                    html.Append("<td class='t-6 bb-1'>" & reportCurrencyFormat(totalCat(R("cat"))) & "</td>")
                     html.Append("</tr>")
                 End If
 
@@ -428,9 +428,9 @@ Public Class siteTransactions
             Next
             Dim totalExpense As Decimal = totalCat.Values.Sum
 
-            html.Append("<tr><th class='bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Expense") & "</th><td class='bb-1 text-left'>" & reportCurrencyFormat(totalExpense) & "</td></tr>")
+            html.Append("<tr><th class='bb-1 t-6'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Total Expense") & "</th><td class='bb-1 text-left'>" & reportCurrencyFormat(totalExpense) & "</td></tr>")
 
-            html.Append("<tr><th class='bb-1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "NET Profit") & "</th><td class='bb-1 text-left'>" & reportCurrencyFormat(totalIncome - totalExpense) & "</td></tr>")
+            html.Append("<tr><th class='bb-1 t-6'>" & LabelMgr.GetText(LabelMgr.eType.Label, "NET Profit") & "</th><td class='bb-1 text-left'>" & reportCurrencyFormat(totalIncome - totalExpense) & "</td></tr>")
             html.Append("</table>")
             html.Append("</div>") 'end stickytable_wrp
             html.Append("</div>") 'end grid_regular
