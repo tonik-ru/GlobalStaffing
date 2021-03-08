@@ -2751,6 +2751,9 @@ Public Class SessionBasket
                     need = Customer.feeReplenishAmount
                 End If
             End If
+            If need > 0 Then
+                need += GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)
+            End If
         End If
 
         If need > 0 AndAlso need < 5 Then

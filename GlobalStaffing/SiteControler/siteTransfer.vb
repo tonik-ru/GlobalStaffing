@@ -732,7 +732,8 @@ Public Class siteTransfer
                     convertedAmount = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode).availableCoin
 
                     If WalletFrom Is SessionBasket.Visitor.ActiveCustomer.EntryWallet AndAlso sendWyreWithdraw = False Then
-                        Dim cf = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, 0, 0, 0)
+                        Dim cf = SessionBasket.
+                            CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, 0, 0, 0)
                         Select Case cf("result")
                             Case "confirm", "success"
                                 If WalletFrom.CoinCode = "USDC" Then
