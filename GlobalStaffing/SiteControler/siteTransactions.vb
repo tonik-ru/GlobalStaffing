@@ -160,11 +160,11 @@ Public Class siteTransactions
                 For Each item In catRows.Values
                     tempLists.AddRange(item)
                 Next
-                Dim vendorList = tempLists.Select(Function(x) x("pid").ToString & "," & x("pname").ToString & "," & x("aid").ToString & "," & x("aname").ToString).Distinct.ToList
+                Dim vendorList = tempLists.Select(Function(x) x("pid").ToString & "||" & x("pname").ToString & "||" & x("aid").ToString & "||" & x("aname").ToString).Distinct.ToList
                 vendorList.Sort()
 
                 For Each vRaw In vendorList
-                    Dim parts = Split(vRaw, ",")
+                    Dim parts = Split(vRaw, "||")
                     Dim pID = parts(0)
                     Dim pName = parts(1)
                     Dim aID = parts(2)
@@ -278,11 +278,11 @@ Public Class siteTransactions
                 For Each item In catRows.Values
                     tempLists.AddRange(item)
                 Next
-                Dim vendorList = tempLists.Select(Function(x) x("pid").ToString & "," & x("pname").ToString & "," & x("aid").ToString & "," & x("aname").ToString).Distinct.ToList
+                Dim vendorList = tempLists.Select(Function(x) x("pid").ToString & "||" & x("pname").ToString & "||" & x("aid").ToString & "||" & x("aname").ToString).Distinct.ToList
                 vendorList.Sort()
 
                 For Each vRaw In vendorList
-                    Dim parts = Split(vRaw, ",")
+                    Dim parts = Split(vRaw, "||")
                     Dim pID = parts(0)
                     Dim pName = parts(1)
                     Dim aID = parts(2)
@@ -292,6 +292,7 @@ Public Class siteTransactions
                     For Each c In columns
                         If c <> "Total" Then
                             Dim rowsB = catRows(c).Where(Function(x) x("pid") = pID AndAlso x("aid") = aID)
+
                             If rowsB.Count > 0 Then
                                 html.Append("<td>" & reportCurrencyFormat(rowsB(0)("amount")) & "</td>")
                             Else
