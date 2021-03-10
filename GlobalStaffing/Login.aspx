@@ -917,7 +917,7 @@
 
     async function initPlaid() {
         const fetchLinkToken = async () => {
-            const response = await fetch('/api/PlaidToken/CreateLinkToken', { method: 'POST' });
+            const response = await fetch('/api/PlaidToken/CreateLinkToken?cID=<%=customerID %>&cName=<%=customerName%>', { method: 'POST' });
             const responseJSON = await response.json();
             return responseJSON.link_token;
         };
@@ -954,9 +954,6 @@
     function bankAddFinalize(token, metadata) {
             if (typeof metadata != "undefined" && metadata) {
                 loading ? loading.classList.add("visible") : void 0;
-                var bankName = '';
-                if (document.getElementById("bankAddName"))
-                     bankName = document.getElementById("bankAddName").value;
 
                 $.post(window.location.protocol + "//" + window.location.host + '/api/PlaidToken/RetrieveToken', {
                     public_token: token,
@@ -965,7 +962,7 @@
                     accounts: metadata["accounts"],
                     userID: "<%= userID %>",
                     customerID: "<%= customerID  %>",
-                    name: bankName
+                    name: metadata["institution"].name
                 }).done(function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
                     x0("#connectPlaid").classList.add("dn-i");

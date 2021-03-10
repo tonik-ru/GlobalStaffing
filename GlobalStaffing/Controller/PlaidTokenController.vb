@@ -22,7 +22,6 @@ Public Class PlaidTokenController
         Public Property link_token As String
     End Class
 
-
     Public Shared PLAID_PUBLIC_KEY As String = ConfigurationManager.AppSettings.Item("plaidPublicKey")
     Public Shared client_id As String = ConfigurationManager.AppSettings.Item("plaidClientID")
     Public Shared PlaidEnv As PlaidApiClient.Environment = Val(ConfigurationManager.AppSettings.Item("plaidEnv"))
@@ -115,9 +114,18 @@ Public Class PlaidTokenController
 
     <HttpPost> <ActionName("CreateLinkToken")>
     Public Function CreateLinkToken() As CreateLinkTokenResult
-        Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim customerID As String
+        Dim customerName As String
+        If SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
+            customerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID
+            customerName = SessionBasket.CurrentVisitor.ActiveCustomer.Name
+        Else
+            customerID = Web.HttpContext.Current.Request.QueryString("cID")
+            customerName = Web.HttpContext.Current.Request.QueryString("cName")
+        End If
+
         Dim apiClient = New PlaidApiClient.ApiClient(PlaidEnv, client_id, Secret, PLAID_PUBLIC_KEY)
-        Dim res = apiClient.CreateLinkToken(Customer.Name, "en", New String() {"US"}, New PlaidApiClient.Models.LinkTokenUser With {.client_user_id = "ID" & Customer.ID}, New String() {"transactions", "auth"})
+        Dim res = apiClient.CreateLinkToken(customerName, "en", New String() {"US"}, New PlaidApiClient.Models.LinkTokenUser With {.client_user_id = "ID" & customerID}, New String() {"transactions", "auth"})
         Return New CreateLinkTokenResult With {.link_token = res.link_token}
     End Function
 

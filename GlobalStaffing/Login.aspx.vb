@@ -17,6 +17,7 @@ Public Class Login
 
     Public userID As String = ""
     Public customerID As String = ""
+    Public customerName As String = ""
 
     Dim KYC As KYC = Nothing
 
@@ -830,6 +831,7 @@ Public Class Login
 
                     userID = U.ID
                     customerID = C.ID
+                    customerName = C.Name
 
                     If C.KYCid <> 0 Then
                         KYC = SessionBasket.KYC(C.KYCid)
