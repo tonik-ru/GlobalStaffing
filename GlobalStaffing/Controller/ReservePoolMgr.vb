@@ -16,7 +16,7 @@ Public Class ReservePoolMgr
         End Get
     End Property
 
-    <Obsolete("no more reserves", True)>
+    <Obsolete("no more reserves", False)>
     Public Shared Async Function LoadAsync() As Threading.Tasks.Task(Of List(Of GlobalStaffing.ReservePool))
         Dim output As List(Of GlobalStaffing.ReservePool) = Nothing
 
@@ -27,7 +27,7 @@ Public Class ReservePoolMgr
         Return output
     End Function
 
-    <Obsolete("no more reserves", True)>
+    <Obsolete("no more reserves", False)>
     Public Shared Async Function ReservePoolAsync(ID As Integer, CoinCode As String) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
         Dim output As GlobalStaffing.ReservePool = Nothing
 
@@ -124,7 +124,7 @@ Public Class ReservePoolMgr
 
     End Function
 
-    <Obsolete("no more reserves", True)>
+    <Obsolete("no more reserves", False)>
     Public Shared Function GetReserve(CoinCode As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As List(Of ReserveAmount)
         Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GetReserve(SessionBasket.CurrentVisitor.ActiveCustomer.ID,
                                                                                     SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID, CoinCode, Amount, MinAmount, True, 0).GetAwaiter.GetResult
@@ -132,7 +132,7 @@ Public Class ReservePoolMgr
         Return reserves
     End Function
 
-    <Obsolete("no more reserves", True)>
+    <Obsolete("no more reserves", False)>
     Public Shared Async Function GetReserve(CustomerID As Integer, PoolID As Integer, CoinCode As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As Threading.Tasks.Task(Of List(Of ReserveAmount))
         Dim pool As ReservePool = Await ReservePoolAsync(PoolID, CoinCode).ConfigureAwait(False)
         Dim output As New List(Of ReserveAmount)
@@ -363,7 +363,7 @@ Public Class ReservePoolMgr
             rt.confirmStatus = eTransactionStatus.Unknown
 
             A.Transaction = rt
-            Await rt.SaveAsync(CN).ConfigureAwait(False)
+            Dim DT = Await rt.SaveAsync(CN).ConfigureAwait(False)
         Next
 
         Return Amounts

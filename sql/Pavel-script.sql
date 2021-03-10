@@ -1,4 +1,14 @@
-﻿if not exists (select top 1 1 from sys.columns where object_id=object_id('etherToken') and name='bbContractAddress')
+﻿if not exists (select 1 from customerReserveWallet where id=0)
+begin
+	SET IDENTITY_INSERT customerReserveWallet ON
+	insert customerReserveWallet (id) select 0
+	SET IDENTITY_INSERT customerReserveWallet OFF
+end
+GO
+if not exists (select top 1 1 from sys.columns where object_id=object_id('customerApp') and name='lastBlockBB')
+	ALTER TABLE customerApp ADD lastBlockBB bigint null
+GO
+if not exists (select top 1 1 from sys.columns where object_id=object_id('etherToken') and name='bbContractAddress')
 	ALTER TABLE dbo.etherToken ADD bbContractAddress nvarchar(128) NULL, bbCoinCode nvarchar(50)
 GO
 ALTER proc [dbo].[spGetCustomerCoinCode]
@@ -48,6 +58,7 @@ SET NOCOUNT ON;
 	'privateKeyID' = app.secretKeyID,
 	'signerKeyID' = app.signerKeyID,
 	'lastBlock' = app.lastBlock,
+	'lastBlockBB' = app.lastBlockBB,
 	'exchangeApiKey' = binanceApps.apiKey,
 	'exchangeSecretKeyID' = binanceApps.secretKeyID,
 	'exchangeProxy' = binanceApps.proxy,
@@ -144,3 +155,31 @@ SET NOCOUNT ON;
 			and amountCoin > 0
 		group by w.id) as ids on bb.id = ids.balanceid
 GO
+ALTER proc [dbo].[spUpdateCustomerLastBlock]
+@id int,
+@lastBlock bigint = null,
+@lastBlockBB bigint = null,
+@tempWalletLastBlock bigint = null,
+@refundWalletlastBlock bigint = null,
+@archiveLastBlock bigint = null,
+@storageLastBlock bigint = null
+as
+ 
+ if @tempWalletLastBlock is not null or @refundWalletlastBlock is not null or @archiveLastBlock is not null or @storageLastBlock is not null
+	 UPDATE walletBlocks SET 
+	   tempWalletLastBlock =isnull(@tempWalletLastBlock ,tempWalletLastBlock),
+	   refundWalletlastBlock = isnull(@refundWalletlastBlock,refundWalletlastBlock),
+	   archiveLastBlock = isnull(@archiveLastBlock,archiveLastBlock),
+	   storageLastBlock = isnull(@storageLastBlock,storageLastBlock)
+	 WHERE (@id = 0 or customerID = @id)
+
+ if @lastBlock is not null or @lastBlockBB is not null
+ begin
+	declare @groupID int
+	select @groupID=appgroupId from customerAccount where customerID = @id and typeID = 1
+
+	update customerApp 
+		SET lastBlock = ISNULL(@lastBlock,lastBlock),
+			lastBlockBB = ISNULL(@lastBlockBB,lastBlockBB)
+	where groupID = @groupID
+ end

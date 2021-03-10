@@ -121,6 +121,13 @@ namespace WyreApi
             return res;
         }
 
+        public async Task<List<SubAccountInfo>> GetSubAccounts()
+        {
+            var req = new RestRequest($"/v2/wallets", Method.GET,DataFormat.Json);
+            var res = await ExecuteRequest<List<SubAccountInfo>>(req, null, EndpointSecurityType.Signed).ConfigureAwait(false);
+            return res;
+        }
+
         public async Task<SubAccountInfo> GetSubAccount(string id)
         {
             var req = new RestRequest($"/v2/wallet/{id}", Method.GET);

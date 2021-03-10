@@ -164,6 +164,7 @@ Public MustInherit Class HandlerBase
         FiatCode = GlobalStaffing.Common.ConvertString(R("fiatCode"))
         StartDate = GlobalStaffing.Common.ConvertDate(R("startDate"))
         LastBlock = GlobalStaffing.Common.ConvertLong(R("lastBlock"))
+        LastBlockBB = GlobalStaffing.Common.ConvertLong(R("lastBlockBB"))
         ArchiveLastBlock = GlobalStaffing.Common.ConvertLong(R("archiveLastBlock"))
         apiKey = GlobalStaffing.Common.ConvertString(R("apiKey"))
         secretKeyID = GlobalStaffing.Common.ConvertString(R("secretKeyID"))
@@ -195,7 +196,7 @@ Public MustInherit Class HandlerBase
         Plaids = ds.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
         PlaidTokens = ds.Tables(0).Select.Select(Function(x) New PlaidToken(x, Plaids)).ToList()
         Apps = GlobalStaffing.SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
-        Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress"))}).ToList()
+        Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb")}).ToList()
         Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).ToList()
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -290,6 +291,7 @@ Public MustInherit Class HandlerBase
     Property FiatCode As String
     Property StartDate As Date
     Property LastBlock As ULong
+    Property LastBlockBB As ULong
     Property apiKey As String
 
     Private secretKeyID As String
@@ -426,6 +428,26 @@ Public MustInherit Class HandlerBase
     Public Property StartTime As Date
     Public Property EndTime As Date
     Friend Property SubTask As New TaskStack
+
+    Private Shared _bbWalletPrivateKey As String
+    Private Shared _bbWalletAddress As String
+
+    Protected Shared ReadOnly Property bbWalletPrivateKey As String
+        Get
+            If String.IsNullOrEmpty(_bbWalletPrivateKey) Then
+                _bbWalletPrivateKey = ConfigurationManager.AppSettings("bbWalletKey")
+            End If
+            Return _bbWalletPrivateKey
+        End Get
+    End Property
+    Protected Shared ReadOnly Property bbWalletAddress As String
+        Get
+            If String.IsNullOrEmpty(_bbWalletAddress) Then
+                _bbWalletAddress = EthBase.GetWalletAddress(bbWalletPrivateKey)
+            End If
+            Return _bbWalletAddress
+        End Get
+    End Property
 
     Friend Class TaskStack
         Public itemList As New List(Of String)

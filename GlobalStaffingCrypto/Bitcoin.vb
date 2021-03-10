@@ -16,7 +16,7 @@ Public Class Bitcoin
     Shared Property InsightUrl As String
     Private Shared defaultFeeRate As String = "averageBTC"
     Private Shared _RecommendedFeeRate As New Dictionary(Of String, Decimal)
-    Private Shared NodeAccessLimit As New SemaphoreSlim(1, 10)
+    Private Shared NodeAccessLimit As New SemaphoreSlim(10, 10)
     Private Shared blockDates As Dictionary(Of BigInteger, DateTime)
     Private Shared blockRemoveDates As Dictionary(Of BigInteger, DateTime)
     Private Shared ReadOnly ReferenceDate As Date
@@ -339,7 +339,7 @@ Public Class Bitcoin
         Return ret
     End Function
 
-    Public Shared Async Function GetAllTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
+    Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue) As Task(Of List(Of TransferEvent))
         If coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "btc") Is Nothing Then Return New List(Of TransferEvent)()
 
         'Dim json As String = Await LoadTxs(incomingAddress, 0).ConfigureAwait(False)

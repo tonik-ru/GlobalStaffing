@@ -26,6 +26,9 @@ Public Class EthBase
     ''' get project secret and set EthPassword app setting
     ''' set EthUsername app setting as empty string
     ''' </summary>
+    ''' 
+
+    Public Shared ReadOnly ethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18}
 
     Protected blockDates As Dictionary(Of BigInteger, DateTime)
     Protected blockRemoveDates As Dictionary(Of BigInteger, DateTime)
@@ -39,8 +42,8 @@ Public Class EthBase
 
     Protected Shared defaultGasSpeed As String = "average"
     Protected _RecommendedGasPrice As New Dictionary(Of String, BigInteger)
-    Protected NodeAccessLimit As New SemaphoreSlim(1, 70)
-    Protected NodeHeavyAccessLimit As New SemaphoreSlim(1, 10)
+    Protected NodeAccessLimit As New SemaphoreSlim(70, 70)
+    Protected NodeHeavyAccessLimit As New SemaphoreSlim(10, 10)
     Protected Shared FileAccessLoc As New Object
     Protected Shared LogTransactionsFromNode As Boolean
 
@@ -188,7 +191,7 @@ Public Class EthBase
                 ti = New TransactionInput With {
                     .From = fromAddress,
                     .Gas = If(gasLimit, New HexBigInteger(21000)),
-                    .GasPrice = New HexBigInteger(RecommendedGasPrice(gasSpeed)),
+                    .GasPrice = If(coin.isBBNetwork, New HexBigInteger(1), New HexBigInteger(RecommendedGasPrice(gasSpeed))),
                     .[To] = toAddress,
                     .Value = New HexBigInteger(BigInteger.Parse(Math.Floor(amount).ToString()))
                     }
@@ -202,7 +205,7 @@ Public Class EthBase
                 Dim func = New TransferFunction With {
                         .[To] = toAddress,
                         .Value = amount,
-                        .GasPrice = RecommendedGasPrice(gasSpeed),
+                        .GasPrice = If(coin.isBBNetwork, New HexBigInteger(1), RecommendedGasPrice(gasSpeed)),
                         .Gas = If(gasLimit, New HexBigInteger(60000))
                     }
                 If Nonce IsNot Nothing Then func.Nonce = Nonce.Value
@@ -343,18 +346,19 @@ Public Class EthBase
         Return TransferEvents
     End Function
 
-    Public Async Function GetAllTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
+    Public Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue) As Task(Of List(Of TransferEvent))
 
+        Dim TransferEvents As New List(Of TransferEvent)
         'Dim account = New Account(privateKey)
         Dim startBlk As New BigInteger(startBlock)
         If startBlk < 2 Then
             startBlk = Await FindStartBlock(startDate).ConfigureAwait(False)
+            If endBlock < startBlk Then Return TransferEvents
         End If
 
-        Dim endBlk = Await GetLastBlock().ConfigureAwait(False)
+        Dim endBlk = If(endBlock < startBlock OrElse endBlock = ULong.MaxValue, Await GetLastBlock().ConfigureAwait(False), endBlock)
 
-        Dim TransferEvents As New List(Of TransferEvent)
-        Dim tasks = coins.Select(Function(x) GetTransactionsForCoinAsync(incomingAddress, x, startBlk, endBlk))
+        Dim tasks = coins.Select(Function(x) GetTransactionsForCoinAsync(AddressList, x, startBlk, endBlk))
         Dim results = Await Task.WhenAll(tasks).ConfigureAwait(False)
         results.ToList.ForEach(Sub(x) TransferEvents.AddRange(x))
         Return TransferEvents
@@ -686,18 +690,110 @@ Public Class EthBase
 
     Protected Shared NodeTransactionLogSync As New SemaphoreSlim(1, 1)
 
-    Private Async Function GetAllTransactionsAsync(incomingAddress As String, startblock As BigInteger, coin As CryptoCoin, web3 As Web3, blockCount As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
+    Private Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), startblock As BigInteger, coin As CryptoCoin, web3 As Web3, endBlock As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
+        If coin.CoinCode.ToLower = "btc" Then Return New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
+        Dim addresses = AddressList.Select(Function(x) Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(x))
+        Dim body = Newtonsoft.Json.JsonConvert.SerializeObject(New With {addresses})
+        Dim coinContractAddress = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(coin.ContractAddress)
+        Dim wc As New WebClient
+        Dim url As String
+        If coin.CoinCode.ToLower = "eth" Then
+            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/transactions?type=eth&fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString()
+        Else
+            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString() & "&toBlock=" & endBlock.ToString()
+        End If
+        Dim data As String
+        wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
+        Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            data = Await wc.UploadStringTaskAsync(url, body).ConfigureAwait(False)
+        Finally
+            NodeHeavyAccessLimit.Release(1)
+        End Try
+
+        If LogTransactionsFromNode Then
+            Dim txt = Now.ToString("yyyy-MM-dd HH-mm-ss.fff") + " " + url + vbCrLf + data + vbCrLf + vbCrLf
+            Await NodeTransactionLogSync.WaitAsync()
+            Try
+                IO.File.AppendAllText("c:\log\NodeTransaction.log", txt)
+            Catch
+            Finally
+                NodeTransactionLogSync.Release()
+            End Try
+        End If
+
+        Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionX))()
+
+        Dim list As New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
+        For Each T In trList
+
+            Await Me.Log("GetAllTransactionsAsync").ConfigureAwait(False)
+
+            Dim rec = Await web3.Eth.Transactions.GetTransactionReceipt().SendRequestAsync(T.TxID).ConfigureAwait(False)
+            If rec.Status.Value.IsZero Then
+                Continue For
+            End If
+
+            Dim ev As New TransferEventDTO
+            Dim log As New FilterLog
+            ev.From = T.FromAddress.ToLower
+            Dim p = T.AbiType.Params.FirstOrDefault(Function(x) x.Name = "_to")
+            If p IsNot Nothing Then
+                ev.To = p.Value.ToLower
+            Else
+                'T.Data = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(T.Data))
+                'Dim func = BitConverter.ToInt32(T.Data.HexToByteArray(), 0)
+
+                If Not String.IsNullOrEmpty(T.AbiType.Name) AndAlso rec.Logs.Count > 0 Then
+                    ev.To = rec.Logs(0)("topics").Last.ToString().HexToByteArray().Skip(12).Take(20).ToArray().ToHex(False).ToLower
+                Else
+                    ev.To = T.ToAddress.ToLower
+                End If
+            End If
+
+            p = T.AbiType.Params.FirstOrDefault(Function(x) x.Name = "_value")
+            If p IsNot Nothing Then
+                ev.Value = BigInteger.Parse(p.Value)
+            Else
+                If Not String.IsNullOrEmpty(T.AbiType.Name) AndAlso rec.Logs.Count > 0 Then
+                    ev.Value = rec.Logs(0)("data").ToString().HexToBigInteger(False)
+                Else
+                    ev.Value = T.Value
+                End If
+            End If
+
+
+            log.Address = T.FromAddress.ToLower
+            log.BlockHash = T.BlockHash
+            log.BlockNumber = New HexBigInteger(T.BlockHeight)
+            log.Data = T.Data
+            If rec.Logs.Count > 0 Then
+                log.LogIndex = rec.Logs(0)("logIndex").ToString().HexToBigInteger(False).ToHexBigInteger
+                log.Removed = Boolean.Parse(rec.Logs(0)("removed").ToString())
+            Else
+                log.LogIndex = New HexBigInteger(0)
+                log.Removed = False
+            End If
+
+            log.TransactionHash = T.TxID
+            log.TransactionIndex = New HexBigInteger(0)
+            log.Type = ""
+            Dim item As New EventLog(Of TransferEventDTO)(ev, log)
+            list.Add(item)
+        Next
+        Return list
+    End Function
+    Private Async Function GetAllTransactionsAsync(incomingAddress As String, startblock As BigInteger, coin As CryptoCoin, web3 As Web3, endBlock As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         Dim chkSumAddress = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(incomingAddress)
         Dim coinContractAddress = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(coin.ContractAddress)
         Dim wc As New WebClient
         Dim url As String
         If coin.CoinCode.ToLower = "eth" Then
-            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=eth&fromBlock=" & startblock.ToString
+            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=eth&fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString()
         Else
-            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString()
+            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString() & "&toBlock=" & endBlock.ToString()
         End If
-
         Dim data As String
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
@@ -988,18 +1084,18 @@ Public Class EthBase
         End Try
     End Function
 
-    Friend Async Function GetTransactionHistoryAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, endDate As Date) As Task(Of List(Of TransferEvent))
+    Friend Async Function GetTransactionHistoryAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, endDate As Date) As Task(Of List(Of TransferEvent))
         Dim startBlock = Await FindStartBlock(startDate).ConfigureAwait(False)
         Dim endBlock = Await FindStartBlock(endDate, startBlock).ConfigureAwait(False)
 
         Dim TransferEvents As New List(Of TransferEvent)
-        Dim tasks = coins.Select(Function(x) GetTransactionsForCoinAsync(incomingAddress, x, startBlock, endBlock)).ToList
+        Dim tasks = coins.Select(Function(x) GetTransactionsForCoinAsync(AddressList, x, startBlock, endBlock)).ToList
         Dim results = Await Task.WhenAll(tasks).ConfigureAwait(False)
         results.ToList.ForEach(Sub(x) TransferEvents.AddRange(x))
         Return TransferEvents
     End Function
 
-    Public Async Function GetTransactionsForCoinAsync(incomingAddress As String, coin As CryptoCoin, startBlock As BigInteger, endBlock As BigInteger) As Task(Of IEnumerable(Of TransferEvent))
+    Public Async Function GetTransactionsForCoinAsync(AddressList As IEnumerable(Of String), coin As CryptoCoin, startBlock As BigInteger, endBlock As BigInteger) As Task(Of IEnumerable(Of TransferEvent))
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of TransferEvent)
 
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
@@ -1011,14 +1107,10 @@ Public Class EthBase
         Dim TransferEvents As New List(Of TransferEvent)
 
         Dim changes As New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
-        Dim list As List(Of EventLog(Of TransferEventDTO)) = Await GetAllTransactionsAsync(incomingAddress, startBlock, coin, web3, endBlock - startBlock + 1).ConfigureAwait(False)
+        Dim list As List(Of EventLog(Of TransferEventDTO)) = Await GetAllTransactionsAsync(AddressList, startBlock, coin, web3, endBlock).ConfigureAwait(False)
         If list IsNot Nothing Then
             changes.AddRange(list)
         End If
-        'list = Await GetIncomingTransactionsAsync(incomingAddress, startBlock, coin, web3, endBlock - startBlock + 1).ConfigureAwait(False)
-        'If list IsNot Nothing Then
-        '    changes.AddRange(list)
-        'End If
         If changes.Count > 0 Then
             changes.ForEach(Sub(y) TransferEvents.Add(New TransferEvent(coin, y, GetBlockDateAsync(web3, y.Log.BlockNumber).GetAwaiter().GetResult())))
         End If
@@ -1408,20 +1500,32 @@ Public Class EthBase
         Return Nothing
     End Function
 
-    Public Async Function testHash() As Task
-        Dim acc = New Account("0x5aa064115f7a57f84aafa642b4e13df0cda7cc1971c46fae55f453e19227e883")
-        Dim web3 = New Web3(acc, Url, Nothing, AuthenticationHeader)
-        Dim tx = New TransactionInput With {
-            .From = "0x300A055E6a8e75893FE67de339fD4160e49696De",
-            .[To] = "0x07a1a91e0089bbc492ee7881161e04118598f922",
-            .Gas = New HexBigInteger(21000),
-            .GasPrice = New HexBigInteger(26000000000),
-            .Nonce = New HexBigInteger(8),
-            .Value = New HexBigInteger(BigInteger.Parse(CDec(1.0E+16).ToString()))
-            }
-        Dim rawtx = Await web3.TransactionManager.SignTransactionAsync(tx).ConfigureAwait(False)
-        Dim hash = Nethereum.Util.Sha3Keccack.Current.CalculateHash(rawtx.HexToByteArray()).ToHex()
-        hash.ToString()
+    Public Async Function testTransactions() As Task
+        Try
+
+            Dim addresses = {
+                "0x1c68d60aDbC139d2E3e6BC7557885305F0dfBf57",
+                "0xceF48edC4869e46C54A9198dF5436607e81811dA",
+                "0xC24263dA0FaD49598a6E20060eC252A6960c65aC",
+                "0xC24263dA0FaD49598a6E20060eC252A6960c65aC",
+                "0x71b607C4ed833bde9E9639E451F4bC5F26AB66ca",
+                "0x780aCfd6d8BF27B14A7504C8F7119331b47CEe57",
+                "0x300A055E6a8e75893FE67de339fD4160e49696De"
+                }.Select(Function(x) Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(x))
+            Dim body = Newtonsoft.Json.JsonConvert.SerializeObject(New With {addresses})
+            Dim url = "http://144.168.49.233:3000/api/ETH/mainnet/address/transactions?type=eth&fromBlock=1001&toBlock=2000"
+            Dim wc As New WebClient
+            wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
+            Dim data = Await wc.UploadStringTaskAsync(url, body).ConfigureAwait(False)
+            Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionX))()
+            trList.ToString()
+        Catch ex As WebException
+            Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
+            Dim resp = sr.ReadToEnd()
+            resp.ToString()
+        Catch ex As Exception
+            ex.ToString()
+        End Try
     End Function
 
 End Class

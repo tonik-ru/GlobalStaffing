@@ -92,26 +92,37 @@ Public Class Crypto
 
         Return teList
     End Function
-    Public Shared Async Function GetAllTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
+
+    Public Shared Async Function GetMintTokensTaskResult(task As Integer) As Task(Of MintTokensResult)
+        Dim client As New ExchangeService.TokensExchangeServiceClient()
+        Return Await client.GetMintTokensTaskResultAsync(task).ConfigureAwait(False)
+    End Function
+
+    Public Shared Async Function GetBurnTokensTaskResult(task As Integer) As Task(Of BurnTokensResult)
+        Dim client As New ExchangeService.TokensExchangeServiceClient()
+        Return Await client.GetBurnTokensTaskResultAsync(task).ConfigureAwait(False)
+    End Function
+
+    Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue) As Task(Of List(Of TransferEvent))
         Dim teList As New List(Of TransferEvent)
         Dim cList As List(Of CryptoCoin)
         cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isBtcBlockchain))
         If cList.Count > 0 Then
-            Dim lst = Await Bitcoin.GetAllTransactionsAsync(incomingAddress, coins, startDate, startBlock).ConfigureAwait(False)
+            Dim lst = Await Bitcoin.GetAllTransactionsAsync(AddressList, coins, startDate, startBlock, endBlock).ConfigureAwait(False)
             If lst?.Count > 0 Then
                 teList.AddRange(lst)
             End If
         End If
         cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isbbEthBlockchain))
         If cList.Count > 0 Then
-            Dim lst = Await bbEth.GetAllTransactionsAsync(incomingAddress, cList, startDate, startBlock).ConfigureAwait(False) ' TODO: add GetAllTransactionsAsync code for bbEth to get bb specific transactions
+            Dim lst = Await bbEth.GetAllTransactionsAsync(AddressList, cList, startDate, startBlock, endBlock).ConfigureAwait(False) ' TODO: add GetAllTransactionsAsync code for bbEth to get bb specific transactions
             If lst?.Count > 0 Then
                 teList.AddRange(lst)
             End If
         End If
         cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isEthBlockchain))
         If cList.Count > 0 Then
-            Dim lst = Await Eth.GetAllTransactionsAsync(incomingAddress, cList, startDate, startBlock).ConfigureAwait(False)
+            Dim lst = Await Eth.GetAllTransactionsAsync(AddressList, cList, startDate, startBlock, endBlock).ConfigureAwait(False)
             If lst?.Count > 0 Then
                 teList.AddRange(lst)
             End If
@@ -167,17 +178,21 @@ Public Class Crypto
         End If
         If coin.isbbEthBlockchain Then
             Try
+                Dim bbcoin = coin
+                If bbcoin.CoinCode.ToLower = "bbeth" Then
+                    bbcoin = bbEth.bbethcoin
+                End If
                 If Not String.IsNullOrEmpty(possibleTxID) Then
-                    Dim details = Await bbEth.GetTransactionDetailsAsync(possibleTxID, coin).ConfigureAwait(False)
+                    Dim details = Await bbEth.GetTransactionDetailsAsync(possibleTxID, bbcoin).ConfigureAwait(False)
                     If details IsNot Nothing Then
-                        Dim te1 = New TransferEvent(coin, possibleTxID)
+                        Dim te1 = New TransferEvent(bbcoin, possibleTxID)
                         te1.From = fromAddress
                         te1.To = toAddress
                         te1.Amount = amount
                         Return te1
                     End If
                 End If
-                Return Await bbEth.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, Nonce:=Nonce, gasLimit:=gasLimit).ConfigureAwait(False)
+                Return Await bbEth.PrepareSendAsync(fromAddress, privateKey, toAddress, bbcoin, amount, gasSpeed, Nonce:=Nonce, gasLimit:=gasLimit).ConfigureAwait(False)
             Catch ex As Exception
                 Return New TransferEvent(ex)
             End Try
@@ -197,6 +212,9 @@ Public Class Crypto
         ElseIf coin.isEthBlockchain Then
             Return Await Eth.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
         Else
+            If coin.CoinCode.ToLower = "bbeth" Then
+                Return Await bbEth.GetBalanceAsync(incomingAddress, bbEth.bbethcoin).ConfigureAwait(False)
+            End If
             Return Await bbEth.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
         End If
         Return Nothing
@@ -225,7 +243,7 @@ Public Class Crypto
         If coin.isBtcBlockchain Then
             Return Await Bitcoin.GetTransactionStatusAsync(txID, coin, ConfirmationsNeeded).ConfigureAwait(False)
         ElseIf coin.isbbEthBlockchain Then
-            Return Await bbEth.GetTransactionStatusAsync(txID, coin, ConfirmationsNeeded).ConfigureAwait(False)
+            Return Await bbEth.GetTransactionStatusAsync(txID, coin, 0).ConfigureAwait(False)
         Else
             Return Await Eth.GetTransactionStatusAsync(txID, coin, ConfirmationsNeeded).ConfigureAwait(False)
         End If
@@ -547,7 +565,11 @@ Public Class Crypto
         If coin.isBtcBlockchain Then
             Return Await Bitcoin.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
         ElseIf coin.isbbEthBlockchain Then
-            Return Await bbEth.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
+            Dim retval = Await bbEth.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
+            If retval.ConfirmStatus = 4 AndAlso Not retval.blockNum.IsZero Then
+                retval.ConfirmStatus = 2
+            End If
+            Return retval
         Else
             Return Await Eth.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
         End If
@@ -737,13 +759,14 @@ Public Class Crypto
         Return Await Eth.GetGasPrices().ConfigureAwait(False)
     End Function
 
-    Public Shared Async Function MintCoin(coin As CryptoCoin, address As String, amount As Decimal, Optional isTest As Boolean = False) As Task(Of Integer)
+    Public Shared Async Function MintCoin(requiestID As Integer, coin As CryptoCoin, address As String, amount As Decimal, Optional isTest As Boolean = False) As Task(Of Integer)
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Dim req As New MintTokensRequest
         req.Address = address
         req.Amount = amount
         req.ContractAddress = If(String.IsNullOrEmpty(coin.bbContractAddress), coin.ContractAddress, coin.bbContractAddress) ' use bbContractAddress if coin is eth/btc blockchain (has bbContractAddress filled in) and if coin is bb blockchain then use ContractAddress instead 
         req.Blockchain = If(isTest, Blockchain.BBTestNet, Blockchain.BBMainNet)
+        req.Id = requiestID
 
         Dim resp = Await client.MintTokensAsync(req).ConfigureAwait(False)
         Return resp.TaskId

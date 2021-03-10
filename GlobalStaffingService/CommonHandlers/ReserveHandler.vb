@@ -14,14 +14,14 @@ Public Class ReserveHandler
     Private Shared Coins As List(Of CryptoCoin)
 
     Protected Overrides Async Function RunAsync() As Task
-        Return
+        'Return
 
 
         Try
-            'ReservePools = Await GlobalStaffing.ReservePoolMgr.LoadAsync.ConfigureAwait(False)
+            ReservePools = Await GlobalStaffing.ReservePoolMgr.LoadAsync.ConfigureAwait(False)
 
             For Each P In ReservePools
-                Dim Pool As GlobalStaffing.ReservePool '= Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(P.ID, "").ConfigureAwait(False)
+                Dim Pool As GlobalStaffing.ReservePool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(P.ID, "").ConfigureAwait(False)
 
                 For Each W In Pool.Wallets
                     Dim coin = CoinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.coinCode.ToLower)
@@ -99,7 +99,7 @@ Public Class ReserveHandler
             Dim R As DataRow = DS.Tables(0).Rows(0)
 
             _MasterCustomer = New GlobalStaffing.Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"))
-            Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+            Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb")}).ToList()
 
             _MasterAccount = _MasterCustomer.EntryWallet
             _MasterAccount.Address = R("entryWallet").ToString

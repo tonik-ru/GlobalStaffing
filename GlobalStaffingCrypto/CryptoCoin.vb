@@ -10,23 +10,24 @@ Public Class CryptoCoin
     Public Property Decimals As Integer
     Public Property bbCoinCode As String
     Public Property bbContractAddress As String
+    Public Property isBBNetwork As Boolean
 
     Public Overrides Function ToString() As String
-        Return CoinCode
+        Return CoinCode & " (" & If(isBBNetwork, "BB blockchain", "ETH blockchain") & ")"
     End Function
 
     Public Function isEthBlockchain() As Boolean
         If CoinCode.ToLower() = "btc" Then Return False
-        If CoinCode.ToLower().StartsWith("bb") Then Return False
+        If isBBNetwork Then Return False
         Return True
     End Function
 
     Public Function isbbEthBlockchain() As Boolean
-        If CoinCode.ToLower() = "btc" Then Return False
-        If CoinCode.ToLower().StartsWith("bb") = False Then Return False
-        Return True
+        Return isBBNetwork
     End Function
+
     Public Function isBtcBlockchain() As Boolean
+        If isBBNetwork Then Return False
         Select Case CoinCode.ToLower
             Case "btc"
                 Return True
@@ -37,7 +38,7 @@ Public Class CryptoCoin
 
     Public Function isStableCoin() As Boolean
         Select Case CoinCode.ToLower
-            Case "usdc", "usdt", "tusd", "pax", "dai", "eurs", "usdk", "busd", "paxg", "bitcny", "gusd", "usds"
+            Case "usdc", "usdt", "tusd", "pax", "dai", "eurs", "usdk", "busd", "paxg", "bitcny", "gusd", "usds", "bbusdc", "bbusdt"
                 Return True
             Case Else
                 Return False

@@ -105,6 +105,10 @@ Public Class CoinRates
     End Function
 
     Public Shared Async Function GetAmountFromFiatAsync(coinCode As String, fiatCode As String, fiatAmount As Decimal) As Task(Of Decimal)
+        If coinCode.ToLower = "bbusdc" Then coinCode = "USDC"
+        If coinCode.ToLower = "bbusdt" Then coinCode = "USDT"
+
+
         If (coinCode.ToLower = "usdc" OrElse coinCode.ToLower = "usd") AndAlso (fiatCode.ToLower = "usdc" OrElse fiatCode.ToLower = "usd") Then Return fiatAmount
         If fiatCode.ToLower = "usd" Then fiatCode = "USDC"
         'Dim rate As Decimal = Await GetRateCoinMarketCapAsync(coinCode, fiatCode).ConfigureAwait(False)
@@ -114,6 +118,9 @@ Public Class CoinRates
 
     Public Shared Async Function GetAmountFromCoinAsync(coinCode As String, fiatCode As String, Amount As Decimal) As Task(Of Decimal)
         If Amount = 0 Then Return 0
+
+        If coinCode.ToLower = "bbusdc" Then coinCode = "USDC"
+        If coinCode.ToLower = "bbusdt" Then coinCode = "USDT"
 
         If coinCode.ToLower = "usdc" AndAlso fiatCode.ToLower = "usd" Then Return Amount
         If coinCode.ToLower = "usd" AndAlso fiatCode.ToLower = "usd" Then Return Amount
@@ -127,6 +134,12 @@ Public Class CoinRates
 
     Public Shared Async Function ConvertAmountAsync(fromCoinCode As String, toCoinCode As String, fromAmount As Decimal) As Task(Of Decimal)
         If fromAmount = 0 Then Return 0
+
+        If fromCoinCode.ToLower = "bbusdc" Then fromCoinCode = "USDC"
+        If fromCoinCode.ToLower = "bbusdt" Then fromCoinCode = "USDT"
+        If toCoinCode.ToLower = "bbusdc" Then toCoinCode = "USDC"
+        If toCoinCode.ToLower = "bbusdt" Then toCoinCode = "USDT"
+
         If fromCoinCode.ToLower = toCoinCode.ToLower Then Return fromAmount
 
         If fromCoinCode.ToLower = "usd" AndAlso toCoinCode.ToLower = "usdc" OrElse

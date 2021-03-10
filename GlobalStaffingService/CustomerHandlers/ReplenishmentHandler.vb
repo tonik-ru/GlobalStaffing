@@ -8,7 +8,8 @@ Imports GlobalStaffingService
 Public Class ReplenishmentHandler
     Inherits HandlerBase
 
-    Shared Property ethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = ""}
+    Shared Property ethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = "", .isBBNetwork = False}
+    Shared Property bbethcoin As New CryptoCoin With {.CoinCode = "BBETH", .Decimals = 18, .ContractAddress = "", .isBBNetwork = True}
 
     Dim exchangeReplenishTime As DateTime = DateTime.MinValue
 
@@ -23,7 +24,9 @@ Public Class ReplenishmentHandler
                 For Each App In Apps.Where(Function(x) x.autoReplinish = True AndAlso x.bankName <> "BTC" AndAlso x.exchangeID = ExchangeService.Exchange.None AndAlso x.cardExternalID = "")
                     If Service1.isPaused(CustomerID) Then Return
                     Dim ethamount As Decimal = 0
-                    Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(ethcoin, 1, App.bankID)
+                    Dim gasCoin As CryptoCoin = ethcoin
+                    If App.bankName.ToLower.StartsWith("bb") Then gasCoin = bbethcoin
+                    Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(gasCoin, 1, App.bankID)
                     If replenishAmount > 0 Then
                         Await ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.IntermediateReplenishment, App.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), "", "", True).ConfigureAwait(False)
                     End If
@@ -62,8 +65,78 @@ Public Class ReplenishmentHandler
         End Get
     End Property
 
+    Public Shared Async Function ReplenishBBGasIfNeeded(T As GlobalStaffing.Transaction, tiID As Integer, trID As Integer, iID As Integer, replenishment As EthReplenishment, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coinCode As String, originalToAddress As String, Optional WaitComplete As Boolean = False) As Task(Of String)
+        If coinCode.ToLower.StartsWith("bb") = False Then Return Nothing
+        ' hardcoded replenishment for bb eth
+        Dim bbLowLimit = 0.0001D
+        Dim replenishmentAmount = 0.0005
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(toAddress, bbethcoin).ConfigureAwait(False) - reserve) / CDec(Math.Pow(10, bbethcoin.Decimals))
+        If ethBalance < bbLowLimit Then
+            If originalToAddress.ToLower <> replenishment.FromAddress.ToLower Then
+                Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, bbethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, bbethcoin.Decimals))
+                If replBalance < 0.001 Then
+                    'Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need to replenish eth for replenishment source {replenishment.FromAddress}")
+                    Throw New Exception($"Need to replenish BBETH for replenishment source {replenishment.FromAddress}")
+                End If
+            End If
+            If T Is Nothing Then
+                T = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail)}
+            End If
+
+            Dim result As TransferEvent = Nothing
+            Await sendLock.WaitAsync.ConfigureAwait(False)
+            Try
+                result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, replenishment.PrivateKeyID, Nothing, toAddress, bbethcoin, replenishmentAmount * CDec(Math.Pow(10, bbethcoin.Decimals)), If(T Is Nothing, "fast", Nothing), Nothing, True).ConfigureAwait(False)
+                If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
+                    Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
+                End If
+            Finally
+                sendLock.Release()
+            End Try
+
+            Dim start = Now
+            Do
+                Dim receipt = Await PendingTransactionHandler.WaitReceipt(CN, result.TxID, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, toAddress, bbethcoin, replenishmentAmount * CDec(Math.Pow(10, bbethcoin.Decimals)), True, "").ConfigureAwait(False)
+                If receipt = GlobalStaffing.eTransactionStatus.Complete Then
+                    Dim detail = T.Details?.LastOrDefault(Function(x) x.transactionID = T.id AndAlso x.intermediateID = tiID AndAlso x.reserveID = trID AndAlso x.investID = iID AndAlso x.isGas)
+                    Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, GlobalStaffing.eTransactionStatus.Complete, detail).ConfigureAwait(False)
+
+                    ' This commented block of code will add fees for BB blockchain gas replenishment
+
+                    'Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(result.TxID, ethcoin).ConfigureAwait(False)
+                    'Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
+                    'If gasUsedFiat <> 0 Then
+                    '    Await PendingTransactionHandler.InsertTransactionFeeAsync(detail.customerID, T.id, 0, -gasUsedFiat, -gasUsedFiat, GlobalStaffing.eTransactrionFeeType.Gas, result.TxID, 0, 0).ConfigureAwait(False)
+                    'End If
+
+                    Return result.TxID
+                ElseIf receipt = GlobalStaffing.eTransactionStatus.Cancelled Then
+                    Dim detail = T.Details?.LastOrDefault(Function(x) x.transactionID = T.id AndAlso x.intermediateID = tiID AndAlso x.reserveID = trID AndAlso x.investID = iID AndAlso x.isGas)
+                    Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, GlobalStaffing.eTransactionStatus.Pending, detail).ConfigureAwait(False)
+
+                    Return Nothing
+                End If
+            Loop While WaitComplete AndAlso start.AddMinutes(10) > Now
+
+            Return Nothing
+        Else
+            If T IsNot Nothing AndAlso T.Details IsNot Nothing Then
+                Dim detail = T.Details?.LastOrDefault(Function(x) x.transactionID = T.id AndAlso x.intermediateID = tiID AndAlso x.reserveID = trID AndAlso x.investID = iID AndAlso x.isGas)
+                Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, GlobalStaffing.eTransactionStatus.Complete, detail).ConfigureAwait(False)
+            End If
+            Return "skip"
+        End If
+    End Function
+
     Public Shared Async Function ReplenishGasIfNeeded(T As GlobalStaffing.Transaction, tiID As Integer, trID As Integer, iID As Integer, replenishment As EthReplenishment, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coinCode As String, originalToAddress As String, Optional WaitComplete As Boolean = False) As Task(Of String)
         If coinCode.ToLower = "btc" OrElse (coinCode.ToLower = "eth" AndAlso replenishment IsNot PendingTransactionHandler.IntermediateReplenishment) Then Return Nothing
+
+        If coinCode.ToLower.StartsWith("bb") Then
+            Return Await ReplenishBBGasIfNeeded(T, tiID, trID, iID, replenishment, toAddress, FiatCode, reserve, coinCode, originalToAddress, WaitComplete).ConfigureAwait(False)
+        End If
 
         Dim fiatAmount As Decimal = 0
         If replenishment.LowLimit > 0 Then
@@ -122,7 +195,7 @@ Public Class ReplenishmentHandler
             Return Nothing
         Else
             If T IsNot Nothing AndAlso T.Details IsNot Nothing Then
-                Dim detail = T.Details?.LastOrDefault(Function(x) x.transactionID = T.id AndAlso x.intermediateID = tiID AndAlso x.reserveID = trID AndAlso x.investID = iID AndAlso x.isGas)
+                Dim detail = T.Details?.LastOrDefault(Function(x) x.transactionID = T.id AndAlso x.intermediateID = tiID AndAlso x.reserveID = trID AndAlso x.investID = iID AndAlso x.isGas AndAlso x.fromCoinCode.ToLower = T.fromCoinCode.ToLower)
                 Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, GlobalStaffing.eTransactionStatus.Complete, detail).ConfigureAwait(False)
             End If
             Return "skip"

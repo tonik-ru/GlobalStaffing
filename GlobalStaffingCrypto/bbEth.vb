@@ -4,15 +4,9 @@ Imports Nethereum.JsonRpc.Client
 Public Class bbEth
     Inherits EthBase
 
-    Protected Shared Shadows Username As String
-    Protected Shared Shadows Password As String
-    Protected Shared Shadows Url As String
-    Protected Shared Shadows AuthenticationHeader As Net.Http.Headers.AuthenticationHeaderValue
-    Protected Shared Shadows blockDates As Dictionary(Of BigInteger, DateTime)
-    Protected Shared Shadows blockRemoveDates As Dictionary(Of BigInteger, DateTime)
-    Protected Shared Shadows _RecommendedGasPrice As New Dictionary(Of String, BigInteger)
+    Public Shared ReadOnly bbethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .isBBNetwork = True}
 
-    Shared Sub New()
+    Sub New()
         Dim reader = New System.Configuration.AppSettingsReader
         Username = reader.GetValue("bbEthUsername", GetType(String)) ' ""
         Password = reader.GetValue("bbEthPassword", GetType(String)) ' "7a046bee5fb4460b98f9c1f15f518eb7"
@@ -22,7 +16,7 @@ Public Class bbEth
 
         blockRemoveDates = New Dictionary(Of BigInteger, Date)
         blockDates = New Dictionary(Of BigInteger, Date)
-        _RecommendedGasPrice("bbSafeLow") = 0
+        _RecommendedGasPrice("bbSafeLow") = 1000000000
         defaultGasSpeed = "bbSafeLow"
     End Sub
 

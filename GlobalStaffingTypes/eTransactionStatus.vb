@@ -9,4 +9,5 @@
     Step6 = 6
     Step7 = 7
     SentToDestination = 8
+    bbBurn = 9
 End Enum
