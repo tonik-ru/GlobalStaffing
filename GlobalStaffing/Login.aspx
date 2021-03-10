@@ -706,7 +706,7 @@
                             
                                 </div>    
 
-                                <%--<div id="div1" runat="server" class="form_verify_i mt0 pt0">
+                                <div id="div1" runat="server" class="form_verify_i mt0 pt0">
                                     <h5 class="mt0">Bank Connection</h5>
 
                                     <h6 class="mb-3"><small class="db fl cb" style="line-height:13px;">Option 1:</small><span class="db fl cb">Enter bank information manually</span></h6>
@@ -744,12 +744,14 @@
                                             </div>
                                         </div>
                                     </div>
-
+                                    <hr>
                                     <div class="form-group connectAcc">
-                                        <h6 class="mb-3 mt-4"><small class="db fl cb" style="line-height:13px;">Option 2:</small><span class="db fl cb">Connect your bank account using Plaid (US only)</span></h6>
-                                        <a href="javascript:void(0)" onclick="newPlaidAccount()" class="btn btn-default round"><svg class="icon-add-plus p-r mr-2 svg-14"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect With Plaid</span></a>
+                                        <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js" async></script>
+                                        <h6 class="mb-3 mt-3"><small class="db fl cb" style="line-height:13px;">Option 2:</small><span class="db fl cb">Connect your bank account using Plaid (US only)</span></h6>
+                                        <a id="connectPlaid" href="javascript:void(0)" onclick="initPlaid()" class="btn btn-default round"><svg class="icon-add-plus p-r mr-2 svg-14"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect With Plaid</span></a>
+                                        <div id="cPlaidOK" class="dn-i"><span class="svg-success-circle l m">Plaid Connected Successfully.</span></div>
                                     </div>
-                                </div>--%>
+                                </div>
 
 
                                 <div id="divDocBus" runat="server" class="form_verify_i mt0 pt0">
@@ -912,6 +914,69 @@
     head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
         assignDP();
     });  
+
+    async function initPlaid() {
+        const fetchLinkToken = async () => {
+            const response = await fetch('/api/PlaidToken/CreateLinkToken', { method: 'POST' });
+            const responseJSON = await response.json();
+            return responseJSON.link_token;
+        };
+        const configs = {
+            // 1. Pass a new link_token to Link.
+            token: await fetchLinkToken(),
+            onSuccess: async function (public_token, metadata) {
+                bankAddFinalize(public_token, metadata)
+            },
+            onExit: async function (err, metadata) {
+                // 2b. Gracefully handle the invalid link token error. A link token
+                // can become invalidated if it expires, has already been used
+                // for a link session, or is associated with too many invalid logins.
+                //if (err != null && err.error_code === 'INVALID_LINK_TOKEN') {
+                //    linkHandler.destroy();
+                //    linkHandler = Plaid.create({
+                //        ...configs,
+                //        token: await fetchLinkToken(),
+                //    });
+                //}
+                if (err != null) {
+                    // Handle any other types of errors.
+                }
+                // metadata contains information about the institution that the
+                // user selected and the most recent API request IDs.
+                // Storing this information can be helpful for support.
+            },
+        };
+
+        var linkHandler = Plaid.create(configs);
+            linkHandler.open();
+    };
+
+    function bankAddFinalize(token, metadata) {
+            if (typeof metadata != "undefined" && metadata) {
+                loading ? loading.classList.add("visible") : void 0;
+                var bankName = '';
+                if (document.getElementById("bankAddName"))
+                     bankName = document.getElementById("bankAddName").value;
+
+                $.post(window.location.protocol + "//" + window.location.host + '/api/PlaidToken/RetrieveToken', {
+                    public_token: token,
+                    institution_id: metadata["institution"].institution_id,
+                    institution_name: metadata["institution"].name,
+                    accounts: metadata["accounts"],
+                    userID: "<%= userID %>",
+                    customerID: "<%= customerID  %>",
+                    name: bankName
+                }).done(function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    x0("#connectPlaid").classList.add("dn-i");
+                    x0("#cPlaidOK").classList.remove("dn-i");
+                    
+                });
+            } else {
+                loading ? loading.classList.remove("visible") : void 0;
+                popIt("message", "danger", 350, langdict.ge_PlaidError, langdict.ge_plaidErrorContactUs);
+            }
+        }
 
     function assignDP() {
         var dateFields = document.querySelectorAll(".tinydatepicker-init");

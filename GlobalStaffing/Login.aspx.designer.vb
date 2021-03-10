@@ -1175,6 +1175,51 @@ Partial Public Class Login
     Protected WithEvents txtOperatingAddress As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''div1 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents div1 As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''txtRouting control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtRouting As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtAccount control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAccount As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboAccountType control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboAccountType As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtNotes control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtNotes As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''divDocBus control.
     '''</summary>
     '''<remarks>

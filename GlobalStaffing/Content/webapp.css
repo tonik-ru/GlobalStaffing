@@ -386,8 +386,15 @@ img.img-40 { width:40px !important; height:40px !important;}
 .bg-success-text { color:var(--bg-success-text);}
 body .bg-blur { background: rgba(250, 250, 250, 0.95); /* adds in webapp_low */ }
 
+/* icons */
+.svg-success-circle { position:relative;}
+.svg-success-circle:before {content:""; position: absolute; background: url(/Content/icons/check-circle-green.svg) center center no-repeat; background-size: contain; width:24px; height:24px; }
+.svg-success-circle.l { padding-left:35px;}
+.svg-success-circle.l:before { left:0;}
+.svg-success-circle.m:before { top:calc(50% - 12px);}
+
 /* misc general */
-*[data-ta-arrow] { position:relative; padding-right:45px !important;}
+*[data-ta-arrow] { position: relative; padding-right: 45px !important; }
 *[data-ta-arrow]:after { content: ""; display: block; background: url(/Content/icons/arrow-down.svg) center center no-repeat; background-size: 16px 16px; position: absolute; top: calc(50% - 8px); right: 15px; width: 16px; height: 16px; transition: transform 0.2s ease; -webkit-transition: transform 0.2s ease; }
 html.no-touch *[data-ta-arrow]:hover:after { transform: translateY(2px); -webkit-transform: translateY(2px); }
 *[data-ta-arrow].active:after { transform: rotate(180deg); -webkit-transform: rotate(180deg); }
@@ -629,7 +636,8 @@ html.no-touch .gs_cm_item.active:hover { letter-spacing: 0px; }
 .gs_cm_ni {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; cursor:default;}
 .gs_cm_title { display: block; width: 100%; padding: 15px 15px; margin-bottom: 10px; font-size: 14px; line-height: 14px; font-weight: 600; text-decoration: none !important; background: #e9eaec; border-top-left-radius: 5px; border-top-right-radius: 5px; cursor: text; }
 .gs_cm_title span.usrGCID {font-style:italic; float:right; color:#a9a9a9; white-space:nowrap;}
-.gsContextMenu .gs_cmw > hr { margin:6px 0;}
+.gs_cm_subtitle { display: block; width: 100%; padding: 15px 15px 6px; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--text-muted); text-decoration: none !important; cursor: text; }
+.gsContextMenu .gs_cmw > hr { margin: 6px 0; }
 /* context custom dropdown mode */
 .gsContextMenu[data-dropdown] { width: 100%; position: relative; height: auto; }
 .gsContextMenu[data-dropdown] > span { display: block; padding: 10px 30px 10px 20px; border: 1px solid #DCE1E8; width: 100%; background: white; border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position: relative; z-index: 5; font-size: 14px; line-height: 23px; height: 45px; }

@@ -441,6 +441,7 @@
     <Content Include="Content\icons\arrow-point-right.svg" />
     <Content Include="Content\icons\badflag.svg" />
     <Content Include="Content\icons\check-black.svg" />
+    <Content Include="Content\icons\check-circle-green.svg" />
     <Content Include="Content\icons\check-white.svg" />
     <Content Include="Content\icons\close-white.svg" />
     <Content Include="Content\icons\close.svg" />

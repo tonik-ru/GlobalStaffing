@@ -15,6 +15,9 @@ Public Class Login
     Public sumSubFlow As String = ""
     Public sumSubURL As String = ""
 
+    Public userID As String = ""
+    Public customerID As String = ""
+
     Dim KYC As KYC = Nothing
 
 
@@ -824,6 +827,9 @@ Public Class Login
                         SessionBasket.Visitor = SessionBasket.CurrentVisitor
                     End If
                 Case eKYCMode.Customer
+
+                    userID = U.ID
+                    customerID = C.ID
 
                     If C.KYCid <> 0 Then
                         KYC = SessionBasket.KYC(C.KYCid)
