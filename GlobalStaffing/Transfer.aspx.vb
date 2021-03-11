@@ -323,7 +323,7 @@ Public Class Transfer
 
 
             For Each R As DataRow In rows.Take(6)
-                Dim Profile As New DestinationProfile(R)
+                Dim Profile As New DestinationProfile(R, SessionBasket.Addresses)
                 If rows.Count <= 6 OrElse Profile.lastTransaction > DateTime.MinValue Then
                     payeesHTMLRecent.Append(ProfileBox(Profile, True))
                     recentCount += 1
@@ -333,7 +333,7 @@ Public Class Transfer
             If rows.Count > 6 Then
                 Dim prevLetter As String = ""
                 For Each R As DataRow In rows.OrderBy(Function(x) x.Item("name").ToString)
-                    Dim Profile As New DestinationProfile(R)
+                    Dim Profile As New DestinationProfile(R, SessionBasket.Addresses)
 
                     If prevLetter.ToLower <> Left(Profile.Name, 1).ToLower Then
                         prevLetter = Left(Profile.Name, 1).ToUpper

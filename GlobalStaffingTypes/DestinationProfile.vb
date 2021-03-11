@@ -3,7 +3,7 @@ Imports GlobalStaffingCrypto
 Imports VaultClient
 
 Public Class DestinationProfile
-    Public Sub New(R As DataRow)
+    Public Sub New(R As DataRow, AddressDT As DataTable)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         Name = GlobalStaffing.Common.ConvertString(R("name"))
 
@@ -39,6 +39,17 @@ Public Class DestinationProfile
             'Dim row = rows.FirstOrDefault(Function(x) GlobalStaffing.Common.ConvertInteger(x("id")) = withdrawBankID)
             'If row IsNot Nothing Then BankSettings = New BankSettings(row)
         End If
+
+        If AddressDT IsNot Nothing Then
+            rows = AddressDT.Select("id = " & addressID)
+            If rows.Count > 0 Then
+                AddressName = rows(0)("name")
+            End If
+            rows = AddressDT.Select("id = " & publicAddressID)
+            If rows.Count > 0 Then
+                PublicAddressName = rows(0)("name")
+            End If
+        End If
     End Sub
     Public Property ID As Integer
     Public Property Name As String
@@ -54,6 +65,10 @@ Public Class DestinationProfile
 
     Private withdrawSecretKeyID As String
     Private _withdrawSecretKey As String
+
+    Public Property AddressName As String
+    Public Property PublicAddressName As String
+
     Public ReadOnly Property withdrawSecretKey As String
         Get
             If String.IsNullOrEmpty(_withdrawSecretKey) Then
