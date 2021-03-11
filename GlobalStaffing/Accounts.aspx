@@ -1038,7 +1038,6 @@
                             },
                             success: function (data) {
                                 loading ? loading.classList.remove("visible") : void 0;
-
                                 if (type.startsWith("wallet") || type.startsWith("app")) {
                                     let rowID = "";
                                     let rowName = "";

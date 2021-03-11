@@ -5641,7 +5641,7 @@ function popIt(type, style, size, title, content, extra, inner) {
             onOpen2fa: function () {
                 execute({ dataF: onopen });
             },
-            onClose2fa: function () {
+            onClose2fa: function (run) {
                 if (extra && typeof extra == "object") {
                     const onclose = extra.onclose || "";
                     if (onclose != "") {
@@ -5650,6 +5650,8 @@ function popIt(type, style, size, title, content, extra, inner) {
                             f.apply(this, []);
                         }
                     }
+                } else {
+                    show2faPopup.norun.call(this);
                 }
             }
         });
