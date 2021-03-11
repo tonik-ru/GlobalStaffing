@@ -2267,6 +2267,9 @@ Public Class SessionBasket
                 cardFill = True
                 taskDestination = ExchangeService.TaskDestination.DebitCard
             End If
+            If toAddress = "123" Then
+                toAddress = ""
+            End If
 
             If Profile.withdrawExchangeID > 0 Then
                 withdrawExchange = Profile.withdrawExchangeID

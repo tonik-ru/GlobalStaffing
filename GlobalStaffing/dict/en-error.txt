@@ -117,4 +117,6 @@ appApiExists2	Another App with this API key already setup as coin-exchange
 ccRequired	Valid Credit Card is required
 addressRequired	Valid Address is required
 coinRestriction	coin(s) only allowed
+invalidNetwork	Blockchain Network is invalid or wallet address doesn't match blockchain network
+
 

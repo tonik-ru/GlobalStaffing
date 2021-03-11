@@ -1123,148 +1123,155 @@ Public Class siteTransfer
                     fees.Choosen = False
 
                     fees = allFees.FirstOrDefault(Function(x) x.Network = list(0).ID)
-                    fees.Choosen = True
+                    If fees Is Nothing Then
+                        errors.Add(New DataItem With {.ID = "txtToAddress", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "invalidNetwork")})
+                    Else
+                        fees.Choosen = True
 
-                    allFees.Sort()
+                        allFees.Sort()
+                    End If
                 End If
             End If
 
+            If errors.Count = 0 Then
+                For Each F In allFees
+                    If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
+                        F.FiatSendingFee = F.SendingFee
+                        F.FiatReceivingFee = F.ReceivingFee
+                    Else
+                        F.FiatSendingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.SendingFee).GetAwaiter.GetResult())
+                        F.FiatReceivingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.ReceivingFee).GetAwaiter.GetResult())
+                    End If
 
-            For Each F In allFees
-                If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
-                    F.FiatSendingFee = F.SendingFee
-                    F.FiatReceivingFee = F.ReceivingFee
-                Else
-                    F.FiatSendingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.SendingFee).GetAwaiter.GetResult())
-                    F.FiatReceivingFee = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, F.ReceivingFee).GetAwaiter.GetResult())
-                End If
-
-                If F.FiatSendingFee < 5 Then
-                    F.FiatSendingFee = Math.Round(F.FiatSendingFee * 1.15 * 100) / 100
-                End If
-            Next
+                    If F.FiatSendingFee < 5 Then
+                        F.FiatSendingFee = Math.Round(F.FiatSendingFee * 1.15 * 100) / 100
+                    End If
+                Next
+            End If
         Else
             fees = New FeeInfo
         End If
 
+        If errors.Count = 0 Then
+            output.Add("fromFees", fees.FiatSendingFee)
+            output.Add("toFees", fees.FiatReceivingFee)
+            output.Add("feeType", fees.Type)
+            output.Add("fromID", WalletFrom.ID)
+            output.Add("toID", "0")
+            output.Add("CoinFrom", CoinFrom.CoinCode)
+            output.Add("CoinTo", CoinTo.CoinCode)
+            output.Add("CoinCurrency", CoinCurrency.CoinCode)
 
-        If amount <= 0 Then
-
-            output.Add("fromAmountFiat", 0)
-            output.Add("fromAmount", 0)
-            output.Add("fromAmountFiatTotal", 0)
-
-            output.Add("toAmountFiat", 0)
-            output.Add("toAmount", 0)
-            output.Add("toAmountFiatTotal", 0)
-        ElseIf Direction = eTransferDirection.Sending Then
-            output.Add("fromAmountFiat", fiatAmount)
-            If CoinFrom.CoinCode = CoinCurrency.CoinCode Then
-                output.Add("fromAmount", amount)
+            Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
+            Dim balance As Decimal = item.availableCoin
+            If String.Compare(WalletFrom.CoinCode, CoinCurrency.CoinCode, True) = 0 Then
+                Dim multiplier = Math.Pow(10, CoinCurrency.RoundingDigits)
+                output.Add("maxCoinCurrency", Math.Floor(balance * multiplier) / multiplier)
             Else
-                output.Add("fromAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fees.FiatSendingFee).GetAwaiter.GetResult()), CoinFrom.RoundingDigits))
-            End If
-            output.Add("fromAmountFiatTotal", fiatAmount + fees.FiatSendingFee)
-
-            output.Add("toAmountFiat", fiatAmount)
-            output.Add("toAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fees.FiatReceivingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits))
-            output.Add("toAmountFiatTotal", fiatAmount - fees.FiatReceivingFee)
-        Else
-            output.Add("fromAmountFiat", fiatAmount)
-            output.Add("fromAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fees.FiatSendingFee).GetAwaiter.GetResult()), CoinFrom.RoundingDigits))
-            output.Add("fromAmountFiatTotal", fiatAmount + fees.FiatSendingFee)
-
-            output.Add("toAmountFiat", fiatAmount)
-            If CoinTo.CoinCode = CoinCurrency.CoinCode Then
-                output.Add("toAmount", amount)
-            Else
-                output.Add("toAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fees.FiatReceivingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits))
-            End If
-            output.Add("toAmountFiatTotal", fiatAmount - fees.FiatReceivingFee)
-        End If
-
-
-        output.Add("fromFees", fees.FiatSendingFee)
-        output.Add("toFees", fees.FiatReceivingFee)
-        output.Add("feeType", fees.Type)
-        output.Add("fromID", WalletFrom.ID)
-        output.Add("toID", "0")
-        output.Add("CoinFrom", CoinFrom.CoinCode)
-        output.Add("CoinTo", CoinTo.CoinCode)
-        output.Add("CoinCurrency", CoinCurrency.CoinCode)
-
-        Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
-        Dim balance As Decimal = item.availableCoin
-        If String.Compare(WalletFrom.CoinCode, CoinCurrency.CoinCode, True) = 0 Then
-            Dim multiplier = Math.Pow(10, CoinCurrency.RoundingDigits)
-            output.Add("maxCoinCurrency", Math.Floor(balance * multiplier) / multiplier)
-        Else
-            Dim usdAmount As Decimal
-            If WalletFrom.CoinCode = "USDC" Then
-                usdAmount = balance
-            Else
-                usdAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, "USDC", balance).GetAwaiter.GetResult())
-            End If
-            output.Add("maxCoinCurrency", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdAmount).GetAwaiter.GetResult()), CoinCurrency.RoundingDigits))
-        End If
-
-
-        If IncludeETA Then
-            Dim client As New ExchangeService.TokensExchangeServiceClient
-            Dim response As String = client.GetEstimatedFinishDate(usdcAmount, 1)
-            Dim dt As DateTime
-            If DateTime.TryParse(response, dt) Then
-                Dim span As New TimeSpan(dt.Ticks)
-                span = span.Subtract(New TimeSpan(Now.Ticks))
-
-                If span.TotalDays >= 1 Then
-                    output.Add("eta", Math.Floor(span.TotalDays) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "days") & " " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "hr"))
-                ElseIf span.TotalHours >= 1 Then
-                    output.Add("eta", Math.Floor(span.TotalHours) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "hr") & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "min"))
+                Dim usdAmount As Decimal
+                If WalletFrom.CoinCode = "USDC" Then
+                    usdAmount = balance
                 Else
-                    output.Add("eta", Math.Floor(span.TotalMinutes) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "min"))
+                    usdAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, "USDC", balance).GetAwaiter.GetResult())
+                End If
+                output.Add("maxCoinCurrency", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdAmount).GetAwaiter.GetResult()), CoinCurrency.RoundingDigits))
+            End If
+
+
+            If IncludeETA Then
+                Dim client As New ExchangeService.TokensExchangeServiceClient
+                Dim response As String = client.GetEstimatedFinishDate(usdcAmount, 1)
+                Dim dt As DateTime
+                If DateTime.TryParse(response, dt) Then
+                    Dim span As New TimeSpan(dt.Ticks)
+                    span = span.Subtract(New TimeSpan(Now.Ticks))
+
+                    If span.TotalDays >= 1 Then
+                        output.Add("eta", Math.Floor(span.TotalDays) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "days") & " " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "hr"))
+                    ElseIf span.TotalHours >= 1 Then
+                        output.Add("eta", Math.Floor(span.TotalHours) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "hr") & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "min"))
+                    Else
+                        output.Add("eta", Math.Floor(span.TotalMinutes) & " " & LabelMgr.GetText(LabelMgr.eType.Label, "min"))
+                    End If
+                Else
+                    output.Add("eta", "NOT VALID")
                 End If
             Else
-                output.Add("eta", "NOT VALID")
+                output.Add("eta", "")
             End If
-        Else
-            output.Add("eta", "")
-        End If
 
-        Dim networks As New List(Of DataItem)
-        For Each F In allFees
-            'If F.Choosen OrElse (F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee) Then
-            Dim d As New DataItem
-            d.ID = F.Network
-            d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
-            d.Value2 = F.FiatSendingFee
-            d.Value3 = F.FiatReceivingFee
-            d.Value4 = F.Choosen
+            Dim networks As New List(Of DataItem)
+            For Each F In allFees
+                'If F.Choosen OrElse (F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee) Then
+                Dim d As New DataItem
+                d.ID = F.Network
+                d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
+                d.Value2 = F.FiatSendingFee
+                d.Value3 = F.FiatReceivingFee
+                d.Value4 = F.Choosen
 
-            networks.Add(d)
-            'End If
-        Next
-        If networks.Count > 0 Then
-            output.Add("networks", networks)
-        Else
-            output.Add("networks", "")
-        End If
+                networks.Add(d)
+                'End If
+            Next
+            If networks.Count > 0 Then
+                output.Add("networks", networks)
+            Else
+                output.Add("networks", "")
+            End If
 
-        If IncludeAvailableNetworkHTML AndAlso networks.Count > 0 Then
-            Dim html As New StringBuilder
-            html.Append("<div class='netChoice_i'><span class='transferFunds_lbl'>Available Networks</span>")
-            For Each N In networks
-                Dim an = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.ID = N.ID)
-                html.Append("
+            If IncludeAvailableNetworkHTML AndAlso networks.Count > 0 Then
+                Dim html As New StringBuilder
+                html.Append("<div class='netChoice_i'><span class='transferFunds_lbl'>Available Networks</span>")
+                For Each N In networks
+                    Dim an = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.ID = N.ID)
+                    html.Append("
                     <div class='netChoice_c " & If(N.Value4 = "True", "active", "") & "' onclick='netChoice(""" & N.ID & """, this)'>
                         <div class='netChoice_n' data-id='" & N.ID & "'><span>" & an.Value & " (" & N.ID & ")</span><span>" & an.Value & "</span></div>" &
                         If(N.Value > 0, "<span class='netChoice_s'>Save: " & N.Value & "</span>", "") & "
                     </div>
                 ")
-            Next
-            html.Append("</div>")
-            output.Add("networkHTML", html.ToString)
+                Next
+                html.Append("</div>")
+                output.Add("networkHTML", html.ToString)
+            End If
+
+            If amount <= 0 Then
+
+                output.Add("fromAmountFiat", 0)
+                output.Add("fromAmount", 0)
+                output.Add("fromAmountFiatTotal", 0)
+
+                output.Add("toAmountFiat", 0)
+                output.Add("toAmount", 0)
+                output.Add("toAmountFiatTotal", 0)
+            ElseIf Direction = eTransferDirection.Sending Then
+                output.Add("fromAmountFiat", fiatAmount)
+                If CoinFrom.CoinCode = CoinCurrency.CoinCode Then
+                    output.Add("fromAmount", amount)
+                Else
+                    output.Add("fromAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fees.FiatSendingFee).GetAwaiter.GetResult()), CoinFrom.RoundingDigits))
+                End If
+                output.Add("fromAmountFiatTotal", fiatAmount + fees.FiatSendingFee)
+
+                output.Add("toAmountFiat", fiatAmount)
+                output.Add("toAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fees.FiatReceivingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits))
+                output.Add("toAmountFiatTotal", fiatAmount - fees.FiatReceivingFee)
+            Else
+                output.Add("fromAmountFiat", fiatAmount)
+                output.Add("fromAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fees.FiatSendingFee).GetAwaiter.GetResult()), CoinFrom.RoundingDigits))
+                output.Add("fromAmountFiatTotal", fiatAmount + fees.FiatSendingFee)
+
+                output.Add("toAmountFiat", fiatAmount)
+                If CoinTo.CoinCode = CoinCurrency.CoinCode Then
+                    output.Add("toAmount", amount)
+                Else
+                    output.Add("toAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fees.FiatReceivingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits))
+                End If
+                output.Add("toAmountFiatTotal", fiatAmount - fees.FiatReceivingFee)
+            End If
         End If
+
+
 
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
