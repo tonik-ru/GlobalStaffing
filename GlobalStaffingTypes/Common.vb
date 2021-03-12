@@ -414,7 +414,7 @@ Public Class Common
 
     Private Shared sharedLock As New Object
 
-    Private Shared vaultLock As New Threading.SemaphoreSlim(1, 1)
+    Private Shared vaultLock As New Threading.SemaphoreSlim(5, 5)
 
     Public Shared Async Function GetVaultStringAsync(keyID As String) As Task(Of String)
         Dim ret As String = ""

@@ -73,10 +73,10 @@ Public Class EthBase
 
         blockRemoveDates = New Dictionary(Of BigInteger, Date)
         blockDates = New Dictionary(Of BigInteger, Date)
-        _RecommendedGasPrice("safeLow") = 1000000000
-        _RecommendedGasPrice("average") = 3000000000
-        _RecommendedGasPrice("fast") = 7000000000
-        _RecommendedGasPrice("fastest") = 15000000000
+        _RecommendedGasPrice("safeLow") = 100000000000
+        _RecommendedGasPrice("average") = 125000000000
+        _RecommendedGasPrice("fast") = 200000000000
+        _RecommendedGasPrice("fastest") = 350000000000
         defaultGasSpeed = reader.GetValue("EthSelectGasPrice", GetType(String))
         LogTransactionsFromNode = reader.GetValue("LogTransactionsFromNode", GetType(Boolean))
         Nethereum.JsonRpc.Client.ClientBase.ConnectionTimeout = TimeSpan.FromSeconds(300)
@@ -726,6 +726,9 @@ Public Class EthBase
 
         Dim list As New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         For Each T In trList
+            If T.AbiType?.Name = "approve" Then
+                Continue For
+            End If
 
             Await Me.Log("GetAllTransactionsAsync").ConfigureAwait(False)
 
@@ -733,7 +736,6 @@ Public Class EthBase
             If rec.Status.Value.IsZero Then
                 Continue For
             End If
-
             Dim ev As New TransferEventDTO
             Dim log As New FilterLog
             ev.From = T.FromAddress.ToLower

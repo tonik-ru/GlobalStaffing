@@ -62,7 +62,7 @@ Public Class Notifications
         Return True
     End Function
 
-    Public Shared Function SendPaymentStatusNotification(ThemeURL As String, CustomerID As Integer, TransactionType As eTransactionType, ProfileID As Integer, FromGroupID As Integer, ToGroupID As Integer, Amount As String, Status As eTransactionStatus) As Boolean
+    Public Shared Function SendPaymentStatusNotification(ThemeURL As String, CustomerID As Integer, TransactionType As eTransactionType, ProfileID As Integer?, FromGroupID As Integer?, ToGroupID As Integer?, Amount As String, Status As eTransactionStatus) As Boolean
         If TransactionType = eTransactionType.ServiceReplenish Then
             If Status = eTransactionStatus.Complete Then
                 Return GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, "Fee Escrow Replenishment", FormatCurrency(Amount))
@@ -72,8 +72,8 @@ Public Class Notifications
                 Throw New Exception("not supported status notification")
             End If
         ElseIf TransactionType = eTransactionType.Transfer Then
-            Dim fromName = SessionBasket.Apps(CustomerID).Select("groupID = " & FromGroupID)("name").ToString
-            Dim toName = SessionBasket.Apps(CustomerID).Select("groupID = " & ToGroupID)("name").ToString
+            Dim fromName = SessionBasket.Apps(CustomerID).Select("groupID = " & If(FromGroupID.HasValue, FromGroupID, 0))(0)("name").ToString
+            Dim toName = SessionBasket.Apps(CustomerID).Select("groupID = " & If(ToGroupID.HasValue, ToGroupID, 0))(0)("name").ToString
 
             If Status = eTransactionStatus.Complete Then
                 Return GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, "From [" & fromName & "] To [" & toName & "]", FormatCurrency(Amount))
@@ -83,13 +83,15 @@ Public Class Notifications
                 Throw New Exception("not supported status notification")
             End If
         Else
-            Dim R = SessionBasket.ProfilesForCustomerAsync(CustomerID).GetAwaiter.GetResult().Tables(0).Select("id = " & ProfileID)
-            If Status = eTransactionStatus.Complete Then
-                Return GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, R("name").ToString, FormatCurrency(Amount))
-            ElseIf Status = eTransactionStatus.Cancelled Then
-                Return GlobalStaffing.Notifications.SendPaymentCancelNotification(ThemeURL, CustomerID, R("name").ToString, FormatCurrency(Amount))
-            Else
-                Throw New Exception("not supported status notification")
+            Dim rows = SessionBasket.ProfilesForCustomerAsync(CustomerID).GetAwaiter.GetResult().Tables(0).Select("id = " & If(ProfileID.HasValue, ProfileID, 0))
+            If rows.Count > 0 Then
+                If Status = eTransactionStatus.Complete Then
+                    Return GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, rows(0)("name").ToString, FormatCurrency(Amount))
+                ElseIf Status = eTransactionStatus.Cancelled Then
+                    Return GlobalStaffing.Notifications.SendPaymentCancelNotification(ThemeURL, CustomerID, rows(0)("name").ToString, FormatCurrency(Amount))
+                Else
+                    Throw New Exception("not supported status notification")
+                End If
             End If
         End If
     End Function

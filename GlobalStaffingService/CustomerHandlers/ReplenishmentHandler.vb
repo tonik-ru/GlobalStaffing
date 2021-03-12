@@ -179,7 +179,7 @@ Public Class ReplenishmentHandler
 
                     Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(result.TxID, ethcoin).ConfigureAwait(False)
                     Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
-                    If gasUsedFiat <> 0 Then
+                    If gasUsedFiat <> 0 AndAlso detail IsNot Nothing Then
                         Await PendingTransactionHandler.InsertTransactionFeeAsync(detail.customerID, T.id, 0, -gasUsedFiat, -gasUsedFiat, GlobalStaffing.eTransactrionFeeType.Gas, result.TxID, 0, 0).ConfigureAwait(False)
                     End If
 

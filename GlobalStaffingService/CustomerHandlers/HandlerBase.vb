@@ -58,7 +58,7 @@ Public MustInherit Class HandlerBase
 
                 ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
                 ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
-                ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(3).Columns("customerID")))
+                ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
 
                 Dim tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(T, x))
                 Await Task.WhenAll(tasks).ConfigureAwait(False)

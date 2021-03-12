@@ -50,6 +50,10 @@ Public Class IncomingTransactionHandler
         Dim endblock As ULong = 0
         Dim coin As CryptoCoin = Coins.FirstOrDefault()
         Dim AddressList = Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse x.typeID = GlobalStaffing.eAccountType.StorageWallet).Select(Function(y) y.address)
+
+        Dim ethReplAddr As String = Nothing
+        Dim refAddr As String = Nothing
+
         While endblock < lastBlockRead
 
             If lastBlockRead - startBlock > 999 Then
@@ -89,17 +93,15 @@ Public Class IncomingTransactionHandler
 
             Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).ToList ' filter out transactions which mined after lastblockread
 
-            Dim ethReplAddr As String = Nothing
-            Dim refAddr As String = Nothing
-            If Not String.IsNullOrEmpty(PendingTransactionHandler.EthReplenishment.PrivateKey) Then
-                ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
-            End If
-            If Not String.IsNullOrEmpty(RefundWalletPrivateKey) Then
-                refAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(RefundWalletPrivateKey, ReplenishmentHandler.ethcoin).ToLower
-            End If
             If trList IsNot Nothing AndAlso trList.Count > 0 Then
-
                 For Each T In trList.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower)
+                    If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(PendingTransactionHandler.EthReplenishment.PrivateKey)) Then
+                        ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+                    End If
+                    If refAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(RefundWalletPrivateKey)) Then
+                        refAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(RefundWalletPrivateKey, ReplenishmentHandler.ethcoin).ToLower
+                    End If
+
                     Dim pList As New List(Of SqlParameter)
                     If Service1.isPaused(CustomerID) Then Return Nothing
                     If T.Amount = 0 Then
@@ -111,6 +113,10 @@ Public Class IncomingTransactionHandler
                     If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
 
                     If Not String.IsNullOrEmpty(refAddr) AndAlso refAddr = T.From.ToLower Then Continue For
+
+                    Dim toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = T.Coin.CoinCode.ToLower)
+                    If toWallet Is Nothing Then Continue For
+
 
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim fromAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)
