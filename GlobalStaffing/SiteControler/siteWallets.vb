@@ -79,7 +79,7 @@ Public Class siteWallets
         rows = SessionBasket.Profiles.Select("name='" & defaultProfile & "'")
 
         If rows.Count > 0 Then
-            Return New DestinationProfile(rows(0), Nothing)
+            Return New DestinationProfile(rows(0))
         Else
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim App As DataRow = SessionBasket.Apps.Select("id = " & WalletTo.AppID)(0)
@@ -170,7 +170,7 @@ Public Class siteWallets
 
             SessionBasket.Profiles = Nothing
             rows = SessionBasket.Profiles.Select("id=" & ID)
-            Return New DestinationProfile(rows(0), Nothing)
+            Return New DestinationProfile(rows(0))
         End If
     End Function
 
@@ -1032,7 +1032,7 @@ Public Class siteWallets
                     If WalletTo IsNot Nothing AndAlso (WalletFrom.CoinCode <> WalletTo.CoinCode OrElse WalletTo.Type = eAccountType.Exchange) Then
                         errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
                     ElseIf ReqParams("hProfileID") <> "" Then
-                        Dim Profile As DestinationProfile = SessionBasket.Profiles.Select("id=" & ReqParams("hProfileID")).Select(Function(x) New DestinationProfile(x, Nothing))(0)
+                        Dim Profile As DestinationProfile = SessionBasket.Profiles.Select("id=" & ReqParams("hProfileID")).Select(Function(x) New DestinationProfile(x))(0)
                         If ReservePoolMgr.ReserveType(Profile.Type, eTransactionType.Vendor, Profile.toAddress, WalletFrom.CoinCode, CoinCurrency.CoinCode, Profile.Anonymous, Profile.withdrawExchangeID) <> ReservePoolMgr.eReserveType.NoReserve Then
                             errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
                         End If

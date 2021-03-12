@@ -2234,9 +2234,9 @@ Public Class SessionBasket
             Dim Profile As DestinationProfile
 
             If HttpContext.Current IsNot Nothing Then
-                Profile = SessionBasket.Profiles.Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x, Nothing))(0)
+                Profile = SessionBasket.Profiles.Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))(0)
             Else
-                Profile = SessionBasket.ProfilesForCustomerAsync(Customer.ID).GetAwaiter.GetResult.Tables(0).Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x, Nothing))(0)
+                Profile = SessionBasket.ProfilesForCustomerAsync(Customer.ID).GetAwaiter.GetResult.Tables(0).Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))(0)
             End If
 
             splits = Profile.exchangeSplit

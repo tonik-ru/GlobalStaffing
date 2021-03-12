@@ -75,7 +75,7 @@ Public Class PendingTransactionHandler
                 Dim walletsInProgress As New HashSet(Of String)
 
                 Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
-                Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x, Nothing)).ToList
+                Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
 
                 Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.bbBurn)}).ConfigureAwait(False)
                 DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))

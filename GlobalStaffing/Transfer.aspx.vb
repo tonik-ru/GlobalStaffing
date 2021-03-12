@@ -323,7 +323,7 @@ Public Class Transfer
 
 
             For Each R As DataRow In rows.Take(6)
-                Dim Profile As New DestinationProfile(R, SessionBasket.Addresses)
+                Dim Profile As New DestinationProfile(R)
                 If rows.Count <= 6 OrElse Profile.lastTransaction > DateTime.MinValue Then
                     payeesHTMLRecent.Append(ProfileBox(Profile, True))
                     recentCount += 1
@@ -332,11 +332,11 @@ Public Class Transfer
 
             If rows.Count > 6 Then
                 Dim prevLetter As String = ""
-                For Each R As DataRow In rows.OrderBy(Function(x) x.Item("name").ToString)
-                    Dim Profile As New DestinationProfile(R, SessionBasket.Addresses)
+                For Each R As DataRow In rows.OrderBy(Function(x) If(x.Item("AddressName").ToString <> "", x.Item("AddressName").ToString, x.Item("name").ToString))
+                    Dim Profile As New DestinationProfile(R)
 
-                    If prevLetter.ToLower <> Left(Profile.Name, 1).ToLower Then
-                        prevLetter = Left(Profile.Name, 1).ToUpper
+                    If prevLetter.ToLower <> Left(Profile.AddressName, 1).ToLower Then
+                        prevLetter = Left(Profile.AddressName, 1).ToUpper
                         payeesHTMLAZ.Append("<span class='col col-12 payeeGroupL'>" & prevLetter & "</span>")
                     End If
                     payeesHTMLAZ.Append(ProfileBox(Profile, False))
@@ -393,7 +393,7 @@ Public Class Transfer
             colClass = "col col-12"
         End If
 
-        Dim name As String = Profile.Name.Replace("[", "").Replace("(", "").Replace("'", "").Replace("-", "")
+        Dim name As String = Profile.AddressName.Replace("[", "").Replace("]", "").Replace("(", "").Replace(")", "").Replace("'", "").Replace("-", "")
         Dim desc As String = Left(Profile.description, 25)
         Dim wallet As String = Profile.toAddress
         Dim coin As String = "--"
@@ -450,6 +450,11 @@ Public Class Transfer
         payeesHTML.Append("<div class='gsContextMenu hasTitle fr cn' onclick='gsContextMenu(this,event)'>")
         payeesHTML.Append("<div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         payeesHTML.Append(" <span class='gs_cm_title'>" & name & "</span>")
+        If Profile.AddressName <> Profile.Name Then
+            payeesHTML.Append("<span Class='gs_cm_ni pb_c_lastp'>" & Profile.Name & "</span>")
+        Else
+            payeesHTML.Append("<span Class='gs_cm_ni pb_c_lastp'>&nbsp;</span>")
+        End If
         If Profile.lastTransaction > DateTime.MinValue Then
             payeesHTML.Append("<span class='gs_cm_ni pb_c_lastp'>" & label & " " & FormatCurrency(Profile.lastAmount) & "&nbsp;&nbsp;<i>" & Common.DateText(Profile.lastTransaction, 0) & "</i></span>")
         End If
@@ -483,7 +488,13 @@ Public Class Transfer
         payeesHTML.Append("<div></div>")
         payeesHTML.Append("</div>") 'end payee_circle
 
-        payeesHTML.Append("      <span class='gcname mw100 overflow-h'>" & Profile.Name & "</span>")
+        payeesHTML.Append("<span class='gcname mw100 overflow-h'>" & Profile.AddressName & "</span>")
+        If Profile.AddressName <> Profile.Name Then
+            payeesHTML.Append("<span Class='payee-desc mdn'>" & Profile.Name & "</span>")
+        Else
+            payeesHTML.Append("<span Class='payee-desc mdn'>&nbsp;</span>")
+        End If
+
 
         If desc = "" Then
             'desc = Profile.toCoinCode

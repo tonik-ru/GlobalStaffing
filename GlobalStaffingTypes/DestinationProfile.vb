@@ -3,7 +3,7 @@ Imports GlobalStaffingCrypto
 Imports VaultClient
 
 Public Class DestinationProfile
-    Public Sub New(R As DataRow, AddressDT As DataTable)
+    Public Sub New(R As DataRow)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         Name = GlobalStaffing.Common.ConvertString(R("name"))
 
@@ -32,23 +32,14 @@ Public Class DestinationProfile
         PreferredNetwork = Common.ConvertString(R("preferredNetwork"))
         lastTransaction = GlobalStaffing.Common.ConvertDate(R("lastTransaction"))
         lastAmount = GlobalStaffing.Common.ConvertDecimal(R("lastAmount"))
+        AddressName = R("addressName").ToString
+        PublicAddressName = R("publicAddressName").ToString
 
         Dim rows = R.GetChildRows("bankSettings")
         If rows IsNot Nothing AndAlso rows.Count > 0 AndAlso withdrawBankID = "" Then
             BankSettings = New BankSettings(rows(0))
             'Dim row = rows.FirstOrDefault(Function(x) GlobalStaffing.Common.ConvertInteger(x("id")) = withdrawBankID)
             'If row IsNot Nothing Then BankSettings = New BankSettings(row)
-        End If
-
-        If AddressDT IsNot Nothing Then
-            rows = AddressDT.Select("id = " & addressID)
-            If rows.Count > 0 Then
-                AddressName = rows(0)("name")
-            End If
-            rows = AddressDT.Select("id = " & publicAddressID)
-            If rows.Count > 0 Then
-                PublicAddressName = rows(0)("name")
-            End If
         End If
     End Sub
     Public Property ID As Integer

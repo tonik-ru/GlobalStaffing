@@ -115,7 +115,7 @@ Public Class siteTransfer
             errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = LabelMgr.GetText(LabelMgr.eType.Err, "profileRequired")})
         Else
             Dim ProfileRow As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
-            Dim Profile As DestinationProfile = New DestinationProfile(ProfileRow, Nothing)
+            Dim Profile As DestinationProfile = New DestinationProfile(ProfileRow)
             'If Profile("type") <> 1 AndAlso SessionBasket.Visitor.ActiveCustomer.ExchangeApiKey = "" AndAlso Common.ConvertBoolean(Profile("useIntermediate")) = False Then
             '    errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Exchange API key Is required or special transfer must be activated"})
             'End If
@@ -363,7 +363,7 @@ Public Class siteTransfer
             Dim params As List(Of SqlParameter)
 
             pRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
-            Profile = New DestinationProfile(pRow, Nothing)
+            Profile = New DestinationProfile(pRow)
 
             If T.FrequencyID > 0 Then
                 'create schedule
@@ -485,7 +485,7 @@ Public Class siteTransfer
         Dim errors As New List(Of DataItem)
 
         Dim profileRow As DataRow = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
-        Dim Profile As DestinationProfile = New DestinationProfile(profileRow, Nothing)
+        Dim Profile As DestinationProfile = New DestinationProfile(profileRow)
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim toAddress As String = ""
         Dim CoinCurrency = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
@@ -1305,7 +1305,7 @@ Public Class siteTransfer
         Dim html As New StringBuilder
 
         Dim pRow As DataRow = SessionBasket.Profiles.Select("id = " & ID)(0)
-        Dim Profile As DestinationProfile = New DestinationProfile(pRow, Nothing)
+        Dim Profile As DestinationProfile = New DestinationProfile(pRow)
 
         'If errors = "" Then
         '    html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")

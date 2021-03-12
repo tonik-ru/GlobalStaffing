@@ -309,7 +309,7 @@ Public Class siteGiftCards
         rows = SessionBasket.Profiles.Select("name='" & defaultProfile & "'")
 
         If rows.Count > 0 Then
-            Return New DestinationProfile(rows(0), Nothing)
+            Return New DestinationProfile(rows(0))
         Else
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -399,7 +399,7 @@ Public Class siteGiftCards
 
             SessionBasket.Profiles = Nothing
             rows = SessionBasket.Profiles.Select("id=" & ID)
-            Return New DestinationProfile(rows(0), Nothing)
+            Return New DestinationProfile(rows(0))
         End If
     End Function
 

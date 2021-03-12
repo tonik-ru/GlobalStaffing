@@ -101,7 +101,7 @@ Public Class siteProfiles
             pRow = DT.NewRow
             newRow = True
         End If
-        Profile = New DestinationProfile(pRow, Nothing)
+        Profile = New DestinationProfile(pRow)
 
         Dim html As New StringBuilder
 
@@ -443,7 +443,7 @@ Public Class siteProfiles
             pRow = DT.NewRow
             newRow = True
         End If
-        Profile = New DestinationProfile(pRow, Nothing)
+        Profile = New DestinationProfile(pRow)
 
 
         Dim html As New StringBuilder
