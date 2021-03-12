@@ -9,7 +9,7 @@ GO
 --	ALTER TABLE customerApp ADD lastBlockBB bigint null
 --GO
 if not exists (select top 1 1 from sys.all_columns where object_id=object_id('walletBlocks') and name = 'blockchain')
-	ALTER TABLE walletBlocks ADD blockchain nvarchar(50) NULL
+	ALTER TABLE walletBlocks ADD blockchain nvarchar(10) NULL
 GO
 if not exists(select top 1 1 from walletBlocks where blockchain is not null)
 	update walletBlocks set blockchain='ETH', storageLastBlock = 9029510;
@@ -20,7 +20,7 @@ if exists(select top 1 1 from sys.all_columns where object_id=object_id('walletB
 	ALTER TABLE walletBlocks DROP COLUMN IF EXISTS refundWalletBTCLastBlock;
 GO
 if not exists (select top 1 1 from sys.columns where object_id=object_id('etherToken') and name='bbContractAddress')
-	ALTER TABLE dbo.etherToken ADD bbContractAddress nvarchar(128) NULL, bbCoinCode nvarchar(50)
+	ALTER TABLE dbo.etherToken ADD bbContractAddress nvarchar(128) NULL, bbCoinCode nvarchar(10)
 GO
 /* To prevent any potential data loss issues, you should review this script in detail before running it outside the context of the database designer.*/
 BEGIN TRANSACTION
@@ -45,7 +45,7 @@ GO
 CREATE TABLE dbo.Tmp_walletBlocks
 	(
 	customerID int NOT NULL,
-	blockchain nvarchar(50) NOT NULL,
+	blockchain nvarchar(10) NOT NULL,
 	tempWalletLastBlock bigint NULL,
 	refundWalletLastBlock bigint NULL,
 	archiveLastBlock bigint NULL,
