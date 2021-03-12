@@ -192,10 +192,13 @@ Public Class IncomingTransactionHandler
             End If
             Dim pLst As New List(Of SqlParameter)
             pLst.Add(New SqlParameter("@id", CustomerID))
+            pLst.Add(New SqlParameter("@storageLastBlock", CLng(endblock)))
             If sameBlockchainCoins(0).isEthBlockchain Then
-                pLst.Add(New SqlParameter("@lastBlock", CLng(endblock)))
-            Else
-                pLst.Add(New SqlParameter("@lastBlockBB", CLng(endblock)))
+                pLst.Add(New SqlParameter("@blockchain", "ETH"))
+            ElseIf sameBlockchainCoins(0).isbbEthBlockchain Then
+                pLst.Add(New SqlParameter("@blockchain", "BBETH"))
+            ElseIf sameBlockchainCoins(0).isBtcBlockchain Then
+                pLst.Add(New SqlParameter("@blockchain", "BTC"))
             End If
             Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pLst.ToArray()).ConfigureAwait(False)
 

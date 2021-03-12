@@ -30,6 +30,14 @@ Public Class Common
         End If
     End Function
 
+    Public Shared Function ConvertULong(ByVal DBField As Object) As ULong
+        If DBField Is Nothing OrElse DBField Is System.DBNull.Value OrElse DBField.ToString = "0" OrElse DBField.ToString = "" Then
+            Return 0
+        Else
+            Return DBField
+        End If
+    End Function
+
     Public Shared Function ConvertShort(ByVal DBField As Object) As Short
         If DBField Is Nothing OrElse DBField Is System.DBNull.Value OrElse DBField.ToString = "0" OrElse DBField.ToString = "" Then
             Return 0

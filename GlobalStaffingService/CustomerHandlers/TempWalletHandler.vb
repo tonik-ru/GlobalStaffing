@@ -145,11 +145,13 @@ Public Class TempWalletHandler
                         TempWalletLastBlock = CULng(trList.Max(Function(x) x.BlockNumber))
                         pList.Clear()
                         pList.Add(New SqlParameter("@id", CustomerID))
+                        pList.Add(New SqlParameter("@blockchain", "ETH"))
                         pList.Add(New SqlParameter("@tempWalletLastBlock", CLng(TempWalletLastBlock)))
                         Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
                     Else
                         Dim pList As New List(Of SqlParameter)
                         pList.Add(New SqlParameter("@id", CustomerID))
+                        pList.Add(New SqlParameter("@blockchain", "ETH"))
                         pList.Add(New SqlParameter("@tempWalletLastBlock", CLng(lastBlockRead)))
                         Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
                     End If

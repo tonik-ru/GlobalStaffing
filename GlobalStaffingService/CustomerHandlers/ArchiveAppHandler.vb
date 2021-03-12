@@ -169,6 +169,7 @@ Public Class ArchiveAppHandler
 
                 params.Clear()
                 params.Add(New SqlParameter("@id", CustomerID))
+                params.Add(New SqlParameter("@blockchain", "ETH"))
                 params.Add(New SqlParameter("@archiveLastBlock", CLng(aLastBlock)))
                 Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", params.ToArray()).ConfigureAwait(False)
 

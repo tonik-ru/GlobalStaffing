@@ -22,6 +22,8 @@ Public Class StorageWalletBalanceHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
+            Return
+
             Dim refreshNeeded As Boolean = False
 
             Await StrictNodeAccessLimit.WaitAsync().ConfigureAwait(False)
