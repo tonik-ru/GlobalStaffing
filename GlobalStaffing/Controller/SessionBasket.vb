@@ -746,9 +746,14 @@ Public Class SessionBasket
             Return New WalletBalance
         End If
 
-        If CoinCode = "" Then
-            Dim W As Account = CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.Address.ToLower = WalletAddress.ToLower)
-            CoinCode = W.CoinCode
+        Dim W As Account = Nothing
+        Dim Customer As Customer = Nothing
+        If Web.HttpContext.Current IsNot Nothing Then 'website
+            Customer = CurrentVisitor.ActiveCustomer
+            W = Customer.Accounts.FirstOrDefault(Function(x) x.Address.ToLower = WalletAddress.ToLower)
+            If CoinCode = "" Then
+                CoinCode = W.CoinCode
+            End If
         End If
 
         Dim key As String = "AvailableFunds" & CustomerID & "-" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
@@ -794,6 +799,9 @@ Public Class SessionBasket
                                                         }
                     End Using
 
+                    If W IsNot Nothing AndAlso Item.availableCoin > 0 AndAlso Item.availableFiat = 0 Then
+                        Item.availableFiat = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(Item.CoinCode, Customer.fiatCode, Item.availableCoin)).GetAwaiter.GetResult())
+                    End If
                     cache.Insert(key, Item, New CreatePolicy(3, True), True, False)
 
                 Catch ex As Exception

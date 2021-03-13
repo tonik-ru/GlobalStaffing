@@ -374,7 +374,7 @@ Public Class Common
                     ElseIf range.TotalMinutes > 1 Then
                         Return CInt(range.TotalMinutes) & " min ago"
                     Else
-                        Return CInt(range.TotalMinutes) & " few sec ago"
+                        Return " few sec ago"
                     End If
                 End If
             Else

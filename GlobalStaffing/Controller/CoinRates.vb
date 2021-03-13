@@ -140,6 +140,9 @@ Public Class CoinRates
         If toCoinCode.ToLower = "bbusdc" Then toCoinCode = "USDC"
         If toCoinCode.ToLower = "bbusdt" Then toCoinCode = "USDT"
 
+        If fromCoinCode.ToLower = "usd" Then fromCoinCode = "usdc"
+        If toCoinCode.ToLower = "usd" Then toCoinCode = "usdc"
+
         If fromCoinCode.ToLower = toCoinCode.ToLower Then Return fromAmount
 
         If fromCoinCode.ToLower = "usd" AndAlso toCoinCode.ToLower = "usdc" OrElse

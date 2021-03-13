@@ -14,7 +14,7 @@ Public Class ReserveHandler
     Private Shared Coins As List(Of CryptoCoin)
 
     Protected Overrides Async Function RunAsync() As Task
-        'Return
+        Return
 
 
         Try
