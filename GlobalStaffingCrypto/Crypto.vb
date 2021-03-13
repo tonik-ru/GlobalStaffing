@@ -17,14 +17,14 @@ Public Class Crypto
         End If
         cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isbbEthBlockchain))
         If cList.Count > 0 Then
-            Dim lst = Await bbEth.GetTransactionHistoryAsync(incomingAddress, cList, startDate, endDate).ConfigureAwait(False)
+            Dim lst = Await bbEth.GetTransactionHistoryAsync({incomingAddress}.ToList, cList, startDate, endDate).ConfigureAwait(False)
             If lst?.Count > 0 Then
                 teList.AddRange(lst)
             End If
         End If
         cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isEthBlockchain))
         If cList.Count > 0 Then
-            Dim lst = Await Eth.GetTransactionHistoryAsync(incomingAddress, cList, startDate, endDate).ConfigureAwait(False)
+            Dim lst = Await Eth.GetTransactionHistoryAsync({incomingAddress}.ToList, cList, startDate, endDate).ConfigureAwait(False)
             If lst?.Count > 0 Then
                 teList.AddRange(lst)
             End If

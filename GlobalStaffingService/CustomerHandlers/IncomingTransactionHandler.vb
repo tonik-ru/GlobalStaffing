@@ -94,10 +94,11 @@ Public Class IncomingTransactionHandler
             Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).ToList ' filter out transactions which mined after lastblockread
 
             If trList IsNot Nothing AndAlso trList.Count > 0 Then
-                For Each T In trList.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower)
-                    If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(PendingTransactionHandler.EthReplenishment.PrivateKey)) Then
-                        ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
-                    End If
+                Dim list = trList.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower)
+                For Each T In list
+                    'If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(PendingTransactionHandler.EthReplenishment.PrivateKey)) Then
+                    '    ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+                    'End If
                     If refAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(RefundWalletPrivateKey)) Then
                         refAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(RefundWalletPrivateKey, ReplenishmentHandler.ethcoin).ToLower
                     End If
@@ -110,7 +111,7 @@ Public Class IncomingTransactionHandler
                         Continue For
                     End If
 
-                    If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
+                    'If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
 
                     If Not String.IsNullOrEmpty(refAddr) AndAlso refAddr = T.From.ToLower Then Continue For
 
@@ -131,6 +132,7 @@ Public Class IncomingTransactionHandler
                     'pList.Add(New SqlParameter("@type", 1))
                     pList.Add(New SqlParameter("@txID", T.TxID))
                     pList.Add(New SqlParameter("@confirmStatus", 2))
+                    pList.Add(New SqlParameter("@createDate", T.BlockDate))
                     pList.Add(New SqlParameter("@confirmDate", Now)) 'TODO get latest block date (ask Nick)
                     'pList.Add(New SqlParameter("@createBy", 0))
                     'pList.Add(New SqlParameter("@notes", -1))
@@ -207,7 +209,6 @@ Public Class IncomingTransactionHandler
                 pLst.Add(New SqlParameter("@blockchain", "BTC"))
             End If
             Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pLst.ToArray()).ConfigureAwait(False)
-
             startBlock = endblock + 1
         End While
         Return endblock

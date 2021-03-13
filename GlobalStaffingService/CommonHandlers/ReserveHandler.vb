@@ -14,7 +14,7 @@ Public Class ReserveHandler
     Private Shared Coins As List(Of CryptoCoin)
 
     Protected Overrides Async Function RunAsync() As Task
-        Return
+        'Return
 
 
         Try
@@ -114,9 +114,15 @@ Public Class ReserveHandler
         Dim rows As DataRow() = DT.Select("id=" & ProfileID)
         Dim Profile = New DestinationProfile(rows(0))
 
+        Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = Account.CoinCode.ToLower)
+        Dim bal As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Account.Address, coin).ConfigureAwait(False))
+        bal = bal / CDec(Math.Pow(10, coin.Decimals))
+
+        If AmountFiat > bal Then
+            Return False
+        End If
         Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, EthReplenishment, Account.Address, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Account.CoinCode, "", True).ConfigureAwait(False)
 
-        Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = Account.CoinCode.ToLower)
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@id", -1))
         pList.Add(New SqlParameter("@customerID", _MasterCustomer.ID))
