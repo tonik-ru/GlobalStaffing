@@ -1,0 +1,184 @@
+﻿Imports System.Configuration
+Imports System.Data.SqlClient
+Imports GlobalStaffing
+Imports GlobalStaffingCrypto
+Imports Nethereum.Hex.HexConvertors.Extensions
+Imports Nethereum.Hex.HexTypes
+
+
+Public Class Form1
+    Property CN As SqlConnection
+    Private dateFormatter As IFormatProvider = System.Globalization.CultureInfo.CurrentUICulture
+    Private IntProfiles As List(Of IntermediateProfile)
+
+    Private Sub btnCheckLedger_Click(sender As Object, e As EventArgs) Handles btnCheckLedger.Click
+        If bw_CheckLedger.IsBusy = False Then
+            bw_CheckLedger.RunWorkerAsync()
+        End If
+    End Sub
+
+    Private Sub Report(item As ReportItem)
+        bw_CheckLedger.ReportProgress(0, item)
+    End Sub
+
+    Private Sub Report(text As String)
+        Dim item As New ReportItem(text)
+        bw_CheckLedger.ReportProgress(0, item)
+    End Sub
+
+    Private Async Function CheckLedger() As Task
+        Report("Check Ledger started")
+        CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Await GetIntermediateProfiles(CN).ConfigureAwait(False)
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@getAll", 1))
+        params.Add(New SqlParameter("@includeBalances", 1))
+        Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", params.ToArray).ConfigureAwait(False)
+        DS.Relations.Add(New DataRelation("CustomerCoins", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("customerID")))
+        DS.Relations.Add(New DataRelation("CustomerAccounts", DS.Tables(0).Columns("id"), DS.Tables(2).Columns("customerID")))
+        DS.Relations.Add(New DataRelation("LastBlocks", DS.Tables(0).Columns("id"), DS.Tables(4).Columns("customerID")))
+        For Each R As DataRow In DS.Tables(0).Rows
+            Await CheckLedger(New GlobalStaffing.Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts")), R).ConfigureAwait(False)
+        Next
+        Report("Check Ledger ended")
+    End Function
+
+    Private Async Function GetIntermediateProfiles(CN As SqlConnection) As Task
+        Report("Get intermediate profiles")
+        Dim dt = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "select id, entryWallet, entryWalletBTC, privateKeyID, privateKeyIDBTC, intermediateSegmentID from intermediateProfile where entryWallet is not null or entryWalletBTC is not null", Nothing, False).ConfigureAwait(False)
+        IntProfiles = dt.Select().Select(Function(x) New IntermediateProfile() With {
+            .ID = GlobalStaffing.Common.ConvertInteger(x("id")),
+            .entryWallet = GlobalStaffing.Common.ConvertString(x("entryWallet")),
+            .entryWalletBTC = GlobalStaffing.Common.ConvertString(x("entryWalletBTC")),
+            .privateKeyID = GlobalStaffing.Common.ConvertString(x("privateKeyID")),
+            .privateKeyIDBTC = GlobalStaffing.Common.ConvertString(x("privateKeyIDBTC"))
+                                         }).ToList
+    End Function
+
+    Private Async Function CheckLedger(C As GlobalStaffing.Customer, R As DataRow) As Task
+        Report("Customer " & C.Name & " ID: " & C.ID)
+        Dim ds = GlobalStaffing.SessionBasket.Plaids(C.ID)
+        Dim Plaids = ds.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
+        Dim PlaidTokens = ds.Tables(0).Select.Select(Function(x) New PlaidToken(x, Plaids)).ToList()
+        Dim Apps = GlobalStaffing.SessionBasket.Apps(C.ID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
+        Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb")}).ToList()
+        Dim Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).Where(Function(x) x.typeID = eAccountType.IncomeWallet OrElse x.typeID = eAccountType.StorageWallet).ToList()
+
+        Report(Wallets.Count & " wallets found")
+
+        For Each W In Wallets
+            Await CheckLedger(C, Coins, W)
+        Next
+    End Function
+
+    Private Async Function CheckLedger(C As Customer, Coins As List(Of CryptoCoin), W As CustomerAccount) As Task
+        Report("Checking wallet " & W.address)
+        Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
+        Dim trList = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({W.address}, {coin}.ToList, #1/1/2018#).ConfigureAwait(False)
+        Report(vbTab & "got " & trList.Count & " transactions from blockchain")
+        Dim IncomeList = trList.Where(Function(x) x.To.ToLower <> x.From.ToLower AndAlso x.To.ToLower = W.address.ToLower).ToList
+        Dim SpentList = trList.Where(Function(x) x.To.ToLower <> x.From.ToLower AndAlso x.From.ToLower = W.address.ToLower).ToList
+        Report(vbTab & IncomeList.Count & " income transactions and " & SpentList.Count & " spending transactions")
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", C.ID))
+        params.Add(New SqlParameter("@address", W.address))
+
+        Dim dtTrans = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "select * from transactions where customerID=@customerID and (fromWallet=@address or toWallet=@address)", params.ToArray, False).ConfigureAwait(False)
+        Dim Trans = dtTrans.Select.Select(Function(x) New Transaction(CN, x)).ToList
+        Report(vbTab & "got " & Trans.Count & " transactions from database")
+
+        Dim dtInt = Await DB.ExecuteTextDTAsync(CN, "select * from intermediateTransaction where customerid=@customerID", {New SqlParameter("@customerID", C.ID)}, False).ConfigureAwait(False)
+        Dim IntTrans = dtInt.Select.Select(Function(x) New IntermediateTransaction(x)).ToList
+        Report(vbTab & "got " & IntTrans.Count & " intermediate transactions from database")
+
+        For Each TE In IncomeList
+            Dim txID = TE.TxID.EnsureHexPrefix.ToLower
+            Dim T = Trans.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = txID)
+            If T Is Nothing Then
+                Report(vbTab & "Income transaction not found in database " & txID)
+            Else
+                Dim amount = TE.Amount / CDec(Math.Pow(10, coin.Decimals))
+                If T.toAmount <> amount Then
+                    Report(vbTab & "Income transaction has different amount in database " & txID & " database: " & T.toAmount & " blockchain: " & amount)
+                End If
+                If (coin.CoinCode.ToLower = "usdc" OrElse coin.CoinCode.ToLower = "usdt") AndAlso T.toAmountFiat <> amount Then
+                    Report(vbTab & "Income transaction has different FIAT amount in database " & txID & " database: " & T.toAmountFiat & " blockchain: " & amount)
+                End If
+            End If
+        Next
+        Dim TotalIncomeBlockchain = IncomeList.Sum(Function(x) x.Amount) / CDec(Math.Pow(10, coin.Decimals))
+        Dim TotalIncomeDatabase = Trans.Where(Function(x) Not String.IsNullOrEmpty(x.txID) AndAlso x.txID.ToLower <> "n/a" AndAlso x.toAddress.EnsureHexPrefix.ToLower = W.address.EnsureHexPrefix.ToLower AndAlso (x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Cancelled OrElse x.confirmStatus = eTransactionStatus.SentToDestination)).Sum(Function(x) x.toAmount)
+        Dim TotalIncomeFakeRefund = Trans.Where(Function(x) x.type = eTransactionType.Refund AndAlso x.txID.ToLower = "n/a" AndAlso x.toAddress.EnsureHexPrefix.ToLower = W.address.EnsureHexPrefix.ToLower AndAlso (x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Cancelled OrElse x.confirmStatus = eTransactionStatus.SentToDestination)).Sum(Function(x) x.toAmount)
+        If TotalIncomeBlockchain <> TotalIncomeDatabase Then
+            Report(vbTab & "Total income in blockchain: " & TotalIncomeBlockchain)
+            Report(vbTab & "Total income in database:   " & TotalIncomeDatabase & " + income in fake refunds: " & TotalIncomeFakeRefund)
+        End If
+
+        For Each TE In SpentList
+            Dim txID = TE.TxID.EnsureHexPrefix.ToLower
+            Dim T = Trans.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = txID)
+            Dim IT As IntermediateTransaction = Nothing
+            If T Is Nothing Then
+                IT = IntTrans.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = txID)
+                If IT IsNot Nothing Then
+                    T = Trans.FirstOrDefault(Function(x) x.id = IT.parentTransactionID)
+                    If T Is Nothing Then
+                        Report(vbTab & "Parent transaction not found for intermediate transaction " & IT.ID & " txID: " ^ txID)
+                    End If
+                End If
+            End If
+            If T Is Nothing AndAlso IT Is Nothing Then
+                Report(vbTab & "Spending transaction not found in database " & txID)
+            Else
+                Dim amount = TE.Amount / CDec(Math.Pow(10, coin.Decimals))
+                If IT IsNot Nothing Then
+                    If IT.amount <> amount Then
+                        Report(vbTab & "Spending transaction has different amount in database " & txID & " database(IT): " & IT.amount & " blockchain: " & amount)
+                    End If
+                Else
+                    If T.fromAmount <> amount Then
+                        Report(vbTab & "Spending transaction has different amount in database " & txID & " database: " & T.fromAmount & " blockchain: " & amount)
+                    End If
+                End If
+                If T IsNot Nothing Then
+                    If (coin.CoinCode.ToLower = "usdc" OrElse coin.CoinCode.ToLower = "usdt") AndAlso T.fromAmountFiat <> amount Then
+                        Report(vbTab & "Spending transaction has different FIAT amount in database " & txID & " database: " & T.fromAmountFiat & " blockchain: " & amount)
+                    End If
+                End If
+            End If
+        Next
+        Dim TotalSpentBlockchain = SpentList.Sum(Function(x) x.Amount) / CDec(Math.Pow(10, coin.Decimals))
+        Dim TotalSpentDatabase = Trans.Where(Function(x) Not String.IsNullOrEmpty(x.txID) AndAlso x.txID.ToLower <> "n/a" AndAlso x.fromAddress.EnsureHexPrefix.ToLower = W.address.EnsureHexPrefix.ToLower AndAlso (x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Cancelled OrElse x.confirmStatus = eTransactionStatus.SentToDestination)).Sum(Function(x) x.fromAmount)
+        Dim TotalSpentCancelled = Trans.Where(Function(x) (x.txID.ToLower = "n/a" OrElse String.IsNullOrEmpty(x.txID)) AndAlso x.fromAddress.EnsureHexPrefix.ToLower = W.address.EnsureHexPrefix.ToLower AndAlso (x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Cancelled OrElse x.confirmStatus = eTransactionStatus.SentToDestination)).Sum(Function(x) x.fromAmount)
+        If TotalSpentBlockchain <> TotalSpentDatabase Then
+            Report(vbTab & "Total spent in blockchain: " & TotalSpentBlockchain)
+            Report(vbTab & "Total spent in database:   " & TotalSpentDatabase & " + spent w/o txID: " & TotalSpentCancelled)
+        End If
+        Dim TotalBlockchain = TotalIncomeBlockchain - TotalSpentBlockchain
+        Dim TotalDatabase = TotalIncomeDatabase + TotalIncomeFakeRefund - TotalSpentDatabase - TotalSpentCancelled
+        If TotalBlockchain <> TotalDatabase Then
+            Report(vbTab & "Total blockchain: " & TotalBlockchain)
+            Report(vbTab & "Total database  : " & TotalDatabase)
+        End If
+    End Function
+
+    Private Sub bw_CheckLedger_DoWork(sender As Object, e As System.ComponentModel.DoWorkEventArgs) Handles bw_CheckLedger.DoWork
+        Dim tsk = Task.Run(AddressOf CheckLedger)
+        tsk.GetAwaiter().GetResult()
+    End Sub
+
+    Private Sub bw_CheckLedger_ProgressChanged(sender As Object, e As System.ComponentModel.ProgressChangedEventArgs) Handles bw_CheckLedger.ProgressChanged
+        Dim item As ReportItem = e.UserState
+        Dim line = item.Time.ToString(dateFormatter) & ": " & item.Text & vbCrLf
+        txtLog.AppendText(line)
+    End Sub
+
+    Private Sub bw_CheckLedger_RunWorkerCompleted(sender As Object, e As System.ComponentModel.RunWorkerCompletedEventArgs) Handles bw_CheckLedger.RunWorkerCompleted
+        If e.Error IsNot Nothing Then
+            txtLog.AppendText(e.Error.ToString & vbCrLf)
+        End If
+    End Sub
+End Class

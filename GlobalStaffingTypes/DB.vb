@@ -166,6 +166,41 @@ Public Class DB
         Throw New Exception("SqlError: " + text + " " + pText, err)
     End Function
 
+    Public Shared Async Function ExecuteTextDTAsync(CN As SqlConnection, text As String, params As SqlParameter(), Optional writeLog As Boolean = True) As Task(Of DataTable)
+        Dim err As Exception = Nothing
+        Try
+            Dim CM As New SqlCommand(text, CN)
+            CM.CommandType = CommandType.Text
+            If params IsNot Nothing Then CM.Parameters.AddRange(params)
+
+            Dim DA As New SqlDataAdapter(CM)
+            Dim DT As New DataTable
+            Await Task.Run(Sub()
+                               DA.Fill(DT)
+                               If writeLog Then
+                                   Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
+                                   logCM.CommandType = CommandType.StoredProcedure
+                                   logCM.Parameters.Add(New SqlParameter("@sql", text))
+                                   If params IsNot Nothing AndAlso params.Length > 0 Then
+                                       logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
+                                   End If
+                                   If CN.State = ConnectionState.Closed Then CN.Open()
+                                   logCM.ExecuteNonQuery()
+                               End If
+                           End Sub).ConfigureAwait(False)
+            CN.Close()
+
+            Return DT
+        Catch ex As Exception
+            err = ex
+        End Try
+        Dim pText As String = ""
+        If params IsNot Nothing AndAlso params.Length > 0 Then
+            pText = String.Join(",", params.Select(Function(x) ParamText(x)))
+        End If
+        Throw New Exception("SqlError: " + text + " " + pText, err)
+    End Function
+
     Public Shared Async Function ExecuteAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of Integer)
         Dim err As Exception = Nothing
         Try

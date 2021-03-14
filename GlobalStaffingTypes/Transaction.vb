@@ -50,7 +50,9 @@
         reserveAmount = Common.ConvertDecimal(R("reserveAmount"))
         estimateFee = Common.ConvertDecimal(R("estimateFee"))
         Network = Common.ConvertString(R("network"))
-        additionalReserve = Common.ConvertDecimal(R("additionalReserve"))
+        If R.Table.Columns.Contains("additionalReserve") Then
+            additionalReserve = Common.ConvertDecimal(R("additionalReserve"))
+        End If
         cancelBy = Common.ConvertDecimal(R("cancelBy"))
         lostTxID = GlobalStaffing.Common.ConvertString(R("lostTxID"))
         sendTxDate = GlobalStaffing.Common.ConvertDate(R("sendTxDate"))
