@@ -49,8 +49,8 @@ Public Class IncomingTransactionHandler
         If startBlock > lastBlockRead Then Return 0
         Dim endblock As ULong = 0
         Dim coin As CryptoCoin = Coins.FirstOrDefault()
-        Dim AddressList = Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse x.typeID = GlobalStaffing.eAccountType.StorageWallet).Select(Function(y) y.address)
-
+        Dim groupIDs = New HashSet(Of Integer)(Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse x.typeID = GlobalStaffing.eAccountType.StorageWallet).Select(Function(y) y.appGroupID))
+        Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.ID)).Select(Function(z) z.bankID)
         Dim ethReplAddr As String = Nothing
         Dim refAddr As String = Nothing
 
