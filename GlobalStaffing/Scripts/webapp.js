@@ -6280,6 +6280,9 @@ function hoverContextMenus() {
         } else {
             executeHoverContextMenu(event, t);
         }
+    })
+    .mouseleave(function(event) {
+        clearTimeout(hoverContextTmr);
     });
 }
 
