@@ -2998,9 +2998,9 @@ Public Class SessionBasket
             End If
         ElseIf confirmStatus = eTransactionStatus.AdminConfirmation Then
             If OutputText Then
-                Return "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Waiting Admin Confirmation") & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "</a>", "") & "</div>"
+                Return "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Waiting Admin Confirmation") & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"
             Else
-                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Waiting Admin Confirmation") & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "</a>", "") & "</div>"}
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Waiting Admin Confirmation") & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"}
             End If
         Else
             If OutputText Then
