@@ -6272,14 +6272,11 @@ function executeHoverContextMenu(event, el) {
 function hoverContextMenus() {
     $("*[data-hover]").hover(function (event) {
         let t = $(this);
-        if (t.hasClass('userHdr_switch') || t.closest('.userHdr_switch').length > 0) {
-            clearTimeout(hoverContextTmr);
-            hoverContextTmr = setTimeout(function() {
-                executeHoverContextMenu(event, t);
-            }, 250);     
-        } else {
+        const timeout = (t.hasClass('userHdr_switch') || t.closest('.userHdr_switch').length > 0) ? 250 : 0;
+        clearTimeout(hoverContextTmr);
+        hoverContextTmr = setTimeout(function() {
             executeHoverContextMenu(event, t);
-        }
+        }, timeout);     
     })
     .mouseleave(function(event) {
         clearTimeout(hoverContextTmr);
