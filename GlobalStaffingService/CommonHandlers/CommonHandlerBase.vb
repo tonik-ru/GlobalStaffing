@@ -8,6 +8,7 @@ Public MustInherit Class CommonHandlerBase
     End Function
 
     Public Shared Async Function RunAsync(T As Type) As Task
+        If ExitRequested Then Return
         Dim period As Long = (Stopwatch.Frequency * 15L)
         Dim startTime As TimeSpan? = Nothing
         Dim type As String = T.FullName
@@ -51,6 +52,7 @@ Public MustInherit Class CommonHandlerBase
     End Sub
 
     Protected MustOverride Async Function RunAsync() As Task
+    Public Shared ExitRequested As Boolean
 
     Property CN As SqlConnection
     Property CoinList As List(Of GlobalStaffingCrypto.CryptoCoin)

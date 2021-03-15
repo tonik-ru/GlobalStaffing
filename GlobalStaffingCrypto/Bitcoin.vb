@@ -339,7 +339,7 @@ Public Class Bitcoin
         Return ret
     End Function
 
-    Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue) As Task(Of List(Of TransferEvent))
+    Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
         If coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "btc") Is Nothing Then Return New List(Of TransferEvent)()
 
         'Dim json As String = Await LoadTxs(incomingAddress, 0).ConfigureAwait(False)

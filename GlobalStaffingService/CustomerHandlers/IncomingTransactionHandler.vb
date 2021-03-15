@@ -54,14 +54,14 @@ Public Class IncomingTransactionHandler
         Dim ethReplAddr As String = Nothing
         Dim refAddr As String = Nothing
 
-        While endblock < lastBlockRead
+        While endblock < lastBlockRead And Not ExitRequested
 
             If lastBlockRead - startBlock > 999 Then
                 endblock = startBlock + 999
             Else
                 endblock = lastBlockRead
             End If
-            Dim trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(AddressList, sameBlockchainCoins, StartDate.ToUniversalTime, startBlock, endblock).ConfigureAwait(False)
+            Dim trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(AddressList, sameBlockchainCoins, StartDate.ToUniversalTime, startBlock, endblock, getOutgoing:=False).ConfigureAwait(False)
             For Each T In trans.Where(Function(x) x.To.ToLower = IncomingAddress.ToLower AndAlso x.From.ToLower <> IncomingAddress.ToLower AndAlso x.Coin.CoinCode.ToLower = "eth")
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@customerID", CustomerID))

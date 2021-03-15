@@ -34,6 +34,8 @@ Public Class Service1
 
     Protected Overrides Sub OnStart(ByVal args() As String)
         ExitRequested = False
+        HandlerBase.ExitRequested = False
+        CommonHandlerBase.ExitRequested = False
 
         Dim f = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors) As Boolean
                     Return True
@@ -47,6 +49,8 @@ Public Class Service1
     Protected Overrides Sub OnStop()
         mainTimer.Stop()
         ExitRequested = True
+        HandlerBase.ExitRequested = True
+        CommonHandlerBase.ExitRequested = True
     End Sub
 
     Private Sub mainTimer_Elapsed(sender As Object, e As Timers.ElapsedEventArgs) Handles mainTimer.Elapsed

@@ -13,12 +13,15 @@ Public MustInherit Class HandlerBase
         Await RunAsync(GetType(T)).ConfigureAwait(False)
     End Function
 
+    Public Shared ExitRequested As Boolean
+
     Protected Shared runLock As New Threading.SemaphoreSlim(1, 1)
 
     Private Shared HandlerLockLock As New Threading.SemaphoreSlim(1, 1)
     Private Shared HandlerLock As New Dictionary(Of Integer, Threading.SemaphoreSlim)
 
     Public Shared Async Function RunAsync(T As Type, Optional CustomerID As Integer = 0) As Task
+        If ExitRequested Then Return
         Dim period As Long = (Stopwatch.Frequency * 15L)
         Dim startTime As TimeSpan? = Nothing
         Dim type As String = T.FullName

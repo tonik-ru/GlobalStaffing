@@ -103,26 +103,26 @@ Public Class Crypto
         Return Await client.GetBurnTokensTaskResultAsync(task).ConfigureAwait(False)
     End Function
 
-    Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue) As Task(Of List(Of TransferEvent))
+    Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
         Dim teList As New List(Of TransferEvent)
         Dim cList As List(Of CryptoCoin)
         cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isBtcBlockchain))
         If cList.Count > 0 Then
-            Dim lst = Await Bitcoin.GetAllTransactionsAsync(AddressList, coins, startDate, startBlock, endBlock).ConfigureAwait(False)
+            Dim lst = Await Bitcoin.GetAllTransactionsAsync(AddressList, coins, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
             If lst?.Count > 0 Then
                 teList.AddRange(lst)
             End If
         End If
         cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isbbEthBlockchain))
         If cList.Count > 0 Then
-            Dim lst = Await bbEth.GetAllTransactionsAsync(AddressList, cList, startDate, startBlock, endBlock).ConfigureAwait(False) ' TODO: add GetAllTransactionsAsync code for bbEth to get bb specific transactions
+            Dim lst = Await bbEth.GetAllTransactionsAsync(AddressList, cList, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False) ' TODO: add GetAllTransactionsAsync code for bbEth to get bb specific transactions
             If lst?.Count > 0 Then
                 teList.AddRange(lst)
             End If
         End If
         cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isEthBlockchain))
         If cList.Count > 0 Then
-            Dim lst = Await Eth.GetAllTransactionsAsync(AddressList, cList, startDate, startBlock, endBlock).ConfigureAwait(False)
+            Dim lst = Await Eth.GetAllTransactionsAsync(AddressList, cList, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
             If lst?.Count > 0 Then
                 teList.AddRange(lst)
             End If

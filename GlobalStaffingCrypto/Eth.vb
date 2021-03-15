@@ -346,7 +346,7 @@ Public Class EthBase
         Return TransferEvents
     End Function
 
-    Public Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue) As Task(Of List(Of TransferEvent))
+    Public Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
 
         Dim TransferEvents As New List(Of TransferEvent)
         'Dim account = New Account(privateKey)
@@ -358,7 +358,7 @@ Public Class EthBase
 
         Dim endBlk = If(endBlock < startBlock OrElse endBlock = ULong.MaxValue, Await GetLastBlock().ConfigureAwait(False), endBlock)
 
-        Dim tasks = coins.Select(Function(x) GetTransactionsForCoinAsync(AddressList, x, startBlk, endBlk))
+        Dim tasks = coins.Select(Function(x) GetTransactionsForCoinAsync(AddressList, x, startBlk, endBlk, getIncoming, getOutgoing))
         Dim results = Await Task.WhenAll(tasks).ConfigureAwait(False)
         results.ToList.ForEach(Sub(x) TransferEvents.AddRange(x))
         Return TransferEvents
@@ -690,9 +690,9 @@ Public Class EthBase
 
     Protected Shared NodeTransactionLogSync As New SemaphoreSlim(1, 1)
 
-    Private Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), startblock As BigInteger, coin As CryptoCoin, web3 As Web3, endBlock As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
+    Private Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), startblock As BigInteger, coin As CryptoCoin, web3 As Web3, endBlock As BigInteger, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
-        Dim addresses = AddressList.Select(Function(x) Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(x))
+        Dim addresses = AddressList.Select(Function(x) Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(x).EnsureHexPrefix)
         Dim body = Newtonsoft.Json.JsonConvert.SerializeObject(New With {addresses})
         Dim coinContractAddress = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(coin.ContractAddress)
         Dim wc As New WebClient
@@ -727,6 +727,15 @@ Public Class EthBase
         Dim list As New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         For Each T In trList
             If T.AbiType?.Name = "approve" Then
+                Continue For
+            End If
+
+            If Not getIncoming AndAlso Not addresses.Contains(T.FromAddress.EnsureHexPrefix.ToLower) Then
+                'we don't need incoming and if FROM address doesn't contains in our address list this means this transaction was incoming and need to be filtered out
+                Continue For
+            End If
+            If Not getOutgoing AndAlso Not addresses.Contains(T.ToAddress.EnsureHexPrefix.ToLower) Then
+                'we don't need outgoing and if TO address doesn't contains in our address list this means this transaction was outgoing and need to be filtered out
                 Continue For
             End If
 
@@ -1097,7 +1106,7 @@ Public Class EthBase
         Return TransferEvents
     End Function
 
-    Public Async Function GetTransactionsForCoinAsync(AddressList As IEnumerable(Of String), coin As CryptoCoin, startBlock As BigInteger, endBlock As BigInteger) As Task(Of IEnumerable(Of TransferEvent))
+    Public Async Function GetTransactionsForCoinAsync(AddressList As IEnumerable(Of String), coin As CryptoCoin, startBlock As BigInteger, endBlock As BigInteger, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of IEnumerable(Of TransferEvent))
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of TransferEvent)
 
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
@@ -1109,7 +1118,7 @@ Public Class EthBase
         Dim TransferEvents As New List(Of TransferEvent)
 
         Dim changes As New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
-        Dim list As List(Of EventLog(Of TransferEventDTO)) = Await GetAllTransactionsAsync(AddressList, startBlock, coin, web3, endBlock).ConfigureAwait(False)
+        Dim list As List(Of EventLog(Of TransferEventDTO)) = Await GetAllTransactionsAsync(AddressList, startBlock, coin, web3, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
         If list IsNot Nothing Then
             changes.AddRange(list)
         End If
