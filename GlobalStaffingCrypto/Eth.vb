@@ -730,11 +730,11 @@ Public Class EthBase
                 Continue For
             End If
 
-            If Not getIncoming AndAlso Not addresses.Contains(T.FromAddress.EnsureHexPrefix.ToLower) Then
+            If Not getIncoming AndAlso Not addresses.FirstOrDefault(Function(x) x.EnsureHexPrefix.ToLower = T.FromAddress.EnsureHexPrefix.ToLower) Is Nothing Then
                 'we don't need incoming and if FROM address doesn't contains in our address list this means this transaction was incoming and need to be filtered out
                 Continue For
             End If
-            If Not getOutgoing AndAlso Not addresses.Contains(T.ToAddress.EnsureHexPrefix.ToLower) Then
+            If Not getOutgoing AndAlso Not addresses.FirstOrDefault(Function(x) x.EnsureHexPrefix.ToLower = T.ToAddress.EnsureHexPrefix.ToLower) Is Nothing Then
                 'we don't need outgoing and if TO address doesn't contains in our address list this means this transaction was outgoing and need to be filtered out
                 Continue For
             End If

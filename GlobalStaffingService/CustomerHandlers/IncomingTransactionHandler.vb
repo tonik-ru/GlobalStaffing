@@ -50,7 +50,7 @@ Public Class IncomingTransactionHandler
         Dim endblock As ULong = 0
         Dim coin As CryptoCoin = Coins.FirstOrDefault()
         Dim groupIDs = New HashSet(Of Integer)(Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse x.typeID = GlobalStaffing.eAccountType.StorageWallet).Select(Function(y) y.appGroupID))
-        Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.ID)).Select(Function(z) z.bankID)
+        Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.groupID)).Select(Function(z) z.bankID).ToList
         Dim ethReplAddr As String = Nothing
         Dim refAddr As String = Nothing
 
@@ -94,7 +94,7 @@ Public Class IncomingTransactionHandler
             Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).ToList ' filter out transactions which mined after lastblockread
 
             If trList IsNot Nothing AndAlso trList.Count > 0 Then
-                Dim list = trList.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower)
+                Dim list = trList.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower).ToList
                 For Each T In list
                     'If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(PendingTransactionHandler.EthReplenishment.PrivateKey)) Then
                     '    ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
