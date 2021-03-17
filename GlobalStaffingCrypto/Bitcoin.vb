@@ -494,4 +494,9 @@ Public Class Bitcoin
         Dim tx = Await client.GetRawTransactionAsync(c.PrevOut.Hash).ConfigureAwait(False)
         Return tx.Outputs.AsCoins.ElementAt(c.PrevOut.N)
     End Function
+
+    Public Shared Async Function GetLastBlockAsync() As Task(Of ULong)
+        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
+        Return Await client.GetBlockCountAsync().ConfigureAwait(False)
+    End Function
 End Class

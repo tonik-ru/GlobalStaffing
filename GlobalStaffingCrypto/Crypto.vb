@@ -472,6 +472,8 @@ Public Class Crypto
             Return Await Eth.GetParityLastBlockAsync().ConfigureAwait(False)
         ElseIf coin.isbbEthBlockchain Then
             Return Await bbEth.GetParityLastBlockAsync().ConfigureAwait(False)
+        ElseIf coin.isBtcBlockchain Then
+            Return Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
         End If
         Return 0
     End Function

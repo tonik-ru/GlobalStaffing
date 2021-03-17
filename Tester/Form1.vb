@@ -49,7 +49,8 @@ Public Class Form1
                                                                              End Function
 
 
-
+        'Dim lb = Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
+        'lb.ToString()
         'Dim trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({"31qofbwUFXxuwzS3KsgeUjxW6s7dzdcabK", "1MDUoxL1bGvMxhuoDYx6i11ePytECAk9QK"}, {New CryptoCoin With {.CoinCode = "BTC", .Decimals = 8, .ContractAddress = ""}}.ToList, #1/1/2020#.ToUniversalTime).ConfigureAwait(False)
         'Debug.Write(trans.ToString)
         'Await tstVault().ConfigureAwait(False)
