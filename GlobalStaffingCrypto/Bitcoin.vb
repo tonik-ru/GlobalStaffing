@@ -350,14 +350,18 @@ Public Class Bitcoin
 
             Dim txs = DirectCast(Newtonsoft.Json.JsonConvert.DeserializeObject(json), Newtonsoft.Json.Linq.JArray)
             For Each tx In txs
+                If tx("mintHeight").ToObject(Of Integer) <= startBlock Then Continue For
+
 
                 Dim confirmations = height - tx("mintHeight").ToObject(Of Integer)
                 If confirmations = 0 Then Continue For
-                Dim rtx As RawTransactionInfo
+                Dim rtx As RawTransactionInfo = Nothing
 
                 Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
                     rtx = Await client.GetRawTransactionInfoAsync(uint256.Parse(tx("mintTxid").ToObject(Of String))).ConfigureAwait(False)
+                Catch ex As Exception
+                    Debug.Print(tx("mintTxid").ToString)
                 Finally
                     NodeAccessLimit.Release(1)
                 End Try

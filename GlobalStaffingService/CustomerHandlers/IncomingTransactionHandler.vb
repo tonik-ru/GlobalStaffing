@@ -65,9 +65,9 @@ Public Class IncomingTransactionHandler
         Dim ethReplAddr As String = Nothing
         Dim refAddr As String = Nothing
 
-        While endblock < lastBlockRead And Not ExitRequested
+        While endblock < lastBlockRead AndAlso Not ExitRequested AndAlso AddressList.Count > 0
 
-            If lastBlockRead - startBlock > 999 Then
+            If lastBlockRead - startBlock > 999 And coin.CoinCode <> "BTC" Then
                 endblock = startBlock + 999
             Else
                 endblock = lastBlockRead
@@ -103,10 +103,11 @@ Public Class IncomingTransactionHandler
             Next
 
             Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).ToList ' filter out transactions which mined after lastblockread
+            Dim refreshsubject As New HashSet(Of GlobalStaffing.CustomerAccount)
 
             If trList IsNot Nothing AndAlso trList.Count > 0 Then
-                Dim list = trList.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower).ToList
-                For Each T In list
+                'Dim list = trList.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower).ToList
+                For Each T In trList
                     'If ethReplAddr Is Nothing AndAlso (Not String.IsNullOrEmpty(PendingTransactionHandler.EthReplenishment.PrivateKey)) Then
                     '    ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
                     'End If
@@ -128,7 +129,9 @@ Public Class IncomingTransactionHandler
 
                     Dim toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = T.Coin.CoinCode.ToLower)
                     If toWallet Is Nothing Then Continue For
-
+                    If refreshsubject.Contains(toWallet) = False Then
+                        refreshsubject.Add(toWallet)
+                    End If
 
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim fromAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)
@@ -203,7 +206,7 @@ Public Class IncomingTransactionHandler
                     End If
                 Next
                 If trans.Count > 0 Then
-                    sameBlockchainCoins.ForEach(Sub(x) GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, IncomingAddress, x.CoinCode))
+                    refreshsubject.ToList.ForEach(Sub(x) GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, x.address, x.CoinCode))
                 End If
                 'startBlock = CULng(trans.Max(Function(x) x.BlockNumber))
             Else
