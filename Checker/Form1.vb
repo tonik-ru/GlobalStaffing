@@ -11,6 +11,8 @@ Public Class Form1
     Private dateFormatter As IFormatProvider = System.Globalization.CultureInfo.CurrentUICulture
     Private IntProfiles As List(Of IntermediateProfile)
 
+    Private bw As System.ComponentModel.BackgroundWorker
+
     Private Sub btnCheckLedger_Click(sender As Object, e As EventArgs) Handles btnCheckLedger.Click
         If bw_CheckLedger.IsBusy = False Then
             bw_CheckLedger.RunWorkerAsync()
@@ -18,13 +20,14 @@ Public Class Form1
     End Sub
 
     Private Sub Report(item As ReportItem)
-        bw_CheckLedger.ReportProgress(0, item)
+        bw.ReportProgress(0, item)
     End Sub
 
     Private Sub Report(text As String)
         Dim item As New ReportItem(text)
-        bw_CheckLedger.ReportProgress(0, item)
+        bw.ReportProgress(0, item)
     End Sub
+
 
     Private Async Function CheckLedger() As Task
         Report("Check Ledger started")
@@ -166,6 +169,7 @@ Public Class Form1
     End Function
 
     Private Sub bw_CheckLedger_DoWork(sender As Object, e As System.ComponentModel.DoWorkEventArgs) Handles bw_CheckLedger.DoWork
+        bw = sender
         Dim tsk = Task.Run(AddressOf CheckLedger)
         tsk.GetAwaiter().GetResult()
     End Sub
@@ -181,4 +185,100 @@ Public Class Form1
             txtLog.AppendText(e.Error.ToString & vbCrLf)
         End If
     End Sub
+
+    Private Sub btnAdjustLedger_Click(sender As Object, e As EventArgs) Handles btnAdjustLedger.Click
+        If bw_AdjustLedger.IsBusy = False Then
+            bw_AdjustLedger.RunWorkerAsync()
+        End If
+    End Sub
+
+    Private Sub bw_AdjustLedger_DoWork(sender As Object, e As System.ComponentModel.DoWorkEventArgs) Handles bw_AdjustLedger.DoWork
+        bw = sender
+        Dim tsk = Task.Run(AddressOf AdjustLedger)
+        tsk.GetAwaiter().GetResult()
+    End Sub
+
+    Private Sub bw_AdjustLedger_ProgressChanged(sender As Object, e As System.ComponentModel.ProgressChangedEventArgs) Handles bw_AdjustLedger.ProgressChanged
+        Dim item As ReportItem = e.UserState
+        Dim line = item.Time.ToString(dateFormatter) & ": " & item.Text & vbCrLf
+        txtLog.AppendText(line)
+    End Sub
+
+    Private Sub bw_AdjustLedger_RunWorkerCompleted(sender As Object, e As System.ComponentModel.RunWorkerCompletedEventArgs) Handles bw_AdjustLedger.RunWorkerCompleted
+        If e.Error IsNot Nothing Then
+            txtLog.AppendText(e.Error.ToString & vbCrLf)
+        End If
+    End Sub
+
+    Private Async Function AdjustLedger() As Task
+        CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim ds As DataSet
+        Dim CustomerID As Integer = 0
+
+        If CustomerID > 0 Then
+            ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@id", CustomerID)}).ConfigureAwait(False)
+        Else
+            ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)}).ConfigureAwait(False)
+        End If
+
+        ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+        ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
+        ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
+
+        For Each R As DataRow In ds.Tables(0).Rows
+            'customer loop
+            CustomerID = GlobalStaffing.Common.ConvertInteger(R("id"))
+            Dim Apps = GlobalStaffing.SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
+            Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb")}).ToList()
+            Dim Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, New List(Of PlaidAccount))).ToList()
+            Dim wList = Wallets.Where(Function(x) x.typeID = eAccountType.IncomeWallet OrElse x.typeID = eAccountType.StorageWallet).ToList
+            Report(CustomerID & ": " & GlobalStaffing.Common.ConvertString(R("name")))
+            Dim profileID As Integer = 0
+            For Each W In wList
+                'wallets loop
+                Dim pList As New List(Of SqlParameter)
+                pList.Add(New SqlParameter("@cid", CustomerID))
+                pList.Add(New SqlParameter("@a", W.address))
+                pList.Add(New SqlParameter("@u", 0))
+                pList.Add(New SqlParameter("@c", W.CoinCode))
+                Dim DT = Await DB.ExecuteTextDTAsync(CN, "SELECT * FROM ftAvailableBalanace (@cid,@a,@u,@c)", pList.ToArray, False).ConfigureAwait(False)
+                Dim dbAmount As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin"))
+                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
+                Dim bcAmount = Math.Round(CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals)), 2)
+                If dbAmount <> bcAmount Then
+                    If profileID = 0 Then
+                        DT = Await DB.ExecuteTextDTAsync(CN, "select top 1 id from destinationProfile where customerID=@cid and profileType =1 and incomingTransfer =1", {New SqlParameter("@cid", CustomerID)}, False)
+                        If DT.Rows.Count > 0 Then
+                            profileID = GlobalStaffing.Common.ConvertInteger(DT.Rows(0)("id"))
+                        End If
+                    End If
+                    Dim amount As Decimal = bcAmount - dbAmount
+                    Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, GlobalStaffing.Common.ConvertString(R("fiatCode")), amount).ConfigureAwait(False)
+                    Report(W.address & " DB: " & dbAmount & " BC: " & bcAmount & " Diff: " & dbAmount - bcAmount)
+                    pList.Clear()
+                    pList.Add(New SqlParameter("@id", -1))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@fromWallet", "n/a"))
+                    pList.Add(New SqlParameter("@toWallet", W.address))
+                    pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
+                    pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
+                    pList.Add(New SqlParameter("@fromAmount", amount))
+                    pList.Add(New SqlParameter("@toAmount", amount))
+                    pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
+                    pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
+                    pList.Add(New SqlParameter("@type", eTransactionType.Incoming))
+                    pList.Add(New SqlParameter("@confirmStatus", 2))
+                    pList.Add(New SqlParameter("@confirmDate", Now))
+                    pList.Add(New SqlParameter("@txID", "n/a"))
+                    pList.Add(New SqlParameter("@destinationProfileID", profileID))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    pList.Add(New SqlParameter("@createDate", #1/1/2019#))
+                    pList.Add(New SqlParameter("@notes", "ledger adjustment " & Today.ToShortDateString))
+                    Dim dsSave As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                End If
+            Next
+
+        Next
+
+    End Function
 End Class
