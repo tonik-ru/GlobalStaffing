@@ -23,9 +23,20 @@ Public Class IncomingTransactionHandler
             Dim sameBlockchainCoins = Coins.Where(Function(x) x.isEthBlockchain).ToList()
             Dim startBlock = LastBlock + 1
 
-            Dim pList As New List(Of SqlParameter)
             Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
             Dim blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead).ConfigureAwait(False)
+
+            '*******************************************
+            '* Get new transactions from BTC blockchain
+            '*******************************************
+
+            sameBlockchainCoins = Coins.Where(Function(x) x.isBtcBlockchain).ToList()
+            If sameBlockchainCoins.Count > 0 Then
+
+                startBlock = LastBlockBTC + 1
+                lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
+                blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead).ConfigureAwait(False)
+            End If
 
             '*******************************************
             '* Get new transactions from BB blockchain
@@ -48,8 +59,8 @@ Public Class IncomingTransactionHandler
     Private Async Function LookupNewIncomingTransactions(sameBlockchainCoins As List(Of CryptoCoin), startBlock As Decimal, lastBlockRead As ULong) As Task(Of ULong)
         If startBlock > lastBlockRead Then Return 0
         Dim endblock As ULong = 0
-        Dim coin As CryptoCoin = Coins.FirstOrDefault()
-        Dim groupIDs = New HashSet(Of Integer)(Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse x.typeID = GlobalStaffing.eAccountType.StorageWallet).Select(Function(y) y.appGroupID))
+        Dim coin As CryptoCoin = sameBlockchainCoins.FirstOrDefault()
+        Dim groupIDs = New HashSet(Of Integer)(Wallets.Where(Function(x) sameBlockchainCoins.Select(Function(y) y.CoinCode.ToLower).Contains(x.CoinCode.ToLower) AndAlso (x.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse x.typeID = GlobalStaffing.eAccountType.StorageWallet)).Select(Function(y) y.appGroupID))
         Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.groupID)).Select(Function(z) z.bankID).ToList
         Dim ethReplAddr As String = Nothing
         Dim refAddr As String = Nothing

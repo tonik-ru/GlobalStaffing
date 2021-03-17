@@ -17,8 +17,8 @@ Public Class Bitcoin
     Private Shared defaultFeeRate As String = "averageBTC"
     Private Shared _RecommendedFeeRate As New Dictionary(Of String, Decimal)
     Private Shared NodeAccessLimit As New SemaphoreSlim(10, 10)
-    Private Shared blockDates As Dictionary(Of BigInteger, DateTime)
-    Private Shared blockRemoveDates As Dictionary(Of BigInteger, DateTime)
+    Private Shared blockDates As New Dictionary(Of BigInteger, DateTime)
+    Private Shared blockRemoveDates As New Dictionary(Of BigInteger, DateTime)
     Private Shared ReadOnly ReferenceDate As Date
     Shared Property btccoin As New CryptoCoin With {.CoinCode = "BTC", .Decimals = 0, .ContractAddress = ""}
 
@@ -341,65 +341,43 @@ Public Class Bitcoin
 
     Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
         If coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "btc") Is Nothing Then Return New List(Of TransferEvent)()
+        Dim ret As New Dictionary(Of String, TransferEvent)
+        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
+        Dim height = Await client.GetBlockCountAsync().ConfigureAwait(False)
+        For Each incomingAddress In AddressList
 
-        'Dim json As String = Await LoadTxs(incomingAddress, 0).ConfigureAwait(False)
-        'Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
-        'Dim height = Await client.GetBlockCountAsync().ConfigureAwait(False)
+            Dim json As String = Await LoadTxs(incomingAddress, 0).ConfigureAwait(False)
 
-        'Dim txs = DirectCast(Newtonsoft.Json.JsonConvert.DeserializeObject(json), Newtonsoft.Json.Linq.JArray)
-        Dim ret As New List(Of TransferEvent)
-        'For Each tx In txs
+            Dim txs = DirectCast(Newtonsoft.Json.JsonConvert.DeserializeObject(json), Newtonsoft.Json.Linq.JArray)
+            For Each tx In txs
 
-        '    Dim confirmations = height - tx("mintHeight").ToObject(Of Integer)
-        '    If confirmations = 0 Then Continue For
-        '    Dim rtx As RawTransactionInfo
+                Dim confirmations = height - tx("mintHeight").ToObject(Of Integer)
+                If confirmations = 0 Then Continue For
+                Dim rtx As RawTransactionInfo
 
-        '    Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-        '    Try
-        '        rtx = Await client.GetRawTransactionInfoAsync(uint256.Parse(tx("mintTxid").ToObject(Of String))).ConfigureAwait(False)
-        '    Finally
-        '        NodeAccessLimit.Release(1)
-        '    End Try
-        '    Dim inputs = rtx.Transaction.Inputs.Select(Function(x) x.ScriptSig.GetSignerAddress(Network.Main)).Distinct.ToList
+                Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+                Try
+                    rtx = Await client.GetRawTransactionInfoAsync(uint256.Parse(tx("mintTxid").ToObject(Of String))).ConfigureAwait(False)
+                Finally
+                    NodeAccessLimit.Release(1)
+                End Try
+                Dim inputs = rtx.Transaction.Inputs.Select(Function(x) x.ScriptSig.GetSignerAddress(Network.Main)).Distinct.ToList
 
-        '    Dim vin = tx("vin").FirstOrDefault(Function(x) x("addr").ToObject(Of String) = incomingAddress)
-        '    If vin IsNot Nothing Then
-        '        Dim toAddresses As New HashSet(Of String)
-        '        tx("vout").ToList.ForEach(Sub(x) x("scriptPubKey")("addresses").Values(Of String).Where(Function(z) z <> incomingAddress).ToList.ForEach(Sub(y) toAddresses.Add(y)))
-        '        'If toAddresses.Count = 0 Then
-        '        '    toAddresses.Add(incomingAddress)
-        '        'End If
-        '        Dim te = New TransferEvent(btccoin, "") With {
-        '                .Amount = tx("vin").Where(Function(x) x("addr").ToObject(Of String) = incomingAddress).Sum(Function(y) y("value").ToObject(Of Decimal)) - tx("vout").Where(Function(x) x("scriptPubKey")("addresses").Values(Of String).Contains(incomingAddress)).Sum(Function(y) y("value").ToObject(Of Decimal)),
-        '                .BlockDate = ReferenceDate.AddSeconds(tx("blocktime").ToObject(Of Long)),
-        '                .BlockNumber = tx("blockheight").ToObject(Of Integer),
-        '                .Coin = btccoin,
-        '                .From = incomingAddress,
-        '                .[To] = String.Join(",", toAddresses),
-        '                .TxID = tx("txid").ToObject(Of String)
-        '            }
-        '        If te.BlockDate < startDate Then Exit For
-        '        ret.Add(te)
-        '    Else
-        '        Dim vout = tx("vout").FirstOrDefault(Function(x) x("scriptPubKey")("addresses").Values(Of String).Contains(incomingAddress))
-        '        If vout IsNot Nothing Then
-        '            Dim fromAddresses As New HashSet(Of String)
-        '            tx("vin").ToList.ForEach(Sub(x) fromAddresses.Add(x("addr")))
-        '            Dim te = New TransferEvent(btccoin, "") With {
-        '                .Amount = tx("vout").Where(Function(x) x("scriptPubKey")("addresses").Values(Of String).Contains(incomingAddress)).Sum(Function(y) y("value").ToObject(Of Decimal)),
-        '                .BlockDate = ReferenceDate.AddSeconds(tx("blocktime").ToObject(Of Long)),
-        '                .BlockNumber = tx("blockheight").ToObject(Of Integer),
-        '                .Coin = btccoin,
-        '                .From = String.Join(",", fromAddresses),
-        '                .[To] = incomingAddress,
-        '                .TxID = tx("txid").ToObject(Of String)
-        '            }
-        '            If te.BlockDate < startDate Then Exit For
-        '            ret.Add(te)
-        '        End If
-        '    End If
-        'Next
-        Return ret
+                Dim te = New TransferEvent(btccoin, "") With {
+                    .Amount = tx("value").ToObject(Of Decimal) / 100000000D,
+                    .BlockDate = Await GetBlockDateAsync(client, tx("mintHeight").ToObject(Of UInteger)).ConfigureAwait(False),
+                    .BlockNumber = tx("mintHeight").ToObject(Of Integer),
+                    .Coin = btccoin,
+                    .From = String.Join(",", inputs),
+                    .[To] = incomingAddress,
+                    .TxID = tx("mintTxid").ToObject(Of String)
+                }
+
+                If te.BlockDate < startDate Then Exit For
+                ret(te.TxID) = te
+            Next
+        Next
+        Return ret.Values.ToList
     End Function
 
     Private Shared Async Function FindCoin(client As RPCClient, prevOut As OutPoint) As Task(Of ICoin)

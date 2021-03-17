@@ -205,6 +205,7 @@ Public MustInherit Class HandlerBase
         Dim lbRows = R.GetChildRows("LastBlocks")
         LastBlock = Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("storageLastBlock"))
         LastBlockBB = Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "BBETH")?("storageLastBlock"))
+        LastBlockBTC = Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "BTC")?("storageLastBlock"))
         ArchiveLastBlock = Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("archiveLastBlock"))
         TempWalletLastBlock = Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("tempWalletLastBlock"))
         RefundWalletLastBlock = Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("refundWalletLastBlock"))
@@ -304,6 +305,7 @@ Public MustInherit Class HandlerBase
     Property StartDate As Date
     Property LastBlock As ULong
     Property LastBlockBB As ULong
+    Property LastBlockBTC As ULong
     Property apiKey As String
 
     Private secretKeyID As String

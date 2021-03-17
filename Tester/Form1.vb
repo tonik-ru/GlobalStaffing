@@ -48,7 +48,9 @@ Public Class Form1
                                                                                  Return False
                                                                              End Function
 
-        'Dim trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({"0x3fa2adc7f351f61df6e67896a3516e90b6f555cb"}, {New CryptoCoin With {.CoinCode = "USDC", .Decimals = 6, .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"}}.ToList, #1/1/2020#.ToUniversalTime, 0, 12030515).ConfigureAwait(False)
+
+
+        'Dim trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({"31qofbwUFXxuwzS3KsgeUjxW6s7dzdcabK", "1MDUoxL1bGvMxhuoDYx6i11ePytECAk9QK"}, {New CryptoCoin With {.CoinCode = "BTC", .Decimals = 8, .ContractAddress = ""}}.ToList, #1/1/2020#.ToUniversalTime).ConfigureAwait(False)
         'Debug.Write(trans.ToString)
         'Await tstVault().ConfigureAwait(False)
 

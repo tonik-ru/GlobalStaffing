@@ -2838,6 +2838,8 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
                     pList.Add(New SqlParameter("@fromAmountFiat", 0))
                     pList.Add(New SqlParameter("@toAmountFiat", 0))
+                    pList.Add(New SqlParameter("@fromAmount", 0))
+                    pList.Add(New SqlParameter("@toAmount", 0))
                     pList.Add(New SqlParameter("@confirmDate", Now))
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                     'TODO ask Nick if we need status cancelled notification here
