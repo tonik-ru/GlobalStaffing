@@ -244,7 +244,10 @@ Public Class Form1
                 Dim DT = Await DB.ExecuteTextDTAsync(CN, "SELECT * FROM ftAvailableBalanace (@cid,@a,@u,@c)", pList.ToArray, False).ConfigureAwait(False)
                 Dim dbAmount As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin"))
                 Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
-                Dim bcAmount = Math.Round(CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals)), 2)
+                Dim bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                If coin.isStableCoin Then
+                    bcAmount = Math.Round(bcAmount, 2)
+                End If
                 If dbAmount <> bcAmount Then
                     If profileID = 0 Then
                         DT = Await DB.ExecuteTextDTAsync(CN, "select top 1 id from destinationProfile where customerID=@cid and profileType =1 and incomingTransfer =1", {New SqlParameter("@cid", CustomerID)}, False)
