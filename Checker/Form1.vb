@@ -36,7 +36,7 @@ Public Class Form1
         Await GetIntermediateProfiles(CN).ConfigureAwait(False)
 
         Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@getAll", 1))
+        params.Add(New SqlParameter("@id", 85))
         params.Add(New SqlParameter("@includeBalances", 1))
         Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", params.ToArray).ConfigureAwait(False)
         DS.Relations.Add(New DataRelation("CustomerCoins", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("customerID")))
@@ -79,7 +79,7 @@ Public Class Form1
     Private Async Function CheckLedger(C As Customer, Coins As List(Of CryptoCoin), W As CustomerAccount) As Task
         Report("Checking wallet " & W.address)
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
-        Dim trList = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({W.address}, {coin}.ToList, #1/1/2018#).ConfigureAwait(False)
+        Dim trList = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({W.address}, {coin}.ToList, #1/1/2019#).ConfigureAwait(False)
         Report(vbTab & "got " & trList.Count & " transactions from blockchain")
         Dim IncomeList = trList.Where(Function(x) x.To.ToLower <> x.From.ToLower AndAlso x.To.ToLower = W.address.ToLower).ToList
         Dim SpentList = trList.Where(Function(x) x.To.ToLower <> x.From.ToLower AndAlso x.From.ToLower = W.address.ToLower).ToList
@@ -276,12 +276,12 @@ Public Class Form1
                     pList.Add(New SqlParameter("@destinationProfileID", profileID))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     pList.Add(New SqlParameter("@createDate", #1/1/2019#))
-                    pList.Add(New SqlParameter("@notes", "ledger adjustment " & Today.ToShortDateString))
+                    pList.Add(New SqlParameter("@notes", "auto ledger adjustment " & Today.ToShortDateString))
                     Dim dsSave As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                 End If
             Next
 
         Next
-
+        Report("completed.")
     End Function
 End Class

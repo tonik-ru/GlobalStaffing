@@ -2853,6 +2853,11 @@ Public Class PendingTransactionHandler
                 pList.Add(New SqlParameter("@confirmDate", Now))
                 pList.Add(New SqlParameter("@txID", te.TxID))
                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+                pList.Add(New SqlParameter("@fromAmount", amount))
+                pList.Add(New SqlParameter("@toAmount", amount))
+                pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
+                pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
+
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             End If
 
