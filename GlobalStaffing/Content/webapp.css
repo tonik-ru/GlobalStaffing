@@ -1537,7 +1537,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
    MOBILE ONLY
    ========================================================================== */
 @media (max-width: 767px) { html { overflow: auto; overflow-x: hidden !important; height: 100vh; height: -webkit-fill-available; }
-    body { height: 100vh; overflow-y:scroll; height: -webkit-fill-available; position: fixed;}
+    body { height: 100vh; overflow-y:scroll; height: -webkit-fill-available; }
     body.iphone { -webkit-overflow-scrolling: touch;}
     html.mBodyScroll, body.mBodyScroll { overflow-y: scroll !important; -webkit-overflow-scrolling:touch !important;}
     html.altStyle, body.altStyle { height: 100vh; height: -webkit-fill-available; overflow-y: auto !important; }
