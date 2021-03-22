@@ -363,7 +363,7 @@ Public Class SiteMaster
                 phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/webapp.js'></script>"))
                 If isMobile Then
                     phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/mFingerControl.js'></script>"))
-                    phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/inobounce.js'></script>"))
+                    'phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/inobounce.js'></script>"))
                 End If
             Else
                 phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=11.369'></script>"))
