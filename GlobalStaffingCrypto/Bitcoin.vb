@@ -354,7 +354,7 @@ Public Class Bitcoin
 
 
                 Dim confirmations = height - tx("mintHeight").ToObject(Of Integer)
-                If confirmations = 0 Then Continue For
+                'If confirmations = 0 Then Continue For
                 Dim rtx As RawTransactionInfo = Nothing
 
                 Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
