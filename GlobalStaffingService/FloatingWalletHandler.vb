@@ -50,6 +50,8 @@ Public Class FloatingWalletHandler
                                         pList.Add(New SqlParameter("@signerKeyID", wallet.EncodedKey))
                                         pList.Add(New SqlParameter("@bankID", contract))
                                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray()).ConfigureAwait(False)
+                                        SessionBasket.Apps(Wal.App.customerID) = Nothing
+
                                         Dim fromAddress As String = GlobalStaffingCrypto.Crypto.GetWalletAddress(Wal.PrivateKey, coin)
                                         Dim balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, coin).ConfigureAwait(False)
 
@@ -147,6 +149,10 @@ Public Class FloatingWalletHandler
                                 newApp.ID = DT.Rows(0)("id")
                                 newApps.Add(newApp)
                             Next
+
+                            If newApps.Count > 0 Then
+                                SessionBasket.Apps(CustomerID) = Nothing
+                            End If
 
                             For Each W In walletsToProcess
                                 If balances.ContainsKey(W.address) = False Then
@@ -248,9 +254,6 @@ Public Class FloatingWalletHandler
                                 End If
                             Next
 
-                            If newApps.Count > 0 Then
-                                SessionBasket.Apps(CustomerID) = Nothing
-                            End If
                         Finally
                             Service1.CustomerSetPause(CustomerID, False)
                         End Try

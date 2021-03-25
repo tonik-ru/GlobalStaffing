@@ -4,6 +4,7 @@
     End Sub
     Public Sub New(CN As SqlClient.SqlConnection, R As DataRow)
         id = GlobalStaffing.Common.ConvertInteger(R("id"))
+        CustomerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
         ScheduleID = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
         ParentTxID = GlobalStaffing.Common.ConvertInteger(R("parentTransactionID"))
         profileID = GlobalStaffing.Common.ConvertInteger(R("destinationProfileID"))
@@ -69,6 +70,7 @@
         Details = R.GetChildRows("Details").Select(Function(x) New TransactionDetail(R("customerID"), Me.transactionSpeed, x)).ToList
     End Sub
 
+    Public Property CustomerID As Integer
     Public Property id As Integer
     Public Property ScheduleID As Integer
     Public Property ParentTxID As Integer

@@ -15,6 +15,7 @@ Public Class Form1
 
     Private Sub btnCheckLedger_Click(sender As Object, e As EventArgs) Handles btnCheckLedger.Click
         If bw_CheckLedger.IsBusy = False Then
+            txtLog.Text = ""
             bw_CheckLedger.RunWorkerAsync()
         End If
     End Sub
@@ -186,8 +187,11 @@ Public Class Form1
         End If
     End Sub
 
+    Dim checkOnly As Boolean
     Private Sub btnAdjustLedger_Click(sender As Object, e As EventArgs) Handles btnAdjustLedger.Click
         If bw_AdjustLedger.IsBusy = False Then
+            checkOnly = chkAdjust.Checked
+            txtLog.Text = ""
             bw_AdjustLedger.RunWorkerAsync()
         End If
     End Sub
@@ -257,27 +261,30 @@ Public Class Form1
                     End If
                     Dim amount As Decimal = bcAmount - dbAmount
                     Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, GlobalStaffing.Common.ConvertString(R("fiatCode")), amount).ConfigureAwait(False)
-                    Report(W.address & " DB: " & dbAmount & " BC: " & bcAmount & " Diff: " & dbAmount - bcAmount)
-                    pList.Clear()
-                    pList.Add(New SqlParameter("@id", -1))
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@fromWallet", "n/a"))
-                    pList.Add(New SqlParameter("@toWallet", W.address))
-                    pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
-                    pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
-                    pList.Add(New SqlParameter("@fromAmount", amount))
-                    pList.Add(New SqlParameter("@toAmount", amount))
-                    pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
-                    pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
-                    pList.Add(New SqlParameter("@type", eTransactionType.Incoming))
-                    pList.Add(New SqlParameter("@confirmStatus", 2))
-                    pList.Add(New SqlParameter("@confirmDate", Now))
-                    pList.Add(New SqlParameter("@txID", "n/a"))
-                    pList.Add(New SqlParameter("@destinationProfileID", profileID))
-                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    pList.Add(New SqlParameter("@createDate", #1/1/2019#))
-                    pList.Add(New SqlParameter("@notes", "auto ledger adjustment " & Today.ToShortDateString))
-                    Dim dsSave As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                    Report("   " & W.address & " DB: " & dbAmount & " BC: " & bcAmount & " Diff: " & dbAmount - bcAmount)
+
+                    If Not checkOnly Then
+                        pList.Clear()
+                        pList.Add(New SqlParameter("@id", -1))
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                        pList.Add(New SqlParameter("@fromWallet", "n/a"))
+                        pList.Add(New SqlParameter("@toWallet", W.address))
+                        pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
+                        pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
+                        pList.Add(New SqlParameter("@fromAmount", amount))
+                        pList.Add(New SqlParameter("@toAmount", amount))
+                        pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
+                        pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
+                        pList.Add(New SqlParameter("@type", eTransactionType.Incoming))
+                        pList.Add(New SqlParameter("@confirmStatus", 2))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                        pList.Add(New SqlParameter("@txID", "n/a"))
+                        pList.Add(New SqlParameter("@destinationProfileID", profileID))
+                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                        pList.Add(New SqlParameter("@createDate", #1/1/2019#))
+                        pList.Add(New SqlParameter("@notes", "auto ledger adjustment " & Today.ToShortDateString))
+                        Dim dsSave As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                    End If
                 End If
             Next
 

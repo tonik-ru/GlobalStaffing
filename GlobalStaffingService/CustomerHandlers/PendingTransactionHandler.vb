@@ -310,7 +310,9 @@ Public Class PendingTransactionHandler
 
                 If String.IsNullOrEmpty(te.RawTx) Then
                     te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing)).ConfigureAwait(False)
-
+                    If amount <> te.Amount Then
+                        Throw New Exception("SendAsync - Amount: " & amount & " is not equal " & te.Amount)
+                    End If
                     Dim pDetail As New List(Of SqlParameter)
                     pDetail.Add(New SqlParameter("@transactionID", T.id))
                     If tiID > 0 Then pDetail.Add(New SqlParameter("@intermediateID", tiID))

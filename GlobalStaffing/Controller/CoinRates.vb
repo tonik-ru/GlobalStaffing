@@ -70,6 +70,7 @@ Public Class CoinRates
                             rate.Rate = value
                             rate.ExpirationTime = Stopwatch.GetTimestamp() + Stopwatch.Frequency * 91 ' rate expires in 91 second
                             C.Insert("Rate_" & Key, rate, New CreatePolicy(2, True), True, False)
+                            C.Insert("RateBackup_" & Key, rate, New CreatePolicy(5, True), True, False)
                         End If
                     End Using
                 Catch ex As Exception
@@ -80,6 +81,14 @@ Public Class CoinRates
             Catch ex As Soss.Client.ObjectExistsException
                 doPoll = True
             Catch ex As Exception
+                Try
+                    rate = CType(C.Retrieve("RateBackup_" & Key, False), CoinRates)
+                    If rate IsNot Nothing Then
+                        Return rate.Rate
+                    End If
+                Catch
+                End Try
+
                 Throw New Exception("Error getting coin rates", ex)
             End Try
             If doPoll Then rate = CType(Await SessionBasket.PollForCachedObjAsync("Rate_" & Key).ConfigureAwait(False), CoinRates)
