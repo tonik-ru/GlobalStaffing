@@ -32,10 +32,12 @@ Public Class SmsController
                 url = Split(request, "~")(1)
 
                 If reason = "transactionHold" Then
-                    Dim transactionID As Integer = Split(request, "~")(1)
+                    Dim transactionID As Integer = Split(request, "~")(2)
+                    Dim userID As Integer = Split(request, "~")(3)
+
                     Dim params As New List(Of SqlClient.SqlParameter)
                     params.Add(New SqlClient.SqlParameter("@transationID", transactionID))
-
+                    params.Add(New SqlClient.SqlParameter("@userID", userID))
                     If Body.ToLower.Trim = "yes" Or Body.ToLower.Trim = "y" Then
                         success = True
                         params.Add(New SqlClient.SqlParameter("@confirmed", 1))
@@ -46,7 +48,9 @@ Public Class SmsController
                     Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                     Dim dt As DataTable = DB.ExecuteDT(CN, "spProcessConfirmingTransaction", params.ToArray)
 
-                    If success AndAlso dt.Rows(0)("affected") > 0 Then
+                    If success AndAlso dt.Rows(0)("waiting") > 0 Then
+                        SessionBasket.CurrentTheme(url).SendSMS(from, "Thank you for confirmation. Waiting for other parties to confirm.")
+                    ElseIf success AndAlso dt.Rows(0)("affected") > 0 Then
                         SessionBasket.CurrentTheme(url).SendSMS(from, "Thank you for confirmation.")
                     Else
                         SessionBasket.CurrentTheme(url).SendSMS(from, "Response was not understood.")

@@ -1,0 +1,70 @@
+﻿<Serializable()>
+Public Class TransactionsApprovalRule
+    Public Property ID As Integer
+    Public Property Rule As ApprovalRule
+    Public Property ApproveBy1ID As Integer
+    Public Property ApproveBy1Date As DateTime
+    Public Property ApproveBy2ID As Integer
+    Public Property ApproveBy2Date As DateTime
+    Public Property ApproveBy3ID As Integer
+    Public Property ApproveBy3Date As DateTime
+    Public Property ApproveBy4ID As Integer
+    Public Property ApproveBy4Date As DateTime
+    Public Property ApproveBy5ID As Integer
+    Public Property ApproveBy5Date As DateTime
+
+    Public Sub New()
+        ID = -1
+    End Sub
+    Public Sub New(R As ApprovalRule)
+        ID = -1
+        Rule = R
+        ApproveBy1ID = Rule.ApproveBy1
+        ApproveBy2ID = Rule.ApproveBy2
+        ApproveBy3ID = Rule.ApproveBy3
+        ApproveBy4ID = Rule.ApproveBy4
+        ApproveBy5ID = Rule.ApproveBy5
+    End Sub
+
+    Public ReadOnly Property IsMasterWaiting As Boolean
+        Get
+            If ApproveBy1ID > 0 AndAlso ApproveBy1Date <= #1/1/2000# AndAlso ApproveBy1ID = SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID Then
+                Return True
+            Else
+                Return False
+            End If
+        End Get
+    End Property
+
+
+    Public ReadOnly Property NextMobile As String
+        Get
+            If Rule Is Nothing AndAlso ApproveBy1Date <= #1/1/2000# AndAlso ApproveBy1ID = SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID Then
+                Return SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
+            ElseIf Rule IsNot Nothing Then
+                If ApproveBy1Date <= #1/1/2000# Then Return Rule.ApproveBy1Mobile
+                If ApproveBy2ID > 0 AndAlso ApproveBy2Date <= #1/1/2000# Then Return Rule.ApproveBy2Mobile
+                If ApproveBy3ID > 0 AndAlso ApproveBy3Date <= #1/1/2000# Then Return Rule.ApproveBy3Mobile
+                If ApproveBy4ID > 0 AndAlso ApproveBy4Date <= #1/1/2000# Then Return Rule.ApproveBy4Mobile
+                If ApproveBy5ID > 0 AndAlso ApproveBy5Date <= #1/1/2000# Then Return Rule.ApproveBy5Mobile
+            End If
+
+            Return ""
+        End Get
+    End Property
+    Public ReadOnly Property NextUserID As String
+        Get
+            If Rule Is Nothing AndAlso ApproveBy1Date <= #1/1/2000# AndAlso ApproveBy1ID = SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID Then
+                Return ApproveBy1ID
+            ElseIf Rule IsNot Nothing Then
+                If ApproveBy1Date <= #1/1/2000# Then Return ApproveBy1ID
+                If ApproveBy2ID > 0 AndAlso ApproveBy2Date <= #1/1/2000# Then Return ApproveBy2ID
+                If ApproveBy3ID > 0 AndAlso ApproveBy3Date <= #1/1/2000# Then Return ApproveBy3ID
+                If ApproveBy4ID > 0 AndAlso ApproveBy4Date <= #1/1/2000# Then Return ApproveBy4ID
+                If ApproveBy5ID > 0 AndAlso ApproveBy5Date <= #1/1/2000# Then Return ApproveBy5ID
+            End If
+
+            Return ""
+        End Get
+    End Property
+End Class

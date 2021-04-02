@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -681,6 +678,7 @@
       <DependentUpon>Contact.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="Controller\ApprovalRule.vb" />
     <Compile Include="Controller\BitPayCard.vb" />
     <Compile Include="Controller\CoinRates.vb" />
     <Compile Include="Controller\DangerScore.vb" />
@@ -700,6 +698,7 @@
     <Compile Include="Controller\SmsController.vb" />
     <Compile Include="Controller\SumSubController.vb" />
     <Compile Include="Controller\Theme.vb" />
+    <Compile Include="Controller\TransactionsApprovalRule.vb" />
     <Compile Include="Controller\WalletBalance.vb" />
     <Compile Include="Controller\WalletPoolMgr.vb" />
     <Compile Include="Controls\SettingsSideMenu.ascx.designer.vb">

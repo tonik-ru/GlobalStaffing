@@ -215,27 +215,28 @@ Public Class Notifications
         Return True
     End Function
 
-    Public Shared Function SendPaymentNotification(Destination As String, Amount As String, TransactionID As Integer) As Boolean
-        Return SendPaymentNotification(Destination, Amount, TransactionID, "")
-    End Function
-    Public Shared Function SendPaymentNotification(Destination As String, Amount As String, TransactionID As Integer, ThemeURL As String) As Boolean
+    Public Shared Function SendPaymentNotification(Destination As String, Amount As String, TransactionID As Integer, ThemeURL As String, ApprovalRule As TransactionsApprovalRule) As Boolean
         Dim Theme As Theme = SessionBasket.CurrentTheme(ThemeURL)
         Dim Details As DataSet = SessionBasket.NotificationDetails(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
-        If SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS Then
-            Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
+        If ApprovalRule IsNot Nothing Then
+            Dim mobileNumber As String = ApprovalRule.NextMobile
+            If mobileNumber <> "" Then
+                If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) Then
+                    Dim rows = Details.Tables("sms").Select("phone = '" & mobileNumber & "'")
+                    Dim text As String
+                    If rows.Count = 0 OrElse rows(0)("accounts") <= 1 Then
+                        text = "Do you approve " & Amount & " transaction to " & Destination & " made by " & SessionBasket.CurrentVisitor.User.Username & " from your " & Theme.Name & " account?  Reply within 10 min: Yes / No"
+                    Else
+                        text = "Do you approve " & Amount & " transaction to " & Destination & " made by " & SessionBasket.CurrentVisitor.User.Username & " from your " & rows(0)("name") & " account?  Reply within 10 min: Yes / No"
+                    End If
 
-            Dim rows = Details.Tables("sms").Select("phone = '" & mobileNumber & "'")
-            Dim text As String
-            If rows.Count = 0 OrElse rows(0)("accounts") <= 1 Then
-                text = "Do you approve " & Amount & " transaction to " & Destination & " made by " & SessionBasket.CurrentVisitor.User.Username & " from your " & Theme.Name & " account?  Reply within 10 min: Yes / No"
-            Else
-                text = "Do you approve " & Amount & " transaction to " & Destination & " made by " & SessionBasket.CurrentVisitor.User.Username & " from your " & rows(0)("name") & " account?  Reply within 10 min: Yes / No"
+                    SessionBasket.SMSRequest(mobileNumber) = "transactionHold~" & Theme.URL & "~" & TransactionID & "~" & ApprovalRule.NextUserID
+
+                    Theme.SendSMS(mobileNumber, text)
+                End If
             End If
 
-            SessionBasket.SMSRequest(mobileNumber) = "transactionHold~" & TransactionID
-
-            Theme.SendSMS(mobileNumber, text)
             Return True
         End If
 

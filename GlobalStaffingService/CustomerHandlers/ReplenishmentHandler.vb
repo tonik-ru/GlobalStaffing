@@ -149,7 +149,7 @@ Public Class ReplenishmentHandler
             If originalToAddress.ToLower <> replenishment.FromAddress.ToLower Then
                 Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
                 fiatAmount = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, replBalance).ConfigureAwait(False)
-                If fiatAmount < 200 Then
+                If fiatAmount < If(replenishment.FromAddress.ToLower = PendingTransactionHandler.IntermediateReplenishment.FromAddress, 400, 200) Then
                     'Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need to replenish eth for replenishment source {replenishment.FromAddress}")
                     Throw New Exception($"Need to replenish eth for replenishment source {replenishment.FromAddress}")
                 End If

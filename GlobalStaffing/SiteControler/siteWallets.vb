@@ -419,15 +419,15 @@ Public Class siteWallets
             'End If
         End If
 
-        Dim holdPayment As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS
-        If errors.Count = 0 Then
-            If holdPayment Then
-                Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
-                If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
-                    errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "adminMustConfirm")})
-                End If
-            End If
-        End If
+        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Nothing, Profile.ID, 0, totalAmount)
+        'If errors.Count = 0 Then
+        '    If holdPayment Then
+        '        Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
+        '        If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
+        '            errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "adminMustConfirm")})
+        '        End If
+        '    End If
+        'End If
 
         If errors.Count = 0 Then
             Dim DT As DataTable
@@ -486,13 +486,20 @@ Public Class siteWallets
             params.Add(New SqlParameter("@fromAmount", totalAmount))
             params.Add(New SqlParameter("@toAmountFiat", totalAmount))
             params.Add(New SqlParameter("@toAmount", totalAmount))
-            params.Add(New SqlParameter("@confirmStatus", If(Not holdPayment, 1, -1)))
+            params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, 1, -1)))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", Val(Web.HttpContext.Current.Request.Params("cboSpeed"))))
-                params.Add(New SqlParameter("@estimateFee", fees))
+            params.Add(New SqlParameter("@estimateFee", fees))
 
-                params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
+            If holdPayment IsNot Nothing Then
+                If holdPayment.Rule IsNot Nothing Then
+                    params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
+                End If
+                params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1ID))
+            End If
+
+            params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
             params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
             DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
@@ -508,7 +515,7 @@ Public Class siteWallets
             PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
             PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
-            Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(totalAmount), transactionID)
+            Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(totalAmount), transactionID, "", holdPayment)
 
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -1175,6 +1182,8 @@ Public Class siteWallets
                 fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, amount).GetAwaiter.GetResult())
             End If
 
+            Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(WalletFrom, WalletTo, 0, 0, fiatAmount)
+
             'Select Case WalletFrom.Type
             '    Case eAccountType.IncomeWallet, eAccountType.StorageWallet
             '        Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(usdcAmount,
@@ -1316,11 +1325,16 @@ Public Class siteWallets
             params.Add(New SqlParameter("@toAmountFiat", fiatAmount))
             params.Add(New SqlParameter("@toCoinCode", toCoin))
 
-            params.Add(New SqlParameter("@confirmStatus", 1))
+            params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, 1, -1)))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", Val(ReqParams("cboSpeed"))))
-
+            If holdPayment IsNot Nothing Then
+                If holdPayment.Rule IsNot Nothing Then
+                    params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
+                End If
+                params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1ID))
+            End If
 
 
             Dim client As New ExchangeService.TokensExchangeServiceClient
@@ -1344,6 +1358,8 @@ Public Class siteWallets
             'End If
 
             SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
+
+            Notifications.SendPaymentNotification(WalletTo.Name, fiatAmount, transactionID, "", holdPayment)
         End If
 
         Return validateResponse

@@ -347,13 +347,13 @@ Public Class siteTransfer
             End If
         End If
 
-        Dim holdPayment As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS
-        If holdPayment Then
-            Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
-            If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "adminMustConfirm")})
-            End If
-        End If
+        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Nothing, T.ProfileID, 0, T.Amount)
+        'If holdPayment IsNot Nothing AndAlso holdPayment.IsMasterWaiting Then
+        '    Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
+        '    If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
+        '        errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "adminMustConfirm")})
+        '    End If
+        'End If
 
         If errors.Count = 0 Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -405,12 +405,19 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@fromAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.FromCoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, T.Amount).GetAwaiter.GetResult))
             params.Add(New SqlParameter("@toAmountFiat", T.Amount))
             params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(Profile.toCoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, T.Amount).GetAwaiter.GetResult))
-            params.Add(New SqlParameter("@confirmStatus", If(Not holdPayment, 1, -1)))
+            params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, 1, -1)))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
             params.Add(New SqlParameter("@estimateFee", T.EstimatedFees))
             params.Add(New SqlParameter("@network", Profile.PreferredNetwork))
+
+            If holdPayment IsNot Nothing Then
+                If holdPayment.Rule IsNot Nothing Then
+                    params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
+                End If
+                params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1ID))
+            End If
 
             If T.FeeType = eFeeType.GlossBased Then
                 params.Add(New SqlParameter("@fromAmountFixed", 1))
@@ -449,7 +456,7 @@ Public Class siteTransfer
             If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
             If T.SaleInvoice.Items.Count > 0 Then T.SaleInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
-            Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(T.Amount), transactionID)
+            Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(T.Amount), transactionID, "", holdPayment)
         End If
 
         If errors.Count = 0 Then
@@ -674,13 +681,13 @@ Public Class siteTransfer
             'End If
         End If
 
-        Dim holdPayment As Boolean = ActiveCustomer.ConfirmPaymentSMS
-        If holdPayment Then
-            Dim mobileNumber As String = SessionBasket.SMSNotifications(ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
-            If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "adminMustConfirm")})
-            End If
-        End If
+        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(WalletFrom, Nothing, Profile.ID, 0, fiatAmount)
+        'If holdPayment Then
+        '    Dim mobileNumber As String = SessionBasket.SMSNotifications(ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
+        '    If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
+        '        errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "adminMustConfirm")})
+        '    End If
+        'End If
 
         If errors.Count = 0 Then
             Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "quickPay", usdcAmount, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"))
@@ -835,7 +842,7 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@fromAmountFiat", fiatAmount))
             params.Add(New SqlParameter("@toAmountFiat", fiatAmount))
 
-            params.Add(New SqlParameter("@confirmStatus", If(Not holdPayment, 1, -1)))
+            params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, 1, -1)))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", Val(ReqParams("cboSpeed"))))
@@ -850,6 +857,13 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
             params.Add(New SqlParameter("@estimateFee", fees))
             params.Add(New SqlParameter("@network", network))
+
+            If holdPayment IsNot Nothing Then
+                If holdPayment.Rule IsNot Nothing Then
+                    params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
+                End If
+                params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1ID))
+            End If
 
             If ReqParams("txtInvoiceID") <> "" Then
                 'bitpay invoice
@@ -912,7 +926,7 @@ Public Class siteTransfer
                     SalesInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
                 End If
             End If
-            Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(fiatAmount), transactionID)
+            Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(fiatAmount), transactionID, "", holdPayment)
         End If
 
         If errors.Count = 0 Then

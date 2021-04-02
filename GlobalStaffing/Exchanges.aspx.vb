@@ -52,7 +52,7 @@ Public Class Exchanges
                         Dim apiKey As String = Split(idPair, "~")(0)
                         Dim asset As String = Split(idPair, "~")(1)
                         Dim coins As Integer = Request.Form("txt-" & idPair)
-                        If coins < 10 Then
+                        If (asset.ToLower = "usdc" OrElse asset.ToLower = "usdt") AndAlso coins < 10 Then
                             Master.ShowError("Minimum amount to withdraw is $10")
                             errors = True
                             Exit For

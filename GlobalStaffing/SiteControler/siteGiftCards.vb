@@ -544,13 +544,13 @@ Public Class siteGiftCards
             End If
         End If
 
-        Dim holdPayment As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.ConfirmPaymentSMS
-        If holdPayment Then
-            Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
-            If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
-                errors.Add(New DataItem With {.ID = "critical", .Value = "Admin must confirm previous transcation before new transaction can be initiated"})
-            End If
-        End If
+        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Nothing, 0, Profile.ID, ReqParams("txtAmount"))
+        'If holdPayment Then
+        '    Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
+        '    If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
+        '        errors.Add(New DataItem With {.ID = "critical", .Value = "Admin must confirm previous transcation before new transaction can be initiated"})
+        '    End If
+        'End If
 
         If errors.Count > 0 Then
             Dim resE As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
@@ -638,11 +638,16 @@ Public Class siteGiftCards
         params.Add(New SqlParameter("@toAmount", ReqParams("txtAmount")))
         params.Add(New SqlParameter("@toAmountFiat", ReqParams("txtAmount")))
         params.Add(New SqlParameter("@toAmountFixed", 1))
-        params.Add(New SqlParameter("@confirmStatus", If(Not holdPayment, 1, -1)))
+        params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, 1, -1)))
         params.Add(New SqlParameter("@confirmDate", Now))
         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
         params.Add(New SqlParameter("@transactionSpeeed", Val(ReqParams("cboSpeed"))))
-
+        If holdPayment IsNot Nothing Then
+            If holdPayment.Rule IsNot Nothing Then
+                params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
+            End If
+            params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1ID))
+        End If
         'If T.ReplenishAmount > 0 Then params.Add(New SqlParameter("@replenishAmountFiat", T.ReplenishAmount))  'REPLENISHMENT
 
 
@@ -675,7 +680,7 @@ Public Class siteGiftCards
             SalesInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
         End If
 
-        Notifications.SendPaymentNotification(Profile.toAddress, FormatCurrency(ReqParams("txtAmount")), transactionID)
+        Notifications.SendPaymentNotification(Profile.toAddress, FormatCurrency(ReqParams("txtAmount")), transactionID, "", holdPayment)
 
         SessionBasket.CurrentVisitor.ActiveCustomer.GiftCardCount += 1
         SessionBasket.CurrentVisitor.ActiveCustomer.GiftCardTotal += Val(ReqParams("txtAmount"))

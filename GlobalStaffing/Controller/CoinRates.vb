@@ -19,6 +19,9 @@ Public Class CoinRates
         CoinMarketCapApiKey = reader.GetValue("CoinMarketCapApiKey", GetType(String))
     End Sub
 
+    Public Overrides Function ToString() As String
+        Return Key & "-" & Rate
+    End Function
     Public Shared Function GetRateCoinMarketCap(FromCurrency As String, ToCurrency As String) As Decimal
         Return GetRateCoinMarketCapAsync(FromCurrency, ToCurrency).GetAwaiter().GetResult()
     End Function

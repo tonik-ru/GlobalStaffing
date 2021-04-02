@@ -3012,6 +3012,100 @@ Public Class SessionBasket
     End Function
 
 
+    Public Shared ReadOnly Property GetCustomerApprovalRule(CustomerID As Integer) As DataTable
+        Get
+            Dim key As String = "customerApprovalRule" & CustomerID
+
+            Dim output As DataTable
+
+            output = CType(Web.HttpContext.Current.Items(key), DataTable)
+            If output IsNot Nothing Then
+                Return output
+            End If
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), DataTable)
+
+            If output Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim params As New List(Of SqlParameter)
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            Dim Dt = DB.ExecuteDT(CN, "spGetCustomerApprovalRule", params.ToArray)
+                            Dt.RemotingFormat = SerializationFormat.Binary
+                            output = Dt
+                        End Using
+
+                        cache.Insert(key, output, New CreatePolicy(1400, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    output = CType(PollForCachedObj(key), DataTable)
+                Catch ex As Exception
+                    Throw New Exception("Error getting CustomerApprovalRule", ex)
+                End Try
+            End If
+
+            Web.HttpContext.Current.Items(key) = output
+            Return output
+        End Get
+    End Property
+
+    Public Shared Function CustomerApprovalRule(FromAccount As Account, ToAccount As Account, ToProfileID As Integer, ToGiftCardProfileID As Integer, AmountFiat As Decimal) As TransactionsApprovalRule
+        Dim U As User = Visitor.User
+        Dim C As Customer = Visitor.ActiveCustomer
+
+        Dim where As String = "(triggerBy is null or triggerBy = " & U.ID & ") and (fromAccountID is null or fromAccountID = " & FromAccount.ID & ")"
+        If ToProfileID > 0 Then
+            where &= " and (toProfile = 1 and (toProfileID is null or toProfile = " & ToProfileID & "))"
+        ElseIf ToAccount IsNot Nothing Then
+            where &= " and (toAccount = 1 and (toAccountID is null or toAccountID = " & ToAccount.ID & "))"
+        ElseIf ToGiftCardProfileID > 0 Then
+            where &= " and (toGiftCard = 1 and (toProfileID is null or toProfile = " & ToGiftCardProfileID & "))"
+        End If
+        Dim rows = GetCustomerApprovalRule(C.ID).Select(where, "approveBy5 desc, approveBy4 desc, approveBy3 desc, approveBy2 desc")
+        Dim rule As ApprovalRule = Nothing
+        If rows.Count > 0 Then
+            rule = New ApprovalRule(rows(0))
+            If rows(0)("amountFiat") = 0 OrElse AmountFiat > rows(0)("amountFiat") Then
+                'do nothing
+            Else
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@ruleID", rows(0)("id")))
+                Dim CN As SqlConnection = SessionBasket.CN
+                Dim DT As DataTable
+                Using CN
+                    DT = DB.ExecuteDT(CN, "spGetCustomerApprovalRuleSpent", params.ToArray)
+                End Using
+                If Val(DT.Rows(0)("spent").ToString) + AmountFiat > rows(0)("amountFiat") Then
+                    'do nothing
+                Else
+                    rule = Nothing
+                End If
+            End If
+        End If
+
+        If rule Is Nothing AndAlso C.ConfirmPaymentSMS = False Then
+            Return Nothing
+        ElseIf rule Is Nothing AndAlso C.ConfirmPaymentSMS Then
+            Dim R As New TransactionsApprovalRule
+            R.ApproveBy1ID = C.MasterUserID
+            Return R
+        ElseIf rule IsNot Nothing Then
+            Dim R As New TransactionsApprovalRule(rule)
+            Return R
+        Else
+            Return Nothing
+        End If
+    End Function
+
 
 
     Public Shared Property SystemState() As Customer.eActiveStatus

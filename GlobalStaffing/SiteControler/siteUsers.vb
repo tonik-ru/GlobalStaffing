@@ -848,6 +848,7 @@ Public Class siteUsers
         If DT.Rows.Count > 0 Then
             Dim u As New Dictionary(Of String, String)
             For Each R As DataRow In DT.Rows
+                u.Add("id", R("id").ToString)
                 u.Add("fname", R("fname").ToString)
                 u.Add("lname", R("lname").ToString)
                 u.Add("emailAddress", R("emailAddress").ToString)
@@ -856,6 +857,134 @@ Public Class siteUsers
                 output.Add(u)
             Next
         End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function TransactionApprovalRules(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim output As New List(Of Dictionary(Of String, Object))
+
+        For Each R In SessionBasket.GetCustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Rows.OfType(Of DataRow).Select(Function(x) New ApprovalRule(x))
+            Dim u As New Dictionary(Of String, Object)
+            Dim x As Dictionary(Of String, String)
+
+            u.Add("id", R.ID)
+            u.Add("CreateDate", R.CreateDate)
+            u.Add("CreateBy", R.CreateBy)
+
+            x = New Dictionary(Of String, String)
+            x.Add("id", R.TriggerBy)
+            x.Add("name", R.TriggerByName)
+            u.Add("TriggerBy", x)
+
+            x = New Dictionary(Of String, String)
+            x.Add("id", R.ApproveBy1)
+            x.Add("name", R.ApproveBy1Name)
+            u.Add("approveBy1", x)
+
+            x = New Dictionary(Of String, String)
+            x.Add("id", R.ApproveBy2)
+            x.Add("name", R.ApproveBy2Name)
+            u.Add("approveBy2", x)
+
+            x = New Dictionary(Of String, String)
+            x.Add("id", R.ApproveBy3)
+            x.Add("name", R.ApproveBy3Name)
+            u.Add("approveBy3", x)
+
+            x = New Dictionary(Of String, String)
+            x.Add("id", R.ApproveBy4)
+            x.Add("name", R.ApproveBy4Name)
+            u.Add("approveBy4", x)
+
+            x = New Dictionary(Of String, String)
+            x.Add("id", R.ApproveBy5)
+            x.Add("name", R.ApproveBy5Name)
+            u.Add("approveBy5", x)
+
+            x = New Dictionary(Of String, String)
+            x.Add("id", R.FromAccountID)
+            x.Add("name", R.FromAccountName)
+            u.Add("fromAccountID", x)
+
+            u.Add("isGiftCard", R.ToGiftCard)
+            u.Add("isProfile", R.ToProfile)
+            u.Add("isAccount", R.ToAccount)
+
+            x = New Dictionary(Of String, String)
+            x.Add("id", R.ToProfileID)
+            x.Add("name", R.ToProfileName)
+            u.Add("toProfile", x)
+
+            x = New Dictionary(Of String, String)
+            x.Add("id", R.ToAccountID)
+            x.Add("name", R.ToAccountName)
+            u.Add("toAccount", x)
+
+            u.Add("amountFiat", R.AmountFiat)
+            u.Add("dayInterval", R.DayInterval)
+
+            output.Add(u)
+        Next
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SaveCustomerApprovalRule(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", ReqParams("id")))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@triggerBy", ReqParams("triggerBy")))
+        params.Add(New SqlParameter("@approveBy1", ReqParams("approveBy1")))
+        If ReqParams("approveBy1") <> "" Then params.Add(New SqlParameter("@approveBy1", ReqParams("approveBy1")))
+        If ReqParams("approveBy2") <> "" Then params.Add(New SqlParameter("@approveBy2", ReqParams("approveBy2")))
+        If ReqParams("approveBy3") <> "" Then params.Add(New SqlParameter("@approveBy3", ReqParams("approveBy3")))
+        If ReqParams("approveBy4") <> "" Then params.Add(New SqlParameter("@approveBy4", ReqParams("approveBy4")))
+        If ReqParams("approveBy5") <> "" Then params.Add(New SqlParameter("@approveBy5", ReqParams("approveBy5")))
+        If ReqParams("fromAccountID") <> "" Then params.Add(New SqlParameter("@fromAccountID", ReqParams("fromAccountID")))
+        If ReqParams("toGiftCard") <> "" Then params.Add(New SqlParameter("@toGiftCard", ReqParams("toGiftCard")))
+        If ReqParams("toProfile") <> "" Then params.Add(New SqlParameter("@toProfile", ReqParams("toProfile")))
+        If ReqParams("toAccount") <> "" Then params.Add(New SqlParameter("@toAccount", ReqParams("toAccount")))
+        If ReqParams("toProfileID") <> "" Then params.Add(New SqlParameter("@toProfileID", ReqParams("toProfileID")))
+        If ReqParams("toAccountID") <> "" Then params.Add(New SqlParameter("@toAccountID", ReqParams("toAccountID")))
+        If ReqParams("amountFiat") <> "" Then params.Add(New SqlParameter("@amountFiat", ReqParams("amountFiat")))
+        If ReqParams("dayInterval") <> "" Then params.Add(New SqlParameter("@dayInterval", ReqParams("dayInterval")))
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomerApprovalRule", params.ToArray)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(DT.Rows(0)("id"))
+        Return res
+    End Function
+
+    Public Shared Function TransactionApproval(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT = DB.ExecuteDT(CN, "spGetTransactionApproval", New SqlParameter() {New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID)})
+        Dim output As New List(Of Dictionary(Of String, String))
+
+        For Each R In DT.Rows
+            Dim u As New Dictionary(Of String, String)
+            u.Add("id", R("id"))
+            u.Add("transactionID", R("transactionID"))
+            u.Add("name", R("name"))
+            u.Add("user", R("user").ToString)
+            u.Add("fromAmountFiat", R("fromAmountFiat"))
+
+            output.Add(u)
+        Next
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Dim js As New Script.Serialization.JavaScriptSerializer()

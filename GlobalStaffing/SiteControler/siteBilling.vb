@@ -188,8 +188,8 @@ Public Class siteBilling
                                                                            Dim type As String
                                                                            If x("isGas") Then : type = "Gas"
                                                                            ElseIf Val(x("intermediateID").ToString) > 0 Then : type = "Proxy Transfer"
-                                                                           Else
-                                                                               type = "Transfer"
+                                                                           ElseIf Val(x("taskID").ToString) > 0 Then : type = "Coin Exchange"
+                                                                           Else : type = "Network Transfer"
                                                                            End If
 
                                                                            Return "<tr>" &

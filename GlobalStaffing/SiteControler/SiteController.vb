@@ -562,6 +562,22 @@ Public Class SiteController
         Return SafeFunction(Function() siteUsers.UserLookup(Request))
     End Function
 
+    <HttpPost> <ActionName("usersTransactionApprovalRules")>
+    Public Function usersTransactionApprovalRules() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.TransactionApprovalRules(Request))
+    End Function
+
+    <HttpPost> <ActionName("usersSaveCustomerApprovalRule")>
+    Public Function usersSaveCustomerApprovalRule() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.SaveCustomerApprovalRule(Request))
+    End Function
+
+    <HttpPost> <ActionName("usersTransactionApproval")>
+    Public Function usersTransactionApproval() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.TransactionApproval(Request))
+    End Function
+
+
     <HttpPost> <ActionName("usersGenerateMerchantAPI")>
     Public Function usersGenerateMerchantAPI() As HttpResponseMessage
         Return SafeFunction(Function() siteUsers.GenerateMerchantAPI(Request))
