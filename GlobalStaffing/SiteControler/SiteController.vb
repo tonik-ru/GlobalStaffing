@@ -576,7 +576,10 @@ Public Class SiteController
     Public Function usersTransactionApproval() As HttpResponseMessage
         Return SafeFunction(Function() siteUsers.TransactionApproval(Request))
     End Function
-
+    <HttpPost> <ActionName("usersSaveTransactionApproval")>
+    Public Function usersSaveTransactionApproval() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.SaveTransactionApproval(Request))
+    End Function
 
     <HttpPost> <ActionName("usersGenerateMerchantAPI")>
     Public Function usersGenerateMerchantAPI() As HttpResponseMessage

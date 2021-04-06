@@ -16,6 +16,7 @@ Public Class Deposits
     Public tempWallet As String
     Public workingWallet As Account
     Public coinbaseAPI As String = ""
+    Public wyreAvailable As Boolean = False
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
@@ -50,6 +51,7 @@ Public Class Deposits
 
                 txtHistoryFromDate.Text = Now.AddMonths(-1).ToShortDateString
                 hChangelly.Value = "<script src=""https://widget.changelly.com/affiliate.js""></script> <iframe src=""https://widget.changelly.com?currencies=gusd,usdt,tusd,dash,bch,bcd,usdt20,xrp,eos,etc,dai,bnb,usdc,btc,eth&from=eth&to=usdc&amount=1&address=" & tempWallet & "&fiat=true&fixedTo=true&theme=deep-purple&merchant_id=yhi3rluo2x2lfdyy&payment_id="" width=""100%"" height=""600"" class=""changelly"" scrolling=""no"" onLoad=""function ce(e){var t=e.target,n=t.parentNode,r=t.contentWindow,o=function(){return r.postMessage({width:n.offsetWidth},V.url)};window.addEventListener(""""resize"""",o),o()};ce.apply(this, arguments);"" style=""min-width: 100%; width: 100px; overflow-y: hidden; border: none"">Cannot load widget</iframe>"
+                wyreAvailable = SessionBasket.Apps.Select("exchangeID = " & eExchangeType.SendWyre).Count > 0
             Else
                 If Request("__EVENTTARGET") = "saveDeposit" Then
                     Dim usdc As Integer = Request("__EVENTARGUMENT")

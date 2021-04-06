@@ -291,4 +291,110 @@ Public Class Form1
         Next
         Report("completed.")
     End Function
+
+    Private Sub btnLooseBalance_Click(sender As Object, e As EventArgs) Handles btnLooseBalance.Click
+        If bw_LooseBalance.IsBusy = False Then
+            txtLog.Text = ""
+            bw_LooseBalance.RunWorkerAsync()
+        End If
+    End Sub
+    Private Sub bw_LooseBalance_DoWork(sender As Object, e As System.ComponentModel.DoWorkEventArgs) Handles bw_LooseBalance.DoWork
+        bw = sender
+        Dim tsk = Task.Run(AddressOf LooseBalance)
+        tsk.GetAwaiter().GetResult()
+    End Sub
+
+    Private Sub bw_LooseBalance_ProgressChanged(sender As Object, e As System.ComponentModel.ProgressChangedEventArgs) Handles bw_LooseBalance.ProgressChanged
+        Dim item As ReportItem = e.UserState
+        Dim line = item.Time.ToString(dateFormatter) & ": " & item.Text & vbCrLf
+        txtLog.AppendText(line)
+    End Sub
+
+    Private Sub bw_LooseBalance_RunWorkerCompleted(sender As Object, e As System.ComponentModel.RunWorkerCompletedEventArgs) Handles bw_LooseBalance.RunWorkerCompleted
+        If e.Error IsNot Nothing Then
+            txtLog.AppendText(e.Error.ToString & vbCrLf)
+        End If
+    End Sub
+
+    Private Async Function LooseBalance() As Task
+        Report("Check Ledger started")
+        CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim DT = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "Select cc.*, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress  
+    From dbo.customerCoinCode cc
+    inner Join etherToken et on cc.coinCode = et.coinCode", Nothing, False).ConfigureAwait(False)
+        Dim Coins = DT.Rows.Cast(Of DataRow).ToList.Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb")}).ToList()
+
+
+        DT = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "
+Select c.fiatCode, app.id, c.id, c.name 'customer' ,app.name,app.bankID, isnull(app.bankName,'USDC') 'bankName', max(t.createDate) 'dt' 
+	,case when app.archiveDate is not null or app.deleteDate is not null then 0 else 1 end 'active'
+from customerApp app inner join customer c on c.id = app.customerID 
+    Left Join transactions t on (t.fromGroupID = app.groupID Or t.toGroupID = app.groupID)
+where exchangeID Is null And bankID Is Not null And cardExternalID Is null and groupID is not null and secretKeyID is not null 
+group by fiatcode,app.id, c.id, c.name, app.name, app.bankID, app.bankName,app.archiveDate,app.deleteDate", Nothing, False).ConfigureAwait(False)
+
+        Dim ethCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "eth")
+
+        For Each R As DataRow In DT.Rows
+            Try
+                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = R("bankName").ToString.ToLower)
+                If R("active") = 0 Then
+                    Dim bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(R("bankID"), coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                    If bcAmount > 0 Then
+                        Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, GlobalStaffing.Common.ConvertString(R("fiatCode")), bcAmount).ConfigureAwait(False)
+                        Report(vbTab & "1" & vbTab & R("id").ToString & vbTab & R("customer").ToString & vbTab & R("name").ToString & vbTab & R("bankID").ToString & vbTab & coin.CoinCode & vbTab & amountFiat.ToString & vbTab & R("dt").ToString)
+                    End If
+                End If
+
+                If coin.CoinCode.ToUpper <> "BTC" AndAlso coin.CoinCode.ToUpper <> "ETH" AndAlso DT.Select("bankID = '" & R("bankID") & "' and bankName = 'ETH'").Count = 0 Then
+                    Dim bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(R("bankID"), ethCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethCoin.Decimals))
+                    If bcAmount > 0 Then
+                        Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(ethCoin.CoinCode, GlobalStaffing.Common.ConvertString(R("fiatCode")), bcAmount).ConfigureAwait(False)
+                        Report(vbTab & "1" & vbTab & R("id").ToString & vbTab & R("customer").ToString & vbTab & R("name").ToString & vbTab & R("bankID").ToString & vbTab & "ETH" & vbTab & amountFiat.ToString & vbTab & R("dt").ToString & vbTab)
+                    End If
+                End If
+            Catch ex As Exception
+                Debug.Print(ex.ToString)
+            End Try
+        Next
+
+        DT = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "
+Select p.id, Case When p.entryWalletBTC Is Not null Then 'BTC' else '' end 'coin', isnull(p.entryWallet,p.entryWalletBTC) 'wallet', max(t.dt) 'dt'  from intermediateProfile p 
+inner Join intermediateTransaction t on t.intermediateProfileID = p.id 
+where entryWallet Is Not null Or entryWalletBTC Is Not null
+group by p.id, p.entryWallet, p.entryWalletBTC", Nothing, False).ConfigureAwait(False)
+
+        Report("Check Intermediate Ledger started")
+
+        For Each R As DataRow In DT.Rows
+            Try
+                If R("coin").ToString = "BTC" Then
+                    Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "BTC".ToLower)
+                    Dim bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(R("wallet"), coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                    If bcAmount > 0 Then
+                        Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, GlobalStaffing.Common.ConvertString(R("fiatCode")), bcAmount).ConfigureAwait(False)
+                        Report(vbTab & "2" & vbTab & R("id").ToString & vbTab & vbTab & vbTab & R("wallet").ToString & vbTab & coin.CoinCode & vbTab & amountFiat & vbTab & R("dt").ToString & vbTab)
+                    End If
+                Else
+                    Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "USDC".ToLower)
+                    Dim bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(R("wallet"), coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                    If bcAmount > 0 Then
+                        Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, "USD", bcAmount).ConfigureAwait(False)
+                        Report(vbTab & "2" & vbTab & R("id").ToString & vbTab & vbTab & vbTab & R("wallet").ToString & vbTab & coin.CoinCode & vbTab & amountFiat.ToString & vbTab & R("dt").ToString & vbTab)
+                    End If
+                    bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(R("wallet"), ethCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethCoin.Decimals))
+                    If bcAmount > 0 Then
+                        Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(ethCoin.CoinCode, "USD", bcAmount).ConfigureAwait(False)
+                        Report(vbTab & "2" & vbTab & R("id").ToString & vbTab & vbTab & vbTab & R("wallet").ToString & vbTab & ethCoin.CoinCode & vbTab & amountFiat.ToString & vbTab & R("dt").ToString & vbTab)
+                    End If
+                End If
+            Catch ex As Exception
+                Debug.Print(ex.ToString)
+            End Try
+        Next
+
+
+        Report("Check Ledger ended")
+    End Function
 End Class

@@ -23,12 +23,14 @@ Partial Class Form1
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Me.SplitContainer1 = New System.Windows.Forms.SplitContainer()
+        Me.chkAdjust = New System.Windows.Forms.CheckBox()
         Me.btnAdjustLedger = New System.Windows.Forms.Button()
         Me.btnCheckLedger = New System.Windows.Forms.Button()
         Me.txtLog = New System.Windows.Forms.TextBox()
         Me.bw_CheckLedger = New System.ComponentModel.BackgroundWorker()
         Me.bw_AdjustLedger = New System.ComponentModel.BackgroundWorker()
-        Me.chkAdjust = New System.Windows.Forms.CheckBox()
+        Me.btnLooseBalance = New System.Windows.Forms.Button()
+        Me.bw_LooseBalance = New System.ComponentModel.BackgroundWorker()
         CType(Me.SplitContainer1, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SplitContainer1.Panel1.SuspendLayout()
         Me.SplitContainer1.Panel2.SuspendLayout()
@@ -40,11 +42,12 @@ Partial Class Form1
         Me.SplitContainer1.Dock = System.Windows.Forms.DockStyle.Fill
         Me.SplitContainer1.FixedPanel = System.Windows.Forms.FixedPanel.Panel1
         Me.SplitContainer1.Location = New System.Drawing.Point(0, 0)
-        Me.SplitContainer1.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
+        Me.SplitContainer1.Margin = New System.Windows.Forms.Padding(2)
         Me.SplitContainer1.Name = "SplitContainer1"
         '
         'SplitContainer1.Panel1
         '
+        Me.SplitContainer1.Panel1.Controls.Add(Me.btnLooseBalance)
         Me.SplitContainer1.Panel1.Controls.Add(Me.chkAdjust)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnAdjustLedger)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnCheckLedger)
@@ -57,10 +60,22 @@ Partial Class Form1
         Me.SplitContainer1.SplitterWidth = 5
         Me.SplitContainer1.TabIndex = 0
         '
+        'chkAdjust
+        '
+        Me.chkAdjust.AutoSize = True
+        Me.chkAdjust.Checked = True
+        Me.chkAdjust.CheckState = System.Windows.Forms.CheckState.Checked
+        Me.chkAdjust.Location = New System.Drawing.Point(12, 102)
+        Me.chkAdjust.Name = "chkAdjust"
+        Me.chkAdjust.Size = New System.Drawing.Size(81, 17)
+        Me.chkAdjust.TabIndex = 1
+        Me.chkAdjust.Text = "Check Only"
+        Me.chkAdjust.UseVisualStyleBackColor = True
+        '
         'btnAdjustLedger
         '
         Me.btnAdjustLedger.Location = New System.Drawing.Point(12, 74)
-        Me.btnAdjustLedger.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
+        Me.btnAdjustLedger.Margin = New System.Windows.Forms.Padding(2)
         Me.btnAdjustLedger.Name = "btnAdjustLedger"
         Me.btnAdjustLedger.Size = New System.Drawing.Size(108, 23)
         Me.btnAdjustLedger.TabIndex = 0
@@ -70,7 +85,7 @@ Partial Class Form1
         'btnCheckLedger
         '
         Me.btnCheckLedger.Location = New System.Drawing.Point(12, 12)
-        Me.btnCheckLedger.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
+        Me.btnCheckLedger.Margin = New System.Windows.Forms.Padding(2)
         Me.btnCheckLedger.Name = "btnCheckLedger"
         Me.btnCheckLedger.Size = New System.Drawing.Size(108, 23)
         Me.btnCheckLedger.TabIndex = 0
@@ -81,7 +96,7 @@ Partial Class Form1
         '
         Me.txtLog.Dock = System.Windows.Forms.DockStyle.Fill
         Me.txtLog.Location = New System.Drawing.Point(0, 0)
-        Me.txtLog.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
+        Me.txtLog.Margin = New System.Windows.Forms.Padding(2)
         Me.txtLog.Multiline = True
         Me.txtLog.Name = "txtLog"
         Me.txtLog.ReadOnly = True
@@ -97,17 +112,19 @@ Partial Class Form1
         '
         Me.bw_AdjustLedger.WorkerReportsProgress = True
         '
-        'chkAdjust
+        'btnLooseBalance
         '
-        Me.chkAdjust.AutoSize = True
-        Me.chkAdjust.Checked = True
-        Me.chkAdjust.CheckState = System.Windows.Forms.CheckState.Checked
-        Me.chkAdjust.Location = New System.Drawing.Point(12, 102)
-        Me.chkAdjust.Name = "chkAdjust"
-        Me.chkAdjust.Size = New System.Drawing.Size(81, 17)
-        Me.chkAdjust.TabIndex = 1
-        Me.chkAdjust.Text = "Check Only"
-        Me.chkAdjust.UseVisualStyleBackColor = True
+        Me.btnLooseBalance.Location = New System.Drawing.Point(12, 172)
+        Me.btnLooseBalance.Margin = New System.Windows.Forms.Padding(2)
+        Me.btnLooseBalance.Name = "btnLooseBalance"
+        Me.btnLooseBalance.Size = New System.Drawing.Size(108, 23)
+        Me.btnLooseBalance.TabIndex = 2
+        Me.btnLooseBalance.Text = "Loose Balances"
+        Me.btnLooseBalance.UseVisualStyleBackColor = True
+        '
+        'bw_LooseBalance
+        '
+        Me.bw_LooseBalance.WorkerReportsProgress = True
         '
         'Form1
         '
@@ -115,7 +132,7 @@ Partial Class Form1
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(573, 379)
         Me.Controls.Add(Me.SplitContainer1)
-        Me.Margin = New System.Windows.Forms.Padding(2, 2, 2, 2)
+        Me.Margin = New System.Windows.Forms.Padding(2)
         Me.Name = "Form1"
         Me.Text = "Checker"
         Me.SplitContainer1.Panel1.ResumeLayout(False)
@@ -135,4 +152,6 @@ Partial Class Form1
     Friend WithEvents btnAdjustLedger As Button
     Friend WithEvents bw_AdjustLedger As System.ComponentModel.BackgroundWorker
     Friend WithEvents chkAdjust As CheckBox
+    Friend WithEvents btnLooseBalance As Button
+    Friend WithEvents bw_LooseBalance As System.ComponentModel.BackgroundWorker
 End Class

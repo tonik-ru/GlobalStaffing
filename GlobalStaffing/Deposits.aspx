@@ -28,7 +28,9 @@
                 <div class="switch_tabs w100">
                     <a class="switch_tab" data-id="sw_depositw" data-switchrun="assignActionBtn()">Wallet Deposit</a>
                     <a class="switch_tab" data-id="sw_depositc" data-switchrun="assignActionBtn()">Coinbase Deposit</a>
+                    <%If wyreAvailable Then %>
                     <a class="switch_tab" data-id="sw_depositsw" data-switchrun="loadWyreDeposit()">Wyre Deposit</a>
+                    <%End if%>
                 </div>
             </div>
         </div>

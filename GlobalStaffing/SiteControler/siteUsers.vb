@@ -992,6 +992,24 @@ Public Class siteUsers
         Return res
     End Function
 
+    Public Shared Function SaveTransactionApproval(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim transactionID As String = ReqParams("transactionID")
+        Dim confirmed As Integer = ReqParams("confirmed")
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT = DB.ExecuteDT(CN, "spProcessConfirmingTransaction", New SqlParameter() {New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID), New SqlParameter("@transationID", transactionID), New SqlParameter("@confirmed", confirmed)})
+
+        Dim output As New Dictionary(Of String, String)
+        output.Add("affected", DT.Rows(0)("affected").ToString)
+        output.Add("waiting", DT.Rows(0)("waiting").ToString)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
     Public Shared Function GenerateMerchantAPI(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 

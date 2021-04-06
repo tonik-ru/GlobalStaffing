@@ -89,7 +89,8 @@ Public Class Form1
         '    MsgBox("Cancelled")
         'End If
 
-        'Dim api = New WyreApi.ApiClient("AK-UAGJFRRT-LGTRT4UM-T2DNRJ3U-3AZ6HHZ4", "SK-D9MTLN93-VP9QLUUX-3RVEF4NG-4BAM6Q8B")
+        Dim pk As String = Await Common.GetVaultStringAsync("idW0jgiZltBrGhPiOeaqmr5RZfuOQIfDpZbj6cjFmR8AUxX42/wsXR4edSOZRkmMqAU22JyHJXvjY9Uc+0+Sxq+jKq/KxnkTvb7hjApt50FnR+BypwQA12gpx+BnsWnqmQv75R5WL9cYk4rrmzCiVecSUlu/9JfzGv4iERt2x+vEvdB37sDI66IMXAAQvBKM").ConfigureAwait(False)
+        Dim api = New WyreApi.ApiClient("AK-UAGJFRRT-LGTRT4UM-T2DNRJ3U-3AZ6HHZ4", pk)
         'Dim resp = Await api.GetMasterAccount().ConfigureAwait(False)
         'resp.ToString()
         'Dim resp0 = Await api.GetSubAccounts().ConfigureAwait(False)
@@ -104,8 +105,8 @@ Public Class Form1
         ''resp5.ToString()
         'Dim resp6 = Await api.GetTransfer("TF_68EEMBEYR7C")
         'resp6.ToString()
-        'Dim resp7 = Await api.GetTransfers("WA_ZW3ZQ299TQ2").ConfigureAwait(False)
-        'resp7.ToString()
+        Dim resp7 = Await api.GetTransfers("WA_JJXBJTBZV88").ConfigureAwait(False)
+        resp7.ToString()
         'Dim resp2 = Await api.CreateSavingsWallet("testUSDC", "", "test wallet for usdc").ConfigureAwait(False)
         'resp2.ToString()
 
@@ -267,7 +268,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 55)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 104)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 60)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 18)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 55)
         Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 30)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))

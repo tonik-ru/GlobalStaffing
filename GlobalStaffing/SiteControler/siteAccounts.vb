@@ -1340,6 +1340,7 @@ Public Class siteAccounts
 
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = ID = -1
+        Dim balanceAdjustment As Boolean = False
 
         Dim BankName As String = ""
         If cboBank <> "" AndAlso cboBank.Contains("~") Then
@@ -1402,6 +1403,7 @@ Public Class siteAccounts
                         If String.IsNullOrEmpty(txtSecretKey) = False Then
                             clearSecretKey = True
                         End If
+                        balanceAdjustment = True
                     End If
                 End If
 
@@ -1516,76 +1518,89 @@ Public Class siteAccounts
 
             If Val(cboProxy) > 0 Then params.Add(New SqlParameter("@ProxyID", Val(cboProxy)))
 
-                If cboLocked > 0 Then
-                    params.Add(New SqlParameter("@locked", 1))
-                    params.Add(New SqlParameter("@lockedType", cboLocked))
-                ElseIf mode = "app" Then
-                    params.Add(New SqlParameter("@locked", 0))
-                    params.Add(New SqlParameter("@lockedType", 0))
+            If cboLocked > 0 Then
+                params.Add(New SqlParameter("@locked", 1))
+                params.Add(New SqlParameter("@lockedType", cboLocked))
+            ElseIf mode = "app" Then
+                params.Add(New SqlParameter("@locked", 0))
+                params.Add(New SqlParameter("@lockedType", 0))
+            End If
+
+            If balanceAdjustment Then
+                Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key.ToUpper = BankName.ToUpper).Value
+                Dim Amount = CDec(GlobalStaffingCrypto.Crypto.GetBalanceAsync(cboBank, coin).GetAwaiter.GetResult) / CDec(Math.Pow(10, coin.Decimals))
+                If coin.isStableCoin Then
+                    Amount = Math.Round(Amount, 2)
                 End If
-
-                Try
-                    DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
-                Catch ex As Exception
-                    If ex.ToString.Contains("Profile exists from selected app") Then
-                        Throw New Exception("Profile attached to selected app")
-                    ElseIf ex.ToString.Contains("Account exists from selected app") Then
-                        Throw New Exception("Account attached to selected app")
-                    ElseIf ex.ToString.Contains("Recurring Deposit exists from selected app") Then
-                        Throw New Exception("Recurring Deposit attached to selected app")
-                    Else
-                        Throw
-                    End If
-                End Try
-                ID = DT.Rows(0).Item("id") 'refresh if new record
-
-                SessionBasket.Apps = Nothing
-
-                Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-                If Not Delete Then 'not delete
-                    DT = SessionBasket.Apps
-                    Dim rows = DT.Select("id=" & ID)
-                    If rows.Count > 0 Then
-                        If mode = "app" Then
-                            res.Content = New StringContent(BuildAppRow(rows(0), True))
-                        ElseIf mode = "debit" Then
-                            res.Content = New StringContent(BuildDebitRow(rows(0), True))
-                        Else
-                            res.Content = New StringContent(BuildWalletRow(rows(0), True))
-                        End If
-
-                        SessionBasket.Profiles = Nothing
-                        SessionBasket.DepositSchedule = Nothing
-                    End If
+                If Amount > 0 Then
+                    Dim amountFiat As Decimal = GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, Amount).GetAwaiter.GetResult
+                    params.Add(New SqlParameter("@adjustedBalanceCoin", Amount))
+                    params.Add(New SqlParameter("@adjustedBalanceFiat", amountFiat))
                 End If
-
-                If Delete AndAlso String.IsNullOrEmpty(extKey) = False Then
-                    Dim vault As New DataManager(Nothing) With {
-                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-                    If ID > 0 Then
-                        vault.RemoveData(New StorageKey(extKey))
-                    End If
+            End If
+            Try
+                DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+            Catch ex As Exception
+                If ex.ToString.Contains("Profile exists from selected app") Then
+                    Throw New Exception("Profile attached to selected app")
+                ElseIf ex.ToString.Contains("Account exists from selected app") Then
+                    Throw New Exception("Account attached to selected app")
+                ElseIf ex.ToString.Contains("Recurring Deposit exists from selected app") Then
+                    Throw New Exception("Recurring Deposit attached to selected app")
+                Else
+                    Throw
                 End If
+            End Try
 
-                If newRow Then
-                    Dim Entity As String = ""
+            ID = DT.Rows(0).Item("id") 'refresh if new record
+
+            SessionBasket.Apps = Nothing
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            If Not Delete Then 'not delete
+                DT = SessionBasket.Apps
+                Dim rows = DT.Select("id=" & ID)
+                If rows.Count > 0 Then
                     If mode = "app" Then
-                        Entity = "App"
-                    ElseIf mode = "wallet" Then
-                        Entity = "Storage Wallet"
+                        res.Content = New StringContent(BuildAppRow(rows(0), True))
                     ElseIf mode = "debit" Then
-                        Entity = "Debit Card"
+                        res.Content = New StringContent(BuildDebitRow(rows(0), True))
                     Else
-                        Entity = "unknown"
+                        res.Content = New StringContent(BuildWalletRow(rows(0), True))
                     End If
-                    Notifications.SendNewEntityNotification(Entity, txtAppName)
+
+                    SessionBasket.Profiles = Nothing
+                    SessionBasket.DepositSchedule = Nothing
                 End If
-                Return res
-            Else
-                Dim js As New Script.Serialization.JavaScriptSerializer()
+            End If
+
+            If Delete AndAlso String.IsNullOrEmpty(extKey) = False Then
+                Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                If ID > 0 Then
+                    vault.RemoveData(New StorageKey(extKey))
+                End If
+            End If
+
+            If newRow Then
+                Dim Entity As String = ""
+                If mode = "app" Then
+                    Entity = "App"
+                ElseIf mode = "wallet" Then
+                    Entity = "Storage Wallet"
+                ElseIf mode = "debit" Then
+                    Entity = "Debit Card"
+                Else
+                    Entity = "unknown"
+                End If
+                Notifications.SendNewEntityNotification(Entity, txtAppName)
+            End If
+            Return res
+        Else
+            Dim js As New Script.Serialization.JavaScriptSerializer()
             js.RecursionLimit = 500
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
