@@ -502,6 +502,12 @@ Public Class SiteController
         Return SafeFunction(Function() siteUsers.SaveNotifications(Request))
     End Function
 
+    <HttpPost> <ActionName("usersSaveConfirmPayment")>
+    Public Function usersSaveConfirmPayment() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.SaveConfirmPayment(Request))
+    End Function
+
+
     <HttpPost> <ActionName("usersRemopve")>
     Public Function usersRemopve() As HttpResponseMessage
         Return SafeFunction(Function() siteUsers.Remove(Request))

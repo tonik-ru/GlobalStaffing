@@ -623,6 +623,38 @@ Public Class siteUsers
         Return res
     End Function
 
+    Public Shared Function SaveConfirmPayment(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim U = SessionBasket.CurrentVisitor.User
+        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim chkConfirmOutgoing = ReqParams("chkConfirmOutgoing") = "1"
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", C.ID))
+        params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
+        params.Add(New SqlParameter("@confirmPaymentSMS", chkConfirmOutgoing))
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+        C.ConfirmPaymentSMS = chkConfirmOutgoing
+        C.TimeStamp = DT.Rows(0).Item("timeStamp")
+
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+        Dim message As New List(Of DataItem)
+        message.Add(New DataItem With {.ID = "info", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Notifications"), .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "notificationConfirmed")})
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(js.Serialize(message), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
     Public Shared Function SaveNotifications(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim U = SessionBasket.CurrentVisitor.User
@@ -637,8 +669,7 @@ Public Class siteUsers
             chkNotifyIncomeEmail = ReqParams("chkNotifyIncomeEmail") = "1",
             chkNotifyNewPayeeEmail = ReqParams("chkNotifyNewPayeeEmail") = "1"
 
-        Dim chkConfirmOutgoing = ReqParams("chkConfirmOutgoing") = "1",
-            chkSigninAlertSMS = ReqParams("chkSigninAlertSMS") = "1"
+        Dim chkSigninAlertSMS = ReqParams("chkSigninAlertSMS") = "1"
 
         Dim saveUserNotification As Boolean
         Dim saveCustomerNotification As Boolean
@@ -667,10 +698,7 @@ Public Class siteUsers
         If chkNotifyIncomeEmail <> SessionBasket.NotificationActivated(eNotificationType.Income, eNotificationMethod.SMS) Then
             saveUserNotification = True
         End If
-        If chkConfirmOutgoing <> C.ConfirmPaymentSMS Then
-            verificationNeeded = (chkConfirmOutgoing = False)
-            saveCustomerNotification = True
-        End If
+
         If chkSigninAlertSMS <> C.SigninAlertSMS Then
             verificationNeeded = (chkSigninAlertSMS = False)
             saveCustomerNotification = True
@@ -723,10 +751,8 @@ Public Class siteUsers
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", C.ID))
                 params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
-                params.Add(New SqlParameter("@confirmPaymentSMS", chkConfirmOutgoing))
                 params.Add(New SqlParameter("@signinAlertSMS", chkSigninAlertSMS))
 
-                C.ConfirmPaymentSMS = chkConfirmOutgoing
                 C.SigninAlertSMS = chkSigninAlertSMS
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
