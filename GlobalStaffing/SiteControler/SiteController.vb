@@ -537,9 +537,9 @@ Public Class SiteController
         Return SafeFunction(Function() siteUsers.Unblock(Request))
     End Function
 
-    <HttpPost> <ActionName("usersResetQuestions")>
+    <HttpPost> <ActionName("usersEditUserProfiles")>
     Public Function usersEditUserProfiles() As HttpResponseMessage
-        Return SafeFunction(Function() siteUsers.ResetQuestions(Request))
+        Return SafeFunction(Function() siteUsers.EditUserProfiles(Request))
     End Function
 
     <HttpPost> <ActionName("usersSaveUserProfiles")>

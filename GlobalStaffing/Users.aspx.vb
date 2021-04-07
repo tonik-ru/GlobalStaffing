@@ -38,7 +38,7 @@ Public Class Users
                     "        </thead>" &
                     "        <tbody>")
 
-                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID)})
+                Dim DT As DataTable = SessionBasket.Users.Tables("User")
                 Dim optionList As New StringBuilder
                 For Each R As DataRow In DT.Rows
                     If R("id") <> SessionBasket.CurrentVisitor.User.ID Then

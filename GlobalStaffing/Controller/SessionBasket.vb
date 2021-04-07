@@ -589,6 +589,70 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Property Users() As DataSet
+        Get
+            Dim key As String = "users" & CurrentVisitor.ActiveCustomer.ID
+
+            Dim DS As DataSet
+
+            DS = CType(Web.HttpContext.Current.Items("_Users"), DataSet)
+            If DS IsNot Nothing Then
+                Return DS
+            End If
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            DS = TryCast(cache.Retrieve(key, False), DataSet)
+
+            If DS Is Nothing Then
+                Dim doPoll As Boolean = False
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CurrentVisitor.ActiveCustomer.ID))
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            DS = DB.ExecuteDS(CN, "spGetUser", params.ToArray)
+                        End Using
+
+                        DS.RemotingFormat = SerializationFormat.Binary
+                        DS.Tables(0).TableName = "User"
+                        DS.Tables(1).TableName = "Permission"
+                        DS.Relations.Add("Permissions", DS.Tables("User").Columns("id"), DS.Tables("Permission").Columns("userID"))
+
+                        cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    doPoll = True
+                Catch ex As Exception
+                    Throw New Exception("Error getting Users. CustomerID: " & CurrentVisitor.ActiveCustomer.ID, ex)
+                End Try
+                If doPoll Then DS = TryCast(PollForCachedObj(key), DataSet)
+            End If
+
+            Web.HttpContext.Current.Items("_Users") = DS
+            Return DS
+        End Get
+        Set(value As DataSet)
+            Dim key As String = "users" & CurrentVisitor.ActiveCustomer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+                If HttpContext.Current IsNot Nothing Then
+                    Web.HttpContext.Current.Items("_Users") = Nothing
+                End If
+            Else
+                cache.Insert(key, value, New CreatePolicy(60, True), True, False)
+            End If
+        End Set
+    End Property
+
     Public Shared Async Function DepositScheduleAsync(CustomerID As Integer) As Threading.Tasks.Task(Of DataTable)
         Dim DT As DataTable
 

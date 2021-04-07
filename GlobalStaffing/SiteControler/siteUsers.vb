@@ -8,7 +8,7 @@ Public Class siteUsers
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID), New SqlParameter("@userid", ReqParams("id"))})
+        Dim DT As DataTable = SessionBasket.Users.Tables("User")
 
         Dim R As DataRow = Nothing
         Dim newRow As Boolean = False
@@ -761,7 +761,7 @@ Public Class siteUsers
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID), New SqlParameter("@userid", ReqParams("id"))})
+        Dim DS As DataSet = SessionBasket.Users
         Dim dtProfile As DataTable = SessionBasket.Profiles
         Dim dtPermission As DataTable = DS.Tables(1)
 
@@ -866,8 +866,9 @@ Public Class siteUsers
 
     Public Shared Function TransactionApprovalRules(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim output As New List(Of Dictionary(Of String, Object))
+        Dim output As New Dictionary(Of String, List(Of Dictionary(Of String, Object)))
 
+        Dim prep As New List(Of Dictionary(Of String, Object))
         For Each R In SessionBasket.GetCustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Rows.OfType(Of DataRow).Select(Function(x) New ApprovalRule(x))
             Dim u As New Dictionary(Of String, Object)
             Dim x As Dictionary(Of String, String)
@@ -928,8 +929,59 @@ Public Class siteUsers
             u.Add("amountFiat", R.AmountFiat)
             u.Add("dayInterval", R.DayInterval)
 
-            output.Add(u)
+            prep.Add(u)
         Next
+        output.Add("rules", prep)
+
+        prep = New List(Of Dictionary(Of String, Object))
+        For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.IsTransferAllowed)
+            Dim u As New Dictionary(Of String, Object)
+            u.Add("id", W.ID)
+            u.Add("name", W.DisplayName)
+            u.Add("type", W.TypeName)
+
+            prep.Add(u)
+        Next
+        output.Add("accounts", prep)
+
+
+        prep = New List(Of Dictionary(Of String, Object))
+        For Each R As DataRow In SessionBasket.Profiles.Select("active=1")
+            Dim name As String = R("name").ToString
+            If R("destinationWallet").ToString <> "" Then
+                name &= " (" & Right(R("destinationWallet").ToString, 4) & ")"
+            End If
+            Dim withdrawExchangeID As Integer = Val(R("withdrawExchangeID").ToString)
+            Dim type As String
+            If Val(R("incomingTransfer").ToString) = 0 AndAlso R("incomingWallet").ToString = "" AndAlso withdrawExchangeID = 0 AndAlso R("destinationWallet").ToString.StartsWith("card:") = False Then
+                type = "vendor"
+            ElseIf Val(R("incomingTransfer").ToString) > 0 AndAlso R("incomingWallet").ToString <> "" AndAlso withdrawExchangeID = 0 Then
+                type = "income"
+            ElseIf withdrawExchangeID = 7 OrElse (R("withdrawBankID").ToString <> "" AndAlso (withdrawExchangeID = 1 OrElse withdrawExchangeID = 2 OrElse withdrawExchangeID = 3 OrElse withdrawExchangeID = 4)) Then
+                type = "bank"
+            ElseIf R("withdrawBankID").ToString = "" AndAlso (withdrawExchangeID = 3 OrElse withdrawExchangeID = 5) Then
+                type = "wire"
+            Else
+                type = "invalid"
+            End If
+
+            Dim u As New Dictionary(Of String, Object)
+            u.Add("id", R("id"))
+            u.Add("name", name)
+            u.Add("type", type)
+            prep.Add(u)
+        Next
+        output.Add("payees", prep)
+
+
+        prep = New List(Of Dictionary(Of String, Object))
+        For Each R As DataRow In SessionBasket.Users.Tables("User").Rows
+            Dim u As New Dictionary(Of String, Object)
+            u.Add("id", R("id"))
+            u.Add("name", R("fname").ToString & " " & R("lname").ToString)
+            prep.Add(u)
+        Next
+        output.Add("users", prep)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Dim js As New Script.Serialization.JavaScriptSerializer()
