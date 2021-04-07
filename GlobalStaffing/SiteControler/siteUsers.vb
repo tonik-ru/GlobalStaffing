@@ -846,8 +846,8 @@ Public Class siteUsers
         Dim output As New List(Of Dictionary(Of String, String))
 
         If DT.Rows.Count > 0 Then
-            Dim u As New Dictionary(Of String, String)
             For Each R As DataRow In DT.Rows
+                Dim u As New Dictionary(Of String, String)
                 u.Add("id", R("id").ToString)
                 u.Add("fname", R("fname").ToString)
                 u.Add("lname", R("lname").ToString)
