@@ -3096,6 +3096,7 @@ Public Class SessionBasket
 
                     Try
                         Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CustomerID))
                         Dim CN As SqlConnection = SessionBasket.CN
                         Using CN
                             Dim Dt = DB.ExecuteDT(CN, "spGetCustomerApprovalRule", params.ToArray)
