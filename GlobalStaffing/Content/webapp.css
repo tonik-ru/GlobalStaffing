@@ -54,7 +54,7 @@ body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 .flex-sb { -webkit-justify-content: space-between; justify-content: space-between;}
 .flex-dc { -webkit-box-orient: vertical; flex-direction: column; }
 .flex-wrap { flex-wrap: wrap; -webkit-flex-wrap:wrap;}
-.flex-break { flex-basis: 100%; height: 0; }
+.flex-break { flex-basis: 100% !important; -webkit-flex-basis: 100% !important; height: 0; }
 .jc-l { justify-content: left !important; -webkit-justify-content: left !important; }
 
 .fl { float: left; }
@@ -265,6 +265,8 @@ p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 
 .t-4 {font-weight:400 !important;}
 .t-6 { font-weight: 600 !important; }
+
+.t-i { font-style: italic; }
 
 .tt-c { text-transform:capitalize !important;}
 .td-u { text-decoration: underline !important; }
@@ -628,6 +630,8 @@ html.no-touch .accver_verify .btn-icon:hover { background: var(--bg-default-hove
 .gs_cm_item > a { text-decoration: none !important; }
 .gs_cm_item > svg, .gs_cm_item > a > svg { max-height: 20px; margin-right: 4px; }
 .gs_cm_item.active { font-weight: 600; }
+.gsContextMenu[multi] .gs_cm_item.active { position:relative; padding-left:35px; }
+.gsContextMenu[multi] .gs_cm_item.active:before { width: 20px; height: 20px; display: block; content: "\2713"; position:absolute; top:calc(50% - 8px); left:15px; font-size:16px; line-height:16px; }
 .gs_cm_item.disabled { opacity: 0.3; pointer-events: none; touch-action: none; }
 html.no-touch .gs_cm_item:hover, html.no-touch .gsSubMenuItem:hover { font-weight: 600; letter-spacing: -0.1px; }
 html.no-touch .gs_cm_item.active:hover { letter-spacing: 0px; }
@@ -646,7 +650,7 @@ html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15p
 .gsContextMenu[data-dropdown] > span:after { position: absolute; display: block; content: ""; top: 0; right: 0; width: 26px; height: 100%; background: white; z-index: 1; }
 .gsContextMenu[data-dropdown]:before { background: none; width: 0; height: 0; z-index: 10; border-style: solid; border-width: 6px 4px 0 4px; border-color: #000000 transparent transparent transparent; right: 10px; left: auto; top: calc(50% - 3px); }
 .gsContextMenu[data-dropdown]:after { right: 7px; left: auto; z-index:11; width: 16px; height: 16px; top: calc(50% - 8px); }
-.gsContextMenu[data-dropdown] .gs_cmw, .gsContextMenu[data-search] .gs_cmw { right: 0; left: 0; top: calc(100% + 2px); position: absolute !important; width: 100%; min-width: 200px; max-height: 50vh; box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12); user-select: none; overflow: hidden !important; }
+.gsContextMenu[data-dropdown] .gs_cmw, .gsContextMenu[data-search] .gs_cmw { right: 0; left: 0; top: calc(100% + 2px); position: absolute !important; width: 100%; min-width: 200px; max-height: 250px; box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12); user-select: none; overflow: hidden !important; }
 .gsContextMenu[data-dropdown] .gs_cmw[data-scrollbar], .gsContextMenu[data-search] .gs_cmw[data-scrollbar] { display: none !important; }
 .gsContextMenu[data-dropdown].active .gs_cmw[data-scrollbar], .gsContextMenu[data-search].active .gs_cmw[data-scrollbar] { display: block !important; }
 .gsContextMenu .scrollbar-track, .gs_cmw .scrollbar-track { opacity: 1; }
@@ -656,7 +660,7 @@ html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15p
 .gsContextMenu[data-open-pos] .gs_cmw { overflow: visible !important; box-shadow: 0 9px 46px rgba(7, 17, 51, 0.22); }
 .gsContextMenu[data-open-pos='right middle'] .gs_cmw:before { display: block; position: absolute; top: calc(50% - 9px); left: -14px; z-index: 10; content: ""; width: 0; height: 0; border-style: solid; border-width: 9px 14px 9px 0; border-color: transparent #fff transparent transparent; }
 
-.gsContextMenu[data-dropdown].tiny > span { height: 36px; padding: 6px 27px 6px 13px; font-size: 13px; line-height: 23px; }
+.gsContextMenu[data-dropdown].tiny > span { height: 38px; padding: 7px 27px 6px 13px; font-size: 13px; line-height: 23px; }
 .gsContextMenu[data-dropdown].tiny:after { right: 7px; width: 12px; height: 12px; top: calc(50% - 5px); background-size: 9px; }
 
 .gsContextMenu.small { width:30px; height:20px; border-radius:5px;}
@@ -671,9 +675,9 @@ html.no-touch .grid_regular .gsContextMenu:hover, html.no-touch td.action .gsCon
 .grid_regular .gsContextMenu:after, td.action .gsContextMenu:after { width: 40px; height: 30px; }
 .grid_regular .gs_cmw { text-align:left; width:180px;}
 
+*[data-acm] { display:none;}
 
 /* data styles */
-
 /*grid*/
 .grid_regular { background: white; margin-bottom: 40px; display: table; width: 100%; }
 .grid_regular h2 { padding: 20px; }
@@ -955,7 +959,7 @@ body .alert-dismissible { padding-right:15px;}
 .divCards.tabular .gcContent { display: table; table-layout: fixed; width: 100%; padding-left: 45px; top: auto; position: relative; transform: none; -webkit-transform: none; min-height: 27px; }
 .divCards.tabular .gcBox .gcname { margin-bottom: 0; width: 40%; display: table-cell; font-size: 14px; line-height: 21px; vertical-align: middle; white-space: nowrap; }
 .divCards.tabular .gcBox .payee-desc { width: 40%; display: table-cell; font-size: 13px; line-height: 21px; vertical-align: middle; white-space: nowrap; }
-.divCards.tabular .gcBox .gcamount { width: 20%; display: table-cell; color: #797c88; text-align: right; white-space: nowrap; font-weight: 400; font-size: 12px; line-height: 21px; vertical-align: middle; transition: all 0.2s ease; }
+.divCards.tabular .gcBox .gcamount { width: 22%; display: table-cell; color: #797c88; text-align: right; white-space: nowrap; font-weight: 400; font-size: 11px; line-height: 21px; vertical-align: middle; transition: all 0.2s ease; }
 
 html.no-touch .divCards.tabular .gcBox:hover .gcamount { transform: translate(-98px,0); -webkit-transform: translate(-98px,0); }
 
@@ -1491,6 +1495,9 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .Settings_sideMenu {float:left;clear:left; width:250px;}
 .Settings_content { float: left; clear: right; width: calc(100% - 250px); box-shadow: -20px 20px 40px rgba(29, 38, 99, 0.08); min-height:400px;}
 
+.appRuleCont_i { margin-left:-5px; margin-right:-5px;}
+.appRuleCont_i > * { margin: 0 5px; flex: 1; -webkit-flex: 1; }
+.appRuleCont_i > .appUsersList { flex: 0 0 100%; -webkit-flex: 0 0 100%; }
 /* footer */
 .cont_footer footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40px; color: #828992; }
 .cont_footer { display:none !important; /* REMOVE LATER */ }

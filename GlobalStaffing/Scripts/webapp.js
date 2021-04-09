@@ -102,6 +102,92 @@ function pageReload() {
     location.reload();
 }
 
+function generateFormData(element) {
+    var frm = document.createElement("FORM");
+    let frmClone = element.cloneNode(true);
+    frm.appendChild(frmClone);
+    let frmData = serialize(frm);
+    delete frm;
+    return frmData;
+}
+
+function serialize(form) {
+    'use strict';
+    var i, j, len, jLen, formElement, q = [];
+    function urlencode(str) {
+        // http://kevin.vanzonneveld.net
+        // Tilde should be allowed unescaped in future versions of PHP (as reflected below), but if you want to reflect current
+        // PHP behavior, you would need to add ".replace(/~/g, '%7E');" to the following.
+        //return encodeURIComponent(str).replace(/!/g, '%21').replace(/'/g, '%27').replace(/\(/g, '%28').
+        //    replace(/\)/g, '%29').replace(/\*/g, '%2A').replace(/%20/g, '+');
+        return str;
+    }
+    function addNameValue(name, value) {
+        q.push(urlencode(name) + '=' + urlencode(value));
+    }
+    if (!form || !form.nodeName || form.nodeName.toLowerCase() !== 'form') {
+        throw 'You must supply a form element';
+    }
+    for (i = 0, len = form.elements.length; i < len; i++) {
+        formElement = form.elements[i];
+        if (formElement.name === '' || formElement.disabled) {
+            continue;
+        }
+        switch (formElement.nodeName.toLowerCase()) {
+            case 'input':
+                switch (formElement.type) {
+                    case 'text':
+                    case 'hidden':
+                    case 'password':
+                    case 'button': // Not submitted when submitting form manually, though jQuery does serialize this and it can be an HTML4 successful control
+                    case 'submit':
+                        addNameValue(formElement.name, formElement.value);
+                        break;
+                    case 'checkbox':
+                    case 'radio':
+                        if (formElement.checked) {
+                            addNameValue(formElement.name, formElement.value);
+                        }
+                        break;
+                    case 'file':
+                        // addNameValue(formElement.name, formElement.value); // Will work and part of HTML4 "successful controls", but not used in jQuery
+                        break;
+                    case 'reset':
+                        break;
+
+                }
+                break;
+            case 'textarea':
+                addNameValue(formElement.name, formElement.value);
+                break;
+            case 'select':
+                switch (formElement.type) {
+                    case 'select-one':
+                        addNameValue(formElement.name, formElement.value);
+                        break;
+                    case 'select-multiple':
+                        for (j = 0, jLen = formElement.options.length; j < jLen; j++) {
+                            if (formElement.options[j].selected) {
+                                addNameValue(formElement.name, formElement.options[j].value);
+                            }
+                        }
+                        break;
+                }
+                break;
+            case 'button': // jQuery does not submit these, though it is an HTML4 successful control
+                switch (formElement.type) {
+                    case 'reset':
+                    case 'submit':
+                    case 'button':
+                        addNameValue(formElement.name, formElement.value);
+                        break;
+                }
+                break;
+        }
+    }
+    return q.join('&');
+}
+
 var getAJAXRequests = (function () {
     var oldSend = XMLHttpRequest.prototype.send,
         currentRequests = [];
@@ -2229,16 +2315,30 @@ function gsContextMenu(element, event, option) {
 
 /* update styled context with real control values */
 function updateContextMenu(eID, value) {
+    let disabled = "";
+    if (typeof eID == "object") {
+        if (eID.disabled)
+            disabled = "disabled";
+        if (value == null || value == "")
+            value = eID.value;
+        eID = eID.id;
+    }
+
     let matchContext1 = x0(".gsContextMenu[data-update='" + eID + "']");
     let matchContext2 = x0(".gsContextMenu[data-update2='" + eID + "']");
+    
     if (matchContext1) {
         /* Dropdown */
         if (matchContext1.getAttribute("data-dropdown") != null) {
+            if (disabled != "")
+                matchContext1.classList.add(disabled);
+            else
+                matchContext1.classList.remove("disabled");
             let ddLabelSpan = matchContext1.querySelectorAll("span")[0];
             let ddOptAll = matchContext1.querySelectorAll(".gs_cm_item");
             let ddOpt = matchContext1.querySelector(".gs_cm_item[value='" + value + "']");
             if (ddLabelSpan) {
-                ddLabelSpan.innerHTML = value;
+                ddLabelSpan.innerHTML = ddOpt.innerHTML;
             }
             ddOptAll.forEach(function (ddopt) { ddopt.classList.remove("active") });
             if (ddOpt) {
@@ -2248,11 +2348,15 @@ function updateContextMenu(eID, value) {
     } else if (matchContext2) {
         /* Dropdown */
         if (matchContext2.getAttribute("data-dropdown") != null) {
+            if (disabled != "")
+                matchContext2.classList.add(disabled);
+            else
+                matchContext1.classList.remove("disabled");
             let ddLabelSpan = matchContext2.querySelectorAll("span")[0];
             let ddOptAll = matchContext2.querySelectorAll(".gs_cm_item");
             let ddOpt = matchContext2.querySelector(".gs_cm_item[value='" + value + "']");
             if (ddLabelSpan) {
-                ddLabelSpan.innerHTML = value;
+                ddLabelSpan.innerHTML = ddOpt.innerHTML;
             }
             ddOptAll.forEach(function (ddopt) { ddopt.classList.remove("active") });
             if (ddOpt) {
@@ -2262,24 +2366,85 @@ function updateContextMenu(eID, value) {
     }
 }
 
+function autoCM() {
+    let acm = x("[data-acm='']") || ""; // auto context menu
+
+    if (typeof acm == "object") {
+        acm.forEach(function (li) {
+            generateContextMenu(li);
+            li.setAttribute("data-acm", "auto");
+        });
+    }
+}
+
+
 function generateContextMenu(eID) {
     let id = eID;
+    let itemAction = "";
     if (typeof id == "object") {
         id = eID.id;
+        itemAction = eID.getAttribute("data-item") || "";
     }
-    let matchContext1 = x0(".gsContextMenu[data-update='" + id + "']");
+    let matchContext1 = x0(".gsContextMenu[data-update='" + id + "']") || "";
+    let rndID = '_' + Math.random().toString(36).substr(2, 9);
+    
+    if (matchContext1 == "") {
+        let addClass = "";
+        if (eID.classList.length > 0) {
+            addClass = eID.getAttribute("class");
+        }
+        let selectedText = "";
+        let selectDisabled = "";
+        if (eID.nodeName == "SELECT") {
+            let selOpt = eID.querySelector("option[selected]");
+            if (!selOpt) {
+                selOpt = eID.querySelector("option"); // first
+            }
+            selectedText = selOpt.innerHTML;
+            if (eID.disabled)
+                selectDisabled = "disabled";
+        }
+
+        let multi = "";
+        if (eID.getAttribute("multi") != null) {
+            multi = "multi";
+        }
+        let label = ""
+        if (eID.getAttribute("data-lbl") != null && eID.getAttribute("data-lbl") != "") {
+            label = `<span class="muted w100 fs80 db mb-2">` + eID.getAttribute("data-lbl") + `</span>`;
+        }
+        let dupdate = "data-update='" + id + "'";
+        if (eID.getAttribute("data-update") == "false" || eID.getAttribute("data-update") == false)
+            dupdate = "";
+
+
+
+        eID.insertAdjacentHTML('afterEnd', `<div class="autocm w100">` + label + `<div id="` + rndID + `" class="gsContextMenu ` + addClass + " " + selectDisabled +`" ` + multi +` data-dropdown ` + dupdate +` onclick='gsContextMenu(this,event)'>
+                                                <span>`+ selectedText +`</span>
+                                                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'></div>
+                                            </div></div>`);
+    }
+    matchContext1 = x0(".gsContextMenu[data-update='" + id + "']") || "";
+    if (matchContext1 == "") {
+        matchContext1 = x0("#" + rndID);
+    }
     let cmgs_cmw = matchContext1.querySelector(".gs_cmw");
     cmgs_cmw.innerHTML = "";
     let gOptions = eID.querySelectorAll("option");
     if (gOptions.length > 0) {
         gOptions.forEach(function (op) {
+            if (op.hidden)
+                return;
             //let defCls = "";
             //let defAttr = "";
             //if (op.Value == defaultv) {
             //    defCls = "active";
             //    defAttr = "selected=\"selected\"";
             //}
-            cmgs_cmw.insertAdjacentHTML('beforeend', '<span class="gs_cm_item" value="' + op.value + '">' + op.innerHTML + '</span> </span>');
+            let itemActionAdd = "";
+            if (itemAction != "")
+                itemActionAdd = `onclick="` + itemAction +`"`;
+            cmgs_cmw.insertAdjacentHTML('beforeend', `<span class="gs_cm_item" value="` + op.value + `" ` + itemActionAdd +`>` + op.innerHTML + `</span> </span>`);
         });
     }
 
@@ -3693,13 +3858,14 @@ function validateForm(element) {
             frm = x0("." + element);
         }
     }
+
     if (frm) {
         let frmFields = frm.querySelectorAll(".req");
         
         if (frmFields) {
             frmFields.forEach(function (req) {
                 pass = true;
-                if (req.value == "" && req.getAttribute("readonly") == null && req.getAttribute("disabled") == null) {
+                if ((req.nodeName == "SELECT" || req.nodeName == "INPUT") && req.value == "" && req.getAttribute("readonly") == null && req.getAttribute("disabled") == null) {
                     req.classList.add("error");
                     let findCM = x0(".gsContextMenu[data-update='" + req.id + "']");
                     if (findCM) {
@@ -3742,6 +3908,12 @@ function validateForm(element) {
                         pass = true;
                         req.classList.remove("error");
                     } else {
+                        pass = false;
+                        req.classList.add("error");
+                    }
+                } else if (req.classList.contains("gsContextMenu") && req.getAttribute("data-update") != null) {
+                    let gmOrigComp = x0("[id='" + req.getAttribute("data-update") + "']");
+                    if (gmOrigComp.value == "") {
                         pass = false;
                         req.classList.add("error");
                     }
@@ -5894,6 +6066,13 @@ function formatCurrency() {
 }
 
 function activeLoad() {
+    var Selector = {
+        DISMISS: '[data-dismiss="alert"]',
+        DATAFLY: '[data-fly]',
+        DATAUPDATE: '[data-update]',
+        DATACB: '[data-cb]'
+    };
+
     /* triggers on any page load, postback end and popup open */
     let df = x(Selector.DATAFLY);
     let du = x(Selector.DATAUPDATE);

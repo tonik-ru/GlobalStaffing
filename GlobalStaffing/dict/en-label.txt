@@ -578,6 +578,7 @@ Self-Destructing History	Self-Destructing History
 Events	Events
 Recent Activity	Recent Activity
 Accounting Information	Accounting Information
+Approval	Approval
 Billing	Billing
 Invoice bill to block	Invoice bill to block
 Name / Address	Name / Address
@@ -589,7 +590,10 @@ Incoming Payment	Incoming Payment
 New Entity Created	New Entity Created (Payee, Wallet, App, etc)
 User Sign-in	User Sign-in
 Additional SMS Verifications	Additional SMS Verifications
-Outgoing payments	Outgoing payments
+SMS Verifications	SMS Verifications
+Outgoing payments	All Outgoing payments
+Custom Outgoing Rules	Custom Outgoing Rules
+Custom Rules	Custom Rules
 Payment Method	Payment Method
 SMS	SMS
 Customer Information	Customer Information

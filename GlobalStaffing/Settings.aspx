@@ -90,6 +90,7 @@
                 footlink: [{ name: langdict.gl_Confirm, onclick: "saveDevice(\"" + ids + "\")" }, { name: langdict.gl_Cancel, onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
         }
+
         function saveDevice(ids) {
             const e1 = document.getElementById("txtDeviceName");
             executePost({
@@ -106,6 +107,9 @@
                 tmpT ? tmpT.classList.remove("n_prox_tmp") : void 0;
             }
         }
+
+        
+
     </script>
 
 
@@ -132,7 +136,7 @@
             <div class="Settings_wrp borderRadius">
                 <uc1:SettingsSideMenu runat="server" id="SettingsSideMenu" />
 
-                <div class="Settings_content borderRadius">
+                <div class="Settings_content borderRadius" style="margin-bottom:200px;">
                     <div class="switch_tabs_component side">
                         <div class="switch_tabs_content dt w100 m0 bg-white">
                             <div id="security" class="switch_tab_box">
@@ -145,6 +149,7 @@
                                     <a class="switch_tab" data-id="security:history" id="securityHistory"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "History") %></a>
                                     <a class="switch_tab" data-id="security:devices" id="securityDevices"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Devices") %></a>
                                     <a class="switch_tab" data-id="security:eventlog" id="securityEventLog"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Activity") %></a>
+                                    <a class="switch_tab" data-id="security:approval" id="securityApproval"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Approval") %></a>
                                 </div>
 
                                 <div class="switch_tabs_component sub">
@@ -288,6 +293,34 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <div id="approval" class="switch_tab_box">
+                                        <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Approval") %></a>
+                                        <div class="switch_tab_box_inr">
+                                            <div class="p30 dt w100 mp0">                                                
+                                                <div id="approvalSimple" class="form-group active">
+                                                    <h5 class="db mb-1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Additional SMS Verifications") %></h5>
+                                                    <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "adminSMSInfo") %></p>
+                                                    <div class='modCheckBox'>
+                                                        <asp:CheckBox runat="server" ID="chkConfirmOutgoing" ClientIDMode="Static" />
+                                                        <label for='chkConfirmOutgoing'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "SMS Verifications") %>:</label>
+                                                    </div>
+                                                </div> 
+
+                                                <hr>
+
+                                                <div id="approvalAdvanced" class="form-group">
+                                                    <h5 class="db mb-1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Custom Outgoing Rules") %></h5>
+                                                    <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "adminSMSInfo") %></p>
+
+                                                    <a href="javascript:void(0)" onclick="approvalRules('advanced')" class="btn btn-primary">Add a Rule</a>
+                                                    <div id="approvalRules"></div>
+
+                                                </div>
+<%--                                                <input id="btnApprovalRules" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="pa('approvalrules')" class="btn btn-primary btn-wide" />--%>
+                                            
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -427,18 +460,7 @@
                                                         <label for='chkSigninAlertSMS'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "SMS") %></label>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        
-                                            <hr>
-
-                                            <div class="form-group">
-                                                <h5 class="db mb-1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Additional SMS Verifications") %></h5>
-                                                <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "adminSMSInfo") %></p>
-                                                <div class='modCheckBox'>
-                                                    <asp:CheckBox runat="server" ID="chkConfirmOutgoing" ClientIDMode="Static" />
-                                                    <label for='chkConfirmOutgoing'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Outgoing payments") %>:</label>
-                                                </div>
-                                            </div>                                        
+                                            </div>                                                                                   
                                         </div>
 
                                         <hr>
@@ -998,7 +1020,6 @@
 
 
         </div>
-        
 
 <script>
 
@@ -1007,6 +1028,199 @@
             loadSelect2(false);
         });
     });
+
+
+
+    let appSimpleInput = x0("#chkConfirmOutgoing");
+    let appCustomInput = x0("#chkConfirmOutgoingRules");
+    appSimpleInput.addEventListener('change', (event) => {
+        approvalRules('basic');
+    });
+
+    function approvalRules(type) {
+        let appSimple = x0("#approvalSimple");
+        let appCustom = x0("#approvalAdvanced");
+        let approvalRules = x0("#approvalRules");
+        if (type == "basic") {
+            if (chkConfirmOutgoing.checked) {
+                //appCustom.classList.remove("active");
+                //appSimple.classList.add("active");
+                //chkConfirmOutgoing.checked = true;
+                //appCustomInput.checked = false;
+                //approvalRules.innerHTML = "";
+                postAjax("/api/Site/usersSaveConfirmPayment", { chkConfirmOutgoing: 1 });
+            } else {
+                postAjax("/api/Site/usersSaveConfirmPayment", { chkConfirmOutgoing: 0 });
+            }
+        } else {
+            loading ? loading.classList.add("visible") : void 0;
+            postAjax("/api/Site/usersTransactionApprovalRules", {}, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                appData = JSON.parse(data);
+                let dp = "";
+                let dataTo = "";
+                let dataFrom = "";
+
+                // get users
+                appData.users.forEach(function (cmi) { dp += `<option value='` + cmi.id + `'>` + cmi.name + `</option>` });
+
+                //get to accounts
+                appData.payees.forEach(function (cmi) { dataTo += `<option value='` + cmi.id + `'>` + cmi.name + `</option>` });
+
+                 //get from accounts
+                appData.accounts.forEach(function (cmi) { dataFrom += `<option value='` + cmi.id + `'>` + cmi.name + `</option>` });
+
+
+                approvalRules.innerHTML = `<div class="appRuleCont  bg-lightgrey p15 b-r mt-3">
+                                                <div class="appRuleCont_i df flex-wrap w100 mb-3">
+                                                    <span class="flex-break mb-2 ha"><label class="t-6 mb-0">Rule Settings</label></span>
+                                                    <select id="appType" class="tiny req" data-acm data-lbl="Type" name="appType" onchange="appTypeChange(this)"><option selected value="1">Payee</option><option value="2">Transfer</option><option value="3">Gift Card</option></select>
+                                                    <select id="appTriggerUser" name="triggerBy" class="tiny req" data-acm data-lbl="Trigger By"><option selected value="0">Any</option>`+ dp +`</select>
+                                                    <span class="flex-break mb-2"></span>
+                                                    <select id="appFrom" class="tiny req" data-acm data-lbl="From Account" name="fromID"><option selected value="0">Any</option>`+ dataFrom +`</select>
+                                                    <select id="appTo" class="tiny req" data-acm data-lbl="To Account" name="toID"><option selected  value="0">Any</option>`+ dataTo +`</select>
+                                                    <span class="flex-break mb-2"></span>
+                                                    <div class="w100"><span class="muted w100 fs80 db mb-2">Amount</span><input id="amountFiat" value="0" class="form-control req" name="amountFiat" data-format="currency" /></div>
+                                                    <div class="w100"><span class="muted w100 fs80 db mb-2">Day Interval</span><input class="form-control req" name="dayInterval" value="1" /></div>
+                                                    <span class="flex-break mb-2 ha"><label class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
+                                                    <select id="appUser1" name="approveBy1" class="tiny req" data-acm data-lbl="Approval #1" onchange="appUserSet(this)"><option hidden selected value="">User</option>`+ dp +`</select>
+                                                    <select id="appUser2" name="approveBy2" class="tiny" data-acm data-lbl="Approval #2" onchange="appUserSet(this)" disabled><option value="0" selected>Disabled</option>`+ dp +`</select>
+                                                    <select id="appUser3" name="approveBy3" class="tiny" data-acm data-lbl="Approval #3" onchange="appUserSet(this)" disabled><option value="0" selected>Disabled</option>`+ dp +`</select>
+                                                    <select id="appUser4" name="approveBy4" class="tiny" data-acm data-lbl="Approval #4" onchange="appUserSet(this)" disabled><option value="0" selected>Disabled</option>`+ dp +`</select>
+                                                    <select id="appUser5" name="approveBy5" class="tiny" data-acm data-lbl="Approval #5" onchange="appUserSet(this)" disabled><option value="0" selected>Disabled</option>`+ dp +`</select>
+                                                </div>
+                                                <a href="javascript:void(0)" onclick="appRuleAction('save')" class="btn btn-primary btn-sm">Save Rule</a>
+                                                <a href="javascript:void(0)" onclick="appRuleAction('cancel')" class="btn btn-default btn-sm">Cancel</a>
+                                            </div>`;
+
+                autoCM();
+                formatCurrency();
+                
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+
+        }
+
+    }
+
+    function appUserSet(userbox) {
+        let uID = userbox.id || "";
+
+        let u1 = x0("#appUser1");
+        let u2 = x0("#appUser2");
+        let u3 = x0("#appUser3");
+        let u4 = x0("#appUser4");
+        let u5 = x0("#appUser5");
+        switch (uID) {
+            case "appUser1":
+                u2.disabled = false; u2.value = "0"; updateContextMenu(u2);
+                u3.disabled = true; u3.value = "0"; updateContextMenu(u3);
+                u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
+                u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
+                break;
+            case "appUser2":
+                if (u2.value == "0" || u2.value == "") {
+                    u3.disabled = true; u3.value = "0"; updateContextMenu(u3);
+                } else {
+                    u3.disabled = false; updateContextMenu(u3);
+                }
+                u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
+                u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
+                break;
+            case "appUser3":
+                if (u3.value == "0" || u3.value == "") {
+                    u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
+                } else {
+                    u4.disabled = false; updateContextMenu(u4);
+                }
+                u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
+                break;
+            case "appUser4":
+                if (u4.value == "0" || u4.value == "") {
+                    u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
+                } else {
+                    u5.disabled = false; updateContextMenu(u5);
+                }
+                break;
+        }
+
+        let sValues = [];
+        let gSel = x("select[id^='appUser']");
+        let gmSel = x(".gsContextMenu[data-update^='appUser']");
+        gSel.forEach(function (aU) { sValues.push(aU.value) });
+
+        let gArr = [];
+        x(".gsContextMenu[data-update^='appUser']").forEach(function (gcm) {
+            gArr.push(gcm);
+            gcm.querySelectorAll(".gs_cm_item").forEach(function (gcmi) {
+                gcmi.style.display = "";
+            });
+        });
+
+        sValues.forEach(function (key) {
+            if (key == "0") return;
+            gArr.forEach(function (gcm) {
+                let gii = gcm.querySelector(".gs_cm_item[value='" + key + "']");
+                if (gii) {
+                    gii.style.display = "none";
+                }
+            });
+        });
+    }
+
+    function appRuleAction(action) {
+        let newRule = x0(".appRuleCont_i");
+        let formData = generateFormData(newRule);
+        debugger
+        if (validateForm(newRule)) {
+        }
+    }
+
+    function appTypeChange(type) {
+        if (typeof appData != "undefined") {
+            let sType = type.value;
+            let el_appFrom = x0("#appFrom");
+            let el_appTo = x0("#appTo");
+            let dp = "";
+            if (sType == "1") {
+                appData.payees.forEach(function (cmi) { dp += `<option value='` + cmi.id + `'>` + cmi.name + `</option>` });
+                el_appTo.innerHTML = "<option selected>Any</option>" + dp;
+                generateContextMenu(el_appTo);
+            } else if (sType == "2") {
+                appData.accounts.forEach(function (cmi) { dp += `<option value='` + cmi.id + `'>` + cmi.name + `</option>` });
+                el_appTo.innerHTML = "<option selected>Any</option>" + dp;
+                generateContextMenu(el_appTo);
+            } else if (sType == "3") {
+                el_appTo.innerHTML = "<option selected>Any</option>";
+                generateContextMenu(el_appTo);
+            }
+
+        }
+    }
+
+    function appUserAssign(item) {
+        let autocm = item.closest(".appRuleCont_i");
+
+        if (item.classList.contains("active")) {
+            item.classList.remove("active")
+        } else {
+            item.classList.add("active")
+        }
+
+        let usrList = [];
+        item.parentElement.querySelectorAll(".active").forEach(function (aI) {
+            usrList.push(aI.innerHTML);
+        });
+
+        let aul = autocm.querySelector(".appUsersList");
+        if (aul) {
+            aul.innerHTML = usrList.join(", ");
+        } else {
+            autocm.insertAdjacentHTML('afterBegin', '<div class="appUsersList fs100 t-6 mb-1">'+ usrList.join(", ") +'</div>');
+        }
+    }
 
     function confirmReset2fa() {
         window.location.href ='/login';

@@ -284,6 +284,15 @@ Partial Public Class Settings
     Protected WithEvents phEventLog As Global.System.Web.UI.WebControls.PlaceHolder
     
     '''<summary>
+    '''chkConfirmOutgoing control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkConfirmOutgoing As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
     '''txtBillToHTML control.
     '''</summary>
     '''<remarks>
@@ -426,15 +435,6 @@ Partial Public Class Settings
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents chkSigninAlertSMS As Global.System.Web.UI.WebControls.CheckBox
-    
-    '''<summary>
-    '''chkConfirmOutgoing control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents chkConfirmOutgoing As Global.System.Web.UI.WebControls.CheckBox
     
     '''<summary>
     '''divGateway control.
