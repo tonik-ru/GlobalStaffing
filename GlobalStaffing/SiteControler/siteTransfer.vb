@@ -347,7 +347,7 @@ Public Class siteTransfer
             End If
         End If
 
-        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Nothing, T.ProfileID, 0, T.Amount)
+        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, ApprovalRule.eRuleType.Profile, T.ProfileID, T.Amount)
         'If holdPayment IsNot Nothing AndAlso holdPayment.IsMasterWaiting Then
         '    Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
         '    If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
@@ -681,7 +681,7 @@ Public Class siteTransfer
             'End If
         End If
 
-        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(WalletFrom, Nothing, Profile.ID, 0, fiatAmount)
+        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Profile, Profile.ID, fiatAmount)
         'If holdPayment Then
         '    Dim mobileNumber As String = SessionBasket.SMSNotifications(ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
         '    If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then

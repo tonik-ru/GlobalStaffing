@@ -419,7 +419,7 @@ Public Class siteWallets
             'End If
         End If
 
-        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Nothing, Profile.ID, 0, totalAmount)
+        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, ApprovalRule.eRuleType.Profile, Profile.ID, totalAmount)
         'If errors.Count = 0 Then
         '    If holdPayment Then
         '        Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
@@ -1182,7 +1182,7 @@ Public Class siteWallets
                 fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, amount).GetAwaiter.GetResult())
             End If
 
-            Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(WalletFrom, WalletTo, 0, 0, fiatAmount)
+            Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Account, WalletTo.ID, fiatAmount)
 
             'Select Case WalletFrom.Type
             '    Case eAccountType.IncomeWallet, eAccountType.StorageWallet

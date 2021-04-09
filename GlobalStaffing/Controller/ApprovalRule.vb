@@ -27,13 +27,9 @@ Public Class ApprovalRule
     Public Property ApproveBy5Email As String
     Public Property FromAccountID As Integer
     Public Property FromAccountName As String
-    Public Property ToGiftCard As Boolean
-    Public Property ToProfile As Boolean
-    Public Property ToAccount As Boolean
-    Public Property ToProfileID As Integer
-    Public Property ToProfileName As String
-    Public Property ToAccountID As Integer
-    Public Property ToAccountName As String
+    Public Property ToType As eRuleType
+    Public Property ToID As Integer
+    Public Property ToName As String
     Public Property AmountFiat As Decimal
     Public Property DayInterval As Integer
 
@@ -67,15 +63,17 @@ Public Class ApprovalRule
         ApproveBy5Email = Common.ConvertString(R("ApproveBy5Email"))
         FromAccountID = Common.ConvertInteger(R("FromAccountID"))
         FromAccountName = Common.ConvertString(R("FromAccountName"))
-        ToGiftCard = Common.ConvertBoolean(R("ToGiftCard"))
-        ToProfile = Common.ConvertBoolean(R("ToProfile"))
-        ToAccount = Common.ConvertBoolean(R("ToAccount"))
-        ToProfileID = Common.ConvertInteger(R("ToProfileID"))
-        ToProfileName = Common.ConvertString(R("ToProfileName"))
-        ToAccountID = Common.ConvertInteger(R("ToAccountID"))
-        ToAccountName = Common.ConvertString(R("ToAccountName"))
+        ToID = Common.ConvertInteger(R("ToID"))
+        ToType = Common.ConvertInteger(R("ToType"))
+        toName = Common.ConvertString(R("toName"))
         AmountFiat = Common.ConvertDecimal(R("AmountFiat"))
         DayInterval = Common.ConvertInteger(R("DayInterval"))
     End Sub
 
+    Public Enum eRuleType As Integer
+        None = 0
+        GiftCard = 1
+        Account = 2
+        Profile = 3
+    End Enum
 End Class

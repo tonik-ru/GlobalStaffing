@@ -3123,18 +3123,13 @@ Public Class SessionBasket
         End Get
     End Property
 
-    Public Shared Function CustomerApprovalRule(FromAccount As Account, ToAccount As Account, ToProfileID As Integer, ToGiftCardProfileID As Integer, AmountFiat As Decimal) As TransactionsApprovalRule
+    Public Shared Function CustomerApprovalRule(FromAccount As Account, ToType As ApprovalRule.eRuleType, ToID As Integer, AmountFiat As Decimal) As TransactionsApprovalRule
         Dim U As User = Visitor.User
         Dim C As Customer = Visitor.ActiveCustomer
 
         Dim where As String = "(triggerBy is null or triggerBy = " & U.ID & ") and (fromAccountID is null or fromAccountID = " & FromAccount.ID & ")"
-        If ToProfileID > 0 Then
-            where &= " and (toProfile = 1 and (toProfileID is null or toProfile = " & ToProfileID & "))"
-        ElseIf ToAccount IsNot Nothing Then
-            where &= " and (toAccount = 1 and (toAccountID is null or toAccountID = " & ToAccount.ID & "))"
-        ElseIf ToGiftCardProfileID > 0 Then
-            where &= " and (toGiftCard = 1 and (toProfileID is null or toProfile = " & ToGiftCardProfileID & "))"
-        End If
+        where &= " and (toType = " & ToType & " and (toID is null or toID = " & ToID & "))"
+
         Dim rows = GetCustomerApprovalRule(C.ID).Select(where, "approveBy5 desc, approveBy4 desc, approveBy3 desc, approveBy2 desc")
         Dim rule As ApprovalRule = Nothing
         If rows.Count > 0 Then
