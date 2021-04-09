@@ -1060,7 +1060,7 @@
                 let dp = "";
                 let dataTo = "";
                 let dataFrom = "";
-
+                
                 // get users
                 appData.users.forEach(function (cmi) { dp += `<option value='` + cmi.id + `'>` + cmi.name + `</option>` });
 
@@ -1073,8 +1073,9 @@
 
                 approvalRules.innerHTML = `<div class="appRuleCont  bg-lightgrey p15 b-r mt-3">
                                                 <div class="appRuleCont_i df flex-wrap w100 mb-3">
+                                                    <input value="-1" id="appID" hidden name="id" />
                                                     <span class="flex-break mb-2 ha"><label class="t-6 mb-0">Rule Settings</label></span>
-                                                    <select id="appType" class="tiny req" data-acm data-lbl="Type" name="appType" onchange="appTypeChange(this)"><option selected value="1">Payee</option><option value="2">Transfer</option><option value="3">Gift Card</option></select>
+                                                    <select id="appType" class="tiny req" data-acm data-lbl="Type" name="toType" onchange="appTypeChange(this)"><option selected value="1">Payee</option><option value="2">Transfer</option><option value="3">Gift Card</option></select>
                                                     <select id="appTriggerUser" name="triggerBy" class="tiny req" data-acm data-lbl="Trigger By"><option selected value="0">Any</option>`+ dp +`</select>
                                                     <span class="flex-break mb-2"></span>
                                                     <select id="appFrom" class="tiny req" data-acm data-lbl="From Account" name="fromID"><option selected value="0">Any</option>`+ dataFrom +`</select>
@@ -1170,11 +1171,31 @@
         });
     }
 
+    function loadAppRules() {
+        postAjax("/api/Site/usersTransactionApprovalRules", {}, function (data) {
+            debugger
+        });
+    }
+
     function appRuleAction(action) {
         let newRule = x0(".appRuleCont_i");
         let formData = generateFormData(newRule);
-        debugger
+        
         if (validateForm(newRule)) {
+            loading ? loading.classList.add("visible") : void 0;
+            $.ajax({
+                type: "POST",
+                url: "/api/Site/usersSaveCustomerApprovalRule",
+                data: formData,
+                success: function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    quickConfirm("Rule was added successfully");
+                    x0(".appRuleCont").remove();
+                }, error: function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    ajaxErrorMulti(data, true);
+                }
+            });
         }
     }
 
