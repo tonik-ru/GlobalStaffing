@@ -1017,7 +1017,6 @@ Public Class siteUsers
         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
         params.Add(New SqlParameter("@triggerBy", ReqParams("triggerBy")))
         params.Add(New SqlParameter("@approveBy1", ReqParams("approveBy1")))
-        params.Add(New SqlParameter("@approveBy1", ReqParams("approveBy1")))
         If ReqParams("approveBy2") <> "" Then params.Add(New SqlParameter("@approveBy2", ReqParams("approveBy2")))
         If ReqParams("approveBy3") <> "" Then params.Add(New SqlParameter("@approveBy3", ReqParams("approveBy3")))
         If ReqParams("approveBy4") <> "" Then params.Add(New SqlParameter("@approveBy4", ReqParams("approveBy4")))

@@ -20,7 +20,7 @@ Public Class siteSchedule
         Dim stopDate As String = If(R("endDate").ToString <> "", CDate(R("endDate").ToString).ToShortDateString, "")
 
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Start Date") & ":</label><div class='col-sm-9'><input type='text' id='txtStartDate' name='txtStartDate' class='dlhistfld form-control' value='" & CDate(R("startDate")).ToShortDateString & "'/></div></div>")
+        'html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Start Date") & ":</label><div class='col-sm-9'><input type='text' id='txtStartDate' name='txtStartDate' class='dlhistfld form-control' value='" & CDate(R("startDate")).ToShortDateString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Stop Date") & ":</label><div class='col-sm-9'><input type='text' id='txtStopDate' name='txtStopDate' class='dlhistfld form-control' placeholder='none' value='" & stopDate & "'/></div></div>")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -42,7 +42,7 @@ Public Class siteSchedule
         Dim newRow As Boolean = id = -1
 
         If Not Delete AndAlso type = "schedule" Then
-            If String.IsNullOrEmpty(StartDate) OrElse DateTime.TryParse(StartDate, New DateTime) = False Then errors.Add(New DataItem With {.ID = "txtStartDate", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "startRequired")})
+            'If String.IsNullOrEmpty(StartDate) OrElse DateTime.TryParse(StartDate, New DateTime) = False Then errors.Add(New DataItem With {.ID = "txtStartDate", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "startRequired")})
             If String.IsNullOrEmpty(EndDate) = False Then
                 If DateTime.TryParse(EndDate, New DateTime) = False Then
                     errors.Add(New DataItem With {.ID = "txtStopDate", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "stopRequired")})
