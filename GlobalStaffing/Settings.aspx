@@ -149,7 +149,7 @@
                                     <a class="switch_tab" data-id="security:history" id="securityHistory"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "History") %></a>
                                     <a class="switch_tab" data-id="security:devices" id="securityDevices"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Devices") %></a>
                                     <a class="switch_tab" data-id="security:eventlog" id="securityEventLog"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Activity") %></a>
-                                    <a class="switch_tab" data-id="security:approval" id="securityApproval"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Approval") %></a>
+                                    <a class="switch_tab" data-id="security:approval" id="securityApproval" data-switchrun="loadAppRules()"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Approval") %></a>
                                 </div>
 
                                 <div class="switch_tabs_component sub">
@@ -1173,7 +1173,56 @@
 
     function loadAppRules() {
         postAjax("/api/Site/usersTransactionApprovalRules", {}, function (data) {
-            debugger
+            let d = JSON.parse(data);
+            let el_approvalRules = x0("#approvalRules");
+            el_approvalRules.innerHTML = "";
+            console.log(d)
+            let rHTML = "";
+            d.rules.forEach(function (appRule) {
+                let approvals = [];
+                let aHTML = "";
+                appRule.approveBy1.name != "" ? approvals.push(appRule.approveBy1.name) : "";
+                appRule.approveBy2.name != "" ? approvals.push(appRule.approveBy2.name) : "";
+                appRule.approveBy3.name != "" ? approvals.push(appRule.approveBy3.name) : "";
+                appRule.approveBy4.name != "" ? approvals.push(appRule.approveBy4.name) : "";
+                appRule.approveBy5.name != "" ? approvals.push(appRule.approveBy5.name) : "";
+                for (let i = 0; i < approvals.length; i++) {
+                    let icon = "";
+                    let preicon = "";
+                    if (i == 0) {
+                        preicon = `<span class="apprule-prei" data-tooltip="Approval Order"><svg class="icon-payees"><use xlink:href="/Content/icons/icons.svg#icon-payees"></use></svg></span>`;
+                    }
+                    if (i+1 != approvals.length) {
+                        icon = `<span class="apprule-nexti"><svg class="icon-angle-down r270"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg></span>`;
+                    }                                
+                    aHTML += preicon + `<span class="apprule-usern">` + approvals[i] + `</span>` + icon;
+                }
+
+                rHTML += `<div class="appRule df flex-wrap w100 bg-white p15 b-r b-1">
+                                <div class="flex-1 w100">
+                                    <label class="t-6 db mb-0 fs80">From:</label>
+                                    <span>`+ appRule.fromAccountID.name +`</span>
+                                </div>
+                                <div class="flex-1 w100">
+                                    <label class="t-6 db mb-0 fs80">To:</label>
+                                    <span>`+ appRule.To.name +`</span>
+                                </div>
+                                <div class="flex-1 w100">
+                                    <label class="t-6 db mb-0 fs80">Amount:</label>
+                                    <span>`+ appRule.amountFiat +`</span>
+                                </div>
+                                <div class="flex-1 w100">
+                                    <label class="t-6 db mb-0 fs80">Day Interval:</label>
+                                    <span>`+ appRule.dayInterval +`</span>
+                                </div>
+                                <span class="flex-break"></span>
+                                <div class="flex-1 df w100">
+                                    <span class='flex-1 w100'>`+ aHTML +`</span>
+                                </div>
+                            </div>`;
+            });
+            el_approvalRules.innerHTML = rHTML;
+            qTipLoad();
         });
     }
 

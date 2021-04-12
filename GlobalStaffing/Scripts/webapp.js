@@ -3629,7 +3629,14 @@ function switchTabsClick(a, parent, scroll) {
         }
 
         if (switchRun != "") {
+            if (localStorage.getItem("switchRun") == switchRun)
+                return;
+
+            localStorage.setItem("switchRun", switchRun);
             execute({ dataF: switchRun });
+            setTimeout(function () {
+                localStorage.removeItem("switchRun");
+            }, 1000);
         }
 
         /* resize overlaybox if tabs are clicked within a popup */

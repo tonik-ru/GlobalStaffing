@@ -55,6 +55,7 @@ body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 .flex-dc { -webkit-box-orient: vertical; flex-direction: column; }
 .flex-wrap { flex-wrap: wrap; -webkit-flex-wrap:wrap;}
 .flex-break { flex-basis: 100% !important; -webkit-flex-basis: 100% !important; height: 0; }
+.flex-1 {flex:1; -webkit-flex:1;}
 .jc-l { justify-content: left !important; -webkit-justify-content: left !important; }
 
 .fl { float: left; }
@@ -1498,6 +1499,12 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .appRuleCont_i { margin-left:-5px; margin-right:-5px;}
 .appRuleCont_i > * { margin: 0 5px; flex: 1; -webkit-flex: 1; }
 .appRuleCont_i > .appUsersList { flex: 0 0 100%; -webkit-flex: 0 0 100%; }
+
+.apprule-prei { background: var(--bg-default); padding: 5px 5px 5px 7px; border-radius: var(--border-radius); color: var(--text-color); position:relative; height:20px; margin-right:15px;}
+.apprule-prei svg{ width:17px; height:14px; position:relative; top:-2px;}
+.apprule-prei:after { content: ""; position: absolute; height: 0; width: 0; left: calc(100% -1px); top: 0; border: 15px solid transparent; border-left: 15px solid var(--bg-default); border-radius: 1px; }
+.apprule-usern { font-size:12px; line-height:28px;}
+.apprule-nexti svg { width:16px; height:16px;}
 /* footer */
 .cont_footer footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40px; color: #828992; }
 .cont_footer { display:none !important; /* REMOVE LATER */ }
