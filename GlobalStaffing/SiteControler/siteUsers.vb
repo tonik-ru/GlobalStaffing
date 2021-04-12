@@ -892,9 +892,9 @@ Public Class siteUsers
 
     Public Shared Function TransactionApprovalRules(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim output As New Dictionary(Of String, List(Of Dictionary(Of String, Object)))
+        Dim output As New Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object)))
 
-        Dim prep As New List(Of Dictionary(Of String, Object))
+        Dim prep As New Dictionary(Of String, Dictionary(Of String, Object))
         For Each R In SessionBasket.GetCustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Rows.OfType(Of DataRow).Select(Function(x) New ApprovalRule(x))
             Dim u As New Dictionary(Of String, Object)
             Dim x As Dictionary(Of String, String)
@@ -940,7 +940,7 @@ Public Class siteUsers
 
             x = New Dictionary(Of String, String)
             x.Add("id", R.ToID)
-            x.Add("name", R.ToName)
+            x.Add("name", If(R.ToID = 0, "Any", R.ToName))
             x.Add("typeID", R.ToType)
             x.Add("typeName", [Enum].GetName(GetType(ApprovalRule.eRuleType), R.ToType))
             u.Add("To", x)
@@ -948,23 +948,23 @@ Public Class siteUsers
             u.Add("amountFiat", FormatCurrency(R.AmountFiat))
             u.Add("dayInterval", R.DayInterval)
 
-            prep.Add(u)
+            prep.Add(R.ID, u)
         Next
         output.Add("rules", prep)
 
-        prep = New List(Of Dictionary(Of String, Object))
+        prep = New Dictionary(Of String, Dictionary(Of String, Object))
         For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.IsTransferAllowed)
             Dim u As New Dictionary(Of String, Object)
             u.Add("id", W.ID)
             u.Add("name", W.DisplayName)
             u.Add("type", W.TypeName)
 
-            prep.Add(u)
+            prep.Add(W.ID, u)
         Next
         output.Add("accounts", prep)
 
 
-        prep = New List(Of Dictionary(Of String, Object))
+        prep = New Dictionary(Of String, Dictionary(Of String, Object))
         For Each R As DataRow In SessionBasket.Profiles.Select("active=1")
             Dim name As String = R("name").ToString
             If R("destinationWallet").ToString <> "" Then
@@ -988,17 +988,17 @@ Public Class siteUsers
             u.Add("id", R("id"))
             u.Add("name", name)
             u.Add("type", type)
-            prep.Add(u)
+            prep.Add(R("id"), u)
         Next
         output.Add("payees", prep)
 
 
-        prep = New List(Of Dictionary(Of String, Object))
+        prep = New Dictionary(Of String, Dictionary(Of String, Object))
         For Each R As DataRow In SessionBasket.Users.Tables("User").Rows
             Dim u As New Dictionary(Of String, Object)
             u.Add("id", R("id"))
             u.Add("name", R("fname").ToString & " " & R("lname").ToString)
-            prep.Add(u)
+            prep.Add(R("id"), u)
         Next
         output.Add("users", prep)
 
@@ -1021,7 +1021,7 @@ Public Class siteUsers
         If ReqParams("approveBy3") <> "" Then params.Add(New SqlParameter("@approveBy3", ReqParams("approveBy3")))
         If ReqParams("approveBy4") <> "" Then params.Add(New SqlParameter("@approveBy4", ReqParams("approveBy4")))
         If ReqParams("approveBy5") <> "" Then params.Add(New SqlParameter("@approveBy5", ReqParams("approveBy5")))
-        If ReqParams("fromAccountID") <> "" Then params.Add(New SqlParameter("@fromAccountID", ReqParams("fromAccountID")))
+        If ReqParams("fromID") <> "" Then params.Add(New SqlParameter("@fromAccountID", ReqParams("fromID")))
         params.Add(New SqlParameter("@toType", ReqParams("toType")))
         If ReqParams("toID") > 0 Then params.Add(New SqlParameter("@toID", ReqParams("toID")))
         If ReqParams("amountFiat") <> "" Then params.Add(New SqlParameter("@amountFiat", ReqParams("amountFiat")))
@@ -1038,10 +1038,13 @@ Public Class siteUsers
     End Function
 
     Public Shared Function TransactionApproval(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DT = DB.ExecuteDT(CN, "spGetTransactionApproval", New SqlParameter() {New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID)})
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        res.Content = New StringContent(js.Serialize(GetTransactionApprovals), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+    Public Shared Function GetTransactionApprovals() As List(Of Dictionary(Of String, String))
+        Dim DT = SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID)
         Dim output As New List(Of Dictionary(Of String, String))
 
         For Each R In DT.Rows
@@ -1055,10 +1058,7 @@ Public Class siteUsers
             output.Add(u)
         Next
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        Dim js As New Script.Serialization.JavaScriptSerializer()
-        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
-        Return res
+        Return output
     End Function
 
     Public Shared Function SaveTransactionApproval(Request As HttpRequestMessage) As HttpResponseMessage
@@ -1072,6 +1072,8 @@ Public Class siteUsers
         Dim output As New Dictionary(Of String, String)
         output.Add("affected", DT.Rows(0)("affected").ToString)
         output.Add("waiting", DT.Rows(0)("waiting").ToString)
+
+        SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Dim js As New Script.Serialization.JavaScriptSerializer()

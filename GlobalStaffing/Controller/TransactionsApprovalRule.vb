@@ -25,6 +25,20 @@ Public Class TransactionsApprovalRule
         ApproveBy4ID = Rule.ApproveBy4
         ApproveBy5ID = Rule.ApproveBy5
     End Sub
+    Public Sub New(R As DataRow, Rule As ApprovalRule)
+        Me.Rule = Rule
+        ID = R("id")
+        ApproveBy1ID = Val(R("ApproveBy1ID").ToString)
+        ApproveBy1Date = Common.ConvertDate(R("ApproveBy1Date"))
+        ApproveBy2ID = Val(R("ApproveBy2ID").ToString)
+        ApproveBy2Date = Common.ConvertDate(R("ApproveBy2Date"))
+        ApproveBy3ID = Val(R("ApproveBy3ID").ToString)
+        ApproveBy3Date = Common.ConvertDate(R("ApproveBy3Date"))
+        ApproveBy4ID = Val(R("ApproveBy4ID").ToString)
+        ApproveBy4Date = Common.ConvertDate(R("ApproveBy4Date"))
+        ApproveBy5ID = Val(R("ApproveBy5ID").ToString)
+        ApproveBy5Date = Common.ConvertDate(R("ApproveBy5Date"))
+    End Sub
 
     Public ReadOnly Property IsMasterWaiting As Boolean
         Get
@@ -65,6 +79,19 @@ Public Class TransactionsApprovalRule
             End If
 
             Return ""
+        End Get
+    End Property
+
+    Public ReadOnly Property NeedApprovalIds() As Integer()
+        Get
+            Dim out As New List(Of Integer)
+            If ApproveBy1Date <= #1/1/2000# Then out.Add(ApproveBy1ID)
+            If ApproveBy2ID > 0 AndAlso ApproveBy2Date <= #1/1/2000# Then out.Add(ApproveBy2ID)
+            If ApproveBy3ID > 0 AndAlso ApproveBy3Date <= #1/1/2000# Then out.Add(ApproveBy3ID)
+            If ApproveBy4ID > 0 AndAlso ApproveBy4Date <= #1/1/2000# Then out.Add(ApproveBy4ID)
+            If ApproveBy5ID > 0 AndAlso ApproveBy5Date <= #1/1/2000# Then out.Add(ApproveBy5ID)
+
+            Return out.ToArray
         End Get
     End Property
 End Class

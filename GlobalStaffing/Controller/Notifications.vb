@@ -231,10 +231,11 @@ Public Class Notifications
                         text = "Do you approve " & Amount & " transaction to " & Destination & " made by " & SessionBasket.CurrentVisitor.User.Username & " from your " & rows(0)("name") & " account?  Reply within 10 min: Yes / No"
                     End If
 
-                    SessionBasket.SMSRequest(mobileNumber) = "transactionHold~" & Theme.URL & "~" & TransactionID & "~" & ApprovalRule.NextUserID
+                    SessionBasket.SMSRequest(mobileNumber) = "transactionHold~" & Theme.URL & "~" & TransactionID & "~" & ApprovalRule.NextUserID & "~" & text
 
                     Theme.SendSMS(mobileNumber, text)
                 End If
+                SessionBasket.GetTransactionApprovals(ApprovalRule.NextUserID) = Nothing
             End If
 
             Return True

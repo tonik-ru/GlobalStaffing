@@ -3075,6 +3075,62 @@ Public Class SessionBasket
         End If
     End Function
 
+    Public Shared Property GetTransactionApprovals(UserID As Integer) As DataTable
+        Get
+            Dim key As String = "transactionApprovals" & UserID
+
+            Dim output As DataTable
+
+            output = CType(Web.HttpContext.Current.Items(key), DataTable)
+            If output IsNot Nothing Then
+                Return output
+            End If
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), DataTable)
+
+            If output Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@userID", UserID))
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            Dim Dt = DB.ExecuteDT(CN, "spGetTransactionApproval", params.ToArray)
+                            Dt.RemotingFormat = SerializationFormat.Binary
+                            output = Dt
+                        End Using
+
+                        cache.Insert(key, output, New CreatePolicy(10, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    output = CType(PollForCachedObj(key), DataTable)
+                Catch ex As Exception
+                    Throw New Exception("Error getting GetTransactionApprovals", ex)
+                End Try
+            End If
+
+            Web.HttpContext.Current.Items(key) = output
+            Return output
+        End Get
+        Set(value As DataTable)
+            Dim key As String = "transactionApprovals" & UserID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(10, True), True, False)
+            End If
+            Web.HttpContext.Current.Items(key) = Nothing
+        End Set
+    End Property
 
     Public Shared Property GetCustomerApprovalRule(CustomerID As Integer) As DataTable
         Get

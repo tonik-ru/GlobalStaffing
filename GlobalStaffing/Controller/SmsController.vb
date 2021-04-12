@@ -34,6 +34,7 @@ Public Class SmsController
                 If reason = "transactionHold" Then
                     Dim transactionID As Integer = Split(request, "~")(2)
                     Dim userID As Integer = Split(request, "~")(3)
+                    Dim smsText As String = Split(request, "~")(4)
 
                     Dim params As New List(Of SqlClient.SqlParameter)
                     params.Add(New SqlClient.SqlParameter("@transationID", transactionID))
@@ -46,11 +47,23 @@ Public Class SmsController
                     End If
 
                     Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-                    Dim dt As DataTable = DB.ExecuteDT(CN, "spProcessConfirmingTransaction", params.ToArray)
+                    Dim DS As DataSet = DB.ExecuteDS(CN, "spProcessConfirmingTransaction", params.ToArray)
+                    Dim waitingRuleID = Val(DS.Tables(0).Rows(0)("waiting").ToString)
+                    If success AndAlso waitingRuleID > 0 Then
+                        Dim waitingCustomerID = Val(DS.Tables(0).Rows(0)("customerID").ToString)
 
-                    If success AndAlso dt.Rows(0)("waiting") > 0 Then
                         SessionBasket.CurrentTheme(url).SendSMS(from, "Thank you for confirmation. Waiting for other parties to confirm.")
-                    ElseIf success AndAlso dt.Rows(0)("affected") > 0 Then
+
+                        Dim TR = New TransactionsApprovalRule(DS.Tables(1).Rows(0), New ApprovalRule(SessionBasket.GetCustomerApprovalRule(waitingCustomerID).Select("id=" & waitingRuleID)(0)))
+                        If TR.NextMobile <> "" Then
+                            Dim Theme As Theme = SessionBasket.CurrentTheme(url)
+                            SessionBasket.SMSRequest(TR.NextMobile) = "transactionHold~" & url & "~" & transactionID & "~" & TR.NextUserID & "~" & smsText
+                            Theme.SendSMS(TR.NextMobile, smsText)
+                        End If
+                        For Each id In TR.NeedApprovalIds
+                            SessionBasket.GetTransactionApprovals(id) = Nothing
+                        Next
+                    ElseIf success AndAlso DS.Tables(0).Rows(0)("affected") > 0 Then
                         SessionBasket.CurrentTheme(url).SendSMS(from, "Thank you for confirmation.")
                     Else
                         SessionBasket.CurrentTheme(url).SendSMS(from, "Response was not understood.")

@@ -10,7 +10,7 @@ Imports QRCoder
 Public Class siteCommon
     Public Shared Function AvailableBalance(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim output As New Dictionary(Of String, String)
+        Dim output As New Dictionary(Of String, Object)
 
         Dim available As Decimal = SessionBasket.AvailableFunds
 
@@ -38,6 +38,8 @@ Public Class siteCommon
             output.Add("gasPriceBTCusdc", FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast)))
             output.Add("gasPriceBTCunit", GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat")
         End If
+
+        output.Add("transactionApprovals", siteUsers.GetTransactionApprovals)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Dim js As New Script.Serialization.JavaScriptSerializer()
