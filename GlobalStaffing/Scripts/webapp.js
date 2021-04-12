@@ -223,7 +223,7 @@ function postAjax(url, data, success, error) {
     var xhr = window.XMLHttpRequest ? new XMLHttpRequest() : new ActiveXObject("Microsoft.XMLHTTP");
     xhr.open('POST', url);
     xhr.onreadystatechange = function () {
-        if (xhr.readyState > 3 && xhr.status == 200) { success(xhr.responseText); } else if (xhr.readyState > 3 && xhr.status > 200 && error != undefined && error != null) { error(xhr.responseText); }
+        if (xhr.readyState > 3 && xhr.status == 200) { if (success != null) success(xhr.responseText); } else if (xhr.readyState > 3 && xhr.status > 200 && error != undefined && error != null) { error(xhr.responseText); }
     };
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
     xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
@@ -533,6 +533,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
         let d = data;
         var error = "";
         let bodyContent = "";
+        
         if (typeof d == "string" && d.startsWith("{")) {
             d = JSON.parse(data);
             if (typeof d.errors != "undefined") {
@@ -2367,25 +2368,34 @@ function updateContextMenu(eID, value) {
 }
 
 function autoCM() {
-    let acm = x("[data-acm='']") || ""; // auto context menu
-
+    let acm = x("[data-acm]") || ""; // auto context menu
+    
     if (typeof acm == "object") {
         acm.forEach(function (li) {
-            generateContextMenu(li);
-            li.setAttribute("data-acm", "auto");
+            let icon = false;
+            if (li.getAttribute("data-acm") == "icon")
+                icon = true;
+            if (li.getAttribute("data-acm") != "auto") { // auto value is added after parsing to prevent double parse
+                generateContextMenu(li, icon);
+                li.setAttribute("data-acm", "auto");
+            }
         });
     }
 }
 
 
-function generateContextMenu(eID) {
+function generateContextMenu(eID, icon) {
     let id = eID;
     let itemAction = "";
     if (typeof id == "object") {
-        id = eID.id;
+        id = eID.id || "";
         itemAction = eID.getAttribute("data-item") || "";
     }
-    let matchContext1 = x0(".gsContextMenu[data-update='" + id + "']") || "";
+    let matchContext1 = "";
+    if (id != "") {
+        matchContext1 = x0(".gsContextMenu[data-update='" + id + "']") || "";
+    }
+
     let rndID = '_' + Math.random().toString(36).substr(2, 9);
     
     if (matchContext1 == "") {
@@ -2400,7 +2410,8 @@ function generateContextMenu(eID) {
             if (!selOpt) {
                 selOpt = eID.querySelector("option"); // first
             }
-            selectedText = selOpt.innerHTML;
+            selectedText = "<span>" + selOpt.innerHTML + "</span>";
+            if (icon) selectedText = "";
             if (eID.disabled)
                 selectDisabled = "disabled";
         }
@@ -2417,17 +2428,27 @@ function generateContextMenu(eID) {
         if (eID.getAttribute("data-update") == "false" || eID.getAttribute("data-update") == false)
             dupdate = "";
 
+        let dropdown = "data-dropdown"
+        if (icon == true)
+            dropdown = "";
 
-
-        eID.insertAdjacentHTML('afterEnd', `<div class="autocm w100">` + label + `<div id="` + rndID + `" class="gsContextMenu ` + addClass + " " + selectDisabled +`" ` + multi +` data-dropdown ` + dupdate +` onclick='gsContextMenu(this,event)'>
-                                                <span>`+ selectedText +`</span>
+        eID.insertAdjacentHTML('afterEnd', `<div class="autocm w100">` + label + `<div id="` + rndID + `" class="gsContextMenu ` + addClass + " " + selectDisabled + `" ` + multi + ` ` + dropdown +` ` + dupdate +` onclick='gsContextMenu(this,event)'>
+                                                `+ selectedText +`
                                                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'></div>
                                             </div></div>`);
     }
-    matchContext1 = x0(".gsContextMenu[data-update='" + id + "']") || "";
+
+    if (id != "") {
+        matchContext1 = x0(".gsContextMenu[data-update='" + id + "']");
+    }
     if (matchContext1 == "") {
         matchContext1 = x0("#" + rndID);
     }
+    if (matchContext1 == "" && typeof eID == "object") {
+        matchContext1 = eID;
+    }
+    if (matchContext1 == "") return;
+
     let cmgs_cmw = matchContext1.querySelector(".gs_cmw");
     cmgs_cmw.innerHTML = "";
     let gOptions = eID.querySelectorAll("option");
@@ -2441,6 +2462,8 @@ function generateContextMenu(eID) {
             //    defCls = "active";
             //    defAttr = "selected=\"selected\"";
             //}
+            if (op.getAttribute("data-item") != "")
+                itemAction = op.getAttribute("data-item");
             let itemActionAdd = "";
             if (itemAction != "")
                 itemActionAdd = `onclick="` + itemAction +`"`;
@@ -3629,14 +3652,7 @@ function switchTabsClick(a, parent, scroll) {
         }
 
         if (switchRun != "") {
-            if (localStorage.getItem("switchRun") == switchRun)
-                return;
-
-            localStorage.setItem("switchRun", switchRun);
             execute({ dataF: switchRun });
-            setTimeout(function () {
-                localStorage.removeItem("switchRun");
-            }, 1000);
         }
 
         /* resize overlaybox if tabs are clicked within a popup */
@@ -6088,6 +6104,7 @@ function activeLoad() {
     if (du.length > 0) {
         du.forEach(function (dupdate, index) {
             let u = dupdate.getAttribute("data-update");
+            if (u == null || u == "") return;
             let uEl = x0("#" + u);
             if (!uEl) { uEl = x0("." + u) }
             if (uEl) {

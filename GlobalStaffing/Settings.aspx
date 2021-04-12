@@ -312,8 +312,9 @@
                                                     <h5 class="db mb-1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Custom Outgoing Rules") %></h5>
                                                     <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "adminSMSInfo") %></p>
 
-                                                    <a href="javascript:void(0)" onclick="approvalRules('advanced')" class="btn btn-primary">Add a Rule</a>
-                                                    <div id="approvalRules"></div>
+                                                    <a href="javascript:void(0)" onclick="approvalRulesCall('advanced')" class="btn btn-primary">Add a Rule</a>
+                                                    <div id="approvalRulesNew" style="display:none;"></div>
+                                                    <div id="approvalRules" style="display:none;"></div>
 
                                                 </div>
 <%--                                                <input id="btnApprovalRules" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="pa('approvalrules')" class="btn btn-primary btn-wide" />--%>
@@ -1034,75 +1035,83 @@
     let appSimpleInput = x0("#chkConfirmOutgoing");
     let appCustomInput = x0("#chkConfirmOutgoingRules");
     appSimpleInput.addEventListener('change', (event) => {
-        approvalRules('basic');
+        approvalRulesCall('basic');
     });
 
-    function approvalRules(type) {
-        let appSimple = x0("#approvalSimple");
-        let appCustom = x0("#approvalAdvanced");
-        let approvalRules = x0("#approvalRules");
+    function approvalRulesCall(type,id) {
+        let el_approvalRulesNew = x0("#approvalRulesNew");
+        let el_approvalRules = x0("#approvalRules");
+        dID = id || "";
         if (type == "basic") {
             if (chkConfirmOutgoing.checked) {
-                //appCustom.classList.remove("active");
-                //appSimple.classList.add("active");
-                //chkConfirmOutgoing.checked = true;
-                //appCustomInput.checked = false;
-                //approvalRules.innerHTML = "";
                 postAjax("/api/Site/usersSaveConfirmPayment", { chkConfirmOutgoing: 1 });
             } else {
                 postAjax("/api/Site/usersSaveConfirmPayment", { chkConfirmOutgoing: 0 });
             }
-        } else {
-            loading ? loading.classList.add("visible") : void 0;
-            postAjax("/api/Site/usersTransactionApprovalRules", {}, function (data) {
-                loading ? loading.classList.remove("visible") : void 0;
-                appData = JSON.parse(data);
-                let dp = "";
-                let dataTo = "";
-                let dataFrom = "";
-                
-                // get users
-                appData.users.forEach(function (cmi) { dp += `<option value='` + cmi.id + `'>` + cmi.name + `</option>` });
+            return;
+        }
 
-                //get to accounts
-                appData.payees.forEach(function (cmi) { dataTo += `<option value='` + cmi.id + `'>` + cmi.name + `</option>` });
+        if (dID == "") {
+            el_approvalRulesNew.style.display = "";
+            el_approvalRules.style.display = "none";
+        }
+        
+        loading ? loading.classList.add("visible") : void 0;
+        postAjax("/api/Site/usersTransactionApprovalRules", {}, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            appData = JSON.parse(data);
+            let dp = "";
+            let dataTo = "";
+            let dataFrom = "";
 
-                 //get from accounts
-                appData.accounts.forEach(function (cmi) { dataFrom += `<option value='` + cmi.id + `'>` + cmi.name + `</option>` });
+            // get users
+            appData.users.forEach(function (cmi) { dp += `<option value='` + cmi.id + `'>` + cmi.name + `</option>` });
 
+            //get to accounts
+            appData.payees.forEach(function (cmi) { dataTo += `<option value='` + cmi.id + `'>` + cmi.name + `</option>` });
 
-                approvalRules.innerHTML = `<div class="appRuleCont  bg-lightgrey p15 b-r mt-3">
+            //get from accounts
+            appData.accounts.forEach(function (cmi) { dataFrom += `<option value='` + cmi.id + `'>` + cmi.name + `</option>` });
+
+            debugger
+            el_approvalRulesNew.innerHTML = `<div class="appRuleCont bg-lightgrey p15 b-r mt-3">
                                                 <div class="appRuleCont_i df flex-wrap w100 mb-3">
                                                     <input value="-1" id="appID" hidden name="id" />
                                                     <span class="flex-break mb-2 ha"><label class="t-6 mb-0">Rule Settings</label></span>
-                                                    <select id="appType" class="tiny req" data-acm data-lbl="Type" name="toType" onchange="appTypeChange(this)"><option selected value="1">Payee</option><option value="2">Transfer</option><option value="3">Gift Card</option></select>
-                                                    <select id="appTriggerUser" name="triggerBy" class="tiny req" data-acm data-lbl="Trigger By"><option selected value="0">Any</option>`+ dp +`</select>
+                                                    <select id="appType" class="tiny req" data-acm data-lbl="Type" name="toType" onchange="appTypeChange(this)"><option value="1">Gift Card</option><option value="2" selected>Account</option><option value="3">Profile</option></select>
+                                                    <select id="appTriggerUser" name="triggerBy" class="tiny req" data-acm data-lbl="Trigger By"><option selected value="0">Any</option>`+ dp + `</select>
                                                     <span class="flex-break mb-2"></span>
-                                                    <select id="appFrom" class="tiny req" data-acm data-lbl="From Account" name="fromID"><option selected value="0">Any</option>`+ dataFrom +`</select>
-                                                    <select id="appTo" class="tiny req" data-acm data-lbl="To Account" name="toID"><option selected  value="0">Any</option>`+ dataTo +`</select>
+                                                    <select id="appFrom" class="tiny req" data-acm data-lbl="From Account" name="fromID"><option selected value="0">Any</option>`+ dataFrom + `</select>
+                                                    <select id="appTo" class="tiny req" data-acm data-lbl="To Account" name="toID"><option selected value="0">Any</option>`+ dataTo + `</select>
                                                     <span class="flex-break mb-2"></span>
                                                     <div class="w100"><span class="muted w100 fs80 db mb-2">Amount</span><input id="amountFiat" value="0" class="form-control req" name="amountFiat" data-format="currency" /></div>
                                                     <div class="w100"><span class="muted w100 fs80 db mb-2">Day Interval</span><input class="form-control req" name="dayInterval" value="1" /></div>
                                                     <span class="flex-break mb-2 ha"><label class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
-                                                    <select id="appUser1" name="approveBy1" class="tiny req" data-acm data-lbl="Approval #1" onchange="appUserSet(this)"><option hidden selected value="">User</option>`+ dp +`</select>
-                                                    <select id="appUser2" name="approveBy2" class="tiny" data-acm data-lbl="Approval #2" onchange="appUserSet(this)" disabled><option value="0" selected>Disabled</option>`+ dp +`</select>
-                                                    <select id="appUser3" name="approveBy3" class="tiny" data-acm data-lbl="Approval #3" onchange="appUserSet(this)" disabled><option value="0" selected>Disabled</option>`+ dp +`</select>
-                                                    <select id="appUser4" name="approveBy4" class="tiny" data-acm data-lbl="Approval #4" onchange="appUserSet(this)" disabled><option value="0" selected>Disabled</option>`+ dp +`</select>
-                                                    <select id="appUser5" name="approveBy5" class="tiny" data-acm data-lbl="Approval #5" onchange="appUserSet(this)" disabled><option value="0" selected>Disabled</option>`+ dp +`</select>
+                                                    <select id="appUser1" name="approveBy1" class="tiny req" data-acm data-lbl="Approval #1" onchange="appUserSet(this)"><option hidden selected value="">User</option>`+ dp + `</select>
+                                                    <select id="appUser2" name="approveBy2" class="tiny" data-acm data-lbl="Approval #2" onchange="appUserSet(this)" disabled><option value="0" selected>Disabled</option>`+ dp + `</select>
+                                                    <select id="appUser3" name="approveBy3" class="tiny" data-acm data-lbl="Approval #3" onchange="appUserSet(this)" disabled><option value="0" selected>Disabled</option>`+ dp + `</select>
+                                                    <select id="appUser4" name="approveBy4" class="tiny" data-acm data-lbl="Approval #4" onchange="appUserSet(this)" disabled><option value="0" selected>Disabled</option>`+ dp + `</select>
+                                                    <select id="appUser5" name="approveBy5" class="tiny" data-acm data-lbl="Approval #5" onchange="appUserSet(this)" disabled><option value="0" selected>Disabled</option>`+ dp + `</select>
                                                 </div>
                                                 <a href="javascript:void(0)" onclick="appRuleAction('save')" class="btn btn-primary btn-sm">Save Rule</a>
                                                 <a href="javascript:void(0)" onclick="appRuleAction('cancel')" class="btn btn-default btn-sm">Cancel</a>
                                             </div>`;
 
-                autoCM();
-                formatCurrency();
-                
-            }, function (data) {
-                loading ? loading.classList.remove("visible") : void 0;
-                ajaxErrorMulti(data, true);
-            });
+            autoCM();
+            formatCurrency();
 
-        }
+            if (dID != "") {
+                editRule = x0(".appRule[data-id='" + dID + "']");
+                if (editRule) {
+                    editRule.append(el_approvalRulesNew);
+                    el_approvalRulesNew.style.display = "";
+                }
+            }
+            delete dID;
+        }, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            ajaxErrorMulti(data, true);
+        });
 
     }
 
@@ -1171,14 +1180,28 @@
         });
     }
 
-    function loadAppRules() {
+    function loadAppRules(id) {
         postAjax("/api/Site/usersTransactionApprovalRules", {}, function (data) {
             let d = JSON.parse(data);
+
             let el_approvalRules = x0("#approvalRules");
-            el_approvalRules.innerHTML = "";
-            console.log(d)
+            el_approvalRules.style.display = "";
+
+            let rules = d.rules;
+            if (rules.length == 0) return;
+            // id means it was added and appending new into list
+            if (id != "") {
+                
+                for (let i = 0; i < d.rules.length; i++) {
+                    if (d.rules[i].id.toString() == id) {
+                        rules = [d.rules[i]];
+                        break;
+                    }
+                }
+            }
+
             let rHTML = "";
-            d.rules.forEach(function (appRule) {
+            rules.forEach(function (appRule) {
                 let approvals = [];
                 let aHTML = "";
                 appRule.approveBy1.name != "" ? approvals.push(appRule.approveBy1.name) : "";
@@ -1198,40 +1221,64 @@
                     aHTML += preicon + `<span class="apprule-usern">` + approvals[i] + `</span>` + icon;
                 }
 
-                rHTML += `<div class="appRule df flex-wrap w100 bg-white p15 b-r b-1">
+                rHTML += `<div class="appRule df flex-wrap w100 bg-white p15 b-r b-1 mt-2" data-id="` + appRule.id +`">
+                                <div class="flex-1 w100">
+                                    <label class="t-6 db mb-0 fs80">Triggered by:</label>
+                                    <span class="fs90">`+ appRule.TriggerBy.name +`</span>
+                                </div>                                
                                 <div class="flex-1 w100">
                                     <label class="t-6 db mb-0 fs80">From:</label>
-                                    <span>`+ appRule.fromAccountID.name +`</span>
+                                    <span class="fs90">`+ appRule.fromAccountID.name +`</span>
                                 </div>
                                 <div class="flex-1 w100">
                                     <label class="t-6 db mb-0 fs80">To:</label>
-                                    <span>`+ appRule.To.name +`</span>
+                                    <span class="fs90">`+ appRule.To.name +`</span>
                                 </div>
                                 <div class="flex-1 w100">
                                     <label class="t-6 db mb-0 fs80">Amount:</label>
-                                    <span>`+ appRule.amountFiat +`</span>
-                                </div>
+                                    <span class="fs90">`+ appRule.amountFiat +`</span>
+                                </div> 
                                 <div class="flex-1 w100">
                                     <label class="t-6 db mb-0 fs80">Day Interval:</label>
-                                    <span>`+ appRule.dayInterval +`</span>
+                                    <span class="fs90">`+ appRule.dayInterval +`</span>
+                                </div>
+                                <div class="wa">
+                                    <span><select data-acm='icon' class="fr"><option data-item="appRuleOptions('edit','`+ appRule.id + `')">Edit</option><option data-item="appRuleOptions('remove','` + appRule.id +`')" class="text-danger">Remove</option></select></span>
                                 </div>
                                 <span class="flex-break"></span>
-                                <div class="flex-1 df w100">
+                                <div class="flex-1 df w100 mt-1">
                                     <span class='flex-1 w100'>`+ aHTML +`</span>
                                 </div>
                             </div>`;
             });
-            el_approvalRules.innerHTML = rHTML;
+            if (id != "") {
+                if (x0("#approvalRules h6")) {
+                    x0("#approvalRules h6").insertAdjacentHTML('afterend', rHTML);
+                } else {
+                    el_approvalRules.innerHTML = `<h6 class="t-6 mt-4">Approval Rules</h6>` + rHTML;
+                }
+            } else {
+                el_approvalRules.innerHTML = `<h6 class="t-6 mt-4">Approval Rules</h6>` + rHTML;
+            }
+            autoCM();
             qTipLoad();
         });
+    }
+
+    function appRuleOptions(action, id) {
+
+        if (action == "edit") {
+            approvalRulesCall("", id);
+        }
     }
 
     function appRuleAction(action) {
         let newRule = x0(".appRuleCont_i");
         let formData = generateFormData(newRule);
-        
+
         if (validateForm(newRule)) {
             loading ? loading.classList.add("visible") : void 0;
+
             $.ajax({
                 type: "POST",
                 url: "/api/Site/usersSaveCustomerApprovalRule",
@@ -1239,7 +1286,14 @@
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
                     quickConfirm("Rule was added successfully");
-                    x0(".appRuleCont").remove();
+
+                    loadAppRules(data)
+
+                    let el_approvalRules = x0("#approvalRules");
+                    let el_approvalRulesNew = x0("#approvalRulesNew");
+                    el_approvalRulesNew.style.display = "none";
+                    el_approvalRules.style.display = "";
+
                 }, error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
                     ajaxErrorMulti(data, true);
@@ -1254,16 +1308,16 @@
             let el_appFrom = x0("#appFrom");
             let el_appTo = x0("#appTo");
             let dp = "";
-            if (sType == "1") {
+            if (sType == "3") {
                 appData.payees.forEach(function (cmi) { dp += `<option value='` + cmi.id + `'>` + cmi.name + `</option>` });
-                el_appTo.innerHTML = "<option selected>Any</option>" + dp;
+                el_appTo.innerHTML = "<option value='0' selected>Any</option>" + dp;
                 generateContextMenu(el_appTo);
             } else if (sType == "2") {
                 appData.accounts.forEach(function (cmi) { dp += `<option value='` + cmi.id + `'>` + cmi.name + `</option>` });
-                el_appTo.innerHTML = "<option selected>Any</option>" + dp;
+                el_appTo.innerHTML = "<option value='0' selected>Any</option>" + dp;
                 generateContextMenu(el_appTo);
-            } else if (sType == "3") {
-                el_appTo.innerHTML = "<option selected>Any</option>";
+            } else if (sType == "1") {
+                el_appTo.innerHTML = "<option value='0' selected>Any</option>";
                 generateContextMenu(el_appTo);
             }
 
