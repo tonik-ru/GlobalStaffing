@@ -900,12 +900,12 @@ Public Class siteUsers
             Dim x As Dictionary(Of String, String)
 
             u.Add("id", R.ID)
-            u.Add("CreateDate", R.CreateDate)
+            u.Add("CreateDate", R.CreateDate.ToShortDateString)
             u.Add("CreateBy", R.CreateBy)
 
             x = New Dictionary(Of String, String)
             x.Add("id", R.TriggerBy)
-            x.Add("name", R.TriggerByName)
+            x.Add("name", If(R.TriggerBy = 0, "Any", R.TriggerByName))
             u.Add("TriggerBy", x)
 
             x = New Dictionary(Of String, String)
@@ -935,7 +935,7 @@ Public Class siteUsers
 
             x = New Dictionary(Of String, String)
             x.Add("id", R.FromAccountID)
-            x.Add("name", R.FromAccountName)
+            x.Add("name", If(R.FromAccountID = 0, "Any", R.FromAccountName))
             u.Add("fromAccountID", x)
 
             x = New Dictionary(Of String, String)
@@ -945,7 +945,7 @@ Public Class siteUsers
             x.Add("typeName", [Enum].GetName(GetType(ApprovalRule.eRuleType), R.ToType))
             u.Add("To", x)
 
-            u.Add("amountFiat", R.AmountFiat)
+            u.Add("amountFiat", FormatCurrency(R.AmountFiat))
             u.Add("dayInterval", R.DayInterval)
 
             prep.Add(u)
@@ -1029,6 +1029,8 @@ Public Class siteUsers
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomerApprovalRule", params.ToArray)
+
+        SessionBasket.GetCustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(DT.Rows(0)("id"))

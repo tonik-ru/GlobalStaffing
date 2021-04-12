@@ -3076,7 +3076,7 @@ Public Class SessionBasket
     End Function
 
 
-    Public Shared ReadOnly Property GetCustomerApprovalRule(CustomerID As Integer) As DataTable
+    Public Shared Property GetCustomerApprovalRule(CustomerID As Integer) As DataTable
         Get
             Dim key As String = "customerApprovalRule" & CustomerID
 
@@ -3121,6 +3121,16 @@ Public Class SessionBasket
             Web.HttpContext.Current.Items(key) = output
             Return output
         End Get
+        Set(value As DataTable)
+            Dim key As String = "customerApprovalRule" & CustomerID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(1400, True), True, False)
+            End If
+            Web.HttpContext.Current.Items(key) = Nothing
+        End Set
     End Property
 
     Public Shared Function CustomerApprovalRule(FromAccount As Account, ToType As ApprovalRule.eRuleType, ToID As Integer, AmountFiat As Decimal) As TransactionsApprovalRule
