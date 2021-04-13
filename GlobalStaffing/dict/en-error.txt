@@ -118,5 +118,8 @@ ccRequired	Valid Credit Card is required
 addressRequired	Valid Address is required
 coinRestriction	coin(s) only allowed
 invalidNetwork	Blockchain Network is invalid or wallet address doesn't match blockchain network
+idRequired	ID is required
+approveListOrder	Approve List cannot have gaps
+
 
 

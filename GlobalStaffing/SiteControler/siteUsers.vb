@@ -1010,6 +1010,18 @@ Public Class siteUsers
 
     Public Shared Function SaveCustomerApprovalRule(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim errors As New List(Of DataItem)
+
+        If ReqParams("id") = "" Then
+            errors.Add(New DataItem With {.ID = "id", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "idRequired")})
+        End If
+        If (ReqParams("approveBy5") <> "" AndAlso (ReqParams("approveBy4") = "" OrElse ReqParams("approveBy3") = "" OrElse ReqParams("approveBy2") = "" OrElse ReqParams("approveBy1") = "")) OrElse
+            (ReqParams("approveBy4") <> "" AndAlso (ReqParams("approveBy3") = "" OrElse ReqParams("approveBy2") = "" OrElse ReqParams("approveBy1") = "")) OrElse
+            (ReqParams("approveBy3") <> "" AndAlso (ReqParams("approveBy2") = "" OrElse ReqParams("approveBy1") = "")) OrElse
+            (ReqParams("approveBy2") <> "" AndAlso ReqParams("approveBy1") = "") Then
+
+            errors.Add(New DataItem With {.ID = "id", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "approveListOrder")})
+        End If
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", ReqParams("id")))
@@ -1051,9 +1063,11 @@ Public Class siteUsers
             Dim u As New Dictionary(Of String, String)
             u.Add("id", R("id"))
             u.Add("transactionID", R("transactionID"))
-            u.Add("name", R("name"))
-            u.Add("user", R("user").ToString)
-            u.Add("fromAmountFiat", R("fromAmountFiat"))
+            u.Add("customer", R("name"))
+            u.Add("triggerBy", R("user").ToString)
+            u.Add("amountFiat", R("fromAmountFiat"))
+            u.Add("type", R("type").ToString)
+            u.Add("detail", R("detail").ToString)
 
             output.Add(u)
         Next
