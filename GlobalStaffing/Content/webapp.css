@@ -1496,6 +1496,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .Settings_sideMenu {float:left;clear:left; width:250px;}
 .Settings_content { float: left; clear: right; width: calc(100% - 250px); box-shadow: -20px 20px 40px rgba(29, 38, 99, 0.08); min-height:400px;}
 
+/* Approvals screen*/
 .appRuleCont_i { margin-left:-5px; margin-right:-5px;}
 .appRuleCont_i > * { margin: 0 5px; flex: 1; -webkit-flex: 1; }
 .appRuleCont_i > .appUsersList { flex: 0 0 100%; -webkit-flex: 0 0 100%; }
@@ -1504,7 +1505,9 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .apprule-prei svg{ width:17px; height:14px; position:relative; top:-2px;}
 .apprule-prei:after { content: ""; position: absolute; height: 0; width: 0; left: calc(100% -1px); top: 0; border: 15px solid transparent; border-left: 15px solid var(--bg-default); border-radius: 1px; }
 .apprule-usern { font-size:12px; line-height:28px;}
+
 .apprule-nexti svg { width:16px; height:16px;}
+
 /* footer */
 .cont_footer footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40px; color: #828992; }
 .cont_footer { display:none !important; /* REMOVE LATER */ }

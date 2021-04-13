@@ -2397,7 +2397,7 @@ function generateContextMenu(eID, icon) {
     }
 
     let rndID = '_' + Math.random().toString(36).substr(2, 9);
-    
+
     if (matchContext1 == "") {
         let addClass = "";
         if (eID.classList.length > 0) {
@@ -2450,6 +2450,7 @@ function generateContextMenu(eID, icon) {
     if (matchContext1 == "") return;
 
     let cmgs_cmw = matchContext1.querySelector(".gs_cmw");
+    if (cmgs_cmw.querySelector(".scroll-content")) cmgs_cmw = cmgs_cmw.querySelector(".scroll-content");
     cmgs_cmw.innerHTML = "";
     let gOptions = eID.querySelectorAll("option");
     if (gOptions.length > 0) {
@@ -2470,7 +2471,6 @@ function generateContextMenu(eID, icon) {
             cmgs_cmw.insertAdjacentHTML('beforeend', `<span class="gs_cm_item" value="` + op.value + `" ` + itemActionAdd +`>` + op.innerHTML + `</span> </span>`);
         });
     }
-
 }
 
 function gsContextMenuClose() {
