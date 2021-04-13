@@ -1340,6 +1340,8 @@
     function appRuleOptions(action, id) {
         if (action == "edit") {
             approvalRulesCall("", id);
+        } else if (appRuleOptions == "remove") {
+            alert("remove api missing")
         }
     }
 
