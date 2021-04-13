@@ -1102,12 +1102,15 @@
             let appUsers = ["1", "2", "3", "4", "5"];
             let objUsers = Object.keys(appData.users);
             let appOpt = "";
+            let skipNext = [];
             appUsers.forEach(function (apy, appIndex) {
                 appOpt = "";
                 let appIndexI = appIndex + 1;
                 let ruleApprovals = (typeof editApp == "object" ? [editApp.approveBy1.id, editApp.approveBy2.id, editApp.approveBy3.id, editApp.approveBy4.id, editApp.approveBy5.id] : "");
                 approvees += `<select id="appUser` + appIndexI + `" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + appIndexI + `" onchange="appUserSet(this)">`;
                 objUsers.forEach(function (cmi, index) {
+                    if (skipNext.includes(appData.users[cmi].id))
+                        return; // removes this selected user from next approvees dropdowns (approval user must not be selected twice)
                     appOpt += `<option ` + (typeof ruleApprovals == "object" && ruleApprovals.includes("" + appData.users[cmi].id + "") ? "selected" : "") + ` value='` + appData.users[cmi].id + `'>` + appData.users[cmi].name + `</option>`;
                     if (index + 1 == objUsers.length) {                        
                         if (appIndex == 0) {
@@ -1116,6 +1119,8 @@
                             appOpt = `<option value="0" selected>Disabled</option>` + appOpt;
                         }
                     }
+                    if (ruleApprovals.includes("" + appData.users[cmi].id + ""))
+                        skipNext.push(appData.users[cmi].id);
                 });
                 approvees += appOpt + "</select>";
             });
