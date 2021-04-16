@@ -1093,7 +1093,7 @@
             // get users for triggered by box
             selected = "";
             Object.keys(appData.users).forEach(function (cmi, index) {
-                selected = (typeof editApp == "object" && editApp.CreateBy == appData.users[cmi].id ? "selected" : "");
+                selected = (typeof editApp == "object" && editApp.TriggerBy.id == appData.users[cmi].id ? "selected" : "");
                 if (index == 0) dp = `<option ` + (selected == "" ? "selected": "") +` value="0">Any</option>`;
                 dp += `<option ` + selected + ` value='` + appData.users[cmi].id + `'>` + appData.users[cmi].name + `</option>`
             });
@@ -1107,16 +1107,19 @@
                 appOpt = "";
                 let appIndexI = appIndex + 1;
                 let ruleApprovals = (typeof editApp == "object" ? [editApp.approveBy1.id, editApp.approveBy2.id, editApp.approveBy3.id, editApp.approveBy4.id, editApp.approveBy5.id] : "");
-                approvees += `<select id="appUser` + appIndexI + `" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + appIndexI + `" onchange="appUserSet(this)">`;
+                approvees += `<select id="appUser` + appIndexI + `" value="" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + appIndexI + `" onchange="appUserSet(this)">`;
                 objUsers.forEach(function (cmi, index) {
+                    let disp = "";
+                    let sl = (typeof ruleApprovals == "object" && ruleApprovals[appIndex] == appData.users[cmi].id ? "selected" : "");
                     if (skipNext.includes(appData.users[cmi].id))
-                        return; // removes this selected user from next approvees dropdowns (approval user must not be selected twice)
-                    appOpt += `<option ` + (typeof ruleApprovals == "object" && ruleApprovals.includes("" + appData.users[cmi].id + "") ? "selected" : "") + ` value='` + appData.users[cmi].id + `'>` + appData.users[cmi].name + `</option>`;
+                        disp = "style='display:none;'";
+                    //return; // removes this selected user from next approvees dropdowns (approval user must not be selected twice)
+                    appOpt += `<option ` + disp + ` ` + sl + ` value='` + appData.users[cmi].id + `'>` + appData.users[cmi].name + `</option>`;
                     if (index + 1 == objUsers.length) {                        
                         if (appIndex == 0) {
                             appOpt = `<option hidden ` + (typeof editApp == "object" && objUsers.includes(editApp.approveBy1.id) ? "" : "selected") + ` value="">User</option>` + appOpt;
                         } else {
-                            appOpt = `<option value="0" selected>Disabled</option>` + appOpt;
+                            appOpt = `<option value="0" ` + (sl == "" ? "selected" : "") + ` >Disabled</option>` + appOpt;
                         }
                     }
                     if (ruleApprovals.includes("" + appData.users[cmi].id + ""))
@@ -1124,7 +1127,6 @@
                 });
                 approvees += appOpt + "</select>";
             });
-            
             //get to accounts
             selected = "";
             let toTypePoint = (tSelID == "2" ? appData.accounts : (tSelID == "3" ? appData.payees : "")) || "";

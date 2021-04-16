@@ -233,8 +233,8 @@ function postAjax(url, data, success, error) {
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
     xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
     xhr.send(params);
-    var event = new CustomEvent("ajaxComplete");
-    document.dispatchEvent(event);
+    //var event = new CustomEvent("ajaxComplete");
+    //document.dispatchEvent(event);
     return xhr;
 }
 // example request
@@ -2426,7 +2426,11 @@ function generateContextMenu(eID, icon) {
             if (!selOpt) {
                 selOpt = eID.querySelector("option"); // first
             }
-            selectedText = "<span>" + selOpt.innerHTML + "</span>";
+            if (!selOpt) {
+                selectedText = "<span></span>";
+            } else {
+                selectedText = "<span>" + selOpt.innerText + "</span>";
+            }
             if (icon) selectedText = "";
             if (eID.disabled)
                 selectDisabled = "disabled";
@@ -2483,8 +2487,11 @@ function generateContextMenu(eID, icon) {
                 itemAction = op.getAttribute("data-item");
             let itemActionAdd = "";
             if (itemAction != "")
-                itemActionAdd = `onclick="` + itemAction +`"`;
-            cmgs_cmw.insertAdjacentHTML('beforeend', `<span class="gs_cm_item" value="` + op.value + `" ` + itemActionAdd +`>` + op.innerHTML + `</span> </span>`);
+                itemActionAdd = `onclick="` + itemAction + `"`;
+            let disp = "";
+            if (op.style.display == "none")
+                disp = "style='display:none;'"
+            cmgs_cmw.insertAdjacentHTML('beforeend', `<span class="gs_cm_item" ` + disp +` value="` + op.value + `" ` + itemActionAdd + `>` + op.innerHTML + `</span> </span>`);
         });
     }
 }
@@ -6427,7 +6434,7 @@ head.ready(["jquery"], function () {
 
     $(document).ajaxComplete(function () {
         qTipLoad();
-        activeLoad();
+        //activeLoad();
     });
 
 });
