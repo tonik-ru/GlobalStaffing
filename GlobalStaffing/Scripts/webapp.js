@@ -69,6 +69,10 @@ function dispatchEvent(eventtype, element) {
     let dspEvent = new Event(eventtype);
     if (element) {
         element.dispatchEvent(dspEvent);
+    } else {
+       // debugger
+        //document.dispatchEvent(dspEvent);
+        //document(dspEvent, arguments.calle);
     }
 }
 
@@ -350,13 +354,15 @@ function executePost(options) {
     var sendData = "";
     var apiPoint = "";
 
+    tempEvent = "";
+
     if (typeof send == "object") {
         var a = send[0];
         for (var key in a) {
-
-            if (key == 'action')
+            if (key == 'action') {
                 apiPoint = "/api/Site/" + a[key];
-            else {
+               // tempEvent = a[key];
+            } else {
                 if (sendData != '')
                     sendData += "&" + key + "=" + a[key];
                 else
@@ -414,6 +420,11 @@ function executePost(options) {
                     }
                 } else {
                 }
+
+                //if (tempEvent != "") {
+                //    dispatchEvent("tempEvent");
+               // }
+
             },
             error: function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
@@ -2352,7 +2363,7 @@ function updateContextMenu(eID, value) {
             if (disabled != "")
                 matchContext2.classList.add(disabled);
             else
-                matchContext1.classList.remove("disabled");
+                matchContext2.classList.remove("disabled");
             let ddLabelSpan = matchContext2.querySelectorAll("span")[0];
             let ddOptAll = matchContext2.querySelectorAll(".gs_cm_item");
             let ddOpt = matchContext2.querySelector(".gs_cm_item[value='" + value + "']");

@@ -1340,8 +1340,18 @@
     function appRuleOptions(action, id) {
         if (action == "edit") {
             approvalRulesCall("", id);
-        } else if (appRuleOptions == "remove") {
-            alert("remove api missing")
+        } else if (action == "remove") {
+            popIt("form", "single", 440, "Remove Confirm", {
+                icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                text: "<span class='db text-center'>Sure?</span>",
+                footlink: [{ name: langdict.gl_Confirm, onclick: `appRuleOptions("cremove", ` + id + `)` }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }],
+                //passObject: btnDataset
+            }, "", true);
+        } else if (action == "cremove") {
+            //overlayBoxClose(true);
+            if (executePost({ send: [{ action: "usersSaveCustomerApprovalRule" }], data: "id=" + id + "&toType=0", return:true })) {
+                alert("test")
+            }
         }
     }
 
