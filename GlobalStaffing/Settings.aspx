@@ -1349,9 +1349,11 @@
             }, "", true);
         } else if (action == "cremove") {
             //overlayBoxClose(true);
-            if (executePost({ send: [{ action: "usersSaveCustomerApprovalRule" }], data: "id=" + id + "&toType=0", return:true })) {
-                alert("test")
-            }
+            executePost({ send: [{ action: "usersSaveCustomerApprovalRule" }], data: "id=" + id + "&toType=0", answer: true })
+            document.addEventListener('usersSaveCustomerApprovalRule', () => {
+                overlayBoxClose();
+                x0(".appRule[data-id='" + id + "']").remove();
+            });
         }
     }
 

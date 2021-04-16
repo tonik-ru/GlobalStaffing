@@ -65,14 +65,15 @@ function selectOptionByValue(element, value) {
     });
 }
 
-function dispatchEvent(eventtype, element) {
+function dispatchEvent(eventtype, element, destroy) {
     let dspEvent = new Event(eventtype);
     if (element) {
         element.dispatchEvent(dspEvent);
     } else {
-       // debugger
-        //document.dispatchEvent(dspEvent);
-        //document(dspEvent, arguments.calle);
+        document.dispatchEvent(dspEvent);
+        if (destroy == true || destroy == "true") {
+            document.removeEventListener(dspEvent, arguments.callee);
+        }
     }
 }
 
@@ -354,6 +355,7 @@ function executePost(options) {
     var sendData = "";
     var apiPoint = "";
 
+    returnevent = options.answer ? options.answer : "";
     tempEvent = "";
 
     if (typeof send == "object") {
@@ -361,7 +363,7 @@ function executePost(options) {
         for (var key in a) {
             if (key == 'action') {
                 apiPoint = "/api/Site/" + a[key];
-               // tempEvent = a[key];
+                tempEvent = a[key];
             } else {
                 if (sendData != '')
                     sendData += "&" + key + "=" + a[key];
@@ -420,10 +422,13 @@ function executePost(options) {
                     }
                 } else {
                 }
-
-                //if (tempEvent != "") {
-                //    dispatchEvent("tempEvent");
-               // }
+                if (returnevent == true) {
+                    if (tempEvent != "") {
+                        dispatchEvent(tempEvent, "", true);
+                    }
+                }
+                delete tempEvent;
+                delete returnevent;
 
             },
             error: function (data) {
