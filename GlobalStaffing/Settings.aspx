@@ -1108,21 +1108,27 @@
                 let appIndexI = appIndex + 1;
                 let ruleApprovals = (typeof editApp == "object" ? [editApp.approveBy1.id, editApp.approveBy2.id, editApp.approveBy3.id, editApp.approveBy4.id, editApp.approveBy5.id] : "");
                 approvees += `<select id="appUser` + appIndexI + `" value="" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + appIndexI + `" onchange="appUserSet(this)">`;
+                let selC = 0;
                 objUsers.forEach(function (cmi, index) {
                     let disp = "";
-                    let sl = (typeof ruleApprovals == "object" && ruleApprovals[appIndex] == appData.users[cmi].id ? "selected" : "");
-                    if (skipNext.includes(appData.users[cmi].id))
+                    let sl = ""
+                    if (typeof ruleApprovals == "object" && ruleApprovals[appIndex] == appData.users[cmi].id) {
+                        sl = "selected";
+                        selC += 1;
+                    }
+                    if (skipNext.includes(appData.users[cmi].id)) {
                         disp = "style='display:none;'";
+                    }
                     //return; // removes this selected user from next approvees dropdowns (approval user must not be selected twice)
                     appOpt += `<option ` + disp + ` ` + sl + ` value='` + appData.users[cmi].id + `'>` + appData.users[cmi].name + `</option>`;
                     if (index + 1 == objUsers.length) {                        
                         if (appIndex == 0) {
                             appOpt = `<option hidden ` + (typeof editApp == "object" && objUsers.includes(editApp.approveBy1.id) ? "" : "selected") + ` value="">User</option>` + appOpt;
                         } else {
-                            appOpt = `<option value="0" ` + (sl == "" ? "selected" : "") + ` >Disabled</option>` + appOpt;
+                            appOpt = `<option value="0" ` + (selC < 1 ? "selected" : "") + ` >Disabled</option>` + appOpt;
                         }
                     }
-                    if (ruleApprovals.includes("" + appData.users[cmi].id + ""))
+                    if (ruleApprovals[appIndex] == appData.users[cmi].id) // ruleApprovals.includes("" + appData.users[cmi].id + "")
                         skipNext.push(appData.users[cmi].id);
                 });
                 approvees += appOpt + "</select>";
@@ -1144,12 +1150,15 @@
                 dataTo = `<option ` + selected + ` value="0">Any</option>`;
             }
 
+            let editID = (typeof editApp == "object" ? editApp.id : "-1") || "-1";
+
+
             //get from accounts
             Object.keys(appData.accounts).forEach(function (cmi) { dataFrom += `<option  value='` + appData.accounts[cmi].id + `'>` + appData.accounts[cmi].name + `</option>` });
 
             el_approvalRulesNew.innerHTML = `<div class="appRuleCont bg-lightgrey p15 b-r mt-3">
                                                 <div class="appRuleCont_i df flex-wrap w100 mb-3">
-                                                    <input value="-1" id="appID" hidden name="id" />
+                                                    <input value="`+ editID +`" id="appID" hidden name="id" />
                                                     <span class="flex-break mb-2 ha"><label class="t-6 mb-0">Rule Settings</label></span>
                                                     <select id="appType" class="tiny req" data-acm data-lbl="Type" name="toType" onchange="appTypeChange(this)">`+ types +`</select>
                                                     <select id="appTriggerUser" name="triggerBy" class="tiny req" data-acm data-lbl="Trigger By">`+ dp + `</select>
@@ -1168,7 +1177,6 @@
 
             autoCM();
             formatCurrency();
-
             if (dID != "") {
                 editRule = x0(".appRule[data-id='" + dID + "']");
                 if (editRule) {
@@ -1269,7 +1277,6 @@
             //}
             
             let rHTML = "";
-            
             // key is id not list count use Object.keys(xxx) to loop
             Object.keys(rules).forEach(function (appRule) {
                 if (id != "")
@@ -1327,6 +1334,11 @@
             });
             if (id != "") {
                 if (x0("#approvalRules h6")) {
+                    let el_approvalRulesNew = x0("#approvalRulesNew");
+                    let el_approvalRules = x0("#approvalRules");
+                    el_approvalRules.before(el_approvalRulesNew)
+                    el_approvalRulesNew.style.display = "none";
+                    x0(".appRule[data-id='" + id + "']").remove();
                     x0("#approvalRules h6").insertAdjacentHTML('afterend', rHTML);
                 } else {
                     el_approvalRules.innerHTML = `<h6 class="t-6 mt-4">Approval Rules</h6>` + rHTML;
@@ -1376,7 +1388,6 @@
 
         if (validateForm(newRule)) {
             loading ? loading.classList.add("visible") : void 0;
-
             $.ajax({
                 type: "POST",
                 url: "/api/Site/usersSaveCustomerApprovalRule",
