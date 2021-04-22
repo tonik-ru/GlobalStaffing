@@ -2720,6 +2720,8 @@ function approveRules() {
     postAjax('/api/Site/usersTransactionApproval', {}, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
         let approvals = "";
+        if (JSON.parse(data).length <= 0)
+            return
         JSON.parse(data).forEach(function (appRule) {
             approvals += `<div data-aid="` + appRule.transactionID + `" class="appReqID p20 shadow_m mb-2 b-r">
                             <span>Transaction ID: `+ appRule.transactionID + `</span>
