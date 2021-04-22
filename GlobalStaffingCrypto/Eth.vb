@@ -206,7 +206,7 @@ Public Class EthBase
                         .[To] = toAddress,
                         .Value = amount,
                         .GasPrice = If(coin.isBBNetwork, New HexBigInteger(1), RecommendedGasPrice(gasSpeed)),
-                        .Gas = If(gasLimit, New HexBigInteger(60000))
+                        .Gas = If(gasLimit, New HexBigInteger(75000))
                     }
                 If Nonce IsNot Nothing Then func.Nonce = Nonce.Value
                 ti = svc.CreateTransactionInput(func)
@@ -730,11 +730,14 @@ Public Class EthBase
                 Continue For
             End If
 
+            If T.AbiType?.Type = "ERC20" Then
+                T.ToAddress = T.AbiType.Params.FirstOrDefault(Function(x) x.Name = "_to")?.Value
+            End If
             If Not getIncoming AndAlso Not addresses.FirstOrDefault(Function(x) x.EnsureHexPrefix.ToLower = T.FromAddress.EnsureHexPrefix.ToLower) Is Nothing Then
                 'we don't need incoming and if FROM address doesn't contains in our address list this means this transaction was incoming and need to be filtered out
                 Continue For
             End If
-            If Not getOutgoing AndAlso Not addresses.FirstOrDefault(Function(x) x.EnsureHexPrefix.ToLower = T.ToAddress.EnsureHexPrefix.ToLower) Is Nothing Then
+            If Not getOutgoing AndAlso addresses.FirstOrDefault(Function(x) x.EnsureHexPrefix.ToLower = T.ToAddress.EnsureHexPrefix.ToLower) Is Nothing Then
                 'we don't need outgoing and if TO address doesn't contains in our address list this means this transaction was outgoing and need to be filtered out
                 Continue For
             End If

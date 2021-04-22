@@ -492,6 +492,8 @@ Preparing Reserve	Preparing Reserve
 Almost Complete	Almost Complete
 unknown	unknown
 Waiting Admin Confirmation	Waiting Admin Confirmation
+refillingGas	Waiting for Gas Station
+refillingEscrow	Refilling Escrow Account
 Exchange ID	Exchange ID
 Created by	Created by
 Decline	Decline

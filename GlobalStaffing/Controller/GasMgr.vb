@@ -10,7 +10,7 @@ Public Class GasMgr
         Get
             Select Case CoinCode.ToLower
                 Case "usdc", "usdt", "dai"
-                    Return 60000
+                    Return 75000
                 Case "eth"
                     Return 21000
                 Case "btc"

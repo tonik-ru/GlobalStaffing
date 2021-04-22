@@ -17,14 +17,29 @@ Public Class SiteController
                 Return statusResponse
             End If
 
-
             Return func()
-
         Catch ex As Exception
+            LogError(ex.ToString)
             Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "<span style='word-break: break-all'>" & ex.ToString & "</span>")
         End Try
-
     End Function
+
+    Private Sub LogError(Text As String)
+        Dim Customer As String
+        Dim User As String
+        Try
+            Customer = SessionBasket.CurrentVisitor.ActiveCustomer.Name & " (" & SessionBasket.CurrentVisitor.ActiveCustomer.ID & ")"
+        Catch ex As Exception
+            Customer = "n/a"
+        End Try
+        Try
+            User = SessionBasket.CurrentVisitor.User.Username & " (" & SessionBasket.CurrentVisitor.User.ID & ")"
+        Catch ex As Exception
+            User = "n/a"
+        End Try
+
+        IO.File.AppendAllText("c:\log\controllerError.txt", Now & " user: " & User & " customer: " & Customer & " url: " & Web.HttpContext.Current.Request.Url.ToString & vbCrLf & Text & vbCrLf & "============" & vbCrLf)
+    End Sub
 
 #Region "Common"
 

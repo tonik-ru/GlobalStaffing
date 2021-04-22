@@ -180,9 +180,9 @@ Public Class PendingTransactionHandler
                             If walletsInProgress.Contains(T.fromAddress.ToLower) Then Continue For
                             currentTransaction = T
                             Dim result = Await ProcessStep1(T).ConfigureAwait(False)
-                            If result = False Then
-                                walletsInProgress.Add(T.fromAddress.ToString.ToLower)
-                            End If
+                            'If result = False Then
+                            walletsInProgress.Add(T.fromAddress.ToString.ToLower) 'one transaction per wallet in single iteration to make sure there are enough gas and fee available
+                            'End If
                         Next
                         currentTransaction = Nothing
                     End If
