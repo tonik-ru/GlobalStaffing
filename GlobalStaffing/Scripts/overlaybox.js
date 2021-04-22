@@ -17,7 +17,7 @@ function overlayBoxClose(closeAll) {
     let bodyhtml = $('body, html');
     let body = $('body');
     $('.OverlayBoxBG').remove();
-    if ($.isFunction(settings.onClose)) {
+    if (typeof settings != "undefined" && $.isFunction(settings.onClose)) {
         settings.onClose.call(this);
     }
     $('.OverlayBoxWrapper').remove();
@@ -320,7 +320,7 @@ var overlayBox = {
             $('.OverlayBoxWrapper').stop().animate({
                 opacity: 0
             }, 200, function () {
-                if ($.isFunction(settings.onClose)) {
+                if (typeof settings != "undefined" && $.isFunction(settings.onClose)) {
                     settings.onClose.call(this);
                 }
                 $('.OverlayBoxWrapper').remove();

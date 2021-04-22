@@ -3081,7 +3081,7 @@ Public Class SessionBasket
         Else
             If OutputText Then
                 Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value) & "</span></div>"
-        Else
+            Else
                 Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value) & "</span></div>"}
             End If
         End If

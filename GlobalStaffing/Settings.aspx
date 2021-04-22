@@ -1073,6 +1073,8 @@
                 editApp = appData.rules[dID]
             }
 
+            let isEdit = (typeof editApp == "object" ? true : false);
+
             //get type
             let typeArray = [{
                     "name": `Gift Card`,
@@ -1084,7 +1086,7 @@
                     "name": `Profile`,
                     "id": "3",
                 }];
-            let tSelID = (typeof editApp == "object" ? editApp.To.typeID : "") || "2";
+            let tSelID = (isEdit ? editApp.To.typeID : "") || "2";
             typeArray.forEach(function (ta) {
                 selected = (tSelID == "" ? (ta.id == "2" ? "selected" : "") : (ta.id == tSelID ? "selected" : ""));
                 types += `<option ` + selected + ` value="` + ta.id +`">` + ta.name + `</option>`;
@@ -1093,7 +1095,7 @@
             // get users for triggered by box
             selected = "";
             Object.keys(appData.users).forEach(function (cmi, index) {
-                selected = (typeof editApp == "object" && editApp.TriggerBy.id == appData.users[cmi].id ? "selected" : "");
+                selected = (isEdit && editApp.TriggerBy.id == appData.users[cmi].id ? "selected" : "");
                 if (index == 0) dp = `<option ` + (selected == "" ? "selected": "") +` value="0">Any</option>`;
                 dp += `<option ` + selected + ` value='` + appData.users[cmi].id + `'>` + appData.users[cmi].name + `</option>`
             });
@@ -1106,7 +1108,7 @@
             appUsers.forEach(function (apy, appIndex) {
                 appOpt = "";
                 let appIndexI = appIndex + 1;
-                let ruleApprovals = (typeof editApp == "object" ? [editApp.approveBy1.id, editApp.approveBy2.id, editApp.approveBy3.id, editApp.approveBy4.id, editApp.approveBy5.id] : "");
+                let ruleApprovals = (isEdit ? [editApp.approveBy1.id, editApp.approveBy2.id, editApp.approveBy3.id, editApp.approveBy4.id, editApp.approveBy5.id] : "");
                 approvees += `<select id="appUser` + appIndexI + `" value="" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + appIndexI + `" onchange="appUserSet(this)">`;
                 let selC = 0;
                 objUsers.forEach(function (cmi, index) {
@@ -1123,7 +1125,7 @@
                     appOpt += `<option ` + disp + ` ` + sl + ` value='` + appData.users[cmi].id + `'>` + appData.users[cmi].name + `</option>`;
                     if (index + 1 == objUsers.length) {                        
                         if (appIndex == 0) {
-                            appOpt = `<option hidden ` + (typeof editApp == "object" && objUsers.includes(editApp.approveBy1.id) ? "" : "selected") + ` value="">User</option>` + appOpt;
+                            appOpt = `<option hidden ` + (isEdit && objUsers.includes(editApp.approveBy1.id) ? "" : "selected") + ` value="">User</option>` + appOpt;
                         } else {
                             appOpt = `<option value="0" ` + (selC < 1 ? "selected" : "") + ` >Disabled</option>` + appOpt;
                         }
@@ -1150,7 +1152,7 @@
                 dataTo = `<option ` + selected + ` value="0">Any</option>`;
             }
 
-            let editID = (typeof editApp == "object" ? editApp.id : "-1") || "-1";
+            let editID = (isEdit ? editApp.id : "-1") || "-1";
 
 
             //get from accounts
@@ -1160,14 +1162,14 @@
                                                 <div class="appRuleCont_i df flex-wrap w100 mb-3">
                                                     <input value="`+ editID +`" id="appID" hidden name="id" />
                                                     <span class="flex-break mb-2 ha"><label class="t-6 mb-0">Rule Settings</label></span>
-                                                    <select id="appType" class="tiny req" data-acm data-lbl="Type" name="toType" onchange="appTypeChange(this)">`+ types +`</select>
-                                                    <select id="appTriggerUser" name="triggerBy" class="tiny req" data-acm data-lbl="Trigger By">`+ dp + `</select>
+                                                    <select id="appType" class="tiny req" data-acm data-lbl="Type" name="toType" `+ (isEdit ? "disabled" : "") +` onchange="appTypeChange(this)">`+ types +`</select>
+                                                    <select id="appTriggerUser" name="triggerBy" class="tiny req" `+ (isEdit ? "disabled" : "") +` data-acm data-lbl="Trigger By">`+ dp + `</select>
                                                     <span class="flex-break mb-2"></span>
-                                                    <select id="appFrom" class="tiny req" data-acm data-lbl="From Account" name="fromID">`+ dataFrom + `</select>
-                                                    <select id="appTo" class="tiny req" data-acm data-lbl="To Account" name="toID">`+ dataTo + `</select>
+                                                    <select id="appFrom" class="tiny req" data-acm data-lbl="From Account" name="fromID" `+ (isEdit ? "disabled" : "") +`>`+ dataFrom + `</select>
+                                                    <select id="appTo" class="tiny req" data-acm data-lbl="To Account" name="toID" `+ (isEdit ? "disabled" : "") +`>`+ dataTo + `</select>
                                                     <span class="flex-break mb-2"></span>
-                                                    <div class="w100"><span class="muted w100 fs80 db mb-2">Amount</span><input id="amountFiat" value="`+ (typeof editApp == "object" ? editApp.amountFiat : "0") +`" class="form-control req" name="amountFiat" data-format="currency" /></div>
-                                                    <div class="w100"><span class="muted w100 fs80 db mb-2">Day Interval</span><input class="form-control req" name="dayInterval" value="`+ (typeof editApp == "object" ? editApp.dayInterval : "1") +`" /></div>
+                                                    <div class="w100"><span class="muted w100 fs80 db mb-2">Amount</span><input id="amountFiat" value="`+ (isEdit ? editApp.amountFiat : "0") +`" class="form-control req" name="amountFiat" data-format="currency" /></div>
+                                                    <div class="w100"><span class="muted w100 fs80 db mb-2">Day Interval</span><input class="form-control req" name="dayInterval" value="`+ (isEdit ? editApp.dayInterval : "1") +`" /></div>
                                                     <span class="flex-break mb-2 ha"><label class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
                                                     `+ approvees +`
                                                 </div>
@@ -1338,7 +1340,9 @@
                     let el_approvalRules = x0("#approvalRules");
                     el_approvalRules.before(el_approvalRulesNew)
                     el_approvalRulesNew.style.display = "none";
-                    x0(".appRule[data-id='" + id + "']").remove();
+                    if (x0(".appRule[data-id='" + id + "']")) {
+                        x0(".appRule[data-id='" + id + "']").remove();
+                    }
                     x0("#approvalRules h6").insertAdjacentHTML('afterend', rHTML);
                 } else {
                     el_approvalRules.innerHTML = `<h6 class="t-6 mt-4">Approval Rules</h6>` + rHTML;
@@ -1366,7 +1370,9 @@
             executePost({ send: [{ action: "usersSaveCustomerApprovalRule" }], data: "id=" + id + "&toType=0", answer: true })
             document.addEventListener('usersSaveCustomerApprovalRule', () => {
                 overlayBoxClose();
-                x0(".appRule[data-id='" + id + "']").remove();
+                if (x0(".appRule[data-id='" + id + "']")) {
+                    x0(".appRule[data-id='" + id + "']").remove();
+                }
             });
         }
     }

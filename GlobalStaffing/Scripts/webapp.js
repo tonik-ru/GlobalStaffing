@@ -2682,6 +2682,11 @@ function refreshHeadAmount() {
                 if (data.escrowBalanceHTML && window.location.pathname.indexOf("wallets") > -1) {
                     gasPrices(data);
                 }
+
+                // check for approval requests
+                if (data.transactionApprovals.length > 0) {
+                    appRulesNotice();
+                }
                 //prevAmount = newAmount
 
             },
@@ -2696,6 +2701,80 @@ function refreshHeadAmount() {
             }
         });
     }
+}
+
+function appRulesNotice() {
+    let el_topNotice = x0(".topNotice");
+    if (el_topNotice) {
+        el_topNotice.innerHTML = `<a href='javascript:void(0)' onclick="approveRules()" class='tn_msg'>
+            <div class='dt align-vt'>
+                <div class='dtc align-vt'><p>There are transaction requests waiting for your approval</p></div>
+                <div class='dtc align-vt'><span class='btn btn-default btn-xs'>See Transactions</span></div>
+            </div>
+            </a>`;
+    }
+}
+
+function approveRules() {
+    loading ? loading.classList.add("visible") : void 0;
+    postAjax('/api/Site/usersTransactionApproval', {}, function (data) {
+        loading ? loading.classList.remove("visible") : void 0;
+        let approvals = "";
+        JSON.parse(data).forEach(function (appRule) {
+            approvals += `<div data-aid="` + appRule.transactionID + `" class="appReqID p20 shadow_m mb-2 b-r">
+                            <span>Transaction ID: `+ appRule.transactionID + `</span>
+                            <span>Amount: `+ formatter(appRule.amountFiat) +`</span>
+                            <span>Customer: `+ appRule.customer +`</span>
+                            <span>Detail: `+ appRule.detail +`</span>
+                            <span>Detail: `+ appRule.triggerBy +`</span>
+                            <span>Detail: `+ appRule.type +`</span>
+                            <a href="javascript:void(0)" onclick="approveRule('`+ appRule.transactionID +`', 1)" class="btn btn-success btn-xxs">Approve</a>
+                            <a href="javascript:void(0)" onclick="approveRule('`+ appRule.transactionID +`', 0)" class="btn btn-danger btn-xxs">Reject</a>
+                    </div>`;
+        });
+        content = "<div class='editModuleBody'><h2 class='mSleek_title'>Transactions Approval</h2>" + approvals + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>" + langdict.gl_Cancel + "</a> </div>";
+        overlayBox.setup({
+            content: content,
+            width: 900,
+            customclass: "widget-form text-center",
+            modal: false
+        });
+    }, function (data) {
+        loading ? loading.classList.remove("visible") : void 0;
+        ajaxErrorMulti(data, true);
+    });    
+}
+
+function checkWaitingApprovals() {
+    let el_topNotice = x0(".topNotice");
+    if (el_topNotice.innerHTML.trim() == "") {
+        postAjax('/api/Site/usersTransactionApproval', {}, function (data) {
+            if (JSON.parse(data).length > 0) {
+                approveRules();
+            }
+        });
+    }
+}
+
+function approveRule(id, arg) {
+    loading ? loading.classList.add("visible") : void 0;
+    postAjax('/api/Site/usersSaveTransactionApproval', { transactionID: id, confirmed: arg}, function (data) {
+        loading ? loading.classList.remove("visible") : void 0;
+        let el_appReqIDList = x(".appReqID");
+        let el_appReqID = x0(".appReqID[data-aid='" + id + "']");
+        if (el_appReqID) {
+            el_appReqID.remove();
+            el_appReqIDList = x(".appReqID");
+        }
+        if (el_appReqIDList.length <= 0) {
+            overlayBoxClose();
+            let el_topNotice = x0(".topNotice");
+            el_topNotice.innerHTML = "";
+        }
+    }, function (data) {
+        loading ? loading.classList.remove("visible") : void 0;
+        ajaxErrorMulti(data, true);
+    });  
 }
 
 function gasPrices(data) {
@@ -6401,6 +6480,8 @@ head.ready(["jquery"], function () {
         fancyScroll();
         formatCurrency();
         activeLoad();
+
+        checkWaitingApprovals();
 
         $(document).on("wheel", "input[type=number]", function (e) {
             $(this).blur();

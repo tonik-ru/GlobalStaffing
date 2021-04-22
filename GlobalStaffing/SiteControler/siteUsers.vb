@@ -1078,7 +1078,7 @@ Public Class siteUsers
     Public Shared Function SaveTransactionApproval(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim transactionID As String = ReqParams("transactionID")
-        Dim confirmed As Integer = ReqParams("confirmed")
+        Dim confirmed As Integer = ReqParams("confirmed") 'confirmed=1 or confirmed=0 to reject
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DT = DB.ExecuteDT(CN, "spProcessConfirmingTransaction", New SqlParameter() {New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID), New SqlParameter("@transationID", transactionID), New SqlParameter("@confirmed", confirmed)})
