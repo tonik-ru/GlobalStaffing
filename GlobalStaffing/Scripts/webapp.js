@@ -2752,7 +2752,7 @@ function checkWaitingApprovals() {
     if (el_topNotice.innerHTML.trim() == "") {
         postAjax('/api/Site/usersTransactionApproval', {}, function (data) {
             if (JSON.parse(data).length > 0) {
-                approveRules();
+                appRulesNotice();
             }
         });
     }
