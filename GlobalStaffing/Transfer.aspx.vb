@@ -10,6 +10,8 @@ Public Class Transfer
     Public recentTitle As String
     Public allTitle As String
     Public selPrfileID As String = ""
+    Public kycID As Integer = 0
+    Protected isBusiness As Boolean = False
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -17,8 +19,14 @@ Public Class Transfer
                 Throw New Exception("Session Expired")
             End If
 
-            If Page.IsPostBack = False Then
+            Dim U As User = SessionBasket.CurrentVisitor.User
 
+            kycID = U.KYCid
+            If kycID <> 0 Then
+                isBusiness = SessionBasket.KYC(kycID)?.BusinessAccountType > 0
+            End If
+
+            If Page.IsPostBack = False Then
                 cboFrequency.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Single Transfer"), 0))
                 cboFrequency.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Daily"), 1))
                 cboFrequency.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Weekly"), 2))
@@ -28,9 +36,9 @@ Public Class Transfer
                 cboPayTime.Items(1).Text = LabelMgr.GetText(LabelMgr.eType.Label, "Anytime")
 
                 cboPayDate.Attributes.Add("placeholder", "Today")
-                txtInvoice.Attributes.Add("placeholder", "pOptional2")
-                txtDate.Attributes.Add("placeholder", "pOptional2")
-                txtReference.Attributes.Add("placeholder", "pOptional2")
+                txtInvoice.Attributes.Add("placeholder", "Invoice Number")
+                txtDate.Attributes.Add("placeholder", "Invoice Date")
+                txtReference.Attributes.Add("placeholder", "Reference")
                 txtBankInvoiceID.Attributes.Add("placeholder", "pInvoice")
                 txtAmount.Attributes.Add("placeholder", "amount")
 

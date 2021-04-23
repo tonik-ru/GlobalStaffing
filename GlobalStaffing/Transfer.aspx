@@ -244,27 +244,28 @@
                                 </asp:DropDownList>
 	                        </div>
                         </div>
+                        <%If (isBusiness) %>
+                            <div class="form-group row">
+	                            <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Invoice Number") %>:</label>
+	                            <div class="col-sm-7">
+                                    <asp:TextBox ID="txtInvoice" CssClass="form-control" runat="server" disabled ></asp:TextBox>
+	                            </div>
+                            </div>
 
-                        <div class="form-group row">
-	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Invoice Number") %>:</label>
-	                        <div class="col-sm-7">
-                                <asp:TextBox ID="txtInvoice" CssClass="form-control" runat="server" disabled ></asp:TextBox>
-	                        </div>
-                        </div>
+                            <div class="form-group row">
+	                            <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Invoice Date") %>:</label>
+	                            <div class="col-sm-7">
+                                    <asp:TextBox ID="txtDate" CssClass="tinydatepicker-init form-control" runat="server" disabled ></asp:TextBox>
+	                            </div>
+                            </div>
 
-                        <div class="form-group row">
-	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Invoice Date") %>:</label>
-	                        <div class="col-sm-7">
-                                <asp:TextBox ID="txtDate" CssClass="tinydatepicker-init form-control" runat="server" disabled ></asp:TextBox>
-	                        </div>
-                        </div>
-
-                        <div class="form-group row">
-	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Reference") %>:</label>
-	                        <div class="col-sm-7">
-                                <asp:TextBox ID="txtReference" CssClass="form-control" runat="server" disabled></asp:TextBox>
-	                        </div>
-                        </div>
+                            <div class="form-group row">
+	                            <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Reference") %>:</label>
+	                            <div class="col-sm-7">
+                                    <asp:TextBox ID="txtReference" CssClass="form-control" runat="server" disabled></asp:TextBox>
+	                            </div>
+                            </div>
+                        <%End If %>
                     </div>
                 </div>
 
@@ -899,19 +900,26 @@
             if (profile != "") {
                 document.getElementById("MainContent_cboFrequency").removeAttribute("disabled");
                 traBottom.classList.remove("d-none");
+                var invoiceNumber = document.getElementById("MainContent_txtInvoice");
+                var invoiceDate = document.getElementById("MainContent_txtDate");
+                var invoiceReference = document.getElementById("MainContent_txtReference");
 
                 if (freq != 0) {
                     //document.getElementById("MainContent_cboPayDate").setAttribute("disabled", "disabled");
                     //document.getElementById("MainContent_cboPayTime").setAttribute("disabled", "disabled");
-                    document.getElementById("MainContent_txtInvoice").setAttribute("disabled", "disabled");
-                    document.getElementById("MainContent_txtDate").setAttribute("disabled", "disabled");
-                    document.getElementById("MainContent_txtReference").setAttribute("disabled", "disabled");
+                    if (invoiceNumber) {
+                        invoiceNumber.setAttribute("disabled", "disabled");
+                        invoiceDate.setAttribute("disabled", "disabled");
+                        invoiceReference.setAttribute("disabled", "disabled");
+                    }
                 } else {
                     document.getElementById("MainContent_cboPayDate").removeAttribute("disabled");
                     document.getElementById("MainContent_cboPayTime").removeAttribute("disabled");
-                    document.getElementById("MainContent_txtInvoice").removeAttribute("disabled");
-                    document.getElementById("MainContent_txtDate").removeAttribute("disabled");
-                    document.getElementById("MainContent_txtReference").removeAttribute("disabled");
+                    if (invoiceNumber) {
+                        invoiceNumber.removeAttribute("disabled");
+                        invoiceDate.removeAttribute("disabled");
+                        invoiceReference.removeAttribute("disabled");
+                    }
                 }
             } else {
                 document.getElementById("MainContent_cboFrequency").setAttribute("disabled", "disabled");
