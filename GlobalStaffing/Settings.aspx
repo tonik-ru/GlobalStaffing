@@ -344,7 +344,7 @@
                                                         <label for="txtBillToHTML"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Invoice bill to block") %> (<small><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Name / Address") %></small>):</label>
                                                         <asp:TextBox ID="txtBillToHTML" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="3" Columns="40"></asp:TextBox>
                                                         <br>
-                                                        <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide fl cl" />
+                                                        <input id="butSaveCustomerBilling" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide fl cl" />
                                                     </div>                        
                                                 </div>
                                             </div>
@@ -383,7 +383,7 @@
                                                     <%End if %>
                                                 </div>
                                                 <hr>
-                                                <input id="butSaveCustomer" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="saveCustomer()" class="btn btn-primary btn-wide fl cl" />
+                                                <input id="butSaveCustomerQuickbooks" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="saveCustomer()" class="btn btn-primary btn-wide fl cl" />
                                                 <a href="javascript:void(qbReset())" class="btn btn-default fr cr"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Reset QuickBooks Cache") %></a>
                                             </div>
                                             </div>
@@ -761,7 +761,7 @@
                                                 <hr class="fl cb w100 dt p0 m0">
 
                                                 <div class="form_regular fl cb">
-                                                    <input id="butSaveCustomer" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save Settings") %>" onclick="saveCustomer()" class="btn btn-primary btn-wide" />
+                                                    <input id="butSaveCustomerSettings" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save Settings") %>" onclick="saveCustomer()" class="btn btn-primary btn-wide" />
                                                 </div>
                                             </div>
                                         </div>
@@ -1002,7 +1002,7 @@
                                                     <hr class="fl cb w100 dt p0 m0">
 
                                                     <div class="form_regular fl cb">
-                                                        <input id="butSaveCustomer" type="button" value="Save Settings" onclick="saveCustomer()" class="btn btn-primary btn-wide" />
+                                                        <input id="butSaveCustomerFee" type="button" value="Save Settings" onclick="saveCustomer()" class="btn btn-primary btn-wide" />
                                                     </div>
                                             </div>
                                         </div>
