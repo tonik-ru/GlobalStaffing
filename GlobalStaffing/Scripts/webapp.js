@@ -3592,201 +3592,182 @@ document.addEventListener("DOMContentLoaded", function (event) {
 });
 
 function switchTabsClick(a, parent, scroll) {
-    console.log("switchTab " + a + " " + parent);
-    var tab = "";
+    var targetNotString = a && typeof a != "string";
+    var sub = "";
     let switchRun = "";
     let p = parent || "";
+    var tab = targetNotString ? a : document.querySelector("[data-id='" + ( !!p ? p + ":" : p ) + a + "']");    
     let scr = scroll || "";
-    var pTab = "";
+    var pTab = !!p ? document.querySelector("[data-id='" + p + "']") : p;
     var isSide = false;
-    var isInSide = false; // if sub menu in active side. If true it prevents mobile side menu from reanimation opening
+    var tabBox = targetNotString ? a.getAttribute("data-id") : a;
+    var anchor = "";
+
+    var tabs = targetNotString ? a.closest(".switch_tabs") : tab ? tab.closest(".switch_tabs") : tab;
+    
+    if (!tab || tab.getAttribute("disabled") || !tabs) {
+        return false;
+    }
+    
     localStorage.removeItem("switchTabsClick");
     
-    if (typeof a != "string") {
-        if (a) {
-            var tabBox = a.getAttribute("data-id");
-            var sub = "";
-            if (tabBox != null && tabBox.indexOf(":") > -1) {
-                sub = tabBox.split(":")[1];
-                tabBox = tabBox.split(":")[0];
-            }
-            var tabs = a.closest(".switch_tabs");
-            if (tabs) {
-                if (a.dataset.switchrun != undefined) {
-                    switchRun = a.dataset.switchrun
-                }
-                var component = a.closest(".switch_tabs_component");
-                if (!component) {
-                    var tbc = document.getElementById(tabBox);
-                    if (tbc) {
-                        component = tbc.closest(".switch_tabs_content");
-                    }
-                    if (!component) {
-                        let isSideCheck = "";
-                        return false;
-                    }
-                }
-                tab = a;
-                if (tab == null) {
-                    return false;
-                }
-                if (tab.getAttribute("disabled")) {
-                    return false;
-                }
-                if (sub != "") {
-                    localStorage.setItem("switchTabsClick", tabBox + ":" + sub);
-                } else {
-                    localStorage.setItem("switchTabsClick", tabBox);
-                }
-            } else { return false;}
-        }
-    } else {
-        var tabBox = a;
-        var anchor = "";
-        var sub = "";
-        if (tabBox.indexOf("#") > -1) {
-            anchor = tabBox.split("#")[1];
-            tabBox = tabBox.split("#")[0];
-        }
-        if (tabBox.indexOf(":") > -1) {
-            sub = tabBox.split(":")[1];
-            tabBox = tabBox.split(":")[0];
-        }
+    var colonSplitter = ":";
+    var anchorSplitter = "#";
 
-        if (p == "") {
-            tab = document.querySelector("[data-id='" + a + "']");
-        } else {
-            tab = document.querySelector("[data-id='" + p + ":" + a + "']");
-            pTab = document.querySelector("[data-id='" + p + "']");
+    function setTabBoxOnSplitting(tab, splitter) {
+        tabBox = tab.split(splitter)[0];
+    }
+    
+    function splitTabBoxDataIdAttributebyColon(targetTab) {
+        if (targetTab != null && targetTab.indexOf(colonSplitter) > -1) {
+            sub = targetTab.split(colonSplitter)[1];
+            setTabBoxOnSplitting(targetTab, colonSplitter);
         }
-        if (tab) {
-            if (tab.dataset.switchrun != undefined && !tab.classList.contains('active')) {
-                switchRun = tab.dataset.switchrun
-            }
-            var tabs = tab.closest(".switch_tabs");
-            if (tabs) {
-                var component = tabs.closest(".switch_tabs_component");
-                if (!component) {
-                    var tbc = document.getElementById(a);
-                    if (tbc) {
-                        component = tbc.closest(".switch_tabs_content");
-                    }
-                    if (!component) { return false; }
-                }
-            } else { return false; }
+    }
 
-            if (p == "") {
-                localStorage.setItem("switchTabsClick", a);
-            } else {
-                localStorage.setItem("switchTabsClick", p + ":" + a);
+    function splitTabBoxDataIdAttributebyAnchor(targetTab) {
+        if (targetTab != null && targetTab.indexOf(anchorSplitter) > -1) {
+            anchor = targetTab.split(anchorSplitter)[1];
+            setTabBoxOnSplitting(targetTab, anchorSplitter);
+        }
+    }
+
+    function setSwitchrun(target) {
+        if (!target.classList.contains('active')) {
+            switchRun = target.dataset.switchrun || switchRun;
+        }
+    }
+
+    function scrollToAnchor() {
+        setTimeout(function () {
+            var anchorElement = document.getElementById(anchor);
+            if (anchorElement) {
+                anchorElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 300);
+    }
+
+    function activateFirstTabIfBlank() {
+        if (sub === "") {
+            let activeTabBoxComponent = $(component).find(".switch_tab_box.active .switch_tabs_component");
+            if (activeTabBoxComponent.length > 0) {
+                let contentBoxes = activeTabBoxComponent.find(".switch_tab_box");
+                let activeContentBox = activeTabBoxComponent.find(".switch_tab_box.active");
+                
+                if (isSide && isMobile && activeContentBox.length > 0 && contentBoxes.length > 1) {
+                    activeContentBox.removeClass("active");
+                }
+
+                if (contentBoxes.length > 0 && activeContentBox.length === 0) {
+                    if (isSide && isMobile && contentBoxes.length > 1) {
+                        //add additional 
+                    } else {
+                        contentBoxes.first().addClass("active");
+                    }
+                }
             }
         }
     }
 
-    if (tabs) {
-        if (tabs.classList.contains("side")) {
-            isSide = true;
+    function scrollToSubTab() {
+        if (scr == true) {
+            if (typeof sub != "undefined" && sub != "") {
+                let elP = document.getElementById(sub).offsetTop;
+                let headerH = x0(".main_hdr").offsetHeight || 0;
+                window.scrollTo({
+                    top: elP + headerH - 76,
+                    behavior: "instant"
+                });
+            }
         }
-        tabs.querySelectorAll(".switch_tab").forEach((el) => { el.classList.remove("active") });
     }
+
+    function removeClassActiveOnAllSwitchTabs() {
+        tabs.querySelectorAll(".switch_tab.active").forEach((el) => { el.classList.remove("active") });
+    }
+
+    function resizeOverlayboxOnClickWithinPopup() {
+        var overlaybox = document.querySelector(".OverlayBox");
+        if (overlaybox && overlaybox.offsetWidth > 0 && overlaybox.offsetHeight > 0) {
+            overlayBox.setsize();
+        }
+    }
+    
+    splitTabBoxDataIdAttributebyAnchor(tabBox);
+    splitTabBoxDataIdAttributebyColon(tabBox);
+    setSwitchrun(targetNotString ? a : tab);
+
+    var component = targetNotString ? a.closest(".switch_tabs_component") : tabs.closest(".switch_tabs_component");
+    if (!component) {
+        var tbc = document.getElementById(tabBox);
+        if (tbc) {
+            component = tbc.closest(".switch_tabs_content");
+        }
+        if (!component) {
+            return false;
+        }
+    }
+
+    localStorage.setItem("switchTabsClick", targetNotString ? tabBox + (sub != "" ? ":" + sub : sub) : (p == "" ? p : p + ":") + a);
+
+    isSide = tabs.classList.contains("side");
+
+    removeClassActiveOnAllSwitchTabs();
+    
     if (typeof pTab == "object") {
         pTab.classList.add("active");
     }
-    if (tab) {
-        tab.classList.add("active");
-    }
-
+    
+    tab.classList.add("active");
 
     head.ready(["jquery"], function () {
-        if (component) {
-            let cTab = component.querySelector("#" + tabBox);
+        let cTab = component.querySelector("#" + tabBox);
 
-            component.querySelectorAll(".switch_tab_box").forEach((el) => {
-                if ($(el).parents(".switch_tab_box").length <= 0) {
+        component.querySelectorAll(".switch_tab_box").forEach((el) => {
+            const elParentsCount = $(el).parents(".switch_tab_box").length;
+            if (elParentsCount <= 0 || !!sub) {
+                el.classList.remove("active");
+            }
+        });
+
+        cTab.classList.add("active");
+        
+        if (p != "") {
+            component.closest(".switch_tabs_component").querySelector("#" + p).classList.add("active");
+        }
+
+        /* sub components */
+        if (!!sub) {
+            let inComp = component.querySelector(".switch_tab_box.active").querySelector(".switch_tabs_component");
+            if (inComp) {
+                inComp.querySelectorAll(".switch_tab_box").forEach((el) => {
                     el.classList.remove("active");
-                }
-                if (typeof sub != "undefined" && sub != "") {
-                    el.classList.remove("active");
-                }
-            });
-
-            cTab.classList.add("active");
-            
-            if (p != "") {
-                component.closest(".switch_tabs_component").querySelector("#" + p).classList.add("active");
+                });
             }
+        }
 
-            /* sub components */
-            if (typeof sub != "undefined" && sub != "") {
-                let inComp = component.querySelector(".switch_tab_box.active").querySelector(".switch_tabs_component");
-                if (inComp) {
-                    inComp.querySelectorAll(".switch_tab_box").forEach((el) => {
-                        el.classList.remove("active");
-                    });
-                }
-            }
-
-            /* activate first sub tab component if blank */
-            if (typeof sub != "undefined" && sub == "") {
-                let tboxes = $(component).find(".switch_tab_box.active .switch_tabs_component");
-                if (tboxes.length > 0) {
-                    let tb = tboxes.find(".switch_tab_box");
-                    let tba = tboxes.find(".switch_tab_box.active");
-                    
-                    if (isSide && isMobile && tba.length > 0 && tb.length > 1) {
-                        tba.removeClass("active");
-                    }
-
-                    if (tb.length > 0 && tba.length <= 0) {
-                        if (isSide && isMobile && tb.length > 1) {
-                            //add additional 
-                        } else {
-                            tb.first().addClass("active");
-                        }
-                    }
-                }
-            }
-            
-            if (isSide && isMobile) {
-                let parentTab = x0("[data-id='" + tabBox + "']");
-                //mobileHeaderPopulate(parentTab);
-                goToExtraSlide(parentTab);
-            }
-
+        activateFirstTabIfBlank();
+        
+        if (isSide && isMobile) {
+            let parentTab = x0("[data-id='" + tabBox + "']");
+            goToExtraSlide(parentTab);
         }
 
         if (switchRun != "") {
             execute({ dataF: switchRun });
         }
 
-        /* resize overlaybox if tabs are clicked within a popup */
-        var overlaybox = document.querySelector(".OverlayBox");
-        if (overlaybox && overlaybox.offsetWidth > 0 && overlaybox.offsetHeight > 0) {
-            overlayBox.setsize();
-        }
+        resizeOverlayboxOnClickWithinPopup();
+        
     });
 
     if (typeof sub != "undefined" && sub != "") {
         switchTabsClick(sub, tabBox, "test");
     }
 
-    setTimeout(function () {
-        if (anchor && anchor != "") {
-            // anchor must be ID!
-            document.getElementById(anchor).scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    }, 300);
+    scrollToAnchor();
 
-    if (scr == true) {
-        if (typeof sub != "undefined" && sub != "") {
-            let elP = document.getElementById(sub).offsetTop;
-            let headerH = x0(".main_hdr").offsetHeight || 0;
-            window.scrollTo({
-                top: elP + headerH - 76,
-                behavior: "instant"
-            });
-        }
-    }
+    scrollToSubTab();
 }
 
 function showAddressQR(address, url, displayname) {
