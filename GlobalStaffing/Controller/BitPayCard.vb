@@ -17,7 +17,8 @@ Public Class BitPayCard
     Public Property terms As String
     Public Property type As String
     Public Property website As String
-
+    Public Property Countries As List(Of String)
+    Public Property Categories As List(Of String)
     Public Overrides Function ToString() As String
         Return name
     End Function

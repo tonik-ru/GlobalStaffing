@@ -62,7 +62,9 @@ Namespace Biz
                                     .redeemUrl = "",
                                     .terms = p.terms,
                                     .type = If(p.isRanged, "range", "fixed"),
-                                    .website = ""}
+                                    .website = "",
+                                    .Countries = p.countries,
+                                    .Categories = p.categories}
 
                 p.descriptions?.TryGetValue("en", bc.description)
                 p.instructions?.TryGetValue("en", bc.redeemInstructions)
