@@ -683,6 +683,10 @@
     </Compile>
     <Compile Include="Controller\ApprovalRule.vb" />
     <Compile Include="Controller\BitPayCard.vb" />
+    <Compile Include="Controller\Biz\BitPayGiftCardProvider.vb" />
+    <Compile Include="Controller\Biz\BitrefillGiftCardProvider.vb" />
+    <Compile Include="Controller\Biz\GiftCardProviderFactory.vb" />
+    <Compile Include="Controller\Biz\IGiftCardProvider.vb" />
     <Compile Include="Controller\CoinRates.vb" />
     <Compile Include="Controller\DangerScore.vb" />
     <Compile Include="Controller\DangerScoreMgr.vb" />
@@ -721,6 +725,7 @@
     <Compile Include="mergeResource.ashx.vb">
       <DependentUpon>mergeResource.ashx</DependentUpon>
     </Compile>
+    <Compile Include="Model\Bitrefill\Models.vb" />
     <Compile Include="ReportAdhoc.aspx.designer.vb">
       <DependentUpon>ReportAdhoc.aspx</DependentUpon>
     </Compile>
