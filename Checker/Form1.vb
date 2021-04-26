@@ -1,5 +1,6 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
+Imports System.Numerics
 Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 Imports Nethereum.Hex.HexConvertors.Extensions
@@ -292,9 +293,17 @@ Public Class Form1
         Report("completed.")
     End Function
 
+    Private transferLooseTo As String
     Private Sub btnLooseBalance_Click(sender As Object, e As EventArgs) Handles btnLooseBalance.Click
         If bw_LooseBalance.IsBusy = False Then
             txtLog.Text = ""
+
+            If cboLoose.SelectedIndex > 0 Then
+                transferLooseTo = cboLoose.SelectedItem
+            Else
+                transferLooseTo = ""
+            End If
+
             bw_LooseBalance.RunWorkerAsync()
         End If
     End Sub
@@ -327,14 +336,16 @@ Public Class Form1
 
 
         DT = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "
-Select c.fiatCode, app.id, c.id, c.name 'customer' ,app.name,app.bankID, isnull(app.bankName,'USDC') 'bankName', max(t.createDate) 'dt' 
+Select c.fiatCode, app.id, c.id, c.name 'customer' ,app.name,app.bankID,app.secretKeyID, isnull(app.bankName,'USDC') 'bankName', max(t.createDate) 'dt' 
 	,case when app.archiveDate is not null or app.deleteDate is not null then 0 else 1 end 'active'
 from customerApp app inner join customer c on c.id = app.customerID 
     Left Join transactions t on (t.fromGroupID = app.groupID Or t.toGroupID = app.groupID)
 where exchangeID Is null And bankID Is Not null And cardExternalID Is null and groupID is not null and secretKeyID is not null 
-group by fiatcode,app.id, c.id, c.name, app.name, app.bankID, app.bankName,app.archiveDate,app.deleteDate", Nothing, False).ConfigureAwait(False)
+group by fiatcode,app.id, c.id, c.name, app.name, app.bankID,app.secretKeyID, app.bankName,app.archiveDate,app.deleteDate", Nothing, False).ConfigureAwait(False)
 
         Dim ethCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "eth")
+
+        Await GlobalStaffing.GasMgr.RefreshGasPriceAsync().ConfigureAwait(False)
 
         For Each R As DataRow In DT.Rows
             Try
@@ -352,6 +363,30 @@ group by fiatcode,app.id, c.id, c.name, app.name, app.bankID, app.bankName,app.a
                     If bcAmount > 0 Then
                         Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(ethCoin.CoinCode, GlobalStaffing.Common.ConvertString(R("fiatCode")), bcAmount).ConfigureAwait(False)
                         Report(vbTab & "1" & vbTab & R("id").ToString & vbTab & R("customer").ToString & vbTab & R("name").ToString & vbTab & R("bankID").ToString & vbTab & "ETH" & vbTab & amountFiat.ToString & vbTab & R("dt").ToString & vbTab)
+
+                        If amountFiat > 20 AndAlso transferLooseTo <> "" AndAlso CDate(R("dt")).AddDays(21) < Today Then
+                            Dim maxGasSpeed As String = "fast"
+                            Dim toAddress As String = transferLooseTo
+                            Dim pk = Await GlobalStaffing.Common.GetVaultStringAsync(R("secretKeyID")).ConfigureAwait(False)
+
+                            Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, toAddress, ethCoin, bcAmount * CDec(Math.Pow(10, ethCoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
+
+                            Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed)) * 1.1D 'extra padding
+                            bcAmount -= gas * gasPrice / CDec(Math.Pow(10, ethCoin.Decimals))
+                            Dim gasSpeed = "Special"
+                            GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
+
+                            Dim gasAmount As BigInteger = Nothing
+                            gasAmount = gas
+
+                            Dim amount = Math.Ceiling(bcAmount * CDec(Math.Pow(10, ethCoin.Decimals)))
+                            Dim te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(R("bankID"), pk, Nothing, toAddress, ethCoin, amount, gasSpeed, Nothing, gasLimit:=If(gas > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing)).ConfigureAwait(False)
+                            If te.LastError IsNot Nothing Then
+                                Report(te.LastError.ToString)
+                            Else
+                                Await GlobalStaffingCrypto.Crypto.SendTransaction(ethCoin, pk, te).ConfigureAwait(False)
+                            End If
+                        End If
                     End If
                 End If
             Catch ex As Exception
@@ -397,4 +432,13 @@ group by p.id, p.entryWallet, p.entryWalletBTC", Nothing, False).ConfigureAwait(
 
         Report("Check Ledger ended")
     End Function
+
+    Private Sub Form1_Load(sender As Object, e As EventArgs) Handles Me.Load
+        cboLoose.Items.Add("---")
+        cboLoose.Items.Add("0xc4B43133D0C8C2d068e0002C16AfFBa0bf4CC301")
+    End Sub
+
+    Private Sub SplitContainer1_Panel1_Paint(sender As Object, e As PaintEventArgs) Handles SplitContainer1.Panel1.Paint
+
+    End Sub
 End Class

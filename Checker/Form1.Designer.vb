@@ -23,14 +23,16 @@ Partial Class Form1
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Me.SplitContainer1 = New System.Windows.Forms.SplitContainer()
+        Me.cboLoose = New System.Windows.Forms.ComboBox()
+        Me.btnLooseBalance = New System.Windows.Forms.Button()
         Me.chkAdjust = New System.Windows.Forms.CheckBox()
         Me.btnAdjustLedger = New System.Windows.Forms.Button()
         Me.btnCheckLedger = New System.Windows.Forms.Button()
         Me.txtLog = New System.Windows.Forms.TextBox()
         Me.bw_CheckLedger = New System.ComponentModel.BackgroundWorker()
         Me.bw_AdjustLedger = New System.ComponentModel.BackgroundWorker()
-        Me.btnLooseBalance = New System.Windows.Forms.Button()
         Me.bw_LooseBalance = New System.ComponentModel.BackgroundWorker()
+        Me.Label1 = New System.Windows.Forms.Label()
         CType(Me.SplitContainer1, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SplitContainer1.Panel1.SuspendLayout()
         Me.SplitContainer1.Panel2.SuspendLayout()
@@ -47,6 +49,8 @@ Partial Class Form1
         '
         'SplitContainer1.Panel1
         '
+        Me.SplitContainer1.Panel1.Controls.Add(Me.Label1)
+        Me.SplitContainer1.Panel1.Controls.Add(Me.cboLoose)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnLooseBalance)
         Me.SplitContainer1.Panel1.Controls.Add(Me.chkAdjust)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnAdjustLedger)
@@ -59,6 +63,24 @@ Partial Class Form1
         Me.SplitContainer1.SplitterDistance = 130
         Me.SplitContainer1.SplitterWidth = 5
         Me.SplitContainer1.TabIndex = 0
+        '
+        'cboLoose
+        '
+        Me.cboLoose.FormattingEnabled = True
+        Me.cboLoose.Location = New System.Drawing.Point(12, 213)
+        Me.cboLoose.Name = "cboLoose"
+        Me.cboLoose.Size = New System.Drawing.Size(108, 21)
+        Me.cboLoose.TabIndex = 3
+        '
+        'btnLooseBalance
+        '
+        Me.btnLooseBalance.Location = New System.Drawing.Point(12, 172)
+        Me.btnLooseBalance.Margin = New System.Windows.Forms.Padding(2)
+        Me.btnLooseBalance.Name = "btnLooseBalance"
+        Me.btnLooseBalance.Size = New System.Drawing.Size(108, 23)
+        Me.btnLooseBalance.TabIndex = 2
+        Me.btnLooseBalance.Text = "Loose Balances"
+        Me.btnLooseBalance.UseVisualStyleBackColor = True
         '
         'chkAdjust
         '
@@ -112,19 +134,18 @@ Partial Class Form1
         '
         Me.bw_AdjustLedger.WorkerReportsProgress = True
         '
-        'btnLooseBalance
-        '
-        Me.btnLooseBalance.Location = New System.Drawing.Point(12, 172)
-        Me.btnLooseBalance.Margin = New System.Windows.Forms.Padding(2)
-        Me.btnLooseBalance.Name = "btnLooseBalance"
-        Me.btnLooseBalance.Size = New System.Drawing.Size(108, 23)
-        Me.btnLooseBalance.TabIndex = 2
-        Me.btnLooseBalance.Text = "Loose Balances"
-        Me.btnLooseBalance.UseVisualStyleBackColor = True
-        '
         'bw_LooseBalance
         '
         Me.bw_LooseBalance.WorkerReportsProgress = True
+        '
+        'Label1
+        '
+        Me.Label1.AutoSize = True
+        Me.Label1.Location = New System.Drawing.Point(12, 197)
+        Me.Label1.Name = "Label1"
+        Me.Label1.Size = New System.Drawing.Size(62, 13)
+        Me.Label1.TabIndex = 4
+        Me.Label1.Text = "Transfer To"
         '
         'Form1
         '
@@ -154,4 +175,6 @@ Partial Class Form1
     Friend WithEvents chkAdjust As CheckBox
     Friend WithEvents btnLooseBalance As Button
     Friend WithEvents bw_LooseBalance As System.ComponentModel.BackgroundWorker
+    Friend WithEvents cboLoose As ComboBox
+    Friend WithEvents Label1 As Label
 End Class

@@ -60,6 +60,8 @@ Public Class SmsController
                             SessionBasket.SMSRequest(TR.NextMobile) = "transactionHold~" & url & "~" & transactionID & "~" & TR.NextUserID & "~" & smsText
                             Theme.SendSMS(TR.NextMobile, smsText)
                         End If
+
+                        SessionBasket.GetTransactionApprovals(userID) = Nothing
                         For Each id In TR.NeedApprovalIds
                             SessionBasket.GetTransactionApprovals(id) = Nothing
                         Next

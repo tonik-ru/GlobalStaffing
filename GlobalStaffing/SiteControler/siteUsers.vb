@@ -1056,20 +1056,25 @@ Public Class siteUsers
         Return res
     End Function
     Public Shared Function GetTransactionApprovals() As List(Of Dictionary(Of String, String))
-        Dim DT = SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID)
+        Dim userID = SessionBasket.CurrentVisitor.User.ID
+        Dim DT = SessionBasket.GetTransactionApprovals(userID)
         Dim output As New List(Of Dictionary(Of String, String))
 
         For Each R In DT.Rows
+            If Val(R("createBy").ToString) = userID Then
+                Continue For
+            End If
+
             Dim u As New Dictionary(Of String, String)
             u.Add("id", R("id"))
-            u.Add("transactionID", R("transactionID"))
-            u.Add("customer", R("name"))
-            u.Add("triggerBy", R("user").ToString)
-            u.Add("amountFiat", R("fromAmountFiat"))
-            u.Add("type", R("type").ToString)
-            u.Add("detail", R("detail").ToString)
+                u.Add("transactionID", R("transactionID"))
+                u.Add("customer", R("name"))
+                u.Add("triggerBy", R("user").ToString)
+                u.Add("amountFiat", R("fromAmountFiat"))
+                u.Add("type", R("type").ToString)
+                u.Add("detail", R("detail").ToString)
 
-            output.Add(u)
+                output.Add(u)
         Next
 
         Return output

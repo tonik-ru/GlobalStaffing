@@ -232,6 +232,12 @@ Public Class ReplenishmentHandler
                 End If
 
                 fiatAmount = 600
+
+                Dim avail As Decimal = GlobalStaffing.SessionBasket.AvailableFunds(CustomerID, CheckingWallet.address, "USDC").availableCoin
+                If avail < fiatAmount Then
+                    Throw New Exception("Not enough funds in " & Customer.Name & " to replenish Gas Wallet")
+                End If
+
                 'ethBalance = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, fiatAmount)
 
                 Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
