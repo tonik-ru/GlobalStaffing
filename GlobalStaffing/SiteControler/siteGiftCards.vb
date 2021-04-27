@@ -385,7 +385,7 @@ Public Class siteGiftCards
             params.Add(New SqlParameter("@description", ""))
             params.Add(New SqlParameter("@AddressID", privateAddressID))
             params.Add(New SqlParameter("@PublicAddressID", publicAddressID))
-            params.Add(New SqlParameter("@Type", 4))
+            params.Add(New SqlParameter("@Type", eDestinationProfileType.BitPay))
             params.Add(New SqlParameter("@destinationWallet", "card:" & ReqParams("hcard")))
             params.Add(New SqlParameter("@toCoinCode", "USDC"))
             params.Add(New SqlParameter("@AnonymousType", 0))

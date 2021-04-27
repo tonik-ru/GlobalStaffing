@@ -8,7 +8,7 @@ Namespace Biz
 
         Public Function GetCards() As List(Of BitPayCard) Implements IGiftCardProvider.GetCards
             Dim cards = New List(Of BitPayCard)
-            Dim url = "https://www.bitrefill.com/api/search?c=all-gift-cards&country=usa&limit=1000&q=&s=2"
+            Dim url = "https://www.bitrefill.com/api/search?c=all-gift-cards&country=&limit=5000&q=&s=2" '"https://www.bitrefill.com/api/search?c=all-gift-cards&country=usa&limit=1000&q=&s=2"
             Dim wc = GetWebClient()
 
             Dim dirStr = wc.DownloadString(New Uri(url))
@@ -64,7 +64,8 @@ Namespace Biz
                                     .type = If(p.isRanged, "range", "fixed"),
                                     .website = "",
                                     .Countries = p.countries,
-                                    .Categories = p.categories}
+                                    .Categories = p.categories,
+                                    .ProfileType = eDestinationProfileType.BitRefill}
 
                 p.descriptions?.TryGetValue("en", bc.description)
                 p.instructions?.TryGetValue("en", bc.redeemInstructions)

@@ -345,7 +345,9 @@ group by fiatcode,app.id, c.id, c.name, app.name, app.bankID,app.secretKeyID, ap
 
         Dim ethCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "eth")
 
-        Await GlobalStaffing.GasMgr.RefreshGasPriceAsync().ConfigureAwait(False)
+        If transferLooseTo <> "" Then
+            Await GlobalStaffing.GasMgr.RefreshGasPriceAsync().ConfigureAwait(False)
+        End If
 
         For Each R As DataRow In DT.Rows
             Try

@@ -35,7 +35,7 @@ Public Class IncomingTransactionHandler
 
                 startBlock = LastBlockBTC + 1
                 lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
-                blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead).ConfigureAwait(False)
+                blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock - 12, lastBlockRead).ConfigureAwait(False)
             End If
 
             '*******************************************

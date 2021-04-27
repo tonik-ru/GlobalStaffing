@@ -22,4 +22,5 @@ Public Class BitPayCard
     Public Overrides Function ToString() As String
         Return name
     End Function
+    Public Property ProfileType As eDestinationProfileType
 End Class

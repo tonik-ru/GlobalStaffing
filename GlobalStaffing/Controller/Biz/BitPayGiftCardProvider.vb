@@ -68,7 +68,8 @@ Namespace Biz
                                                     .redeemUrl = values.FirstOrDefault(Function(z) z.Key = "redeemUrl").Value,
                                                     .terms = values.FirstOrDefault(Function(z) z.Key = "terms").Value,
                                                     .type = values.FirstOrDefault(Function(z) z.Key = "type").Value,
-                                                    .website = values.FirstOrDefault(Function(z) z.Key = "website").Value}
+                                                    .website = values.FirstOrDefault(Function(z) z.Key = "website").Value,
+                                                    .ProfileType = eDestinationProfileType.BitPay}
 
                                 X.description = If(String.IsNullOrEmpty(X.description) = False, X.description.Replace("\n", "<br>"), "")
                                 X.terms = If(String.IsNullOrEmpty(X.terms) = False, X.terms.Replace("\n", "<br>"), "")
