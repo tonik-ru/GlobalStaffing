@@ -18,6 +18,7 @@ Public Class ReserveTransaction
         txID = Common.ConvertString(R("txID"))
         confirmStatus = Common.ConvertInteger(R("confirmStatus"))
         confirmDate = Common.ConvertDate(R("confirmDate"))
+        burnTaskID = Common.ConvertInteger(R("burnTaskID"))
     End Sub
 
     Public Property id As Integer
@@ -31,6 +32,7 @@ Public Class ReserveTransaction
     Public Property txID As String
     Public Property confirmStatus As eTransactionStatus
     Public Property confirmDate As Date
+    Public Property burnTaskID As Integer
 
     Public Async Function SaveAsync(CN As SqlConnection) As Task(Of Boolean)
         Dim pList As New List(Of SqlParameter)
@@ -44,6 +46,7 @@ Public Class ReserveTransaction
         pList.Add(New SqlParameter("@amount", amount))
         If Not String.IsNullOrEmpty(txID) Then pList.Add(New SqlParameter("@txID", txID))
         If confirmStatus > eTransactionStatus.Unknown Then pList.Add(New SqlParameter("@confirmStatus", confirmStatus))
+        If burnTaskID > 0 Then pList.Add(New SqlParameter("@burnTaskID", burnTaskID))
         Dim dt = Await DB.ExecuteDTAsync(CN, "spSaveReserveTransaction", pList.ToArray()).ConfigureAwait(False)
         If dt.Rows.Count > 0 Then
             id = dt.Rows(0)("id")

@@ -207,7 +207,7 @@ Public Class Customer
             If coinsRows IsNot Nothing Then
                 For Each rr As DataRow In coinsRows
                     Me.Coins.Add(New KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin)(rr("coinCode").ToString,
-                    New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = rr("coinCode").ToString.ToUpper, .Decimals = Val(rr("decimals").ToString), .ContractAddress = rr("contractAddress").ToString}))
+                    New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = rr("coinCode").ToString.ToUpper, .Decimals = Val(rr("decimals").ToString), .ContractAddress = rr("contractAddress").ToString, .bbCoinCode = GlobalStaffing.Common.ConvertString(rr("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(rr("bbContractAddress")), .isBBNetwork = rr("coinCode").ToString().ToLower().StartsWith("bb")}))
                 Next
             End If
 

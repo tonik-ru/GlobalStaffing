@@ -446,7 +446,7 @@ Public MustInherit Class HandlerBase
     Private Shared _bbWalletPrivateKey As String
     Private Shared _bbWalletAddress As String
 
-    Protected Shared ReadOnly Property bbWalletPrivateKey As String
+    Public Shared ReadOnly Property bbWalletPrivateKey As String
         Get
             If String.IsNullOrEmpty(_bbWalletPrivateKey) Then
                 _bbWalletPrivateKey = ConfigurationManager.AppSettings("bbWalletKey")
@@ -454,7 +454,7 @@ Public MustInherit Class HandlerBase
             Return _bbWalletPrivateKey
         End Get
     End Property
-    Protected Shared ReadOnly Property bbWalletAddress As String
+    Public Shared ReadOnly Property bbWalletAddress As String
         Get
             If String.IsNullOrEmpty(_bbWalletAddress) Then
                 _bbWalletAddress = EthBase.GetWalletAddress(bbWalletPrivateKey)

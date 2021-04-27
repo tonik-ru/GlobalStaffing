@@ -1,0 +1,236 @@
+﻿Imports System.Configuration
+Imports System.Data.SqlClient
+Imports GlobalStaffing
+Imports GlobalStaffingCrypto
+
+Public Class BBTransactionProcessor
+    'Protected CustomerID As Integer
+    Protected CN As SqlConnection
+    Protected T As Transaction
+    Public rtList As List(Of ReserveTransaction)
+    Public RT As ReserveTransaction
+    Protected bbCoin As CryptoCoin
+    Protected rCoin As CryptoCoin
+    Protected amount As Decimal
+    Protected reserveID As Integer
+    Protected toAddress As String
+    Protected FiatCode As String
+
+    Public Sub New(T As Transaction, reserveID As Integer, toAddress As String, FiatCode As String, Optional amount As Decimal = 0)
+        'CustomerID = T.CustomerID
+        CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Me.T = T
+        If amount > 0 Then
+            Me.amount = amount
+        Else
+            Me.amount = T.toAmount
+        End If
+        Me.toAddress = toAddress
+        Me.reserveID = reserveID
+        Me.FiatCode = FiatCode
+        Task.Run(Async Function()
+                     Dim coinList = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
+
+                     bbCoin = coinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
+                     If bbCoin Is Nothing OrElse Not bbCoin.isbbEthBlockchain Then Throw New ArgumentException("BB coin not found. tID:" & T.id.ToString, "T.fromCoinCode")
+
+                     rCoin = coinList.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.fromCoinCode.ToLower)
+                     If rCoin Is Nothing Then Throw New ArgumentException("Coin not found or need exchange service. tID:" & T.id.ToString, "T.toCoinCode")
+                     Dim list = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
+                     rtList = list.Where(Function(x) x.confirmStatus <> eTransactionStatus.Cancelled AndAlso x.confirmStatus <> eTransactionStatus.Complete).ToList
+                     If rtList.Count > 0 Then
+                         RT = rtList.First
+                     ElseIf list.Count > 0 AndAlso list.Last.confirmStatus = eTransactionStatus.Complete Then
+                         rtList.Add(list.Last)
+                         RT = list.Last
+                     End If
+                     If RT IsNot Nothing Then
+                         If String.IsNullOrEmpty(toAddress) Then
+                             Me.toAddress = RT.toWallet
+                         End If
+                         If amount = 0 Then
+                             Me.amount = RT.amount
+                         End If
+                     End If
+                 End Function).ConfigureAwait(False).GetAwaiter().GetResult()
+    End Sub
+
+    Public Async Function Process() As Task(Of eTransactionStatus)
+
+        Dim pList As New List(Of SqlParameter)
+
+        If rtList.Count = 0 Then
+            ' Start sequence here (1,2)
+            Dim toCoinBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, rCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
+            If amount > toCoinBalance Then
+                Dim list = Await ReservePoolMgr.GetReserve(T.CustomerID, reserveID, rCoin.CoinCode, amount, amount, True, T.id).ConfigureAwait(False)
+                If list.Count <> 1 Then
+                    For Each R In list
+                        R.Transaction.confirmStatus = eTransactionStatus.Cancelled
+                        R.Transaction.confirmDate = Now
+                        Await R.Transaction.SaveAsync(CN).ConfigureAwait(False)
+                    Next
+                    Throw New Exception("Not enough reserve to execute reserve transaction tID: " & T.id)
+                Else
+                    list(0).Transaction.toWallet = toAddress
+                    list(0).Transaction.confirmStatus = eTransactionStatus.Pending
+                    RT = list(0).Transaction
+                End If
+            Else
+                Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
+                If wList.Count = 1 Then
+                    RT = New ReserveTransaction With {
+                                        .amount = amount,
+                                        .coinCode = rCoin.CoinCode,
+                                        .confirmDate = Now,
+                                        .confirmStatus = eTransactionStatus.Pending,
+                                        .customerID = T.CustomerID,
+                                        .fromWallet = T.fromAddress,
+                                        .id = -1,
+                                        .parentTransactionID = T.id,
+                                        .reserveWalletID = 0,
+                                        .toWallet = toAddress
+                                        }
+                Else ' wList.Count<>1
+                    Throw New Exception("Source wallet not found")
+                End If
+            End If
+
+            Await RT.SaveAsync(CN).ConfigureAwait(False)
+            rtList.Add(RT)
+            Return eTransactionStatus.Pending
+        ElseIf rtlist.Count = 1 AndAlso String.IsNullOrEmpty(T.txID) Then
+            ' send BB sequеnce step (3)
+            Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, bbCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, bbCoin.Decimals))
+            If amount > bal Then
+                Throw New Exception("Not enough available balance on source wallet")
+            End If
+            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
+            If wList.Count = 1 Then
+                Dim app = wList(0)
+                Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, app.bankID, app.SecretKey, app.SignerKey, app.secretKeyID, app.signerKeyID, HandlerBase.bbWalletAddress, bbCoin, amount * CDec(Math.Pow(10, bbCoin.Decimals)), "fastest", Nothing, False).ConfigureAwait(False)
+                If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                    Return eTransactionStatus.Cancelled
+                End If
+                T.txID = te.TxID
+                If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
+                    T.fromAmount = amount / CDec(Math.Pow(10, bbCoin.Decimals))
+                End If
+                If Not T.toAmountFixed Then
+                    T.toAmount = T.fromAmount
+                End If
+                T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(rCoin.CoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
+                pList.Add(New SqlParameter("@txID", T.txID))
+                pList.Add(New SqlParameter("@sendTxDate", Now))
+                pList.Add(New SqlParameter("@id", T.id))
+                pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                Return eTransactionStatus.Processing
+            Else
+                Throw New Exception("Source wallet not found tID: " & T.id)
+            End If
+        ElseIf rtList.Count = 1 Then
+            ' wait BB sequеnce step (4)
+            Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, bbCoin, 0).ConfigureAwait(False)
+            If Status = eTransactionStatus.Complete Then
+                If RT.confirmStatus = eTransactionStatus.Pending Then
+                    ' send reserve sequence step(5)
+                    If RT.reserveWalletID = 0 Then
+                        Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
+                        If wList.Count = 1 Then
+                            Dim app = wList(0)
+                            Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, app.bankID, app.SecretKey, app.SignerKey, app.secretKeyID, app.signerKeyID, RT.toWallet, rCoin, RT.amount * CDec(Math.Pow(10, rCoin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
+                            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                                Await PendingTransactionHandler.RefundBB(T, amount, bbCoin, FiatCode).ConfigureAwait(False)
+                                Return eTransactionStatus.Cancelled
+                            End If
+                            RT.txID = te.TxID
+                            RT.confirmStatus = eTransactionStatus.Processing
+                            RT.confirmDate = Now
+                            Await RT.SaveAsync(CN).ConfigureAwait(False)
+                            Return eTransactionStatus.Processing
+                        Else
+                            Throw New Exception("Source wallet not found tID: " & T.id)
+                        End If
+                    Else
+                        Dim pool = Await ReservePoolMgr.ReservePoolAsync(reserveID, rCoin.CoinCode).ConfigureAwait(False)
+                        If pool IsNot Nothing Then
+                            Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.address.ToLower = RT.fromWallet.ToLower)
+                            If rw IsNot Nothing Then
+                                If T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id) Then
+                                    Await PendingTransactionHandler.RefundBB(T, RT.amount, bbCoin, FiatCode).ConfigureAwait(False)
+                                    GlobalStaffing.SessionBasket.ResetAvailableFunds(T.CustomerID, T.fromAddress, T.fromCoinCode)
+                                    Return eTransactionStatus.Cancelled
+                                Else
+                                    Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, CDec(amount * Math.Pow(10, rCoin.Decimals)), Nothing, Nothing, False, False, "reserveWithdrawal" & T.id.ToString).ConfigureAwait(False)
+                                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                                        Await PendingTransactionHandler.RefundBB(T, amount, bbCoin, FiatCode).ConfigureAwait(False)
+                                        Return eTransactionStatus.Cancelled
+                                    End If
+                                    RT.txID = te.TxID
+                                    RT.confirmStatus = eTransactionStatus.Processing
+                                    RT.confirmDate = Now
+                                    Await RT.SaveAsync(CN).ConfigureAwait(False)
+                                    Return eTransactionStatus.Processing
+                                End If
+                            End If
+                        End If
+                        Throw New Exception("Cannot find reserve wallet tID:" & T.id)
+                    End If
+                ElseIf RT.confirmStatus = eTransactionStatus.Processing OrElse RT.confirmStatus = eTransactionStatus.Complete Then
+                    ' wait reserve sequеnce step (6)
+                    Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(RT.txID, rCoin).ConfigureAwait(False)
+                    If Status = eTransactionStatus.Complete Then
+                        If RT.burnTaskID = 0 Then
+                            ' burn BB sequence step(7)
+                            Dim taskID = Await GlobalStaffingCrypto.Crypto.BurnCoin(bbCoin, HandlerBase.bbWalletAddress, RT.amount).ConfigureAwait(False)
+                            If taskID > 0 Then
+                                pList.Add(New SqlParameter("@id", T.id))
+                                pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                            Else
+                                Throw New Exception("Burn coins task not started tID: " & T.id)
+                            End If
+                            RT.burnTaskID = taskID
+                            RT.confirmDate = Now
+                            Await RT.SaveAsync(CN).ConfigureAwait(False)
+                            Return eTransactionStatus.Processing
+                        Else
+                            ' wait burn BB sequence step(8)
+                            Dim result = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(RT.burnTaskID).ConfigureAwait(False)
+                            If result.IsFinished AndAlso Not result.IsSuccessful Then
+                                pList.Add(New SqlParameter("@lastError", "Burn bb coin failed"))
+                                pList.Add(New SqlParameter("@id", T.id))
+                                pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                            End If
+                            If result.IsFinished Then
+                                RT.confirmStatus = eTransactionStatus.Complete
+                                RT.confirmDate = Now
+                                Await RT.SaveAsync(CN).ConfigureAwait(False)
+                                Return eTransactionStatus.Complete
+                            End If
+                            Return eTransactionStatus.Processing
+                        End If
+                    ElseIf Status = eTransactionStatus.Cancelled Then
+                        Await PendingTransactionHandler.RefundBB(T, amount, bbCoin, FiatCode).ConfigureAwait(False)
+                        pList.Add(New SqlParameter("@lastError", "Reserve transaction was failed"))
+                        pList.Add(New SqlParameter("@id", T.id))
+                        pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                        Return eTransactionStatus.Cancelled
+                    End If
+                End If
+            ElseIf Status = eTransactionStatus.Cancelled Then
+                Await PendingTransactionHandler.FakeRefund(T).ConfigureAwait(False)
+                Return eTransactionStatus.Cancelled
+            End If
+        End If
+        Return eTransactionStatus.Processing
+    End Function
+
+End Class

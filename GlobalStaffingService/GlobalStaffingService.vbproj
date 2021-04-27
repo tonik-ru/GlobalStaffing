@@ -146,6 +146,7 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BBTransactionProcessor.vb" />
     <Compile Include="CommonHandlers\AdjustTransactionHandler.vb" />
     <Compile Include="CommonHandlers\StorageWalletBalanceHandler.vb" />
     <Compile Include="CommonHandlers\CommissionHandler.vb" />

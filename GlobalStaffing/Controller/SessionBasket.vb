@@ -2203,6 +2203,28 @@ Public Class SessionBasket
         Dim withdrawExchange As ExchangeService.Exchange = ExchangeService.Exchange.None
         Dim transfers As Integer = 1
         Dim fromApp As DataRow = Nothing
+
+        If InputCoin.isbbEthBlockchain Then
+            Dim coin = CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Value.bbCoinCode.ToLower = InputCoin.CoinCode.ToLower).Value
+            If coin IsNot Nothing Then
+                InputCoin = coin
+            End If
+        End If
+
+        If OutputCoin.isbbEthBlockchain Then
+            Dim coin = CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Value.bbCoinCode.ToLower = OutputCoin.CoinCode.ToLower).Value
+            If coin IsNot Nothing Then
+                OutputCoin = coin
+            End If
+        End If
+
+        If OutputAmountCurrency.isbbEthBlockchain Then
+            Dim coin = CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Value.bbCoinCode.ToLower = OutputAmountCurrency.CoinCode.ToLower).Value
+            If coin IsNot Nothing Then
+                OutputAmountCurrency = coin
+            End If
+        End If
+
         Try
             fromApp = Apps(Customer.ID).Select("id = " & FromAccount.AppID)(0)
         Catch ex As Exception
@@ -2409,7 +2431,7 @@ Public Class SessionBasket
                     outputAsset = ExchangeService.Asset.BTC
                 Case "eth"
                     outputAsset = ExchangeService.Asset.ETH
-                Case "eur"
+                Case "eur",
                     outputAsset = ExchangeService.Asset.EUR
                 Case "gbp"
                     outputAsset = ExchangeService.Asset.GBP
