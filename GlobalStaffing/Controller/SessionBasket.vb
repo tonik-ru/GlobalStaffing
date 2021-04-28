@@ -2145,23 +2145,22 @@ Public Class SessionBasket
         End If
     End Function
 
-    Public Shared Function BitPayGiftCards() As List(Of BitPayCard)
-        Dim cards As List(Of BitPayCard) = CType(Web.HttpContext.Current.Items("BitPayGiftCards"), List(Of BitPayCard))
+    Public Shared Function BitPayGiftCards() As List(Of GiftCard)
+        Dim cards As List(Of GiftCard) = CType(Web.HttpContext.Current.Items("BitPayGiftCards"), List(Of GiftCard))
         If cards IsNot Nothing Then
             Return cards
         End If
 
         Dim key As String = "BitPayGiftCards"
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        cards = CType(cache.Retrieve(key, False), List(Of BitPayCard))
+        cards = CType(cache.Retrieve(key, False), List(Of GiftCard))
 
         If cards Is Nothing Then
             Try
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
-                    Dim prov = Biz.GiftCardProviderFactory.GetGiftCardProvider()
-                    cards = prov.GetCards()
+                    cards = Biz.GiftCardProvider.GetAllCards
 
                     cache.Insert(key, cards, New CreatePolicy(4320, True), True, False)
 
@@ -2171,7 +2170,7 @@ Public Class SessionBasket
                     cache.Remove("lock-" & key)
                 End Try
             Catch ex As Soss.Client.ObjectExistsException
-                cards = CType(PollForCachedObj(key), List(Of BitPayCard))
+                cards = CType(PollForCachedObj(key), List(Of GiftCard))
             Catch ex As Exception
                 Throw New Exception("Error getting GiftCards", ex)
             End Try
@@ -2261,7 +2260,7 @@ Public Class SessionBasket
             End If
             If Profile.Type = eDestinationProfileType.Exchange Then
                 RequestRequired = True
-            ElseIf Profile.Type = eDestinationProfileType.BitPay Then
+            ElseIf Profile.Type = eDestinationProfileType.BitPay OrElse Profile.Type = eDestinationProfileType.BitRefill Then
                 RequestRequired = True
                 cardFill = True
                 If NeedSameAssetExchange OrElse OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
@@ -2291,14 +2290,14 @@ Public Class SessionBasket
                     Dim exchangeID As Integer = 1 'Binance
 
                     ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
-                        .Exchange = Profile.withdrawExchangeID,
-                        .Proxy = New ExchangeService.ProxyAccount() With {.RawData = Profile.withdrawProxy},
-                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
-                        .Credentials = New ExchangeService.ExchangeApi With {
-                             .ApiKey = Profile.withdrawApiKey,
-                            .ApiSecret = Profile.withdrawSecretKey
-                            }
-                    }
+                            .Exchange = Profile.withdrawExchangeID,
+                            .Proxy = New ExchangeService.ProxyAccount() With {.RawData = Profile.withdrawProxy},
+                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                            .Credentials = New ExchangeService.ExchangeApi With {
+                                 .ApiKey = Profile.withdrawApiKey,
+                                .ApiSecret = Profile.withdrawSecretKey
+                                }
+                        }
 
                     If Profile.withdrawExchangeID = ExchangeService.Exchange.BinanceJE Then
                         taskDestination = ExchangeService.TaskDestination.Exchange2
@@ -2306,39 +2305,43 @@ Public Class SessionBasket
                 End If
 
                 Dim BankPaymentMethodInfo As ExchangeService.BankPaymentMethodInfo = Nothing
-                If Profile.BankSettings IsNot Nothing Then
-                    BankPaymentMethodInfo = New ExchangeService.BankPaymentMethodInfo With {
-                        .BeneficiaryName = Profile.BankSettings.BeneficiaryName,
-                        .BeneficiaryCompanyName = Profile.BankSettings.BeneficiaryCompanyName,
-                        .Country = Profile.BankSettings.Country,
-                        .BeneficiaryAddress = Profile.BankSettings.BeneficiaryAddress,
-                        .BeneficiaryAddress2 = Profile.BankSettings.BeneficiaryAddress2,
-                        .BeneficiaryCity = Profile.BankSettings.BeneficiaryCity,
-                        .BeneficiaryEinTin = Profile.BankSettings.BeneficiaryEinTin,
-                        .BeneficiaryPhoneNumber = Profile.BankSettings.BeneficiaryPhoneNumber,
-                        .BeneficiaryLandlineNumber = Profile.BankSettings.BeneficiaryLandlineNumber,
-                        .BeneficiaryEmailAddress = Profile.BankSettings.BeneficiaryEmailAddress,
-                        .BeneficiaryType = Profile.BankSettings.BeneficiaryType,
-                        .Currency = Profile.BankSettings.Currency,
-                        .FirstNameOnAccount = Profile.BankSettings.FirstNameOnAccount,
-                        .LastNameOnAccount = Profile.BankSettings.LastNameOnAccount,
-                        .AccountNumber = Profile.BankSettings.AccountNumber,
-                        .RoutingNumber = Profile.BankSettings.RoutingNumber,
-                        .SwiftBic = Profile.BankSettings.SwiftBic,
-                        .AccountType = Profile.BankSettings.AccountType
-                    }
-                End If
+                    If Profile.BankSettings IsNot Nothing Then
+                        BankPaymentMethodInfo = New ExchangeService.BankPaymentMethodInfo With {
+                            .BeneficiaryName = Profile.BankSettings.BeneficiaryName,
+                            .BeneficiaryCompanyName = Profile.BankSettings.BeneficiaryCompanyName,
+                            .Country = Profile.BankSettings.Country,
+                            .BeneficiaryAddress = Profile.BankSettings.BeneficiaryAddress,
+                            .BeneficiaryAddress2 = Profile.BankSettings.BeneficiaryAddress2,
+                            .BeneficiaryCity = Profile.BankSettings.BeneficiaryCity,
+                            .BeneficiaryEinTin = Profile.BankSettings.BeneficiaryEinTin,
+                            .BeneficiaryPhoneNumber = Profile.BankSettings.BeneficiaryPhoneNumber,
+                            .BeneficiaryLandlineNumber = Profile.BankSettings.BeneficiaryLandlineNumber,
+                            .BeneficiaryEmailAddress = Profile.BankSettings.BeneficiaryEmailAddress,
+                            .BeneficiaryType = Profile.BankSettings.BeneficiaryType,
+                            .Currency = Profile.BankSettings.Currency,
+                            .FirstNameOnAccount = Profile.BankSettings.FirstNameOnAccount,
+                            .LastNameOnAccount = Profile.BankSettings.LastNameOnAccount,
+                            .AccountNumber = Profile.BankSettings.AccountNumber,
+                            .RoutingNumber = Profile.BankSettings.RoutingNumber,
+                            .SwiftBic = Profile.BankSettings.SwiftBic,
+                            .AccountType = Profile.BankSettings.AccountType
+                        }
+                    End If
 
-                BankInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(withdrawBankID <> "", withdrawBankID, Nothing),
-                                                                                          .SendWyreBankPaymentMethod = BankPaymentMethodInfo}
-            ElseIf taskDestination <> ExchangeService.TaskDestination.BitpayInvoice AndAlso taskDestination <> ExchangeService.TaskDestination.DebitCard Then
-                ReserveExists = False
+                    BankInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(withdrawBankID <> "", withdrawBankID, Nothing),
+                                                                                              .SendWyreBankPaymentMethod = BankPaymentMethodInfo}
+                ElseIf taskDestination <> ExchangeService.TaskDestination.BitpayInvoice AndAlso taskDestination <> ExchangeService.TaskDestination.DebitCard Then
+                    ReserveExists = False
             End If
 
             If Profile.Type = eDestinationProfileType.Withdraw AndAlso Profile.withdrawExchangeID <> ExchangeService.Exchange.BinanceJE Then
                 ExchangeInfo1 = ExchangeInfo2
                 ExchangeInfo2 = Nothing
             ElseIf Profile.Type = eDestinationProfileType.BitPay AndAlso InputCoin.CoinCode.ToLower = OutputCoin.CoinCode.ToLower AndAlso Profile.Anonymous = eAnonymousType.None Then
+                ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                                                        .Exchange = ExchangeService.Exchange.None
+                                                        }
+            ElseIf Profile.Type = eDestinationProfileType.BitRefill AndAlso InputCoin.CoinCode.ToLower = OutputCoin.CoinCode.ToLower AndAlso Profile.Anonymous = eAnonymousType.None Then
                 ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                                         .Exchange = ExchangeService.Exchange.None
                                                         }

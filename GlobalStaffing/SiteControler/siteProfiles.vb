@@ -118,7 +118,7 @@ Public Class siteProfiles
         ElseIf Profile.Type = eDestinationProfileType.Withdraw Then  'wallet / withdraw
             wallet = "< " & LabelMgr.GetText(LabelMgr.eType.Label, "not applicable") & " >"
             walletButton = ""
-        ElseIf Profile.Type = eDestinationProfileType.BitPay Then 'type 4 = wallet / bitpay
+        ElseIf Profile.Type = eDestinationProfileType.BitPay OrElse Profile.Type = eDestinationProfileType.BitRefill Then 'type 4 = wallet / bitpay
             wallet = ""
             walletPlaceholder = "< " & LabelMgr.GetText(LabelMgr.eType.Label, "pWalletBitpay") & " >"
             walletButton = ""
@@ -458,7 +458,7 @@ Public Class siteProfiles
         ElseIf Profile.Type = eDestinationProfileType.Withdraw Then  'wallet / withdraw
             wallet = "< " & LabelMgr.GetText(LabelMgr.eType.Label, "not applicable") & " >"
             walletButton = " "
-        ElseIf Profile.Type = eDestinationProfileType.BitPay Then 'type 4 = wallet / bitpay
+        ElseIf Profile.Type = eDestinationProfileType.BitPay OrElse Profile.Type = eDestinationProfileType.BitRefill Then 'type 4 = wallet / bitpay
             amazonCardCls = "amazonCard"
             If Profile.toAddress.StartsWith("card:") Then
                 walletButton = ""
@@ -586,7 +586,7 @@ Public Class siteProfiles
         html3.Append("<div class='cardsAvlb'><span>" & SessionBasket.BitPayGiftCards.Count & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Gift Cards Available") & "</span></div>")
 
         html3.Append("<div class='row'>")
-        For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
+        For Each Card As GiftCard In SessionBasket.BitPayGiftCards
             html3.Append("<div class='col col-12 col-sm-12 col-md-6'>")
             html3.Append("<div class='gcBox'>")
             html3.Append("<a href='http://" & Card.website & "' class='gclink' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/>")
@@ -847,7 +847,7 @@ Public Class siteProfiles
                 End If
             End If
 
-            If TypeID = eDestinationProfileType.BitPay Then
+            If TypeID = eDestinationProfileType.BitPay OrElse TypeID = eDestinationProfileType.BitRefill Then
                 network = ""
                 If ReqParams("txtWalletAmazonCard") <> "" AndAlso ReqParams("txtWalletAmazonCard").StartsWith("card:") Then
                     Wallet = ReqParams("txtWalletAmazonCard")

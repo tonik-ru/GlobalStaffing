@@ -40,7 +40,7 @@ Public Class siteGiftCards
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim html As New StringBuilder
-        Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = ReqParams("hcard"))
+        Dim card As GiftCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = ReqParams("hcard"))
 
         Dim amountBox As New StringBuilder
         Dim amountBoxInput As String = ""
@@ -311,6 +311,8 @@ Public Class siteGiftCards
         If rows.Count > 0 Then
             Return New DestinationProfile(rows(0))
         Else
+            Dim card As GiftCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = ReqParams("hcard"))
+
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
             Dim privateAddressID As Integer = 0
@@ -385,7 +387,7 @@ Public Class siteGiftCards
             params.Add(New SqlParameter("@description", ""))
             params.Add(New SqlParameter("@AddressID", privateAddressID))
             params.Add(New SqlParameter("@PublicAddressID", publicAddressID))
-            params.Add(New SqlParameter("@Type", eDestinationProfileType.BitPay))
+            params.Add(New SqlParameter("@Type", card.ProfileType))
             params.Add(New SqlParameter("@destinationWallet", "card:" & ReqParams("hcard")))
             params.Add(New SqlParameter("@toCoinCode", "USDC"))
             params.Add(New SqlParameter("@AnonymousType", 0))
@@ -705,7 +707,7 @@ Public Class siteGiftCards
     Private Shared Function BuildProfiles() As String
         Dim DT As DataTable = SessionBasket.Profiles
         Dim rows As DataRow() = DT.Select("destinationWallet like 'card:%'", "active desc,  name")
-            Dim html As New StringBuilder
+        Dim html As New StringBuilder
 
         If rows.Count > 0 Then
             html.Append(
@@ -821,7 +823,7 @@ Public Class siteGiftCards
 
             Dim status As String
             Dim markCard As String = "<div class='gsContextMenu p-a l-r' onclick='gsContextMenu(this,event)'><div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>"
-            Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
+            Dim card As GiftCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
 
             If card Is Nothing Then
                 Continue For

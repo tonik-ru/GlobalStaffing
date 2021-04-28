@@ -16,7 +16,7 @@ Public Class GiftCards
 
             Dim html As New StringBuilder
             html.Append("<div class='row gCardsList'>")
-            For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
+            For Each Card As GiftCard In SessionBasket.BitPayGiftCards
                 Dim instructions As Boolean = Card.redeemUrl <> "" OrElse Card.redeemInstructions <> ""
                 Dim description As Boolean = Card.description <> ""
                 Dim terms As Boolean = Card.terms <> ""

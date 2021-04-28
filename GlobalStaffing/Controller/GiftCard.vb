@@ -1,5 +1,5 @@
 ﻿<Serializable>
-Public Class BitPayCard
+Public Class GiftCard
     Public Property name As String
     Public Property amount As New List(Of Integer)
     Public Property cardImage As String

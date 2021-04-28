@@ -2039,7 +2039,7 @@ Public Class PendingTransactionHandler
                             exchangeID = P.withdrawExchangeID
                             useSecondExchange = False
                         End If
-                        If P.Anonymous = eAnonymousType.None AndAlso P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
+                        If P.Anonymous = eAnonymousType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
                             exchangeID = eExchangeType.None
                         End If
                         Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
@@ -2048,7 +2048,7 @@ Public Class PendingTransactionHandler
                             Await PrepareIntermediateForExchangeAsync(T, interWallets, P.exchangeSplit, T.toCoinCode).ConfigureAwait(False)
                         End If
                         'only send intermediate wallets if binance is used
-                        If interWallets Is Nothing AndAlso exchangeID > eExchangeType.None AndAlso P.Type = eDestinationProfileType.BitPay AndAlso (toCoin.isEthBlockchain) Then
+                        If interWallets Is Nothing AndAlso exchangeID > eExchangeType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill) AndAlso (toCoin.isEthBlockchain) Then
                             interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
                             Await PrepareIntermediateForExchangeAsync(T, interWallets, 1, toCoin.CoinCode).ConfigureAwait(False)
                         End If
@@ -2126,7 +2126,7 @@ Public Class PendingTransactionHandler
                         If P.Type = eDestinationProfileType.Withdraw AndAlso withdrawExchangeID <> ExchangeService.Exchange.BinanceJE Then
                             ExchangeInfo1 = ExchangeInfo2
                             ExchangeInfo2 = Nothing
-                        ElseIf P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None Then
+                        ElseIf (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None Then
                             ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                             .Exchange = ExchangeService.Exchange.None
                         }
@@ -2201,7 +2201,7 @@ Public Class PendingTransactionHandler
                             newConfirmStatus = eTransactionStatus.Cancelled
                         Else
                             Dim wa As WalletAccount = Nothing
-                            If P.Type = eDestinationProfileType.BitPay Then
+                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill Then
                                 wa = fromWallet
                             ElseIf wFrom.IsWalletSource = False Then
                                 wa = New WalletAccount With {.amount = outputAmount, .coin = toCoin, .Tag = "exchange"}
@@ -2357,7 +2357,7 @@ Public Class PendingTransactionHandler
                 coin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.fromCoinCode.ToLower)
             End If
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Step7
-            If Wfrom.typeID <> eAccountType.Exchange AndAlso P.Type <> eDestinationProfileType.BitPay Then
+            If Wfrom.typeID <> eAccountType.Exchange AndAlso P.Type <> eDestinationProfileType.BitPay AndAlso P.Type <> eDestinationProfileType.BitRefill Then
                 If fromCoin.isbbEthBlockchain Then
                     Dim bp As New BBTransactionProcessor(T, reserveID, Nothing, FiatCode)
                     If bp.RT IsNot Nothing AndAlso bp.RT.confirmStatus <> eTransactionStatus.Cancelled AndAlso bp.RT.confirmStatus <> eTransactionStatus.Complete Then

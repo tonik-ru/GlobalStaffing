@@ -6,8 +6,8 @@ Namespace Biz
     Public Class BitrefillGiftCardProvider
         Implements IGiftCardProvider
 
-        Public Function GetCards() As List(Of BitPayCard) Implements IGiftCardProvider.GetCards
-            Dim cards = New List(Of BitPayCard)
+        Public Function GetCards() As List(Of GiftCard) Implements IGiftCardProvider.GetCards
+            Dim cards = New List(Of GiftCard)
             Dim url = "https://www.bitrefill.com/api/search?c=all-gift-cards&country=&limit=5000&q=&s=2" '"https://www.bitrefill.com/api/search?c=all-gift-cards&country=usa&limit=1000&q=&s=2"
             Dim wc = GetWebClient()
 
@@ -49,7 +49,7 @@ Namespace Biz
                     End Try
                 End If
 
-                Dim bc = New BitPayCard With {.name = p.name,
+                Dim bc = New GiftCard With {.name = p.name,
                                     .cardImage = imageURL,
                                     .currency = p.currency,
                                     .defaultClaimCodeType = "code",
@@ -58,7 +58,7 @@ Namespace Biz
                                     .logo = logoURL,
                                     .logoBackgroundColor = p.logoBackground,
                                     .maxAmount = CInt(If(p.isRanged AndAlso p.range IsNot Nothing, p.range.max, p.packages.Max(Function(x) If(x.amount.HasValue, CInt(x.amount), CInt(x.value))))),
-                                    .minAmount = CInt(If(p.isRanged AndAlso p.range IsNot Nothing, p.range.max, p.packages.Min(Function(x) If(x.amount.HasValue, CInt(x.amount), CInt(x.value))))),
+                                    .minAmount = CInt(If(p.isRanged AndAlso p.range IsNot Nothing, p.range.min, p.packages.Min(Function(x) If(x.amount.HasValue, CInt(x.amount), CInt(x.value))))),
                                     .redeemUrl = "",
                                     .terms = p.terms,
                                     .type = If(p.isRanged, "range", "fixed"),

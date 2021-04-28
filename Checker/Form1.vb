@@ -218,7 +218,7 @@ Public Class Form1
     Private Async Function AdjustLedger() As Task
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim ds As DataSet
-        Dim CustomerID As Integer = 0
+        Dim CustomerID As Integer = 40
 
         If CustomerID > 0 Then
             ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@id", CustomerID)}).ConfigureAwait(False)

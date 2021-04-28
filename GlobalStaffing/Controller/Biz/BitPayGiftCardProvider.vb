@@ -4,8 +4,8 @@ Namespace Biz
     Public Class BitPayGiftCardProvider
         Implements IGiftCardProvider
 
-        Public Function GetGiftCards() As List(Of BitPayCard) Implements IGiftCardProvider.GetCards
-            Dim cards = New List(Of BitPayCard)
+        Public Function GetGiftCards() As List(Of GiftCard) Implements IGiftCardProvider.GetCards
+            Dim cards = New List(Of GiftCard)
             Dim url As String = "https://bitpay.com/gift-cards/cards"
             Dim req As Net.HttpWebRequest = Net.WebRequest.Create(url)
             req.Method = "GET"
@@ -18,7 +18,7 @@ Namespace Biz
                 Dim o As Object = ser.DeserializeObject(sbSource.ToString)
                 If TypeOf o Is Generic.Dictionary(Of String, Object) Then
                     For Each item As KeyValuePair(Of String, Object) In CType(o, Generic.Dictionary(Of String, Object))
-                        Dim X As BitPayCard = Nothing
+                        Dim X As GiftCard = Nothing
                         For Each values As Dictionary(Of String, Object) In item.Value
                             If X Is Nothing Then
                                 Dim localPath As String = Web.HttpContext.Current.Server.MapPath("~\content\images\giftcards\")
@@ -53,7 +53,7 @@ Namespace Biz
                                     End Try
                                 End If
 
-                                X = New BitPayCard With {.name = item.Key,
+                                X = New GiftCard With {.name = item.Key,
                                                     .cardImage = imageURL,
                                                     .currency = values.FirstOrDefault(Function(z) z.Key = "currency").Value,
                                                     .defaultClaimCodeType = values.FirstOrDefault(Function(z) z.Key = "defaultClaimCodeType").Value,

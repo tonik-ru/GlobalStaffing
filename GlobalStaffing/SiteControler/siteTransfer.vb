@@ -209,6 +209,7 @@ Public Class siteTransfer
                     If T.DestinationWallet.StartsWith("card:") = False _
                             AndAlso ExchangeID = ExchangeService.Exchange.None _
                             AndAlso Profile.Type <> eDestinationProfileType.BitPay _
+                            AndAlso Profile.Type <> eDestinationProfileType.BitRefill _
                             AndAlso Profile.Type <> eDestinationProfileType.Withdraw Then 'not bitpay and not withdrawal -  needs valid wallet
 
                         If Common.isValidCoinAddress(Profile.toCoinCode, T.DestinationWallet) = False Then
@@ -560,7 +561,7 @@ Public Class siteTransfer
                 End If
             Else
                 toAddress = ReqParams("txtToAddress").Replace("123", "")
-                If toAddress <> "123" AndAlso Profile.Type <> eDestinationProfileType.BitPay Then
+                If toAddress <> "123" AndAlso Profile.Type <> eDestinationProfileType.BitPay AndAlso Profile.Type <> eDestinationProfileType.BitRefill Then
                     If network <> "" Then
                         Dim n = SessionBasket.AvailableNetworks(toCoin).FirstOrDefault(Function(x) x.ID = network)
                         If Regex.IsMatch(toAddress, n.Value2) = False Then
@@ -1377,7 +1378,7 @@ Public Class siteTransfer
 
         html.Append("           <div class='app_pop_content'>")
 
-        If Profile.Type = eDestinationProfileType.BitPay Then
+        If Profile.Type = eDestinationProfileType.BitPay OrElse Profile.Type = eDestinationProfileType.BitRefill Then
             html.Append("     
             <div id='gcCardInfo' class='gcCardInfo payeeBox' data-name='" & name & "'>
                 <div>
