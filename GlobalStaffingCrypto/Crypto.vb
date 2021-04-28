@@ -761,14 +761,14 @@ Public Class Crypto
         Return Await Eth.GetGasPrices().ConfigureAwait(False)
     End Function
 
-    Public Shared Async Function MintCoin(requiestID As Integer, coin As CryptoCoin, address As String, amount As Decimal, Optional isTest As Boolean = False) As Task(Of Integer)
+    Public Shared Async Function MintCoin(coin As CryptoCoin, address As String, amount As Decimal, Optional isTest As Boolean = False) As Task(Of Integer)
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Dim req As New MintTokensRequest
         req.Address = address
         req.Amount = amount
         req.ContractAddress = If(String.IsNullOrEmpty(coin.bbContractAddress), coin.ContractAddress, coin.bbContractAddress) ' use bbContractAddress if coin is eth/btc blockchain (has bbContractAddress filled in) and if coin is bb blockchain then use ContractAddress instead 
         req.Blockchain = If(isTest, Blockchain.BBTestNet, Blockchain.BBMainNet)
-        req.Id = requiestID
+        'req.Id = requiestID
 
         Dim resp = Await client.MintTokensAsync(req).ConfigureAwait(False)
         Return resp.TaskId
