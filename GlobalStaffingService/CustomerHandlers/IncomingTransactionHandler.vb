@@ -42,12 +42,12 @@ Public Class IncomingTransactionHandler
             '* Get new transactions from BB blockchain
             '*******************************************
 
-            'sameBlockchainCoins = Coins.Where(Function(x) x.isbbEthBlockchain).ToList()
-            'startBlock = LastBlockBB + 1
+            sameBlockchainCoins = Coins.Where(Function(x) x.isbbEthBlockchain).ToList()
+            startBlock = LastBlockBB + 1
 
-            'pList.Clear()
-            'lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
-            'blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead).ConfigureAwait(False)
+
+            lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
+            blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead).ConfigureAwait(False)
 
         Catch ex As Exception
             Logger.Log("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, ex)
@@ -126,15 +126,28 @@ Public Class IncomingTransactionHandler
                     'If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
 
                     If Not String.IsNullOrEmpty(refAddr) AndAlso refAddr = T.From.ToLower Then Continue For
+                    Dim taskID As Integer = 0
+
+                    Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
 
                     Dim toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = T.Coin.CoinCode.ToLower)
+                    If toWallet Is Nothing AndAlso String.IsNullOrEmpty(T.Coin.bbCoinCode) = False Then
+                        toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = T.Coin.bbCoinCode.ToLower)
+                        If toWallet IsNot Nothing Then
+
+                            Dim bbCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.Coin.bbCoinCode.ToLower)
+                            taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, toWallet.address, CoinAmount).ConfigureAwait(False)
+                            If taskID > 0 Then T.Coin = bbCoin
+
+                        End If
+                    End If
                     If toWallet Is Nothing Then Continue For
                     If refreshsubject.Contains(toWallet) = False Then
                         refreshsubject.Add(toWallet)
                     End If
 
-                    Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim fromAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)
+
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", -1))
                     pList.Add(New SqlParameter("@customerID", CustomerID))

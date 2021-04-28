@@ -158,22 +158,16 @@ Public Class BBTransactionProcessor
                         If pool IsNot Nothing Then
                             Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.address.ToLower = RT.fromWallet.ToLower)
                             If rw IsNot Nothing Then
-                                If T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id) Then
-                                    Await PendingTransactionHandler.RefundBB(T, RT.amount, bbCoin, FiatCode).ConfigureAwait(False)
-                                    GlobalStaffing.SessionBasket.ResetAvailableFunds(T.CustomerID, T.fromAddress, T.fromCoinCode)
+                                Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, CDec(amount * Math.Pow(10, rCoin.Decimals)), Nothing, Nothing, False, False, "reserveWithdrawal" & T.id.ToString).ConfigureAwait(False)
+                                If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                                    Await PendingTransactionHandler.RefundBB(T, amount, bbCoin, FiatCode).ConfigureAwait(False)
                                     Return eTransactionStatus.Cancelled
-                                Else
-                                    Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, CDec(amount * Math.Pow(10, rCoin.Decimals)), Nothing, Nothing, False, False, "reserveWithdrawal" & T.id.ToString).ConfigureAwait(False)
-                                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                                        Await PendingTransactionHandler.RefundBB(T, amount, bbCoin, FiatCode).ConfigureAwait(False)
-                                        Return eTransactionStatus.Cancelled
-                                    End If
-                                    RT.txID = te.TxID
-                                    RT.confirmStatus = eTransactionStatus.Processing
-                                    RT.confirmDate = Now
-                                    Await RT.SaveAsync(CN).ConfigureAwait(False)
-                                    Return eTransactionStatus.Processing
                                 End If
+                                RT.txID = te.TxID
+                                RT.confirmStatus = eTransactionStatus.Processing
+                                RT.confirmDate = Now
+                                Await RT.SaveAsync(CN).ConfigureAwait(False)
+                                Return eTransactionStatus.Processing
                             End If
                         End If
                         Throw New Exception("Cannot find reserve wallet tID:" & T.id)

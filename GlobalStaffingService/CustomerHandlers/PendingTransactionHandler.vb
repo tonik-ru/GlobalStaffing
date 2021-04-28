@@ -459,8 +459,8 @@ Public Class PendingTransactionHandler
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
             Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
             Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)
-
-            If T.cancelBy > 0 Then
+            Dim rtList = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
+            If rtList.Where(Function(x) x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Processing).Count = 0 AndAlso T.cancelBy > 0 Then
                 newConfirmStatus = eTransactionStatus.Cancelled
             End If
             'Dim pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID).ConfigureAwait(False)
