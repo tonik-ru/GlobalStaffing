@@ -10,7 +10,7 @@ Public Class BBTransactionProcessor
     Public rtList As List(Of ReserveTransaction)
     Public RT As ReserveTransaction
     Protected bbCoin As CryptoCoin
-    Protected rCoin As CryptoCoin
+    Public rCoin As CryptoCoin
     Protected amount As Decimal
     Protected reserveID As Integer
     Protected toAddress As String

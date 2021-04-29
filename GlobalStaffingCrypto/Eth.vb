@@ -559,10 +559,10 @@ Public Class EthBase
         Return Nothing
     End Function
 
-    Private GetLastBlockDt As DateTime
-    Private GetLastBlockValue As ULong
-    Private StrictNodeAccessLimit As New SemaphoreSlim(1, 1)
-    Friend Async Function GetLastBlock() As Task(Of ULong)
+    Protected GetLastBlockDt As DateTime
+    Protected GetLastBlockValue As ULong
+    Protected StrictNodeAccessLimit As New SemaphoreSlim(1, 1)
+    Friend Overridable Async Function GetLastBlock() As Task(Of ULong)
         Await StrictNodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             If GetLastBlockDt.AddSeconds(30) < Now Then

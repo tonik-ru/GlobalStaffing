@@ -673,6 +673,33 @@ Public Class PendingTransactionHandler
                             Dim bp As New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, amount)
                             Dim status = Await bp.Process().ConfigureAwait(False)
                             If status = eTransactionStatus.Complete Then
+                                Dim resetCache = False
+                                If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax AndAlso newConfirmStatus = eTransactionStatus.Complete Then
+                                    If bp.rCoin.isEthBlockchain Then
+                                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(bp.RT.txID, bp.rCoin).ConfigureAwait(False)
+                                        Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
+
+                                        If T.type = eTransactionType.ServiceReplenish Then
+                                            Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, bp.RT.txID, 0).ConfigureAwait(False)
+                                        ElseIf gasUsedFiat <> 0 Then
+                                            Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount * -1, eTransactrionFeeType.Transaction, bp.RT.txID, 0).ConfigureAwait(False)
+                                        End If
+                                    End If
+
+                                    resetCache = True
+
+                                ElseIf T.type = eTransactionType.ServiceFee AndAlso newConfirmStatus = eTransactionStatus.Complete Then
+                                    resetCache = True
+                                End If
+                                If resetCache Then
+                                    GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
+                                    If String.IsNullOrEmpty(T.toAddress) = False Then
+                                        GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
+                                    End If
+                                    If T.type = eTransactionType.ServiceFee OrElse T.type = eTransactionType.ServiceReplenish Then
+                                        GlobalStaffing.SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
+                                    End If
+                                End If
                                 newConfirmStatus = eTransactionStatus.Complete
                             ElseIf status = eTransactionStatus.Cancelled Then
                                 newConfirmStatus = eTransactionStatus.Cancelled

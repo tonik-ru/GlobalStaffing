@@ -1,5 +1,6 @@
 ﻿Imports System.Numerics
 Imports Nethereum.JsonRpc.Client
+Imports Nethereum.Web3
 
 Public Class bbEth
     Inherits EthBase
@@ -19,6 +20,21 @@ Public Class bbEth
         _RecommendedGasPrice("bbSafeLow") = 1000000000
         defaultGasSpeed = "bbSafeLow"
     End Sub
+
+    Friend Overrides Async Function GetLastBlock() As Task(Of ULong)
+        Await StrictNodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            If GetLastBlockDt.AddSeconds(30) < Now Then
+                GetLastBlockDt = Now
+                Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+                GetLastBlockValue = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
+            End If
+        Finally
+            StrictNodeAccessLimit.Release(1)
+        End Try
+
+        Return GetLastBlockValue
+    End Function
 
 
 End Class
