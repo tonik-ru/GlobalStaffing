@@ -515,21 +515,18 @@ Public Class EthBase
             If lastBlockDate.AddSeconds(5) > Now Then
                 Return lastBlockValue
             End If
-        Finally
-            lastBlockLock.Release()
-        End Try
 
-
-        Await Log("GetParityLastBlockAsync" & vbTab & System.Environment.StackTrace.Replace(vbCr, " ").Replace(vbLf, " ")).ConfigureAwait(False)
-
-        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-        Try
             Dim wc As New WebClient
 
+            Await Log("GetParityLastBlockAsync" & vbTab & System.Environment.StackTrace.Replace(vbCr, " ").Replace(vbLf, " ")).ConfigureAwait(False)
+
             Dim data As String
+            Dim timestamp = Stopwatch.GetTimestamp()
             Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
                 data = Await wc.DownloadStringTaskAsync("http://144.168.49.233:3000/api/ETH/mainnet/block/tip").ConfigureAwait(False)
+            Catch ex As Exception
+                Throw New Exception("Error in GetParityLastBlockAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & " /  payload: none", ex)
             Finally
                 NodeHeavyAccessLimit.Release(1)
             End Try
@@ -537,18 +534,14 @@ Public Class EthBase
             Dim jo As Newtonsoft.Json.Linq.JObject = Newtonsoft.Json.JsonConvert.DeserializeObject(data)
             Dim retVal = jo("height").ToObject(Of ULong)
 
-            Await lastBlockLock.WaitAsync.ConfigureAwait(False)
-            Try
-                lastBlockValue = retVal
-                lastBlockDate = Now
-            Finally
-                lastBlockLock.Release()
-            End Try
+            lastBlockValue = retVal
+            lastBlockDate = Now
 
             Return retVal
         Finally
-            NodeAccessLimit.Release(1)
+            lastBlockLock.Release()
         End Try
+
     End Function
 
     Friend Async Function FindTransactionAsync(blockAfter As BigInteger, fromAddress As String, destAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of TransferEvent)
@@ -667,10 +660,14 @@ Public Class EthBase
         Dim json As String = Newtonsoft.Json.JsonConvert.SerializeObject(incomingAddresses.Select(Function(x) Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(x)).ToArray)
 
         Dim data As String = Nothing
+        Dim timestamp = Stopwatch.GetTimestamp()
+
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             wc.Headers(HttpRequestHeader.ContentType) = "application/json"
             data = Await wc.UploadStringTaskAsync(url, "POST", "{""addresses"":" & json & "}").ConfigureAwait(False)
+        Catch ex As Exception
+            Throw New Exception("Error in GetActiveWalletsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & " /  payload: {""addresses"":" & json & "}", ex)
         Finally
             NodeHeavyAccessLimit.Release(1)
         End Try
@@ -703,10 +700,13 @@ Public Class EthBase
             url = "http://144.168.49.233:3000/api/ETH/mainnet/address/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString() & "&toBlock=" & endBlock.ToString()
         End If
         Dim data As String
+        Dim timestamp = Stopwatch.GetTimestamp()
         wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             data = Await wc.UploadStringTaskAsync(url, body).ConfigureAwait(False)
+        Catch ex As Exception
+            Throw New Exception("Error in GetAllTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & " /  payload: " & body, ex)
         Finally
             NodeHeavyAccessLimit.Release(1)
         End Try
