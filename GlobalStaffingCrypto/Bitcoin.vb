@@ -71,8 +71,7 @@ Public Class Bitcoin
     End Function
 
     Private Shared Async Function GetUtxoList(address As String, amount As Decimal, feeRate As String) As Task(Of IEnumerable(Of Coin))
-        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
-        Dim height = Await client.GetBlockCountAsync().ConfigureAwait(False)
+        Dim height = Await GetBlockCount.ConfigureAwait(False)
 
         Dim url = InsightUrl + "address/" + address + "?unspent=true&limit=100000"
         Dim jsonUtxo As String = Nothing
@@ -244,14 +243,7 @@ Public Class Bitcoin
         Return FindStartBlock(startDate, 0)
     End Function
     Private Shared Async Function FindStartBlock(startDate As Date, StartBlock As UInteger) As Task(Of UInteger)
-        Dim latest As UInteger
-        Dim client As New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
-        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-        Try
-            latest = Await client.GetBlockCountAsync().ConfigureAwait(False)
-        Finally
-            NodeAccessLimit.Release(1)
-        End Try
+        Dim latest As Integer = Await GetBlockCount().ConfigureAwait(False)
         Dim lo As UInteger = StartBlock
         Dim hi As UInteger = latest - 1
         If blockDates.Count > 0 Then
@@ -270,6 +262,7 @@ Public Class Bitcoin
                 End If
             Next
         End If
+        Dim client As New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
         While lo < hi
             Dim pos As BigInteger = lo + ((hi - lo) >> 1)
             Dim dt = Await GetBlockDateAsync(client, pos).ConfigureAwait(False)
@@ -301,13 +294,31 @@ Public Class Bitcoin
         End Using
     End Function
 
+    Private Shared GetBlockCountDt As DateTime
+    Private Shared GetBlockCountValue As Integer
+    Private Shared StrictNodeAccessLimit As New SemaphoreSlim(1, 1)
+    Friend Shared Async Function GetBlockCount() As Task(Of Integer)
+        Await StrictNodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            If GetBlockCountDt.AddSeconds(30) < Now Then
+                GetBlockCountDt = Now
+
+                Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
+                GetBlockCountValue = Await client.GetBlockCountAsync().ConfigureAwait(False)
+            End If
+        Finally
+            StrictNodeAccessLimit.Release(1)
+        End Try
+
+        Return GetBlockCountValue
+    End Function
 
     Public Shared Async Function GetNewTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
         If coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "btc") Is Nothing Then Return New List(Of TransferEvent)()
 
         Dim json As String = Await LoadTxs(incomingAddress, 0).ConfigureAwait(False)
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
-        Dim height = Await client.GetBlockCountAsync().ConfigureAwait(False)
+        Dim height = Await GetBlockCount.ConfigureAwait(False)
 
         Dim txs = DirectCast(Newtonsoft.Json.JsonConvert.DeserializeObject(json), Newtonsoft.Json.Linq.JArray)
         Dim ret As New List(Of TransferEvent)
@@ -343,7 +354,7 @@ Public Class Bitcoin
         If coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "btc") Is Nothing Then Return New List(Of TransferEvent)()
         Dim ret As New Dictionary(Of String, TransferEvent)
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
-        Dim height = Await client.GetBlockCountAsync().ConfigureAwait(False)
+        Dim height = Await GetBlockCount.ConfigureAwait(False)
         For Each incomingAddress In AddressList
 
             Dim json As String = Await LoadTxs(incomingAddress, 0).ConfigureAwait(False)
@@ -445,7 +456,7 @@ Public Class Bitcoin
 
     Public Shared Async Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger))
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
-        Dim height = Await client.GetBlockCountAsync().ConfigureAwait(False)
+        Dim height = Await GetBlockCount().ConfigureAwait(False)
         Dim response = Await client.SendCommandAsync("getblockstats", height).ConfigureAwait(False)
         Dim p0 = CDec(response.Result("feerate_percentiles")(0))
         Dim p1 = CDec(response.Result("feerate_percentiles")(1))
@@ -500,7 +511,6 @@ Public Class Bitcoin
     End Function
 
     Public Shared Async Function GetLastBlockAsync() As Task(Of ULong)
-        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
-        Return Await client.GetBlockCountAsync().ConfigureAwait(False)
+        Return Await GetBlockCount().ConfigureAwait(False)
     End Function
 End Class

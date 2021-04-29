@@ -43,11 +43,12 @@ Public Class IncomingTransactionHandler
             '*******************************************
 
             sameBlockchainCoins = Coins.Where(Function(x) x.isbbEthBlockchain).ToList()
-            startBlock = LastBlockBB + 1
+            If sameBlockchainCoins.Count > 0 Then
+                startBlock = LastBlockBB + 1
 
-
-            lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
-            blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead).ConfigureAwait(False)
+                lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
+                blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead).ConfigureAwait(False)
+            End If
 
         Catch ex As Exception
             Logger.Log("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, ex)

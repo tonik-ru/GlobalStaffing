@@ -583,10 +583,10 @@ Public Class siteProfiles
         html3.Append("<div class='d-none profileGiftCards'>")
 
         html3.Append("<div class='profileGiftCardsInr'>")
-        html3.Append("<div class='cardsAvlb'><span>" & SessionBasket.BitPayGiftCards.Count & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Gift Cards Available") & "</span></div>")
+        html3.Append("<div class='cardsAvlb'><span>" & SessionBasket.GiftCards.Count & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Gift Cards Available") & "</span></div>")
 
         html3.Append("<div class='row'>")
-        For Each Card As GiftCard In SessionBasket.BitPayGiftCards
+        For Each Card As GiftCard In SessionBasket.GiftCards
             html3.Append("<div class='col col-12 col-sm-12 col-md-6'>")
             html3.Append("<div class='gcBox'>")
             html3.Append("<a href='http://" & Card.website & "' class='gclink' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/>")

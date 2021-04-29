@@ -40,7 +40,7 @@ Public Class siteGiftCards
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim html As New StringBuilder
-        Dim card As GiftCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = ReqParams("hcard"))
+        Dim card As GiftCard = SessionBasket.GiftCards.FirstOrDefault(Function(x) x.name = ReqParams("hcard"))
 
         Dim amountBox As New StringBuilder
         Dim amountBoxInput As String = ""
@@ -311,7 +311,7 @@ Public Class siteGiftCards
         If rows.Count > 0 Then
             Return New DestinationProfile(rows(0))
         Else
-            Dim card As GiftCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = ReqParams("hcard"))
+            Dim card As GiftCard = SessionBasket.GiftCards.FirstOrDefault(Function(x) x.name = ReqParams("hcard"))
 
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -823,7 +823,7 @@ Public Class siteGiftCards
 
             Dim status As String
             Dim markCard As String = "<div class='gsContextMenu p-a l-r' onclick='gsContextMenu(this,event)'><div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>"
-            Dim card As GiftCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
+            Dim card As GiftCard = SessionBasket.GiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
 
             If card Is Nothing Then
                 Continue For
@@ -1135,4 +1135,55 @@ Public Class siteGiftCards
             Return res
         End If
     End Function
+
+    Public Shared Function GetFilters(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim cards = SessionBasket.GiftCards
+        Dim countryCodes As New List(Of String)
+        Dim categories As New List(Of String)
+        For Each Card In cards
+            countryCodes.AddRange(Card.Countries)
+            categories.AddRange(Card.Categories)
+        Next
+
+        Dim rows = SessionBasket.Countries.Tables(0).Select("countryCode in (" & Join(countryCodes.Distinct.Select(Function(x) "'" & x & "'").ToArray, ",") & ")", "countryName")
+
+
+        Dim output As New Dictionary(Of String, Object)
+
+        Dim list As New List(Of Dictionary(Of String, String))
+        For Each r In rows
+            Dim c As New Dictionary(Of String, String)
+            c.Add("countryCode", r("countryCode").ToString)
+            c.Add("countryName", r("countryName").ToString)
+            c.Add("frontSymbol", r("frontSymbol").ToString)
+            c.Add("backSymbol", r("backSymbol").ToString)
+            list.Add(c)
+        Next
+        output.Add("countries", list)
+
+        Dim cats = categories.Distinct.ToList
+        cats.Sort()
+        output.Add("categories", cats)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function GetCards(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim country As Integer = ReqParams("country"),
+            category As String = ReqParams("category")
+
+        Dim cards = SessionBasket.GiftCards.Where(Function(x)
+                                                      Return (x.Countries.Contains(country) OrElse x.Countries.Contains("IX")) AndAlso (category = "" OrElse x.Categories.Contains(category))
+                                                  End Function)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        res.Content = New StringContent(js.Serialize(cards), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
 End Class

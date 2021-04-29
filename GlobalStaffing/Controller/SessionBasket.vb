@@ -2145,13 +2145,14 @@ Public Class SessionBasket
         End If
     End Function
 
-    Public Shared Function BitPayGiftCards() As List(Of GiftCard)
-        Dim cards As List(Of GiftCard) = CType(Web.HttpContext.Current.Items("BitPayGiftCards"), List(Of GiftCard))
+    Public Shared Function GiftCards() As List(Of GiftCard)
+        Dim key As String = "GiftCards"
+
+        Dim cards As List(Of GiftCard) = CType(Web.HttpContext.Current.Items(key), List(Of GiftCard))
         If cards IsNot Nothing Then
             Return cards
         End If
 
-        Dim key As String = "BitPayGiftCards"
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         cards = CType(cache.Retrieve(key, False), List(Of GiftCard))
 
@@ -2176,7 +2177,7 @@ Public Class SessionBasket
             End Try
         End If
 
-        Web.HttpContext.Current.Items("BitPayGiftCards") = cards
+        Web.HttpContext.Current.Items(key) = cards
         Return cards
     End Function
 
