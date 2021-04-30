@@ -301,6 +301,15 @@ Public Class SiteController
     Public Function giftCarSave() As HttpResponseMessage
         Return SafeFunction(Function() siteGiftCards.Save(Request))
     End Function
+
+    <HttpPost> <ActionName("giftCardGetList")>
+    Public Function giftCardGetList() As HttpResponseMessage
+        Return SafeFunction(Function() siteGiftCards.GetCards(Request))
+    End Function
+    <HttpPost> <ActionName("giftCardGetFilters")>
+    Public Function giftCardGetFilters() As HttpResponseMessage
+        Return SafeFunction(Function() siteGiftCards.GetFilters(Request))
+    End Function
 #End Region
 
 #Region "Profiles"

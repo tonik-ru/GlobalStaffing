@@ -38,6 +38,8 @@
             msg = Text.RegularExpressions.Regex.Replace(msg, "\[[\d\.,\s]+\]", "[***]")
             If msg.Contains("SqlException: Execution Timeout Expired") Then
                 msg = "SqlException: Execution Timeout Expired"
+            ElseIf msg.Contains("The underlying connection was closed") Then
+                msg = "The underlying connection was closed"
             End If
             SyncLock lock
                 'Dim rows = errorCache.Select($"loc='{where.Replace("'", "''")}' and msg='{msg.Replace("'", "''")}'")
