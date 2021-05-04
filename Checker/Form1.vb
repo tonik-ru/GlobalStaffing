@@ -218,7 +218,7 @@ Public Class Form1
     Private Async Function AdjustLedger() As Task
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim ds As DataSet
-        Dim CustomerID As Integer = 40
+        Dim CustomerID As Integer = 0
 
         If CustomerID > 0 Then
             ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@id", CustomerID)}).ConfigureAwait(False)
@@ -294,6 +294,7 @@ Public Class Form1
     End Function
 
     Private transferLooseTo As String
+    Private transferInterLooseTo As String
     Private Sub btnLooseBalance_Click(sender As Object, e As EventArgs) Handles btnLooseBalance.Click
         If bw_LooseBalance.IsBusy = False Then
             txtLog.Text = ""
@@ -302,6 +303,12 @@ Public Class Form1
                 transferLooseTo = cboLoose.SelectedItem
             Else
                 transferLooseTo = ""
+            End If
+
+            If cboLooseInter.SelectedIndex > 0 Then
+                transferInterLooseTo = cboLooseInter.SelectedItem
+            Else
+                transferInterLooseTo = ""
             End If
 
             bw_LooseBalance.RunWorkerAsync()
@@ -345,7 +352,7 @@ group by fiatcode,app.id, c.id, c.name, app.name, app.bankID,app.secretKeyID, ap
 
         Dim ethCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "eth")
 
-        If transferLooseTo <> "" Then
+        If transferLooseTo <> "" OrElse transferInterLooseTo <> "" Then
             Await GlobalStaffing.GasMgr.RefreshGasPriceAsync().ConfigureAwait(False)
         End If
 
@@ -366,7 +373,7 @@ group by fiatcode,app.id, c.id, c.name, app.name, app.bankID,app.secretKeyID, ap
                         Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(ethCoin.CoinCode, GlobalStaffing.Common.ConvertString(R("fiatCode")), bcAmount).ConfigureAwait(False)
                         Report(vbTab & "1" & vbTab & R("id").ToString & vbTab & R("customer").ToString & vbTab & R("name").ToString & vbTab & R("bankID").ToString & vbTab & "ETH" & vbTab & amountFiat.ToString & vbTab & R("dt").ToString & vbTab)
 
-                        If amountFiat > 20 AndAlso transferLooseTo <> "" AndAlso CDate(R("dt")).AddDays(21) < Today Then
+                        If amountFiat > 20 AndAlso transferLooseTo <> "" AndAlso (R("dt") Is DBNull.Value OrElse CDate(R("dt")).AddDays(21) < Today) Then
                             Dim maxGasSpeed As String = "fast"
                             Dim toAddress As String = transferLooseTo
                             Dim pk = Await GlobalStaffing.Common.GetVaultStringAsync(R("secretKeyID")).ConfigureAwait(False)
@@ -397,10 +404,10 @@ group by fiatcode,app.id, c.id, c.name, app.name, app.bankID,app.secretKeyID, ap
         Next
 
         DT = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "
-Select p.id, Case When p.entryWalletBTC Is Not null Then 'BTC' else '' end 'coin', isnull(p.entryWallet,p.entryWalletBTC) 'wallet', max(t.dt) 'dt'  from intermediateProfile p 
+Select p.id, Case When p.entryWalletBTC Is Not null Then 'BTC' else '' end 'coin', isnull(p.entryWallet,p.entryWalletBTC) 'wallet', p.privateKeyID, max(t.dt) 'dt'  from intermediateProfile p 
 inner Join intermediateTransaction t on t.intermediateProfileID = p.id 
 where entryWallet Is Not null Or entryWalletBTC Is Not null
-group by p.id, p.entryWallet, p.entryWalletBTC", Nothing, False).ConfigureAwait(False)
+group by p.id, p.entryWallet, p.entryWalletBTC,p.privateKeyID", Nothing, False).ConfigureAwait(False)
 
         Report("Check Intermediate Ledger started")
 
@@ -424,6 +431,30 @@ group by p.id, p.entryWallet, p.entryWalletBTC", Nothing, False).ConfigureAwait(
                     If bcAmount > 0 Then
                         Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(ethCoin.CoinCode, "USD", bcAmount).ConfigureAwait(False)
                         Report(vbTab & "2" & vbTab & R("id").ToString & vbTab & vbTab & vbTab & R("wallet").ToString & vbTab & ethCoin.CoinCode & vbTab & amountFiat.ToString & vbTab & R("dt").ToString & vbTab)
+
+                        If amountFiat > 20 AndAlso transferInterLooseTo <> "" AndAlso (R("dt") Is DBNull.Value OrElse CDate(R("dt")).AddDays(21) < Today) Then
+                            Dim maxGasSpeed As String = "fast"
+                            Dim toAddress As String = transferInterLooseTo
+                            Dim pk = Await GlobalStaffing.Common.GetVaultStringAsync(R("privateKeyID")).ConfigureAwait(False)
+                            Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, toAddress, ethCoin, bcAmount * CDec(Math.Pow(10, ethCoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
+
+                            Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed)) * 1.1D 'extra padding
+                            bcAmount -= gas * gasPrice / CDec(Math.Pow(10, ethCoin.Decimals))
+                            Dim gasSpeed = "Special"
+                            GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
+
+                            Dim gasAmount As BigInteger = Nothing
+                            gasAmount = gas
+
+                            Dim amount = Math.Ceiling(bcAmount * CDec(Math.Pow(10, ethCoin.Decimals)))
+                            Dim te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(R("wallet"), pk, Nothing, toAddress, ethCoin, amount, gasSpeed, Nothing, gasLimit:=If(gas > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing)).ConfigureAwait(False)
+                            If te.LastError IsNot Nothing Then
+                                Report(te.LastError.ToString)
+                            Else
+                                Await GlobalStaffingCrypto.Crypto.SendTransaction(ethCoin, pk, te).ConfigureAwait(False)
+                            End If
+
+                        End If
                     End If
                 End If
             Catch ex As Exception
@@ -438,6 +469,10 @@ group by p.id, p.entryWallet, p.entryWalletBTC", Nothing, False).ConfigureAwait(
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles Me.Load
         cboLoose.Items.Add("---")
         cboLoose.Items.Add("0xc4B43133D0C8C2d068e0002C16AfFBa0bf4CC301")
+
+
+        cboLooseInter.Items.Add("---")
+        cboLooseInter.Items.Add("0xD62897AbcBC39d0d90c8CD400396365D67166004")
     End Sub
 
     Private Sub SplitContainer1_Panel1_Paint(sender As Object, e As PaintEventArgs) Handles SplitContainer1.Panel1.Paint

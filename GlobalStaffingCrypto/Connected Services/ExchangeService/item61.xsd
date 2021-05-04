@@ -228,6 +228,7 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="Addresses" nillable="true" type="tns:ArrayOfAddressInfo" />
       <xs:element minOccurs="0" name="AnonymousExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
+      <xs:element minOccurs="0" name="CardProvider" type="tns:CardProvider" />
       <xs:element minOccurs="0" name="ClientId" nillable="true" type="xs:int" />
       <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="ExternalTaskId" nillable="true" type="xs:string" />
@@ -259,6 +260,14 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ExchangeAccountAuth" nillable="true" type="tns:ExchangeAccountAuth" />
+  <xs:simpleType name="CardProvider">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="None" />
+      <xs:enumeration value="BitPay" />
+      <xs:enumeration value="Bitrefill" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="CardProvider" nillable="true" type="tns:CardProvider" />
   <xs:simpleType name="FundsSource">
     <xs:restriction base="xs:string">
       <xs:enumeration value="None" />
@@ -832,6 +841,7 @@
   <xs:complexType name="EstimateTransferRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="AnonymousExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
+      <xs:element minOccurs="0" name="CardProvider" type="tns:CardProvider" />
       <xs:element minOccurs="0" name="EnoughReserve" type="xs:boolean" />
       <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="Input" nillable="true" type="tns:AssetAmount" />

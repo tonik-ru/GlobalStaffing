@@ -1615,6 +1615,9 @@ Namespace ExchangeService
         Private AnonymousExchangeInfoField As ExchangeService.ExchangeAccountAuth
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private CardProviderField As ExchangeService.CardProvider
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ClientIdField As System.Nullable(Of Integer)
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1703,6 +1706,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.AnonymousExchangeInfoField, value) <> true) Then
                     Me.AnonymousExchangeInfoField = value
                     Me.RaisePropertyChanged("AnonymousExchangeInfo")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property CardProvider() As ExchangeService.CardProvider
+            Get
+                Return Me.CardProviderField
+            End Get
+            Set
+                If (Me.CardProviderField.Equals(value) <> true) Then
+                    Me.CardProviderField = value
+                    Me.RaisePropertyChanged("CardProvider")
                 End If
             End Set
         End Property
@@ -2311,6 +2327,20 @@ Namespace ExchangeService
             End If
         End Sub
     End Class
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="CardProvider", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum CardProvider As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        None = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        BitPay = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Bitrefill = 2
+    End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
      System.Runtime.Serialization.DataContractAttribute(Name:="FundsSource", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
@@ -4958,6 +4988,9 @@ Namespace ExchangeService
         Private AnonymousExchangeInfoField As ExchangeService.ExchangeAccountAuth
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private CardProviderField As ExchangeService.CardProvider
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private EnoughReserveField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -5015,6 +5048,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.AnonymousExchangeInfoField, value) <> true) Then
                     Me.AnonymousExchangeInfoField = value
                     Me.RaisePropertyChanged("AnonymousExchangeInfo")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property CardProvider() As ExchangeService.CardProvider
+            Get
+                Return Me.CardProviderField
+            End Get
+            Set
+                If (Me.CardProviderField.Equals(value) <> true) Then
+                    Me.CardProviderField = value
+                    Me.RaisePropertyChanged("CardProvider")
                 End If
             End Set
         End Property

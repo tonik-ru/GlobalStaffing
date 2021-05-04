@@ -23,6 +23,7 @@ Partial Class Form1
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Me.SplitContainer1 = New System.Windows.Forms.SplitContainer()
+        Me.Label1 = New System.Windows.Forms.Label()
         Me.cboLoose = New System.Windows.Forms.ComboBox()
         Me.btnLooseBalance = New System.Windows.Forms.Button()
         Me.chkAdjust = New System.Windows.Forms.CheckBox()
@@ -32,7 +33,8 @@ Partial Class Form1
         Me.bw_CheckLedger = New System.ComponentModel.BackgroundWorker()
         Me.bw_AdjustLedger = New System.ComponentModel.BackgroundWorker()
         Me.bw_LooseBalance = New System.ComponentModel.BackgroundWorker()
-        Me.Label1 = New System.Windows.Forms.Label()
+        Me.Label2 = New System.Windows.Forms.Label()
+        Me.cboLooseInter = New System.Windows.Forms.ComboBox()
         CType(Me.SplitContainer1, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SplitContainer1.Panel1.SuspendLayout()
         Me.SplitContainer1.Panel2.SuspendLayout()
@@ -49,6 +51,8 @@ Partial Class Form1
         '
         'SplitContainer1.Panel1
         '
+        Me.SplitContainer1.Panel1.Controls.Add(Me.Label2)
+        Me.SplitContainer1.Panel1.Controls.Add(Me.cboLooseInter)
         Me.SplitContainer1.Panel1.Controls.Add(Me.Label1)
         Me.SplitContainer1.Panel1.Controls.Add(Me.cboLoose)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnLooseBalance)
@@ -63,6 +67,15 @@ Partial Class Form1
         Me.SplitContainer1.SplitterDistance = 130
         Me.SplitContainer1.SplitterWidth = 5
         Me.SplitContainer1.TabIndex = 0
+        '
+        'Label1
+        '
+        Me.Label1.AutoSize = True
+        Me.Label1.Location = New System.Drawing.Point(12, 197)
+        Me.Label1.Name = "Label1"
+        Me.Label1.Size = New System.Drawing.Size(87, 13)
+        Me.Label1.TabIndex = 4
+        Me.Label1.Text = "GAS Transfer To"
         '
         'cboLoose
         '
@@ -138,14 +151,22 @@ Partial Class Form1
         '
         Me.bw_LooseBalance.WorkerReportsProgress = True
         '
-        'Label1
+        'Label2
         '
-        Me.Label1.AutoSize = True
-        Me.Label1.Location = New System.Drawing.Point(12, 197)
-        Me.Label1.Name = "Label1"
-        Me.Label1.Size = New System.Drawing.Size(62, 13)
-        Me.Label1.TabIndex = 4
-        Me.Label1.Text = "Transfer To"
+        Me.Label2.AutoSize = True
+        Me.Label2.Location = New System.Drawing.Point(12, 245)
+        Me.Label2.Name = "Label2"
+        Me.Label2.Size = New System.Drawing.Size(111, 13)
+        Me.Label2.TabIndex = 6
+        Me.Label2.Text = "Inter GAS Transfer To"
+        '
+        'cboLooseInter
+        '
+        Me.cboLooseInter.FormattingEnabled = True
+        Me.cboLooseInter.Location = New System.Drawing.Point(12, 261)
+        Me.cboLooseInter.Name = "cboLooseInter"
+        Me.cboLooseInter.Size = New System.Drawing.Size(108, 21)
+        Me.cboLooseInter.TabIndex = 5
         '
         'Form1
         '
@@ -177,4 +198,6 @@ Partial Class Form1
     Friend WithEvents bw_LooseBalance As System.ComponentModel.BackgroundWorker
     Friend WithEvents cboLoose As ComboBox
     Friend WithEvents Label1 As Label
+    Friend WithEvents Label2 As Label
+    Friend WithEvents cboLooseInter As ComboBox
 End Class

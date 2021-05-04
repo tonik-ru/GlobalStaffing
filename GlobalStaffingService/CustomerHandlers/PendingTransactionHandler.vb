@@ -2093,12 +2093,18 @@ Public Class PendingTransactionHandler
                                 }
 
                         Dim taskDestination As ExchangeService.TaskDestination = ExchangeService.TaskDestination.Auto
+                        Dim cardProvider As ExchangeService.CardProvider = ExchangeService.CardProvider.None
                         If wFrom IsNot Nothing AndAlso wFrom.typeID = eAccountType.Exchange Then
                             taskDestination = ExchangeService.TaskDestination.Wallet
                         ElseIf wTo IsNot Nothing AndAlso wTo.typeID = eAccountType.Exchange Then
                             taskDestination = ExchangeService.TaskDestination.Exchange1
                         ElseIf T.toAddress.StartsWith("DebitCard:") Then
                             taskDestination = ExchangeService.TaskDestination.DebitCard
+                            cardProvider = ExchangeService.CardProvider.BitPay
+                        ElseIf P.Type = eDestinationProfileType.BitPay Then
+                            cardProvider = ExchangeService.CardProvider.BitPay
+                        ElseIf P.Type = eDestinationProfileType.BitRefill Then
+                            cardProvider = ExchangeService.CardProvider.Bitrefill
                         End If
                         Dim withdrawDelay As TimeSpan = P.exchangeDelay
                         Dim accountID As String = If(CType(P.withdrawExchangeID, ExchangeService.Exchange) = ExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, If(Not String.IsNullOrEmpty(P.withdrawBankID), P.withdrawBankID, Nothing))
@@ -2237,7 +2243,7 @@ Public Class PendingTransactionHandler
                             Try
                                 res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
                                     ExchangeInfo1, "T" + T.id.ToString(), P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
-                                    eTransferSpeed.Safe, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, RefundWallet, T.fromAmount, T.Network).ConfigureAwait(False)
+                                    eTransferSpeed.Safe, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, RefundWallet, T.fromAmount, T.Network, cardProvider).ConfigureAwait(False)
                             Catch ex As Exception
                                 If ex.ToString.IndexOf("Timestamp for this request is outside of the recvWindow") > 0 Then
                                     'need to retry

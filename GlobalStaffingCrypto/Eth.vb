@@ -28,6 +28,7 @@ Public Class EthBase
     ''' </summary>
     ''' 
 
+    Public Shared NodeURL As String = "144.168.49.233:3000" '"108.30.101.58:5000" 
     Public Shared ReadOnly ethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18}
 
     Protected blockDates As Dictionary(Of BigInteger, DateTime)
@@ -524,7 +525,7 @@ Public Class EthBase
             Dim timestamp = Stopwatch.GetTimestamp()
             Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
-                data = Await wc.DownloadStringTaskAsync("http://144.168.49.233:3000/api/ETH/mainnet/block/tip").ConfigureAwait(False)
+                data = Await wc.DownloadStringTaskAsync("http://" & NodeURL & "/api/ETH/mainnet/block/tip").ConfigureAwait(False)
             Catch ex As Exception
                 Throw New Exception("Error in GetParityLastBlockAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & " /  payload: none", ex)
             Finally
@@ -655,7 +656,7 @@ Public Class EthBase
         End If
 
         Dim wc As New WebClient
-        Dim url As String = "http://144.168.49.233:3000/api/ETH/mainnet/address/transactions?fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString
+        Dim url As String = "http://" & NodeURL & "/api/ETH/mainnet/address/transactions?fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString
 
         Dim json As String = Newtonsoft.Json.JsonConvert.SerializeObject(incomingAddresses.Select(Function(x) Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(x)).ToArray)
 
@@ -695,9 +696,9 @@ Public Class EthBase
         Dim wc As New WebClient
         Dim url As String
         If coin.CoinCode.ToLower = "eth" Then
-            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/transactions?type=eth&fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString()
+            url = "http://" & NodeURL & "/api/ETH/mainnet/address/transactions?type=eth&fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString()
         Else
-            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString() & "&toBlock=" & endBlock.ToString()
+            url = "http://" & NodeURL & "/api/ETH/mainnet/address/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString() & "&toBlock=" & endBlock.ToString()
         End If
         Dim data As String
         Dim timestamp = Stopwatch.GetTimestamp()
@@ -804,9 +805,9 @@ Public Class EthBase
         Dim wc As New WebClient
         Dim url As String
         If coin.CoinCode.ToLower = "eth" Then
-            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=eth&fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString()
+            url = "http://" & NodeURL & "/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=eth&fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString()
         Else
-            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString() & "&toBlock=" & endBlock.ToString()
+            url = "http://" & NodeURL & "/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString() & "&toBlock=" & endBlock.ToString()
         End If
         Dim data As String
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
@@ -896,9 +897,9 @@ Public Class EthBase
         Dim wc As New WebClient
         Dim url As String
         If coin.CoinCode.ToLower = "eth" Then
-            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=eth&fromBlock=" & startblock.ToString
+            url = "http://" & NodeURL & "/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=eth&fromBlock=" & startblock.ToString
         Else
-            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString()
+            url = "http://" & NodeURL & "/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString()
         End If
 
         Dim data As String
@@ -1527,7 +1528,7 @@ Public Class EthBase
                 "0x300A055E6a8e75893FE67de339fD4160e49696De"
                 }.Select(Function(x) Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(x))
             Dim body = Newtonsoft.Json.JsonConvert.SerializeObject(New With {addresses})
-            Dim url = "http://144.168.49.233:3000/api/ETH/mainnet/address/transactions?type=eth&fromBlock=1001&toBlock=2000"
+            Dim url = "http://" & NodeURL & "/api/ETH/mainnet/address/transactions?type=eth&fromBlock=1001&toBlock=2000"
             Dim wc As New WebClient
             wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
             Dim data = Await wc.UploadStringTaskAsync(url, body).ConfigureAwait(False)

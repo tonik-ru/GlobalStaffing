@@ -38,8 +38,16 @@
             msg = Text.RegularExpressions.Regex.Replace(msg, "\[[\d\.,\s]+\]", "[***]")
             If msg.Contains("SqlException: Execution Timeout Expired") Then
                 msg = "SqlException: Execution Timeout Expired"
-            ElseIf msg.Contains("The underlying connection was closed") Then
+            ElseIf e.ToString().Contains("The underlying connection was closed") Then
                 msg = "The underlying connection was closed"
+            ElseIf e.ToString().Contains("No connection could be made because the target machine") Then
+                msg = "No connection could be made because the target machine"
+            ElseIf e.ToString().Contains("Unable to connect to the remote server") Then
+                msg = "Unable to connect to the remote server"
+            ElseIf e.ToString().Contains("Unable to connect to the remote server") Then
+                msg = "Unable to connect to the remote server"
+            ElseIf e.ToString().Contains("(429) Too Many Requests") Then
+                msg = "(429) Too Many Requests"
             End If
             SyncLock lock
                 'Dim rows = errorCache.Select($"loc='{where.Replace("'", "''")}' and msg='{msg.Replace("'", "''")}'")
