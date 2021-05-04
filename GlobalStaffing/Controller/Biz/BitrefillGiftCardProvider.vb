@@ -10,7 +10,7 @@ Namespace Biz
             Dim cards = New List(Of GiftCard)
             Dim url = "https://www.bitrefill.com/api/search?c=all-gift-cards&country=&limit=5000&q=&s=2" '"https://www.bitrefill.com/api/search?c=all-gift-cards&country=usa&limit=1000&q=&s=2"
             Dim wc = GetWebClient()
-            wc.Encoding = Text.Encoding.Unicode
+            wc.Encoding = Text.Encoding.UTF8
 
             Dim dirStr = wc.DownloadString(New Uri(url))
             Dim dir = Newtonsoft.Json.JsonConvert.DeserializeObject(Of CardsDirectory)(dirStr)
