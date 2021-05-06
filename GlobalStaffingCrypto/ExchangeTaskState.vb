@@ -1,5 +1,7 @@
 ﻿Public Enum ExchangeTaskState As Byte
     [New] = 0
+    NewV2 = 1
+    NewDirect = 2
     PreparingIntermediate = 5
     PreparingDone = 7
     ReadyForWalletTransfer = 10

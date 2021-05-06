@@ -2968,7 +2968,7 @@ Public Class SessionBasket
             Dim output As DataItem
 
             Select Case State
-                Case GlobalStaffingCrypto.ExchangeTaskState.New
+                Case GlobalStaffingCrypto.ExchangeTaskState.New, ExchangeTaskState.NewV2, ExchangeTaskState.NewDirect
                     output = New DataItem With {.ID = ID, .Value = "5", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Started")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.PreparingIntermediate
                     output = New DataItem With {.ID = ID, .Value = "10", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Preparing Wallet")}

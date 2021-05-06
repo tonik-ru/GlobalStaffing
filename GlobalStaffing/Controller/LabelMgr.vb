@@ -30,7 +30,7 @@ Public Class LabelMgr
         End Try
     End Function
 
-    Public Shared Function GetText(Language As String, Type As eType, ID As String) As String
+    Public Shared Function Dictionary(Language As String, Type As eType) As Dictionary(Of String, String)
         Dim t As String = ""
 
         Select Case Type
@@ -77,8 +77,15 @@ Public Class LabelMgr
             Web.HttpContext.Current.Items(key) = dictLang
         End If
 
+        Return dictLang
+    End Function
+
+    Public Shared Function GetText(Language As String, Type As eType, ID As String) As String
+
+        Dim dict = Dictionary(Language, Type)
+
         Dim out As String = Nothing
-        If dictLang.TryGetValue(ID.ToLower, out) = False Then
+        If dict.TryGetValue(ID.ToLower, out) = False Then
             Throw New Exception("[" & ID & "] not found in [" & key & ".txt]")
         Else
             Return out

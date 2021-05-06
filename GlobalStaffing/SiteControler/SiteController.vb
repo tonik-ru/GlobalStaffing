@@ -78,6 +78,11 @@ Public Class SiteController
         Return SafeFunction(Function() siteCommon.AvailableFees(Request))
     End Function
 
+    <HttpPost> <ActionName("getDictionary")>
+    Public Function GetDictionary() As HttpResponseMessage
+        Return SafeFunction(Function() siteCommon.GetDictionary(Request))
+    End Function
+
     '<HttpPost> <ActionName("2fa")>
     'Public Function TwoFactorAuthonticate() As HttpResponseMessage
     '    Return SafeFunction(Function() siteCommon.TwoFactorAuthonticate(Request))

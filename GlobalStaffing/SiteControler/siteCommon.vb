@@ -568,4 +568,15 @@ Public Class siteCommon
         OutputResponse.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
         Return False
     End Function
+
+    Public Shared Function GetDictionary(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim type As LabelMgr.eType = Val(ReqParams("type"))
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        res.Content = New StringContent(js.Serialize(LabelMgr.Dictionary("en", type)), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
 End Class

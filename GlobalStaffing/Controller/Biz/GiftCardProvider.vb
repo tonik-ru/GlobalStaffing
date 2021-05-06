@@ -2,7 +2,8 @@
     Public Class GiftCardProvider
         Public Shared Function GetAllCards() As List(Of GiftCard)
             Dim provider As IGiftCardProvider = New BitrefillGiftCardProvider()
-            Dim output As List(Of GiftCard) = provider.GetCards()
+            Dim output As List(Of GiftCard) = New List(Of GiftCard)
+            output = provider.GetCards()
 
             For Each Card In output.Where(Function(x) x.name.StartsWith("Bitrefill Balance Card")).ToArray
                 output.Remove(Card)
