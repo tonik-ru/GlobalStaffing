@@ -86,6 +86,18 @@ Public Class LabelMgr
 
         Dim out As String = Nothing
         If dict.TryGetValue(ID.ToLower, out) = False Then
+            Dim t As String = ""
+
+            Select Case Type
+                Case eType.Label
+                    t = "label"
+                Case eType.Help
+                    t = "help"
+                Case eType.Err
+                    t = "error"
+            End Select
+            Dim key As String = "dict-" & Language & "-" & t
+
             Throw New Exception("[" & ID & "] not found in [" & key & ".txt]")
         Else
             Return out
