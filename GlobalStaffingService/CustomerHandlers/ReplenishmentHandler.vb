@@ -144,8 +144,12 @@ Public Class ReplenishmentHandler
             fiatAmount = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethBalance).ConfigureAwait(False)
         End If
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        If replenishment.LowLimit <= 0 OrElse fiatAmount < replenishment.LowLimit Then
-            Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, replenishment.AmountFiat).ConfigureAwait(False)
+
+        Dim lowLimit As Decimal = If(T.transactionSpeed = GlobalStaffing.eTransferSpeed.Urgent, GlobalStaffing.GasMgr.NetworkFee("USDC", GlobalStaffing.eTransferSpeed.Urgent), replenishment.LowLimit)
+        Dim amountFiat As Decimal = If(T.transactionSpeed = GlobalStaffing.eTransferSpeed.Urgent, lowLimit * 2, replenishment.AmountFiat)
+
+        If lowLimit <= 0 OrElse fiatAmount < lowLimit Then
+            Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)
             If originalToAddress.ToLower <> replenishment.FromAddress.ToLower Then
                 Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
                 fiatAmount = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, replBalance).ConfigureAwait(False)
