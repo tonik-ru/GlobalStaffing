@@ -308,6 +308,7 @@ Public Class siteWallets
                                     <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/Content/icons/speed-average.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Average") & "</a>
                                     <a href='javascript:void(0)' class='gs_cm_item' value='3'><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Fast") & "</a>
                                     <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Very Fast") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='10'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Immediate") & "</a>
                                 </div>
                             </div>
                             <select id='cboSpeed' name='cboSpeed' class='d-none' onchange='tc(""transferfunds"", ""switch"")'>
@@ -315,6 +316,7 @@ Public Class siteWallets
                                 <option value='2'>Average</option>
                                 <option value='3' selected>Fast</option>
                                 <option value='4'>Very Fast</option>
+                                <option value='10'>Immediate</option>
                             </select>
                             ")
         html.Append("   </div>") 'end col_Speed
@@ -926,6 +928,7 @@ Public Class siteWallets
                                     <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/Content/icons/speed-average.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Average") & "</a>
                                     <a href='javascript:void(0)' class='gs_cm_item' value='3'><img src='/Content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Fast") & "</a>
                                     <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Very Fast") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='10'><img src='/Content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Immediate") & "</a>
                                 </div>
                             </div>
                             <select id='cboSpeed' name='cboSpeed' class='d-none' onchange='tc(""transferfunds"", ""switch"")'>
@@ -933,6 +936,7 @@ Public Class siteWallets
                                 <option value='2'>Average</option>
                                 <option value='3' selected>Fast</option>
                                 <option value='4'>Very Fast</option>
+                                <option value='10'>Immediate</option>
                             </select>
                             ")
         html.Append("   </div>") 'end col_Speed

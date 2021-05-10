@@ -306,6 +306,7 @@
                                 <option value='2'><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Average") %></option>
                                 <option value='3' selected><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fast") %></option>
                                 <option value='4'><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Very Fast") %></option>
+                                <option value='5'><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Immediate") %></option>
                             </select>
                         </div>
 

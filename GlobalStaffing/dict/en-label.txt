@@ -675,6 +675,7 @@ Slow	Slow
 Average	Average
 Fast	Fast
 Very Fast	Very Fast
+Immediate	Immediate
 
 
 
