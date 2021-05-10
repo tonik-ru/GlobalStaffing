@@ -36,7 +36,7 @@ Public Class GasMgr
                         key = "average"
                     Case eTransferSpeed.Fast
                         key = "fast"
-                    Case eTransferSpeed.Urgent
+                    Case eTransferSpeed.Urgent, eTransferSpeed.Immediate
                         key = "fastest"
                 End Select
                 If CoinCode.ToLower = "btc" Then
@@ -71,7 +71,7 @@ Public Class GasMgr
                         key = "average"
                     Case eTransferSpeed.Fast
                         key = "fast"
-                    Case eTransferSpeed.Urgent
+                    Case eTransferSpeed.Urgent, eTransferSpeed.Immediate
                         key = "fastest"
                 End Select
                 If CoinCode.ToLower = "btc" Then

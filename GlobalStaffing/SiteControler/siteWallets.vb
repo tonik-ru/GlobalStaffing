@@ -658,6 +658,7 @@ Public Class siteWallets
                                     Case eTransferSpeed.Normal : maxGasSpeed = "average"
                                     Case eTransferSpeed.Fast : maxGasSpeed = "fast"
                                     Case eTransferSpeed.Urgent : maxGasSpeed = "fastest"
+                                    Case eTransferSpeed.Immediate : maxGasSpeed = "fastest"
                                     Case Else : maxGasSpeed = Nothing
                                 End Select
                                 Dim vault As New VaultClient.DataManager(Nothing) With {
@@ -1255,6 +1256,7 @@ Public Class siteWallets
                                 Case eTransferSpeed.Normal : maxGasSpeed = "average"
                                 Case eTransferSpeed.Fast : maxGasSpeed = "fast"
                                 Case eTransferSpeed.Urgent : maxGasSpeed = "fastest"
+                                Case eTransferSpeed.Immediate : maxGasSpeed = "fastest"
                                 Case Else : maxGasSpeed = Nothing
                             End Select
                             Dim vault As New VaultClient.DataManager(Nothing) With {

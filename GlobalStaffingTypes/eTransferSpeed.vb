@@ -4,5 +4,6 @@
     Normal = 2
     Fast = 3
     Urgent = 4
+    Immediate = 10
 End Enum
 

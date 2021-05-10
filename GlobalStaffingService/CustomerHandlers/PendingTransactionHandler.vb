@@ -502,7 +502,7 @@ Public Class PendingTransactionHandler
                 If newConfirmStatus <> eTransactionStatus.Cancelled Then
                     Dim feeFailed As Boolean = False
 
-                    If fromCoin.isEthBlockchain AndAlso T.transactionSpeed <> eTransferSpeed.Urgent Then
+                    If fromCoin.isEthBlockchain AndAlso T.transactionSpeed <> eTransferSpeed.Urgent AndAlso T.transactionSpeed <> eTransferSpeed.Immediate Then
                         If GasMgr.NetworkFee("USDC", eTransferSpeed.Fast) > ConfigurationManager.AppSettings.Item("EthGasMaxCost") Then
                             pList.Add(New SqlParameter("@lastError", "Gas Price above allowed threshold"))
                             feeFailed = True
@@ -569,7 +569,7 @@ Public Class PendingTransactionHandler
                                             maxGasSpeed = "average"
                                         Case eTransferSpeed.Fast
                                             maxGasSpeed = "fast"
-                                        Case eTransferSpeed.Urgent
+                                        Case eTransferSpeed.Urgent, eTransferSpeed.Immediate
                                             maxGasSpeed = "fastest"
                                         Case Else
                                             maxGasSpeed = Nothing

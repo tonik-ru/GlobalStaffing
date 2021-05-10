@@ -345,6 +345,11 @@ Public Class Bitcoin
                     .TxID = tx("mintTxid").ToObject(Of String)
                 }
             If te.BlockDate < startDate Then Exit For
+
+            If te.BlockDate.Kind = DateTimeKind.Utc Then
+                te.BlockDate = TimeZoneInfo.ConvertTime(te.BlockDate, TimeZoneInfo.Utc, TimeZoneInfo.Local)
+            End If
+
             ret.Add(te)
         Next
         Return ret
@@ -389,6 +394,11 @@ Public Class Bitcoin
                 }
 
                 If te.BlockDate < startDate Then Exit For
+
+                If te.BlockDate.Kind = DateTimeKind.Utc Then
+                    te.BlockDate = TimeZoneInfo.ConvertTime(te.BlockDate, TimeZoneInfo.Utc, TimeZoneInfo.Local)
+                End If
+
                 ret(te.TxID) = te
             Next
         Next

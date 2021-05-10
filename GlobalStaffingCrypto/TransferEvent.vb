@@ -31,7 +31,11 @@ Public Class TransferEvent
         Me.Amount = CDec(ev.Event.Value)
         Me.BlockNumber = ev.Log.BlockNumber.Value
         Me.TxID = ev.Log.TransactionHash
-        Me.BlockDate = dt
+        If dt.Kind = DateTimeKind.Utc Then
+            Me.BlockDate = TimeZoneInfo.ConvertTime(dt, TimeZoneInfo.Utc, TimeZoneInfo.Local)
+        Else
+            Me.BlockDate = dt
+        End If
     End Sub
 
     Public Sub New(coin As CryptoCoin, receipt As Nethereum.RPC.Eth.DTOs.TransactionReceipt)
