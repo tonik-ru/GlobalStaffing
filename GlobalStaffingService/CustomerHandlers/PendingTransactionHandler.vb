@@ -500,37 +500,47 @@ Public Class PendingTransactionHandler
                 End If
 
                 If newConfirmStatus <> eTransactionStatus.Cancelled Then
-
-                    Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
-                    Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat, 0, 0)
                     Dim feeFailed As Boolean = False
-                    Select Case cf("result")
-                        Case "fail"
-                            If Wto IsNot Nothing AndAlso Wfrom IsNot Nothing AndAlso
+
+                    If fromCoin.isEthBlockchain AndAlso T.transactionSpeed <> eTransferSpeed.Urgent Then
+                        If GasMgr.NetworkFee("USDC", eTransferSpeed.Fast) > ConfigurationManager.AppSettings.Item("EthGasMaxCost") Then
+                            pList.Add(New SqlParameter("@lastError", "Gas Price above allowed threshold"))
+                            feeFailed = True
+                        End If
+                    End If
+
+                    If Not feeFailed Then
+                        Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
+                        Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat, 0, 0)
+                        Select Case cf("result")
+                            Case "fail"
+                                If Wto IsNot Nothing AndAlso Wfrom IsNot Nothing AndAlso
                             Wto.typeID = eAccountType.IncomeWallet AndAlso
                             (Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) Then
 
-                                'let it go negaive if funding primary account
-                            ElseIf T.type = eTransactionType.ServiceReplenish Then
-                                'let it go negative if manually replenishing fee account
-                            Else
-                                pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount."))
-                                feeFailed = True
-                            End If
-                        Case "confirm", "success"
-                            If CDec(cf("needed")) > 0 Then
-                                'Dim Wto = FindWallet(T.toAddress)
-                                'Dim bal As Decimal = cf("needed")
-                                'If Wto IsNot Nothing AndAlso Wto.typeID = eAccountType.IncomeWallet Then
-                                '    Dim IncomingCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower)
-                                '    bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, IncomingCoin).ConfigureAwait(False)
-                                'End If
-                                'if bal>=cf("needed")
-                                Dim res = Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
-                                Throw New Exception("Sending Fees")
-                                'End If
-                            End If
-                    End Select
+                                    'let it go negaive if funding primary account
+                                ElseIf T.type = eTransactionType.ServiceReplenish Then
+                                    'let it go negative if manually replenishing fee account
+                                Else
+                                    pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount."))
+                                    feeFailed = True
+                                End If
+                            Case "confirm", "success"
+                                If CDec(cf("needed")) > 0 Then
+                                    'Dim Wto = FindWallet(T.toAddress)
+                                    'Dim bal As Decimal = cf("needed")
+                                    'If Wto IsNot Nothing AndAlso Wto.typeID = eAccountType.IncomeWallet Then
+                                    '    Dim IncomingCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower)
+                                    '    bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, IncomingCoin).ConfigureAwait(False)
+                                    'End If
+                                    'if bal>=cf("needed")
+                                    Dim res = Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
+                                    Throw New Exception("Sending Fees")
+                                    'End If
+                                End If
+                        End Select
+                    End If
+
                     If Not feeFailed Then
 
                         Dim gasSpeed As String = Nothing
@@ -3102,6 +3112,7 @@ Public Class PendingTransactionHandler
             Dim tID = CInt(ds.Tables(0).Rows(0)("id"))
 
             Dim txID = ds.Tables(0).Rows(0)("txID").ToString
+            amount = ds.Tables(0).Rows(0)("fromAmount").ToString 'in case existing transaction was already there
 
             Dim fT As Transaction
             If txID = "" Then
