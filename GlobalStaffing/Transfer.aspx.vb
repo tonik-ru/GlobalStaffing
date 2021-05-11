@@ -500,7 +500,7 @@ Public Class Transfer
         If Profile.AddressName <> Profile.Name Then
             payeesHTML.Append("<span Class='payee-desc mdn'>" & Profile.Name & "</span>")
         Else
-            payeesHTML.Append("<span Class='payee-desc mdn'>&nbsp;</span>")
+            payeesHTML.Append("<span Class='payee-desc mdn'></span>")
         End If
 
 
@@ -508,7 +508,7 @@ Public Class Transfer
             'desc = Profile.toCoinCode
             desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = Profile.Type).Value
         End If
-        payeesHTML.Append("      <span class='payee-desc mdn'>" & desc & "</span>")
+        payeesHTML.Append("      <span class='payee-desc mdn'>&nbsp;" & desc & "</span>")
 
         If Profile.lastTransaction > DateTime.MinValue Then
             payeesHTML.Append("      <span class='gcamount'>" & label & " " & FormatCurrency(Profile.lastAmount) & "&nbsp;&nbsp;<i>" & Common.DateText(Profile.lastTransaction, 0) & "</i></span>")

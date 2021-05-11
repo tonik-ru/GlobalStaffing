@@ -306,7 +306,7 @@
                                 <option value='2'><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Average") %></option>
                                 <option value='3' selected><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fast") %></option>
                                 <option value='4'><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Very Fast") %></option>
-                                <option value='5'><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Immediate") %></option>
+                                <option value='10'><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Immediate") %></option>
                             </select>
                         </div>
 
@@ -1238,16 +1238,16 @@
                     step: 1,
                     range: {
                         'min': [1],
-                        'max': [4]
+                        'max': [5]
                     },
                     pips: {
                         mode: 'positions',
-                        values: [0, 25, 50, 75, 100],
+                        values: [0, 20, 40, 60, 80, 100],
                         density: 100,
                         stepped: true,
                         format: {
                             to: function(value) {
-                                    return ["Slow","Average","Fast", "Very Fast"][Math.round(value) - 1];
+                                return ["Slow", "Average", "Fast", "Very Fast", "Immediate"][Math.round(value) - 1];
                             },
                             from: Number
                         }
@@ -1259,7 +1259,10 @@
                     if (typeof a[0] != "undefined") {
                         let n = parseInt(a[0]) || 0;
                         if (typeof n == "number") {
+                            if (n == 5)
+                                n = 10; // immediate should be 10
                             cboSpeed.value = n;
+                            selectOptionByValue(cboSpeed, n);
                             clearTimeout(ssldr1);
                             ssldr1 = setTimeout(function() {
                                 enterTotalAmountInvoice();
