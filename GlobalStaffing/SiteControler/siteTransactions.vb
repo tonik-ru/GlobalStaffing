@@ -609,7 +609,7 @@ Public Class siteTransactions
                         Dim inputNeeded As Boolean = False
                         Dim inputResetNeeded As Boolean = False
                         Dim cancelAllowed As Boolean = False
-                        Dim cancelling As Boolean = False
+
 
                         If confirmStatus <> eTransactionStatus.Cancelled Then 'not cancelled
                             inputNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
@@ -620,23 +620,18 @@ Public Class siteTransactions
                                 cancelAllowed = False
                             Case Else
                                 cancelAllowed = Common.ConvertInteger(R("cancelBy")) = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(Val(R("Type")))
-                                cancelling = Common.ConvertInteger(R("cancelBy")) > 0
                         End Select
 
                         If CDate(R("createDate")) > Now Then
                             inputNeeded = False
-                            cancelAllowed = False
                         ElseIf confirmStatus = eTransactionStatus.AdminConfirmation Then
                             inputNeeded = False
-                            cancelAllowed = False
                         End If
 
-                        status = SessionBasket.ProcessingState(R, True, True)
+                        status = SessionBasket.ProcessingState(R, True, cancelAllowed AndAlso Not inputNeeded AndAlso Not inputResetNeeded)
 
                         If inputNeeded OrElse inputResetNeeded Then
                             status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Invoice") & " <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
-                        ElseIf cancelAllowed Then
-                            status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel") & " <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div>"
                         End If
                         If inputResetNeeded Then
                             status &= "<div><a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusReset(" & R("id") & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Reset Invoice") & " <svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-ccw'></use></svg></a></div>"
@@ -667,6 +662,8 @@ Public Class siteTransactions
                             Select Case confirmStatus
                                 Case 2, 3  'cancelled complete
                                 Case Else
+                                    Dim cancelling As Boolean = Common.ConvertInteger(R("cancelBy")) > 0
+
                                     If Val(R("exchangeState").ToString) = GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated Then
                                         Dim span As New TimeSpan(Now.Ticks)
                                         span = span.Subtract(New TimeSpan(CDate(R("createDate")).Ticks))
