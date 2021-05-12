@@ -107,12 +107,12 @@ Public Class Form1
         '**** replace transaction
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
         'Dim amount As Decimal = 0D
-        'Dim nonce As New HexBigInteger(2)
+        'Dim nonce As New HexBigInteger(1240)
         'Dim pK = Await Common.GetVaultStringAsync("ux0h3SBas1YvXhDMucQdXCAh+3eN4UsyjAm7LTT1smE6KAI723n6nhQtyLT8ZWet3ufGJ1/MrdElKMzcuAy4zu9eFqZ6v9QDTFw2vI+gdZY3TGeBItvQnqyncxiBuJxHaW8hiC4rbfV9RZ97M9VW/SiHXZDJQM5GG4qCteX0b8I=").ConfigureAwait(False)
         ''Dim coin = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6}
         'Dim coin = New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18}
 
-        '''Dim pK = "52F5FA0A45A4FDF5AB45D0E26D70E97C517371002B6DDBED16D97A71CDBFC14E"
+        'Dim pK = "0x33603138b1217b4e91f74e8dd04831d98eb40c39c88ac5a5701927bef543f0b3"
 
         'Dim from = GlobalStaffingCrypto.Crypto.GetWalletAddress(pK, coin)
         'Dim te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(from, pK, Nothing, from,
@@ -134,7 +134,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 55)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 104)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 60)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 163).ConfigureAwait(False)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 40).ConfigureAwait(False)
         Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 155)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))

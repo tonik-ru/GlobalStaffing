@@ -145,8 +145,12 @@ Public Class ReplenishmentHandler
         End If
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Dim lowLimit As Decimal = If(T.transactionSpeed = GlobalStaffing.eTransferSpeed.Urgent, GlobalStaffing.GasMgr.NetworkFee("USDC", GlobalStaffing.eTransferSpeed.Urgent), replenishment.LowLimit)
-        Dim amountFiat As Decimal = If(T.transactionSpeed = GlobalStaffing.eTransferSpeed.Urgent, lowLimit * 2, replenishment.AmountFiat)
+        If T Is Nothing Then
+            T = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail), .transactionSpeed = GlobalStaffing.eTransferSpeed.Auto}
+        End If
+
+        Dim lowLimit As Decimal = If(T.transactionSpeed >= GlobalStaffing.eTransferSpeed.Urgent, GlobalStaffing.GasMgr.NetworkFee("USDC", GlobalStaffing.eTransferSpeed.Urgent), replenishment.LowLimit)
+        Dim amountFiat As Decimal = If(T.transactionSpeed >= GlobalStaffing.eTransferSpeed.Urgent, lowLimit * 2, replenishment.AmountFiat)
 
         If lowLimit <= 0 OrElse fiatAmount < lowLimit Then
             Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)
@@ -157,10 +161,6 @@ Public Class ReplenishmentHandler
                     'Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need to replenish eth for replenishment source {replenishment.FromAddress}")
                     Throw New Exception($"Need to replenish eth for replenishment source {replenishment.FromAddress}")
                 End If
-            End If
-
-            If T Is Nothing Then
-                T = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail)}
             End If
 
             Dim result As TransferEvent = Nothing
