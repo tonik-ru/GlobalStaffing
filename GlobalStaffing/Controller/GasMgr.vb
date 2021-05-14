@@ -185,29 +185,38 @@ Public Class GasMgr
 
 
     Private Shared Async Function RecommendedGasPriceAsync() As Task(Of Dictionary(Of String, BigInteger))
-        Dim prices = Await Crypto.GetGasPrices().ConfigureAwait(False)
-
-        Dim defaultSpeed As String = ""
         Try
-            defaultSpeed = ConfigurationManager.AppSettings.Item("EthSelectGasPrice")
-        Catch
-        End Try
-        If String.IsNullOrEmpty(defaultSpeed) OrElse prices.ContainsKey(defaultSpeed) = False Then defaultSpeed = "average"
+            Dim prices = Await Crypto.GetGasPrices().ConfigureAwait(False)
 
-        Dim output As New Dictionary(Of String, BigInteger)
-        For Each pair In prices
-            output.Add(pair.Key, pair.Value)
+            Dim defaultSpeed As String = ""
+            Try
+                defaultSpeed = ConfigurationManager.AppSettings.Item("EthSelectGasPrice")
+            Catch
+            End Try
+            If String.IsNullOrEmpty(defaultSpeed) OrElse prices.ContainsKey(defaultSpeed) = False Then defaultSpeed = "average"
 
-            Dim Amount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USDC", CDec(pair.Value)).ConfigureAwait(False))
+            Dim output As New Dictionary(Of String, BigInteger)
+            For Each pair In prices
+                output.Add(pair.Key, pair.Value)
 
-            output.Add(pair.Key & "ETHUSDC", Amount)
+                Dim Amount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USDC", CDec(pair.Value)).ConfigureAwait(False))
 
-            If pair.Key = defaultSpeed Then
-                output.Add("recommendedETHUSDC", Amount)
+                output.Add(pair.Key & "ETHUSDC", Amount)
+
+                If pair.Key = defaultSpeed Then
+                    output.Add("recommendedETHUSDC", Amount)
+                End If
+            Next
+
+            Return output
+        Catch ex As Exception
+            If ex.ToString.Contains("No connection could be made because the target machine actively refused it 144.168.49.233:3000") Then
+                Throw New gsException("ETH Node is not accessible. - " & ex.Message)
+            Else
+                Throw
             End If
-        Next
+        End Try
 
-        Return output
     End Function
 
     Public Shared Async Function RecommendedFeeRateAsync() As Task(Of Dictionary(Of String, BigInteger))
