@@ -670,6 +670,7 @@ Public Class PendingTransactionHandler
 
                                 If newConfirmStatus = eTransactionStatus.Cancelled OrElse newConfirmStatus = eTransactionStatus.Complete Then
                                     Try
+                                        If newConfirmStatus = eTransactionStatus.Cancelled Then Await FakeRefund(T).ConfigureAwait(False)
                                         GlobalStaffing.Notifications.SendPaymentStatusNotification(ThemeURL, CustomerID, T.type, P?.ID, Wfrom?.appGroupID, Wto?.appGroupID, T.fromAmountFiat, newConfirmStatus)
                                     Catch ex As Exception
                                         Logger.Log("PendingTransactionHandler.runAsync ProcessStep1 customerID: " & CustomerID & " / tID: " & T.id, ex)
@@ -846,6 +847,7 @@ Public Class PendingTransactionHandler
                                     pList.Add(New SqlParameter("@confirmDate", Now))
 
                                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                    Await FakeRefund(T).ConfigureAwait(False)
                                     GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
                                     If String.IsNullOrEmpty(T.toAddress) = False Then
                                         GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
@@ -1839,6 +1841,9 @@ Public Class PendingTransactionHandler
                                             .Tag = "fromWallet"
                                             }
                             Dim reserve As Decimal = If(fromCoinCode.ToLower = "eth", T.fromAmount, 0)
+                            If P.Type = eDestinationProfileType.BitPay Then
+                                reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
+                            End If
                             Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, T.fromAddress, FiatCode, reserve, fromCoin.CoinCode, T.toAddress).ConfigureAwait(False)
                             If fromCoinCode.ToLower <> "btc" AndAlso fromCoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
                                 Return False
@@ -1861,6 +1866,10 @@ Public Class PendingTransactionHandler
                                             .Tag = "fromWallet"
                                             }
                             Dim reserve As Decimal = If(fromCoinCode.ToLower = "eth", T.fromAmount, 0)
+                            If P.Type = eDestinationProfileType.BitPay Then
+                                reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
+                            End If
+
                             Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, IntermediateReplenishment, fromWallet.address, FiatCode, reserve, fromWallet.coin.CoinCode, T.toAddress).ConfigureAwait(False)
                             If fromCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                 Return False
@@ -2066,7 +2075,7 @@ Public Class PendingTransactionHandler
                             Try
                                 res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
                                     ExchangeInfo1, "T" + T.id.ToString(), P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
-                                    eTransferSpeed.Safe, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, RefundWallet, T.fromAmount, T.Network, cardProvider).ConfigureAwait(False)
+                                    eTransferSpeed.Safe, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, If(ServiceFee > 0, RefundWallet, T.fromAddress), T.fromAmount, T.Network, cardProvider).ConfigureAwait(False)
                             Catch ex As Exception
                                 If ex.ToString.IndexOf("Timestamp for this request is outside of the recvWindow") > 0 Then
                                     'need to retry
