@@ -7552,14 +7552,16 @@ function profileNetworkPop(data) {
     let el_cboNetwork = x0("#cboNetwork");
     if (el_cboNetwork) {
         el_cboNetwork.innerHTML = "";
-        data.forEach(function (dt) {
-            let select = "";
-            if (dt.Value3 == "True") {
-                el_cboNetwork.value = dt.ID;
-                select = "selected=\"selected\""
-            }
-            el_cboNetwork.insertAdjacentHTML('beforeend', '<option value=' + dt.ID + ' ' + select + '>' + dt.ID + '</option>');
-        });
+        if (typeof data == "object" && data.length > 0) {
+            data.forEach(function (dt) {
+                let select = "";
+                if (dt.Value3 == "True") {
+                    el_cboNetwork.value = dt.ID;
+                    select = "selected=\"selected\""
+                }
+                el_cboNetwork.insertAdjacentHTML('beforeend', '<option value=' + dt.ID + ' ' + select + '>' + dt.ID + '</option>');
+            });
+        }
         generateContextMenu(el_cboNetwork);
     }
 }
