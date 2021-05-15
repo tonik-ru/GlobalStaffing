@@ -619,7 +619,7 @@ Public Class siteTransactions
                             Case eTransactionStatus.Complete, eTransactionStatus.Cancelled
                                 cancelAllowed = False
                             Case Else
-                                cancelAllowed = Common.ConvertInteger(R("cancelBy")) = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(Val(R("Type")))
+                                cancelAllowed = Common.ConvertInteger(R("cancelBy")) = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(Val(R("Type"))) AndAlso Common.ConvertInteger(R("reserveCount")) = 0
                         End Select
 
                         If CDate(R("createDate")) > Now Then

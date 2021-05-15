@@ -54,6 +54,9 @@
         If R.Table.Columns.Contains("additionalReserve") Then
             additionalReserve = Common.ConvertDecimal(R("additionalReserve"))
         End If
+        If R.Table.Columns.Contains("reserveCount") Then
+            reserveCount = Common.ConvertInteger(R("reserveCount"))
+        End If
         cancelBy = Common.ConvertDecimal(R("cancelBy"))
         lostTxID = GlobalStaffing.Common.ConvertString(R("lostTxID"))
         sendTxDate = GlobalStaffing.Common.ConvertDate(R("sendTxDate"))
@@ -114,6 +117,7 @@
     Public Property estimateFee As Decimal
     Public Property Network As String
     Public Property additionalReserve As Decimal
+    Public Property reserveCount As Integer
     Public Property cancelBy As Integer
     Public Property lostTxID As String
     Public Property ActiveTransactions As Integer

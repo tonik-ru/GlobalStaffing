@@ -2627,34 +2627,41 @@ Public Class SessionBasket
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
-                    Dim asset As ExchangeService.Asset
-                    Select Case (CoinCode.ToLower)
-                        Case "btc"
-                            asset = ExchangeService.Asset.BTC
-                        Case "eth"
-                            asset = ExchangeService.Asset.ETH
-                        Case "eur"
-                            asset = ExchangeService.Asset.EUR
-                        Case "gbp"
-                            asset = ExchangeService.Asset.GBP
-                        Case "usdc"
-                            asset = ExchangeService.Asset.USDC
-                        Case "usdt"
-                            asset = ExchangeService.Asset.USDT
-                        Case "xmr"
-                            asset = ExchangeService.Asset.XMR
+                    Select Case CoinCode.ToLower
+                        Case "bbusdc", "bbusdt", "bbeth", "bbbtc"
+                            List = New List(Of DataItem)
+                            List.Add(New DataItem With {.ID = "BB", .Value = "BB", .Value2 = "^(0x)[0-9A-Fa-f]{40}$", .Value3 = "True"})
                         Case Else
-                            asset = ExchangeService.Asset.ERC20Token
-                    End Select
+                            Dim asset As ExchangeService.Asset
+                            Select Case (CoinCode.ToLower)
+                                Case "btc"
+                                    asset = ExchangeService.Asset.BTC
+                                Case "eth"
+                                    asset = ExchangeService.Asset.ETH
+                                Case "eur"
+                                    asset = ExchangeService.Asset.EUR
+                                Case "gbp"
+                                    asset = ExchangeService.Asset.GBP
+                                Case "usdc"
+                                    asset = ExchangeService.Asset.USDC
+                                Case "usdt"
+                                    asset = ExchangeService.Asset.USDT
+                                Case "xmr"
+                                    asset = ExchangeService.Asset.XMR
+                                Case Else
+                                    asset = ExchangeService.Asset.ERC20Token
+                            End Select
 
-                    Dim client As New ExchangeService.TokensExchangeServiceClient
-                    Dim res = client.GetAssetDetails(New ExchangeService.GetAssetDetailsRequest With {
+                            Dim client As New ExchangeService.TokensExchangeServiceClient
+                            Dim res = client.GetAssetDetails(New ExchangeService.GetAssetDetailsRequest With {
                                                      .Asset = New ExchangeService.AssetInfo With {.Asset = asset},
                                                      .ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {.Exchange = ExchangeService.Exchange.Binance, .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel}
                                                      }
                                                      )
 
-                    List = res.Networks.Select(Function(x) New DataItem With {.ID = x.Network, .Value = x.Title, .Value2 = x.AddressRegex, .Value3 = x.IsDefault}).ToList
+                            List = res.Networks.Select(Function(x) New DataItem With {.ID = x.Network, .Value = x.Title, .Value2 = x.AddressRegex, .Value3 = x.IsDefault}).ToList
+
+                    End Select
 
                     cache.Insert(key, List, New CreatePolicy(4320, True), True, False)
 
