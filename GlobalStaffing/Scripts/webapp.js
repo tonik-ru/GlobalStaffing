@@ -2407,13 +2407,13 @@ function generateContextMenu(eID, icon) {
         id = eID.id || "";
         itemAction = eID.getAttribute("data-item") || "";
     }
-    let matchContext1 = "";
+    var matchContext1 = "";
     if (id != "") {
         matchContext1 = x0(".gsContextMenu[data-update='" + id + "']") || "";
     }
 
     let rndID = '_' + Math.random().toString(36).substr(2, 9);
-
+    // first time creating cm
     if (matchContext1 == "") {
         let addClass = "";
         if (eID.classList.length > 0) {
@@ -2435,7 +2435,7 @@ function generateContextMenu(eID, icon) {
             if (eID.disabled)
                 selectDisabled = "disabled";
         }
-
+        
         let multi = "";
         if (eID.getAttribute("multi") != null) {
             multi = "multi";
@@ -2483,6 +2483,11 @@ function generateContextMenu(eID, icon) {
             //    defCls = "active";
             //    defAttr = "selected=\"selected\"";
             //}
+            let itemSelected = "";
+            if (op.selected) {
+                itemSelected = "active";
+                matchContext1.children[0].innerHTML = op.text
+            }
             if (op.getAttribute("data-item") != "")
                 itemAction = op.getAttribute("data-item");
             let itemActionAdd = "";
@@ -2491,7 +2496,7 @@ function generateContextMenu(eID, icon) {
             let disp = "";
             if (op.style.display == "none")
                 disp = "style='display:none;'"
-            cmgs_cmw.insertAdjacentHTML('beforeend', `<span class="gs_cm_item" ` + disp +` value="` + op.value + `" ` + itemActionAdd + `>` + op.innerHTML + `</span> </span>`);
+            cmgs_cmw.insertAdjacentHTML('beforeend', `<span class="gs_cm_item ` + itemSelected +`" ` + disp +` value="` + op.value + `" ` + itemActionAdd + `>` + op.innerHTML + `</span> </span>`);
         });
     }
 }
@@ -7550,12 +7555,18 @@ function profileNetworkGet(el) {
 
 function profileNetworkPop(data) {
     let el_cboNetwork = x0("#cboNetwork");
+    let cm_cboNetwork = x0(".gsContextMenu[data-update='cboNetwork']");
     if (el_cboNetwork) {
         el_cboNetwork.innerHTML = "";
+        if (typeof data == "object" && typeof data[0] == "undefined") {
+            data = Object.values({ data });
+        }
+        let storeID = 0;
         if (typeof data == "object" && data.length > 0) {
             data.forEach(function (dt) {
                 let select = "";
                 if (dt.Value3 == "True") {
+                    storeID = dt.ID;
                     el_cboNetwork.value = dt.ID;
                     select = "selected=\"selected\""
                 }
@@ -7563,6 +7574,7 @@ function profileNetworkPop(data) {
             });
         }
         generateContextMenu(el_cboNetwork);
+        //updateContextMenu(cm_cboNetwork, storeID);
     }
 }
 /* SHARED END PAGES SCRIPTS */
