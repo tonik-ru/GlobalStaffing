@@ -3,6 +3,7 @@
 
     End Sub
     Public Sub New(CN As SqlClient.SqlConnection, R As DataRow)
+
         id = GlobalStaffing.Common.ConvertInteger(R("id"))
         CustomerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
         ScheduleID = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
@@ -70,7 +71,7 @@
             inv.Load(CN, externalPrivateInvoiceID, 0)
         End If
 
-        Details = R.GetChildRows("Details").Select(Function(x) New TransactionDetail(R("customerID"), Me.transactionSpeed, x)).ToList
+        Details = R.GetChildRows("Details").Select(Function(x) New TransactionDetail(R("customerID"), Me.transactionSpeed, x)).OrderBy(Function(x) x.id).ToList
     End Sub
 
     Public Property CustomerID As Integer
