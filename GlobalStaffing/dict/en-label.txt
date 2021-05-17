@@ -480,7 +480,6 @@ Internal Transfer	Internal Transfer
 Transferring Reserve	Transferring Reserve
 Internal Ledger sync	Internal Ledger sync
 Transferring to Wallet	Transferring to Wallet
-Preparing Reserve	Preparing Reserve
 Confirming Transfer	Confirming Transfer
 Transferring to Exchange	Transferring to Exchange
 Exchanging	Exchanging
