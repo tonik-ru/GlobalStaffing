@@ -131,7 +131,7 @@ Public Class WalletPoolMgr
         Dim output As WalletBasket = Nothing
 
         Select Case CoinCode.ToLower
-            Case "eth", "usdc", "usdt"
+            Case "eth", "usdc", "usdt", "bbeth", "bbusdc", "bbusdt"
                 CoinCode = "eth"
             Case "btc"
                 CoinCode = "btc"

@@ -2984,6 +2984,14 @@ Public Class SessionBasket
                     output = New DataItem With {.ID = ID, .Value = "15", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Preparing Transfer")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.ReadyForWalletTransfer
                     output = New DataItem With {.ID = ID, .Value = "20", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Transferring to Wallet")}
+                Case GlobalStaffingCrypto.ExchangeTaskState.PrepareReserve
+                    output = New DataItem With {.ID = ID, .Value = "25", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Preparing Reserve")}
+                Case GlobalStaffingCrypto.ExchangeTaskState.TransferingBB
+                    output = New DataItem With {.ID = ID, .Value = "26", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Internal Transfer")}
+                Case GlobalStaffingCrypto.ExchangeTaskState.TransferingReserve
+                    output = New DataItem With {.ID = ID, .Value = "27", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Transferring Reserve")}
+                Case GlobalStaffingCrypto.ExchangeTaskState.BurnBB
+                    output = New DataItem With {.ID = ID, .Value = "28", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Internal Ledger sync")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWallet
                     output = New DataItem With {.ID = ID, .Value = "30", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Confirming Transfer")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWalletNetConfirmed
