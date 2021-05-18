@@ -115,9 +115,9 @@ Public Class EthBase
         End Try
     End Function
 
-    Public Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
+    Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
         If coin.CoinCode.ToLower = "btc" Then Return 0
-        If String.IsNullOrEmpty(txID) Then Return 0
+        If String.IsNullOrEmpty(TE.TxID) Then Return 0
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Dim T As TransactionReceipt
 
@@ -126,12 +126,20 @@ Public Class EthBase
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             web3.Eth.Transactions.SetDefaultBlock(BlockParameter.CreatePending())
-            T = Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
+            T = Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(TE.TxID).ConfigureAwait(False)
         Finally
             NodeAccessLimit.Release(1)
         End Try
         'Dim T = Await web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txID).ConfigureAwait(False)
-        'TODO find the way to check if transaction is still pending or does not exists at all. For now return "Processing"
+        If T Is Nothing AndAlso Not String.IsNullOrEmpty(TE.RawTx) AndAlso Not String.IsNullOrEmpty(pk) Then
+            Try
+                Dim teNew = Await SendTransaction(pk, TE).ConfigureAwait(False)
+                If teNew.TxID = TE.TxID Then Return 4
+            Catch ex As Exception
+                'TODO check if we need some details about the error
+                Return 3 ' Cancelled
+            End Try
+        End If
         If T Is Nothing Then Return 4 ' Processing
         If T.Status.Value.IsZero Then Return 3 ' Cancelled
         If T.BlockNumber.Value.IsZero Then Return 4 ' Processing

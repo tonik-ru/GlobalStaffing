@@ -1,5 +1,6 @@
 ﻿
 Imports System.Data.SqlClient
+Imports GlobalStaffingCrypto
 
 <WorkingPeriod(30.0)>
 Public Class AgreementHandler
@@ -25,7 +26,8 @@ Public Class AgreementHandler
                         If Service1.isPaused(CustomerID) Then Return
                         currentRow = R
                         If GlobalStaffing.Common.ConvertInteger(R("source")) = 3 Then 'from Wallet
-                            Dim newConfirmStatus As Integer = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(R("entryWalletTxID").ToString, toCoin, 12).ConfigureAwait(False)
+                            Dim TE As New TransferEvent(toCoin, R("entryWalletTxID").ToString)
+                            Dim newConfirmStatus As Integer = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, Nothing, toCoin, 12).ConfigureAwait(False)
                             If newConfirmStatus = 2 Then 'complete
                                 pList.Clear()
                                 pList.Add(New SqlParameter("@id", R("id")))

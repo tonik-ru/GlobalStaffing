@@ -14,7 +14,8 @@ Public Class AdjustTransactionHandler
             Dim used As New HashSet(Of String)
             Dim list = details.Where(Function(x) x.dt.AddMinutes(2) < Now AndAlso x.customerID > 0 AndAlso Not x.Status.HasValue AndAlso String.IsNullOrEmpty(x.privateKeyID) = False).OrderBy(Function(x) x.dt).ToList
             For Each D In list
-                If D.fromCoinCode.ToLower <> "btc" Then
+                Dim fromCoin As GlobalStaffingCrypto.CryptoCoin = CoinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = D.fromCoinCode.ToLower)
+                If fromCoin.isEthBlockchain Then ' skip for BTC and BB
                     If used.Contains(D.fromWallet.ToLower & "-" & D.nonce.ToString) Then
                         Continue For
                     End If

@@ -281,7 +281,7 @@ Public Class InterestWalletHandler
             Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.coinCode.ToLower)
             Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
             If T.typeID = eInvestTransactionType.Deposit Then
-                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
+                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(coin, T.txID), Nothing, coin, 2).ConfigureAwait(False)
                 If newConfirmStatus <> 4 Then
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -618,7 +618,7 @@ Public Class InterestWalletHandler
             Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.coinCode.ToLower)
             Dim api = New WyreApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey)
             If T.typeID = eInvestTransactionType.Deposit Then
-                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
+                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(coin, T.txID), Nothing, coin, 2).ConfigureAwait(False)
                 If newConfirmStatus <> 4 Then
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))

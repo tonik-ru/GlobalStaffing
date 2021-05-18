@@ -7,6 +7,7 @@ Imports NBitcoin.Protocol
 Imports NBitcoin.RPC
 Imports Nethereum.Hex.HexTypes
 Imports Newtonsoft.Json
+Imports Newtonsoft.Json.Linq
 
 Public Class Bitcoin
     Shared Property NodeUrl As String
@@ -199,15 +200,15 @@ Public Class Bitcoin
         Return TE
     End Function
 
-    Friend Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
+    Friend Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
         If coin.CoinCode.ToLower <> "btc" Then Return 0
-        If String.IsNullOrEmpty(txID) Then Return 0
+        If String.IsNullOrEmpty(TE.TxID) Then Return 0
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
         Try
             Dim tx As RawTransactionInfo
             Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
-                tx = Await client.GetRawTransactionInfoAsync(uint256.Parse(txID)).ConfigureAwait(False)
+                tx = Await client.GetRawTransactionInfoAsync(uint256.Parse(TE.TxID)).ConfigureAwait(False)
             Finally
                 NodeAccessLimit.Release(1)
             End Try
@@ -522,5 +523,130 @@ Public Class Bitcoin
 
     Public Shared Async Function GetLastBlockAsync() As Task(Of ULong)
         Return Await GetBlockCount().ConfigureAwait(False)
+    End Function
+
+    Shared lastBlockValue As ULong
+    Shared lastBlockDate As DateTime = DateTime.MinValue
+    Shared lastBlockLock As New SemaphoreSlim(1, 1)
+
+    Public Shared Async Function GetBitcoreLastBlockAsync() As Task(Of ULong)
+        Await lastBlockLock.WaitAsync.ConfigureAwait(False)
+        Try
+            If lastBlockDate.AddSeconds(5) > Now Then
+                Return lastBlockValue
+            End If
+        Finally
+            lastBlockLock.Release()
+        End Try
+
+        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            Dim wc As New WebClient
+
+            Dim data As String
+            data = Await wc.DownloadStringTaskAsync("http://144.168.49.242:3000/api/BTC/mainnet/block/tip").ConfigureAwait(False)
+
+            Dim jo As Newtonsoft.Json.Linq.JObject = Newtonsoft.Json.JsonConvert.DeserializeObject(data)
+            Dim retVal = jo("height").ToObject(Of ULong)
+
+            Await lastBlockLock.WaitAsync.ConfigureAwait(False)
+            Try
+                lastBlockValue = retVal
+                lastBlockDate = Now
+            Finally
+                lastBlockLock.Release()
+            End Try
+
+            Return retVal
+        Finally
+            NodeAccessLimit.Release(1)
+        End Try
+    End Function
+
+    Public Shared Async Function GetBitcoreBtcTransactions(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
+        If coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "btc") Is Nothing Then Return New List(Of TransferEvent)
+        Dim addresses = AddressList.ToList
+        Dim body = Newtonsoft.Json.JsonConvert.SerializeObject(New With {addresses})
+
+        'Dim coinContractAddress = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(Coin.ContractAddress)
+        Dim wc As New WebClient
+        Dim url As String
+        url = "http://144.168.49.242:3000/api/BTC/mainnet/address/transactions?fromBlock=" & startBlock.ToString & "&toBlock=" & endBlock.ToString()
+        Dim data As String
+        wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
+        data = Await wc.UploadStringTaskAsync(url, body).ConfigureAwait(False)
+
+        Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionX))()
+
+        Dim list As New List(Of TransferEvent)
+        'For Each T In trList
+        '    If T.AbiType?.Name = "approve" Then
+        '        Continue For
+        '    End If
+
+        '    If Not getIncoming AndAlso Not addresses.FirstOrDefault(Function(x) x.EnsureHexPrefix.ToLower = T.FromAddress.EnsureHexPrefix.ToLower) Is Nothing Then
+        '        'we don't need incoming and if FROM address doesn't contains in our address list this means this transaction was incoming and need to be filtered out
+        '        Continue For
+        '    End If
+        '    If Not getOutgoing AndAlso Not addresses.FirstOrDefault(Function(x) x.EnsureHexPrefix.ToLower = T.ToAddress.EnsureHexPrefix.ToLower) Is Nothing Then
+        '        'we don't need outgoing and if TO address doesn't contains in our address list this means this transaction was outgoing and need to be filtered out
+        '        Continue For
+        '    End If
+
+        '    Await Me.Log("GetAllTransactionsAsync").ConfigureAwait(False)
+
+        '    Dim rec = Await web3.Eth.Transactions.GetTransactionReceipt().SendRequestAsync(T.TxID).ConfigureAwait(False)
+        '    If rec.Status.Value.IsZero Then
+        '        Continue For
+        '    End If
+        '    Dim ev As New TransferEventDTO
+        '    Dim log As New FilterLog
+        '    ev.From = T.FromAddress.ToLower
+        '    Dim p = T.AbiType.Params.FirstOrDefault(Function(x) x.Name = "_to")
+        '    If p IsNot Nothing Then
+        '        ev.To = p.Value.ToLower
+        '    Else
+        '        'T.Data = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(T.Data))
+        '        'Dim func = BitConverter.ToInt32(T.Data.HexToByteArray(), 0)
+
+        '        If Not String.IsNullOrEmpty(T.AbiType.Name) AndAlso rec.Logs.Count > 0 Then
+        '            ev.To = rec.Logs(0)("topics").Last.ToString().HexToByteArray().Skip(12).Take(20).ToArray().ToHex(False).ToLower
+        '        Else
+        '            ev.To = T.ToAddress.ToLower
+        '        End If
+        '    End If
+
+        '    p = T.AbiType.Params.FirstOrDefault(Function(x) x.Name = "_value")
+        '    If p IsNot Nothing Then
+        '        ev.Value = BigInteger.Parse(p.Value)
+        '    Else
+        '        If Not String.IsNullOrEmpty(T.AbiType.Name) AndAlso rec.Logs.Count > 0 Then
+        '            ev.Value = rec.Logs(0)("data").ToString().HexToBigInteger(False)
+        '        Else
+        '            ev.Value = T.Value
+        '        End If
+        '    End If
+
+
+        '    log.Address = T.FromAddress.ToLower
+        '    log.BlockHash = T.BlockHash
+        '    log.BlockNumber = New HexBigInteger(T.BlockHeight)
+        '    log.Data = T.Data
+        '    If rec.Logs.Count > 0 Then
+        '        log.LogIndex = rec.Logs(0)("logIndex").ToString().HexToBigInteger(False).ToHexBigInteger
+        '        log.Removed = Boolean.Parse(rec.Logs(0)("removed").ToString())
+        '    Else
+        '        log.LogIndex = New HexBigInteger(0)
+        '        log.Removed = False
+        '    End If
+
+        '    log.TransactionHash = T.TxID
+        '    log.TransactionIndex = New HexBigInteger(0)
+        '    log.Type = ""
+        '    Dim item As New EventLog(Of TransferEventDTO)(ev, log)
+        '    list.Add(item)
+        'Next
+        Return list
+
     End Function
 End Class

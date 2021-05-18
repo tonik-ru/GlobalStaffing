@@ -216,7 +216,7 @@ Public Class DepositScheduleHandler
                         Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromApp.bankName}) not found for deposit schedule {S.ID.ToString()}")
                         Return
                     End If
-                    newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.fromTransactionID, coin, 12).ConfigureAwait(False)
+                    newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(coin, T.fromTransactionID), Nothing, coin, 12).ConfigureAwait(False)
                 End If
                 pList.Add(New SqlParameter("@id", T.ID))
                 pList.Add(New SqlParameter("@confirmDate", Now))

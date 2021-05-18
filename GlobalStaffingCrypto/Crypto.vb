@@ -239,13 +239,13 @@ Public Class Crypto
         Return Nothing
     End Function
 
-    Public Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7) As Task(Of Integer)
+    Public Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7) As Task(Of Integer)
         If coin.isBtcBlockchain Then
-            Return Await Bitcoin.GetTransactionStatusAsync(txID, coin, ConfirmationsNeeded).ConfigureAwait(False)
+            Return Await Bitcoin.GetTransactionStatusAsync(TE, pk, coin, ConfirmationsNeeded).ConfigureAwait(False)
         ElseIf coin.isbbEthBlockchain Then
-            Return Await bbEth.GetTransactionStatusAsync(txID, coin, 0).ConfigureAwait(False)
+            Return Await bbEth.GetTransactionStatusAsync(TE, pk, coin, 0).ConfigureAwait(False)
         Else
-            Return Await Eth.GetTransactionStatusAsync(txID, coin, ConfirmationsNeeded).ConfigureAwait(False)
+            Return Await Eth.GetTransactionStatusAsync(TE, pk, coin, ConfirmationsNeeded).ConfigureAwait(False)
         End If
         Return Nothing
     End Function

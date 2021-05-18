@@ -141,7 +141,7 @@ Public Class BBTransactionProcessor
             End If
         ElseIf rtList.Count = 1 Then
             ' wait BB sequеnce step (4)
-            Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, bbCoin, 0).ConfigureAwait(False)
+            Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(bbCoin, T.txID), Nothing, bbCoin, 0).ConfigureAwait(False)
             If Status = eTransactionStatus.Complete Then
                 If RT.confirmStatus = eTransactionStatus.Pending Then
 
@@ -208,8 +208,16 @@ Public Class BBTransactionProcessor
                         Throw New Exception("Cannot find reserve wallet tID:" & T.id)
                     End If
                 ElseIf RT.confirmStatus = eTransactionStatus.Processing OrElse RT.confirmStatus = eTransactionStatus.Complete Then
+
+                    Dim details = T.Details.LastOrDefault()
+                    Dim TE As New TransferEvent(rCoin, If(details IsNot Nothing, details.txID, RT.txID)) With {.RawTx = details?.rawTx}
+                    Dim pk As String = Nothing
+                    If Not String.IsNullOrEmpty(details?.privateKeyID) Then
+                        pk = Await Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
+                    End If
+
                     ' wait reserve sequеnce step (6)
-                    Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(RT.txID, rCoin).ConfigureAwait(False)
+                    Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin).ConfigureAwait(False)
                     If Status = eTransactionStatus.Complete Then
                         If RT.burnTaskID = 0 Then
                             ' burn BB sequence step(7)
