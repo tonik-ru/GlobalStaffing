@@ -5,6 +5,7 @@ Imports VaultClient
 Public Class WalletPoolMgr
     Private Shared sharedLock As New Object
     Public Const CacheName As String = "globalStaffing"
+    Public Const CacheNameBB As String = "globalStaffingBBwallet"
 
     Public Const minWallets As Integer = 120
     Public Const minAge As Integer = 5400 ' 90 min
@@ -196,5 +197,85 @@ Public Class WalletPoolMgr
             Dim T As Threading.Tasks.Task = Threading.Tasks.Task.Run(Function() PrepareWalletsAsync(CoinCode))
             Return output
         End If
+    End Function
+
+
+    Public Shared Async Function bbWallet(walletAddress As String) As Threading.Tasks.Task(Of BBwallet)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim key As String = "bbWallets"
+
+        Dim dict = TryCast(cache.Retrieve(key, False), Dictionary(Of String, BBwallet))
+        If dict Is Nothing Then
+            Dim doPoll As Boolean = False
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@bbLookup", 1))
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Dim DT As DataTable
+                    Using CN
+                        DT = Await DB.ExecuteDTAsync(CN, "spGetCustomerApps", params.ToArray).ConfigureAwait(False)
+                    End Using
+
+                    dict = DT.Select.ToDictionary(Function(r) r("bankName").ToString.ToLower,
+                                                  Function(r)
+                                                      Return New BBwallet With {
+                                                          .AppID = r("id"),
+                                                          .CustomerID = r("customerID"),
+                                                          .Address = r("bankID").ToString,
+                                                          .SecretKeyID = r("secretKeyID").ToString,
+                                                          .CoinCode = r("bankName").ToString,
+                                                          .BBaddress = r("bbWallet").ToString,
+                                                          .BBsecretKeyID = r("bbSecretKeyID").ToString
+                                                      }
+                                                  End Function)
+
+                    cache.Insert(key, dict, New CreatePolicy(60, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                doPoll = True
+            Catch ex As Exception
+                Throw New Exception("Error getting bbWallet: " & walletAddress, ex)
+            End Try
+            If doPoll Then dict = TryCast(PollForCachedObj(key), Dictionary(Of String, BBwallet))
+        End If
+
+        Dim out As BBwallet = Nothing
+        dict.TryGetValue(walletAddress.ToLower, out)
+
+        Return out
+    End Function
+    Public Shared Sub bbWalletReset()
+        Dim key As String = "bbWallets"
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        cache.Remove(key)
+    End Sub
+
+
+    Public Shared Function PollForCachedObj(key As String) As Object
+        Const POLLING_ATTEMPTS As Integer = 300
+        Const SLEEP_INTERVAL_MS As Integer = 100
+
+        Dim obj As Object = Nothing
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+        For i As Integer = 0 To POLLING_ATTEMPTS
+            System.Threading.Thread.Sleep(SLEEP_INTERVAL_MS)
+            obj = cache.Retrieve(key, False)
+            If obj IsNot Nothing Then
+                Return obj
+            End If
+        Next
+
+        'Log(Store, "Object Poll Failed. Key:   " & key)
+
+        Return Nothing
     End Function
 End Class

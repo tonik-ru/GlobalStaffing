@@ -90,6 +90,7 @@
   <ItemGroup>
     <Compile Include="BalanceTracker.vb" />
     <Compile Include="BalanceTrackerEntry.vb" />
+    <Compile Include="BBwallet.vb" />
     <Compile Include="Common.vb" />
     <Compile Include="CustomerAccount.vb" />
     <Compile Include="CustomerApp.vb" />

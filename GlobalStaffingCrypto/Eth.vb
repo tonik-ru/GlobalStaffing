@@ -92,6 +92,7 @@ Public Class EthBase
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
+            Debug.Print(incomingAddress & " " & coin.CoinCode)
             If coin.CoinCode.ToLower = "eth" Then
                 result = (Await web3.Eth.GetBalance.SendRequestAsync(incomingAddress).ConfigureAwait(False)).Value
             Else

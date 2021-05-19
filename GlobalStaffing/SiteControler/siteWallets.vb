@@ -265,8 +265,8 @@ Public Class siteWallets
         sendAmount &= "<input type='hidden' name='hSendType' id='hSendType' value='1' onchange=""tc('sendamounttype', 'switch')""/>
         <input type='hidden' name='hFeeType' id='hFeeType' value='' />"
         ' 1 = sending 2 = receiving
-        For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In ActiveCustomer.Coins
-            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & C.Value.RoundingDigits & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & C.Key & "</a>"
+        For Each C As GlobalStaffingCrypto.CryptoCoin In ActiveCustomer.PublicCoins
+            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.CoinCode & "' data-assetType='crypto' data-decimals='" & C.RoundingDigits & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & C.CoinCode & "</a>"
         Next
         dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & ActiveCustomer.fiatCode & "' data-assetType='fiat' data-decimals='" & CryptoCoin.RoundingDigits(ActiveCustomer.fiatCode) & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & ActiveCustomer.fiatCode & "</a>"
         dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-update2='CoinCurrency' data-open-pos='left middle' data-selectclose>
@@ -545,6 +545,10 @@ Public Class siteWallets
             ElseIf ReqParams("hProfileID") <> "" Then 'coming from quickpay
                 Dim pR As DataRow = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
                 WalletTo = New Account With {.CoinCode = pR("toCoinCode")}
+                If pR("preferredNetwork").ToString = "BB" Then
+                    WalletTo.bbWallet = "bb wallet"
+                    WalletTo.CoinCode = "BB" & WalletTo.CoinCode
+                End If
             End If
 
             If ReqParams("cboFrom") <> "" Then
@@ -553,11 +557,11 @@ Public Class siteWallets
                 WalletFrom = ActiveCustomer.EntryWallet
             End If
 
-            Dim CoinFrom = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode OrElse (x.Key = "USDC" AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletFrom.CoinCode.Length > 6)).Value
-
+            Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode OrElse (x.Key = "USDC" AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletFrom.CoinCode.Length > 6)).Value
             Dim coinCode As String = If(WalletTo.CoinCode = "USD" OrElse WalletTo.CoinCode = "", "USDC", WalletTo.CoinCode)  'needed for debit Visa card, as its USD
-            Dim CoinTo = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = coinCode).Value
-            Dim CoinCurrency = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
+            Dim CoinTo = ActiveCustomer.Coin(coinCode)
+
+            Dim CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"))
             If CoinCurrency Is Nothing Then
                 CoinCurrency = New CryptoCoin With {.CoinCode = ReqParams("cboCurrency")}
             End If
@@ -670,7 +674,7 @@ Public Class siteWallets
 
                                 Dim privateKey = vault.GetString(0, New VaultClient.StorageKey(WalletFrom.PrivateKeyID))
 
-                                Dim Coin = SessionBasket.Visitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
+                                Dim Coin = SessionBasket.Visitor.ActiveCustomer.Coin(WalletFrom.CoinCode)
                                 Dim gas = CDec(GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(privateKey, WalletTo.Address, Coin, amount * CDec(Math.Pow(10, Coin.Decimals)), maxGasSpeed).GetAwaiter.GetResult)
                                 If Coin.isBtcBlockchain Then
                                     amount -= gas * 1.1 / CDec(Math.Pow(10, Coin.Decimals))
@@ -809,7 +813,7 @@ Public Class siteWallets
         For Each X As Account In ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
                 Dim coinCode As String
-                If ActiveCustomer.Coins.Exists(Function(z) String.Compare(z.Key, X.CoinCode, True) = 0) Then
+                If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, X.CoinCode, True) = 0) Then
                     coinCode = X.CoinCode
                 Else
                     coinCode = "USDC" 'might contain bank name for exchanges
@@ -846,7 +850,7 @@ Public Class siteWallets
         For Each X As Account In ActiveCustomer.Accounts
             If X.IsTransferAllowed OrElse X.Type = eAccountType.StorageWallet Then
                 Dim coinCode As String
-                If ActiveCustomer.Coins.Exists(Function(z) String.Compare(z.Key, X.CoinCode, True) = 0) Then
+                If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, X.CoinCode, True) = 0) Then
                     coinCode = X.CoinCode
                 Else
                     coinCode = "USDC" 'might have bank name for exchanges
@@ -885,8 +889,8 @@ Public Class siteWallets
         sendAmount &= "<input type='hidden' name='hSendType' id='hSendType' value='1' onchange=""tc('sendamounttype', 'switch')""/>
                     <input type='hidden' name='hFeeType' id='hFeeType' value='' />"
         ' 1 = sending 2 = receiving
-        For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In ActiveCustomer.Coins
-            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & C.Value.RoundingDigits & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & C.Key & "</a>"
+        For Each C As GlobalStaffingCrypto.CryptoCoin In ActiveCustomer.PublicCoins
+            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.CoinCode & "' data-assetType='crypto' data-decimals='" & C.RoundingDigits & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & C.CoinCode & "</a>"
         Next
         dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & ActiveCustomer.fiatCode & "' data-assetType='fiat' data-decimals='" & CryptoCoin.RoundingDigits(ActiveCustomer.fiatCode) & "' onclick='tc(""transferfunds"", ""switch"", this)'>" & ActiveCustomer.fiatCode & "</a>"
         dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-update2='CoinCurrency' data-open-pos='left middle' data-selectclose>
@@ -1016,7 +1020,7 @@ Public Class siteWallets
 
             Dim CoinCurrency As CryptoCoin = Nothing
             Try
-                CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
+                CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(ReqParams("cboCurrency"))
             Catch
             End Try
 
@@ -1080,7 +1084,7 @@ Public Class siteWallets
                 End If
 
                 If WalletFrom.CoinCode.ToLower = "btc" AndAlso prefill >= 0 Then
-                    Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "BTC").Value
+                    Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin("BTC")
                     Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C)).GetAwaiter.GetResult())
                     Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                     Dim neededAmount As Decimal
@@ -1178,7 +1182,7 @@ Public Class siteWallets
                 fromCoin = WalletFrom.CoinCode
             End If
 
-            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
+            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(ReqParams("cboCurrency"))
             Dim fiatAmount As Decimal
             Dim amount As Decimal = Val(ReqParams("txtAmount"))
             If CoinCurrency.CoinCode = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode Then
@@ -1270,7 +1274,7 @@ Public Class siteWallets
 
                             Dim privateKey = vault.GetString(0, New VaultClient.StorageKey(WalletFrom.PrivateKeyID))
 
-                            Dim Coin = SessionBasket.Visitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
+                            Dim Coin = SessionBasket.Visitor.ActiveCustomer.Coin(WalletFrom.CoinCode)
                             Dim gas = CDec(GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(privateKey, toAddress, Coin, convertedAmount * CDec(Math.Pow(10, Coin.Decimals)), maxGasSpeed).GetAwaiter.GetResult)
                             If Coin.isBtcBlockchain Then
                                 convertedAmount -= gas / CDec(Math.Pow(10, Coin.Decimals))

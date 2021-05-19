@@ -240,6 +240,9 @@ Public Class Form1
             Report(CustomerID & ": " & GlobalStaffing.Common.ConvertString(R("name")))
             Dim profileID As Integer = 0
             For Each W In wList
+                If W.address = "" Then
+                    Continue For
+                End If
                 'wallets loop
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@cid", CustomerID))
@@ -250,7 +253,18 @@ Public Class Form1
                 Dim dbAmount As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin")) + GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoinPending"))
 
                 Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
-                Dim bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                Dim bcAmount As Decimal
+                For i = 1 To 5
+                    Try
+                        bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                        Exit For
+                    Catch ex As Exception
+                        If i = 5 Then
+                            Throw
+                        End If
+                    End Try
+                Next
+
                 If coin.isStableCoin Then
                     bcAmount = Math.Round(bcAmount, 2)
                 End If
