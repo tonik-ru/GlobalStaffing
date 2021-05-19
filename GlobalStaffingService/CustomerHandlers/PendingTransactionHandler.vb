@@ -1335,6 +1335,9 @@ Public Class PendingTransactionHandler
                 Dim coin = (Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)).FirstOrDefault(Function(x) x.CoinCode.ToLower = detail.fromCoinCode.ToLower)
 
                 Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(detail.txID, coin).ConfigureAwait(False)
+                If details Is Nothing Then
+                    Return
+                End If
                 Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", detail.FiatCode, details.gasUsedEth).ConfigureAwait(False)
 
                 pDetail.Add(New SqlParameter("@gasUsed", details.gasUsedEth))
@@ -2080,7 +2083,7 @@ Public Class PendingTransactionHandler
                             taskDestination = ExchangeService.TaskDestination.Exchange2
                         End If
 
-                        Dim balanceEnough = (CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromWallet.address, fromCoin).ConfigureAwait(False)) >= fromAmount)
+                        Dim balanceEnough = (fromWallet Is Nothing OrElse (CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromWallet.address, fromCoin).ConfigureAwait(False)) >= fromAmount))
 
                         If SessionBasket.TransactionCancelPending(T.id) OrElse Not balanceEnough Then
                             Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)

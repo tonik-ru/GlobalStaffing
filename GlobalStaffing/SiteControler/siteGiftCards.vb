@@ -70,10 +70,10 @@ Public Class siteGiftCards
 
         Dim dd As String = ""
         Dim fromCurrency As String = "USDC"
-        For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+        For Each C As GlobalStaffingCrypto.CryptoCoin In SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins
             'allow only USDC for now...
-            If C.Key = "USDC" Then
-                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & C.Value.RoundingDigits & "' onclick='tc(""giftcard"", ""switch"", this)'>" & C.Key & "</a>"
+            If C.CoinCode = "USDC" Then
+                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.CoinCode & "' data-assetType='crypto' data-decimals='" & C.RoundingDigits & "' onclick='tc(""giftcard"", ""switch"", this)'>" & C.CoinCode & "</a>"
                 Exit For
             End If
         Next
@@ -417,11 +417,11 @@ Public Class siteGiftCards
             WalletFrom = ActiveCustomer.EntryWallet
         End If
 
-        Dim CoinFrom = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
+        Dim CoinFrom = ActiveCustomer.Coin(WalletFrom.CoinCode)
 
-        Dim CoinTo = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
+        Dim CoinTo = ActiveCustomer.Coin("USDC")
 
-        Dim CoinCurrency = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
+        Dim CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"))
         If CoinCurrency Is Nothing Then
             CoinCurrency = New CryptoCoin With {.CoinCode = ReqParams("cboCurrency")}
         End If
@@ -1037,8 +1037,8 @@ Public Class siteGiftCards
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' class='form-control' onchange='profilesEditXtra()'><option value=''>Select One</option>")
-        For Each coin As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-            html.Append("<option value='" & coin.Key & "' " & If(R("toCoinCode").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
+        For Each coin As GlobalStaffingCrypto.CryptoCoin In SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins
+            html.Append("<option value='" & coin.CoinCode & "' " & If(R("toCoinCode").ToString = coin.CoinCode, " selected='selected' ", "") & ">" & coin.CoinCode & "</Option>")
         Next
         html.Append("</select></div></div>")
 

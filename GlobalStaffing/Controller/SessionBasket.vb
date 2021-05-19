@@ -1139,7 +1139,7 @@ Public Class SessionBasket
                     balance.Add(New DataItem With {.ID = "wallet", .Value = 0, .Value2 = pending})
 
 
-                    Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
+                    Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = "USDC").Value
                     For Each W As Account In CurrentVisitor()?.ActiveCustomer?.Accounts
                         If W.Type <> eAccountType.IncomeWallet Then
                             Continue For
@@ -2205,21 +2205,21 @@ Public Class SessionBasket
         Dim fromApp As DataRow = Nothing
 
         If InputCoin.isbbEthBlockchain Then
-            Dim coin = CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Value.bbCoinCode.ToLower = InputCoin.CoinCode.ToLower).Value
+            Dim coin = CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.bbCoinCode.ToLower = InputCoin.CoinCode.ToLower).Value
             If coin IsNot Nothing Then
                 InputCoin = coin
             End If
         End If
 
         If OutputCoin.isbbEthBlockchain Then
-            Dim coin = CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Value.bbCoinCode.ToLower = OutputCoin.CoinCode.ToLower).Value
+            Dim coin = CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.bbCoinCode.ToLower = OutputCoin.CoinCode.ToLower).Value
             If coin IsNot Nothing Then
                 OutputCoin = coin
             End If
         End If
 
         If OutputAmountCurrency.isbbEthBlockchain Then
-            Dim coin = CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Value.bbCoinCode.ToLower = OutputAmountCurrency.CoinCode.ToLower).Value
+            Dim coin = CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.bbCoinCode.ToLower = OutputAmountCurrency.CoinCode.ToLower).Value
             If coin IsNot Nothing Then
                 OutputAmountCurrency = coin
             End If
@@ -2660,6 +2660,7 @@ Public Class SessionBasket
                                                      )
 
                             List = res.Networks.Select(Function(x) New DataItem With {.ID = x.Network, .Value = x.Title, .Value2 = x.AddressRegex, .Value3 = x.IsDefault}).ToList
+                            'List.Insert(0, New DataItem With {.ID = "BB", .Value = "BB", .Value2 = "^(0x)[0-9A-Fa-f]{40}$", .Value3 = "True"})
 
                     End Select
 

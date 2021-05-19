@@ -496,7 +496,7 @@ Public Class siteTransfer
         Dim Profile As DestinationProfile = New DestinationProfile(profileRow)
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim toAddress As String = ""
-        Dim CoinCurrency = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
+        Dim CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"))
         Dim toCoin As String = profileRow("toCoinCode").ToString
         Dim enteredAmount As Decimal = Val(ReqParams("txtAmount"))
         Dim fees As Decimal = Val(ReqParams(FindKey("hFee")))
@@ -616,7 +616,7 @@ Public Class siteTransfer
             End If
 
             If WalletFrom.CoinCode.ToLower = "btc" Then
-                Dim C = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "BTC").Value
+                Dim C = ActiveCustomer.Coin("BTC")
                 Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C)).GetAwaiter.GetResult())
                 Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                 Dim neededAmount As Decimal
@@ -770,7 +770,7 @@ Public Class siteTransfer
 
                             Dim privateKey = vault.GetString(0, New VaultClient.StorageKey(WalletFrom.PrivateKeyID))
 
-                            Dim Coin = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
+                            Dim Coin = ActiveCustomer.Coin(WalletFrom.CoinCode)
                             Dim gas = CDec(GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(privateKey, toAddress, Coin, convertedAmount * CDec(Math.Pow(10, Coin.Decimals)), maxGasSpeed).GetAwaiter.GetResult)
                             If Coin.isBtcBlockchain Then
                                 convertedAmount -= gas * 1.1 / CDec(Math.Pow(10, Coin.Decimals))
@@ -980,7 +980,7 @@ Public Class siteTransfer
         Else
             output.Amount = info.Price
             output.Asset = info.Asset
-            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
+            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(ReqParams("cboCurrency"))
             Dim usdcAmount As Decimal
             If CoinCurrency.CoinCode = "USDC" Then
                 usdcAmount = output.Amount
@@ -1050,7 +1050,7 @@ Public Class siteTransfer
         Else
             WalletFrom = ActiveCustomer.EntryWallet
         End If
-        Dim CoinFrom = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode OrElse (x.Key = "USDC" AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletFrom.CoinCode.Length > 6)).Value
+        Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode OrElse (x.Key = "USDC" AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletFrom.CoinCode.Length > 6)).Value
         Dim CoinTo As GlobalStaffingCrypto.CryptoCoin
         Dim CoinCurrency As GlobalStaffingCrypto.CryptoCoin
         Dim Profile As DataRow = Nothing
@@ -1062,17 +1062,17 @@ Public Class siteTransfer
         End If
 
         If ReqParams("cboCurrency") <> "" Then
-            CoinCurrency = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
+            CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"))
 
             If Profile Is Nothing Then
                 CoinTo = CoinCurrency
             ElseIf {"GBP", "EUR"}.Contains(Profile("toCoinCode").ToUpper) Then
                 CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile("toCoinCode").ToUpper, .Decimals = 0, .ContractAddress = ""}
             Else
-                CoinTo = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile("toCoinCode")).Value
+                CoinTo = ActiveCustomer.Coin(Profile("toCoinCode"))
             End If
         Else
-            CoinTo = ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile("toCoinCode")).Value
+            CoinTo = ActiveCustomer.Coin(Profile("toCoinCode"))
             CoinCurrency = CoinFrom
         End If
 
@@ -1349,7 +1349,7 @@ Public Class siteTransfer
             dd = ""
         Else
             Dim cCoinCode = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode
-            For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Where(Function(x) x.Key = cCoinCode OrElse x.Key = Profile.toCoinCode)
+            For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Where(Function(x) x.Key = cCoinCode OrElse x.Key = Profile.toCoinCode)
                 dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & C.Value.RoundingDigits & "' onclick=""estimateTotal('switch', this)"">" & C.Key & "</a>"
             Next
             dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
@@ -1367,7 +1367,7 @@ Public Class siteTransfer
             coinCode = "USDC"
             coinCodeDigits = 2
         Else
-            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile.toCoinCode).Value
+            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(Profile.toCoinCode)
             coinCode = Profile.toCoinCode
             coinCodeDigits = coin.RoundingDigits
         End If
@@ -1493,7 +1493,7 @@ Public Class siteTransfer
                 End If
                 If X.IsTransferAllowed Then
                     Dim cc As String
-                    If SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Exists(Function(z) String.Compare(z.Key, X.CoinCode, True) = 0) Then
+                    If SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, X.CoinCode, True) = 0) Then
                         cc = X.CoinCode
                     Else
                         cc = "USDC" 'might have bank name for exchanges
@@ -1550,8 +1550,8 @@ Public Class siteTransfer
             ' 1 = sending 2 = receiving
 
             dd = ""
-            For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-assetType='crypto' data-decimals='" & C.Value.RoundingDigits & "' onclick='tc(""paybill"", ""switch"", this)'>" & C.Key & "</a>"
+            For Each C As GlobalStaffingCrypto.CryptoCoin In SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins
+                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.CoinCode & "' data-assetType='crypto' data-decimals='" & C.RoundingDigits & "' onclick='tc(""paybill"", ""switch"", this)'>" & C.CoinCode & "</a>"
             Next
             dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "' data-assetType='fiat' data-decimals='" & CryptoCoin.RoundingDigits(SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode) & "' onclick='tc(""paybill"", ""switch"", this)'>" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "</a>"
             dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-update2='CoinCurrency' data-open-pos='left middle' data-selectclose>

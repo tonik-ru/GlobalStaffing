@@ -55,7 +55,7 @@ Public Class Customer
 
     Public Property Permission As UserPermission
     Public Property PreferedCustomer As Boolean
-    Public Property Coins As List(Of KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin))
+    Public Property AllCoins As List(Of KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin))
     Public Property Accounts As List(Of Account)
     Public Property HasPublicInvoice As Boolean
     Public Property HistoryDays As Integer
@@ -169,7 +169,7 @@ Public Class Customer
             .ExchangeSecretKeyIDA = R.Item("exchangeSecretKeyIDA").ToString
             .ExchangeProxyA = R.Item("exchangeProxyA").ToString
             .OutgoingAgreements = Common.ConvertBoolean(R("outgoingAgreements"))
-            .Coins = New List(Of KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin))
+            .AllCoins = New List(Of KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin))
             .HasPublicInvoice = Common.ConvertBoolean(R("publicInvoice"))
             .MasterUserID = Common.ConvertInteger(R("masterUserID"))
             .MasterUserBlock = Common.ConvertInteger(R("masterUserBlock"))
@@ -206,8 +206,14 @@ Public Class Customer
 
             If coinsRows IsNot Nothing Then
                 For Each rr As DataRow In coinsRows
-                    Me.Coins.Add(New KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin)(rr("coinCode").ToString,
-                    New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = rr("coinCode").ToString.ToUpper, .Decimals = Val(rr("decimals").ToString), .ContractAddress = rr("contractAddress").ToString, .bbCoinCode = GlobalStaffing.Common.ConvertString(rr("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(rr("bbContractAddress")), .isBBNetwork = rr("coinCode").ToString().ToLower().StartsWith("bb")}))
+                    Me.AllCoins.Add(New KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin)(rr("coinCode").ToString,
+                    New GlobalStaffingCrypto.CryptoCoin With {
+                                .CoinCode = rr("coinCode").ToString.ToUpper,
+                                .Decimals = Val(rr("decimals").ToString),
+                                .ContractAddress = rr("contractAddress").ToString,
+                                .bbCoinCode = GlobalStaffing.Common.ConvertString(rr("bbCoinCode")),
+                                .bbContractAddress = GlobalStaffing.Common.ConvertString(rr("bbContractAddress")),
+                                .isBBNetwork = rr("coinCode").ToString().ToLower().StartsWith("bb")}))
                 Next
             End If
 
@@ -238,7 +244,9 @@ Public Class Customer
                         .CheckBalance = Common.ConvertBoolean(rr("checkBalance")),
                         .BalanceLastCheckDt = Common.ConvertDate(rr("balanceLastCheckDt")),
                         .BalanceLastError = rr("balanceLastError").ToString,
-                        .DisplayOrder = Common.ConvertInteger(rr("displayOrder"))
+                        .DisplayOrder = Common.ConvertInteger(rr("displayOrder")),
+                        .bbWallet = rr("bbWallet").ToString,
+                        .bbCoinCode = rr("bbCoinCode").ToString
                      })
                 Next
                 Me.Accounts.Sort()
@@ -278,13 +286,18 @@ Public Class Customer
 
     Public ReadOnly Property Coin As CryptoCoin
         Get
-            Return Coins.FirstOrDefault(Function(x) String.Compare(coinCode, x.Key, True) = 0).Value
+            Return AllCoins.FirstOrDefault(Function(x) String.Compare(coinCode, x.Key, True) = 0).Value
         End Get
     End Property
 
-    Public ReadOnly Property Coins(CoinCode As String) As CryptoCoin
+    Public ReadOnly Property Coin(CoinCode As String) As CryptoCoin
         Get
-            Return Me.Coins.FirstOrDefault(Function(x) String.Compare(CoinCode, x.Key, True) = 0).Value
+            Return AllCoins.FirstOrDefault(Function(x) String.Compare(CoinCode, x.Key, True) = 0).Value
+        End Get
+    End Property
+    Public ReadOnly Property PublicCoins As List(Of CryptoCoin)
+        Get
+            Return AllCoins.Where(Function(x) x.Value.isBBNetwork = False).Select(Function(x) x.Value).ToList
         End Get
     End Property
 

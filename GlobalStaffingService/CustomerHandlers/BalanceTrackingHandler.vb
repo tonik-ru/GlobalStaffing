@@ -280,10 +280,10 @@ Public Class BalanceTrackingHandler
             Dim walletTo As New Account With {.Type = W.typeID, .CoinCode = W.CoinCode, .AppID = W.appID}
 
             Dim Profile As DestinationProfile = New DestinationProfile(rows(0))
-            Dim CoinFrom = Customer.Coins.FirstOrDefault(Function(x) x.Key = walletFrom.CoinCode).Value
+            Dim CoinFrom = Customer.AllCoins.FirstOrDefault(Function(x) x.Key = walletFrom.CoinCode).Value
 
             Dim coinCode As String = If(walletTo.CoinCode = "USD" OrElse walletTo.CoinCode = "", "USDC", walletTo.CoinCode)  'needed for debit Visa card, as its USD
-            Dim CoinTo = Customer.Coins.FirstOrDefault(Function(x) x.Key = coinCode).Value
+            Dim CoinTo = Customer.AllCoins.FirstOrDefault(Function(x) x.Key = coinCode).Value
 
             Dim usdcAmount As Decimal = Amount
 

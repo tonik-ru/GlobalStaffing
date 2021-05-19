@@ -20,6 +20,8 @@ Public Class Account
     Public Property BalanceLastCheckDt As DateTime
     Public Property BalanceLastError As String
     Public Property DisplayOrder As Integer
+    Public Property bbWallet As String
+    Public Property bbCoinCode As String
 
     Public ReadOnly Property TypeName As String
         Get

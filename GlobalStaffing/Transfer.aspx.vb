@@ -81,9 +81,9 @@ Public Class Transfer
                 cboType.SelectedIndex = 0
 
                 Dim customerCoin As CryptoCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin
-                For Each Coin As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-                    cboFromCoin.Items.Add(New ListItem(Coin.Key, Coin.Key))
-                    If Coin.Value Is customerCoin Then
+                For Each Coin As GlobalStaffingCrypto.CryptoCoin In SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins
+                    cboFromCoin.Items.Add(New ListItem(Coin.CoinCode, Coin.CoinCode))
+                    If Coin Is customerCoin Then
                         cboFromCoin.SelectedIndex = cboFromCoin.Items.Count - 1
                     End If
                 Next
@@ -155,7 +155,7 @@ Public Class Transfer
                 End If
                 lnkWalletAddress.Visible = (lnkWalletAddress.HRef <> "")
 
-                Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins(pRow("toCoinCode"))
+                Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(pRow("toCoinCode"))
                 If coin.isFiat Then
                     hToPrice.Value = ""
                 Else

@@ -230,7 +230,11 @@ Public Class siteAccounts
             nakedName = R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID").ToString, 5)), "", " " & Right(R("bankID").ToString, 5))
             name = "<span class='dib dt_cl_name w_arch_incl p-r'>" & nakedName & "<a href='javascript:void(0)' onclick='showArchive(" & R("id") & ", """ & R("name").ToString & """)' class='dib dt_cl_name_a btn btn-default btn-xs minwa p-a' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Wallet Address Archive") & "'><svg class='icon-wallet-money svg-14'><use xlink:href='/Content/icons/icons.svg#icon-wallet-money'></use></svg></a></span>"
         End If
+        Dim network As String = ""
 
+        If R("bbWallet").ToString <> "" Then
+            network = "Powered by Blockchain Bank"
+        End If
 
         Dim cRelations As Integer = R.GetChildRows("Relation").Count
         Dim relationDisplay As String = "--"
@@ -251,7 +255,7 @@ Public Class siteAccounts
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ data-rowname=""" & R("name").ToString & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & name & "</td>" &
             "                <td class='nowrap'>" & R("bankName").ToString & "</td>" &
-            "                <td class='nowrap d-none d-lg-table-cell'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a></td>" &
+            "                <td class='nowrap d-none d-lg-table-cell'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a>" & network & "</td>" &
             "                <td class='nowrap d-none d-lg-table-cell text-center'>" &
                                     relationDisplay &
             "                <td Class=""action"">" &
@@ -739,11 +743,11 @@ Public Class siteAccounts
             Dim aCoin As String = "Select a Coin"
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Coin") & ":</label><div class='col-sm-9'>
             <select id='cboCoin' name='cboCoin' class='form-control d-none req' onchange='accountsEditProp(); profileNetworkGet(this)'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
-            For Each coin As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-                html.Append("<option value='" & coin.Key & "' " & If(newRow = False AndAlso R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
-                coins &= "<span class='gs_cm_item " & If(newRow = False AndAlso R("bankName").ToString = coin.Key, "active", "") & "' value='" & coin.Key & "' " & If(newRow = False AndAlso R("bankName").ToString = coin.Key, " selected='selected' ", "") & "> <span class='p-r' style='top:-2px;'><img style='width:21px; height:21px;' src='/Content/icons/crypto/" & coin.Key.ToLower & ".svg' /><span class='p-r ml-1' style='top:2px;'>" & coin.Key & "</span></span> </span>"
-                If newRow = False AndAlso R("bankName").ToString = coin.Key Then
-                    aCoin = coin.Key
+            For Each coin As GlobalStaffingCrypto.CryptoCoin In SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins
+                html.Append("<option value='" & coin.CoinCode & "' " & If(newRow = False AndAlso R("bankName").ToString = coin.CoinCode, " selected='selected' ", "") & ">" & coin.CoinCode & "</Option>")
+                coins &= "<span class='gs_cm_item " & If(newRow = False AndAlso R("bankName").ToString = coin.CoinCode, "active", "") & "' value='" & coin.CoinCode & "' " & If(newRow = False AndAlso R("bankName").ToString = coin.CoinCode, " selected='selected' ", "") & "> <span class='p-r' style='top:-2px;'><img style='width:21px; height:21px;' src='/Content/icons/crypto/" & coin.CoinCode.ToLower & ".svg' /><span class='p-r ml-1' style='top:2px;'>" & coin.CoinCode & "</span></span> </span>"
+                If newRow = False AndAlso R("bankName").ToString = coin.CoinCode Then
+                    aCoin = coin.CoinCode
                 End If
             Next
             html.Append("</select>")
@@ -1253,6 +1257,8 @@ Public Class siteAccounts
                     W.AppID = cboApp
                     W.CoinCode = rows(0)("bankName").ToString
                     W.PrivateKeyID = rows(0)("secretKeyID").ToString
+                    W.bbCoinCode = rows(0)("bbCoinCode").ToString
+                    W.bbWallet = rows(0)("bbWallet").ToString
                     If cboBank <> "" Then W.PlaidID = cboBank
                     exchangeID = Common.ConvertInteger(rows(0)("exchangeID"))
                 End If
@@ -1268,7 +1274,7 @@ Public Class siteAccounts
                 If newRecord Then
                     SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
                     If mode = "accountW" Then
-                        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = W.CoinCode).Value
+                        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.CoinCode)
                         Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.Address, C)).GetAwaiter.GetResult())
                         Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                         Dim fiatAmount As Decimal = CoinRates.GetAmountFromCoinAsync(W.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, coinAmount).GetAwaiter.GetResult
@@ -1338,6 +1344,9 @@ Public Class siteAccounts
         Dim groupID As Object = DBNull.Value
         Dim clearSecretKey As Boolean = False
 
+        Dim bbWalletAddress As String = ""
+        Dim bbWalletSecretKey As String = ""
+
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = ID = -1
         Dim balanceAdjustment As Boolean = False
@@ -1404,6 +1413,12 @@ Public Class siteAccounts
                             clearSecretKey = True
                         End If
                         balanceAdjustment = True
+                    End If
+
+                    If newRow AndAlso network = "BB" Then
+                        Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(cboCoin).GetAwaiter.GetResult
+                        bbWalletAddress = newWallet.Address
+                        bbWalletSecretKey = newWallet.EncodedKey
                     End If
                 End If
 
@@ -1512,8 +1527,12 @@ Public Class siteAccounts
 
                 params.Add(New SqlParameter("@ClearGas", cboClearGas))
                 params.Add(New SqlParameter("@UseIntermediate", cboUseIntermediate))
+
+                If bbWalletAddress <> "" Then params.Add(New SqlParameter("@bbwallet", bbWalletAddress))
+                If bbWalletSecretKey <> "" Then params.Add(New SqlParameter("@bbSecretKeyID", bbWalletSecretKey))
+
             ElseIf mode = "app" Then
-                params.Add(New SqlParameter("@tag", txtTag))
+                    params.Add(New SqlParameter("@tag", txtTag))
             End If
 
             If Val(cboProxy) > 0 Then params.Add(New SqlParameter("@ProxyID", Val(cboProxy)))
@@ -1527,7 +1546,7 @@ Public Class siteAccounts
             End If
 
             If balanceAdjustment Then
-                Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key.ToUpper = BankName.ToUpper).Value
+                Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(BankName.ToUpper)
                 Dim Amount = CDec(GlobalStaffingCrypto.Crypto.GetBalanceAsync(cboBank, coin).GetAwaiter.GetResult) / CDec(Math.Pow(10, coin.Decimals))
                 If coin.isStableCoin Then
                     Amount = Math.Round(Amount, 2)
