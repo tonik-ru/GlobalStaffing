@@ -22,6 +22,7 @@ Public Class Account
     Public Property DisplayOrder As Integer
     Public Property bbWallet As String
     Public Property bbCoinCode As String
+    Public Property secretKeyExposed As Boolean
 
     Public ReadOnly Property TypeName As String
         Get

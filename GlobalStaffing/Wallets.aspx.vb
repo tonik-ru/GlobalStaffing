@@ -206,6 +206,9 @@ Public Class Wallets
             Dim bbCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.bbCoinCode)
             coinText &= "<span class='dsh_coin'><span class='dsh_coin'><img src='/Content/icons/crypto/" & bbCoin.CoinCode.ToLower & ".svg'/>Powered by Blockchain</span>"
         End If
+        If W.secretKeyExposed Then
+            coinText &= "<span class='dsh_coin'>Private key exposed</span>"
+        End If
 
         If W.Type = eAccountType.Exchange Then
             walletIcon = "<svg class='icon-plug-app'><use xlink:href='/Content/icons/icons.svg#icon-plug-app'></use></svg>"

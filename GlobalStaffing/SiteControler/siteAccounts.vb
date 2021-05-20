@@ -235,6 +235,9 @@ Public Class siteAccounts
         If R("bbWallet").ToString <> "" Then
             network = "Powered by Blockchain Bank"
         End If
+        If R("secretKeyExposedDate").ToString <> "" Then
+            network = "Private key exposed"
+        End If
 
         Dim cRelations As Integer = R.GetChildRows("Relation").Count
         Dim relationDisplay As String = "--"
@@ -1350,6 +1353,7 @@ Public Class siteAccounts
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = ID = -1
         Dim balanceAdjustment As Boolean = False
+        Dim bbWallet As Boolean = False
 
         Dim BankName As String = ""
         If cboBank <> "" AndAlso cboBank.Contains("~") Then
@@ -1407,6 +1411,8 @@ Public Class siteAccounts
 
                         cboBank = newWallet.Address
                         txtSecretKey = newWallet.EncodedKey
+
+                        bbWallet = True
                     ElseIf cboBank.Length > 10 AndAlso newRow = True Then
                         cboBank = cboBank
                         If String.IsNullOrEmpty(txtSecretKey) = False Then
@@ -1415,7 +1421,7 @@ Public Class siteAccounts
                         balanceAdjustment = True
                     End If
 
-                    If newRow AndAlso network = "BB" Then
+                    If bbWallet Then
                         Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(cboCoin).GetAwaiter.GetResult
                         bbWalletAddress = newWallet.Address
                         bbWalletSecretKey = newWallet.EncodedKey
@@ -1530,6 +1536,12 @@ Public Class siteAccounts
 
                 If bbWalletAddress <> "" Then params.Add(New SqlParameter("@bbwallet", bbWalletAddress))
                 If bbWalletSecretKey <> "" Then params.Add(New SqlParameter("@bbSecretKeyID", bbWalletSecretKey))
+
+                If newRow And bbWalletAddress = "" Then
+                    params.Add(New SqlParameter("@secretKeyExposedDate", Now))
+                    params.Add(New SqlParameter("@secretKeyExposedBy", SessionBasket.CurrentVisitor.User.ID))
+                End If
+
 
             ElseIf mode = "app" Then
                     params.Add(New SqlParameter("@tag", txtTag))
@@ -1780,6 +1792,14 @@ Public Class siteAccounts
         params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
         DT = DB.ExecuteDT(CN, "spSaveEventLog", params.ToArray)
 
+        params.Clear()
+        params.Add(New SqlParameter("@id", ID))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@groupID", 0))
+        params.Add(New SqlParameter("@secretKeyExposedDate", Now))
+        params.Add(New SqlParameter("@secretKeyExposedBy", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+        DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(output)

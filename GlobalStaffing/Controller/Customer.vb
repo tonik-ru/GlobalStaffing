@@ -246,7 +246,8 @@ Public Class Customer
                         .BalanceLastError = rr("balanceLastError").ToString,
                         .DisplayOrder = Common.ConvertInteger(rr("displayOrder")),
                         .bbWallet = rr("bbWallet").ToString,
-                        .bbCoinCode = rr("bbCoinCode").ToString
+                        .bbCoinCode = rr("bbCoinCode").ToString,
+                        .secretKeyExposed = Common.ConvertDate(rr("secretKeyExposedDate")) > #1/1/2000#
                      })
                 Next
                 Me.Accounts.Sort()
