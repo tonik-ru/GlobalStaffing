@@ -202,8 +202,8 @@ Public Class Wallets
         Else
             coinText = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/> " & W.CoinCode & "</span>"
         End If
-        If W.bbWallet <> "" Then
-            Dim bbCoin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = W.bbCoinCode).Value
+        If W.IsBB Then
+            Dim bbCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.bbCoinCode)
             coinText &= "<span class='dsh_coin'><span class='dsh_coin'><img src='/Content/icons/crypto/" & bbCoin.CoinCode.ToLower & ".svg'/>Powered by Blockchain</span>"
         End If
 

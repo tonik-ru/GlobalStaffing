@@ -300,6 +300,12 @@ Public Class Customer
             Return AllCoins.Where(Function(x) x.Value.isBBNetwork = False).Select(Function(x) x.Value).ToList
         End Get
     End Property
+    Public ReadOnly Property bbCoin(coinCode As String) As CryptoCoin
+        Get
+            Dim bbCoinCode As String = AllCoins.FirstOrDefault(Function(x) x.Key.ToLower = coinCode.ToLower).Value.bbCoinCode
+            Return AllCoins.FirstOrDefault(Function(x) x.Key.ToLower = bbCoinCode.ToLower).Value
+        End Get
+    End Property
 
 
     Public Enum eFee As Integer

@@ -213,13 +213,14 @@ Public Class WalletPoolMgr
                 Try
                     Dim params As New List(Of SqlParameter)
                     params.Add(New SqlParameter("@bbLookup", 1))
+                    params.Add(New SqlParameter("@customerID", DBNull.Value))
                     Dim CN As SqlConnection = SessionBasket.CN
                     Dim DT As DataTable
                     Using CN
                         DT = Await DB.ExecuteDTAsync(CN, "spGetCustomerApps", params.ToArray).ConfigureAwait(False)
                     End Using
 
-                    dict = DT.Select.ToDictionary(Function(r) r("bankName").ToString.ToLower,
+                    dict = DT.Select.ToDictionary(Function(r) r("bankID").ToString.ToLower,
                                                   Function(r)
                                                       Return New BBwallet With {
                                                           .AppID = r("id"),

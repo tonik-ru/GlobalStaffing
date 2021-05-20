@@ -431,6 +431,40 @@ Public Class SessionBasket
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             If value Is Nothing Then
                 cache.Remove(key)
+                WalletPoolMgr.bbWalletReset()
+            End If
+        End Set
+    End Property
+    Public Shared Property AppBB(walletAddress As String) As BBwallet
+        Get
+            Dim out As BBwallet = Nothing
+            If Web.HttpContext.Current IsNot Nothing Then
+                out = CType(Web.HttpContext.Current.Items("_AppBB" & walletAddress), BBwallet)
+                If out IsNot Nothing AndAlso out.CoinCode <> "" Then
+                    Return out
+                ElseIf out IsNot Nothing Then
+                    Return Nothing
+                End If
+            End If
+
+            out = Task.Run(Async Function() Await WalletPoolMgr.bbWallet(walletAddress)).GetAwaiter.GetResult()
+
+            If Web.HttpContext.Current IsNot Nothing Then
+                If out IsNot Nothing Then
+                    Web.HttpContext.Current.Items("_AppBB" & walletAddress) = out
+                Else
+                    Web.HttpContext.Current.Items("_AppBB" & walletAddress) = New BBwallet
+                End If
+            End If
+
+            Return out
+        End Get
+        Set(value As BBwallet)
+            If value Is Nothing Then
+                WalletPoolMgr.bbWalletReset()
+                If Web.HttpContext.Current IsNot Nothing Then
+                    Web.HttpContext.Current.Items("_AppBB" & walletAddress) = Nothing
+                End If
             End If
         End Set
     End Property
@@ -2181,7 +2215,7 @@ Public Class SessionBasket
         Return cards
     End Function
 
-    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed, Direction As eTransferDirection, Guarantee As Boolean, RequestAllNetworks As Boolean) As List(Of FeeInfo)
+    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, ToWalletAddress As String, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed, Direction As eTransferDirection, Guarantee As Boolean, RequestAllNetworks As Boolean) As List(Of FeeInfo)
         Dim output As New List(Of FeeInfo)
         Dim RequestRequired As Boolean = False
 
@@ -2310,8 +2344,8 @@ Public Class SessionBasket
                 End If
 
                 Dim BankPaymentMethodInfo As ExchangeService.BankPaymentMethodInfo = Nothing
-                    If Profile.BankSettings IsNot Nothing Then
-                        BankPaymentMethodInfo = New ExchangeService.BankPaymentMethodInfo With {
+                If Profile.BankSettings IsNot Nothing Then
+                    BankPaymentMethodInfo = New ExchangeService.BankPaymentMethodInfo With {
                             .BeneficiaryName = Profile.BankSettings.BeneficiaryName,
                             .BeneficiaryCompanyName = Profile.BankSettings.BeneficiaryCompanyName,
                             .Country = Profile.BankSettings.Country,
@@ -2331,12 +2365,12 @@ Public Class SessionBasket
                             .SwiftBic = Profile.BankSettings.SwiftBic,
                             .AccountType = Profile.BankSettings.AccountType
                         }
-                    End If
+                End If
 
-                    BankInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(withdrawBankID <> "", withdrawBankID, Nothing),
+                BankInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(withdrawBankID <> "", withdrawBankID, Nothing),
                                                                                               .SendWyreBankPaymentMethod = BankPaymentMethodInfo}
-                ElseIf taskDestination <> ExchangeService.TaskDestination.BitpayInvoice AndAlso taskDestination <> ExchangeService.TaskDestination.DebitCard Then
-                    ReserveExists = False
+            ElseIf taskDestination <> ExchangeService.TaskDestination.BitpayInvoice AndAlso taskDestination <> ExchangeService.TaskDestination.DebitCard Then
+                ReserveExists = False
             End If
 
             If Profile.Type = eDestinationProfileType.Withdraw AndAlso Profile.withdrawExchangeID <> ExchangeService.Exchange.BinanceJE Then
@@ -2553,6 +2587,21 @@ Public Class SessionBasket
                 'Dim te = Bitcoin.PrepareSendAsync(FromAccount.Address, pk, ToAccount.Address, InputCoin, amount, Speed).GetAwaiter.getresult()
             End If
             Dim x = Customer.TotalFee(Customer.eFee.Wallet, gas, usdAmount)
+
+            If FromAccount.IsBB Then
+                If ToAccount IsNot Nothing AndAlso ToAccount.ID > 0 AndAlso ToAccount.IsBB Then
+                    'deduct ETH gas 
+                    x.Amount -= gas
+                    gas = 0
+                ElseIf ToWalletAddress <> "" Then
+                    Dim bbW = AppBB(ToWalletAddress)
+                    If bbW IsNot Nothing Then
+                        'deduct ETH gas 
+                        x.Amount -= gas
+                        gas = 0
+                    End If
+                End If
+            End If
 
             Dim out As New FeeInfo
 

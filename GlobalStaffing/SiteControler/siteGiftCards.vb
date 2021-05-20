@@ -442,6 +442,7 @@ Public Class siteGiftCards
                                         WalletFrom,
                                         Nothing,
                                         GetProfile.ID,
+                                        "",
                                         CoinFrom,
                                         amount,
                                         CoinCurrency,
@@ -506,7 +507,9 @@ Public Class siteGiftCards
             Return errorResponse
         End If
 
-        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Val(ReqParams("txtAmount")), Val(ReqParams("hFee")))
+        Dim Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Val(ReqParams("txtAmount")), Val(ReqParams("hFee")))
         If avail < 0 Then
             errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(Val(ReqParams("txtAmount")) + avail)})
         End If
@@ -540,14 +543,14 @@ Public Class siteGiftCards
 
         If errors.Count = 0 Then
             Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
-                                                                                            New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
+                                                                                            New SqlParameter("@customerID", Customer.ID),
                                                                                             New SqlParameter("@amount", Val(ReqParams("txtAmount")))})
             If tierDT.Rows(0).Item(0).ToString <> "" Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Account Tier Error - " & tierDT.Rows(0).Item(0).ToString})
             End If
         End If
 
-        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, ApprovalRule.eRuleType.GiftCard, Profile.ID, ReqParams("txtAmount"))
+        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(Customer.EntryWallet, ApprovalRule.eRuleType.GiftCard, Profile.ID, ReqParams("txtAmount"))
         'If holdPayment Then
         '    Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
         '    If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
@@ -606,7 +609,7 @@ Public Class siteGiftCards
         If Val(ReqParams("cboAnonymous")) > 0 Then
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", Profile.ID))
-            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@customerID", Customer.ID))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@AnonymousType", Val(ReqParams("cboAnonymous"))))
 
@@ -629,10 +632,10 @@ Public Class siteGiftCards
 
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", 0))
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@customerID", Customer.ID))
         params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor))
         params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
-        params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
+        params.Add(New SqlParameter("@fromWallet", Customer.EntryWallet.Address))
         params.Add(New SqlParameter("@toWallet", Profile.toAddress))
         params.Add(New SqlParameter("@fromCoinCode", "USDC"))
         params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
@@ -666,7 +669,13 @@ Public Class siteGiftCards
 
         params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
         params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
-
+        If Customer.EntryWallet.IsBB Then
+            params.Add(New SqlParameter("@fromWalletBB", Customer.EntryWallet.bbWallet))
+        End If
+        Dim bbW = SessionBasket.AppBB(Profile.toAddress)
+        If bbW IsNot Nothing Then
+            params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
+        End If
         DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
         Dim transactionID As Integer = DT.Rows(0).Item("id")
 
@@ -677,16 +686,16 @@ Public Class siteGiftCards
         '    'ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
         'End If
 
-        PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
-        If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
-            PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
-            SalesInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        PrivateInvoice.Save(CN, 1, transactionID, Customer.ID)
+        If Customer.HasPublicInvoice Then
+            PublicInvoice.Save(CN, 2, transactionID, Customer.ID)
+            SalesInvoice.Save(CN, 3, transactionID, Customer.ID)
         End If
 
         Notifications.SendPaymentNotification(Profile.toAddress, FormatCurrency(ReqParams("txtAmount")), transactionID, "", holdPayment)
 
-        SessionBasket.CurrentVisitor.ActiveCustomer.GiftCardCount += 1
-        SessionBasket.CurrentVisitor.ActiveCustomer.GiftCardTotal += Val(ReqParams("txtAmount"))
+        Customer.GiftCardCount += 1
+        Customer.GiftCardTotal += Val(ReqParams("txtAmount"))
         SessionBasket.CurrentVisitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.CurrentVisitor
 

@@ -503,6 +503,13 @@ Public Class siteWallets
 
             params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
             params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+            If SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.IsBB Then
+                params.Add(New SqlParameter("@fromWalletBB", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.bbWallet))
+            End If
+            Dim bbW = SessionBasket.AppBB(Profile.toAddress)
+            If bbW IsNot Nothing Then
+                params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
+            End If
 
             DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
@@ -545,10 +552,6 @@ Public Class siteWallets
             ElseIf ReqParams("hProfileID") <> "" Then 'coming from quickpay
                 Dim pR As DataRow = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
                 WalletTo = New Account With {.CoinCode = pR("toCoinCode")}
-                If pR("preferredNetwork").ToString = "BB" Then
-                    WalletTo.bbWallet = "bb wallet"
-                    WalletTo.CoinCode = "BB" & WalletTo.CoinCode
-                End If
             End If
 
             If ReqParams("cboFrom") <> "" Then
@@ -604,6 +607,7 @@ Public Class siteWallets
                             WalletFrom,
                             WalletTo,
                             profileId,
+                            "",
                             CoinFrom,
                             amount,
                             CoinCurrency,
@@ -1356,6 +1360,12 @@ Public Class siteWallets
 
             params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
             params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
+            If WalletFrom.IsBB Then
+                params.Add(New SqlParameter("@fromWalletBB", WalletFrom.bbWallet))
+            End If
+            If WalletTo.IsBB Then
+                params.Add(New SqlParameter("@toWalletBB", WalletTo.bbWallet))
+            End If
 
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
             Dim transactionID As Integer = DT.Rows(0).Item("id")

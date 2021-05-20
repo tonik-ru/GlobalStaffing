@@ -253,7 +253,7 @@ Public Class ReplenishmentHandler
 
                 Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower)
                 Dim fromAccount As New GlobalStaffing.Account With {.Type = CheckingWallet.typeID, .AppID = CheckingWallet.appID}
-                Dim estimatedFee = GlobalStaffing.SessionBasket.GetTransferFee(Customer, fromAccount, Nothing, Profile.ID, coin, ethBalance, ethcoin, ethcoin, fiatAmount, False, GlobalStaffing.eTransferSpeed.Auto, 1, False, False).FirstOrDefault(Function(x) x.Choosen)
+                Dim estimatedFee = GlobalStaffing.SessionBasket.GetTransferFee(Customer, fromAccount, Nothing, Profile.ID, "", coin, ethBalance, ethcoin, ethcoin, fiatAmount, False, GlobalStaffing.eTransferSpeed.Auto, 1, False, False).FirstOrDefault(Function(x) x.Choosen)
 
                 Dim span As New TimeSpan(res.Ticks)
                 span = span.Subtract(New TimeSpan(Now.Ticks))

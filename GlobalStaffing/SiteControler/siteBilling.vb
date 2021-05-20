@@ -53,7 +53,13 @@ Public Class siteBilling
                 params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
                 params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
                 params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
-
+                If Customer.EntryWallet.IsBB Then
+                    params.Add(New SqlParameter("@fromWalletBB", Customer.EntryWallet.bbWallet))
+                End If
+                Dim bbW = SessionBasket.AppBB(Customer.FeeServiceWallet)
+                If bbW IsNot Nothing Then
+                    params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
+                End If
                 DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
 
                 Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

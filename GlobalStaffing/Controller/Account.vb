@@ -114,5 +114,11 @@ Public Class Account
             End Select
         End Get
     End Property
+
+    Public ReadOnly Property IsBB As Boolean
+        Get
+            Return Not String.IsNullOrEmpty(bbWallet)
+        End Get
+    End Property
 End Class
 

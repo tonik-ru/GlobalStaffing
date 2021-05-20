@@ -693,7 +693,7 @@ Public Class siteProfiles
 
         Dim Activity As String = ""
         If R("lastTransaction").ToString <> "" Then
-            Activity = FormatCurrency(R("lastAmount")) & "<br/>" & Common.DateText(CDate(R("lastTransaction")), 0)
+            Activity = FormatCurrency(Val(R("lastAmount"))) & "<br/>" & Common.DateText(CDate(R("lastTransaction")), 0)
         End If
 
         '            If(screenMode = "vendor", "                <td class='d-none d-lg-table-cell'>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & If(R("destinationWallet").ToString.StartsWith("card:"), "<br/>" & R("destinationWallet").ToString, "") & "</td>", "") &
