@@ -706,8 +706,12 @@
                 }
 
                 if (!isNew && cboCoin.value != "") {
-                    el_cboCoinCM.classList.add("disabled");
-                    cboCoin.setAttribute("readonly", "readonly");
+                    if (el_cboCoinCM) {
+                        el_cboCoinCM.classList.add("disabled");
+                    }
+                    if (cboCoin) {
+                        cboCoin.setAttribute("readonly", "readonly");
+                    }
                     if (el_cboNetworkCM) {
                         el_cboNetworkCM.classList.add("disabled");
                         x0("#cboNetwork").setAttribute("readonly", "readonly");
