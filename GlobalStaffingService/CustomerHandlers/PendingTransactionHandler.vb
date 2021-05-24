@@ -307,7 +307,7 @@ Public Class PendingTransactionHandler
 
             If te Is Nothing Then
                 te = New TransferEvent(coin, detail.txID) With {
-                        .amount = detail.fromAmount,
+                        .Amount = detail.fromAmount,
                         .From = detail.fromWallet,
                         .GasLimit = detail.gasLimit,
                         .GasPrice = detail.gasPrice,
@@ -471,7 +471,7 @@ Public Class PendingTransactionHandler
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
             Dim code = If(Not String.IsNullOrEmpty(Wfrom.bbCoinCode), Wfrom.bbCoinCode, T.fromCoinCode)
             Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = code)
-            Dim wal = Await WalletPoolMgr.bbWallet(Wto.address).ConfigureAwait(False)
+            Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
             code = If(wal IsNot Nothing, wal.BBcoinCode, T.toCoinCode)
             Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = code)
             Dim rtList = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
@@ -619,7 +619,7 @@ Public Class PendingTransactionHandler
                             End If
                         End If
 
-                        If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso (Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet OrElse Wto.typeID = GlobalStaffing.eAccountType.InterestWalet) Then
+                        If T.type = eTransactionType.Transfer AndAlso newConfirmStatus <> eTransactionStatus.Cancelled AndAlso (Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet OrElse Wto?.typeID = GlobalStaffing.eAccountType.InterestWalet) Then
                             If Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet Then
                                 If Wto.typeID <> GlobalStaffing.eAccountType.IncomeWallet AndAlso Wto.typeID <> GlobalStaffing.eAccountType.StorageWallet Then
                                     pList.Add(New SqlParameter("@lastError", "Transfer Destination must be Checking or Saving Wallet."))
@@ -1165,7 +1165,7 @@ Public Class PendingTransactionHandler
             Dim Wto = FindWallet(T.toAddress)
             Dim code = If(Not String.IsNullOrEmpty(Wfrom.bbCoinCode), Wfrom.bbCoinCode, T.fromCoinCode)
             Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = code)
-            Dim wal = Await WalletPoolMgr.bbWallet(Wto.address).ConfigureAwait(False)
+            Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
             code = If(wal IsNot Nothing, wal.BBcoinCode, T.toCoinCode)
             Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = code)
 
