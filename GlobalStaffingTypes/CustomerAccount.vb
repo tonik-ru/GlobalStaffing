@@ -56,17 +56,29 @@ Public Class CustomerAccount
 
     Public ReadOnly Property address As String
         Get
-            If App IsNot Nothing AndAlso App.bankID <> "" Then
-                Return App?.bankID
-            Else
-                Return ""
-            End If
+            Return App?.bankID.ToString()
+        End Get
+    End Property
+    Public ReadOnly Property bbAddress As String
+        Get
+            Return App?.bbWallet.ToString()
+        End Get
+    End Property
+
+    Public ReadOnly Property bbCoinCode As String
+        Get
+            Return App?.bbCoinCode
         End Get
     End Property
 
     Public ReadOnly Property PrivateKey As String
         Get
             Return App?.SecretKey
+        End Get
+    End Property
+    Public ReadOnly Property PrivateKeyBB As String
+        Get
+            Return App?.bbSecretKey
         End Get
     End Property
 
@@ -79,6 +91,11 @@ Public Class CustomerAccount
     Public ReadOnly Property PrivateKeyID As String
         Get
             Return App?.secretKeyID
+        End Get
+    End Property
+    Public ReadOnly Property bbPrivateKeyID As String
+        Get
+            Return App?.bbSecretKeyID
         End Get
     End Property
 

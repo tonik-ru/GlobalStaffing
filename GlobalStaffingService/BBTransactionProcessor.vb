@@ -28,6 +28,7 @@ Public Class BBTransactionProcessor
         Me.toAddress = toAddress
         Me.reserveID = reserveID
         Me.FiatCode = FiatCode
+
         Task.Run(Async Function()
                      Dim coinList = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
 
@@ -106,16 +107,22 @@ Public Class BBTransactionProcessor
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
 
             Return eTransactionStatus.Pending
-        ElseIf rtlist.Count = 1 AndAlso String.IsNullOrEmpty(T.txID) Then
+        ElseIf rtList.Count = 1 AndAlso String.IsNullOrEmpty(T.txID) Then
             ' send BB sequеnce step (3)
-            Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, bbCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, bbCoin.Decimals))
-            If amount > bal Then
-                Throw New Exception("Not enough available balance on source wallet")
-            End If
             Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
             If wList.Count = 1 Then
                 Dim app = wList(0)
-                Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, app.bankID, app.SecretKey, app.SignerKey, app.secretKeyID, app.signerKeyID, HandlerBase.bbWalletAddress, bbCoin, amount * CDec(Math.Pow(10, bbCoin.Decimals)), "fastest", Nothing, False).ConfigureAwait(False)
+                Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bbWallet, bbCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, bbCoin.Decimals))
+                If amount > bal Then
+                    Throw New Exception("Not enough available balance on source wallet")
+                End If
+
+                If PendingTransactionHandler.isEthReplenishmentAvailable Then
+                    Dim ethamount As Decimal = If(bbCoin.CoinCode.ToLower = "bbeth", amount, 0)
+                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bbWallet, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), bbCoin.CoinCode, T.toAddress).ConfigureAwait(False)
+                End If
+
+                Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, app.bbWallet, app.bbSecretKey, Nothing, app.bbSecretKeyID, Nothing, HandlerBase.bbWalletAddress, bbCoin, amount * CDec(Math.Pow(10, bbCoin.Decimals)), "fastest", Nothing, False).ConfigureAwait(False)
                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                     Return eTransactionStatus.Cancelled
                 End If

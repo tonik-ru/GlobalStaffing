@@ -229,7 +229,8 @@ Public Class WalletPoolMgr
                                                           .SecretKeyID = r("secretKeyID").ToString,
                                                           .CoinCode = r("bankName").ToString,
                                                           .BBaddress = r("bbWallet").ToString,
-                                                          .BBsecretKeyID = r("bbSecretKeyID").ToString
+                                                          .BBsecretKeyID = r("bbSecretKeyID").ToString,
+                                                          .BBcoinCode = r("bbCoinCode").ToString
                                                       }
                                                   End Function)
 

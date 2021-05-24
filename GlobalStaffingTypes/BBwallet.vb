@@ -7,4 +7,5 @@ Public Class BBwallet
     Public Property SecretKeyID As String
     Public Property BBaddress As String
     Public Property BBsecretKeyID As String
+    Public Property BBcoinCode As String
 End Class

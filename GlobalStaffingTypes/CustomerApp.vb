@@ -44,6 +44,10 @@ Public Class CustomerApp
         InvestUsername = GlobalStaffing.Common.ConvertString(R("investUsername"))
         InvestPassword = GlobalStaffing.Common.ConvertString(R("investPassword"))
 
+        bbWallet = GlobalStaffing.Common.ConvertString(R("bbWallet"))
+        bbSecretKeyID = GlobalStaffing.Common.ConvertString(R("bbSecretKeyID"))
+        bbCoinCode = GlobalStaffing.Common.ConvertString(R("bbCoinCode"))
+
         For Each aR As DataRow In R.Table.DataSet.Tables("Archives").Select("groupID = " & Val(R("groupID").ToString), "archiveDate desc")
             Archives.Add(New CustomerApp() With {.ID = aR("id"),
                 .groupID = Val(aR("groupID").ToString),
@@ -105,6 +109,11 @@ Public Class CustomerApp
     Public Property InvestPassword As String
     Public Property Archives As New List(Of CustomerApp)
 
+    Public Property bbWallet As String
+    Public Property bbCoinCode As String
+    Private _bbSecretKey As String
+    Public Property bbSecretKeyID As String
+
     Public Property isMultisig As Boolean
 
     Private _SecretKey As String
@@ -151,6 +160,21 @@ Public Class CustomerApp
                 End Try
             End If
             Return _SecretKey
+        End Get
+    End Property
+    Public ReadOnly Property bbSecretKey As String
+        Get
+            If String.IsNullOrEmpty(_bbSecretKey) Then
+                Try
+                    _bbSecretKey = Common.GetVaultStringAsync(bbSecretKeyID).GetAwaiter().GetResult()
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception($"Wrong data in secretKeyID column of customerApp table for record with customerID={customerID.ToString()} and ID= {ID.ToString()}")
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _bbSecretKey
         End Get
     End Property
     ''' <summary>
