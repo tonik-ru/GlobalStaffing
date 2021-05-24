@@ -1,4 +1,6 @@
 ﻿Public Class Transaction
+    Private _id As Integer
+
     Public Sub New()
 
     End Sub
@@ -76,6 +78,17 @@
 
     Public Property CustomerID As Integer
     Public Property id As Integer
+        Get
+            Return _id
+        End Get
+        Set(value As Integer)
+            If _id > 0 Then
+                Throw New Exception("ID of " & _id & " cannot be changed to " & value)
+            Else
+                _id = value
+            End If
+        End Set
+    End Property
     Public Property ScheduleID As Integer
     Public Property ParentTxID As Integer
     Public Property profileID As Integer
