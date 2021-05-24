@@ -489,8 +489,8 @@ Public Class EthBase
                 blockRemoveDates(blockNumber) = Now.AddDays(3)
             Else
                 Dim blk = Await web3.Eth.Blocks.GetBlockWithTransactionsHashesByNumber.SendRequestAsync(New Nethereum.RPC.Eth.DTOs.BlockParameter(New Nethereum.Hex.HexTypes.HexBigInteger(blockNumber))).ConfigureAwait(False)
-                dt = ReferenceDate.AddSeconds(blk.Timestamp.Value)
-                blockDates(blockNumber) = TimeZoneInfo.ConvertTime(dt, TimeZoneInfo.Utc, TimeZoneInfo.Local)
+                dt = TimeZoneInfo.ConvertTime(ReferenceDate.AddSeconds(blk.Timestamp.Value), TimeZoneInfo.Utc, TimeZoneInfo.Local)
+                blockDates(blockNumber) = dt
                 blockRemoveDates(blockNumber) = Now.AddDays(3)
             End If
         Finally
