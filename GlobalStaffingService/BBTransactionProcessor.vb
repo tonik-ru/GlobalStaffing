@@ -32,11 +32,12 @@ Public Class BBTransactionProcessor
         Task.Run(Async Function()
                      Dim coinList = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
 
-                     bbCoin = coinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
+                     rCoin = coinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
+                     If rCoin Is Nothing Then Throw New ArgumentException("Coin not found or need exchange service. tID:" & T.id.ToString, "T.fromCoinCode")
+
+                     bbCoin = coinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = rCoin.bbCoinCode.ToLower)
                      If bbCoin Is Nothing OrElse Not bbCoin.isbbEthBlockchain Then Throw New ArgumentException("BB coin not found. tID:" & T.id.ToString, "T.fromCoinCode")
 
-                     rCoin = coinList.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.fromCoinCode.ToLower)
-                     If rCoin Is Nothing Then Throw New ArgumentException("Coin not found or need exchange service. tID:" & T.id.ToString, "T.toCoinCode")
                      Dim list = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
                      rtList = list.Where(Function(x) x.confirmStatus <> eTransactionStatus.Cancelled AndAlso x.confirmStatus <> eTransactionStatus.Complete).ToList
                      If rtList.Count > 0 Then
