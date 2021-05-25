@@ -1489,6 +1489,8 @@ Public Class Login
         Catch ex As Exception
             If ex.ToString.Contains("Username already exists") Then
                 LoginShowError("Username already exists.  Please choose another username")
+            ElseIf ex.ToString.Contains("Phone number already exists") Then
+                LoginShowError("Phone number already exists")
             Else
                 LoginShowError(ex.ToString)
             End If

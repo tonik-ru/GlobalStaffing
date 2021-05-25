@@ -224,10 +224,12 @@ Public Class Wallets
             wIconClass = "debitcard"
         ElseIf W.PrivateKeyID <> "" Then
             activityURL = "/Transactions?w=" & W.Address
-            If W.CoinCode = "BTC" Then
-                blockChainURL = "https://www.blockchain.com/btc/address/" & W.Address & "' target='_blank"
-            Else
-                blockChainURL = "https://etherscan.io/address/" & W.Address & "' target='_blank"
+            If W.Type <> eAccountType.InterestWalet AndAlso W.InvestType <> eInvestAccountType.SendWyre Then
+                If W.CoinCode = "BTC" Then
+                    blockChainURL = "https://www.blockchain.com/btc/address/" & W.Address & "' target='_blank"
+                Else
+                    blockChainURL = "https://etherscan.io/address/" & W.Address & "' target='_blank"
+                End If
             End If
         Else
             If W.CoinCode = "BTC" Then
@@ -334,7 +336,7 @@ Public Class Wallets
             '    End If
             'End If
 
-            If W.Type <> eAccountType.Bank AndAlso W.Type <> eAccountType.Exchange AndAlso W.Type <> eAccountType.DebitCard Then
+            If W.Type <> eAccountType.Bank AndAlso W.Type <> eAccountType.Exchange AndAlso W.Type <> eAccountType.DebitCard AndAlso blockChainURL <> "" Then
                 html.Append("    <a href='" & blockChainURL & "' class='gs_cm_item'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "View Blockchain") & "</a>")
             End If
 

@@ -235,6 +235,7 @@ Public Class Customer
                         .PrivateKeyID = rr("privateKeyID").ToString,
                         .CoinCode = rr("coinCode").ToString.ToUpper,
                         .InvestAPR = Val(rr("investAPR").ToString),
+                        .InvestType = Val(rr("InvestTypeID").ToString),
                         .Name = rr("name").ToString,
                         .AutoInvest = Common.ConvertBoolean(rr("autoInvest")),
                         .AppID = Val(rr("appID").ToString),

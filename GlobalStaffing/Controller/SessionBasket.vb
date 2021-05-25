@@ -2497,7 +2497,7 @@ Public Class SessionBasket
                     outputAmountAsset = ExchangeService.Asset.ERC20Token
             End Select
 
-            Dim feetype As eFeeType = GetTransferFeeWithProfit(Customer, Nothing, usdAmount, 0, SendAnonymously, cardProvider = ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Type
+            Dim feetype As eFeeType = GetTransferFeeWithProfit(Customer, Nothing, usdAmount, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Type
 
             Dim client As New ExchangeService.TokensExchangeServiceClient
 
@@ -2532,42 +2532,43 @@ Public Class SessionBasket
             }
 
             Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)
-            Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
+            'Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
             Dim network As DataItem = SessionBasket.AvailableNetworks(OutputCoin.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
             For Each res In response.Results
+                Dim gasFee = res.Fees.FirstOrDefault(Function(x) x.FeeType = ExchangeService.FeeType.Network)
                 Dim out As New FeeInfo
                 If IncludeProfit Then
                     If feetype = eFeeType.GlossBased Then
-                        out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardProvider = ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                        out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
                         out.ReceivingFee = 0
                     Else
                         out.FeeDetails = New SortedDictionary(Of String, Decimal)
 
-                        Dim trueCost As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardProvider = ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount  'true exchange cost
-                        Dim price As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardProvider = ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                        Dim trueCost As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount  'true exchange cost
+                        Dim price As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
                         Dim serviceFee As Decimal = price - trueCost
 
                         If Direction = eTransferDirection.Sending Then
-                            out.ReceivingFee = trueCost
-                            out.SendingFee = serviceFee + gas
+                            out.ReceivingFee = trueCost - gasFee.AmountUSD
+                            out.SendingFee = serviceFee + gasFee.AmountUSD
 
-                            out.FeeDetails.Add("Gas", gas)
+                            out.FeeDetails.Add("Gas", gasFee.AmountUSD)
                             out.FeeDetails.Add("Service Fee", serviceFee)
                         ElseIf Direction = eTransferDirection.Receiving Then
-                            out.SendingFee = price + gas
+                            out.SendingFee = price
                             out.ReceivingFee = 0
 
-                            out.FeeDetails.Add("Gas", gas)
+                            out.FeeDetails.Add("Gas", gasFee.AmountUSD)
                             out.FeeDetails.Add("Service Fee", serviceFee)
                             out.FeeDetails.Add("Exchange Fee", trueCost)
                         End If
                     End If
                 Else
                     If Direction = eTransferDirection.Sending Then
-                        out.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardProvider = ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
-                        out.SendingFee = gas
+                        out.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                        out.SendingFee = gasFee.AmountUSD
                     Else
-                        out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardProvider = ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount + gas
+                        out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
                         out.ReceivingFee = 0
                     End If
                 End If

@@ -10,6 +10,7 @@ Public Class Account
     Public Property PrivateKeyID As String
     Public Property CoinCode As String
     Public Property Type As eAccountType
+    Public Property InvestType As eInvestAccountType
     Public Property InvestAPR As Decimal
     Public Property AutoInvest As Boolean
     Public Property AppID As Integer
@@ -91,6 +92,15 @@ Public Class Account
                 Case Else
                     Return False
             End Select
+        End Get
+    End Property
+    Public ReadOnly Property IsPaymentAllowed As Boolean
+        Get
+            If Type = eAccountType.InterestWalet Then
+                Return False
+            Else
+                Return IsTransferAllowed
+            End If
         End Get
     End Property
 

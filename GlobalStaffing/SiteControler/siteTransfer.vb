@@ -1506,7 +1506,7 @@ Public Class siteTransfer
                 If count = 0 Then
                     fromID = X.ID
                 End If
-                If X.IsTransferAllowed Then
+                If X.IsPaymentAllowed Then
                     Dim cc As String
                     If SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, X.CoinCode, True) = 0) Then
                         cc = X.CoinCode

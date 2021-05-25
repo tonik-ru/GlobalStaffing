@@ -479,8 +479,12 @@ Public Class EthBase
 
     Private blockDatesLock As New SemaphoreSlim(1, 1)
 
-    Private Async Function GetBlockDateAsync(web3 As Web3, blockNumber As BigInteger) As Task(Of Date)
+    Public Async Function GetBlockDateAsync(web3 As Web3, blockNumber As BigInteger) As Task(Of Date)
         Await Log("GetBlockDateAsync").ConfigureAwait(False)
+
+        If web3 Is Nothing Then
+            web3 = New Web3(Url, Nothing, AuthenticationHeader)
+        End If
 
         Dim dt As Date
         Await blockDatesLock.WaitAsync().ConfigureAwait(False)
