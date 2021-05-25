@@ -132,15 +132,12 @@ Public Class IncomingTransactionHandler
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
 
                     Dim toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = T.Coin.CoinCode.ToLower)
-                    If toWallet Is Nothing AndAlso String.IsNullOrEmpty(T.Coin.bbCoinCode) = False Then
-                        toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = T.Coin.bbCoinCode.ToLower)
-                        If toWallet IsNot Nothing Then
+                    If Not String.IsNullOrEmpty(toWallet?.bbAddress) Then
 
-                            Dim bbCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.Coin.bbCoinCode.ToLower)
-                            taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, toWallet.address, CoinAmount).ConfigureAwait(False)
-                            If taskID > 0 Then T.Coin = bbCoin
+                        Dim bbCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.Coin.bbCoinCode.ToLower)
+                        taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, toWallet.address, CoinAmount).ConfigureAwait(False)
+                        If taskID > 0 Then T.Coin = bbCoin
 
-                        End If
                     End If
                     If toWallet Is Nothing Then Continue For
                     If refreshsubject.Contains(toWallet) = False Then
