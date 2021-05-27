@@ -21,9 +21,9 @@ ALTER proc [dbo].[spInsertIncomingTransaction]
 	@notes nvarchar(max)=null,
 	@agreementID int=null,
 	@createDate datetime=null,
-	@fromWalletBB nvarchar(50),
-	@toWalletBB nvarchar(50),
-	@txIDBB nvarchar(128),
+	@fromWalletBB nvarchar(50)=null,
+	@toWalletBB nvarchar(50)=null,
+	@txIDBB nvarchar(128)=null,
 	@confirmStatusBB int=null
 AS
 	if @id<=0 and @fromWallet = @toWallet 
