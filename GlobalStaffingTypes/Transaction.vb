@@ -74,6 +74,12 @@
         End If
 
         Details = R.GetChildRows("Details").Select(Function(x) New TransactionDetail(R("customerID"), Me.transactionSpeed, x)).OrderBy(Function(x) x.id).ToList
+
+        fromWalletBB = Common.ConvertString(R("fromWalletBB"))
+        toWalletBB = Common.ConvertString(R("toWalletBB"))
+        txIDBB = Common.ConvertString(R("txIDBB"))
+        confirmStatusBB = GlobalStaffing.Common.ConvertInteger(R("confirmStatusBB"))
+
     End Sub
 
     Public Property CustomerID As Integer
@@ -137,6 +143,10 @@
     Public Property ActiveTransactions As Integer
     Public Property sendTxDate As Date
     Public Property Details As List(Of TransactionDetail)
+    Public Property fromWalletBB As String
+    Public Property toWalletBB As String
+    Public Property txIDBB As String
+    Public Property confirmStatusBB As eTransactionStatus
 
     Public Overrides Function ToString() As String
         Return id.ToString & " " & fromAmount

@@ -61,8 +61,13 @@ Public Class IncomingTransactionHandler
         If startBlock > lastBlockRead Then Return 0
         Dim endblock As ULong = 0
         Dim coin As CryptoCoin = sameBlockchainCoins.FirstOrDefault()
-        Dim groupIDs = New HashSet(Of Integer)(Wallets.Where(Function(x) sameBlockchainCoins.Select(Function(y) y.CoinCode.ToLower).Contains(x.CoinCode.ToLower) AndAlso (x.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse x.typeID = GlobalStaffing.eAccountType.StorageWallet)).Select(Function(y) y.appGroupID))
-        Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.groupID)).Select(Function(z) z.bankID).ToList
+        Dim bbCoin As CryptoCoin = Nothing
+        If coin.isbbEthBlockchain Then
+            bbCoin = coin
+            coin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = bbCoin.CoinCode.ToLower)
+        End If
+        Dim groupIDs = New HashSet(Of Integer)(Wallets.Where(Function(x) sameBlockchainCoins.Select(Function(y) y.CoinCode.ToLower).Contains(If(bbCoin IsNot Nothing, x.bbCoinCode.ToLower, x.CoinCode.ToLower)) AndAlso (x.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse x.typeID = GlobalStaffing.eAccountType.StorageWallet)).Select(Function(y) y.appGroupID))
+        Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.groupID)).Select(Function(z) If(bbCoin IsNot Nothing, z.bbWallet, z.bankID)).ToList
         Dim ethReplAddr As String = Nothing
         Dim refAddr As String = Nothing
 
@@ -130,14 +135,16 @@ Public Class IncomingTransactionHandler
                     Dim taskID As Integer = 0
 
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
+                    Dim eCoin As CryptoCoin = T.Coin
+                    If bbCoin IsNot Nothing Then
+                        eCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.Coin.CoinCode.ToLower)
+                    End If
 
-                    Dim toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = T.Coin.CoinCode.ToLower)
+                    Dim toWallet = Wallets.FirstOrDefault(Function(x) If(bbCoin IsNot Nothing, x.bbAddress.ToLower, x.address.ToLower) = T.To.ToLower AndAlso If(bbCoin IsNot Nothing, x.bbCoinCode, x.CoinCode).ToLower = T.Coin.CoinCode.ToLower)
                     If Not String.IsNullOrEmpty(toWallet?.bbAddress) Then
 
-                        Dim bbCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.Coin.bbCoinCode.ToLower)
-                        taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, toWallet.address, CoinAmount).ConfigureAwait(False)
-                        If taskID > 0 Then T.Coin = bbCoin
-
+                        Dim bbC As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.Coin.bbCoinCode.ToLower)
+                        taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, toWallet.address, CoinAmount).ConfigureAwait(False)
                     End If
                     If toWallet Is Nothing Then Continue For
                     If refreshsubject.Contains(toWallet) = False Then
@@ -149,13 +156,20 @@ Public Class IncomingTransactionHandler
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", -1))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@fromWallet", T.From))
-                    pList.Add(New SqlParameter("@toWallet", T.To))
-                    pList.Add(New SqlParameter("@coinCode", T.Coin.CoinCode))
+                    pList.Add(New SqlParameter("@coinCode", If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode)))
+                    If bbCoin IsNot Nothing Then
+                        pList.Add(New SqlParameter("@fromWalletBB", T.From))
+                        pList.Add(New SqlParameter("@toWalletBB", T.To))
+                        pList.Add(New SqlParameter("@txIDBB", T.TxID))
+                        pList.Add(New SqlParameter("@confirmStatusBB", 2))
+                    Else
+                        pList.Add(New SqlParameter("@fromWallet", T.From))
+                        pList.Add(New SqlParameter("@txID", T.TxID))
+                        pList.Add(New SqlParameter("@toWallet", T.To))
+                    End If
                     pList.Add(New SqlParameter("@amount", CoinAmount))
                     pList.Add(New SqlParameter("@amountFiat", fromAmountFiat))
                     'pList.Add(New SqlParameter("@type", 1))
-                    pList.Add(New SqlParameter("@txID", T.TxID))
                     pList.Add(New SqlParameter("@confirmStatus", 2))
                     pList.Add(New SqlParameter("@createDate", T.BlockDate))
                     pList.Add(New SqlParameter("@confirmDate", Now)) 'TODO get latest block date (ask Nick)

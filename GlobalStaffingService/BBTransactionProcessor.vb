@@ -127,7 +127,8 @@ Public Class BBTransactionProcessor
                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                     Return eTransactionStatus.Cancelled
                 End If
-                T.txID = te.TxID
+                T.txIDBB = te.TxID
+                T.confirmStatusBB = eTransactionStatus.Processing
                 If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
                     T.fromAmount = amount / CDec(Math.Pow(10, bbCoin.Decimals))
                 End If
@@ -135,12 +136,13 @@ Public Class BBTransactionProcessor
                     T.toAmount = T.fromAmount
                 End If
                 T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(rCoin.CoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
-                pList.Add(New SqlParameter("@txID", T.txID))
                 pList.Add(New SqlParameter("@sendTxDate", Now))
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", T.CustomerID))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.TransferingBB))
+                pList.Add(New SqlParameter("@txIDBB", T.txIDBB))
+                pList.Add(New SqlParameter("@confirmStatusBB", T.confirmStatusBB))
 
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                 Return eTransactionStatus.Processing
@@ -149,7 +151,7 @@ Public Class BBTransactionProcessor
             End If
         ElseIf rtList.Count = 1 Then
             ' wait BB sequеnce step (4)
-            Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(bbCoin, T.txID), Nothing, bbCoin, 0).ConfigureAwait(False)
+            Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(bbCoin, T.txIDBB), Nothing, bbCoin, 0).ConfigureAwait(False)
             If Status = eTransactionStatus.Complete Then
                 If RT.confirmStatus = eTransactionStatus.Pending Then
 
@@ -157,6 +159,7 @@ Public Class BBTransactionProcessor
                     pList.Add(New SqlParameter("@customerID", T.CustomerID))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.TransferingReserve))
+                    pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
 
                     ' send reserve sequence step(5)
@@ -281,6 +284,11 @@ Public Class BBTransactionProcessor
                     End If
                 End If
             ElseIf Status = eTransactionStatus.Cancelled Then
+                pList.Add(New SqlParameter("@id", T.id))
+                pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Cancelled))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                 Await PendingTransactionHandler.FakeRefund(T).ConfigureAwait(False)
                 Return eTransactionStatus.Cancelled
             End If
