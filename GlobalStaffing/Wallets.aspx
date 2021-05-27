@@ -147,56 +147,66 @@
         function dashFilterAcc(a, x) {
             const ac = a || "";
             const f = document.querySelector(".dashScrope") || null;
-            var fo = f.querySelectorAll(".gs_cmw > span.active");
+            var fo = f.querySelectorAll(".gs_cmw > span.active:not([data-bn='empty'])");
             let reordering = x0(".dashAccountsList").classList.contains("reodering");
+
+            function showAccount(acc) {
+                acc.classList.remove("d-none");
+                acc.classList.add("dt");
+            }
+
+            function hideAccount(acc) {
+                acc.classList.add("d-none");
+                acc.classList.remove("dt");
+            }
+
+            function showHideAccounts() {
+                var hideEmpty = f.querySelector(".gs_cmw > span.active[data-bn='empty']") !== null;
+                document.querySelectorAll(".dashAcc").forEach(function (acc) {
+                    hideAccount(acc)
+                });
+                if (ac === 'empty' && fo.length === 0) {
+                    document.querySelectorAll(".dashAcc").forEach(function (acc) {
+                        if (hideEmpty && acc.classList.contains("empty")) {
+                            hideAccount(acc);
+                        } else {
+                            showAccount(acc);
+                        }
+                    });
+                } else {
+                    fo.forEach(function (el) {
+                        let fon = el.getAttribute("data-bn");
+                        if (fon === "empty") {
+                            return;
+                        }
+                    
+                        if (hideEmpty) {
+                            fon += ":not(.empty)" 
+                        }
+                        document.querySelectorAll(".dashAcc." + fon).forEach(function (acc) {
+                            showAccount(acc);
+                        });
+                    });
+                }
+            }
 
             if (x.classList.contains("active")) {
                 x.classList.remove("active");
                 fo = f.querySelectorAll(".gs_cmw > span.active");
                 if (fo && fo.length == 0) {
                     document.querySelectorAll(".dashAcc").forEach(function (acc) {
-                        if (reordering) {
-                            acc.classList.remove("d-none");
-                            acc.classList.add("dt");
-                        } else {
-                            if (acc.classList.contains("pinned")) {
-                                acc.classList.remove("d-none");
-                                acc.classList.add("dt");
-                            } else if (acc.classList.contains("unpinned")) {
+                        if (acc.classList.contains("unpinned")) {
                                 acc.classList.add("d-none");
-                            }
-                        }
+                        } else showAccount(acc);
                     });
                 } else {
-                    document.querySelectorAll(".dashAcc").forEach(function (acc) {
-                        acc.classList.add("d-none");
-                        acc.classList.remove("dt");
-                    });
-                    fo.forEach(function (el) {
-                        let fon = el.getAttribute("data-bn");
-                        document.querySelectorAll(".dashAcc." + fon).forEach(function (acc) {
-                            acc.classList.remove("d-none");
-                            acc.classList.add("dt");
-                        });
-                    });
+                    showHideAccounts();
                 }
             } else {
                 x.classList.add("active");
-                fo = f.querySelectorAll(".gs_cmw > span.active");
-                document.querySelectorAll(".dashAcc").forEach(function (acc) {
-                    acc.classList.add("d-none");
-                    acc.classList.remove("dt");
-
-                });
-                fo.forEach(function (el) {
-                    let fon = el.getAttribute("data-bn");
-                    document.querySelectorAll(".dashAcc." + fon).forEach(function (acc) {
-                        acc.classList.remove("d-none");
-                        acc.classList.add("dt");
-                    });
-                });
+                fo = f.querySelectorAll(".gs_cmw > span.active:not([data-bn='empty'])");
+                showHideAccounts();
             }
-
         }
 
         function dashFilterAccReset() {
