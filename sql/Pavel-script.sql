@@ -1,4 +1,11 @@
-﻿
+﻿USE [globalStaffing]
+GO
+/****** Object:  StoredProcedure [dbo].[spInsertIncomingTransaction]    Script Date: 27.05.2021 22:04:57 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 ALTER proc [dbo].[spInsertIncomingTransaction]
 	@id int,
 	@customerID int,
@@ -24,7 +31,7 @@ AS
 		--ignore transactions to itself
 		select 0 id, @id oldID
 	end
-	else if @id<=0 and not exists(select top 1 1 from transactions where customerID = @customerID and txID =@txid)
+	else if @id<=0 and not exists(select top 1 1 from transactions where customerID = @customerID and (txID =@txid or txIDBB = @txIDBB) )
 	begin
 		if @createDate is null
 			set @createDate = getdate()
