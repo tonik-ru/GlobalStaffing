@@ -2984,10 +2984,10 @@ Public Class SessionBasket
             If output.Type = eFeeType.GlossBased Then
                 output.Amount = Math.Ceiling(output.Amount * 100) / 100
             Else
-                If Direction = eTransferDirection.Sending Then
-                    output.Amount = Math.Ceiling((padding + output.Amount + outputWithdrawl.Amount) * 100) / 100
-                Else
+                If Direction = eTransferDirection.Receiving Then
                     output.Amount = Math.Ceiling((padding + output.Amount + outputWithdrawl.Amount + withdrawFees) * 100) / 100
+                Else
+                    output.Amount = Math.Ceiling((padding + output.Amount + outputWithdrawl.Amount) * 100) / 100
                 End If
             End If
 

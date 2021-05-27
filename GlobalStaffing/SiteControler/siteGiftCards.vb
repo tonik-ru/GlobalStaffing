@@ -1183,7 +1183,7 @@ Public Class siteGiftCards
 
     Public Shared Function GetCards(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim country As Integer = ReqParams("country"),
+        Dim country As String = ReqParams("country"),
             category As String = ReqParams("category")
 
         Dim cards = SessionBasket.GiftCards.Where(Function(x)
