@@ -108,7 +108,7 @@ Public Class BBTransactionProcessor
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
 
             Return eTransactionStatus.Pending
-        ElseIf rtList.Count = 1 AndAlso String.IsNullOrEmpty(T.txID) Then
+        ElseIf rtList.Count = 1 AndAlso String.IsNullOrEmpty(T.txIDbb) Then
             ' send BB sequеnce step (3)
             Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
             If wList.Count = 1 Then
@@ -186,6 +186,15 @@ Public Class BBTransactionProcessor
                             RT.confirmStatus = eTransactionStatus.Processing
                             RT.confirmDate = Now
                             Await RT.SaveAsync(CN).ConfigureAwait(False)
+
+                            T.txID = te.TxID
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@id", T.id))
+                            pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                            pList.Add(New SqlParameter("@txID", te.TxID))
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+
                             Return eTransactionStatus.Processing
                         Else
                             Throw New Exception("Source wallet not found tID: " & T.id)
@@ -213,6 +222,15 @@ Public Class BBTransactionProcessor
                                 RT.confirmStatus = eTransactionStatus.Processing
                                 RT.confirmDate = Now
                                 Await RT.SaveAsync(CN).ConfigureAwait(False)
+
+                                T.txID = te.TxID
+                                pList.Clear()
+                                pList.Add(New SqlParameter("@id", T.id))
+                                pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                pList.Add(New SqlParameter("@txID", te.TxID))
+                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+
                                 Return eTransactionStatus.Processing
                             End If
                         End If

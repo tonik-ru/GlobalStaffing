@@ -1192,6 +1192,7 @@ Public Class PendingTransactionHandler
                             'forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
                             newConfirmStatus = eTransactionStatus.Complete
                             T.txID = iaDT.Rows(0)("txID").ToString()
+                            TE.TxID = T.txID
                             pList.Add(New SqlParameter("@txID", T.txID))
 
                         ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
@@ -1202,6 +1203,7 @@ Public Class PendingTransactionHandler
                         If iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Complete Then
                             'forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
                             T.txID = iaDT.Rows(0)("txID").ToString()
+                            TE.TxID = T.txID
                             T.toAmount = iaDT.Rows(0)("withdrawAmount")
                             T.toAmountFiat = iaDT.Rows(0)("withdrawAmountFiat")
                             pList.Add(New SqlParameter("@txID", T.txID))
