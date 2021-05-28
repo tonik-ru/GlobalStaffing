@@ -1176,7 +1176,7 @@ Public Class PendingTransactionHandler
             Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = code)
 
 
-            Dim detail = T.Details.LastOrDefault()
+            Dim detail = T.Details.LastOrDefault(Function(x) x.isGas = False)
             Dim TE As New TransferEvent(fromCoin, If(detail IsNot Nothing, detail.txID, If(fromCoin.isbbEthBlockchain, T.txIDBB, T.txID))) With {.RawTx = detail?.rawTx}
 
             If Wto IsNot Nothing AndAlso Wfrom IsNot Nothing AndAlso (Wto.typeID = GlobalStaffing.eAccountType.InterestWalet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet) Then
@@ -1407,7 +1407,7 @@ Public Class PendingTransactionHandler
             Dim pList As New List(Of SqlParameter)
             Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
 
-            Dim details = T.Details.LastOrDefault()
+            Dim details = T.Details.LastOrDefault(Function(x) x.isGas = False)
             Dim TE As New TransferEvent(coin, If(details IsNot Nothing, details.txID, info.it.txID)) With {.RawTx = details?.rawTx}
             Dim pk As String = Nothing
             If Not String.IsNullOrEmpty(details?.privateKeyID) Then
@@ -2313,7 +2313,7 @@ Public Class PendingTransactionHandler
                     End If
                 End If
 
-                Dim details = T.Details.LastOrDefault()
+                Dim details = T.Details.LastOrDefault(Function(x) x.isGas = False)
                 Dim TE As New TransferEvent(coin, If(details IsNot Nothing, details.txID, T.txID)) With {.RawTx = details?.rawTx}
                 Dim pk As String = Nothing
                 If Not String.IsNullOrEmpty(details?.privateKeyID) Then
@@ -2747,7 +2747,7 @@ Public Class PendingTransactionHandler
             'Dim pList As New List(Of SqlParameter)
             'Dim resetCache As Boolean = False
             Dim fromCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
-            Dim details = T.Details.LastOrDefault()
+            Dim details = T.Details.LastOrDefault(Function(x) x.isGas = False)
             Dim TE As New TransferEvent(fromCoin, If(details IsNot Nothing, details.txID, T.txID)) With {.RawTx = details?.rawTx}
             Dim pk As String = Nothing
             If Not String.IsNullOrEmpty(details?.privateKeyID) Then
