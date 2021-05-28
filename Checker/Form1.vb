@@ -114,6 +114,12 @@ Public Class Form1
                 End If
             End If
         Next
+        Dim dbIncList = Trans.Where(Function(x) x.toAddress.EnsureHexPrefix.ToLower = W.address.EnsureHexPrefix.ToLower AndAlso Not String.IsNullOrEmpty(x.txID) AndAlso x.txID.ToLower <> "n/a").ToList
+        For Each T In dbIncList
+            If IncomeList.FirstOrDefault(Function(x) x.TxID.ToLower = T.txID.ToLower) Is Nothing Then
+                Report(vbTab & "Income transaction not found on blockchain " & T.txID)
+            End If
+        Next
         Dim TotalIncomeBlockchain = IncomeList.Sum(Function(x) x.Amount) / CDec(Math.Pow(10, coin.Decimals))
         Dim TotalIncomeDatabase = Trans.Where(Function(x) Not String.IsNullOrEmpty(x.txID) AndAlso x.txID.ToLower <> "n/a" AndAlso x.toAddress.EnsureHexPrefix.ToLower = W.address.EnsureHexPrefix.ToLower AndAlso (x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Cancelled OrElse x.confirmStatus = eTransactionStatus.SentToDestination)).Sum(Function(x) x.toAmount)
         Dim TotalIncomeFakeRefund = Trans.Where(Function(x) x.type = eTransactionType.Refund AndAlso x.txID.ToLower = "n/a" AndAlso x.toAddress.EnsureHexPrefix.ToLower = W.address.EnsureHexPrefix.ToLower AndAlso (x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Cancelled OrElse x.confirmStatus = eTransactionStatus.SentToDestination)).Sum(Function(x) x.toAmount)
@@ -155,6 +161,15 @@ Public Class Form1
                 End If
             End If
         Next
+        Dim dbSpentList = Trans.Where(Function(x) x.fromAddress.ToLower = W.address.ToLower AndAlso Not String.IsNullOrEmpty(x.txID) AndAlso x.txID.ToLower <> "n/a").ToList
+        For Each T In dbSpentList
+            If SpentList.FirstOrDefault(Function(x) x.TxID.ToLower = T.txID.ToLower) Is Nothing Then
+                Dim iT = IntTrans.FirstOrDefault(Function(x) x.parentTransactionID = T.id)
+                If iT Is Nothing OrElse SpentList.FirstOrDefault(Function(x) x.TxID.ToLower = iT.txID.ToLower) Is Nothing Then
+                    Report(vbTab & "Spending transaction not found on blockchain " & T.txID)
+                End If
+            End If
+        Next
         Dim TotalSpentBlockchain = SpentList.Sum(Function(x) x.Amount) / CDec(Math.Pow(10, coin.Decimals))
         Dim TotalSpentDatabase = Trans.Where(Function(x) Not String.IsNullOrEmpty(x.txID) AndAlso x.txID.ToLower <> "n/a" AndAlso x.fromAddress.EnsureHexPrefix.ToLower = W.address.EnsureHexPrefix.ToLower AndAlso (x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Cancelled OrElse x.confirmStatus = eTransactionStatus.SentToDestination)).Sum(Function(x) x.fromAmount)
         Dim TotalSpentCancelled = Trans.Where(Function(x) (x.txID.ToLower = "n/a" OrElse String.IsNullOrEmpty(x.txID)) AndAlso x.fromAddress.EnsureHexPrefix.ToLower = W.address.EnsureHexPrefix.ToLower AndAlso (x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Cancelled OrElse x.confirmStatus = eTransactionStatus.SentToDestination)).Sum(Function(x) x.fromAmount)
@@ -168,6 +183,7 @@ Public Class Form1
             Report(vbTab & "Total blockchain: " & TotalBlockchain)
             Report(vbTab & "Total database  : " & TotalDatabase)
         End If
+
     End Function
 
     Private Sub bw_CheckLedger_DoWork(sender As Object, e As System.ComponentModel.DoWorkEventArgs) Handles bw_CheckLedger.DoWork

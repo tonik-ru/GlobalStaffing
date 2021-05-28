@@ -2298,7 +2298,7 @@ Public Class PendingTransactionHandler
             End If
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Step7
             If Wfrom.typeID <> eAccountType.Exchange AndAlso P.Type <> eDestinationProfileType.BitPay AndAlso P.Type <> eDestinationProfileType.BitRefill Then
-                If fromCoin.isbbEthBlockchain Then
+                If Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
                     Dim bp As New BBTransactionProcessor(T, reserveID, Nothing, FiatCode)
                     If bp.RT IsNot Nothing AndAlso bp.RT.confirmStatus <> eTransactionStatus.Cancelled AndAlso bp.RT.confirmStatus <> eTransactionStatus.Complete Then
                         Dim status = Await bp.Process().ConfigureAwait(False)
