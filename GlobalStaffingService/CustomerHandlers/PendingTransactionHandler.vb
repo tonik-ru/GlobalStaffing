@@ -1803,8 +1803,11 @@ Public Class PendingTransactionHandler
                         '    rsrvamnt = txList.Where(Function(x) x.toWallet = If(T.fromCoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet) AndAlso x.coinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.confirmStatus = eTransactionStatus.Complete).Sum(Function(x) x.amount)
                         'End If
                         Dim fromAmount = T.fromAmount + rsrvamnt
-                        Dim fromCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
-                        Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
+                        Dim code = If(Not String.IsNullOrEmpty(wFrom.bbCoinCode), wFrom.bbCoinCode, T.fromCoinCode)
+                        Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = code)
+                        Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
+                        code = If(wal IsNot Nothing, wal.BBcoinCode, T.toCoinCode)
+                        Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = code)
                         Dim bbToCoin As CryptoCoin = Nothing
                         Dim bbFromCoin As CryptoCoin = Nothing
                         If toCoin?.isbbEthBlockchain Then
