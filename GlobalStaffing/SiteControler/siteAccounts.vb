@@ -911,21 +911,18 @@ Public Class siteAccounts
             <div class='d-flex'>
             <select id='cboApp' name='cboApp' class='form-control req' onchange='cboAppChange()' " & readOnlyMode & "><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "None") & "</option>")
         For Each aR In SessionBasket.Apps.Select(whereClause)
+            Dim name As String = aR("name")
+            Dim displayName As String = aR("name")
+
             If mode = "accountW" Then
-                Dim name As String
-                Dim displayName As String
 
                 If Len(aR("name")) > 6 AndAlso aR("name").ToString.EndsWith(Right(aR("bankID"), 5)) Then
                     name = Left(aR("name"), Len(aR("name")) - 6)
-                Else
-                    name = aR("name")
                 End If
                 displayName = name & " " & Right(aR("bankID"), 5)
-
-                html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & name & "' data-transfer='" & If(aR("secretKeyID").ToString <> "", "allow", "restrict") & "'>" & displayName & "</Option>")
-            Else
-                html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & aR("name") & "' data-transfer='" & If(aR("secretKeyID").ToString <> "", "allow", "restrict") & "'>" & aR("name") & "</Option>")
             End If
+
+            html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & name & "' data-transfer='" & If(aR("secretKeyID").ToString <> "", "allow", "restrict") & "'>" & displayName & "</Option>")
         Next
         html.Append("</select>")
 

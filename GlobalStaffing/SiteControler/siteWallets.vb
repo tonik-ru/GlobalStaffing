@@ -860,11 +860,7 @@ Public Class siteWallets
                     coinCode = "USDC" 'might have bank name for exchanges
                 End If
 
-                If X.IsTransferAllowed Then
-                    toOpt &= ("<option value='" & X.ID & "' data-asset='" & coinCode & "' data-type='" & X.Type & "' data-view=''>" & X.DisplayName & "</Option>")
-                Else
-                    toOpt &= ("<option value='" & X.ID & "' data-asset='" & coinCode & "' data-type='" & X.Type & "' data-view='view'>" & X.DisplayName & "</Option>")
-                End If
+                toOpt &= ("<option value='" & X.ID & "' data-asset='" & coinCode & "' data-type='" & X.Type & "' data-view='" & If(X.IsTransferAllowed, "", "view") & "'>" & X.DisplayName & "</Option>")
                 html.Append("<span class='gs_cm_item' value='" & X.ID & "' data-type='" & X.Type & "'><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, coinCode)) & "</span></span>")
             End If
         Next

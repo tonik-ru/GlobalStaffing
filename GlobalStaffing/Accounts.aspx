@@ -935,13 +935,16 @@
             var cboApp = document.getElementById("cboApp");
             var txtWalletName = document.getElementById("txtWalletName");
             var rowEarnIntr = document.querySelector(".rowEarnIntr");
+            var cboInterest = document.getElementById("cboInterest");
+            
             txtWalletName.value = cboApp.options[cboApp.selectedIndex].getAttribute("data-name");
             const transfer = cboApp.options[cboApp.selectedIndex].getAttribute("data-transfer") || "";
             if (rowEarnIntr) {
                 if (transfer == "restrict") {
-                    rowEarnIntr.classList.add("disabled");
+                    cboInterest.selectedIndex = 0;
+                    rowEarnIntr.classList.add("dn");
                 } else {
-                    rowEarnIntr.classList.remove("disabled");
+                    rowEarnIntr.classList.remove("dn");
                 }
             }
         }
