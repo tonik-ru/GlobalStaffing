@@ -2570,9 +2570,9 @@ Public Class PendingTransactionHandler
                             pList.Add(New SqlParameter("@withdrawCurrency", result.WithdrawCurrency))
                             Dim isDebitCard As Boolean = T.toAddress.StartsWith("DebitCard:") OrElse T.toAddress.StartsWith("card:")
                             Dim reserveFiat As Decimal = 0
-                            If T.additionalReserve - T.reserveAmount > 0 Then 'only input reserve should count 
-                                reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve - T.reserveAmount).ConfigureAwait(False)
-                            End If
+                            'If T.additionalReserve - T.reserveAmount > 0 Then 'only input reserve should count 
+                            '    reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve - T.reserveAmount).ConfigureAwait(False)
+                            'End If
 
                             Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
                             Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
@@ -2651,9 +2651,9 @@ Public Class PendingTransactionHandler
 
                         Dim isDebitCard As Boolean = T.toAddress.StartsWith("DebitCard:") OrElse T.toAddress.StartsWith("card:")
                         Dim reserveFiat As Decimal = 0
-                        If T.additionalReserve - T.reserveAmount > 0 Then 'only input reserve should count 
-                            reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve - T.reserveAmount).ConfigureAwait(False)
-                        End If
+                        'If T.additionalReserve - T.reserveAmount > 0 Then 'only input reserve should count 
+                        '    reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve - T.reserveAmount).ConfigureAwait(False)
+                        'End If
 
                         Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
                         Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
