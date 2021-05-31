@@ -1814,7 +1814,7 @@ Public Class PendingTransactionHandler
                         Dim bbFromCoin As CryptoCoin = Nothing
                         If toCoin?.isbbEthBlockchain Then
                             bbToCoin = toCoin
-                            toCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.toCoinCode.ToLower)
+                            toCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = code.ToLower)
                         End If
                         Dim nominatedCoin = toCoin
                         If toCoin Is Nothing AndAlso {"GBP", "EUR"}.Contains(T.toCoinCode.ToUpper) Then 'TODO maybe to create new FiatCoins as List(Of CryptoCoin)

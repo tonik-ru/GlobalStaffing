@@ -2958,8 +2958,10 @@ Public Class SessionBasket
                                                                New SqlParameter("@transactionID", TransactionID),
                                                                New SqlParameter("@typeID", 1),
                                                                New SqlParameter("@notCountedOnly", 1)}) 'only collect previous spents when nothing was charged for them
-                            output.Add(Customer.TotalFee(Customer.eFee.Wallet, DT.Rows(0).Item("amount"), fiatGrossAmount))
+                            output.Add(Customer.TotalFee(Customer.eFee.Wallet, DT.Rows(0).Item("amount") + spent, fiatGrossAmount))
                         End Using
+                    Else
+                        output.Add(Customer.TotalFee(Customer.eFee.Wallet, spent, fiatGrossAmount))
                     End If
                 Else
                     padding = Math.Floor(output.Amount * 0.15 * 100) / 100
@@ -2984,11 +2986,11 @@ Public Class SessionBasket
             If output.Type = eFeeType.GlossBased Then
                 output.Amount = Math.Ceiling(output.Amount * 100) / 100
             Else
-                If Direction = eTransferDirection.Receiving Then
-                    output.Amount = Math.Ceiling((padding + output.Amount + outputWithdrawl.Amount + withdrawFees) * 100) / 100
-                Else
-                    output.Amount = Math.Ceiling((padding + output.Amount + outputWithdrawl.Amount) * 100) / 100
-                End If
+                'If Direction = eTransferDirection.Receiving Then
+                '    output.Amount = Math.Ceiling((padding + output.Amount + outputWithdrawl.Amount + withdrawFees) * 100) / 100
+                'Else
+                output.Amount = Math.Ceiling((padding + output.Amount + outputWithdrawl.Amount) * 100) / 100
+                'End If
             End If
 
             Return output

@@ -345,7 +345,7 @@ Public Class Customer
                     Case eFeeType.Free
                         x = -FeeTotalAmount
                 End Select
-                If feeAnonymousType > eFeeType.Free AndAlso feeAnonymousMin > x Then x = feeAnonymousMin
+                If feeAnonymousType > eFeeType.Free AndAlso feeWithdrawSWothType <> eFeeType.GlossBased AndAlso feeAnonymousMin > x Then x = feeAnonymousMin
                 If feeAnonymousType > eFeeType.Free AndAlso feeAnonymousMax > 0 AndAlso feeAnonymousMax < x Then x = feeAnonymousMax
                 output.Type = feeAnonymousType
             Case eFee.Exchange
@@ -359,7 +359,7 @@ Public Class Customer
                     Case eFeeType.Free
                         x = -FeeTotalAmount
                 End Select
-                If feeExchangeType > eFeeType.Free AndAlso feeExchangeMin > x Then x = feeExchangeMin
+                If feeExchangeType > eFeeType.Free AndAlso feeWithdrawSWothType <> eFeeType.GlossBased AndAlso feeExchangeMin > x Then x = feeExchangeMin
                 If feeExchangeType > eFeeType.Free AndAlso feeExchangeMax > 0 AndAlso feeExchangeMax < x Then x = feeExchangeMax
                 output.Type = feeExchangeType
             Case eFee.Wallet
@@ -373,7 +373,7 @@ Public Class Customer
                     Case eFeeType.Free
                         x = -FeeTotalAmount
                 End Select
-                If feeWalletType > eFeeType.Free AndAlso feeWalletMin > x Then x = feeWalletMin
+                If feeWalletType > eFeeType.Free AndAlso feeWithdrawSWothType <> eFeeType.GlossBased AndAlso feeWalletMin > x Then x = feeWalletMin
                 If feeWalletType > eFeeType.Free AndAlso feeWalletMax > 0 AndAlso feeWalletMax < x Then x = feeWalletMax
                 output.Type = feeWalletType
             Case eFee.Card
@@ -399,7 +399,7 @@ Public Class Customer
                     Case eFeeType.Free
                         x = -FeeTotalAmount
                 End Select
-                If feeWithdrawCBType > eFeeType.Free AndAlso feeWithdrawCBMin > x Then x = feeWithdrawCBMin
+                If feeWithdrawCBType > eFeeType.Free AndAlso feeWithdrawSWothType <> eFeeType.GlossBased AndAlso feeWithdrawCBMin > x Then x = feeWithdrawCBMin
                 If feeWithdrawCBType > eFeeType.Free AndAlso feeWithdrawCBMax > 0 AndAlso feeWithdrawCBMax < x Then x = feeWithdrawCBMax
                 output.Type = feeWithdrawCBType
             Case eFee.WithdrawSendWyreUSD
@@ -413,7 +413,7 @@ Public Class Customer
                     Case eFeeType.Free
                         x = -FeeTotalAmount
                 End Select
-                If feeWithdrawSWusdcType > eFeeType.Free AndAlso feeWithdrawSWusdcMin > x Then x = feeWithdrawSWusdcMin
+                If feeWithdrawSWusdcType > eFeeType.Free AndAlso feeWithdrawSWothType <> eFeeType.GlossBased AndAlso feeWithdrawSWusdcMin > x Then x = feeWithdrawSWusdcMin
                 If feeWithdrawSWusdcType > eFeeType.Free AndAlso feeWithdrawSWusdcMax > 0 AndAlso feeWithdrawSWusdcMax < x Then x = feeWithdrawSWusdcMax
                 output.Type = feeWithdrawSWusdcType
             Case eFee.WithdrawSyndWyreOTH
@@ -427,7 +427,7 @@ Public Class Customer
                     Case eFeeType.Free
                         x = -FeeTotalAmount
                 End Select
-                If feeWithdrawSWothType > eFeeType.Free AndAlso feeWithdrawSWothMin > x Then x = feeWithdrawSWothMin
+                If feeWithdrawSWothType > eFeeType.Free AndAlso feeWithdrawSWothType <> eFeeType.GlossBased AndAlso feeWithdrawSWothMin > x Then x = feeWithdrawSWothMin
                 If feeWithdrawSWothType > eFeeType.Free AndAlso feeWithdrawSWothMax > 0 AndAlso feeWithdrawSWothMax < x Then x = feeWithdrawSWothMax
                 output.Type = feeWithdrawSWothType
         End Select
