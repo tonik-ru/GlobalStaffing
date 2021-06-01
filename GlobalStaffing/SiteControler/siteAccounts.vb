@@ -1409,7 +1409,9 @@ Public Class siteAccounts
                         cboBank = newWallet.Address
                         txtSecretKey = newWallet.EncodedKey
 
-                        bbWallet = True
+                        If SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Exists(Function(x) x.Value.isBBNetwork = True) Then
+                            bbWallet = True
+                        End If
                     ElseIf cboBank.Length > 10 AndAlso newRow = True Then
                         cboBank = cboBank
                         If String.IsNullOrEmpty(txtSecretKey) = False Then
