@@ -2547,6 +2547,10 @@ Public Class PendingTransactionHandler
                         resetCache = True
                     Else
                         If result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
+                            If Not String.IsNullOrEmpty(T.toWalletBB) Then
+                                Dim bbCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = toCoin.bbCoinCode.ToLower)
+                                Dim task = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, result.SentAmount).ConfigureAwait(False)
+                            End If
                             newConfirmStatus = eTransactionStatus.Complete
                             Dim pLst As New List(Of SqlParameter)
                             pLst.Add(New SqlParameter("@customerID", CustomerID))
@@ -2660,11 +2664,11 @@ Public Class PendingTransactionHandler
                         Dim feeId As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                         Await InsertTransactionFeeDetailsAsync(feeId, T.id, T.fromAmountFiat, result.Fees, Direction).ConfigureAwait(False)
 
-                        Try
-                            GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, P.Name, FormatCurrency(T.fromAmountFiat))
-                        Catch ex As Exception
-                            Logger.Log("PendingTransactionHandler.runAsync ProcessStep8 customerID: " & CustomerID & " / tID: " & T.id, ex)
-                        End Try
+                        'Try
+                        '    GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, P.Name, FormatCurrency(T.fromAmountFiat))
+                        'Catch ex As Exception
+                        '    Logger.Log("PendingTransactionHandler.runAsync ProcessStep8 customerID: " & CustomerID & " / tID: " & T.id, ex)
+                        'End Try
                     End If
                     If T.type <> eTransactionType.Transfer AndAlso (result.Withdrawals?.Count > 0 OrElse result.Transactions?.Count > 0) Then
                         Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id), New SqlParameter("@getAll", 1)}).ConfigureAwait(False)

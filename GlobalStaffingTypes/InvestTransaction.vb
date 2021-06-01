@@ -46,4 +46,5 @@
     Public Property lostTxID As String
     Public Property ParentTransactionID As Integer
     Public Property transactionSpeed As eTransferSpeed
+    Public Property ParentTransaction As Transaction
 End Class
