@@ -252,6 +252,20 @@ Public Class BBTransactionProcessor
                             ' burn BB sequence step(7)
                             Dim taskID = Await GlobalStaffingCrypto.Crypto.BurnCoin(bbCoin, HandlerBase.bbWalletAddress, RT.amount).ConfigureAwait(False)
                             If taskID > 0 Then
+                                pList.Clear()
+                                pList.Add(New SqlParameter("@id", -1L))
+                                pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                                pList.Add(New SqlParameter("@opCode", eBBOpCode.Burn))
+                                pList.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
+                                pList.Add(New SqlParameter("@address", HandlerBase.bbWalletAddress))
+                                pList.Add(New SqlParameter("@amount", RT.amount))
+                                pList.Add(New SqlParameter("@taskID", taskID))
+                                pList.Add(New SqlParameter("@txID", TE.TxID))
+                                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+                                pList.Add(New SqlParameter("@parentTransactionID", T.id))
+
+                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                                pList.Clear()
                                 pList.Add(New SqlParameter("@id", T.id))
                                 pList.Add(New SqlParameter("@customerID", T.CustomerID))
                                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
@@ -268,6 +282,17 @@ Public Class BBTransactionProcessor
                             ' wait burn BB sequence step(8)
                             Dim result = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(RT.burnTaskID).ConfigureAwait(False)
                             If result.IsFinished AndAlso Not result.IsSuccessful Then
+                                pList.Clear()
+                                pList.Add(New SqlParameter("@parentTransactionID", T.id))
+                                pList.Add(New SqlParameter("@txID", TE.TxID))
+                                pList.Add(New SqlParameter("@opCode", eBBOpCode.Burn))
+                                Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                                If DT.Rows.Count = 1 Then
+                                    pList.Clear()
+                                    pList.Add(New SqlParameter("@id", DT.Rows(0)("id")))
+                                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
+                                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                                End If
                                 pList.Clear()
                                 pList.Add(New SqlParameter("@lastError", "Burn bb coin failed"))
                                 pList.Add(New SqlParameter("@id", T.id))
@@ -286,6 +311,17 @@ Public Class BBTransactionProcessor
                                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                 pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.Complete))
                                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                pList.Clear()
+                                pList.Add(New SqlParameter("@parentTransactionID", T.id))
+                                pList.Add(New SqlParameter("@txID", TE.TxID))
+                                pList.Add(New SqlParameter("@opCode", eBBOpCode.Burn))
+                                Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                                If DT.Rows.Count = 1 Then
+                                    pList.Clear()
+                                    pList.Add(New SqlParameter("@id", DT.Rows(0)("id")))
+                                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                                End If
 
                                 Return eTransactionStatus.Complete
                             End If

@@ -1265,8 +1265,8 @@ Public Class PendingTransactionHandler
 
                     resetCache = True
 
-                    ElseIf T.type = eTransactionType.ServiceFee AndAlso newConfirmStatus = eTransactionStatus.Complete Then
-                        resetCache = True
+                ElseIf T.type = eTransactionType.ServiceFee AndAlso newConfirmStatus = eTransactionStatus.Complete Then
+                    resetCache = True
                 End If
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -2539,7 +2539,7 @@ Public Class PendingTransactionHandler
                         newConfirmStatus = eTransactionStatus.Cancelled
                         If info.ip IsNot Nothing Then
                             'check if anton didn't really take coins
-                            If String.IsNullOrEmpty(result.txID()) AndAlso result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) (coin.isBtcBlockchain AndAlso x.FromAddress = info.ip.entryWalletBTC OrElse coin.isEthBlockchain AndAlso x.FromAddress.ToLower = info.ip.entryWallet.ToLower) AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
+                            If String.IsNullOrEmpty(result.txID) AndAlso result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) (coin.isBtcBlockchain AndAlso x.FromAddress = info.ip.entryWalletBTC OrElse coin.isEthBlockchain AndAlso x.FromAddress.ToLower = info.ip.entryWallet.ToLower) AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
                                 Await Refund(T, coin, info.ip).ConfigureAwait(False)
                                 Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
                             End If
@@ -2550,6 +2550,19 @@ Public Class PendingTransactionHandler
                             If Not String.IsNullOrEmpty(T.toWalletBB) Then
                                 Dim bbCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = toCoin.bbCoinCode.ToLower)
                                 Dim task = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, result.SentAmount).ConfigureAwait(False)
+                                Dim pL As New List(Of SqlParameter)
+                                pL.Add(New SqlParameter("@id", -1L))
+                                pL.Add(New SqlParameter("@customerID", CustomerID))
+                                pL.Add(New SqlParameter("@opCode", eBBOpCode.Mint))
+                                pL.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
+                                pL.Add(New SqlParameter("@address", T.toWalletBB))
+                                pL.Add(New SqlParameter("@amount", result.SentAmount))
+                                pL.Add(New SqlParameter("@taskID", task))
+                                pL.Add(New SqlParameter("@txID", result.txID))
+                                pL.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+                                pL.Add(New SqlParameter("@parentTransactionID", T.id))
+
+                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pL.ToArray).ConfigureAwait(False)
                             End If
                             newConfirmStatus = eTransactionStatus.Complete
                             Dim pLst As New List(Of SqlParameter)
@@ -2626,12 +2639,30 @@ Public Class PendingTransactionHandler
                         End If
 
                     ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso (Wto?.typeID = eAccountType.Exchange OrElse Not String.IsNullOrEmpty(result.txID)) Then
-                        If toCoin.isbbEthBlockchain Then
+                        If Not String.IsNullOrEmpty(T.toWalletBB) Then
                             Dim taskID As Integer = 0
+                            Dim bbCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = toCoin.bbCoinCode.ToLower)
+                            Dim bbAmount As Decimal = 0
                             If result.OutputAmount > 0 Then
-                                taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(toCoin, T.toAddress, result.OutputAmount).ConfigureAwait(False)
+                                bbAmount = result.OutputAmount
                             ElseIf result.ExchangeAmount > 0 Then
-                                taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(toCoin, T.toAddress, result.ExchangeAmount).ConfigureAwait(False)
+                                bbAmount = result.ExchangeAmount
+                            End If
+                            If bbAmount > 0 Then taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, bbAmount).ConfigureAwait(False)
+                            If taskID > 0 Then
+                                Dim pL As New List(Of SqlParameter)
+                                pL.Add(New SqlParameter("@id", -1L))
+                                pL.Add(New SqlParameter("@customerID", CustomerID))
+                                pL.Add(New SqlParameter("@opCode", eBBOpCode.Mint))
+                                pL.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
+                                pL.Add(New SqlParameter("@address", T.toWalletBB))
+                                pL.Add(New SqlParameter("@amount", result.SentAmount))
+                                pL.Add(New SqlParameter("@taskID", taskID))
+                                pL.Add(New SqlParameter("@txID", result.txID))
+                                pL.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+                                pL.Add(New SqlParameter("@parentTransactionID", T.id))
+
+                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pL.ToArray).ConfigureAwait(False)
                             End If
                         End If
                         newConfirmStatus = eTransactionStatus.Complete

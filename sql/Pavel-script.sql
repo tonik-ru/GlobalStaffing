@@ -201,4 +201,90 @@ AS
 			where id = (select max(id) from customerAccountBankBalance where accountID = @accountID)
 		end
 	end
+GO
+if not exists(select top 1 1 from sys.tables where name='bbCoinBook')
+	create table bbCoinBook
+	(
+		id bigint not null IDENTITY(1,1) PRIMARY KEY,
+		customerID int not null,
+		createDate datetime not null,
+		opCode tinyint not null,
+		coinCode nvarchar(20) not null,
+		[address] nvarchar(50) null,
+		amount decimal(38,18) null,
+		taskID int null,
+		txID nvarchar(300) null,
+		updateDate datetime null,
+		confirmStatus tinyint null,
+		parentTransactionID int null
+	)
+GO
+if exists(select top 1 1 from sys.procedures where name='spSaveBBCoinBook')
+	drop proc spSaveBBCoinBook
+GO
+CREATE PROC spSaveBBCoinBook
+	@id bigint,
+	@customerID int=null,
+	@createDate datetime=null,
+	@opCode tinyint=null,
+	@coinCode nvarchar(20) =null,
+	@address nvarchar(50) =null,
+	@amount decimal(38,18) =null,
+	@taskID int =null,
+	@txID nvarchar(300) =null,
+	@confirmStatus tinyint =1,
+	@parentTransactionID int =null
+AS
+	if @id<=0
+	begin
+		insert into dbo.bbCoinBook
+		(
+			customerID,
+			createDate,
+			opCode,
+			coinCode,
+			[address],
+			amount,
+			taskID,
+			txID,
+			updateDate,
+			confirmStatus,
+			parentTransactionID
+		)
+		select @customerID,
+			ISNULL(@createDate,GETDATE()),
+			@opCode,
+			@coinCode,
+			@address,
+			@amount,
+			@taskID,
+			@txID,
+			GETDATE(),
+			@confirmStatus,
+			@parentTransactionID
+		select @id = SCOPE_IDENTITY()	
+	end
+	else
+	begin
+		update dbo.bbCoinBook set 
+			confirmStatus = ISNULL (@confirmStatus,confirmStatus)
+		where id =@id
+	end
 
+	select @id id
+GO
+if exists(select top 1 1 from sys.procedures where name='spGetBBCoinBook')
+	drop proc spGetBBCoinBook
+GO
+CREATE PROC spGetBBCoinBook
+	@id bigint=null,
+	@parentTransactionID int=null,
+	@txID nvarchar(300)=null,
+	@opCode tinyint=null
+AS
+	select * from bbCoinBook 
+	where (@id is not null and id=@id) or
+		((@parentTransactionID is null or @parentTransactionID = parentTransactionID )
+		and (@opCode is null or @opCode = opCode)
+		and (@txID is null or @txID =txID))
+GO
