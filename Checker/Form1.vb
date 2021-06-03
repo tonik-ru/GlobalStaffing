@@ -268,11 +268,17 @@ Public Class Form1
                 Dim DT = Await DB.ExecuteTextDTAsync(CN, "SELECT * FROM ftAvailableBalanace (@cid,@a,@u,@c)", pList.ToArray, False).ConfigureAwait(False)
                 Dim dbAmount As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin")) + GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoinPending"))
 
-                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
+                Dim address As String = W.address
+                Dim coinCode As String = W.CoinCode
+                If Not String.IsNullOrEmpty(W.bbAddress) Then
+                    address = W.bbAddress
+                    coinCode = W.bbCoinCode
+                End If
+                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = coinCode.ToLower)
                 Dim bcAmount As Decimal
                 For i = 1 To 5
                     Try
-                        bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                        bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                         Exit For
                     Catch ex As Exception
                         If i = 5 Then
@@ -301,8 +307,8 @@ Public Class Form1
                         pList.Add(New SqlParameter("@customerID", CustomerID))
                         pList.Add(New SqlParameter("@fromWallet", "n/a"))
                         pList.Add(New SqlParameter("@toWallet", W.address))
-                        pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
-                        pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
+                        pList.Add(New SqlParameter("@fromCoinCode", W.CoinCode))
+                        pList.Add(New SqlParameter("@toCoinCode", W.CoinCode))
                         pList.Add(New SqlParameter("@fromAmount", amount))
                         pList.Add(New SqlParameter("@toAmount", amount))
                         pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
