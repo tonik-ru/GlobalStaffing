@@ -2109,7 +2109,7 @@ Public Class PendingTransactionHandler
                             taskDestination = ExchangeService.TaskDestination.Exchange2
                         End If
 
-                        Dim balanceEnough = (fromWallet Is Nothing OrElse (CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromWallet.address, fromCoin).ConfigureAwait(False)) >= fromAmount))
+                        Dim balanceEnough = (fromWallet Is Nothing OrElse (CDec(Await GetBalanceAsync(fromWallet.address, If(bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount))
 
                         If SessionBasket.TransactionCancelPending(T.id) OrElse Not balanceEnough Then
                             Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
