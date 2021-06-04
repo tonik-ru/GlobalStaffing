@@ -146,9 +146,10 @@
 
         function dashFilterAcc(a, x) {
             const ac = a || "";
-            const f = document.querySelector(".dashScrope") || null;
-            var fo = f.querySelectorAll(".gs_cmw > span.active:not([data-bn='empty'])");
-            let reordering = x0(".dashAccountsList").classList.contains("reodering");
+            const filterItems = document.querySelector(".dashScrope") || null;
+            let activeFilterItems;
+            x.classList.toggle("active");
+            let hideEmpty = ((ac === 'empty' && x.classList.contains("active")) || filterItems.querySelector(".gs_cmw > span.active[data-bn='empty']") !== null)
 
             function showAccount(acc) {
                 acc.classList.remove("d-none");
@@ -161,52 +162,36 @@
             }
 
             function showHideAccounts() {
-                var hideEmpty = f.querySelector(".gs_cmw > span.active[data-bn='empty']") !== null;
                 document.querySelectorAll(".dashAcc").forEach(function (acc) {
                     hideAccount(acc)
                 });
-                if (ac === 'empty' && fo.length === 0) {
-                    document.querySelectorAll(".dashAcc").forEach(function (acc) {
-                        if (hideEmpty && acc.classList.contains("empty")) {
-                            hideAccount(acc);
-                        } else {
-                            showAccount(acc);
-                        }
-                    });
-                } else {
-                    fo.forEach(function (el) {
-                        let fon = el.getAttribute("data-bn");
-                        if (fon === "empty") {
-                            return;
-                        }
-                    
-                        if (hideEmpty) {
-                            fon += ":not(.empty)" 
-                        }
-                        document.querySelectorAll(".dashAcc." + fon).forEach(function (acc) {
-                            showAccount(acc);
-                        });
-                    });
-                }
-            }
-
-            if (x.classList.contains("active")) {
-                x.classList.remove("active");
-                fo = f.querySelectorAll(".gs_cmw > span.active");
-                if (fo && fo.length == 0) {
+                activeFilterItems = filterItems.querySelectorAll(".gs_cmw > span.active");
+                if (activeFilterItems.length === 0) {
                     document.querySelectorAll(".dashAcc").forEach(function (acc) {
                         if (acc.classList.contains("unpinned")) {
                                 acc.classList.add("d-none");
                         } else showAccount(acc);
                     });
                 } else {
-                    showHideAccounts();
+                    activeFilterItems = filterItems.querySelectorAll(".gs_cmw > span.active:not([data-bn='empty'])");
+                    if (activeFilterItems.length > 0) {
+                        activeFilterItems.forEach(function(item) {
+                            let itemClass = item.getAttribute("data-bn");
+                            const selector = hideEmpty ? ".dashAcc." + itemClass +":not(.empty)" : ".dashAcc." + itemClass;
+                            document.querySelectorAll(selector).forEach(function (acc) {
+                                showAccount(acc);
+                            });
+                        });
+                    } else {
+                        document.querySelectorAll(".dashAcc:not(.empty)").forEach(function (acc) {
+                            showAccount(acc);
+                        });
+                    }
+                    
                 }
-            } else {
-                x.classList.add("active");
-                fo = f.querySelectorAll(".gs_cmw > span.active:not([data-bn='empty'])");
-                showHideAccounts();
             }
+
+            showHideAccounts();
         }
 
         function dashFilterAccReset() {

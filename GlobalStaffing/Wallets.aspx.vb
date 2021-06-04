@@ -46,7 +46,14 @@ Public Class Wallets
                 html.Append("       <span class='gs_cm_subtitle'>By Type</span>")
                 html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Select(Function(x) "<span class='gs_cm_item' data-bn='" & x.TypeName.ToString.ToLower.Replace(" ", "") & "' onclick=""dashFilterAcc('" & x.TypeName.ToString.ToLower.Replace(" ", "") & "', this)"">" & x.TypeName & "</span>").Distinct.ToArray, " "))
                 html.Append("       <span class='gs_cm_subtitle'>By Currency</span>")
-                html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Select(Function(x) "<span class='gs_cm_item' data-bn='" & x.CoinCode.ToLower.Replace(" ", "") & "' onclick=""dashFilterAcc('" & x.CoinCode.ToLower.Replace(" ", "") & "', this)"">" & x.CoinCode & "</span>").Distinct.ToArray, " "))
+                html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x)
+                                                                                                Select Case x.Type
+                                                                                                    Case eAccountType.IncomeWallet, eAccountType.InterestWalet, eAccountType.StorageWallet
+                                                                                                        Return True
+                                                                                                    Case Else
+                                                                                                        Return False
+                                                                                                End Select
+                                                                                            End Function).Select(Function(x) "<span class='gs_cm_item' data-bn='" & x.CoinCode.ToLower.Replace(" ", "") & "' onclick=""dashFilterAcc('" & x.CoinCode.ToLower.Replace(" ", "") & "', this)"">" & x.CoinCode & "</span>").Distinct.ToArray, " "))
                 html.Append("       <span class='gs_cm_subtitle'>Additional Filters</span>")
                 html.Append("       <span class='gs_cm_item' data-bn='empty' onclick=""dashFilterAcc('empty', this)"">Hide Empty Accounts</span>")
                 html.Append("   </div>")
@@ -259,7 +266,12 @@ Public Class Wallets
             mobileWalletIcon = walletIcon
         End If
 
-        html.Append("    <div Class='dashAcc " & display & " " & wIconClass & " " & pin & " " & W.CoinCode.ToLower & " " & If(balance = 0, "empty", "") & "' data-id='" & W.ID & "'>")
+        Dim coinCode As String = String.Empty
+        If W.Type = eAccountType.IncomeWallet OrElse W.Type = eAccountType.InterestWalet OrElse W.Type = eAccountType.StorageWallet Then
+            coinCode = W.CoinCode.ToLower
+        End If
+
+        html.Append("    <div Class='dashAcc " & display & " " & wIconClass & " " & pin & " " & coinCode & " " & If(balance = 0, "empty", "") & "' data-id='" & W.ID & "'>")
         html.Append("        <div Class='walletBox " & wIconClass & "'>")
         html.Append("            <div Class='title-bar dt w100'>")
         html.Append("                <div class='dtc text-left align-vm'>")
