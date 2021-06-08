@@ -871,7 +871,7 @@ Public Class siteKyc
         html.Append("       </div>") 'end kycDelReject_r_w
         html.Append("       <div class='kycDetailReject_actb AlignCenter mt-4 mb-3'>")
         html.Append("           <a href='javascript:void(0)' onclick='kycReject(" & customerID & "," & kyc.ID & ")' class='btn btn-danger btn-wide btn-lg round'>Reject</a>")
-        html.Append("           <div class='custom-checkbox mt-3'><input type='checkbox' id='blockAccount' name='blockAccount' value='0'/><label for='blockAccount'>Block Account</label></div>")
+        html.Append("           <div class='custom-checkbox mt-3'><input type='checkbox' id='blockAccount' name='blockAccount'/><label for='blockAccount'>Block Account</label></div>")
         html.Append("       </div>")
         html.Append("   </div>") 'end kycDetailReject_inr
         html.Append("</div>") 'end kycDetailReject_w
