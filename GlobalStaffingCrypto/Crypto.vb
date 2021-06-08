@@ -776,13 +776,14 @@ Public Class Crypto
 
     End Function
 
-    Public Shared Async Function BurnCoin(coin As CryptoCoin, address As String, amount As Decimal, Optional isTest As Boolean = False) As Task(Of Integer)
+    Public Shared Async Function BurnCoin(coin As CryptoCoin, address As String, amount As Decimal, id As String) As Task(Of Integer)
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Dim req As New BurnTokensRequest
+        req.Id = id
         req.Address = address
         req.Amount = amount
         req.ContractAddress = If(String.IsNullOrEmpty(coin.bbContractAddress), coin.ContractAddress, coin.bbContractAddress) ' use bbContractAddress if coin is eth/btc blockchain (has bbContractAddress filled in) and if coin is bb blockchain then use ContractAddress instead 
-        req.Blockchain = If(isTest, Blockchain.BBTestNet, Blockchain.BBMainNet)
+        req.Blockchain = Blockchain.BBMainNet
 
         Dim resp = Await client.BurnTokensAsync(req).ConfigureAwait(False)
         Return resp.TaskId
