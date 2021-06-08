@@ -406,7 +406,11 @@ Public Class PendingTransactionHandler
 
                 If String.IsNullOrEmpty(groupID) = False Then
                     Dim pDetail As New List(Of SqlParameter)
-                    pDetail.Add(New SqlParameter("@transactionID", DBNull.Value))
+                    If T?.id > 0 Then
+                        pDetail.Add(New SqlParameter("@transactionID", T.id))
+                    Else
+                        pDetail.Add(New SqlParameter("@transactionID", DBNull.Value))
+                    End If
                     If tiID > 0 Then pDetail.Add(New SqlParameter("@intermediateID", tiID))
                     If trID > 0 Then pDetail.Add(New SqlParameter("@reserveID", trID))
                     If iID > 0 Then pDetail.Add(New SqlParameter("@investID", iID))
@@ -1857,7 +1861,7 @@ Public Class PendingTransactionHandler
                             If wTo IsNot Nothing AndAlso wTo.IsWalletSource Then
                                 Dim pool = Await ReservePoolMgr.ReservePoolAsync(reserveID, toCoin.CoinCode).ConfigureAwait(False)
                                 If pool IsNot Nothing Then
-                                    toAddress = pool.Wallets.OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault.address
+                                    toAddress = pool.Wallets.Where(Function(w) w.coinCode.ToLower = toCoin.CoinCode.ToLower).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault.address
                                 End If
                             Else
                                 Dim dtApp = Await DB.ExecuteTextDTAsync(CN, "select top 1 customerID from customerApp where bankID = @a and deleteDate is null", New SqlParameter() {New SqlParameter("@a", T.toAddress)}).ConfigureAwait(False)
@@ -1868,7 +1872,7 @@ Public Class PendingTransactionHandler
                                         Dim rID = dtCust.Rows(0)("reserveID")
                                         Dim pool = Await ReservePoolMgr.ReservePoolAsync(rID, toCoin.CoinCode).ConfigureAwait(False)
                                         If pool IsNot Nothing Then
-                                            toAddress = pool.Wallets.OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault.address
+                                            toAddress = pool.Wallets.Where(Function(w) w.coinCode.ToLower = toCoin.CoinCode.ToLower).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault.address
                                         End If
                                     End If
                                 End If
@@ -1899,9 +1903,11 @@ Public Class PendingTransactionHandler
                             If P.Type = eDestinationProfileType.BitPay Then
                                 reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
                             End If
-                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, T.fromAddress, FiatCode, reserve, fromCoin.CoinCode, T.toAddress).ConfigureAwait(False)
-                            If fromCoinCode.ToLower <> "btc" AndAlso fromCoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
-                                Return False
+                            If bbFromCoin Is Nothing Then
+                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, T.fromAddress, FiatCode, reserve, fromCoin.CoinCode, T.toAddress).ConfigureAwait(False)
+                                If fromCoinCode.ToLower <> "btc" AndAlso fromCoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
+                                    Return False
+                                End If
                             End If
                         Else
                             Dim fromCoinCode As String = fromCoin.CoinCode
@@ -2133,9 +2139,16 @@ Public Class PendingTransactionHandler
                                 wa = New WalletAccount With {.amount = outputAmount, .coin = toCoin, .Tag = "exchange"}
                             End If
                             Dim res As ExchangeTaskResult = Nothing
+                            If T.exchangeTicketID > 0 Then
+                                Await GlobalStaffingCrypto.Crypto.CancelTask(T.exchangeTicketID).ConfigureAwait(False)
+                            End If
                             Try
+                                Dim taskID As String = "T" + T.id.ToString()
+                                If System.Reflection.Assembly.GetEntryAssembly().GetName().Name = "Tester" Then
+                                    taskID = Nothing
+                                End If
                                 res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
-                                ExchangeInfo1, "T" + T.id.ToString(), P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
+                                ExchangeInfo1, taskID, P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
                                 eTransferSpeed.Safe, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, If(ServiceFee > 0, RefundWallet, T.fromAddress), T.fromAmount, T.Network, cardProvider).ConfigureAwait(False)
                             Catch ex As Exception
                                 If ex.ToString.IndexOf("Timestamp for this request is outside of the recvWindow") > 0 Then
@@ -2391,7 +2404,7 @@ Public Class PendingTransactionHandler
                 End If
                 If result.Status = ExchangeTaskStatus.StatusInProgress Then
                     If T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id) Then
-                        Await GlobalStaffingCrypto.Crypto.CancelTask(T.exchangeTicketID).ConfigureAwait(False)
+                        'Await GlobalStaffingCrypto.Crypto.CancelTask(T.exchangeTicketID).ConfigureAwait(False)
                     ElseIf result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason <> 1 AndAlso String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
                         pList.Add(New SqlParameter("@exchangePauseReason", result.ResumeWaitFor))
                     ElseIf result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
@@ -2517,9 +2530,9 @@ Public Class PendingTransactionHandler
                 Dim Wto = FindWallet(T.toAddress)
 
                 If result.Status = ExchangeTaskStatus.StatusInProgress Then
-                    If T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id) Then
-                        Await GlobalStaffingCrypto.Crypto.CancelTask(T.exchangeTicketID).ConfigureAwait(False)
-                    End If
+                    'If T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id) Then
+                    '    Await GlobalStaffingCrypto.Crypto.CancelTask(T.exchangeTicketID).ConfigureAwait(False)
+                    'End If
                     If result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason <> 1 AndAlso String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
                         pList.Add(New SqlParameter("@exchangePauseReason", result.ResumeWaitFor))
                     ElseIf result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then

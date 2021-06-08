@@ -119,8 +119,7 @@ Public Class BBTransactionProcessor
                 End If
 
                 If PendingTransactionHandler.isEthReplenishmentAvailable Then
-                    Dim ethamount As Decimal = If(bbCoin.CoinCode.ToLower = "bbeth", amount, 0)
-                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bbWallet, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), bbCoin.CoinCode, T.toAddress).ConfigureAwait(False)
+                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bbWallet, FiatCode, 0, bbCoin.CoinCode, T.toAddress).ConfigureAwait(False)
                 End If
 
                 Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, app.bbWallet, app.bbSecretKey, Nothing, app.bbSecretKeyID, Nothing, HandlerBase.bbWalletAddress, bbCoin, amount * CDec(Math.Pow(10, bbCoin.Decimals)), "fastest", Nothing, False).ConfigureAwait(False)
@@ -162,58 +161,27 @@ Public Class BBTransactionProcessor
                     pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
 
+                    Dim gasSpeed = "Special" & T.id.ToString()
+                    If GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = 0 Then
+                        gasSpeed = Nothing
+                    End If
+
                     ' send reserve sequence step(5)
                     If RT.reserveWalletID = 0 Then
-                        Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
-                        If wList.Count = 1 Then
-                            Dim app = wList(0)
+                            Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "'").Select(Function(x) New CustomerApp(x, "")).ToList
+                            If wList.Count = 1 Then
+                                Dim app = wList(0)
 
-                            'Replenish source wallet with eth for gas if needed before sending coins
-                            If PendingTransactionHandler.isEthReplenishmentAvailable Then
-                                Dim ethamount As Decimal = If(rCoin.CoinCode.ToLower = "eth", amount, 0)
-                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), rCoin.CoinCode, T.toAddress).ConfigureAwait(False)
-                                If rCoin.CoinCode.ToLower <> "btc" AndAlso rCoin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
-                                    Return eTransactionStatus.Pending
-                                End If
-                            End If
-
-                            Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, app.bankID, app.SecretKey, app.SignerKey, app.secretKeyID, app.signerKeyID, RT.toWallet, rCoin, RT.amount * CDec(Math.Pow(10, rCoin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
-                            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                                Await PendingTransactionHandler.RefundBB(T, amount, bbCoin, FiatCode).ConfigureAwait(False)
-                                Return eTransactionStatus.Cancelled
-                            End If
-                            RT.txID = te.TxID
-                            RT.confirmStatus = eTransactionStatus.Processing
-                            RT.confirmDate = Now
-                            Await RT.SaveAsync(CN).ConfigureAwait(False)
-
-                            T.txID = te.TxID
-                            pList.Clear()
-                            pList.Add(New SqlParameter("@id", T.id))
-                            pList.Add(New SqlParameter("@customerID", T.CustomerID))
-                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                            pList.Add(New SqlParameter("@txID", te.TxID))
-                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-
-                            Return eTransactionStatus.Processing
-                        Else
-                            Throw New Exception("Source wallet not found tID: " & T.id)
-                        End If
-                    Else
-                        Dim pool = Await ReservePoolMgr.ReservePoolAsync(reserveID, rCoin.CoinCode).ConfigureAwait(False)
-                        If pool IsNot Nothing Then
-                            Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.address.ToLower = RT.fromWallet.ToLower)
-                            If rw IsNot Nothing Then
                                 'Replenish source wallet with eth for gas if needed before sending coins
                                 If PendingTransactionHandler.isEthReplenishmentAvailable Then
                                     Dim ethamount As Decimal = If(rCoin.CoinCode.ToLower = "eth", amount, 0)
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, rw.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), rCoin.CoinCode, T.toAddress).ConfigureAwait(False)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), rCoin.CoinCode, T.toAddress).ConfigureAwait(False)
                                     If rCoin.CoinCode.ToLower <> "btc" AndAlso rCoin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
                                         Return eTransactionStatus.Pending
                                     End If
                                 End If
 
-                                Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, CDec(amount * Math.Pow(10, rCoin.Decimals)), Nothing, Nothing, False, False, "reserveWithdrawal" & T.id.ToString).ConfigureAwait(False)
+                                Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, app.bankID, app.SecretKey, app.SignerKey, app.secretKeyID, app.signerKeyID, RT.toWallet, rCoin, RT.amount * CDec(Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                     Await PendingTransactionHandler.RefundBB(T, amount, bbCoin, FiatCode).ConfigureAwait(False)
                                     Return eTransactionStatus.Cancelled
@@ -232,13 +200,49 @@ Public Class BBTransactionProcessor
                                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
 
                                 Return eTransactionStatus.Processing
+                            Else
+                                Throw New Exception("Source wallet not found tID: " & T.id)
                             End If
-                        End If
-                        Throw New Exception("Cannot find reserve wallet tID:" & T.id)
-                    End If
-                ElseIf RT.confirmStatus = eTransactionStatus.Processing OrElse RT.confirmStatus = eTransactionStatus.Complete Then
+                        Else
+                            Dim pool = Await ReservePoolMgr.ReservePoolAsync(reserveID, rCoin.CoinCode).ConfigureAwait(False)
+                            If pool IsNot Nothing Then
+                                Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.address.ToLower = RT.fromWallet.ToLower)
+                                If rw IsNot Nothing Then
+                                    'Replenish source wallet with eth for gas if needed before sending coins
+                                    If PendingTransactionHandler.isEthReplenishmentAvailable Then
+                                        Dim ethamount As Decimal = If(rCoin.CoinCode.ToLower = "eth", amount, 0)
+                                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, rw.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), rCoin.CoinCode, T.toAddress).ConfigureAwait(False)
+                                        If rCoin.CoinCode.ToLower <> "btc" AndAlso rCoin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
+                                            Return eTransactionStatus.Pending
+                                        End If
+                                    End If
 
-                    Dim details = T.Details.LastOrDefault()
+                                    Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, CDec(amount * Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False, False, "reserveWithdrawal" & T.id.ToString).ConfigureAwait(False)
+                                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                                        Await PendingTransactionHandler.RefundBB(T, amount, bbCoin, FiatCode).ConfigureAwait(False)
+                                        Return eTransactionStatus.Cancelled
+                                    End If
+                                    RT.txID = te.TxID
+                                    RT.confirmStatus = eTransactionStatus.Processing
+                                    RT.confirmDate = Now
+                                    Await RT.SaveAsync(CN).ConfigureAwait(False)
+
+                                    T.txID = te.TxID
+                                    pList.Clear()
+                                    pList.Add(New SqlParameter("@id", T.id))
+                                    pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                    pList.Add(New SqlParameter("@txID", te.TxID))
+                                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+
+                                    Return eTransactionStatus.Processing
+                                End If
+                            End If
+                            Throw New Exception("Cannot find reserve wallet tID:" & T.id)
+                        End If
+                    ElseIf RT.confirmStatus = eTransactionStatus.Processing OrElse RT.confirmStatus = eTransactionStatus.Complete Then
+
+                        Dim details = T.Details.LastOrDefault()
                     Dim TE As New TransferEvent(rCoin, If(details IsNot Nothing, details.txID, RT.txID)) With {.RawTx = details?.rawTx}
                     Dim pk As String = Nothing
                     If Not String.IsNullOrEmpty(details?.privateKeyID) Then

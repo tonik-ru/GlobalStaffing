@@ -45,12 +45,14 @@ Partial Class Form1
         Me.Button8 = New System.Windows.Forms.Button()
         Me.btnBtcRefund = New System.Windows.Forms.Button()
         Me.ButtonCreateApplicant = New System.Windows.Forms.Button()
-        Me.SuspendLayout
+        Me.btnMintBB = New System.Windows.Forms.Button()
+        Me.btnBurnBB = New System.Windows.Forms.Button()
+        Me.SuspendLayout()
         '
         'btnTest
         '
         Me.btnTest.Location = New System.Drawing.Point(24, 23)
-        Me.btnTest.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.btnTest.Margin = New System.Windows.Forms.Padding(6)
         Me.btnTest.Name = "btnTest"
         Me.btnTest.Size = New System.Drawing.Size(222, 44)
         Me.btnTest.TabIndex = 0
@@ -60,7 +62,7 @@ Partial Class Form1
         'txtFrom
         '
         Me.txtFrom.Location = New System.Drawing.Point(96, 79)
-        Me.txtFrom.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.txtFrom.Margin = New System.Windows.Forms.Padding(6)
         Me.txtFrom.Name = "txtFrom"
         Me.txtFrom.Size = New System.Drawing.Size(146, 31)
         Me.txtFrom.TabIndex = 1
@@ -89,7 +91,7 @@ Partial Class Form1
         'txtTo
         '
         Me.txtTo.Location = New System.Drawing.Point(96, 129)
-        Me.txtTo.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.txtTo.Margin = New System.Windows.Forms.Padding(6)
         Me.txtTo.Name = "txtTo"
         Me.txtTo.Size = New System.Drawing.Size(146, 31)
         Me.txtTo.TabIndex = 3
@@ -98,7 +100,7 @@ Partial Class Form1
         'txtRate
         '
         Me.txtRate.Location = New System.Drawing.Point(96, 179)
-        Me.txtRate.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.txtRate.Margin = New System.Windows.Forms.Padding(6)
         Me.txtRate.Name = "txtRate"
         Me.txtRate.ReadOnly = True
         Me.txtRate.Size = New System.Drawing.Size(402, 31)
@@ -117,7 +119,7 @@ Partial Class Form1
         'btnTest2
         '
         Me.btnTest2.Location = New System.Drawing.Point(24, 229)
-        Me.btnTest2.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.btnTest2.Margin = New System.Windows.Forms.Padding(6)
         Me.btnTest2.Name = "btnTest2"
         Me.btnTest2.Size = New System.Drawing.Size(222, 44)
         Me.btnTest2.TabIndex = 0
@@ -127,7 +129,7 @@ Partial Class Form1
         'btnRun
         '
         Me.btnRun.Location = New System.Drawing.Point(280, 23)
-        Me.btnRun.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.btnRun.Margin = New System.Windows.Forms.Padding(6)
         Me.btnRun.Name = "btnRun"
         Me.btnRun.Size = New System.Drawing.Size(222, 44)
         Me.btnRun.TabIndex = 0
@@ -137,7 +139,7 @@ Partial Class Form1
         'btnRefund
         '
         Me.btnRefund.Location = New System.Drawing.Point(24, 285)
-        Me.btnRefund.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.btnRefund.Margin = New System.Windows.Forms.Padding(6)
         Me.btnRefund.Name = "btnRefund"
         Me.btnRefund.Size = New System.Drawing.Size(222, 44)
         Me.btnRefund.TabIndex = 0
@@ -147,7 +149,7 @@ Partial Class Form1
         'Button1
         '
         Me.Button1.Location = New System.Drawing.Point(650, 23)
-        Me.Button1.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.Button1.Margin = New System.Windows.Forms.Padding(6)
         Me.Button1.Name = "Button1"
         Me.Button1.Size = New System.Drawing.Size(222, 44)
         Me.Button1.TabIndex = 5
@@ -157,7 +159,7 @@ Partial Class Form1
         'txtPrivateKey
         '
         Me.txtPrivateKey.Location = New System.Drawing.Point(650, 135)
-        Me.txtPrivateKey.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.txtPrivateKey.Margin = New System.Windows.Forms.Padding(6)
         Me.txtPrivateKey.Name = "txtPrivateKey"
         Me.txtPrivateKey.Size = New System.Drawing.Size(406, 31)
         Me.txtPrivateKey.TabIndex = 6
@@ -165,7 +167,7 @@ Partial Class Form1
         'txtWallet
         '
         Me.txtWallet.Location = New System.Drawing.Point(650, 85)
-        Me.txtWallet.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.txtWallet.Margin = New System.Windows.Forms.Padding(6)
         Me.txtWallet.Name = "txtWallet"
         Me.txtWallet.Size = New System.Drawing.Size(406, 31)
         Me.txtWallet.TabIndex = 7
@@ -173,7 +175,7 @@ Partial Class Form1
         'Button2
         '
         Me.Button2.Location = New System.Drawing.Point(24, 340)
-        Me.Button2.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.Button2.Margin = New System.Windows.Forms.Padding(6)
         Me.Button2.Name = "Button2"
         Me.Button2.Size = New System.Drawing.Size(222, 44)
         Me.Button2.TabIndex = 8
@@ -183,7 +185,7 @@ Partial Class Form1
         'Button3
         '
         Me.Button3.Location = New System.Drawing.Point(650, 288)
-        Me.Button3.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.Button3.Margin = New System.Windows.Forms.Padding(6)
         Me.Button3.Name = "Button3"
         Me.Button3.Size = New System.Drawing.Size(222, 44)
         Me.Button3.TabIndex = 9
@@ -193,7 +195,7 @@ Partial Class Form1
         'txtSecretKeyID
         '
         Me.txtSecretKeyID.Location = New System.Drawing.Point(650, 344)
-        Me.txtSecretKeyID.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.txtSecretKeyID.Margin = New System.Windows.Forms.Padding(6)
         Me.txtSecretKeyID.Name = "txtSecretKeyID"
         Me.txtSecretKeyID.Size = New System.Drawing.Size(406, 31)
         Me.txtSecretKeyID.TabIndex = 10
@@ -201,7 +203,7 @@ Partial Class Form1
         'Button5
         '
         Me.Button5.Location = New System.Drawing.Point(884, 288)
-        Me.Button5.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.Button5.Margin = New System.Windows.Forms.Padding(6)
         Me.Button5.Name = "Button5"
         Me.Button5.Size = New System.Drawing.Size(222, 44)
         Me.Button5.TabIndex = 12
@@ -211,7 +213,7 @@ Partial Class Form1
         'Button4
         '
         Me.Button4.Location = New System.Drawing.Point(24, 396)
-        Me.Button4.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.Button4.Margin = New System.Windows.Forms.Padding(6)
         Me.Button4.Name = "Button4"
         Me.Button4.Size = New System.Drawing.Size(222, 44)
         Me.Button4.TabIndex = 13
@@ -221,7 +223,7 @@ Partial Class Form1
         'Button6
         '
         Me.Button6.Location = New System.Drawing.Point(24, 452)
-        Me.Button6.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.Button6.Margin = New System.Windows.Forms.Padding(6)
         Me.Button6.Name = "Button6"
         Me.Button6.Size = New System.Drawing.Size(222, 44)
         Me.Button6.TabIndex = 14
@@ -231,7 +233,7 @@ Partial Class Form1
         'Button7
         '
         Me.Button7.Location = New System.Drawing.Point(650, 452)
-        Me.Button7.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.Button7.Margin = New System.Windows.Forms.Padding(6)
         Me.Button7.Name = "Button7"
         Me.Button7.Size = New System.Drawing.Size(222, 44)
         Me.Button7.TabIndex = 15
@@ -241,7 +243,7 @@ Partial Class Form1
         'Button8
         '
         Me.Button8.Location = New System.Drawing.Point(884, 452)
-        Me.Button8.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.Button8.Margin = New System.Windows.Forms.Padding(6)
         Me.Button8.Name = "Button8"
         Me.Button8.Size = New System.Drawing.Size(222, 44)
         Me.Button8.TabIndex = 16
@@ -251,7 +253,7 @@ Partial Class Form1
         'btnBtcRefund
         '
         Me.btnBtcRefund.Location = New System.Drawing.Point(276, 285)
-        Me.btnBtcRefund.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.btnBtcRefund.Margin = New System.Windows.Forms.Padding(6)
         Me.btnBtcRefund.Name = "btnBtcRefund"
         Me.btnBtcRefund.Size = New System.Drawing.Size(222, 44)
         Me.btnBtcRefund.TabIndex = 0
@@ -261,12 +263,32 @@ Partial Class Form1
         'ButtonCreateApplicant
         '
         Me.ButtonCreateApplicant.Location = New System.Drawing.Point(650, 529)
-        Me.ButtonCreateApplicant.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.ButtonCreateApplicant.Margin = New System.Windows.Forms.Padding(6)
         Me.ButtonCreateApplicant.Name = "ButtonCreateApplicant"
         Me.ButtonCreateApplicant.Size = New System.Drawing.Size(294, 44)
         Me.ButtonCreateApplicant.TabIndex = 17
         Me.ButtonCreateApplicant.Text = "SumSub CreateApplicant"
         Me.ButtonCreateApplicant.UseVisualStyleBackColor = True
+        '
+        'btnMintBB
+        '
+        Me.btnMintBB.Location = New System.Drawing.Point(276, 396)
+        Me.btnMintBB.Margin = New System.Windows.Forms.Padding(6)
+        Me.btnMintBB.Name = "btnMintBB"
+        Me.btnMintBB.Size = New System.Drawing.Size(222, 44)
+        Me.btnMintBB.TabIndex = 0
+        Me.btnMintBB.Text = "Mint BB"
+        Me.btnMintBB.UseVisualStyleBackColor = True
+        '
+        'btnBurnBB
+        '
+        Me.btnBurnBB.Location = New System.Drawing.Point(276, 452)
+        Me.btnBurnBB.Margin = New System.Windows.Forms.Padding(6)
+        Me.btnBurnBB.Name = "btnBurnBB"
+        Me.btnBurnBB.Size = New System.Drawing.Size(222, 44)
+        Me.btnBurnBB.TabIndex = 0
+        Me.btnBurnBB.Text = "Burn BB"
+        Me.btnBurnBB.UseVisualStyleBackColor = True
         '
         'Form1
         '
@@ -294,9 +316,11 @@ Partial Class Form1
         Me.Controls.Add(Me.btnRun)
         Me.Controls.Add(Me.btnBtcRefund)
         Me.Controls.Add(Me.btnRefund)
+        Me.Controls.Add(Me.btnBurnBB)
+        Me.Controls.Add(Me.btnMintBB)
         Me.Controls.Add(Me.btnTest2)
         Me.Controls.Add(Me.btnTest)
-        Me.Margin = New System.Windows.Forms.Padding(6, 6, 6, 6)
+        Me.Margin = New System.Windows.Forms.Padding(6)
         Me.Name = "Form1"
         Me.Text = "Tester"
         Me.ResumeLayout(false)
@@ -327,4 +351,6 @@ End Sub
     Friend WithEvents Button8 As Button
     Friend WithEvents btnBtcRefund As Button
     Friend WithEvents ButtonCreateApplicant As Button
+    Friend WithEvents btnMintBB As Button
+    Friend WithEvents btnBurnBB As Button
 End Class

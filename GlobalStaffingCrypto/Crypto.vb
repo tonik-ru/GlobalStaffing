@@ -179,9 +179,9 @@ Public Class Crypto
         If coin.isbbEthBlockchain Then
             Try
                 Dim bbcoin = coin
-                If bbcoin.CoinCode.ToLower = "bbeth" Then
-                    bbcoin = bbEth.bbethcoin
-                End If
+                'If bbcoin.CoinCode.ToLower = "bbeth" Then
+                '    bbcoin = bbEth.bbethcoin
+                'End If
                 If Not String.IsNullOrEmpty(possibleTxID) Then
                     Dim details = Await bbEth.GetTransactionDetailsAsync(possibleTxID, bbcoin).ConfigureAwait(False)
                     If details IsNot Nothing Then
@@ -212,9 +212,9 @@ Public Class Crypto
         ElseIf coin.isEthBlockchain Then
             Return Await Eth.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
         Else
-            If coin.CoinCode.ToLower = "bbeth" Then
-                Return Await bbEth.GetBalanceAsync(incomingAddress, bbEth.bbethcoin).ConfigureAwait(False)
-            End If
+            'If coin.CoinCode.ToLower = "bbeth" Then
+            '    Return Await bbEth.GetBalanceAsync(incomingAddress, bbEth.bbethcoin).ConfigureAwait(False)
+            'End If
             Return Await bbEth.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
         End If
         Return Nothing

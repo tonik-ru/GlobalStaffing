@@ -9,7 +9,7 @@ Public Class ReplenishmentHandler
     Inherits HandlerBase
 
     Shared Property ethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = "", .isBBNetwork = False}
-    Shared Property bbethcoin As New CryptoCoin With {.CoinCode = "BBETH", .Decimals = 18, .ContractAddress = "", .isBBNetwork = True}
+    Shared Property bbethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = "", .isBBNetwork = True}
 
     Dim exchangeReplenishTime As DateTime = DateTime.MinValue
 
@@ -25,10 +25,14 @@ Public Class ReplenishmentHandler
                     If Service1.isPaused(CustomerID) Then Return
                     Dim ethamount As Decimal = 0
                     Dim gasCoin As CryptoCoin = ethcoin
-                    If App.bankName.ToLower.StartsWith("bb") Then gasCoin = bbethcoin
-                    Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(gasCoin, 1, App.bankID)
+                    Dim address As String = App.bankID
+                    If Not String.IsNullOrEmpty(App.bbWallet) Then
+                        gasCoin = bbethcoin
+                        address = App.bbWallet
+                    End If
+                    Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(gasCoin, 1, address)
                     If replenishAmount > 0 Then
-                        Await ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.IntermediateReplenishment, App.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), "", "", True).ConfigureAwait(False)
+                        Await ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.IntermediateReplenishment, address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), "", "", True).ConfigureAwait(False)
                     End If
                 Next
 
@@ -79,7 +83,7 @@ Public Class ReplenishmentHandler
                 Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, bbethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, bbethcoin.Decimals))
                 If replBalance < 0.001 Then
                     'Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need to replenish eth for replenishment source {replenishment.FromAddress}")
-                    Throw New Exception($"Need to replenish BBETH for replenishment source {replenishment.FromAddress}")
+                    Throw New Exception($"Need to replenish BB gas for replenishment source {replenishment.FromAddress}")
                 End If
             End If
             If T Is Nothing Then
@@ -159,7 +163,7 @@ Public Class ReplenishmentHandler
                 fiatAmount = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, replBalance).ConfigureAwait(False)
                 If fiatAmount < If(replenishment.FromAddress.ToLower = PendingTransactionHandler.IntermediateReplenishment.FromAddress, 400, 200) Then
                     'Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need to replenish eth for replenishment source {replenishment.FromAddress}")
-                    Throw New Exception($"Need to replenish eth for replenishment source {replenishment.FromAddress}")
+                    Throw New Exception($"Need to replenish gas for replenishment source {replenishment.FromAddress}")
                 End If
             End If
 

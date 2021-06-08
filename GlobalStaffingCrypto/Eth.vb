@@ -18,17 +18,17 @@ Imports Newtonsoft.Json.Linq
 
 Public Class EthBase
 
-    ''' <summary>
-    ''' Get new infura credentials:
-    ''' go to https://infura.io/register
-    ''' register new account and then create new project
-    ''' get endpoint string and set EthUrl app setting
-    ''' get project secret and set EthPassword app setting
-    ''' set EthUsername app setting as empty string
-    ''' </summary>
-    ''' 
-
-    Public Shared NodeURL As String = "144.168.49.233:3000" '"108.30.101.58:5000" 
+    Protected _NodeURL As String
+    Public ReadOnly Property NodeURL As String
+        Get
+            If String.IsNullOrEmpty(_NodeURL) Then
+                Dim uri = New Uri(Url)
+                _NodeURL = uri.Host & ":" & NodePort
+            End If
+            Return _NodeURL
+        End Get
+    End Property
+    Public NodePort As Integer = 3000
     Public Shared ReadOnly ethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18}
 
     Protected blockDates As Dictionary(Of BigInteger, DateTime)
@@ -53,8 +53,11 @@ Public Class EthBase
             SyncLock syncRecommendedGasPrice
                 'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
                 'Dim gp = web3.Eth.GasPrice.SendRequestAsync().GetAwaiter().GetResult()
-
-                Return _RecommendedGasPrice(If(gasSpeed, defaultGasSpeed))
+                Dim v As BigInteger = 0
+                If _RecommendedGasPrice.TryGetValue(If(gasSpeed, defaultGasSpeed), v) Then
+                    Return v
+                End If
+                Return 0
             End SyncLock
         End Get
         Set(value As BigInteger)

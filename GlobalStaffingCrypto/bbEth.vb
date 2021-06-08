@@ -15,6 +15,9 @@ Public Class bbEth
         Dim auth = New UserAuthentication() With {.UserName = Username, .Password = Password}
         AuthenticationHeader = auth.GetBasicAuthenticationHeaderValue()
 
+        NodePort = 3001
+        _NodeURL = Nothing
+
         blockRemoveDates = New Dictionary(Of BigInteger, Date)
         blockDates = New Dictionary(Of BigInteger, Date)
         _RecommendedGasPrice("bbSafeLow") = 1000000000
