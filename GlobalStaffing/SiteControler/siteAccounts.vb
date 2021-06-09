@@ -1421,7 +1421,7 @@ Public Class siteAccounts
                     End If
 
                     If bbWallet Then
-                        Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(cboCoin).GetAwaiter.GetResult
+                        Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync("eth").GetAwaiter.GetResult
                         bbWalletAddress = newWallet.Address
                         bbWalletSecretKey = newWallet.EncodedKey
                     End If
@@ -1627,6 +1627,17 @@ Public Class siteAccounts
                     Entity = "unknown"
                 End If
                 Notifications.SendNewEntityNotification(Entity, txtAppName)
+            ElseIf Not Delete Then
+                If mode = "wallet" Then
+                    For Each A In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.AppID = ID)
+                        If String.IsNullOrEmpty(txtSecretKey) = False AndAlso A.PrivateKeyID = "" Then
+                            A.PrivateKeyID = txtSecretKey
+
+                            SessionBasket.Visitor.IsDirty = True
+                            SessionBasket.Visitor = SessionBasket.Visitor
+                        End If
+                    Next
+                End If
             End If
             Return res
         Else

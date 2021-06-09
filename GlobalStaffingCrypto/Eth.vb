@@ -522,9 +522,9 @@ Public Class EthBase
         End Try
     End Function
 
-    Shared lastBlockValue As ULong
-    Shared lastBlockDate As DateTime = DateTime.MinValue
-    Shared lastBlockLock As New SemaphoreSlim(1, 1)
+    Protected lastBlockValue As ULong
+    Protected lastBlockDate As DateTime = DateTime.MinValue
+    Protected lastBlockLock As New SemaphoreSlim(1, 1)
 
     Public Async Function GetParityLastBlockAsync() As Task(Of ULong)
         Await lastBlockLock.WaitAsync.ConfigureAwait(False)

@@ -201,6 +201,13 @@ Public Class Visitor
                 'dont require 2fa for startup account
                 If Customers IsNot Nothing Then
                     If Customers.FirstOrDefault(Function(x)
+                                                    If x.Accounts Is Nothing Then
+                                                        Throw New Exception("Accounts missing. Customer:" & x.Name)
+                                                    ElseIf x.EntryWallet Is Nothing Then
+                                                        Throw New Exception("Entry Wallet missing. Customer:" & x.Name)
+                                                    ElseIf String.IsNullOrEmpty(x.EntryWallet.CoinCode) Then
+                                                        Throw New Exception("Entry Wallet Coin missing. Customer:" & x.Name & " / Wallet: " & x.EntryWallet.ID)
+                                                    End If
                                                     Return SessionBasket.AvailableFunds(x.ID, x.EntryWallet.Address, x.EntryWallet.CoinCode).availableFiat >= 20
                                                 End Function) IsNot Nothing Then
                         Return False

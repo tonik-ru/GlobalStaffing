@@ -103,15 +103,18 @@ Public Class Global_asax
 
                 If Request.Url.AbsolutePath.StartsWith("/api/Site/") OrElse Request.Url.AbsolutePath.StartsWith("/api/SumSub/") OrElse Request.Params("action") <> "" Then
                     'REST API called
-                    If Request.Url.AbsolutePath = "/api/Site/usersChangeGroup" OrElse Request.Url.AbsolutePath = "/api/Site/usersPinCustomer" Then
-                        'this API only need USER.  Customer not set yet
-                        If SessionBasket.CurrentVisitor.User Is Nothing Then
-                            Web.HttpContext.Current.Items("sessionExpire") = 1
-                        End If
-                    ElseIf SessionBasket.CurrentVisitor.IsLoggedIn = False Then
-                        Web.HttpContext.Current.Items("sessionExpire") = 1
-                        SessionBasket.Visitor.RecordLogoff()
-                    End If
+                    Select Case Request.Url.AbsolutePath
+                        Case "/api/Site/usersChangeGroup", "/api/Site/usersPinCustomer", "/api/Site/kycCountryStates"
+                            'this API only need USER.  Customer not set yet
+                            If SessionBasket.CurrentVisitor.User Is Nothing Then
+                                Web.HttpContext.Current.Items("sessionExpire") = 1
+                            End If
+                        Case Else
+                            If SessionBasket.CurrentVisitor.IsLoggedIn = False Then
+                                Web.HttpContext.Current.Items("sessionExpire") = 1
+                                SessionBasket.Visitor.RecordLogoff()
+                            End If
+                    End Select
                     Exit Sub
                 ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
                     Response.Redirect("~/Login", True)

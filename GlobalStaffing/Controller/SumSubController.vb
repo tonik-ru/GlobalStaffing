@@ -12,79 +12,96 @@ Public Class SumSubController
     <Http.HttpPost>
     <Http.ActionName("ApplicantReviewed")>
     Public Function ApplicantReviewed() As HttpResponseMessage
-        Dim js As New Script.Serialization.JavaScriptSerializer()
-        js.RecursionLimit = 500
-        Dim res As SumSub.Models.WebHookResult = js.Deserialize(Request.Content.ReadAsStringAsync.Result, GetType(SumSub.Models.WebHookResult))
-        Dim reviewAnswer As String = ""
-        Dim rejectType As String = ""
-        Dim rejectLabels As String = ""
+        Try
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Dim res As SumSub.Models.WebHookResult = js.Deserialize(Request.Content.ReadAsStringAsync.Result, GetType(SumSub.Models.WebHookResult))
+            IO.File.AppendAllText("c:\log\sumSub.txt", Now & " ApplicantReviewed - " & Newtonsoft.Json.JsonConvert.SerializeObject(res, Newtonsoft.Json.Formatting.Indented) & vbCrLf & vbCrLf)
 
-        If res.ReviewResult IsNot Nothing Then
-            reviewAnswer = res.ReviewResult.ReviewAnswer
-            If res.ReviewResult.ReviewRejectType IsNot Nothing Then
-                rejectType = res.ReviewResult.ReviewRejectType
+            Dim reviewAnswer As String = ""
+            Dim rejectType As String = ""
+            Dim rejectLabels As String = ""
+            Dim moderationComment As String = ""
+
+            If res.ReviewResult IsNot Nothing Then
+                reviewAnswer = res.ReviewResult.ReviewAnswer
+                If res.ReviewResult.ReviewRejectType IsNot Nothing Then
+                    rejectType = res.ReviewResult.ReviewRejectType
+                End If
+                If res.ReviewResult.RejectLabels IsNot Nothing Then
+                    rejectLabels = Join(res.ReviewResult.RejectLabels.ToArray, ",")
+                End If
+                If String.IsNullOrEmpty(res.ReviewResult.moderationComment) = False Then
+                    rejectLabels &= " " & res.ReviewResult.moderationComment
+                End If
             End If
-            If res.ReviewResult.RejectLabels IsNot Nothing Then
-                rejectLabels = Join(res.ReviewResult.RejectLabels.ToArray, ",")
+
+            Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlClient.SqlParameter)
+
+
+            params.Add(New SqlClient.SqlParameter("@userID", res.ExternalUserId.Replace("uid", "")))
+            params.Add(New SqlClient.SqlParameter("@applicantID", res.ApplicantId))
+            params.Add(New SqlClient.SqlParameter("@status", res.ReviewStatus))
+            params.Add(New SqlClient.SqlParameter("@answer", reviewAnswer))
+            params.Add(New SqlClient.SqlParameter("@rejectType", rejectType))
+            params.Add(New SqlClient.SqlParameter("@rejectLabels", rejectLabels))
+            Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveKYCStatus", params.ToArray)
+
+            If dt.Rows.Count > 0 Then
+                SessionBasket.KYC(dt.Rows(0).Item(0)) = Nothing
             End If
-        End If
-
-        Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim params As New List(Of SqlClient.SqlParameter)
-
-
-        params.Add(New SqlClient.SqlParameter("@userID", res.ExternalUserId.Replace("uid", "")))
-        params.Add(New SqlClient.SqlParameter("@applicantID", res.ApplicantId))
-        params.Add(New SqlClient.SqlParameter("@status", res.ReviewStatus))
-        params.Add(New SqlClient.SqlParameter("@answer", reviewAnswer))
-        params.Add(New SqlClient.SqlParameter("@rejectType", rejectType))
-        params.Add(New SqlClient.SqlParameter("@rejectLabels", rejectLabels))
-        Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveKYCStatus", params.ToArray)
-
-        If dt.Rows.Count > 0 Then
-            SessionBasket.KYC(dt.Rows(0).Item(0)) = Nothing
-        End If
-        Return Request.CreateErrorResponse(Net.HttpStatusCode.OK, "")
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.OK, "")
+        Catch ex As Exception
+            IO.File.AppendAllText("c:\log\sumSubError.txt", Now & " - " & ex.ToString & vbCrLf & vbCrLf)
+            Throw
+        End Try
     End Function
 
     <Http.HttpPost>
     <Http.ActionName("ApplicantPending")>
     Public Function ApplicantPending() As HttpResponseMessage
-        Dim js As New Script.Serialization.JavaScriptSerializer()
-        js.RecursionLimit = 500
-        Dim res As SumSub.Models.WebHookResult = js.Deserialize(Request.Content.ReadAsStringAsync.Result, GetType(SumSub.Models.WebHookResult))
+        Try
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Dim res As SumSub.Models.WebHookResult = js.Deserialize(Request.Content.ReadAsStringAsync.Result, GetType(SumSub.Models.WebHookResult))
+            IO.File.AppendAllText("c:\log\sumSub.txt", Now & " ApplicantPending - " & Newtonsoft.Json.JsonConvert.SerializeObject(res, Newtonsoft.Json.Formatting.Indented) & vbCrLf & vbCrLf)
 
-        Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim params As New List(Of SqlClient.SqlParameter)
+            Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlClient.SqlParameter)
 
 
-        params.Add(New SqlClient.SqlParameter("@userID", res.ExternalUserId.Replace("uid", "")))
-        params.Add(New SqlClient.SqlParameter("@applicantID", res.ApplicantId))
-        params.Add(New SqlClient.SqlParameter("@status", "pending"))
-        Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveKYCStatus", params.ToArray)
+            params.Add(New SqlClient.SqlParameter("@userID", res.ExternalUserId.Replace("uid", "")))
+            params.Add(New SqlClient.SqlParameter("@applicantID", res.ApplicantId))
+            params.Add(New SqlClient.SqlParameter("@status", "pending"))
+            Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveKYCStatus", params.ToArray)
 
-        If dt.Rows.Count > 0 Then
-            SessionBasket.KYC(dt.Rows(0).Item(0)) = Nothing
+            If dt.Rows.Count > 0 Then
+                SessionBasket.KYC(dt.Rows(0).Item(0)) = Nothing
 
-            Dim kyc As KYC = SessionBasket.KYC(dt.Rows(0).Item(0))
-            Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & kyc.MobileCountryCode & "'")(0)
-            Dim countryPhoneCode = countryR("countryPhoneCode").ToString
+                Dim kyc As KYC = SessionBasket.KYC(dt.Rows(0).Item(0))
+                Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & kyc.MobileCountryCode & "'")(0)
+                Dim countryPhoneCode = countryR("countryPhoneCode").ToString
 
-            countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & kyc.CountryCode & "'")(0)
-            Dim countryAbbr = countryR("countryCode3")
+                countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & kyc.CountryCode & "'")(0)
+                Dim countryAbbr = countryR("countryCode3")
 
-            Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
-            Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
-            Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
-            Dim info As New SumSub.Models.Info
-            info.Dob = kyc.Dob.ToString("yyyy-MM-dd")
-            info.Phone = "+" & countryPhoneCode & kyc.Mobile
-            info.Country = countryAbbr
+                Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
+                Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
+                Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
+                Dim info As New SumSub.Models.Info
+                info.Dob = kyc.Dob.ToString("yyyy-MM-dd")
+                info.Phone = "+" & countryPhoneCode & kyc.Mobile
+                info.Country = countryAbbr
 
-            Dim applicant = sumSubClient.ChangingApplicantData(info, res.ApplicantId, "")
-        End If
+                Dim applicant = sumSubClient.ChangingApplicantData(info, res.ApplicantId, "")
+            End If
 
-        Return Request.CreateErrorResponse(Net.HttpStatusCode.OK, "")
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.OK, "")
+        Catch ex As Exception
+            IO.File.AppendAllText("c:\log\sumSubError.txt", Now & " - " & ex.ToString & vbCrLf & vbCrLf)
+            Throw
+        End Try
     End Function
 
     <Http.HttpPost>

@@ -192,6 +192,10 @@ Public Class siteKyc
         Dim reason As String = ReqParams("reason")
         Dim removeAll As Boolean = Common.ConvertBoolean(ReqParams("removeAll"))
         Dim rejectReasons As String = ReqParams("chkReject")
+        Dim blockCompany As String = ReqParams("blockAccount")
+        Dim lockUser As Integer = 0
+        Dim lockCustomer As Customer.eActiveStatus = Customer.eActiveStatus.None
+
 
         Dim res As HttpResponseMessage
         Dim js As New Script.Serialization.JavaScriptSerializer()
@@ -203,6 +207,7 @@ Public Class siteKyc
 
             res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
             res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            Return res
         End If
 
         Dim kyc As KYC = SessionBasket.KYC(id)
@@ -210,15 +215,27 @@ Public Class siteKyc
 
         If flag = 1 Then
             kyc.ApproveDate = Now
+            lockUser = 0
         ElseIf flag = 2 Then
             kyc.RejectDate = Now
             kyc.ApproveDate = DateTime.MinValue
-            If rejectReasons <> "" Then
-                kyc.RejectMessage = "Application contains following error(s)"
-                kyc.RejectRequest = rejectReasons
+
+            Dim rows As DataRow() = SessionBasket.KYCRejectReasons.Select("id in (" & rejectReasons & ")")
+            If rows.Where(Function(x) Common.ConvertBoolean(x.Item("lockAccount")) = True).Count > 0 Then
+                lockCustomer = Customer.eActiveStatus.Locked
             Else
+                lockCustomer = Customer.eActiveStatus.ViewOnly
+            End If
+
+
+            If blockCompany = "1" OrElse lockCustomer = Customer.eActiveStatus.Locked Then
                 kyc.RejectMessage = "Application was rejected. Please contact us for further assistance"
                 kyc.RejectRequest = ""
+                lockUser = 2
+            Else
+                kyc.RejectMessage = "Application contains following error(s)"
+                kyc.RejectRequest = rejectReasons
+                lockUser = 1
             End If
 
             If removeAll Then
@@ -227,23 +244,9 @@ Public Class siteKyc
                 Next
             End If
 
-            Dim rows As DataRow() = SessionBasket.KYCRejectReasons.Select("id in (" & rejectReasons & ")")
-            Dim status As Customer.eActiveStatus
-            If rows.Where(Function(x) Common.ConvertBoolean(x.Item("lockAccount")) = True).Count > 0 Then
-                status = Customer.eActiveStatus.Locked
-            Else
-                status = Customer.eActiveStatus.ViewOnly
-            End If
-            Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@id", customerID))
-            params.Add(New SqlParameter("@versionStamp", DBNull.Value))
-            params.Add(New SqlParameter("@activeStatus", status))
-
-            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
-
         End If
 
-        kyc.Save(CN)
+        kyc.Save(CN, lockUser, lockCustomer)
         SessionBasket.KYC(kyc.ID) = kyc
 
         res = Request.CreateResponse(Net.HttpStatusCode.OK)

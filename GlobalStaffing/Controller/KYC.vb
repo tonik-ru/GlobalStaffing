@@ -149,7 +149,7 @@ Public Class KYC
         End If
     End Sub
 
-    Public Sub Save(CN As SqlConnection)
+    Public Sub Save(CN As SqlConnection, Optional lockUser As Integer = 0, Optional lockCustomer As Customer.eActiveStatus = Customer.eActiveStatus.None)
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", ID))
         params.Add(New SqlParameter("@userID", UserID))
@@ -191,6 +191,11 @@ Public Class KYC
         params.Add(New SqlParameter("@publicBusiness", PublicBusiness))
         params.Add(New SqlParameter("@beneficialOwners", Join(BeneficialOwners.ToArray, ",")))
         params.Add(New SqlParameter("@OperatingAddress", OperatingAddress))
+
+        params.Add(New SqlParameter("@userLockFlag", lockUser))
+        params.Add(New SqlParameter("@customerLockFlag", lockCustomer))
+
+
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveKYC", params.ToArray)
         ID = DT.Rows(0).Item("id")
