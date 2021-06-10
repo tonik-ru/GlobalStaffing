@@ -2078,6 +2078,11 @@ function gsContextMenu(element, event, option) {
                     setTimeout(function () {
                         $(".contextHover #recSearch").click();
                         $(".contextHover #recSearch").focus();
+                        $(".contextHover #recSearch").keydown(function(e) {
+                            if(e.keyCode === 13) {
+                                e.preventDefault();
+                            }
+                        });
                     }, 150);
 
                     context.unbind("mouseleave").bind("mouseleave", function (event) {
