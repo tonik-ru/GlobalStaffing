@@ -90,7 +90,6 @@ Public Class Settings
             End If
 
             If Page.IsPostBack = False Then
-                BuildCustomer()
                 txtQuestion1.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pAnswer"))
                 txtQuestion2.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pAnswer"))
                 txtQuestion3.Attributes.Add("placeholder", LabelMgr.GetText(LabelMgr.eType.Label, "pAnswer"))
@@ -119,6 +118,8 @@ Public Class Settings
                     cboGatewayRefunds.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, [Enum].GetName(GetType(GlobalStaffing.eMerchantFeeRule), value)), value))
                     cboGatewayChargeback.Items.Add(New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, [Enum].GetName(GetType(GlobalStaffing.eMerchantFeeRule), value)), value))
                 Next
+
+                BuildCustomer()
 
             Else
                 Select Case hAction.Value

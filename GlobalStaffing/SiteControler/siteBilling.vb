@@ -147,32 +147,46 @@ Public Class siteBilling
 
         Dim html As New StringBuilder
 
-        If DS.Tables("fees").Rows.Count > 0 Then
-            html.Append("<div class='b_feeDet db fl cb bg-white px20 b-r shadow_s mb-3 mt-4 w100'>")
-            html.Append("<h6 class='t-6 mt-4 mb-3'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transaction Fees") & "</h6>")
+        html.Append("<div class='b_feeDet db fl cb bg-white px20 b-r shadow_s mb-3 mt-4 w100'>")
+        html.Append("<h6 class='t-6 mt-4 mb-3'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transaction Fees") & "</h6>")
 
+        If DS.Tables("info").Rows(0)("serviceFee") <> 0 Then
+            html.Append("<div class='b_feeDet_i fl cn'>" &
+                            "   <span class='muted db fs90'>Service Fee</span>" &
+                            "   <span class='db fs120 t-6'>" & FormatCurrency(Math.Abs(DS.Tables("info").Rows(0)("serviceFee"))) & "</span>" &
+                            "</div>")
+        End If
+
+        If DS.Tables("fees").Rows.Count > 0 Then
             html.Append(
                 Join(
-                DS.Tables("fees").Rows.Cast(Of DataRow).Select(Function(x)
-                                                                   Dim type As String
-                                                                   Select Case x("typeID")
-                                                                       Case 1 : type = "Gas"
-                                                                       Case 2 : type = "Exchange"
-                                                                       Case 3 : type = "Withdrawal"
-                                                                       Case 4 : type = "Replenishment"
-                                                                       Case 5 : type = If(x("amount") < 0, "Reserve Used", "Refund")
-                                                                       Case Else : type = "unknown"
-                                                                   End Select
+                DS.Tables("fees").Rows.Cast(Of DataRow).Where(Function(x) x("typeID") <> 5).Select(Function(x)
+                                                                                                       Dim type As String
+                                                                                                       Select Case x("typeID")
+                                                                                                           Case 1 : type = "Gas / Network"
+                                                                                                           Case 2 : type = "Exchange"
+                                                                                                           Case 3 : type = "Withdrawal"
+                                                                                                           Case 4 : type = "Replenishment"
+                                                                                                           Case 5 : type = If(x("amount") < 0, "Reserve Used", "Refund")
+                                                                                                           Case Else : type = "unknown"
+                                                                                                       End Select
 
-                                                                   Return "<div class='b_feeDet_i fl cn'>" &
-                                                                    "   <span class='muted db fs90'>" & type & "</span>" &
-                                                                    "   <span class='db fs120 t-6'>" & FormatCurrency(Math.Abs(Val(x("amount")))) & "</span>" &
-                                                                    "</div>"
-                                                               End Function).ToArray, " ")
+                                                                                                       Return "<div class='b_feeDet_i fl cn'>" &
+                                                                                                                "   <span class='muted db fs90'>" & type & "</span>" &
+                                                                                                                "   <span class='db fs120 t-6'>" & FormatCurrency(Math.Abs(Val(x("amount")))) & "</span>" &
+                                                                                                                "</div>"
+                                                                                                   End Function).ToArray, " ")
                 )
 
-            html.Append("</div>") 'end b_feeDet
         End If
+        If DS.Tables("info").Rows(0)("withdrawLoss") > 0 Then
+            html.Append("<div class='b_feeDet_i fl cn'>" &
+                            "   <span class='muted db fs90'>Withdraw Loss</span>" &
+                            "   <span class='db fs120 t-6'>" & FormatCurrency(Math.Abs(DS.Tables("info").Rows(0)("withdrawLoss"))) & "</span>" &
+                            "</div>")
+        End If
+        html.Append("</div>") 'end b_feeDet
+
         output.Add("feeHTML", html.ToString)
 
 
