@@ -530,14 +530,14 @@ Public Class PendingTransactionHandler
                         End If
                     End If
 
-                    If Not feeFailed Then
+                    If Not feeFailed AndAlso T.feeStatus = eTransactionStatus.Unknown Then
                         Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
                         Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat, 0, 0)
                         Select Case cf("result")
                             Case "fail"
                                 If Wto IsNot Nothing AndAlso Wfrom IsNot Nothing AndAlso
-                            Wto.typeID = eAccountType.IncomeWallet AndAlso
-                            (Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) Then
+                                    Wto.typeID = eAccountType.IncomeWallet AndAlso
+                                    (Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) Then
 
                                     'let it go negaive if funding primary account
                                 ElseIf T.type = eTransactionType.ServiceReplenish Then

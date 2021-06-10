@@ -80,6 +80,9 @@
         txIDBB = Common.ConvertString(R("txIDBB"))
         confirmStatusBB = GlobalStaffing.Common.ConvertInteger(R("confirmStatusBB"))
 
+        feeStatus = Common.ConvertInteger(R("feeStatus"))
+        gasStatus = Common.ConvertInteger(R("gasStatus"))
+
     End Sub
 
     Public Property CustomerID As Integer
@@ -147,6 +150,9 @@
     Public Property toWalletBB As String
     Public Property txIDBB As String
     Public Property confirmStatusBB As eTransactionStatus
+
+    Public Property feeStatus As eTransactionStatus
+    Public Property gasStatus As eTransactionStatus
 
     Public Overrides Function ToString() As String
         Return id.ToString & " " & fromAmount

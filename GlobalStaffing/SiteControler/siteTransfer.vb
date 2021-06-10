@@ -1236,7 +1236,11 @@ Public Class siteTransfer
                 'If F.Choosen OrElse (F.FiatReceivingFee + F.FiatSendingFee < fees.FiatReceivingFee + fees.FiatSendingFee) Then
                 Dim d As New DataItem
                 d.ID = F.Network
-                d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
+                If fees.FiatReceivingFee + fees.FiatSendingFee > 0 Then
+                    d.Value = Math.Round((100 - ((F.FiatReceivingFee + F.FiatSendingFee) * 100 / (fees.FiatReceivingFee + fees.FiatSendingFee))) * 100) / 100
+                Else
+                    d.Value = 0
+                End If
                 d.Value2 = F.FiatSendingFee
                 d.Value3 = F.FiatReceivingFee
                 d.Value4 = F.Choosen
