@@ -742,7 +742,12 @@ Public Class PendingTransactionHandler
                                 newConfirmStatus = eTransactionStatus.Cancelled
                             Else
                                 amount = Math.Ceiling(amount * CDec(Math.Pow(10, fromCoin.Decimals)))
-                                Dim te = Await SendAsync(CN, T, 0, 0, 0, T.fromAddress, Wfrom.PrivateKey, Wfrom.SignerKey, Wfrom.PrivateKeyID, Wfrom.SignerKeyID, T.toAddress, fromCoin, amount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount).ConfigureAwait(False)
+                                Dim te As TransferEvent
+                                If fromCoin.isbbEthBlockchain Then
+                                    te = Await SendAsync(CN, T, 0, 0, 0, T.fromWalletBB, Wfrom.PrivateKeyBB, Nothing, Wfrom.bbPrivateKeyID, Nothing, T.toWalletBB, fromCoin, amount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount).ConfigureAwait(False)
+                                Else
+                                    te = Await SendAsync(CN, T, 0, 0, 0, T.fromAddress, Wfrom.PrivateKey, Wfrom.SignerKey, Wfrom.PrivateKeyID, Wfrom.SignerKeyID, T.toAddress, fromCoin, amount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount).ConfigureAwait(False)
+                                End If
 
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                     If Not String.IsNullOrEmpty(te?.TxID) Then
