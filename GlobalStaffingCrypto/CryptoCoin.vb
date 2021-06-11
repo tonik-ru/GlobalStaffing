@@ -13,7 +13,7 @@ Public Class CryptoCoin
     Public Property isBBNetwork As Boolean
 
     Public Overrides Function ToString() As String
-        Return CoinCode & " (" & If(isBBNetwork, "BB blockchain", "ETH blockchain") & ")"
+        Return CoinCode & " (" & If(isBBNetwork, "BB blockchain", If(isBtcBlockchain(), "BTC blockchain", "ETH blockchain")) & ")"
     End Function
 
     Public Function isEthBlockchain() As Boolean

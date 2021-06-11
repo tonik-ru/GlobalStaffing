@@ -2562,7 +2562,7 @@ Public Class PendingTransactionHandler
                         If result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
                             If Not String.IsNullOrEmpty(T.toWalletBB) Then
                                 Dim bbCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = toCoin.bbCoinCode.ToLower)
-                                Dim task = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, result.SentAmount).ConfigureAwait(False)
+                                Dim task = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, result.SentAmount, result.txID).ConfigureAwait(False)
                                 Dim pL As New List(Of SqlParameter)
                                 pL.Add(New SqlParameter("@id", -1L))
                                 pL.Add(New SqlParameter("@customerID", CustomerID))
@@ -2661,7 +2661,7 @@ Public Class PendingTransactionHandler
                             ElseIf result.ExchangeAmount > 0 Then
                                 bbAmount = result.ExchangeAmount
                             End If
-                            If bbAmount > 0 Then taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, bbAmount).ConfigureAwait(False)
+                            If bbAmount > 0 Then taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, bbAmount, result.txID).ConfigureAwait(False)
                             If taskID > 0 Then
                                 Dim pL As New List(Of SqlParameter)
                                 pL.Add(New SqlParameter("@id", -1L))
