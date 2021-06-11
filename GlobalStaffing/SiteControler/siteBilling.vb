@@ -147,23 +147,58 @@ Public Class siteBilling
 
         Dim html As New StringBuilder
 
-        html.Append("<div class='b_feeDet db fl cb bg-white px20 b-r shadow_s mb-3 mt-4 w100'>")
-        html.Append("<h6 class='t-6 mt-4 mb-3'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transaction Fees") & "</h6>")
+        html.Append("<h6 class='t-6 mb-3 mt-3 db fl cb'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transaction Details") & "</h6>")
+        html.Append("<table class='styled tlf'>
+                <tr>
+                    <td>Type</td>
+                    <td>Cost</td>
+                    <td>From</td>
+                    <td>To</td>
+                </tr>               
+            ")
 
-        If DS.Tables("info").Rows(0)("serviceFee") <> 0 Then
-            html.Append("<div class='b_feeDet_i fl cn'>" &
-                            "   <span class='muted db fs90'>Service Fee</span>" &
-                            "   <span class='db fs120 t-6'>" & FormatCurrency(Math.Abs(DS.Tables("info").Rows(0)("serviceFee"))) & "</span>" &
-                            "</div>")
+        If DS.Tables("fees").Rows.Count > 0 AndAlso DS.Tables("info").Rows(0)("serviceFee") <> 0 Then
+            html.Append("<tr>" &
+                        "   <td>Service Fee</td>" &
+                        "   <td>" & FormatCurrency(Math.Abs(DS.Tables("info").Rows(0)("serviceFee"))) & "</td>" &
+                        "   <td>--</td>" &
+                        "   <td>--</td>" &
+                        "</tr>")
         End If
 
+        If DS.Tables("transactions").Rows.Count > 0 Then
+            html.Append(
+                Join(
+                DS.Tables("transactions").Rows.Cast(Of DataRow).Select(Function(x)
+                                                                           Dim type As String
+                                                                           If x("isGas") Then : type = "Gas"
+                                                                           ElseIf Val(x("intermediateID").ToString) > 0 Then : type = "Proxy Transfer"
+                                                                           ElseIf x("groupID").ToString <> "" Then : type = "Coin Exchange"
+                                                                           Else : type = "Network Transfer"
+                                                                           End If
+
+                                                                           Return "<tr>" &
+                                                                            "   <td>" & type & "</td>" &
+                                                                            "   <td>" & FormatCurrency(Math.Abs(Val(x("gasFiat").ToString))) & "</td>" &
+                                                                            "   <td><span data-cb data-fw='" & x("fromWallet").ToString & "'>" & Left(x("fromWallet").ToString, 4) & "..." & Right(x("fromWallet").ToString, 4) & "</span></td>" &
+                                                                            "   <td><span data-cb data-fw='" & x("fromWallet").ToString & "'>" & Left(x("toWallet").ToString, 4) & "..." & Right(x("toWallet").ToString, 4) & "</span></td>" &
+                                                                            "</tr>"
+                                                                       End Function).ToArray, " ")
+                )
+        End If
+
+        html.Append("</table>")
+
+        output.Add("feeHTML", html.ToString)
+
+        html.Clear()
         If DS.Tables("fees").Rows.Count > 0 Then
             html.Append(
                 Join(
                 DS.Tables("fees").Rows.Cast(Of DataRow).Where(Function(x) x("typeID") <> 5).Select(Function(x)
                                                                                                        Dim type As String
                                                                                                        Select Case x("typeID")
-                                                                                                           Case 1 : type = "Gas / Network"
+                                                                                                           Case 1 : type = "Transaction Cost"
                                                                                                            Case 2 : type = "Exchange"
                                                                                                            Case 3 : type = "Withdrawal"
                                                                                                            Case 4 : type = "Replenishment"
@@ -185,44 +220,8 @@ Public Class siteBilling
                             "   <span class='db fs120 t-6'>" & FormatCurrency(Math.Abs(DS.Tables("info").Rows(0)("withdrawLoss"))) & "</span>" &
                             "</div>")
         End If
-        html.Append("</div>") 'end b_feeDet
-
-        output.Add("feeHTML", html.ToString)
-
-
-        html.Clear()
-        If DS.Tables("transactions").Rows.Count > 0 Then
-            html.Append("<h6 class='t-6 mb-3 mt-3 db fl cb'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transaction Details") & "</h6>")
-            html.Append("<table class='styled tlf'>
-                <tr>
-                    <td>Type</td>
-                    <td>Gas Amount</td>
-                    <td>From</td>
-                    <td>To</td>
-                </tr>               
-            ")
-
-            html.Append(
-                Join(
-                DS.Tables("transactions").Rows.Cast(Of DataRow).Select(Function(x)
-                                                                           Dim type As String
-                                                                           If x("isGas") Then : type = "Gas"
-                                                                           ElseIf Val(x("intermediateID").ToString) > 0 Then : type = "Proxy Transfer"
-                                                                           ElseIf x("groupID").ToString <> "" Then : type = "Coin Exchange"
-                                                                           Else : type = "Network Transfer"
-                                                                           End If
-
-                                                                           Return "<tr>" &
-                                                                            "   <td>" & type & "</td>" &
-                                                                            "   <td>" & FormatCurrency(Math.Abs(Val(x("gasFiat").ToString))) & "</td>" &
-                                                                            "   <td><span data-cb data-fw='" & x("fromWallet").ToString & "'>" & Left(x("fromWallet").ToString, 4) & "..." & Right(x("fromWallet").ToString, 4) & "</span></td>" &
-                                                                            "   <td><span data-cb data-fw='" & x("fromWallet").ToString & "'>" & Left(x("toWallet").ToString, 4) & "..." & Right(x("toWallet").ToString, 4) & "</span></td>" &
-                                                                            "</tr>"
-                                                                       End Function).ToArray, " ")
-                )
-            html.Append("</table>")
-        End If
         output.Add("transactionHTML", html.ToString)
+
 
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
