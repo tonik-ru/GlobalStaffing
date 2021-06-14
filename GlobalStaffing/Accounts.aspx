@@ -462,7 +462,6 @@
                 el_butClearNew.style.display = "none";
                 document.getElementById("cboBank").removeAttribute("readonly");
                 document.getElementById("cboBank").value = '';
-                document.getElementById("txtSecretKey").removeAttribute("readonly");
                 document.getElementById("txtSecretKey").value = '';
             }
             
@@ -480,7 +479,7 @@
                 key = keyi.value;
 
                 loading ? loading.classList.add("visible") : void 0;
-                overlayBoxInnerPopupClose();
+                
                 head.ready(["jquery"], function () {
                     if (key != "") {
                         $.ajax({
@@ -491,6 +490,7 @@
                                 loading ? loading.classList.remove("visible") : void 0;
                                 document.getElementById("cboBank").value = data;
                                 document.getElementById("txtSecretKey").value = key;
+                                overlayBoxInnerPopupClose();
                             }, error: function (data) {
                                 loading ? loading.classList.remove("visible") : void 0;
                                 ajaxErrorMulti(langdict.ge_walletAddressGetEr);
