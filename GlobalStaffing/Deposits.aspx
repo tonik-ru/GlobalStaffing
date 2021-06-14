@@ -23,7 +23,7 @@
             <div class="container">
                 <div class="content_title wBtn">
                     <h2><%: Title %></h2>
-                    <a href="javascript:void(0)" class="btn btn-primary AlignCenter gridAddRowBtn tdn ddn btn-glow btn-lg" data-temporary="replace-on-load" ><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg></a>
+                    <a href="javascript:void(0)" class="btn btn-primary btn-wide tdn ddn btn-glow btn-lg" data-temporary="replace-on-load" ><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg></a>
                 </div>
                 <div class="switch_tabs w100">
                     <a class="switch_tab" data-id="sw_depositw" data-switchrun="assignActionBtn()">Wallet Deposit</a>
@@ -167,7 +167,7 @@
                 if (oBtn) {
                     oBtn.parentNode.removeChild(oBtn);
                 }
-                actionBtn = '<a href="javascript:void(0)" id="btnDepositMain" onclick="requestWyreDep();" data-title="' + langdict.gl_reqWyreDeposit + '" class="btn btn-primary btn-glow btn-lg AlignCenter gridAddRowBtn"><span>' + langdict.gl_reqWyreDeposit + '</span></a>';
+                actionBtn = '<a href="javascript:void(0)" id="btnDepositMain" onclick="requestWyreDep();" data-title="' + langdict.gl_reqWyreDeposit + '" class="btn btn-primary btn-wide btn-glow btn-lg"><span>' + langdict.gl_reqWyreDeposit + '</span></a>';
                 ttl.insertAdjacentHTML('beforeend', actionBtn);
                 //ttl.querySelector("h2").innerHTML = langdict.gl_ManageAccounts;
             }
