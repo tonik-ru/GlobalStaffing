@@ -3025,7 +3025,8 @@ Public Class SessionBasket
                                     OrElse confirmStatus = eTransactionStatus.ProcessingInt _
                                      OrElse confirmStatus = eTransactionStatus.Step6 _
                                       OrElse confirmStatus = eTransactionStatus.Step7 _
-                                      OrElse confirmStatus = eTransactionStatus.SentToDestination) AndAlso R("exchangeState").ToString <> "" Then 'processing
+                                      OrElse confirmStatus = eTransactionStatus.SentToDestination _
+                                      OrElse (confirmStatus = eTransactionStatus.Pending AndAlso val(R("exchangeState").ToString) > 10)) AndAlso R("exchangeState").ToString <> "" Then 'processing
             Dim output As DataItem
 
             Select Case State
