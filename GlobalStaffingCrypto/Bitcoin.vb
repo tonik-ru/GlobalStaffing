@@ -358,7 +358,7 @@ Public Class Bitcoin
 
     Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
         If coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "btc") Is Nothing Then Return New List(Of TransferEvent)()
-        Dim ret As New Dictionary(Of String, TransferEvent)
+        Dim ret As New List(Of TransferEvent)
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
         Dim height = Await GetBlockCount.ConfigureAwait(False)
         For Each incomingAddress In AddressList
@@ -400,10 +400,10 @@ Public Class Bitcoin
                     te.BlockDate = TimeZoneInfo.ConvertTime(te.BlockDate, TimeZoneInfo.Utc, TimeZoneInfo.Local)
                 End If
 
-                ret(te.TxID) = te
+                ret.Add(te)
             Next
         Next
-        Return ret.Values.ToList
+        Return ret
     End Function
 
     Private Shared Async Function FindCoin(client As RPCClient, prevOut As OutPoint) As Task(Of ICoin)
