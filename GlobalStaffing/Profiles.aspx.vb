@@ -57,7 +57,7 @@ Public Class Profiles
                     If screenMode = "vendor" Then
                         rows = DT.Select("isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(withdrawExchangeID,0) = 0 and isnull(destinationWallet,'') not like 'card:%'", "active desc,  name")
                     ElseIf screenMode = "income" Then
-                        rows = DT.Select("isnull(incomingTransfer,0) <> 0 or isnull(incomingWallet,'') <> '' and isnull(withdrawExchangeID,0) = 0", "active desc,  name")
+                        rows = DT.Select("(isnull(incomingTransfer,0) <> 0 or isnull(incomingWallet,'') <> '') and isnull(withdrawExchangeID,0) = 0", "active desc,  name")
                     ElseIf screenMode = "bank" Then
                         rows = DT.Select("(isnull(withdrawExchangeID,0) in (1,2,3,4) and isnull(withdrawBankID,'') <> '') or isnull(withdrawExchangeID,0) in (7)", "active desc, name")
                     ElseIf screenMode = "wire" Then

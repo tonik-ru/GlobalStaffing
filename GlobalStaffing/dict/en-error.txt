@@ -20,6 +20,7 @@ exchangeDirection	Exchange fee cannot be covered when source of funds is 'exchan
 amountRequired	Amount is required
 NameRequired	Name is required
 accountNameRequired	Account Name is required
+accountNameLength	Account Name cannot exceed 100 characters
 appRequired	App is required
 appNameRequired	App Name is required
 anotherAccount	Another Account already mapped to this wallet

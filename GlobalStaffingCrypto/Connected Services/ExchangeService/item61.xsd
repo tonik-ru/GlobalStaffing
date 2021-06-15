@@ -124,12 +124,26 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="AddressTag" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Blockchain" type="tns:Blockchain" />
       <xs:element minOccurs="0" name="Memo" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="PrivateKey" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="WalletAccount" nillable="true" type="tns:WalletAccount" />
+  <xs:simpleType name="Blockchain">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="None" />
+      <xs:enumeration value="BBMainNet" />
+      <xs:enumeration value="BBTestNet" />
+      <xs:enumeration value="EthereumMainnet" />
+      <xs:enumeration value="TronShasta" />
+      <xs:enumeration value="Tron" />
+      <xs:enumeration value="BTC" />
+      <xs:enumeration value="Monero" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="Blockchain" nillable="true" type="tns:Blockchain" />
   <xs:complexType name="BankPaymentMethodInfo">
     <xs:sequence>
       <xs:element minOccurs="0" name="AccountNumber" nillable="true" type="xs:string" />
@@ -180,6 +194,7 @@
       <xs:enumeration value="Exchange2" />
       <xs:enumeration value="SameExchangeOtherAccount" />
       <xs:enumeration value="DebitCard" />
+      <xs:enumeration value="GiftCard" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="TaskDestination" nillable="true" type="tns:TaskDestination" />
@@ -339,6 +354,7 @@
   <xs:complexType name="WithdrawToBankInfo">
     <xs:sequence>
       <xs:element minOccurs="0" name="BankAccountId" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Note" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="SendWyreBankPaymentMethod" nillable="true" type="tns:BankPaymentMethodInfo" />
     </xs:sequence>
   </xs:complexType>
@@ -845,6 +861,7 @@
       <xs:element minOccurs="0" name="EnoughReserve" type="xs:boolean" />
       <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="Input" nillable="true" type="tns:AssetAmount" />
+      <xs:element minOccurs="0" name="InputBlockchain" type="tns:Blockchain" />
       <xs:element minOccurs="0" name="IntermediateWallets" type="xs:int" />
       <xs:element minOccurs="0" name="NeedSameAssetExchange" type="xs:boolean" />
       <xs:element minOccurs="0" name="NeedWalletTransfer" type="xs:boolean" />
@@ -860,11 +877,13 @@
   <xs:element name="EstimateTransferRequest" nillable="true" type="tns:EstimateTransferRequest" />
   <xs:complexType name="EstimateTransferResponse">
     <xs:sequence>
+      <xs:element minOccurs="0" name="CardProvider" type="tns:CardProvider" />
       <xs:element minOccurs="0" name="Fees" nillable="true" type="tns:ArrayOfFee" />
       <xs:element minOccurs="0" name="InputAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="OutputAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="ProcessingTime" type="ser:duration" />
+      <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="EstimateTransferResponse" nillable="true" type="tns:EstimateTransferResponse" />
@@ -952,20 +971,6 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="BurnTokensRequest" nillable="true" type="tns:BurnTokensRequest" />
-  <xs:simpleType name="Blockchain">
-    <xs:restriction base="xs:string">
-      <xs:enumeration value="EthereumMainnet">
-        <xs:annotation>
-          <xs:appinfo>
-            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">3</EnumerationValue>
-          </xs:appinfo>
-        </xs:annotation>
-      </xs:enumeration>
-      <xs:enumeration value="BBMainNet" />
-      <xs:enumeration value="BBTestNet" />
-    </xs:restriction>
-  </xs:simpleType>
-  <xs:element name="Blockchain" nillable="true" type="tns:Blockchain" />
   <xs:complexType name="CreateBurnTokensTaskResult">
     <xs:sequence>
       <xs:element minOccurs="0" name="TaskId" type="xs:int" />

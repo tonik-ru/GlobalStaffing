@@ -512,6 +512,7 @@ Public Class siteTransfer
         Dim Gurantee As Boolean = (ReqParams("hGuarantee") = "2")
         Dim prefill As Integer = Val(ReqParams("hPrefill"))
         Dim network As String = ReqParams("hNetwork")
+        Dim wireNote As String = ReqParams("txtWireNote")
 
         Dim WalletFrom As Account = Nothing
 
@@ -855,6 +856,7 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", Val(ReqParams("cboSpeed"))))
+            If wireNote <> "" Then params.Add(New SqlParameter("@notes", wireNote))
 
             Dim client As New ExchangeService.TokensExchangeServiceClient
             Dim res As DateTime = client.GetEstimatedFinishDate(fiatAmount, Val(ReqParams("urgency") + 1))
@@ -866,6 +868,7 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
             params.Add(New SqlParameter("@estimateFee", fees))
             params.Add(New SqlParameter("@network", network))
+
 
             If holdPayment IsNot Nothing Then
                 If holdPayment.Rule IsNot Nothing Then
@@ -1585,11 +1588,13 @@ Public Class siteTransfer
                     " & dd & "
                 </div>")
 
+            If (Profile.withdrawExchangeID = 3 OrElse Profile.withdrawExchangeID = 5) AndAlso Profile.withdrawBankID = "" Then
+                html.Append("<span class='transferFunds_lbl fl cl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Wire Note") & "</span>")
+                html.Append("<div class='mod_input_w_dd s__2 mb-4'>")
+                html.Append("   <input id='txtWireNote' name='txtWireNote' type='text' class='form-control' />")
+                html.Append("</div>")
+            End If
 
-            html.Append("<span class='transferFunds_lbl fl cl'>Note to Receiver</span>")
-            html.Append("<div class='mod_input_w_dd s__2 mb-4'>")
-            html.Append("   <input id='wireNote' name='wireNote' type='text' class='form-control' />")
-            html.Append("</div>")
 
 
             html.Append("<div class='row mb-4'>")

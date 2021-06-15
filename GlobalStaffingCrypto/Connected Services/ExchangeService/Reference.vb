@@ -846,6 +846,9 @@ Namespace ExchangeService
         Private AddressTagField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BlockchainField As ExchangeService.Blockchain
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private MemoField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -886,6 +889,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.AddressTagField, value) <> true) Then
                     Me.AddressTagField = value
                     Me.RaisePropertyChanged("AddressTag")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Blockchain() As ExchangeService.Blockchain
+            Get
+                Return Me.BlockchainField
+            End Get
+            Set
+                If (Me.BlockchainField.Equals(value) <> true) Then
+                    Me.BlockchainField = value
+                    Me.RaisePropertyChanged("Blockchain")
                 End If
             End Set
         End Property
@@ -1477,6 +1493,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         DebitCard = 7
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        GiftCard = 8
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -1494,6 +1513,35 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Level4 = 4
+    End Enum
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="Blockchain", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum Blockchain As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        None = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        BBMainNet = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        BBTestNet = 2
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        EthereumMainnet = 3
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        TronShasta = 4
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Tron = 5
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        BTC = 6
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Monero = 7
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -2280,6 +2328,9 @@ Namespace ExchangeService
         Private BankAccountIdField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NoteField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private SendWyreBankPaymentMethodField As ExchangeService.BankPaymentMethodInfo
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
@@ -2301,6 +2352,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.BankAccountIdField, value) <> true) Then
                     Me.BankAccountIdField = value
                     Me.RaisePropertyChanged("BankAccountId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Note() As String
+            Get
+                Return Me.NoteField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.NoteField, value) <> true) Then
+                    Me.NoteField = value
+                    Me.RaisePropertyChanged("Note")
                 End If
             End Set
         End Property
@@ -5000,6 +5064,9 @@ Namespace ExchangeService
         Private InputField As ExchangeService.AssetAmount
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private InputBlockchainField As ExchangeService.Blockchain
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private IntermediateWalletsField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -5100,6 +5167,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.InputField, value) <> true) Then
                     Me.InputField = value
                     Me.RaisePropertyChanged("Input")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property InputBlockchain() As ExchangeService.Blockchain
+            Get
+                Return Me.InputBlockchainField
+            End Get
+            Set
+                If (Me.InputBlockchainField.Equals(value) <> true) Then
+                    Me.InputBlockchainField = value
+                    Me.RaisePropertyChanged("InputBlockchain")
                 End If
             End Set
         End Property
@@ -5256,6 +5336,9 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private CardProviderField As ExchangeService.CardProvider
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private FeesField() As ExchangeService.Fee
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -5270,6 +5353,9 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ProcessingTimeField As System.TimeSpan
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ToAddressField As String
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -5277,6 +5363,19 @@ Namespace ExchangeService
             End Get
             Set
                 Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property CardProvider() As ExchangeService.CardProvider
+            Get
+                Return Me.CardProviderField
+            End Get
+            Set
+                If (Me.CardProviderField.Equals(value) <> true) Then
+                    Me.CardProviderField = value
+                    Me.RaisePropertyChanged("CardProvider")
+                End If
             End Set
         End Property
         
@@ -5341,6 +5440,19 @@ Namespace ExchangeService
                 If (Me.ProcessingTimeField.Equals(value) <> true) Then
                     Me.ProcessingTimeField = value
                     Me.RaisePropertyChanged("ProcessingTime")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ToAddress() As String
+            Get
+                Return Me.ToAddressField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ToAddressField, value) <> true) Then
+                    Me.ToAddressField = value
+                    Me.RaisePropertyChanged("ToAddress")
                 End If
             End Set
         End Property
@@ -6572,20 +6684,6 @@ Namespace ExchangeService
             End If
         End Sub
     End Class
-    
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
-     System.Runtime.Serialization.DataContractAttribute(Name:="Blockchain", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
-    Public Enum Blockchain As Integer
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        EthereumMainnet = 3
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        BBMainNet = 1
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        BBTestNet = 2
-    End Enum
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _

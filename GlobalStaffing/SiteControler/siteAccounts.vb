@@ -1219,7 +1219,11 @@ Public Class siteAccounts
         Dim chkBalance = Common.ConvertString(ReqParams("chkBalance"))
 
         If Delete = False Then
-            If txtWalletName.Trim = "" Then errors.Add(New DataItem With {.ID = "txtWalletName", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountNameRequired")})
+            If txtWalletName.Trim = "" Then
+                errors.Add(New DataItem With {.ID = "txtWalletName", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountNameRequired")})
+            ElseIf len(txtWalletName) > 100 Then
+                errors.Add(New DataItem With {.ID = "txtWalletName", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountNameLength")})
+            End If
             If W.Type <> eAccountType.IncomeWallet AndAlso cboApp = "" Then errors.Add(New DataItem With {.ID = "cboApp", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "appRequired")})
             'If W.Type = eAccountType.Exchange AndAlso cboBank = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Bank is required"})
             If mode = "accountW" AndAlso cboApp <> "" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID <> ID AndAlso x.AppID = cboApp) IsNot Nothing Then
