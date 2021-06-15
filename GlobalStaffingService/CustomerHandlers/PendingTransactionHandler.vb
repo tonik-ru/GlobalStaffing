@@ -2020,15 +2020,15 @@ Public Class PendingTransactionHandler
                             If Not String.IsNullOrEmpty(P.withdrawApiKey) Then
 
                                 ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
-                                    .Credentials = New ExchangeService.ExchangeApi With {
-                                    .ApiKey = P.withdrawApiKey,
-                                    .ApiSecret = P.withdrawSecretKey,
-                                    .Email = "profile-" & P.ID
-                                    },
-                                .Exchange = withdrawExchangeID,
-                                .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
-                                .Proxy = If(String.IsNullOrEmpty(P.withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = P.withdrawProxy})
-                            }
+                                        .Credentials = New ExchangeService.ExchangeApi With {
+                                            .ApiKey = P.withdrawApiKey,
+                                            .ApiSecret = P.withdrawSecretKey,
+                                            .Email = "profile-" & P.ID
+                                            },
+                                        .Exchange = withdrawExchangeID,
+                                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                                        .Proxy = If(String.IsNullOrEmpty(P.withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = P.withdrawProxy})
+                                }
 
                                 If withdrawExchangeID = ExchangeService.Exchange.BinanceJE Then
                                     taskDestination = ExchangeService.TaskDestination.Exchange2
@@ -2038,7 +2038,8 @@ Public Class PendingTransactionHandler
 
                             withdrawToBankExchangeInfo = New ExchangeService.WithdrawToBankInfo With {
                             .BankAccountId = accountID,
-                            .SendWyreBankPaymentMethod = P.BankSettings
+                            .SendWyreBankPaymentMethod = P.BankSettings,
+                            .Note = T.notes
                         }
                         End If
 
@@ -3093,6 +3094,14 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@destinationProfileID", T.profileID))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
             pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
+            Dim bbW = Await WalletPoolMgr.bbWallet(IncomingAddress).ConfigureAwait(False)
+            If bbW IsNot Nothing Then
+                pList.Add(New SqlParameter("@fromWalletBB", bbW.BBaddress))
+            End If
+            bbW = Await WalletPoolMgr.bbWallet(FeeServiceWallet).ConfigureAwait(False)
+            If bbW IsNot Nothing Then
+                pList.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
+            End If
             Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             Dim tID = CInt(ds.Tables(0).Rows(0)("id"))
 
