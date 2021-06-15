@@ -1586,6 +1586,12 @@ Public Class siteTransfer
                 </div>")
 
 
+            html.Append("<span class='transferFunds_lbl fl cl'>Note to Receiver</span>")
+            html.Append("<div class='mod_input_w_dd s__2 mb-4'>")
+            html.Append("   <input id='wireNote' name='wireNote' type='text' class='form-control' />")
+            html.Append("</div>")
+
+
             html.Append("<div class='row mb-4'>")
             html.Append("   <div class='col col-6 col_Guarantee'>")
             html.Append("       <span class='transferFunds_lbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Guarantee Rate") & "
