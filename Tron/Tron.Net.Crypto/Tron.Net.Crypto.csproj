@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net45</TargetFramework>
+    <Version>0.7.1</Version>
+    <Authors>griffo.io</Authors>
+    <Company>griffo.io</Company>
+    <Product>Tron.Net.Crypto</Product>
+    <Copyright>griffo.io</Copyright>
+    <PackageLicenseUrl>https://www.gnu.org/licenses/lgpl-3.0.txt</PackageLicenseUrl>
+    <PackageProjectUrl>https://github.com/griffo-io/tron.net</PackageProjectUrl>
+    <PackageIconUrl>https://raw.githubusercontent.com/griffo-io/tron.net/master/src/imgs/tron-logo.jpg</PackageIconUrl>
+    <RepositoryUrl>https://github.com/griffo-io/tron.net</RepositoryUrl>
+    <Description>Cryptographic algorithms used in Tron.Net</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BouncyCastle" Version="1.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tron.Net.Common\Tron.Net.Common.csproj">
+      <Private>true</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+
+</Project>
