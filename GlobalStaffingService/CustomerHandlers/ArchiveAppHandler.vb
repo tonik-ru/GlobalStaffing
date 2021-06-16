@@ -136,6 +136,12 @@ Public Class ArchiveAppHandler
                                             pList.Add(New SqlParameter("@fromAmountFiat", 0))
                                             pList.Add(New SqlParameter("@toAmountFiat", 0))
                                             pList.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Fast))
+                                            If Not String.IsNullOrEmpty(App.bbWallet) Then
+                                                pList.Add(New SqlParameter("@fromWalletBB", App.bbWallet))
+                                            End If
+                                            If Not String.IsNullOrEmpty(toApp.bbWallet) Then
+                                                pList.Add(New SqlParameter("@toWalletBB", toApp.bbWallet))
+                                            End If
                                             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                                             Dim transactionID As Integer = DT.Rows(0)("id")
 

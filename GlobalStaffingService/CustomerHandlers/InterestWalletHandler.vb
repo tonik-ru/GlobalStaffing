@@ -247,7 +247,7 @@ Public Class InterestWalletHandler
                         Return
                     End If
                 End If
-                Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, T.id, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing, T.lostTxID, False, False, "invest" & T.id).ConfigureAwait(False)
+                Dim te = Await PendingTransactionHandler.SendAsync(CN, T.ParentTransaction, 0, 0, T.id, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing, T.lostTxID, False, False, "invest" & T.id).ConfigureAwait(False)
                 If te.LastError IsNot Nothing AndAlso TypeOf te.LastError Is LostTransactionException Then
                     Dim ex = DirectCast(te.LastError, LostTransactionException)
                     Dim pList As New List(Of SqlParameter)
@@ -588,7 +588,7 @@ Public Class InterestWalletHandler
                     End If
                     Dim z = Common.GetVaultStringAsync("u6MMGLpRavGkhKQBZsxFPCTQ4Uq4Cv1hET/RuOgv0+PN6EQKWUHf8/JzZlhpVAboFyjNZkjsRuinXCpK0vMeCSdsKKFjyGWay21Pks9Qkep8btSdyXIDfFXvAN4FNeGwipWgFmvxfj+RHXLlblvTw9pQGnimRih4gUc5XMlkv8L9su99dwwt5gwhVOXdmbmqIYrz9DTiuRbIF4VaD1A0ew==").GetAwaiter.GetResult
 
-                    Dim te = Await PendingTransactionHandler.SendAsync(CN, Nothing, 0, 0, T.id, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), gasSpeed, T.lostTxID, False, False, "invest" & T.id).ConfigureAwait(False)
+                    Dim te = Await PendingTransactionHandler.SendAsync(CN, T.ParentTransaction, 0, 0, T.id, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), gasSpeed, T.lostTxID, False, False, "invest" & T.id).ConfigureAwait(False)
                     If te.LastError IsNot Nothing AndAlso TypeOf te.LastError Is LostTransactionException Then
                         Dim ex = DirectCast(te.LastError, LostTransactionException)
                         Dim pList As New List(Of SqlParameter)

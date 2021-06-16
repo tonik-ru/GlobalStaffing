@@ -75,7 +75,7 @@ Public Class FloatingWalletHandler
                             While Service1.CustomerThreads(CustomerID) <> 0
                                 Await Task.Delay(500)
                                 If (Now - start).TotalSeconds > 60 Then
-                                    Dim logText = String.Join(vbCrLf & vbTab, HandlerBase.TaskList.Where(Function(x) x.CustomerID = CustomerID AndAlso x.EndTime = DateTime.MinValue).Select(Function(y) y.TaskName + " started at " + y.StartTime.ToString("yyyy-MM-dd HH:mm:ss.fff") + ": " + y.SubTask.ToString()))
+                                    Dim logText = String.Join(vbCrLf & vbTab, HandlerBase.TaskList.ToArray.Where(Function(x) x.CustomerID = CustomerID AndAlso x.EndTime = DateTime.MinValue).Select(Function(y) y.TaskName + " started at " + y.StartTime.ToString("yyyy-MM-dd HH:mm:ss.fff") + ": " + y.SubTask.ToString()))
                                     Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Failed to pause customer " + CustomerID.ToString() + " " + logText))
                                     Service1.CustomerSetPause(CustomerID, False)
                                     Continue For
