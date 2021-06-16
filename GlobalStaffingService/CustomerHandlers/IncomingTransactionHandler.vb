@@ -170,7 +170,7 @@ Public Class IncomingTransactionHandler
                     Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
 
                     Dim toWallet = Wallets.FirstOrDefault(Function(x) If(bbCoin IsNot Nothing, x.bbAddress.ToLower, x.address.ToLower) = T.To.ToLower AndAlso If(bbCoin IsNot Nothing, x.bbCoinCode, x.CoinCode).ToLower = T.Coin.CoinCode.ToLower)
-                    If Not String.IsNullOrEmpty(toWallet?.bbAddress) Then
+                    If oldID = -1 AndAlso Not String.IsNullOrEmpty(toWallet?.bbAddress) Then
                         Dim cc As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.Coin.CoinCode.ToLower)
                         Dim bbC As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = cc.bbCoinCode.ToLower)
                         taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, toWallet.bbAddress, CoinAmount, T.TxID).ConfigureAwait(False)
