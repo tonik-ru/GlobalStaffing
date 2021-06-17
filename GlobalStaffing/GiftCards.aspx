@@ -7,6 +7,12 @@
             localStorage.setItem("switchTabsClick", "new");
         }
     </script>
+
+
+    <%--<div id="bbaSvelte-GiftCards"></div>--%>
+
+
+
     <div class="page_top_wTabs">
         <div class="container">
             <div class="content_title mdn">
@@ -25,12 +31,19 @@
     <div class="switch_tabs_component">
             <div class="switch_tabs_content">
                 <div id="new" class="switch_tab_box">
+
                     <div class="gcListBoxWrp">
 
-                        <div class="recSearchWrp gCards">
-                            <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                            <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search Cards..." autocomplete="off">
-                        </div>
+                        <div class="dt w100">
+
+                            <select id="gcCountry" class="gcCountry form-control fl cn mr-3 w20" onchange="getCountry(this)"></select>
+                            <select id="gcCategory" class="gcCategory form-control fl cn mr-3 w20" onchange="getCategory(this)"></select>
+
+                            <div class="recSearchWrp gCards fr cr w30">
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search Cards..." autocomplete="off">
+                            </div>
+                        </div>                        
 
                         <div id="divCards" class="divCards" runat="server"></div>
 
@@ -59,6 +72,61 @@
         Scrollbar.init(document.querySelector('.divCards'));
 
     });*/
+
+    function gsFiltersLoad(data) {
+        if ((data == null || data == "") && typeof filtersLoaded == "undefined") {
+            executePost({
+                send: [{ action: "giftCardGetFilters" }],
+                data: "",
+                success: [{ "gsFiltersLoad": "data" }]
+            });
+            return;
+        }
+        let el_gsCountry = x0("#gcCountry");
+        let el_gcCategory = x0("#gcCategory");
+        let countryOptions = "<option value='' selected disabled>Country</option>";
+        data.countries.forEach(function (country) {
+            countryOptions += "<option value=" + country.countryCode + ">" + country.countryName + "</option>";
+        });
+        el_gsCountry.insertAdjacentHTML('beforeend', countryOptions);
+
+        let catOptions = "<option value='' selected disabled>Category</option>";
+        el_gcCategory.removeAttribute("disabled");
+        data.categories.forEach(function (categories, index) {
+            catOptions += "<option value=" + index + ">" + categories + "</option>";
+        });
+        el_gcCategory.insertAdjacentHTML('beforeend', catOptions);
+        
+        filtersLoaded = true;
+    }
+
+    function getCountry(el) {
+        let cVal = el.value;
+        executePost({
+            send: [{ action: "giftCardGetList" }],
+            data: "country=" + cVal,
+            success: [{ "loadGiftCards": "data" }]
+        });
+    }
+
+    function getCategory(el) {
+        let cVal = el.value;
+        executePost({
+            send: [{ action: "giftCardGetList" }],
+            data: "category=" + cVal,
+            success: [{ "loadGiftCards": "data" }]
+        });
+    }
+
+    function loadGiftCards(data) {
+        //alert("LOAD GIFT CARDS");
+    }
+
+
+    document.addEventListener('WebappReady', function (ev) {
+        gsFiltersLoad();
+    }, { passive: false });
+
 
     var recSearchTmr;
     function searchGiftCards() {

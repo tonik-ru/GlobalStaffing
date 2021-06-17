@@ -1294,7 +1294,7 @@ html.no-touch .divCards .gcBox:hover, .divCards .gcBox.active { box-shadow: 0 12
 .divCards .gcContent { display: block; width: 89%; padding-left: 80px; top: 50%; position: absolute; transform: translate(0,-50%); -webkit-transform: translate(0,-50%); }
 .divCards .gcContent > img {position:absolute; top:calc(50% - 30px); left:0; width:60px;}
 .divCards .gcBox .gcname {display:block; font-size:18px; line-height:22px; font-weight:600; margin-bottom:5px;}
-.divCards .gcBox .gcamount {display:block; font-size:13px; line-height:17px; font-weight:600;}
+.divCards .gcBox .gcamount {display:block; font-size:13px; line-height:17px; font-weight:600; max-height:52px; overflow:hidden;}
 .divCards .gcBox .gcamount span {display:block; font-size:12px; font-weight:400; margin-bottom:2px;}
 
 .userGiftCards { display: table; width: 100%; }

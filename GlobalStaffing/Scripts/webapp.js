@@ -3338,8 +3338,8 @@ function tableCollapseRow(element, command) {
 
 document.addEventListener('click', function (e) {
     /* close BS alerts (removed bs scripts, extending this manually) */
-    if (event.target && (event.target.matches(Selector.DISMISS) || event.target.closest(Selector.DISMISS))) {
-        event.target.closest(".alert").remove();
+    if (e.target && (e.target.matches(Selector.DISMISS) || e.target.closest(Selector.DISMISS))) {
+        e.target.closest(".alert").remove();
     }
 
     /* SWITCH TABS */
@@ -5981,19 +5981,23 @@ function popItGenericSave(form) {
         if (validateForm(fEl)) {
             loading ? loading.classList.add("visible") : void 0;
             postAPI = fEl.getAttribute("data-api"); // ALWAYS PUT DATA-API ON GENERIC SAVE FORMS
-            head.ready(["jquery"], function () {
-                $.ajax({
-                    type: "POST",
-                    url: "/api/Site/" + postAPI,
-                    data: $(document.forms[form]).serialize(),
-                    success: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                    }, error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        ajaxErrorMulti(data, true)
-                    }
+            if (postAPI != "") {
+                head.ready(["jquery"], function () {
+                    $.ajax({
+                        type: "POST",
+                        url: "/api/Site/" + postAPI,
+                        data: $(document.forms[form]).serialize(),
+                        success: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                        }, error: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            ajaxErrorMulti(data, true)
+                        }
+                    });
                 });
-            });
+            } else {
+                console.log("MISSING postAPI");
+            }
         }
     }
 }
@@ -7762,3 +7766,7 @@ head.load("/Scripts/fastclick.js", function () {
         FastClick.attach(document.body);
     }
 });
+
+
+var event = new CustomEvent("WebappReady");
+document.dispatchEvent(event);

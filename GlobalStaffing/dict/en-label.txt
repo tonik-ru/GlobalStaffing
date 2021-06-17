@@ -25,9 +25,9 @@ Gift Cards	Gift Cards
 Quick Access	Quick Access
 Withdrawal	Withdrawal
 Switch Account	Switch Account
-All Accounts	All Accounts
-Recent Accounts	Recent Accounts
-Leave account	Leave account
+All Accounts	All Companies
+Recent Accounts	Recently Accessed
+Leave account	Exit Company
 Available Balance	Available Balance
 Unexpected Error	Unexpected Error!
 Error	Error!
