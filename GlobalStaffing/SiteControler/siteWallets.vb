@@ -488,7 +488,7 @@ Public Class siteWallets
             params.Add(New SqlParameter("@fromAmount", totalAmount))
             params.Add(New SqlParameter("@toAmountFiat", totalAmount))
             params.Add(New SqlParameter("@toAmount", totalAmount))
-            params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, 1, -1)))
+            params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, eTransactionStatus.Pending, eTransactionStatus.AdminConfirmation)))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", Val(Web.HttpContext.Current.Request.Params("cboSpeed"))))
@@ -1335,7 +1335,7 @@ Public Class siteWallets
             params.Add(New SqlParameter("@toAmountFiat", fiatAmount))
             params.Add(New SqlParameter("@toCoinCode", toCoin))
 
-            params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, 1, -1)))
+            params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, eTransactionStatus.Pending, eTransactionStatus.AdminConfirmation)))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", Val(ReqParams("cboSpeed"))))
@@ -1455,7 +1455,7 @@ Public Class siteWallets
                     Continue For
                 End If
                 Select Case R("confirmStatus")
-                    Case 1, 4, 5, 6, 7, 8
+                    Case eTransactionStatus.Pending, eTransactionStatus.Processing, eTransactionStatus.ProcessingInt, eTransactionStatus.Step6, eTransactionStatus.Step7, eTransactionStatus.SentToDestination
                         pending = True
                     Case Else
                         If pending Then
@@ -1476,10 +1476,10 @@ Public Class siteWallets
                     "                <td Class=""nowrap text-right""" & If(pending, "data-tooltip=""" & SessionBasket.ProcessingState(R, True, False) & """", """") & ">")
                 If pending Then
                     html.Append("<span class='w_rcnt_pendinglbl " & If(R("confirmStatus").ToString() = "3", "mr-3", "") & "'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pending") & "</span>")
-                    If R("confirmStatus").ToString() = "5" Then
+                    If Val(R("confirmStatus")) = eTransactionStatus.ProcessingInt Then
                         html.Append(SessionBasket.ProcessingState(R, True, False))
                     End If
-                ElseIf R("confirmStatus").ToString() = "3" Then
+                ElseIf val(R("confirmStatus")) = eTransactionStatus.Cancelled Then
                     html.Append("<span class='w_rcnt_pendinglbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancelled") & "</span>")
                 End If
                 html.Append("           <span class='fr cb'>" & amount & "</span>" &
@@ -1489,7 +1489,7 @@ Public Class siteWallets
                 transactions.Add(New DataItem With {
                             .ID = R("id"),
                             .Value = CDate(R("createDate")),
-                            .Value2 = If(pending, "pending", If(R("confirmStatus").ToString() = "3", "cancelled", "complete"))
+                            .Value2 = If(pending, "pending", If(Val(R("confirmStatus")) = eTransactionStatus.Cancelled, "cancelled", "complete"))
                 })
             Next
         End If

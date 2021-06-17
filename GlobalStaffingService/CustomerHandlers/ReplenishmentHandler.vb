@@ -1,5 +1,6 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
+Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
 
@@ -301,7 +302,7 @@ Public Class ReplenishmentHandler
 
 
                 params.Add(New SqlParameter("@fromAmount", Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", CheckingWallet.CoinCode, fiatAmount).ConfigureAwait(False))) 'TODO: coin conversion
-                params.Add(New SqlParameter("@confirmStatus", 1))
+                params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                 params.Add(New SqlParameter("@confirmDate", Now))
                 params.Add(New SqlParameter("@createBy", DBNull.Value))
                 params.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
@@ -468,7 +469,7 @@ Public Class ReplenishmentHandler
                 'params.Add(New SqlParameter("@toAmountFixed", 1))
 
 
-                params.Add(New SqlParameter("@confirmStatus", 1))
+                params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                 params.Add(New SqlParameter("@confirmDate", Now))
                 params.Add(New SqlParameter("@createBy", DBNull.Value))
                 params.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))

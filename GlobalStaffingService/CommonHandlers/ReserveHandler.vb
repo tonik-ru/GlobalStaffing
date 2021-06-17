@@ -134,7 +134,7 @@ Public Class ReserveHandler
         pList.Add(New SqlParameter("@fromAmountFixed", 1))
         pList.Add(New SqlParameter("@toAmount", 0))
         pList.Add(New SqlParameter("@type", eTransactionType.Vendor))
-        pList.Add(New SqlParameter("@confirmStatus", 1))
+        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
         pList.Add(New SqlParameter("@confirmDate", Now))
         pList.Add(New SqlParameter("@destinationProfileID", Profile.ID))
         pList.Add(New SqlParameter("@createBy", DBNull.Value))

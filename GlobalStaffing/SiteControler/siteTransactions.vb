@@ -660,7 +660,7 @@ Public Class siteTransactions
 
                         If inputNeeded = False AndAlso Val(R("timeToComplete").ToString) > 0 Then
                             Select Case confirmStatus
-                                Case 2, 3  'cancelled complete
+                                Case eTransactionStatus.Complete, eTransactionStatus.Cancelled
                                 Case Else
                                     Dim cancelling As Boolean = Common.ConvertInteger(R("cancelBy")) > 0
 
@@ -744,7 +744,7 @@ Public Class siteTransactions
                         "                </td>" &
                         "           </tr>")
 
-                        If R("confirmStatus") = 2 Then
+                        If R("confirmStatus") = eTransactionStatus.Complete Then
                             totalTransactions += 1
                             If Val(R("toGroupID").ToString) = appGroupID Then
                                 totalMoney += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
@@ -1333,7 +1333,7 @@ Public Class siteTransactions
                 plist.Add(New SqlParameter("@toAmountFiat", parts(1)))
                 plist.Add(New SqlParameter("@txID", parts(0)))
                 plist.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor))
-                plist.Add(New SqlParameter("@confirmStatus", 2))
+                plist.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
                 plist.Add(New SqlParameter("@confirmDate", Now))
                 plist.Add(New SqlParameter("@destinationProfileID", ReqParams(key)))
                 plist.Add(New SqlParameter("@createBy", DBNull.Value))

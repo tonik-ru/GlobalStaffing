@@ -38,13 +38,13 @@ Public Class DepositScheduleHandler
             AccountsCache = New Dictionary(Of String, PlaidApiClient.Models.ListAccountsResponse)
 
             'In Progress
-            For Each T In Transactions.Where(Function(x) x.confirmStatus = 4)
+            For Each T In Transactions.Where(Function(x) x.confirmStatus = eTransactionStatus.Processing)
                 If Service1.isPaused(CustomerID) Then Return
                 Await CheckProcessing(T).ConfigureAwait(False)
             Next
 
             'Pending
-            For Each T In Transactions.Where(Function(x) x.confirmStatus = 1)
+            For Each T In Transactions.Where(Function(x) x.confirmStatus = eTransactionStatus.Pending)
                 If Service1.isPaused(CustomerID) Then Return
                 Await ProcessPending(T).ConfigureAwait(False)
             Next
@@ -105,7 +105,7 @@ Public Class DepositScheduleHandler
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@id", T.ID))
                 pList.Add(New SqlParameter("@confirmDate", Now))
-                pList.Add(New SqlParameter("@confirmStatus", 4))
+                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
                 If isBankSource(S) Then
                     'Dim sendWyre = Deposits.FirstOrDefault(Function(x) x.ID = S.sendWyreID)
                     Dim proxy As String = GlobalStaffing.SessionBasket.GetProxy(CustomerID, S.fromApp.proxyID, True)
@@ -173,7 +173,7 @@ Public Class DepositScheduleHandler
                 pList.Clear()
                 pList.Add(New SqlParameter("@id", T.ID))
                 pList.Add(New SqlParameter("@confirmDate", Now))
-                pList.Add(New SqlParameter("@confirmStatus", 0))
+                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Unknown))
                 Await GlobalStaffing.DB.ExecuteAsync(CN, "spSaveDepositTransaction", pList.ToArray()).ConfigureAwait(False)
 
                 Logger.Log("DepositScheduleHandler.ProcessPending", lastError)
@@ -190,14 +190,14 @@ Public Class DepositScheduleHandler
 
             Dim S = Schedules.FirstOrDefault(Function(x) x.ID = T.scheduleID)
             Try
-                Dim newConfirmStatus = 4
+                Dim newConfirmStatus = eTransactionStatus.Processing
                 Dim pList As New List(Of SqlParameter)
                 If T.exchangeTicketID > 0 Then
                     Dim result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
                     If result.Status = ExchangeTaskStatus.StatusCancelled Then
-                        newConfirmStatus = 3
+                        newConfirmStatus = eTransactionStatus.Cancelled
                     ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
-                        newConfirmStatus = 2
+                        newConfirmStatus = eTransactionStatus.Complete
 
                         pList.Add(New SqlParameter("@fromTransactionID", result.outTxID))
                         pList.Add(New SqlParameter("@toTransactionID", result.txID))
@@ -289,8 +289,8 @@ Public Class DepositScheduleHandler
                                                 Dim tr = Transactions.FirstOrDefault(Function(x) x.scheduleID = S.ID AndAlso x.transferAmount = Math.Abs(amount))
                                                 If tr IsNot Nothing Then
                                                     currentBalance += amount
-                                                    If tr.confirmStatus <> 5 Then
-                                                        tr.confirmStatus = 5
+                                                    If tr.confirmStatus <> eTransactionStatus.ProcessingInt Then
+                                                        tr.confirmStatus = eTransactionStatus.ProcessingInt
                                                         tr.confirmDate = Now
                                                         Dim pList As New List(Of SqlParameter)
                                                         pList.Add(New SqlParameter("@id", tr.ID))
@@ -331,7 +331,7 @@ Public Class DepositScheduleHandler
                                         .startingBalance = currentBalance,
                                         .transferAmount = amount + (Today.Day * 0.01D),
                                         .confirmDate = Now,
-                                        .confirmStatus = 1
+                                        .confirmStatus = eTransactionStatus.Pending
                                     }
                     Dim pList As New List(Of SqlParameter)
                     pList.Add(New SqlParameter("@id", T.ID))

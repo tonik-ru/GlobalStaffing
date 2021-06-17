@@ -378,7 +378,7 @@ Public Class BalanceTrackingHandler
             params.Add(New SqlParameter("@toAmountFiat", Amount))
             params.Add(New SqlParameter("@toAmount", Amount))
 
-            params.Add(New SqlParameter("@confirmStatus", 1))
+            params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", DBNull.Value))
             params.Add(New SqlParameter("@estimateFee", fees.SendingFee))

@@ -177,7 +177,9 @@ Public Class PendingTransactionHandler
                     End Try
                     If DS.Tables(0).Rows.Count > 0 Then
                         Dim reserve As Decimal = 0
-                        Dim transactions = DS.Tables(0).Select("type<>8 and createDate < '" & Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & "' and (type<> 3 or (type=3 and parentTransactionID is null))", "id").Select(Function(x) New Transaction(CN, x))
+                        Dim transactions = DS.Tables(0).Select("type<>8 and createDate < '" & Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & "' 
+                                                                and (type<> 3 or (type=3 and parentTransactionID is null))
+                                                                and (type<> 2 or (type=2 and parentTransactionID is null))", "id").Select(Function(x) New Transaction(CN, x))
 
                         For Each T As Transaction In transactions
                             If Service1.isPaused(CustomerID) Then Return
@@ -537,7 +539,7 @@ Public Class PendingTransactionHandler
                             Case "fail"
                                 If Wto IsNot Nothing AndAlso Wfrom IsNot Nothing AndAlso
                                     Wto.typeID = eAccountType.IncomeWallet AndAlso
-                                    (Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) Then
+                                    (Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet OrElse Wfrom.typeID = eAccountType.Exchange) Then
 
                                     'let it go negaive if funding primary account
                                 ElseIf T.type = eTransactionType.ServiceReplenish Then
@@ -1105,7 +1107,7 @@ Public Class PendingTransactionHandler
             pLst.Add(New SqlParameter("@exchangeState", ExchangeTaskState.PreparingIntermediate))
             pLst.Add(New SqlParameter("@customerID", CustomerID))
             pLst.Add(New SqlParameter("@createBy", DBNull.Value))
-            pLst.Add(New SqlParameter("@confirmStatus", 1))
+            pLst.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
             pLst.Add(New SqlParameter("@confirmDate", Now))
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pLst.ToArray).ConfigureAwait(False)
             If (fromCoinCode.ToLower = "btc" AndAlso String.IsNullOrEmpty(ip.entryWalletBTC)) OrElse
@@ -1125,7 +1127,7 @@ Public Class PendingTransactionHandler
                 pLst.Add(New SqlParameter("@parentTransactionID", T.id))
                 pLst.Add(New SqlParameter("@dt", Now))
                 pLst.Add(New SqlParameter("@amount", outputAmount))
-                pLst.Add(New SqlParameter("@confirmStatus", 1)) 'pending transaction status
+                pLst.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending)) 'pending transaction status
                 dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
                 If dtit.Rows.Count = 0 Then
                     Throw New Exception(" Cannot save intermediate transaction")
@@ -1377,7 +1379,7 @@ Public Class PendingTransactionHandler
             End If
 
             pDetail.Add(New SqlParameter("@id", detail.id))
-            pDetail.Add(New SqlParameter("@status", If(newConfirmStatus = eTransactionStatus.Cancelled, 1, 2)))
+            pDetail.Add(New SqlParameter("@status", If(newConfirmStatus = eTransactionStatus.Cancelled, eTransactionStatus.Pending, eTransactionStatus.Complete)))
             Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
         End If
     End Function
@@ -1457,7 +1459,7 @@ Public Class PendingTransactionHandler
                         Dim pLst As New List(Of SqlParameter)
                         pLst.Add(New SqlParameter("@customerID", CustomerID))
                         pLst.Add(New SqlParameter("@id", info.it.ID))
-                        pLst.Add(New SqlParameter("@confirmStatus", 2))
+                        pLst.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
                         Dim dtsave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
 
                         Dim withdrawToBank As Boolean = False
@@ -1535,7 +1537,7 @@ Public Class PendingTransactionHandler
                 pList.Add(New SqlParameter("@toAmountFiat", T.fromAmountFiat))
                 'pList.Add(New SqlParameter("@txID", t.TxID))
                 pList.Add(New SqlParameter("@type", eTransactionType.Refund))
-                pList.Add(New SqlParameter("@confirmStatus", 0))
+                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Unknown))
                 pList.Add(New SqlParameter("@confirmDate", Now))
                 pList.Add(New SqlParameter("@parentTransactionID", T.id))
                 pList.Add(New SqlParameter("@destinationProfileID", T.profileID))
@@ -1556,7 +1558,7 @@ Public Class PendingTransactionHandler
                             pList.Add(New SqlParameter("@customerID", CustomerID))
                             pList.Add(New SqlParameter("@txID", te.TxID))
                             pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                            pList.Add(New SqlParameter("@confirmStatus", 0))
+                            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Unknown))
                             pList.Add(New SqlParameter("@confirmDate", Now))
 
                             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
@@ -1593,7 +1595,7 @@ Public Class PendingTransactionHandler
             'pList.Add(New SqlParameter("@appID", Wallet.appID))
             pList.Add(New SqlParameter("@accountID", Wallet.ID))
             pList.Add(New SqlParameter("@parentTransactionID", T.id))
-            pList.Add(New SqlParameter("@confirmStatus", 1))
+            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
             pList.Add(New SqlParameter("@confirmDate", Now))
 
             pList.Add(New SqlParameter("@typeID", typeID)) ' 1 = deposit to interest account, 2 = withdraw from interest account
@@ -2587,7 +2589,7 @@ Public Class PendingTransactionHandler
                             Dim pLst As New List(Of SqlParameter)
                             pLst.Add(New SqlParameter("@customerID", CustomerID))
                             pLst.Add(New SqlParameter("@id", info.it.ID))
-                            pLst.Add(New SqlParameter("@confirmStatus", 2))
+                            pLst.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
                             'pLst.Add(New SqlParameter("@txID", T.txID))  'exchange txIDs
                             Dim dtsave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
                             If dtsave.Rows.Count = 0 Then
@@ -2743,7 +2745,7 @@ Public Class PendingTransactionHandler
                                     pl.Add(New SqlParameter("@intermediateWallet", tr.FromAddress))
                                     pl.Add(New SqlParameter("@dt", tr.Date))
                                     pl.Add(New SqlParameter("@amount", tr.Amount))
-                                    pl.Add(New SqlParameter("@confirmStatus", 2))
+                                    pl.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
                                     pl.Add(New SqlParameter("@txID", tr.TxId))
                                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pl.ToArray).ConfigureAwait(False)
                                 End If
@@ -2955,7 +2957,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@toAmountFiat", T.fromAmountFiat))
             'pList.Add(New SqlParameter("@txID", t.TxID))
             pList.Add(New SqlParameter("@type", eTransactionType.Refund))
-            pList.Add(New SqlParameter("@confirmStatus", 0))
+            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Unknown))
             pList.Add(New SqlParameter("@confirmDate", Now))
             pList.Add(New SqlParameter("@parentTransactionID", T.id))
             pList.Add(New SqlParameter("@destinationProfileID", T.profileID))
@@ -2976,7 +2978,7 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@customerID", T.CustomerID))
                         pList.Add(New SqlParameter("@txID", te.TxID))
                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                        pList.Add(New SqlParameter("@confirmStatus", 0))
+                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Unknown))
                         pList.Add(New SqlParameter("@confirmDate", Now))
 
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
@@ -3088,7 +3090,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
             'pList.Add(New SqlParameter("@txID", t.TxID))
             pList.Add(New SqlParameter("@type", eTransactionType.ServiceReplenish))
-            pList.Add(New SqlParameter("@confirmStatus", 0))
+            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Unknown))
             pList.Add(New SqlParameter("@confirmDate", Now))
             pList.Add(New SqlParameter("@parentTransactionID", T.id))
             pList.Add(New SqlParameter("@destinationProfileID", T.profileID))

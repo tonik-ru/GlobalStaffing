@@ -195,7 +195,7 @@ Public Class InterestWalletHandler
     Private Async Function CancelTransactionWithError(T As InvestTransaction, A As CustomerApp, Acc As CustomerAccount, errText As String) As Task
         SubTask.Enter("CancelTransactionWithError")
         Try
-            T.confirmStatus = 3
+            T.confirmStatus = eTransactionStatus.Cancelled
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", T.id))
             pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -267,7 +267,7 @@ Public Class InterestWalletHandler
                     pList.Add(New SqlParameter("@accountID", W.ID))
                     'pList.Add(New SqlParameter("@toWallet", address))
                     pList.Add(New SqlParameter("@txID", te.TxID))
-                    pList.Add(New SqlParameter("@confirmStatus", 4))
+                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
                     pList.Add(New SqlParameter("@confirmDate", Now))
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
                 End If
@@ -283,7 +283,7 @@ Public Class InterestWalletHandler
                         'pList.Add(New SqlParameter("@appID", A.ID))
                         pList.Add(New SqlParameter("@accountID", DBNull.Value))
                         pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
-                        pList.Add(New SqlParameter("@confirmStatus", 4))
+                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
                     Else
@@ -307,12 +307,12 @@ Public Class InterestWalletHandler
             Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
             If T.typeID = eInvestTransactionType.Deposit Then
                 newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(coin, T.txID), Nothing, coin, 2).ConfigureAwait(False)
-                If newConfirmStatus <> 4 Then
+                If newConfirmStatus <> eTransactionStatus.Processing Then
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     'pList.Add(New SqlParameter("@appID", A.ID))
                     pList.Add(New SqlParameter("@accountID", DBNull.Value))
-                    If newConfirmStatus = 2 Then
+                    If newConfirmStatus = eTransactionStatus.Complete Then
                         Dim payList = Await api.PaymentList().ConfigureAwait(False)
                         Dim payment = payList.FirstOrDefault(Function(x) x?.details.hash = T.txID)
                         If payment IsNot Nothing AndAlso payment.details.confirmations >= payment.details.confirmations_target Then
@@ -329,8 +329,8 @@ Public Class InterestWalletHandler
                         Else
                             Return
                         End If
-                    ElseIf newConfirmStatus = 3 Then
-                        pList.Add(New SqlParameter("@confirmStatus", 3))
+                    ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then
+                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
                     Else
                         Return
                     End If
@@ -347,7 +347,7 @@ Public Class InterestWalletHandler
                     'pList.Add(New SqlParameter("@appID", A.ID))
                     pList.Add(New SqlParameter("@accountID", DBNull.Value))
                     pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
-                    pList.Add(New SqlParameter("@confirmStatus", 5))
+                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.ProcessingInt))
                     pList.Add(New SqlParameter("@confirmDate", Now))
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
                 ElseIf mtx.cancelled_at > #1/1/2000# Then
@@ -376,7 +376,7 @@ Public Class InterestWalletHandler
                         'pList.Add(New SqlParameter("@appID", A.ID))
                         pList.Add(New SqlParameter("@accountID", DBNull.Value))
                         pList.Add(New SqlParameter("@txID", ph.details.hash))
-                        pList.Add(New SqlParameter("@confirmStatus", 2))
+                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
                     ElseIf ph.status = "cancelled" Then
@@ -553,7 +553,7 @@ Public Class InterestWalletHandler
                         pList.Add(New SqlParameter("@id", T.id))
                         pList.Add(New SqlParameter("@customerID", CustomerID))
                         pList.Add(New SqlParameter("@txID", BB.RT.txID))
-                        pList.Add(New SqlParameter("@confirmStatus", 4))
+                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
                     End If
@@ -608,7 +608,7 @@ Public Class InterestWalletHandler
                         pList.Add(New SqlParameter("@accountID", W.ID))
                         'pList.Add(New SqlParameter("@toWallet", address))
                         pList.Add(New SqlParameter("@txID", te.TxID))
-                        pList.Add(New SqlParameter("@confirmStatus", 4))
+                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
                     End If
@@ -637,7 +637,7 @@ Public Class InterestWalletHandler
                         'pList.Add(New SqlParameter("@appID", A.ID))
                         pList.Add(New SqlParameter("@accountID", DBNull.Value))
                         pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
-                        pList.Add(New SqlParameter("@confirmStatus", 4))
+                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
                     Else
@@ -661,14 +661,14 @@ Public Class InterestWalletHandler
             Dim api = New WyreApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey)
             If T.typeID = eInvestTransactionType.Deposit Then
                 newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(coin, T.txID), Nothing, coin, 2).ConfigureAwait(False)
-                If newConfirmStatus <> 4 Then
+                If newConfirmStatus <> eTransactionStatus.Processing Then
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     'pList.Add(New SqlParameter("@appID", A.ID))
                     pList.Add(New SqlParameter("@accountID", DBNull.Value))
-                    If newConfirmStatus = 2 Then
+                    If newConfirmStatus = eTransactionStatus.Complete Then
                         Dim trList = Await api.GetTransfers(A.InvestAccountID).ConfigureAwait(False)
-                        Dim tr = trList.data.FirstOrDefault(Function(x) x?.blockchainTxId = T.txID)
+                        Dim tr = trList.data.FirstOrDefault(Function(x) x?.BlockchainTxId = T.txID)
                         If tr IsNot Nothing AndAlso tr.Status = "COMPLETED" Then
                             T.marketTxID = tr.Id
                             pList.Add(New SqlParameter("@marketTxID", T.marketTxID))

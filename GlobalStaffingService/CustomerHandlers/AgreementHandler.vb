@@ -1,5 +1,6 @@
 ﻿
 Imports System.Data.SqlClient
+Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 
 <WorkingPeriod(30.0)>
@@ -27,15 +28,15 @@ Public Class AgreementHandler
                         currentRow = R
                         If GlobalStaffing.Common.ConvertInteger(R("source")) = 3 Then 'from Wallet
                             Dim TE As New TransferEvent(toCoin, R("entryWalletTxID").ToString)
-                            Dim newConfirmStatus As Integer = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, Nothing, toCoin, 12).ConfigureAwait(False)
-                            If newConfirmStatus = 2 Then 'complete
+                            Dim newConfirmStatus As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, Nothing, toCoin, 12).ConfigureAwait(False)
+                            If newConfirmStatus = eTransactionStatus.Complete Then
                                 pList.Clear()
                                 pList.Add(New SqlParameter("@id", R("id")))
                                 pList.Add(New SqlParameter("@status", 4))
                                 Dim dtA = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
                                 GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, IncomingAddress, "USDC")
                                 GlobalStaffing.SessionBasket.ResetExchangeBalances(CustomerID)
-                            ElseIf newConfirmStatus = 3 Then 'cancelled
+                            ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then
                                 Dim lastError As String = "Transasation cancelled, will try again "
                                 pList.Clear()
                                 pList.Add(New SqlParameter("@id", R("id")))

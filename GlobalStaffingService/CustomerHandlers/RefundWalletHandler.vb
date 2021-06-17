@@ -82,7 +82,7 @@ Public Class RefundWalletHandler
                                 pList.Add(New SqlParameter("@txID", tx.txID))
                                 pList.Add(New SqlParameter("@customerID", CustomerID))
                                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                                pList.Add(New SqlParameter("@confirmStatus", 1)) ' Got new transaction, next step is to start to refund to incomingAddress
+                                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending)) ' Got new transaction, next step is to start to refund to incomingAddress
                                 pList.Add(New SqlParameter("@confirmDate", Now))
                                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                                 balance -= T.Amount
@@ -115,7 +115,7 @@ Public Class RefundWalletHandler
                             pList.Add(New SqlParameter("@toAmountFiat", AmountFiat))
                             pList.Add(New SqlParameter("@txID", T.TxID))
                             pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Refund))
-                            pList.Add(New SqlParameter("@confirmStatus", 1))
+                            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                             pList.Add(New SqlParameter("@confirmDate", Now))
                             pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
                             If parentID > 0 Then pList.Add(New SqlParameter("@parentTransactionID", parentID))
@@ -181,7 +181,7 @@ Public Class RefundWalletHandler
                 pList.Add(New SqlParameter("@id", tx.id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                pList.Add(New SqlParameter("@confirmStatus", 4))
+                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
                 pList.Add(New SqlParameter("@confirmDate", Now))
                 pList.Add(New SqlParameter("@refundTxID", te.TxID))
                 pList.Add(New SqlParameter("@sendTxDate", Now))

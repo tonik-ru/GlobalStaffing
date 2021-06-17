@@ -57,7 +57,7 @@ Public Class CommissionHandler
                     pList.Add(New SqlParameter("@fromAmountFixed", 1))
                     pList.Add(New SqlParameter("@toAmount", 0))
                     pList.Add(New SqlParameter("@type", eTransactionType.Vendor))
-                    pList.Add(New SqlParameter("@confirmStatus", 1))
+                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                     pList.Add(New SqlParameter("@confirmDate", Now))
                     pList.Add(New SqlParameter("@destinationProfileID", DS.Tables(1).Rows(0).Item("id")))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))

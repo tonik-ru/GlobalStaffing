@@ -644,7 +644,7 @@ Public Class siteGiftCards
         params.Add(New SqlParameter("@toAmount", ReqParams("txtAmount")))
         params.Add(New SqlParameter("@toAmountFiat", ReqParams("txtAmount")))
         params.Add(New SqlParameter("@toAmountFixed", 1))
-        params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, 1, -1)))
+        params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, eTransactionStatus.Pending, eTransactionStatus.AdminConfirmation)))
         params.Add(New SqlParameter("@confirmDate", Now))
         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
         params.Add(New SqlParameter("@transactionSpeeed", Val(ReqParams("cboSpeed"))))
@@ -929,7 +929,7 @@ Public Class siteGiftCards
 
             If inputNeeded = False AndAlso Val(R("timeToComplete").ToString) > 0 Then
                 Select Case Common.ConvertInteger(R("confirmStatus"))
-                    Case 2, 3  'cancelled complete
+                    Case eTransactionStatus.Complete, eTransactionStatus.Cancelled
                     Case Else
                         If Val(R("exchangeState").ToString) = GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated Then
                             Dim span As New TimeSpan(Now.Ticks)
@@ -1167,6 +1167,11 @@ Public Class siteGiftCards
             c.Add("countryName", r("countryName").ToString)
             c.Add("frontSymbol", r("frontSymbol").ToString)
             c.Add("backSymbol", r("backSymbol").ToString)
+            If r("countryCode").ToString = "US" Then
+                c.Add("selected", "True")
+            Else
+                c.Add("selected", "False")
+            End If
             list.Add(c)
         Next
         output.Add("countries", list)

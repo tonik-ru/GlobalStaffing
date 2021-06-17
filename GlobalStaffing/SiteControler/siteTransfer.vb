@@ -406,7 +406,7 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@fromAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.FromCoinCode, Customer.fiatCode, T.Amount).GetAwaiter.GetResult))
             params.Add(New SqlParameter("@toAmountFiat", T.Amount))
             params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(Profile.toCoinCode, Customer.fiatCode, T.Amount).GetAwaiter.GetResult))
-            params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, 1, -1)))
+            params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, eTransactionStatus.Pending, eTransactionStatus.AdminConfirmation)))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
@@ -852,7 +852,7 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@fromAmountFiat", fiatAmount))
             params.Add(New SqlParameter("@toAmountFiat", fiatAmount))
 
-            params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, 1, -1)))
+            params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, eTransactionStatus.Pending, eTransactionStatus.AdminConfirmation)))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", Val(ReqParams("cboSpeed"))))

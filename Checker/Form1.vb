@@ -283,6 +283,8 @@ Public Class Form1
                     Catch ex As Exception
                         If i = 5 Then
                             Throw
+                        Else
+                            Threading.Thread.Sleep(500)
                         End If
                     End Try
                 Next

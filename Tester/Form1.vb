@@ -126,8 +126,8 @@ Public Class Form1
         '**** replace transaction
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
         'Dim amount As Decimal = 0D
-        'Dim nonce As New HexBigInteger(145)
-        'Dim pK = Await Common.GetVaultStringAsync("en+zcor9W+aJzxJnE3o+ulHkFZJukHPvx4xOszRI/9sR9EcF4Cv1rUwPKeYRkXw+eSOoWQ3TmEaJY+RZqdWQA2KKOOmYRvgNgMP5P/H5QPB5pfNFxINW9mb84W41bkLUBebF+5fAa64JBAGzr+9WE4HLVZBQJe+jPtf5j0E7CtgFLA/YY7EnkFR2XtycgPj4").ConfigureAwait(False)
+        'Dim nonce As New HexBigInteger(72)
+        'Dim pK = Await Common.GetVaultStringAsync("C1v/aVjmZ/I0gf51SPuYmSJ7rL9UC586NqxzPRFhVPHOPr2mS0EGlAgEGGls0ewbPTm8Bg+sI3gHnxSURdvyTVJjukfvAhFbkqoLvg89LjKDtG9R4fkYC6HQHf0NJvaO01agwqBTkz4vmthN00IoeQY9UrWduRVpe0i6gxF1yTquMw5pWAuntUWYOq3YMm2G9U17No8MhtbjvU9xF/qxrw==").ConfigureAwait(False)
         'Dim coin = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6}
         ''Dim coin = New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18}
 
@@ -153,15 +153,15 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 55)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 2)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 60)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 1)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 40)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 55)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
 
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.AdjustTransactionHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyProxyHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyAgreementHandler))
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 8)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
     End Sub
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click

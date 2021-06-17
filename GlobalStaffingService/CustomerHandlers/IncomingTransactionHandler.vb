@@ -1,5 +1,6 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
+Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 
 <WorkingPeriod(60)>
@@ -150,7 +151,7 @@ Public Class IncomingTransactionHandler
                         pList.Add(New SqlParameter("@fromWalletBB", T.From))
                         pList.Add(New SqlParameter("@toWalletBB", T.To))
                         pList.Add(New SqlParameter("@txIDBB", T.TxID))
-                        pList.Add(New SqlParameter("@confirmStatusBB", 2))
+                        pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
                     Else
                         pList.Add(New SqlParameter("@fromWallet", T.From))
                         pList.Add(New SqlParameter("@txID", T.TxID))
@@ -159,7 +160,7 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@amount", CoinAmount))
                     pList.Add(New SqlParameter("@amountFiat", fromAmountFiat))
                     'pList.Add(New SqlParameter("@type", 1))
-                    pList.Add(New SqlParameter("@confirmStatus", 2))
+                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
                     pList.Add(New SqlParameter("@createDate", T.BlockDate))
                     pList.Add(New SqlParameter("@confirmDate", Now)) 'TODO get latest block date (ask Nick)
                     'pList.Add(New SqlParameter("@createBy", 0))
@@ -183,7 +184,7 @@ Public Class IncomingTransactionHandler
                         pList.Add(New SqlParameter("@amount", CoinAmount))
                         pList.Add(New SqlParameter("@taskID", taskID))
                         pList.Add(New SqlParameter("@txID", T.TxID))
-                        pList.Add(New SqlParameter("@confirmStatus", 4)) 'eTransactionStatus.Processing
+                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing)) 'eTransactionStatus.Processing
                         pList.Add(New SqlParameter("@parentTransactionID", newID))
 
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
@@ -271,7 +272,7 @@ Public Class IncomingTransactionHandler
         SubTask.Enter("CreateServiceFeeTransactionAsync")
         Try
             Dim amount As Decimal = CDec(ev.Amount) / CDec(Math.Pow(10, ev.Coin.Decimals))
-            Dim fee As Decimal = Math.Ceiling(amount * ServiceFee * 100D / (100D + ServiceFee + TaxFee)) / 100D
+            Dim fee As Decimal = Math.Ceiling(amount * ServiceFee * 100D / (100D + ServiceFee + TaxFee)) / 100D 'incoming amount already has fee part of and it shouldn't be taxed
             Dim fromFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, fee).ConfigureAwait(False)
 
             'Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, parentTx, 0, 0, -fromFiatAmount, GlobalStaffing.eTransactrionFeeType.ServiceFee, "", 0, 0).ConfigureAwait(False)
@@ -293,7 +294,7 @@ Public Class IncomingTransactionHandler
             'pList.Add(New SqlParameter("@toAmountFiat", toFiatAmount))
             'pList.Add(New SqlParameter("@txID", t.TxID))
             pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ServiceFee))
-            pList.Add(New SqlParameter("@confirmStatus", 1))
+            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
             pList.Add(New SqlParameter("@confirmDate", Now))
             pList.Add(New SqlParameter("@parentTransactionID", parentTx))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
@@ -328,7 +329,7 @@ Public Class IncomingTransactionHandler
         SubTask.Enter("CreateTaxFeeTransactionAsync")
         Try
             Dim amount As Decimal = CDec(ev.Amount) / CDec(Math.Pow(10, ev.Coin.Decimals))
-            Dim fee As Decimal = Math.Ceiling(amount * TaxFee * 100D / (100D + ServiceFee + TaxFee)) / 100D
+            Dim fee As Decimal = Math.Ceiling(amount * TaxFee * 100D / (100D + ServiceFee + TaxFee)) / 100D 'incoming amount already has fee part of and it shouldn't be taxed
             Dim fromFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, fee).ConfigureAwait(False)
             'Dim t = Await Crypto.SendAsync(IncomingAddress, PrivateKey, ServiceAddress, ev.Coin, amount)
 
@@ -348,7 +349,7 @@ Public Class IncomingTransactionHandler
             'pList.Add(New SqlParameter("@toAmountFiat", toFiatAmount))
             'pList.Add(New SqlParameter("@txID", t.TxID))
             pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ServiceTax))
-            pList.Add(New SqlParameter("@confirmStatus", 1))
+            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
             pList.Add(New SqlParameter("@confirmDate", Now))
             pList.Add(New SqlParameter("@parentTransactionID", parentTx))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))

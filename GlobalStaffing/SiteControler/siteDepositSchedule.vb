@@ -396,7 +396,7 @@ Public Class siteDepositSchedule
             pList.Add(New SqlParameter("@startingBalance", 0))
             pList.Add(New SqlParameter("@transferAmount", Val(ReqParams("amount"))))
             pList.Add(New SqlParameter("@confirmDate", Now))
-            pList.Add(New SqlParameter("@confirmStatus", 1))
+            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
             Dim dtSave = DB.ExecuteDTAsync(CN, "spSaveDepositTransaction", pList.ToArray())
 
 
