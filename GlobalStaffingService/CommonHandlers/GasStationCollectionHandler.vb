@@ -48,7 +48,7 @@ Public Class GasStationCollectionHandler
                     params.Add(New SqlParameter("@fromWalletBB", bbW.BBaddress))
                 End If
 
-                DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+                Await DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
             Next
         Catch ex As Exception
             Logger.Log("GasStationCollectionHandler.RunAsync", ex)
