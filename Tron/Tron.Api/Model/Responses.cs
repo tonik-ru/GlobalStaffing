@@ -131,6 +131,8 @@ namespace Tron.Api.Model
     {
         public bool result { get; set; }
         public string txid { get; set; }
+        public string code { get; set; }
+        public string message { get; set; }
     }
 
     public class TransactionInfo

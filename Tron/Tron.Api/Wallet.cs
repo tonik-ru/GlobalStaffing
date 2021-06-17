@@ -37,6 +37,8 @@ namespace Tron.Api
 
             var signature = pk.SignHash(r.transaction.txID);
             var r2 = await apiClient.BroadcastTransaction(r.transaction.txID, r.transaction.raw_data, r.transaction.raw_data_hex, new string[] { signature });
+            if (r2.message != null)
+                throw new ApplicationException(Encoding.Default.GetString(Utils.FromHexToByteArray(r2.message)));
             return r2;
         }
 
