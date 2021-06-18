@@ -51,7 +51,7 @@
                     If Card.website <> "" Then c.website = Card.website
                 Else
                     Card.Categories = New List(Of String)
-                    Card.Categories.Add("Other")
+                    Card.Categories.Add("other")
                     Card.Countries = New List(Of String)
                     Card.Countries.Add("US")
 
