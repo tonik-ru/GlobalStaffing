@@ -23,6 +23,8 @@ Partial Class Form1
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Me.SplitContainer1 = New System.Windows.Forms.SplitContainer()
+        Me.Label2 = New System.Windows.Forms.Label()
+        Me.cboLooseInter = New System.Windows.Forms.ComboBox()
         Me.Label1 = New System.Windows.Forms.Label()
         Me.cboLoose = New System.Windows.Forms.ComboBox()
         Me.btnLooseBalance = New System.Windows.Forms.Button()
@@ -33,8 +35,8 @@ Partial Class Form1
         Me.bw_CheckLedger = New System.ComponentModel.BackgroundWorker()
         Me.bw_AdjustLedger = New System.ComponentModel.BackgroundWorker()
         Me.bw_LooseBalance = New System.ComponentModel.BackgroundWorker()
-        Me.Label2 = New System.Windows.Forms.Label()
-        Me.cboLooseInter = New System.Windows.Forms.ComboBox()
+        Me.btnInitialMint = New System.Windows.Forms.Button()
+        Me.bw_InitialMint = New System.ComponentModel.BackgroundWorker()
         CType(Me.SplitContainer1, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SplitContainer1.Panel1.SuspendLayout()
         Me.SplitContainer1.Panel2.SuspendLayout()
@@ -57,6 +59,7 @@ Partial Class Form1
         Me.SplitContainer1.Panel1.Controls.Add(Me.cboLoose)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnLooseBalance)
         Me.SplitContainer1.Panel1.Controls.Add(Me.chkAdjust)
+        Me.SplitContainer1.Panel1.Controls.Add(Me.btnInitialMint)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnAdjustLedger)
         Me.SplitContainer1.Panel1.Controls.Add(Me.btnCheckLedger)
         '
@@ -67,6 +70,23 @@ Partial Class Form1
         Me.SplitContainer1.SplitterDistance = 130
         Me.SplitContainer1.SplitterWidth = 5
         Me.SplitContainer1.TabIndex = 0
+        '
+        'Label2
+        '
+        Me.Label2.AutoSize = True
+        Me.Label2.Location = New System.Drawing.Point(12, 245)
+        Me.Label2.Name = "Label2"
+        Me.Label2.Size = New System.Drawing.Size(111, 13)
+        Me.Label2.TabIndex = 6
+        Me.Label2.Text = "Inter GAS Transfer To"
+        '
+        'cboLooseInter
+        '
+        Me.cboLooseInter.FormattingEnabled = True
+        Me.cboLooseInter.Location = New System.Drawing.Point(12, 261)
+        Me.cboLooseInter.Name = "cboLooseInter"
+        Me.cboLooseInter.Size = New System.Drawing.Size(108, 21)
+        Me.cboLooseInter.TabIndex = 5
         '
         'Label1
         '
@@ -151,22 +171,19 @@ Partial Class Form1
         '
         Me.bw_LooseBalance.WorkerReportsProgress = True
         '
-        'Label2
+        'btnInitialMint
         '
-        Me.Label2.AutoSize = True
-        Me.Label2.Location = New System.Drawing.Point(12, 245)
-        Me.Label2.Name = "Label2"
-        Me.Label2.Size = New System.Drawing.Size(111, 13)
-        Me.Label2.TabIndex = 6
-        Me.Label2.Text = "Inter GAS Transfer To"
+        Me.btnInitialMint.Location = New System.Drawing.Point(12, 345)
+        Me.btnInitialMint.Margin = New System.Windows.Forms.Padding(2)
+        Me.btnInitialMint.Name = "btnInitialMint"
+        Me.btnInitialMint.Size = New System.Drawing.Size(108, 23)
+        Me.btnInitialMint.TabIndex = 0
+        Me.btnInitialMint.Text = "Initial Mint"
+        Me.btnInitialMint.UseVisualStyleBackColor = True
         '
-        'cboLooseInter
+        'bw_InitialMint
         '
-        Me.cboLooseInter.FormattingEnabled = True
-        Me.cboLooseInter.Location = New System.Drawing.Point(12, 261)
-        Me.cboLooseInter.Name = "cboLooseInter"
-        Me.cboLooseInter.Size = New System.Drawing.Size(108, 21)
-        Me.cboLooseInter.TabIndex = 5
+        Me.bw_InitialMint.WorkerReportsProgress = True
         '
         'Form1
         '
@@ -200,4 +217,6 @@ Partial Class Form1
     Friend WithEvents Label1 As Label
     Friend WithEvents Label2 As Label
     Friend WithEvents cboLooseInter As ComboBox
+    Friend WithEvents btnInitialMint As Button
+    Friend WithEvents bw_InitialMint As System.ComponentModel.BackgroundWorker
 End Class

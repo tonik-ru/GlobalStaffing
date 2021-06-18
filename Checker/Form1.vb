@@ -517,4 +517,82 @@ group by p.id, p.entryWallet, p.entryWalletBTC,p.privateKeyID", Nothing, False).
     Private Sub SplitContainer1_Panel1_Paint(sender As Object, e As PaintEventArgs) Handles SplitContainer1.Panel1.Paint
 
     End Sub
+
+    Private Sub btnInitialMint_Click(sender As Object, e As EventArgs) Handles btnInitialMint.Click
+        If bw_InitialMint.IsBusy = False Then
+            txtLog.Text = ""
+            bw_InitialMint.RunWorkerAsync()
+        End If
+    End Sub
+
+    Private Sub bw_InitialMint_DoWork(sender As Object, e As System.ComponentModel.DoWorkEventArgs) Handles bw_InitialMint.DoWork
+        bw = sender
+        Dim tsk = Task.Run(AddressOf InitialMint)
+        tsk.GetAwaiter().GetResult()
+    End Sub
+
+    Private Sub bw_InitialMint_ProgressChanged(sender As Object, e As System.ComponentModel.ProgressChangedEventArgs) Handles bw_InitialMint.ProgressChanged
+        Dim item As ReportItem = e.UserState
+        Dim line = item.Time.ToString(dateFormatter) & ": " & item.Text & vbCrLf
+        txtLog.AppendText(line)
+    End Sub
+
+    Private Sub bw_InitialMint_RunWorkerCompleted(sender As Object, e As System.ComponentModel.RunWorkerCompletedEventArgs) Handles bw_InitialMint.RunWorkerCompleted
+        If e.Error IsNot Nothing Then
+            txtLog.AppendText(e.Error.ToString & vbCrLf)
+        End If
+    End Sub
+
+    Private Async Function InitialMint() As Task
+        CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim ds As DataSet
+        Dim CustomerID As Integer = 0
+
+        If CustomerID > 0 Then
+            ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@id", CustomerID)}).ConfigureAwait(False)
+        Else
+            ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)}).ConfigureAwait(False)
+        End If
+
+        ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+        ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
+        ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
+
+        For Each R As DataRow In ds.Tables(0).Rows
+            'customer loop
+            CustomerID = GlobalStaffing.Common.ConvertInteger(R("id"))
+            Dim Apps = GlobalStaffing.SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
+            Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb")}).ToList()
+            Dim Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, New List(Of PlaidAccount))).ToList()
+            Dim wList = Wallets.Where(Function(x) x.typeID = eAccountType.IncomeWallet OrElse x.typeID = eAccountType.StorageWallet).ToList
+            Report(CustomerID & ": " & GlobalStaffing.Common.ConvertString(R("name")))
+            Dim profileID As Integer = 0
+            Dim W As CustomerAccount = Wallets.FirstOrDefault(Function(x) x.typeID = eAccountType.IncomeWallet)
+            If Not String.IsNullOrEmpty(W.App.bbWallet) Then
+                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
+                Dim bbCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = coin.bbCoinCode.ToLower)
+                Dim bbBalance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.App.bbWallet, bbCoin).ConfigureAwait(False)
+                If bbBalance = 0 Then
+                    Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                    If balance > 0 Then
+                        Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, W.App.bbWallet, balance, "InitialMint-" & W.App.bbWallet).ConfigureAwait(False)
+                        Dim pList As New List(Of SqlParameter)
+                        pList.Add(New SqlParameter("@id", -1L))
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                        pList.Add(New SqlParameter("@opCode", 1)) 'eBBOpCode.Mint
+                        pList.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
+                        pList.Add(New SqlParameter("@address", W.bbAddress))
+                        pList.Add(New SqlParameter("@amount", balance))
+                        pList.Add(New SqlParameter("@taskID", taskID))
+                        pList.Add(New SqlParameter("@txID", "Initial mint"))
+                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+                        'pList.Add(New SqlParameter("@parentTransactionID", newID))
+                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                        Report("Task created (" & taskID & ") for mint on BB address " & W.bbAddress & ": " & balance)
+                    End If
+                End If
+            End If
+        Next
+        Report("completed.")
+    End Function
 End Class

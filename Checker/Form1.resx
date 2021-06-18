@@ -121,9 +121,12 @@
     <value>17, 17</value>
   </metadata>
   <metadata name="bw_AdjustLedger.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>154, 20</value>
+    <value>161, 22</value>
   </metadata>
   <metadata name="bw_LooseBalance.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>317, 20</value>
+  </metadata>
+  <metadata name="bw_InitialMint.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>464, 20</value>
   </metadata>
 </root>
