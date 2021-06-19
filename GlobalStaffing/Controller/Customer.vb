@@ -96,6 +96,7 @@ Public Class Customer
     Public Property GiftCardTotal As Decimal
     Public Property MerchantApiKey As String
     Public Property MerchantApiSecret As String
+    Public Property RunBatch As Boolean
 
     Public Property kycBlockReason As String
     Public Property kycBlockLevel As Integer
@@ -190,6 +191,8 @@ Public Class Customer
             .BusinessAccountType = Common.ConvertInteger(R("businessAccountType"))
             .MerchantApiKey = Common.ConvertInteger(R("MerchantApiKey"))
             .MerchantApiSecret = Common.ConvertInteger(R("MerchantApiSecret"))
+            .RunBatch = Common.ConvertBoolean(R("runBatch"))
+
 
             If R.Table.Columns.Contains("PreferedCustomer") Then
                 .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer"))

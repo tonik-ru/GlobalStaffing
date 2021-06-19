@@ -420,7 +420,7 @@ Public Class SessionBasket
                 Catch ex As Soss.Client.ObjectExistsException
                     DS = CType(PollForCachedObj(key), DataSet)
                 Catch ex As Exception
-                    Throw New Exception("Error getting Apps", ex)
+                    Throw New Exception("Error getting Apps cid=" & CustomerID, ex)
                 End Try
             End If
 
@@ -2596,6 +2596,13 @@ Public Class SessionBasket
                     gas = 0
                 ElseIf ToWalletAddress <> "" Then
                     Dim bbW = AppBB(ToWalletAddress)
+                    If bbW IsNot Nothing Then
+                        'deduct ETH gas 
+                        x.Amount -= gas
+                        gas = 0
+                    End If
+                ElseIf toAddress <> "" Then
+                    Dim bbW = AppBB(toAddress)
                     If bbW IsNot Nothing Then
                         'deduct ETH gas 
                         x.Amount -= gas

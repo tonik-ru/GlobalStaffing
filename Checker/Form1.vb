@@ -506,6 +506,14 @@ group by p.id, p.entryWallet, p.entryWalletBTC,p.privateKeyID", Nothing, False).
     End Function
 
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles Me.Load
+        Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
+        System.Net.ServicePointManager.ServerCertificateValidationCallback = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors)
+                                                                                 If certificate.Issuer = "CN=TokensExchange.Service" Then Return True
+                                                                                 If sslPolicyErrors = Net.Security.SslPolicyErrors.None Then Return True
+                                                                                 Return False
+
+                                                                             End Function
+
         cboLoose.Items.Add("---")
         cboLoose.Items.Add("0xc4B43133D0C8C2d068e0002C16AfFBa0bf4CC301")
 

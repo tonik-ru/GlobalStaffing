@@ -63,7 +63,12 @@ Public MustInherit Class HandlerBase
                 ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
                 ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
 
-                Dim tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(T, x))
+                Dim tasks As IEnumerable(Of Task)
+                If T.Name = "PendingTransactionHandler" Then
+                    tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(T, x))
+                Else
+                    tasks = ds.Tables(0).Select("isnull(runBatch,0)=0").Select(Function(x) RunAsync(T, x))
+                End If
                 Await Task.WhenAll(tasks).ConfigureAwait(False)
 
                 Await runLock.WaitAsync().ConfigureAwait(False)

@@ -1123,7 +1123,6 @@ Public Class siteTransfer
             End If
             'ReqParams("cboCurrency")
 
-
             allFees = SessionBasket.GetTransferFee(
                                         ActiveCustomer,
                                         WalletFrom,

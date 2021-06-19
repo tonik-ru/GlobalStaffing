@@ -305,14 +305,15 @@ Public Class siteGiftCards
             Throw New Exception("Card is not defined")
         End If
 
+        Dim card As GiftCard = SessionBasket.GiftCards.FirstOrDefault(Function(x) x.name = ReqParams("hcard"))
+
         Dim rows As DataRow()
         Dim defaultProfile As String = "Gift Card " & ReqParams("hcard")
-        rows = SessionBasket.Profiles.Select("name='" & defaultProfile & "'")
+        rows = SessionBasket.Profiles.Select("name='" & defaultProfile & "' and type = " & card.ProfileType)
 
         If rows.Count > 0 Then
             Return New DestinationProfile(rows(0))
         Else
-            Dim card As GiftCard = SessionBasket.GiftCards.FirstOrDefault(Function(x) x.name = ReqParams("hcard"))
 
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 

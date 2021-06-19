@@ -532,7 +532,7 @@ Public Class PendingTransactionHandler
                         End If
                     End If
 
-                    If Not feeFailed AndAlso T.feeStatus = eTransactionStatus.Unknown Then
+                    If Not feeFailed AndAlso T.feeStatus = eTransactionStatus.Unknown AndAlso Customer.RunBatch = False Then
                         Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
                         Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat, 0, 0)
                         Select Case cf("result")
