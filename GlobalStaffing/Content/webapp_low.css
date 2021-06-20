@@ -32,7 +32,7 @@ html, body, #contentFrame > div { overscroll-behavior: auto !important; touch-ac
 
 /* BTN */
 #login-page .report-problem-btn { display: none;} 
-.report-problem-btn {font-size: 11px; position: fixed; bottom: 20px; right: 20px; background: #FFFFFF 0% 0% no-repeat padding-box; box-shadow: 0px 5px 13px rgba(8, 16, 56, 0.051); cursor: pointer;}
+.report-problem-btn {font-size: 11px; position: fixed; bottom: 20px; right: 20px; background: #FFFFFF 0% 0% no-repeat padding-box; box-shadow: 0px 5px 13px rgba(8, 16, 56, 0.051); cursor: pointer; z-index: 4;}
 
 /* extra btn svg cases */
 .btn svg[class="icon-add-plus"] { position: relative; margin-right: 5px; }

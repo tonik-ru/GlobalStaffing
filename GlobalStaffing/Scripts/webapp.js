@@ -2489,7 +2489,7 @@ function generateContextMenu(eID, icon) {
             //    defAttr = "selected=\"selected\"";
             //}
             let itemSelected = "";
-            if (op.selected) {
+            if (op.selected && !document.querySelectorAll('#approvalRules .wa')) {
                 itemSelected = "active";
                 matchContext1.children[0].innerHTML = op.text
             }

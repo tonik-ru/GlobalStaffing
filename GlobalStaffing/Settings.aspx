@@ -1038,6 +1038,12 @@
         approvalRulesCall('basic');
     });
 
+    function showMenuButtons() {
+        [].forEach.call(document.querySelectorAll('#approvalRules .wa'), function (element) {
+            element.style.display = '';
+        });
+    }
+
     function approvalRulesCall(type,id) {
         let el_approvalRulesNew = x0("#approvalRulesNew");
         let el_approvalRules = x0("#approvalRules");
@@ -1065,7 +1071,7 @@
             let approvees = "";
             let types = "";
             let dataTo = "";
-            let dataFrom = "";
+            let dataFrom = "<option value='0'>Any</option>";
             let selected = "";
 
             let editApp = "";
@@ -1077,6 +1083,9 @@
 
             //get type
             let typeArray = [{
+                    "name": `Any`,
+                    "id": "0",
+                },{
                     "name": `Gift Card`,
                     "id": "1",
                 }, {
@@ -1086,9 +1095,9 @@
                     "name": `Profile`,
                     "id": "3",
                 }];
-            let tSelID = (isEdit ? editApp.To.typeID : "") || "2";
+            let tSelID = (isEdit ? editApp.To.typeID : "") || "0";
             typeArray.forEach(function (ta) {
-                selected = (tSelID == "" ? (ta.id == "2" ? "selected" : "") : (ta.id == tSelID ? "selected" : ""));
+                selected = (tSelID == "" ? (ta.id == "0" ? "selected" : "") : (ta.id == tSelID ? "selected" : ""));
                 types += `<option ` + selected + ` value="` + ta.id +`">` + ta.name + `</option>`;
             });
 
@@ -1182,8 +1191,11 @@
             if (dID != "") {
                 editRule = x0(".appRule[data-id='" + dID + "']");
                 if (editRule) {
+                    showMenuButtons();
+                    editRule.querySelector('.wa').style.display = 'none';
                     editRule.append(el_approvalRulesNew);
                     el_approvalRulesNew.style.display = "";
+                    
                 }
             }
             delete dID;
@@ -1375,18 +1387,19 @@
                 }
             });
         }
+        gsContextMenuClose();
     }
 
     function appRuleAction(action) {
         let newRule = x0(".appRuleCont_i");
-
-
+        
         if (action == "cancel") {
             let el_approvalRulesNew = x0("#approvalRulesNew");
             let el_approvalRules = x0("#approvalRules");
             el_approvalRules.before(el_approvalRulesNew)
             el_approvalRulesNew.style.display = "none";
             el_approvalRules.style.display = "";
+            showMenuButtons();
             return;
         }
 
@@ -1408,7 +1421,7 @@
                     let el_approvalRulesNew = x0("#approvalRulesNew");
                     el_approvalRulesNew.style.display = "none";
                     el_approvalRules.style.display = "";
-
+                    showMenuButtons();
                 }, error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
                     ajaxErrorMulti(data, true);
