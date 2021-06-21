@@ -20,9 +20,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -439,6 +442,7 @@
     <Content Include="Content\icons\arrow-down.svg" />
     <Content Include="Content\icons\arrow-point-right.svg" />
     <Content Include="Content\icons\badflag.svg" />
+    <Content Include="Content\icons\bb-confirmed.svg" />
     <Content Include="Content\icons\check-black.svg" />
     <Content Include="Content\icons\check-circle-green.svg" />
     <Content Include="Content\icons\check-white.svg" />

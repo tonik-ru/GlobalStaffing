@@ -165,6 +165,9 @@ Public Class Wallets
         Dim coinBalance As Decimal = Math.Round(CDec(If(coin.isStableCoin, walletBalance.availableFiat, walletBalance.availableCoin)), CryptoCoin.RoundingDigits(W.CoinCode))
         'Dim coin As String = If(W.CoinCode = "USDC", "", " <span class='dsh_coin'>(<img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg' />" & W.CoinCode & ")</span>")
         Dim coinText As String
+        Dim bbCoinText As String = ""
+        Dim keyExposed As String = ""
+        Dim bbCoinToolTip As String = ""
         Dim transferLock As String = If(balance > 0, "", " disabled")
         Dim removeLock As String = If(balance < 1, "", " disabled")
         Dim activityURL As String = ""
@@ -201,18 +204,21 @@ Public Class Wallets
             End If
         End If
 
+        If W.IsBB Then
+            Dim bbCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.bbCoinCode)
+            'bbCoinText = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & bbCoin.CoinCode.ToLower & ".svg'/>Powered by Blockchain</span>"
+            walletIcon = "<img src='/Content/icons/crypto/" & bbCoin.CoinCode.ToLower & ".svg'/>"
+            wIconClass &= " bbCoin"
+            bbCoinToolTip = "data-tooltip='Powered by Blockchain Bank (BB Coins)'"
+        End If
         If W.CoinCode <> SessionBasket.CurrentVisitor.ActiveCustomer.coinCode AndAlso walletBalance.availableCoin > 0 Then
             showBalanceDetails = True
             coinText = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & " " & coinBalance.ToString("#,0." & New String("0", CryptoCoin.RoundingDigits(W.CoinCode)), CultureInfo.InvariantCulture) & " " & W.CoinCode & "</span>"
         Else
             coinText = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/> " & W.CoinCode & "</span>"
         End If
-        If W.IsBB Then
-            Dim bbCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.bbCoinCode)
-            coinText &= "<span class='dsh_coin'><span class='dsh_coin'><img src='/Content/icons/crypto/" & bbCoin.CoinCode.ToLower & ".svg'/>Powered by Blockchain</span>"
-        End If
-        If W.secretKeyExposed Then
-            coinText &= "<span class='dsh_coin'>Private key exposed</span>"
+        If Not W.secretKeyExposed Then
+            keyExposed = "<span class='dsh_keywarn' data-tooltip='Private key exposed!'><svg class='icon-exclamation-triangle'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
         End If
 
         If W.Type = eAccountType.Exchange Then
@@ -275,7 +281,7 @@ Public Class Wallets
         html.Append("        <div Class='walletBox " & wIconClass & "'>")
         html.Append("            <div Class='title-bar dt w100'>")
         html.Append("                <div class='dtc text-left align-vm'>")
-        html.Append("                    <div class='w_icon'>" & walletIcon & "</div>")
+        html.Append("                    <div class='w_icon' " & bbCoinToolTip & ">" & walletIcon & "</div>")
         html.Append("                    <div Class='fl cn p-r dash_wal_hdr'>")
         If W.Type = eAccountType.StorageWallet OrElse W.Type = eAccountType.IncomeWallet Then
             html.Append("                        <span Class='w_currency'>" & mobileWalletIcon & W.TypeName & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Account") & "</span><div class='df flex-aifs'><a class='edit-wallet-name-icon mdn' href='javascript:void(0)' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit Account Name") & "' onClick='renameWallet(""" & aID & """, """ & W.Name & """, this)'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a><a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "','" & blockChainURL.Replace("' target='_blank", "") & "', '<small>" & W.TypeName & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Account") & "</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></div></span>")
@@ -391,7 +397,7 @@ Public Class Wallets
                 html.Append("   <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & If(walletBalance.availableCoin < 0, "n/a", FormatCurrency(balance)) & "</span>" & coinText & "<span class='fl cb w_c_blnc muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Balance") & " " & If(showBalanceDetails, LabelMgr.GetText(LabelMgr.eType.Label, "as of") & " " & Common.DateText(walletBalance.Dt, 2), "") & " </span></div>")
                 html.Append("</div>")
                 html.Append("<div class='w_c_br storage'>")
-                html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "','" & blockChainURL.Replace("' target='_blank", "") & "', '<small>" & W.TypeName & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Account") & "</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>        </div>")
+                html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "','" & blockChainURL.Replace("' target='_blank", "") & "', '<small>" & W.TypeName & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Account") & "</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>   " & keyExposed & "     </div>")
                 html.Append("</div>")
             Case eAccountType.Bank, eAccountType.DebitCard
                 html.Append("<div class='w_c_bl debit'>")

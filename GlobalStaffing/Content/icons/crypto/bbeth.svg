@@ -1,23 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="35.677" height="35.677" viewBox="0 0 35.677 35.677">
-  <g id="Group_617" data-name="Group 617" transform="translate(-113.161 -229.161)">
-    <g id="Ellipse_117" data-name="Ellipse 117" transform="translate(115 231)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1">
-      <circle cx="16" cy="16" r="16" stroke="none"/>
-      <circle cx="16" cy="16" r="15.5" fill="none"/>
-    </g>
-    <g id="eth" transform="translate(121.248 237.57)">
-      <circle id="Ellipse_116" data-name="Ellipse 116" cx="10" cy="10" r="10" transform="translate(-0.248 -0.57)" fill="#627eea"/>
-      <g id="Group_616" data-name="Group 616" transform="translate(5.453 2.378)">
-        <path id="Path_1139" data-name="Path 1139" d="M16.5,4V9.325L21,11.336Z" transform="translate(-11.997 -4)" fill="rgba(255,255,255,0.6)"/>
-        <path id="Path_1140" data-name="Path 1140" d="M13.5,4,9,11.336l4.5-2.011Z" transform="translate(-9 -4)" fill="#fff"/>
-        <path id="Path_1141" data-name="Path 1141" d="M16.5,20.229v3.618L21,17.616Z" transform="translate(-11.997 -9.442)" fill="rgba(255,255,255,0.6)"/>
-        <path id="Path_1142" data-name="Path 1142" d="M13.5,23.847V20.228L9,17.616Z" transform="translate(-9 -9.442)" fill="#fff"/>
-        <path id="Path_1143" data-name="Path 1143" d="M16.5,17.495,21,14.882l-4.5-2.01Z" transform="translate(-11.997 -7.546)" fill="rgba(255,255,255,0.2)"/>
-        <path id="Path_1144" data-name="Path 1144" d="M9,14.882l4.5,2.613V12.872Z" transform="translate(-9 -7.546)" fill="rgba(255,255,255,0.6)"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="33" height="32.999" viewBox="0 0 33 32.999">
+  <g id="bbeth" transform="translate(-114.161 -230.081)">
+    <g id="eth" transform="translate(118.604 234.524)">
+      <circle id="Ellipse_116" data-name="Ellipse 116" cx="12.5" cy="12.5" r="12.5" transform="translate(-0.443 -0.443)" fill="#627eea"/>
+      <g id="Group_616" data-name="Group 616" transform="translate(6.873 3.554)">
+        <path id="Path_1139" data-name="Path 1139" d="M16.5,4v6.42l5.426,2.425Z" transform="translate(-11.071 -4)" fill="rgba(255,255,255,0.6)"/>
+        <path id="Path_1140" data-name="Path 1140" d="M14.427,4,9,12.845l5.427-2.425Z" transform="translate(-9 -4)" fill="#fff"/>
+        <path id="Path_1141" data-name="Path 1141" d="M16.5,20.766v4.362l5.43-7.512Z" transform="translate(-11.071 -7.761)" fill="rgba(255,255,255,0.6)"/>
+        <path id="Path_1142" data-name="Path 1142" d="M14.427,25.128V20.765L9,17.616Z" transform="translate(-9 -7.761)" fill="#fff"/>
+        <path id="Path_1143" data-name="Path 1143" d="M16.5,18.446,21.924,15.3,16.5,12.872Z" transform="translate(-11.071 -6.451)" fill="rgba(255,255,255,0.2)"/>
+        <path id="Path_1144" data-name="Path 1144" d="M9,15.3l5.427,3.151V12.872Z" transform="translate(-9 -6.451)" fill="rgba(255,255,255,0.6)"/>
       </g>
     </g>
-    <g id="Ellipse_119" data-name="Ellipse 119" transform="translate(126.552 264.839) rotate(-121)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" stroke-dasharray="16 4">
-      <circle cx="13" cy="13" r="13" stroke="none"/>
-      <circle cx="13" cy="13" r="12.5" fill="none"/>
+    <g id="bbCoin-edge" transform="translate(-17.032 -31.887)">
+      <path id="Path_1148" data-name="Path 1148" d="M158.653,290.427a1,1,0,0,1-.707-1.707,14.527,14.527,0,0,0,3.952-13.177,14.4,14.4,0,0,0-.843-2.721,14.512,14.512,0,0,0-19-7.717,1,1,0,1,1-.779-1.842,16.355,16.355,0,0,1,3.1-.961,16.687,16.687,0,0,1,6.649,0,16.383,16.383,0,0,1,5.9,2.483,16.547,16.547,0,0,1,5.977,7.258,16.348,16.348,0,0,1,.961,3.1,16.615,16.615,0,0,1,0,6.649,16.382,16.382,0,0,1-2.483,5.9,16.566,16.566,0,0,1-2.014,2.442A1,1,0,0,1,158.653,290.427Z" fill="#627eea"/>
+      <path id="Path_1149" data-name="Path 1149" d="M147.693,294.966a16.579,16.579,0,0,1-3.324-.335,16.425,16.425,0,0,1-5.9-2.483,16.569,16.569,0,0,1-5.977-7.258,16.476,16.476,0,0,1,1.522-15.65,16.733,16.733,0,0,1,2.013-2.441,1,1,0,1,1,1.415,1.414,14.509,14.509,0,0,0,4.609,23.614,14.464,14.464,0,0,0,2.721.845,14.72,14.72,0,0,0,5.847,0,14.432,14.432,0,0,0,2.72-.845,1,1,0,0,1,.779,1.842,16.3,16.3,0,0,1-3.1.962A16.6,16.6,0,0,1,147.693,294.966Z" fill="#627eea"/>
     </g>
   </g>
 </svg>

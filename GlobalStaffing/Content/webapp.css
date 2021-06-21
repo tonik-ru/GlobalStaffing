@@ -1354,8 +1354,10 @@ html.no-touch .usrGC_code .btn:hover { background: white; }
 .walletBox.bank .title-bar .w_icon { background: #38AFD2; color:white; }
 .walletBox.connector .title-bar .w_icon { background: #F9BE18; color:white; }
 .walletBox.debitcard .title-bar .w_icon { background: #6B7598; color:white; }
+.walletBox.bbCoin .title-bar .w_icon { background:none !important; padding:0; z-index:10;}
+.walletBox.bbCoin .title-bar .w_icon img { width:40px; height:40px;}
 
-.walletBox .title-bar {font-size: 13px; line-height: 15px; }
+.walletBox .title-bar { font-size: 13px; line-height: 15px; }
 .walletBox .title-bar > div > div { padding-top: 3px; }
 .w_currency { display: block; font-size: 12px; color: #7b7e8a; margin-bottom: 1px; position:relative;}
 .w_currency svg { display: none; }
@@ -1391,6 +1393,7 @@ html.no-touch .usrGC_code .btn:hover { background: white; }
 
 .dashShowAddrbtn { position:absolute; bottom:30px; right:30px;}
 .dashShowAddrbtn img { width: 25px; opacity:0.3; }
+.dsh_keywarn { position: absolute; bottom: 28px; right: 70px; color: var(--color-warning); }
 
 .wallet-content { display: table; width: 100%; padding: 25px 20px; }
 .w_cline {float:left; clear:none; white-space:nowrap;}
