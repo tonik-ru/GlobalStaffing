@@ -77,10 +77,10 @@ Public Class EthBase
 
         blockRemoveDates = New Dictionary(Of BigInteger, Date)
         blockDates = New Dictionary(Of BigInteger, Date)
-        _RecommendedGasPrice("safeLow") = 100000000000
-        _RecommendedGasPrice("average") = 125000000000
-        _RecommendedGasPrice("fast") = 200000000000
-        _RecommendedGasPrice("fastest") = 350000000000
+        _RecommendedGasPrice("safeLow") = 10000000000
+        _RecommendedGasPrice("average") = 12500000000
+        _RecommendedGasPrice("fast") = 20000000000
+        _RecommendedGasPrice("fastest") = 35000000000
         defaultGasSpeed = reader.GetValue("EthSelectGasPrice", GetType(String))
         LogTransactionsFromNode = reader.GetValue("LogTransactionsFromNode", GetType(Boolean))
         Nethereum.JsonRpc.Client.ClientBase.ConnectionTimeout = TimeSpan.FromSeconds(300)

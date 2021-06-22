@@ -1819,7 +1819,7 @@ Public Class PendingTransactionHandler
                         Dim code = If(Not String.IsNullOrEmpty(wFrom.bbCoinCode), wFrom.bbCoinCode, T.fromCoinCode)
                         Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = code)
                         Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
-                        code = If(wal IsNot Nothing, wal.BBcoinCode, T.toCoinCode)
+                        code = If(wal IsNot Nothing AndAlso Coins.Exists(Function(x) x.CoinCode.ToLower = "bbusdc"), wal.BBcoinCode, T.toCoinCode)
                         Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = code)
                         Dim bbToCoin As CryptoCoin = Nothing
                         Dim bbFromCoin As CryptoCoin = Nothing

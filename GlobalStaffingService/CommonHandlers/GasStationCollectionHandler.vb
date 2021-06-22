@@ -18,7 +18,7 @@ Public Class GasStationCollectionHandler
 
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetGasCollection", New SqlParameter() {New SqlParameter("@gasPrice", gas)}).ConfigureAwait(False)
             For Each R In DT.Rows
-                If R("amountCoin") < R("amount") Then
+                If R("amountCoin") < R("amount") OrElse R("amount") < 5 OrElse R("amount") < gas * 2 Then
                     'not enough funds in primary
                     Continue For
                 End If

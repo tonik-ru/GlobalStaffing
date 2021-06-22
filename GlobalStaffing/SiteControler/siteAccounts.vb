@@ -398,9 +398,13 @@ Public Class siteAccounts
                 list = SessionBasket.ExchangeBankAccounts(ExchangeID, apiK, secretKey, Proxy)
             Catch ex As Exception
                 If ex.InnerException IsNot Nothing Then
-                    Throw New Exception("Bank can't be retrieved - " & ex.InnerException.Message, ex)
+                    If ex.ToString.Contains("Invalid API key") Then
+                        Throw New gsException("Bank can't be retrieved. Please re-enter the API key to your bank account.")
+                    Else
+                        Throw New Exception("Bank can't be retrieved", ex)
+                    End If
                 Else
-                    Throw New Exception("Bank can't be retrieved", ex)
+                    Throw New gsException("Bank can't be retrieved")
                 End If
             End Try
             If list Is Nothing Then
@@ -1540,14 +1544,13 @@ Public Class siteAccounts
                 If bbWalletAddress <> "" Then params.Add(New SqlParameter("@bbwallet", bbWalletAddress))
                 If bbWalletSecretKey <> "" Then params.Add(New SqlParameter("@bbSecretKeyID", bbWalletSecretKey))
 
-                If newRow And bbWalletAddress = "" Then
+                If newRow AndAlso clearSecretKey Then
                     params.Add(New SqlParameter("@secretKeyExposedDate", Now))
                     params.Add(New SqlParameter("@secretKeyExposedBy", SessionBasket.CurrentVisitor.User.ID))
                 End If
 
-
             ElseIf mode = "app" Then
-                    params.Add(New SqlParameter("@tag", txtTag))
+                params.Add(New SqlParameter("@tag", txtTag))
             End If
 
             If Val(cboProxy) > 0 Then params.Add(New SqlParameter("@ProxyID", Val(cboProxy)))
@@ -1576,11 +1579,11 @@ Public Class siteAccounts
                 DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
             Catch ex As Exception
                 If ex.ToString.Contains("Profile exists from selected app") Then
-                    Throw New Exception("Profile attached to selected app")
+                    Throw New gsException("This record can't be deleted because a profile is connected to it")
                 ElseIf ex.ToString.Contains("Account exists from selected app") Then
-                    Throw New Exception("Account attached to selected app")
+                    Throw New gsException("This record can't be deleted because a app is connected to it")
                 ElseIf ex.ToString.Contains("Recurring Deposit exists from selected app") Then
-                    Throw New Exception("Recurring Deposit attached to selected app")
+                    Throw New gsException("This record can't be deleted because a recurring deposit is connected to it")
                 Else
                     Throw
                 End If

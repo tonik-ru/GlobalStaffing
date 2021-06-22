@@ -1455,15 +1455,15 @@ Public Class siteWallets
                     Continue For
                 End If
                 Select Case R("confirmStatus")
-                    Case eTransactionStatus.Pending, eTransactionStatus.Processing, eTransactionStatus.ProcessingInt, eTransactionStatus.Step6, eTransactionStatus.Step7, eTransactionStatus.SentToDestination
-                        pending = True
-                    Case Else
+                    Case eTransactionStatus.Complete, eTransactionStatus.Cancelled, eTransactionStatus.Unknown
                         If pending Then
                             pending = False
                             html.Append("<tr>" &
                                 "                <td colspan='4' style='background: #f8f8f9; padding:3px;'><hr style='border-top: 3px solid rgba(0, 0, 0, 0.1); margin-top:0px; margin-bottom:0px;'/></td>" &
                                 "           </tr>")
                         End If
+                    Case Else
+                        pending = True
                 End Select
                 html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"" data-id='" & R("ID") & "' data-time='" & CDate(R("createDate")) & "'>" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &

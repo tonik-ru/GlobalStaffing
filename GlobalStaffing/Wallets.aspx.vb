@@ -217,7 +217,7 @@ Public Class Wallets
         Else
             coinText = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/> " & W.CoinCode & "</span>"
         End If
-        If Not W.secretKeyExposed Then
+        If W.secretKeyExposed Then
             keyExposed = "<span class='dsh_keywarn' data-tooltip='Private key exposed!'><svg class='icon-exclamation-triangle'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
         End If
 

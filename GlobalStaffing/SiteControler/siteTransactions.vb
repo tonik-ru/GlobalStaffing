@@ -268,7 +268,7 @@ Public Class siteTransactions
                             catRows.Add(c, DS.Tables("Breakdown").Select("cat = '" & cat.Replace("'", "''").Replace("uncategorized", "") & "' and y = " & Split(c, "-")(0) & " and m = " & Split(c, "-")(1)).ToList)
                         End If
                     Else
-                        html.Append("<td class='t-6'>" & reportCurrencyFormat(totalsE.Values.ToList.Sum) & "</td>")
+                        html.Append("<td class='t-6'>" & reportCurrencyFormat(totalCat.Values.ToList.Sum) & "</td>")
                     End If
                 Next
                 html.Append("</tr>")

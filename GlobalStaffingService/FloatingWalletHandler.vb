@@ -16,7 +16,7 @@ Public Class FloatingWalletHandler
 
                 ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
                 ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
-                For Each R As DataRow In ds.Tables(0).Select()
+                For Each R As DataRow In ds.Tables(0).Select("isnull(runBatch,0)=0")
                     Dim CustomerID = GlobalStaffing.Common.ConvertInteger(R("id"))
                     Dim FiatCode As String = GlobalStaffing.Common.ConvertString(R("fiatCode"))
                     Dim dsPlaids = GlobalStaffing.SessionBasket.Plaids(CustomerID)

@@ -51,9 +51,13 @@ Public Class siteProfiles
                 list = SessionBasket.ExchangeBankAccounts(ExchangeID, apiK, secretKey, Proxy)
             Catch ex As Exception
                 If ex.InnerException IsNot Nothing Then
-                    Throw New Exception("Bank can't be retrieved - " & ex.InnerException.Message, ex)
+                    If ex.ToString.Contains("Invalid API key") Then
+                        Throw New gsException("Bank can't be retrieved. Please re-enter the API key to your bank account.")
+                    Else
+                        Throw New Exception("Bank can't be retrieved", ex)
+                    End If
                 Else
-                    Throw New Exception("Bank can't be retrieved", ex)
+                    Throw New gsException("Bank can't be retrieved")
                 End If
             End Try
             If list Is Nothing Then
