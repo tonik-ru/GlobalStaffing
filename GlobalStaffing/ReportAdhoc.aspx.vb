@@ -16,6 +16,8 @@ Public Class ReportAdhoc
             Select Case Val(cboReport.SelectedValue)
                 Case 1 'ledger vs blockchain
                     params.Add(New SqlParameter("@type", 1))
+                Case 2 'gas station balances
+                    params.Add(New SqlParameter("@type", 2))
             End Select
 
             If params.Count = 0 Then
