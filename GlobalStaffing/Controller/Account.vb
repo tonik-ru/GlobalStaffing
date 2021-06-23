@@ -57,6 +57,27 @@ Public Class Account
             End If
         End Get
     End Property
+    Public ReadOnly Property BlockchainURL(Type As eBlockChain) As String
+        Get
+            If Me.Type <> eAccountType.InterestWalet AndAlso Me.InvestType <> eInvestAccountType.SendWyre Then
+                If Me.CoinCode = "BTC" Then
+                    If Type = eBlockChain.External OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode = "") Then
+                        Return "https://www.blockchain.com/btc/address/" & Me.Address
+                    ElseIf Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode <> "") Then
+                        Return "http://144.168.49.239:4000/address/" & Me.Address & "/token-transfers"
+                    End If
+                Else
+                    If Type = eBlockChain.External OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode = "") Then
+                        Return "https://etherscan.io/address/" & Me.Address
+                    ElseIf Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode <> "") Then
+                        Return "http://144.168.49.239:4000/address/" & Me.Address & "/token-transfers"
+                    End If
+                End If
+            End If
+
+            Return ""
+        End Get
+    End Property
 
     Public Overrides Function ToString() As String
         Return Address
@@ -131,5 +152,12 @@ Public Class Account
             Return Not String.IsNullOrEmpty(bbWallet)
         End Get
     End Property
+
+
+    Public Enum eBlockChain
+        Auto = 0
+        External = 1
+        Internal = 2
+    End Enum
 End Class
 

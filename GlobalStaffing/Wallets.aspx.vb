@@ -233,22 +233,15 @@ Public Class Wallets
             walletIcon = "<svg class='icon-card'><use xlink:href='/Content/icons/icons.svg#icon-card'></use></svg>"
             activityURL = "/Transactions?aid=" & W.ID
             wIconClass = "debitcard"
-        ElseIf W.PrivateKeyID <> "" Then
-            activityURL = "/Transactions?w=" & W.Address
-            If W.Type <> eAccountType.InterestWalet AndAlso W.InvestType <> eInvestAccountType.SendWyre Then
-                If W.CoinCode = "BTC" Then
-                    blockChainURL = "https://www.blockchain.com/btc/address/" & W.Address & "' target='_blank"
-                Else
-                    blockChainURL = "https://etherscan.io/address/" & W.Address & "' target='_blank"
-                End If
-            End If
         Else
-            If W.CoinCode = "BTC" Then
-                activityURL = "https://www.blockchain.com/btc/address/" & W.Address & "' target='_blank"
+            Dim x As String = W.BlockchainURL(Account.eBlockChain.External)
+
+            If W.PrivateKeyID <> "" Then
+                activityURL = "/Transactions?w=" & W.Address
             Else
-                activityURL = "https://etherscan.io/address/" & W.Address & "' target='_blank"
+                activityURL = x & "' target='_blank"
             End If
-            blockChainURL = activityURL
+            blockChainURL = x & "' target='_blank"
         End If
 
         If W.PrivateKeyID = "" AndAlso W.Type <> eAccountType.DebitCard Then
@@ -354,6 +347,9 @@ Public Class Wallets
 
             If W.Type <> eAccountType.Bank AndAlso W.Type <> eAccountType.Exchange AndAlso W.Type <> eAccountType.DebitCard AndAlso blockChainURL <> "" Then
                 html.Append("    <a href='" & blockChainURL & "' class='gs_cm_item'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "View Blockchain") & "</a>")
+                If W.IsBB Then
+                    html.Append("    <a href='" & W.BlockchainURL(Account.eBlockChain.Internal) & "' target='_blank' class='gs_cm_item'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "View Private blockchain") & "</a>")
+                End If
             End If
 
 
@@ -397,7 +393,7 @@ Public Class Wallets
                 html.Append("   <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & If(walletBalance.availableCoin < 0, "n/a", FormatCurrency(balance)) & "</span>" & coinText & "<span class='fl cb w_c_blnc muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Balance") & " " & If(showBalanceDetails, LabelMgr.GetText(LabelMgr.eType.Label, "as of") & " " & Common.DateText(walletBalance.Dt, 2), "") & " </span></div>")
                 html.Append("</div>")
                 html.Append("<div class='w_c_br storage'>")
-                html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "','" & blockChainURL.Replace("' target='_blank", "") & "', '<small>" & W.TypeName & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Account") & "</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>   " & keyExposed & "     </div>")
+                html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "','" & W.BlockchainURL(Account.eBlockChain.External) & "', '<small>" & W.TypeName & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Account") & "</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>   " & keyExposed & "     </div>")
                 html.Append("</div>")
             Case eAccountType.Bank, eAccountType.DebitCard
                 html.Append("<div class='w_c_bl debit'>")

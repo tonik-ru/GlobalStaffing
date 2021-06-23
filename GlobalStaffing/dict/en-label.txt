@@ -83,6 +83,7 @@ Pay	Pay
 Withdraw	Withdraw
 Wire	Wire
 View blockchain	View blockchain
+View Private blockchain	View Private blockchain
 Approve	Approve
 Approve Selected	Approve Selected
 Skip Selected	Skip Selected
