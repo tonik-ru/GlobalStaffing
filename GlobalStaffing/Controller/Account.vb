@@ -64,13 +64,13 @@ Public Class Account
                     If Type = eBlockChain.External OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode = "") Then
                         Return "https://www.blockchain.com/btc/address/" & Me.Address
                     ElseIf Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode <> "") Then
-                        Return "http://144.168.49.239:4000/address/" & Me.Address & "/token-transfers"
+                        Return "http://144.168.49.239:4000/address/" & Me.bbWallet & "/token-transfers"
                     End If
                 Else
                     If Type = eBlockChain.External OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode = "") Then
                         Return "https://etherscan.io/address/" & Me.Address
                     ElseIf Type = eBlockChain.Internal OrElse (Type = eBlockChain.Auto AndAlso bbCoinCode <> "") Then
-                        Return "http://144.168.49.239:4000/address/" & Me.Address & "/token-transfers"
+                        Return "http://144.168.49.239:4000/address/" & Me.bbWallet & "/token-transfers"
                     End If
                 End If
             End If
