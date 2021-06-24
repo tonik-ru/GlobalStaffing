@@ -1188,7 +1188,7 @@ Public Class PendingTransactionHandler
 
 
             Dim detail = T.Details.LastOrDefault(Function(x) x.isGas = False)
-            Dim TE As New TransferEvent(fromCoin, If(detail IsNot Nothing, detail.txID, If(fromCoin.isbbEthBlockchain, T.txIDBB, T.txID))) With {.RawTx = detail?.rawTx}
+            Dim TE As New TransferEvent(toCoin, If(detail IsNot Nothing, detail.txID, If(toCoin.isbbEthBlockchain, T.txIDBB, T.txID))) With {.RawTx = detail?.rawTx}
 
             If Wto IsNot Nothing AndAlso Wfrom IsNot Nothing AndAlso (Wto.typeID = GlobalStaffing.eAccountType.InterestWalet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet) Then
                 'interest account
@@ -1234,7 +1234,7 @@ Public Class PendingTransactionHandler
                 If Not String.IsNullOrEmpty(detail?.privateKeyID) Then
                     pk = Await Common.GetVaultStringAsync(detail.privateKeyID).ConfigureAwait(False)
                 End If
-                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, fromCoin).ConfigureAwait(False)
+                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, TE.Coin).ConfigureAwait(False)
             End If
 
             'If newConfirmStatus = eTransactionStatus.Processing AndAlso Not coin.isBtcBlockchain AndAlso (Now - T.sendTxDate).TotalMinutes > 2 Then
@@ -1254,9 +1254,9 @@ Public Class PendingTransactionHandler
             If T.fromCoinCode = T.toCoinCode OrElse fromCoin.bbCoinCode.ToLower = toCoin.CoinCode.ToLower Then
 
                 If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax AndAlso newConfirmStatus = eTransactionStatus.Complete Then
-                    If fromCoin.isEthBlockchain Then
-                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, fromCoin).ConfigureAwait(False)
-                        If fromCoin.CoinCode.ToLower = "eth" Then
+                    If TE.Coin.isEthBlockchain OrElse TE.Coin.isbbEthBlockchain Then
+                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin).ConfigureAwait(False)
+                        If TE.Coin.CoinCode.ToLower = "eth" Then
                             T.fromAmount += details.gasUsedEth
                             pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                         Else
@@ -1268,8 +1268,8 @@ Public Class PendingTransactionHandler
                                 Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
                             End If
                         End If
-                    ElseIf fromCoin.isBtcBlockchain Then
-                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, fromCoin).ConfigureAwait(False)
+                    ElseIf te.Coin.isBtcBlockchain Then
+                        Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin).ConfigureAwait(False)
                         T.fromAmount += details.gasUsedBtc
                         pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                     End If
@@ -1283,7 +1283,7 @@ Public Class PendingTransactionHandler
                 pList.Add(New SqlParameter("@customerID", CustomerID))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
-                If fromCoin.isbbEthBlockchain Then
+                If toCoin.isbbEthBlockchain Then
                     pList.Add(New SqlParameter("@confirmStatusBB", newConfirmStatus))
                 End If
                 pList.Add(New SqlParameter("@confirmDate", Now))
