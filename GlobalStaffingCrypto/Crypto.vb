@@ -104,30 +104,39 @@ Public Class Crypto
     End Function
 
     Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
-        Dim teList As New List(Of TransferEvent)
-        Dim cList As List(Of CryptoCoin)
-        cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isBtcBlockchain))
-        If cList.Count > 0 Then
-            Dim lst = Await Bitcoin.GetAllTransactionsAsync(AddressList, coins, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
-            If lst?.Count > 0 Then
-                teList.AddRange(lst)
-            End If
-        End If
-        cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isbbEthBlockchain))
-        If cList.Count > 0 Then
-            Dim lst = Await bbEth.GetAllTransactionsAsync(AddressList, cList, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False) ' TODO: add GetAllTransactionsAsync code for bbEth to get bb specific transactions
-            If lst?.Count > 0 Then
-                teList.AddRange(lst)
-            End If
-        End If
-        cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isEthBlockchain))
-        If cList.Count > 0 Then
-            Dim lst = Await Eth.GetAllTransactionsAsync(AddressList, cList, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
-            If lst?.Count > 0 Then
-                teList.AddRange(lst)
-            End If
-        End If
-        Return teList
+        For i As Integer = 1 To 3
+            Try
+                Dim teList As New List(Of TransferEvent)
+                Dim cList As List(Of CryptoCoin)
+                cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isBtcBlockchain))
+                If cList.Count > 0 Then
+                    Dim lst = Await Bitcoin.GetAllTransactionsAsync(AddressList, coins, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
+                    If lst?.Count > 0 Then
+                        teList.AddRange(lst)
+                    End If
+                End If
+                cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isbbEthBlockchain))
+                If cList.Count > 0 Then
+                    Dim lst = Await bbEth.GetAllTransactionsAsync(AddressList, cList, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False) ' TODO: add GetAllTransactionsAsync code for bbEth to get bb specific transactions
+                    If lst?.Count > 0 Then
+                        teList.AddRange(lst)
+                    End If
+                End If
+                cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isEthBlockchain))
+                If cList.Count > 0 Then
+                    Dim lst = Await Eth.GetAllTransactionsAsync(AddressList, cList, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
+                    If lst?.Count > 0 Then
+                        teList.AddRange(lst)
+                    End If
+                End If
+                Return teList
+            Catch ex As Net.WebException When (i < 3 AndAlso ex.ToString.Contains("Unable to connect to the remote server"))
+                'do nothing
+            Catch ex As Exception
+                Throw
+            End Try
+        Next
+        Return Nothing
     End Function
 
     Public Shared Async Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startBlock As ULong, endBlock As ULong) As Task(Of List(Of String))
