@@ -702,7 +702,7 @@ Public Class PendingTransactionHandler
                             Dim status = Await bp.Process().ConfigureAwait(False)
                             If status = eTransactionStatus.Complete Then
                                 Dim resetCache = False
-                                If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax AndAlso newConfirmStatus = eTransactionStatus.Complete Then
+                                If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax Then
                                     If bp.rCoin.isEthBlockchain Then
                                         Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(bp.RT.txID, bp.rCoin).ConfigureAwait(False)
                                         Dim gasUsedFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
