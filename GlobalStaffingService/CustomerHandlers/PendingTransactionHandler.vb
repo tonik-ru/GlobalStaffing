@@ -694,8 +694,8 @@ Public Class PendingTransactionHandler
                         End If
 
                         If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
-                            Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso
-                                fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower AndAlso
+                            Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
+                            fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower AndAlso
                                     P.Anonymous = eAnonymousType.None AndAlso
                                     P.exchangeSplit <= 1 Then
                             Dim bp As New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, amount)
