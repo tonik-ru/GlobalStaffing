@@ -1186,6 +1186,9 @@ Public Class PendingTransactionHandler
             code = If(wal IsNot Nothing, wal.BBcoinCode, T.toCoinCode)
             Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = code)
 
+            If toCoin Is Nothing Then
+                toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode) 'in case of BB and customer don't have BB activated
+            End If
 
             Dim detail = T.Details.LastOrDefault(Function(x) x.isGas = False)
             Dim TE As New TransferEvent(toCoin, If(detail IsNot Nothing, detail.txID, If(toCoin.isbbEthBlockchain, T.txIDBB, T.txID))) With {.RawTx = detail?.rawTx}
