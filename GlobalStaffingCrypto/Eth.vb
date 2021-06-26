@@ -729,7 +729,7 @@ Public Class EthBase
         End Try
 
         If LogTransactionsFromNode Then
-            Dim txt = Now.ToString("yyyy-MM-dd HH-mm-ss.fff") + " " + url + vbCrLf + data + vbCrLf + vbCrLf
+            Dim txt = Now.ToString("yyyy-MM-dd HH-mm-ss.fff") + " " + url + vbCrLf + body + vbCrLf + data + vbCrLf + vbCrLf
             Await NodeTransactionLogSync.WaitAsync()
             Try
                 IO.File.AppendAllText("c:\log\NodeTransaction.log", txt)

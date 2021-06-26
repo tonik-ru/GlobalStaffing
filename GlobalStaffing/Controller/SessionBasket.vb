@@ -1173,16 +1173,13 @@ Public Class SessionBasket
                     balance.Add(New DataItem With {.ID = "wallet", .Value = 0, .Value2 = pending})
 
 
-                    Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = "USDC").Value
-                    For Each W As Account In CurrentVisitor()?.ActiveCustomer?.Accounts
-                        If W.Type <> eAccountType.IncomeWallet Then
-                            Continue For
-                        End If
-                        Dim EntryWallet As String = W.Address
-                        Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(EntryWallet, C)).GetAwaiter.GetResult())
+                    Dim W = CurrentVisitor()?.ActiveCustomer?.Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.IncomeWallet)
+                    If W IsNot Nothing Then
+                        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) If(W.IsBB, x.Key = "BBUSDC", x.Key = "USDC")).Value
+                        Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.Address, C)).GetAwaiter.GetResult())
                         Dim usdcAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                         balance.Add(New DataItem With {.ID = "usdcWallet" & W.Address, .Value = usdcAmount, .Value2 = 0})
-                    Next
+                    End If
 
 
                     If APIKey <> "" Then

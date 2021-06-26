@@ -50,8 +50,8 @@ Public Class Transactions
             If targetWallet.Type = eAccountType.IncomeWallet Then
                 Dim inWallet As Decimal = SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet" & targetWalletAddress)?.Value
                 Dim inWalletText As String = FormatCurrency(inWallet)
-                walletFunds = "<a href='https://etherscan.io/address/" & targetWalletAddress & "' target='_blank'><span style='color:#767c8c' >" & inWalletText & "</span></a>"
-                lnkMissingRecords.Visible = (CDec(available.availableFiat) <> inWallet AndAlso CDec(available.availableFiat) + CDec(available.waitingTransaction) <> inWallet)
+                walletFunds = "<a href='" & targetWallet.BlockchainURL(Account.eBlockChain.Auto) & "' target='_blank'><span style='color:#767c8c' >" & inWalletText & "</span></a>"
+                lnkMissingRecords.Visible = False ' (CDec(available.availableFiat) <> inWallet AndAlso CDec(available.availableFiat) + CDec(available.waitingTransaction) <> inWallet)
             Else
                 lnkMissingRecords.Visible = False
             End If
