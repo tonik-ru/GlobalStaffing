@@ -58,7 +58,7 @@ Public Class Bitcoin
             End Try
 
             Dim o = Newtonsoft.Json.JsonConvert.DeserializeObject(json)
-            Dim ret As Decimal = Decimal.Parse(o("balance").ToObject(Of String)) '/ CDec(Math.Pow(10, 8))
+            Dim ret As Decimal = Decimal.Parse(o("confirmed").ToObject(Of String)) '/ CDec(Math.Pow(10, 8))
             Return ret
         End Using
     End Function
