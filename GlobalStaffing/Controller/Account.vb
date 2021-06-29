@@ -30,7 +30,7 @@ Public Class Account
             Select Case Type
                 Case 1 : Return "Checking"
                 Case 2 : Return "Saving"
-                Case 3 : Return "Rewards"
+                Case 3 : Return "Rewards Account"
                 Case 4 : Return "Bank"
                 Case 5 : Return "Connector"
                 Case 6 : Return "Debit Card"
