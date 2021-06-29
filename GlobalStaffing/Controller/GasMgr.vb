@@ -124,7 +124,12 @@ Public Class GasMgr
     Public Shared Async Function RefreshGasPriceAsync() As Task(Of Dictionary(Of String, BigInteger))
         Dim t1 = RecommendedGasPriceAsync()
         Dim t2 = RecommendedFeeRateAsync()
-        Await Task.WhenAll(t1, t2).ConfigureAwait(False)
+        Dim delay = Task.Delay(30000)
+
+        If (Await Task.WhenAny(delay, Task.WhenAll(t1, t2)).ConfigureAwait(False)) Is delay Then
+            Throw New System.TimeoutException("Cannot get Gas Price")
+        End If
+
 
         Dim output As New Dictionary(Of String, BigInteger)
 

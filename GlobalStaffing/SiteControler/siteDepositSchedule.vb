@@ -271,7 +271,7 @@ Public Class siteDepositSchedule
             If String.IsNullOrEmpty(fromAppID) Then errors.Add(New DataItem With {.ID = "cboFrom", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "fromRequired")})
             'If String.IsNullOrEmpty(toAppID) AndAlso toType <> "1" Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "To Bank is required"})  'not kept in sendwyre
             If Val(frequency) < 1 Then errors.Add(New DataItem With {.ID = "txtFrequency", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "frequencyRequired")})
-            If Val(transferAmount) > 0 AndAlso Val(transferAmount) <= 15 Then errors.Add(New DataItem With {.ID = "txtTransferAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin2")})
+            If Val(transferAmount) > 0 AndAlso Val(transferAmount) <= 20 Then errors.Add(New DataItem With {.ID = "txtTransferAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin2")})
 
             Dim app As DataRow = Nothing
             If errors.Count = 0 Then

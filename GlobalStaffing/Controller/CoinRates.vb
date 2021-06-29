@@ -30,7 +30,7 @@ Public Class CoinRates
         Dim oldprot = Net.ServicePointManager.SecurityProtocol
         Dim we As Net.WebException = Nothing
         Try
-            Dim Key As String = FromCurrency & "/" & ToCurrency
+            Dim Key As String = FromCurrency.ToUpper & "/" & ToCurrency.ToUpper
             Dim rate As CoinRates = Nothing
             Dim C = Soss.Client.CacheFactory.GetCache(SessionBasket.CacheName)
             rate = CType(C.Retrieve("Rate_" & Key, False), CoinRates)
@@ -60,7 +60,14 @@ Public Class CoinRates
                                 url = "https://www.binance.com/api/v3/avgPrice?symbol=" & FromCurrency.ToUpper & ToCurrency.ToUpper
                         End Select
 
-                        Dim strResp = client.DownloadString(url)
+                        Dim lookup = client.DownloadStringTaskAsync(url)
+                        Dim delay = Task.Delay(30000)
+
+                        If Await Task.WhenAny(delay, lookup).ConfigureAwait(False) Is delay Then
+                            Throw New System.TimeoutException("Timeout")
+                        End If
+                        Dim strResp = lookup.Result
+
                         Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(strResp)
                         If jo IsNot Nothing AndAlso Not String.IsNullOrEmpty(jo("price").ToString()) Then
                             Dim value As Decimal = jo("price").ToObject(Of Decimal)
