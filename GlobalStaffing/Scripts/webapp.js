@@ -2142,7 +2142,6 @@ function gsContextMenu(element, event, option) {
                             } else if (position == "left middle") {
                                 context.css({ "right": "27px", "top": "-" + ((context.outerHeight() / 2) - (cb.outerHeight() / 2)) + "px", "left": "auto" });
                             }
-
                         }
                         if (typeof cb.attr("data-scrollto") != "undefined") {
                             $('html, body').animate({
@@ -2188,7 +2187,8 @@ function gsContextMenu(element, event, option) {
                     (selectclose && target.hasClass("gs_cm_item")) ||
                     (selectclose && (!target.hasClass("gs_cm_item") && target.closest(".gs_cm_item").length > 0)) ||
                     (selectclose && (!target.hasClass("gs_cmw") && target.closest(".gs_cmw").length <= 0)) ||
-                    (!selectclose && (!target.hasClass("gs_cmw") && target.closest(".gs_cmw").length <= 0 && !target.hasClass("gsSubMenuItem")))
+                    (!selectclose && (!target.hasClass("gs_cmw") && target.closest(".gs_cmw").length <= 0 && !target.hasClass("gsSubMenuItem"))) ||
+                    (!selectclose && target.hasClass("gs_cm_item") && cb.attr("data-keepopen") === undefined)
                 )) {
                     if (isMobile && cb.is('.funds_show')) {
                         $('.editModuleFooter').show();
@@ -2489,7 +2489,7 @@ function generateContextMenu(eID, icon) {
             //    defAttr = "selected=\"selected\"";
             //}
             let itemSelected = "";
-            if (op.selected && !document.querySelectorAll('#approvalRules .wa')) {
+            if (op.selected && op.parentNode.dataset.withouttitle === undefined) {
                 itemSelected = "active";
                 matchContext1.children[0].innerHTML = op.text
             }
@@ -3561,7 +3561,7 @@ document.addEventListener("DOMContentLoaded", function (event) {
                 goToExtraSlide(aParentTab);
             });
         }
-    } 
+    }
 
     /* try opening a first tab box if non open (issue happens on browser back or if there is nothing in storage)*/
     if (!localStorage.switchTabsClick && !isMobile) {

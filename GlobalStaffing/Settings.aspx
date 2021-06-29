@@ -1338,7 +1338,7 @@
                                     <span class="fs90">`+ rules[appRule].dayInterval +`</span>
                                 </div>
                                 <div class="wa">
-                                    <span><select data-acm='icon' class="fr"><option data-item="appRuleOptions('edit','`+ rules[appRule].id + `')">Edit</option><option data-item="appRuleOptions('remove','` + rules[appRule].id +`')" class="text-danger">Remove</option></select></span>
+                                    <span><select data-acm='icon' data-withouttitle class="fr"><option data-item="appRuleOptions('edit','`+ rules[appRule].id + `')">Edit</option><option data-item="appRuleOptions('remove','` + rules[appRule].id +`')" class="text-danger">Remove</option></select></span>
                                 </div>
                                 <span class="flex-break"></span>
                                 <div class="flex-1 df w100 mt-1">
@@ -1384,10 +1384,12 @@
                 overlayBoxClose();
                 if (x0(".appRule[data-id='" + id + "']")) {
                     x0(".appRule[data-id='" + id + "']").remove();
+                    if (x("#approvalRules .appRule").length === 0) {
+                        x0("#approvalRules").innerHTML = "";
+                    }
                 }
             });
         }
-        gsContextMenuClose();
     }
 
     function appRuleAction(action) {

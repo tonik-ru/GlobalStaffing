@@ -39,7 +39,7 @@ Public Class Wallets
                 html.Append("<div class='walTopTool fr cr'>")
                 'html.Append("<a href='javascript:void(0)' onclick='dashAccPinningAcc()' title='Show Only Pinned Accounts' class='dashPin fr cn ss active'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>")
                 html.Append("<a href='javascript:void(0)' onclick='dashAccReorder()' title='Dashboard Display Settings' class='dashSort fr cn ss'><svg class='icon-settings svg'><use xlink:href='/Content/icons/icons.svg#icon-settings'></use></svg></a>")
-                html.Append("<div class='gsContextMenu hasTitle dashScrope fr cn ss' title='Filter Accounts' onclick='gsContextMenu(this,event); scopeRecheck()'data-customicon>")
+                html.Append("<div class='gsContextMenu hasTitle dashScrope fr cn ss' title='Filter Accounts' onclick='gsContextMenu(this,event); scopeRecheck()'data-customicon data-keepopen>")
                 html.Append("   <svg class='icon-filter'><use xlink:href='/content/icons/icons.svg#icon-filter'></use></svg>")
                 html.Append("   <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
                 html.Append("       <span class='gs_cm_title'>Filter Accounts <a href='javascript:void(0)' onclick='dashFilterAccReset()' class='gs_cm_title_cmnd fr cn small text-default'>Clear all</a></span>")
@@ -121,8 +121,8 @@ Public Class Wallets
                                         </a>")
                     html.Append("   </div>") 'end gas_netlist
 
-                    html.Append("   <span class='db fs90 t-6 muted mt-3'>Escrow Account</span>")
-                    html.Append("   <div class='gas_escrow mt-2 p15 bg-white shadow_s'><span class='fs90'>Your Account Balance: </span> <b id='w_escrowBalance'>" & formattedBalance & "</b> <a href='/Billing' class='btn btn-xxxs round btn-default fr mmt--1'>Manage</a></div>")
+                    html.Append("   <span class='db fs90 t-6 muted mt-3'>Your Gas Account</span>")
+                    html.Append("   <div class='gas_escrow mt-2 p15 bg-white shadow_s'><span class='fs90'>Your Balance: </span> <b id='w_escrowBalance'>" & formattedBalance & "</b> <a href='/Billing' class='btn btn-xxxs round btn-default fr mmt--1'>Manage</a></div>")
                     html.Append("</div>") 'end gasStation
 
 

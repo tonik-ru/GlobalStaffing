@@ -12,22 +12,22 @@
                 <div class="switch_tabs_component side">
                     <div class="switch_tabs_content dt w100 m0 bg-white">
                         <div id="billing" class="switch_tab_box active">
-                            <h4 class="t-6 p30 m0 mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Billing Information") %></h4>
+                            <h4 class="t-6 p30 m0 mdn"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Gas Account") %></h4>
 
                             <div class="switch_tabs w100 sub">
                                 <!-- data-id variation of a sub menu > parent:sub -->
-                                <a class="switch_tab active" data-id="billing:account" id="billingAccount"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fee Account") %></a>
-                                <a class="switch_tab" data-id="billing:fee" id="billingFee"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fee Details") %></a>
+                                <a class="switch_tab active" data-id="billing:account" id="billingAccount"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "History") %></a>
+                                <a class="switch_tab" data-id="billing:fee" id="billingFee"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Details") %></a>
                             </div>
 
                             <div class="switch_tabs_component sub">
                                 <div id="account" class="switch_tab_box active">
-                                    <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fee Account") %></a>
+                                    <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "History") %></a>
                                     <div class="switch_tab_box_inr">
                                         <div class="billing_acc_info p30 mp0 mb-4">
                                             <div Class="form_regular mb-0 borderRadius shadow-normal p-r bbl0 bbr0 pt-4 pb-4" style=" max-width:400px; z-index:2; padding-left:0; padding-right:0;">
                                                 <span class="h2 t-6 db mb-0 text-center"><asp:Label ID="lblCurrentBalance" runat="server">$500.00</asp:Label></span>
-                                                <span class="db text-center"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fee Account Balance") %></span>
+                                                <span class="db text-center"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Gas Account Balance") %></span>
                                                 <asp:PlaceHolder runat="server" ID="phBalance">
                                                 <hr>
                                                 <table class="dt AlignCenter text-left">
@@ -73,7 +73,7 @@
                                 </div>
 
                                 <div id="fee" class="switch_tab_box">
-                                    <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Fee Details") %></a>
+                                    <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Details") %></a>
                                     <div class="switch_tab_box_inr">
                                         <div class="p30 mp0">
                                             <div class="grid_regular">

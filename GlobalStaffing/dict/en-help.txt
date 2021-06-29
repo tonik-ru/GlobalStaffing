@@ -15,7 +15,7 @@ threatNote	System will monitor wallet for any unauthorized transactions and will
 cardRequired	Card is required
 replenishRequired	Auto Replenishment settings are missing
 replenishMin	Auto Replenish amount has be greater than $10
-billingFeeInfo	<span class='db mb-3'>Above amount will be deducted from your account right away.  It will appear in your Fee Account within few min</span> <span class='db mb-3'>Fee Account is used to pay for future transactions and doesn't expire</span>
+billingFeeInfo	<span class='db mb-3'>Above amount will be deducted from your account right away.  It will appear in your Gas Account within few min</span> <span class='db mb-3'>Gas Account is used to pay for future transactions and doesn't expire</span>
 sendConfirmation	You are about to send <b>XXX</b> to 
 sendConfirmationRO	You are about to send <b>XXX</b> to read-only wallet
 depositMinBalance	Minimum Balance to keep in the account
@@ -29,7 +29,7 @@ addAppInfo	Please add an app by clicking on the "Add App" button.
 addCardInfo	Please link your debit cards by clicking on the "Link New Debit Card" button.
 addAccountInfo	Please add an account by clicking on the "Add an Account" button.
 billingPendingInfo	Estimated fee reserved until all your pending transactions are complete
-billingFundInfo	In order not to delay settlement of transactions, system needs to have available funds in Fee Account. Otherwise your transaction will take longer to complete.
+billingFundInfo	In order not to delay settlement of transactions, system needs to have available funds in Gas Account. Otherwise your transaction will take longer to complete.
 loginInfo	Never share your login credentials with anyone else.
 loginInfo2	At least 8 characters long and include at least one Upper Case, Lower Case, and Digit
 loginInfo3	Use this code in your Google Authenticator App to generate a token.
@@ -65,7 +65,7 @@ hScanDepositToFund	Scan the QR-code to deposit the funds or use the address belo
 
 #pay
 hConfirmChargePT1	Please confirm a charge of
-hConfirmChargePT2	to replenish your Fee Account and complete this transaction.
+hConfirmChargePT2	to replenish your Gas Account and complete this transaction.
 InvoiceSubmitOK	Invoice was submitted successfully
 feesTipTitle	We Found Alternative Networks
 feesTipText	Alternatively you can use these networks and lower your fees.
@@ -81,7 +81,7 @@ ChromeExt	Chrome Extension
 #billing
 downloadTransHistory	Download Your Transaction History
 AREnabledText	Auto Replenish has been enabled successfully.
-ARDisabledText	Auto Replenish has been disabled and will no longer transfer funds into fee account.
+ARDisabledText	Auto Replenish has been disabled and will no longer transfer funds into gas account.
 
 #proxy
 ProxyNameEnter	Please enter a name for new zone.
