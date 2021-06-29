@@ -200,7 +200,7 @@ Public Class Wallets
             earned = "n/a"
             If W.Type = eAccountType.StorageWallet Then
                 walletIcon = "<svg class='icon-saving-coins'><use xlink:href='/Content/icons/icons.svg#icon-saving-coins'></use></svg>"
-                wIconClass = "saving"
+                wIconClass = "account"
             End If
         End If
 

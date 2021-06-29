@@ -29,7 +29,7 @@ Public Class Account
         Get
             Select Case Type
                 Case 1 : Return "Checking"
-                Case 2 : Return "Saving"
+                Case 2 : Return "Account"
                 Case 3 : Return "Rewards Account"
                 Case 4 : Return "Bank"
                 Case 5 : Return "Connector"

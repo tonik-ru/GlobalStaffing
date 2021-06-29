@@ -1350,7 +1350,7 @@ html.no-touch .usrGC_code .btn:hover { background: white; }
 
 .walletBox.checking .title-bar .w_icon { background: #4471DC; color:white; }
 .walletBox.rewardsaccount .title-bar .w_icon { background: #AA62ED; color:white; }
-.walletBox.saving .title-bar .w_icon { background: #51B938; color:white; }
+.walletBox.account .title-bar .w_icon { background: #51B938; color:white; }
 .walletBox.bank .title-bar .w_icon { background: #38AFD2; color:white; }
 .walletBox.connector .title-bar .w_icon { background: #F9BE18; color:white; }
 .walletBox.debitcard .title-bar .w_icon { background: #6B7598; color:white; }
@@ -1368,7 +1368,7 @@ html.no-touch .usrGC_code .btn:hover { background: white; }
 .edit-wallet-name-icon svg {transition:none !important;}
 
 .rewardsaccount .w_type { color: #AA62ED; }
-.saving .w_type { color: #51B938; }
+.account .w_type { color: #51B938; }
 .bank .w_type { color: #38AFD2; }
 .connector .w_type { color: #F9BE18; }
 .debitcard .w_type { color: #6B7598; }
@@ -1807,6 +1807,8 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .pageWrap .switch_tabs.side { height: auto; width: 100%; overflow: visible; background: none; border: none; box-shadow: none; }
     .pageWrap .switch_tabs.side a { position: relative; display: block; margin-bottom:10px; padding-left:43px; background: white; border: 1px solid #ececec; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); }
     .switch_tabs.side > a svg { position: absolute; top: 50%; left: 15px; transform: translate(0,-50%); -webkit-transform: translate(0,-50%); }
+   .desktop .switch_tabs.side { padding-right: 25px; }
+   .switch_tabs.side > a.active:after { left: 100%; top: 50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color: none; border-width: 8px; margin-top: -8px; }
 
     @-webkit-keyframes a { from { -webkit-transform: scale(0.5); transform: scale(0.5); opacity:0;}
         to { -webkit-transform: scale(1); transform: scale(1); opacity:1;}
@@ -1925,8 +1927,8 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .trans_resLine.right { display:none;}
 
     .tStatus .progress { margin-left:0; }
-
     
+
 }
 /* ==========================================================================
    END MOBILE ONLY
