@@ -252,7 +252,8 @@ Public Class siteWallets
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""25"")' class='btn btn-default btn-xxs'>25%</a>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""50"")' class='btn btn-default btn-xxs'>50%</a>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""75"")' class='btn btn-default btn-xxs'>75%</a>
-                        <a href='javascript:void(0)' onclick='tc(""fillamount"", ""100"")' class='btn btn-default btn-xxs'>100%</a>
+                        <a href='javascript:void(0)' onclick='tc(""fillamount"", ""100"")' class='btn btn-default btn-xxs' data-tooltip='100% minus amount reserved for exchange fees'>~100%</a>
+                        <a href='javascript:void(0)' onclick='tc(""fillamount"", ""-100"")' class='btn btn-default btn-xxs'>DUST</a>
                     </div>")
         Dim dd As String = ""
         Dim sendAmount As String = "<div class='gsContextMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='hSendType' data-selectclose>
@@ -876,7 +877,8 @@ Public Class siteWallets
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""25"")' class='btn btn-default btn-xxs'>25%</a>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""50"")' class='btn btn-default btn-xxs'>50%</a>
                         <a href='javascript:void(0)' onclick='tc(""fillamount"", ""75"")' class='btn btn-default btn-xxs'>75%</a>
-                        <a href='javascript:void(0)' onclick='tc(""fillamount"", ""100"")' class='btn btn-default btn-xxs'>100%</a>
+                        <a href='javascript:void(0)' onclick='tc(""fillamount"", ""100"")' class='btn btn-default btn-xxs' data-tooltip='100% minus amount reserved for exchange fees'>~100%</a>
+                        <a href='javascript:void(0)' onclick='tc(""fillamount"", ""-100"")' class='btn btn-default btn-xxs'>DUST</a>
                     </div>")
         Dim dd As String = ""
         Dim sendAmount As String = "<div class='gsContextMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='hSendType' data-selectclose>

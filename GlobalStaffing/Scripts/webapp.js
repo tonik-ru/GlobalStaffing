@@ -4353,6 +4353,9 @@ var processAction = {
                     }
                 }
             }
+
+            debugger
+
             $.ajax({
                 type: "POST",
                 url: "/api/Site/" + processActionSettings.action,
@@ -4921,6 +4924,9 @@ var transfersCalculate = {
                             let dMax = data["maxCoinCurrency"] || "";
                             let dLength = el_cboCurrency.getAttribute("data-decimals") || 8;
                             if (dMax != "" && passAmount) {
+                                if (passAmount == "-100") { // DUST type, abs number to +100 so calculation is positive and server will still get -100 for dusting purposes
+                                    passAmount = "100";
+                                }
                                 let number = dMax * parseInt(passAmount) / 100
                                 AMOUNT.value = Math.fixRounding(number, dLength);
                                 AMOUNT.setAttribute("data-prefill", "true");
