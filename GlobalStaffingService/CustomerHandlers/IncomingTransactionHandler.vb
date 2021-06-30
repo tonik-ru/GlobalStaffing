@@ -12,9 +12,10 @@ Public Class IncomingTransactionHandler
         Try
             If StartDate > Now Then Return
             If Not GasPriceHandler.GasPriceReady Then Return
-            Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spAllowIncomingTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
-            If dt.Rows(0)("flag") = "0" Then
-                Return
+            Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spAllowIncomingTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
+            Dim skipWallets As New HashSet(Of String)
+            If ds.Tables(0).Rows(0)("flag") = "0" Then
+                skipWallets.UnionWith(ds.Tables(1).Rows.Cast(Of DataRow).Select(Function(x) x("toWallet").ToString.ToLower))
             End If
 
             '*******************************************
@@ -25,7 +26,7 @@ Public Class IncomingTransactionHandler
             Dim startBlock = LastBlock + 1
 
             Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
-            Dim blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead).ConfigureAwait(False)
+            Dim blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead, skipWallets).ConfigureAwait(False)
 
             '*******************************************
             '* Get new transactions from BTC blockchain
@@ -36,7 +37,7 @@ Public Class IncomingTransactionHandler
 
                 startBlock = LastBlockBTC + 1
                 lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
-                blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock - 12, lastBlockRead).ConfigureAwait(False)
+                blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock - 12, lastBlockRead, skipWallets).ConfigureAwait(False)
             End If
 
             '*******************************************
@@ -48,7 +49,7 @@ Public Class IncomingTransactionHandler
                 startBlock = LastBlockBB + 1
 
                 lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
-                blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead).ConfigureAwait(False)
+                blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock, lastBlockRead, skipWallets).ConfigureAwait(False)
             End If
 
         Catch ex As Exception
@@ -58,7 +59,7 @@ Public Class IncomingTransactionHandler
         End Try
     End Function
 
-    Private Async Function LookupNewIncomingTransactions(sameBlockchainCoins As List(Of CryptoCoin), startBlock As Decimal, lastBlockRead As ULong) As Task(Of ULong)
+    Private Async Function LookupNewIncomingTransactions(sameBlockchainCoins As List(Of CryptoCoin), startBlock As Decimal, lastBlockRead As ULong, skipWallets As HashSet(Of String)) As Task(Of ULong)
         If startBlock > lastBlockRead Then Return 0
         Dim endblock As ULong = 0
         Dim coin As CryptoCoin = sameBlockchainCoins.FirstOrDefault()
@@ -68,7 +69,7 @@ Public Class IncomingTransactionHandler
             coin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = bbCoin.CoinCode.ToLower)
         End If
         Dim groupIDs = New HashSet(Of Integer)(Wallets.Where(Function(x) sameBlockchainCoins.Select(Function(y) y.CoinCode.ToLower).Contains(If(bbCoin IsNot Nothing, x.bbCoinCode.ToLower, x.CoinCode.ToLower)) AndAlso (x.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse x.typeID = GlobalStaffing.eAccountType.StorageWallet)).Select(Function(y) y.appGroupID))
-        Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.groupID)).Select(Function(z) If(bbCoin IsNot Nothing, z.bbWallet, z.bankID)).ToList
+        Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False).Select(Function(z) If(bbCoin IsNot Nothing, z.bbWallet, z.bankID)).ToList
         Dim ethReplAddr As String = Nothing
         Dim refAddr As String = Nothing
 
@@ -236,7 +237,8 @@ Public Class IncomingTransactionHandler
 
                         If DS.Tables.Count > 1 Then  'notifications needed
                             Dim themeURL As String = DS.Tables(1).Rows(0)("url").ToString()
-                            Dim Sender As String = DS.Tables(1).Rows(0)("incomename")
+                            Dim Sender As String = DS.Tables(1).Rows(0)("incomename").ToString
+                            If Sender = "" Then Sender = "Unknown"
                             Try
                                 GlobalStaffing.Notifications.SendIncomeNotification(themeURL, CustomerID, Sender, FormatCurrency(fromAmountFiat))
                             Catch ex As Exception
@@ -252,17 +254,20 @@ Public Class IncomingTransactionHandler
             Else
                 'Return 0
             End If
-            Dim pLst As New List(Of SqlParameter)
-            pLst.Add(New SqlParameter("@id", CustomerID))
-            pLst.Add(New SqlParameter("@storageLastBlock", CLng(endblock)))
-            If sameBlockchainCoins(0).isEthBlockchain Then
-                pLst.Add(New SqlParameter("@blockchain", "ETH"))
-            ElseIf sameBlockchainCoins(0).isbbEthBlockchain Then
-                pLst.Add(New SqlParameter("@blockchain", "BBETH"))
-            ElseIf sameBlockchainCoins(0).isBtcBlockchain Then
-                pLst.Add(New SqlParameter("@blockchain", "BTC"))
+
+            If skipWallets.Count = 0 Then
+                Dim pLst As New List(Of SqlParameter)
+                pLst.Add(New SqlParameter("@id", CustomerID))
+                pLst.Add(New SqlParameter("@storageLastBlock", CLng(endblock)))
+                If sameBlockchainCoins(0).isEthBlockchain Then
+                    pLst.Add(New SqlParameter("@blockchain", "ETH"))
+                ElseIf sameBlockchainCoins(0).isbbEthBlockchain Then
+                    pLst.Add(New SqlParameter("@blockchain", "BBETH"))
+                ElseIf sameBlockchainCoins(0).isBtcBlockchain Then
+                    pLst.Add(New SqlParameter("@blockchain", "BTC"))
+                End If
+                Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pLst.ToArray()).ConfigureAwait(False)
             End If
-            Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pLst.ToArray()).ConfigureAwait(False)
             startBlock = endblock + 1
         End While
         Return endblock

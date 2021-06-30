@@ -95,14 +95,18 @@ Public Class Bitcoin
             fr = _RecommendedFeeRate("averageBTC")
         End If
         Dim fee = fr * 226D
-        Dim targetAmount = amount + fee
         Dim sortedList = list.OrderByDescending(Function(x) x.Amount)
-        Dim coin = sortedList.ElementAt(0)
-        If coin.Amount.ToDecimal(MoneyUnit.Satoshi) >= targetAmount Then
-            Return New Coin() {coin}
-        Else
-            Return list
-        End If
+        Dim coinList As New List(Of Coin)
+        For Each item In sortedList
+            coinList.Add(item)
+
+            Dim targetAmount = amount + fr * (100 * (coinList.Count) + 226D)
+
+            If coinList.Sum(Function(x) x.Amount.ToDecimal(MoneyUnit.Satoshi)) > targetAmount Then
+                Exit For
+            End If
+        Next
+        Return coinList
     End Function
 
     Public Shared Async Function EstimateFeeAsync(privateKey As String, toAddress As String, amount As Decimal, feeRate As String) As Task(Of BigInteger)
@@ -492,6 +496,7 @@ Public Class Bitcoin
         Dim tx = Await client.GetRawTransactionAsync(uint256.Parse(txID)).ConfigureAwait(False)
         Dim builder = Network.Main.CreateTransactionBuilder()
         Dim t As Transaction = Nothing
+        Dim needMoreFunds As Boolean
         Try
             Dim coins = tx.Inputs.Select(Function(c) GetCoinFromTxIn(client, c).GetAwaiter().GetResult).ToArray
             builder.AddCoins(coins)
@@ -505,8 +510,35 @@ Public Class Bitcoin
             builder.SendEstimatedFees(New FeeRate(newFeeRate))
             t = builder.BuildTransaction(True)
         Catch ex As Exception
-            Throw New Exception("Error while building transaction", ex)
+            If ex.Message.StartsWith("Not enough funds") Then
+                needMoreFunds = True
+            Else
+                Throw New Exception("Error while building transaction", ex)
+            End If
         End Try
+
+        If needMoreFunds Then
+            builder = Network.Main.CreateTransactionBuilder()
+
+            Dim List = (Await GetUtxoList(key.GetAddress(ScriptPubKeyType.Legacy).ToString, tx.GetVirtualSize * newFeeRate, "fastestBTC").ConfigureAwait(False)).ToList
+            If list.Count > 0 Then
+                Dim c As New Coin(tx, tx.Outputs.FirstOrDefault(Function(x) x.ScriptPubKey.GetDestinationAddress(Network.Main).Equals(key.GetAddress(ScriptPubKeyType.Legacy))))
+                List.Add(c)
+                builder.AddCoins(list)
+            Else
+                Throw New Exception("Not enough funds to adjust")
+            End If
+            builder.OptInRBF = True
+            builder.AddKeys(key)
+            builder.SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey)
+            builder.SendEstimatedFees(New FeeRate((tx.GetVirtualSize + 300) * newFeeRate / 300))
+
+            Try
+                t = builder.BuildTransaction(True, SigHash.All)
+            Catch ex As Exception
+                Throw New Exception("Error while building transaction", ex)
+            End Try
+        End If
 
         For Each x In t.Inputs
             x.Sequence = x.Sequence.Value + 1

@@ -199,7 +199,7 @@ Public Class Visitor
                 Return True
             ElseIf User IsNot Nothing AndAlso User.TwoFactorKeyID = "" Then
                 'dont require 2fa for startup account
-                If Customers IsNot Nothing Then
+                If Customers IsNot Nothing AndAlso Customers.Count > 0 Then
                     Try
                         If Customers.FirstOrDefault(Function(x)
                                                         If x Is Nothing Then

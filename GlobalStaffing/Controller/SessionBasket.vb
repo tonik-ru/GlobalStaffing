@@ -846,7 +846,7 @@ Public Class SessionBasket
 
         Dim W As Account = Nothing
         Dim Customer As Customer = Nothing
-        If Web.HttpContext.Current IsNot Nothing Then 'website
+        If Web.HttpContext.Current IsNot Nothing AndAlso CurrentVisitor() IsNot Nothing AndAlso CurrentVisitor.ActiveCustomer IsNot Nothing Then 'website
             Customer = CurrentVisitor.ActiveCustomer
             W = Customer.Accounts.FirstOrDefault(Function(x) x.Address.ToLower = WalletAddress.ToLower)
             If CoinCode = "" Then
@@ -3001,7 +3001,7 @@ Public Class SessionBasket
         End If
     End Function
 
-    Public Shared Function ProcessingState(R As DataRow, OutputText As Boolean, AllowAction As Boolean) As Object
+    Public Shared Function ProcessingState(R As DataRow, OutputText As Boolean, AllowCancel As Boolean) As Object
         Dim ID As Integer = R("id")
         Dim State As GlobalStaffingCrypto.ExchangeTaskState = Val(R("exchangeState").ToString)
         Dim confirmStatus As eTransactionStatus = Common.ConvertInteger(R("confirmStatus"))
@@ -3010,14 +3010,20 @@ Public Class SessionBasket
         Select Case confirmStatus
             Case eTransactionStatus.Complete, eTransactionStatus.Cancelled
                 finished = True
-                AllowAction = False
+                AllowCancel = False
+            Case eTransactionStatus.SentToDestination, eTransactionStatus.bbBurn, eTransactionStatus.Processing
+                AllowCancel = False
+            Case eTransactionStatus.Step6, eTransactionStatus.Step7
+                If R("toCoinCode").ToString.ToUpper <> "USDC" Then 'only USDC refunds accepted
+                    AllowCancel = False
+                End If
         End Select
 
         If CDate(R("createDate")) > Now Then
             If OutputText Then
-                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Scheduled") & " - " & Common.DateText(CDate(R("createDate")), 2) & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"
+                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Scheduled") & " - " & Common.DateText(CDate(R("createDate")), 2) & "</span>" & If(AllowCancel, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"
             Else
-                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Scheduled") & " - " & Common.DateText(CDate(R("createDate")), 2) & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"}
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Scheduled") & " - " & Common.DateText(CDate(R("createDate")), 2) & "</span>" & If(AllowCancel, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"}
             End If
         ElseIf Common.ConvertInteger(R("cancelBy")) > 0 AndAlso Not finished Then
             If OutputText Then
@@ -3030,7 +3036,7 @@ Public Class SessionBasket
                                      OrElse confirmStatus = eTransactionStatus.Step6 _
                                       OrElse confirmStatus = eTransactionStatus.Step7 _
                                       OrElse confirmStatus = eTransactionStatus.SentToDestination _
-                                      OrElse (confirmStatus = eTransactionStatus.Pending AndAlso val(R("exchangeState").ToString) > 10)) AndAlso R("exchangeState").ToString <> "" Then 'processing
+                                      OrElse (confirmStatus = eTransactionStatus.Pending AndAlso Val(R("exchangeState").ToString) > 10)) AndAlso R("exchangeState").ToString <> "" Then 'processing
             Dim output As DataItem
 
             Select Case State
@@ -3082,27 +3088,27 @@ Public Class SessionBasket
             End If
         ElseIf confirmStatus = eTransactionStatus.AdminConfirmation Then
             If OutputText Then
-                Return "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Waiting Admin Confirmation") & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"
+                Return "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Waiting Admin Confirmation") & "</span>" & If(AllowCancel, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"
             Else
-                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Waiting Admin Confirmation") & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"}
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Waiting Admin Confirmation") & "</span>" & If(AllowCancel, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"}
             End If
         ElseIf confirmStatus = eTransactionStatus.Pending AndAlso R("gasStatus") <> eTransactionStatus.Complete Then
             If OutputText Then
-                Return "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "refillingGas") & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"
+                Return "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "refillingGas") & "</span>" & If(AllowCancel, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"
             Else
-                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "refillingGas") & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"}
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "refillingGas") & "</span>" & If(AllowCancel, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"}
             End If
         ElseIf confirmStatus = eTransactionStatus.Pending AndAlso R("feeStatus") <> eTransactionStatus.Complete Then
             If OutputText Then
-                Return "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "refillingEscrow") & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"
+                Return "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "refillingEscrow") & "</span>" & If(AllowCancel, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"
             Else
-                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "refillingEscrow") & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"}
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "refillingEscrow") & "</span>" & If(AllowCancel, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"}
             End If
         Else
             If OutputText Then
-                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value) & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"
+                Return "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value) & "</span>" & If(AllowCancel, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"
             Else
-                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value) & "</span>" & If(AllowAction, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"}
+                Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 dib t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value) & "</span>" & If(AllowCancel, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"}
             End If
         End If
     End Function

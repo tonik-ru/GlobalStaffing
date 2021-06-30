@@ -707,6 +707,14 @@ Public Class siteTransactions
                         End If
 
                         '"                <td Class=""d-none d-lg-table-cell nowrap"">T: " & FormatCurrency(Val(R("networkFee").ToString)) & "<br/>E: " & FormatCurrency(Math.Floor(Val(R("exchangeFee").ToString) / 100 * Val(R("subTotal").ToString) * 100) / 100) & "</td>" &
+                        Dim transactionDetails As String = ""
+                        If R("txID").ToString <> "" Then
+                            If R("txID").ToString.StartsWith("Internal transfer") Then
+                                transactionDetails = "javascript:void(alert('Internal Reserve Transaction. No details available'))"
+                            Else
+                                transactionDetails = If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"
+                            End If
+                        End If
 
                         Dim HasPublicInvoice As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice
                         Dim dataID As String = If(confirmStatus <> eTransactionStatus.Complete AndAlso confirmStatus <> eTransactionStatus.Cancelled, "data-id='" & R("id") & "'", "")
@@ -732,7 +740,7 @@ Public Class siteTransactions
                         If(U.AllowInvoices AndAlso HasPublicInvoice, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(3," & Val(R("externalSalesInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Sales Invoice") & "</a>", "") &
                         If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(4," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Internal Invoice") & "</a>", "") &
                         "                            <hr/>" &
-                        If(R("txID").ToString <> "", "<a class='gs_cm_item' href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Transaction Details") & "</a>", "") &
+                        "<a class='gs_cm_item' href = """ & transactionDetails & """>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transaction Details") & "</a>" &
                         "                            <a class='gs_cm_item' href = '" & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("fromWallet") & "' target='_blank'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Source Wallet") & "</a>" &
                         If((R("toCoinCode").ToString = "BTC" OrElse R("toCoinCode").ToString = "ETH") AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False AndAlso R("toWallet").ToString.StartsWith("accID:") = False, " <a class='gs_cm_item' href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Destination Wallet") & "</a>", "") &
                         If(openSendWyre <> "", "     <a class='gs_cm_item' href = ""javascript:void(0)"" onclick='transferStatus(""" & openSendWyre & """, " & R("ID") & ", this)'>SendWyre " & LabelMgr.GetText(LabelMgr.eType.Label, "Status") & "</a>", "") &
