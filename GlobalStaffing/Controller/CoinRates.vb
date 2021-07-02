@@ -100,14 +100,14 @@ Public Class CoinRates
 
         Dim R As CoinRates
         Dim reverse As Boolean = False
-        If FromCurrency = "USDT" Then
+        If FromCurrency.ToUpper = "USDT" Then
             reverse = True
             FromCurrency = ToCurrency
             ToCurrency = "USDT"
         End If
 
         Try
-            R = output(FromCurrency & ToCurrency)
+            R = output(FromCurrency.ToUpper & ToCurrency.ToUpper)
         Catch ex As Exception
             Throw New Exception("Rates not found for: " & FromCurrency & ToCurrency)
         End Try
@@ -255,8 +255,8 @@ Public Class CoinRates
         If toCoinCode.ToLower = "bbusdc" Then toCoinCode = "USDC"
         If toCoinCode.ToLower = "bbusdt" Then toCoinCode = "USDT"
 
-        If fromCoinCode.ToLower = "usd" Then fromCoinCode = "usdc"
-        If toCoinCode.ToLower = "usd" Then toCoinCode = "usdc"
+        If fromCoinCode.ToLower = "usd" Then fromCoinCode = "USDC"
+        If toCoinCode.ToLower = "usd" Then toCoinCode = "USDC"
 
         If fromCoinCode.ToLower = toCoinCode.ToLower Then Return fromAmount
 
