@@ -29,7 +29,7 @@
 
                     rate.Key = "USDTUSDC"
                     rate.Rate = value
-                    Rate.ExpirationTime = Stopwatch.GetTimestamp() + Stopwatch.Frequency * 91 ' rate expires in 91 second
+                    rate.ExpirationTime = Now.AddMinutes(5) ' Stopwatch.GetTimestamp() + Stopwatch.Frequency * 91 ' rate expires in 91 second
 
                     Response.Write(value)
                     Response.Flush()

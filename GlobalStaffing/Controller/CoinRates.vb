@@ -12,7 +12,7 @@ Public Class CoinRates
 
     Public Property Key As String
     Public Property Rate As Decimal
-    Public Property ExpirationTime As Long
+    Public Property ExpirationTime As DateTime
 
     Shared Sub New()
         Dim reader As New AppSettingsReader()
@@ -22,10 +22,100 @@ Public Class CoinRates
     Public Overrides Function ToString() As String
         Return Key & "-" & Rate
     End Function
-    Public Shared Function GetRateCoinMarketCap(FromCurrency As String, ToCurrency As String) As Decimal
-        Return GetRateCoinMarketCapAsync(FromCurrency, ToCurrency).GetAwaiter().GetResult()
+
+    Public Shared Async Function RefreshRatesAsync() As Task(Of Dictionary(Of String, CoinRates))
+        Dim output As New Dictionary(Of String, CoinRates)
+
+        Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
+        Dim key As String = "CoinRates"
+        Dim doPoll As Boolean = False
+        Try
+            cache.Insert("lock-" & key, sharedLock, New CreatePolicy(1), False, False)
+
+            Dim oldprot = Net.ServicePointManager.SecurityProtocol
+            Try
+                Using client = New Net.WebClient()
+                    Dim url As String = "https://api.binance.com/api/v1/ticker/allBookTickers"
+
+                    Dim lookup = client.DownloadStringTaskAsync(url)
+                    Dim delay = Task.Delay(30000)
+
+                    If Await Task.WhenAny(delay, lookup).ConfigureAwait(False) Is delay Then
+                        Throw New System.TimeoutException("Timeout")
+                    End If
+                    Dim strResp = lookup.Result
+                    Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(strResp)
+                    If jo IsNot Nothing Then
+                        For Each item In jo
+                            output.Add(item("symbol").value, New CoinRates With {.Key = item("symbol").value,
+                                                                             .Rate = (Val(item("bidPrice").value) + Val(item("askPrice").value)) / 2,
+                                                                             .ExpirationTime = Now.AddMinutes(5)})
+                        Next
+                    End If
+                End Using
+
+                cache.Insert(key, output, New CreatePolicy(5, True), True, False)
+
+            Catch ex As Exception
+                Throw New Exception("Populate Cache Error", ex)
+            Finally
+                cache.Remove("lock-" & key)
+                Net.ServicePointManager.SecurityProtocol = oldprot
+            End Try
+
+        Catch ex As Soss.Client.ObjectExistsException
+            doPoll = True
+        Catch ex As Exception
+            Throw New Exception("Error getting RefreshRatesAsync", ex)
+        End Try
+        If doPoll Then output = TryCast(Await SessionBasket.PollForCachedObjAsync(key), Dictionary(Of String, CoinRates))
+
+        Return output
     End Function
 
+    Public Shared Function GetRateCoinMarketCap(FromCurrency As String, ToCurrency As String) As Decimal
+        'Return GetRateCoinMarketCapAsync(FromCurrency, ToCurrency).GetAwaiter().GetResult()
+        Dim output As Dictionary(Of String, CoinRates) = Nothing
+
+        If Web.HttpContext.Current IsNot Nothing Then
+            output = CType(Web.HttpContext.Current.Items("_CoinRates"), Dictionary(Of String, CoinRates))
+        End If
+
+        If output Is Nothing Then
+            Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
+            Dim key As String = "CoinRates"
+            output = TryCast(cache.Retrieve(key, False), Dictionary(Of String, CoinRates))  'loaded in GasPriceHandler
+
+            If output Is Nothing Then
+                output = RefreshRatesAsync.GetAwaiter.GetResult()
+            End If
+            If output Is Nothing Then
+                Throw New Exception("Rates not available at this time")
+            End If
+
+            If Web.HttpContext.Current IsNot Nothing Then
+                Web.HttpContext.Current.Items("_CoinRates") = output
+            End If
+        End If
+
+        Dim R As CoinRates
+        Dim reverse As Boolean = False
+        If FromCurrency = "USDT" Then
+            reverse = True
+            FromCurrency = ToCurrency
+            ToCurrency = "USDT"
+        End If
+
+        R = output(FromCurrency & ToCurrency)
+        If reverse Then
+            Return 1 / R.Rate
+        Else
+            Return R.Rate
+        End If
+
+    End Function
+
+    <Obsolete("not used anymore", True)>
     Public Shared Async Function GetRateCoinMarketCapAsync(FromCurrency As String, ToCurrency As String) As Threading.Tasks.Task(Of Decimal)
         Dim oldprot = Net.ServicePointManager.SecurityProtocol
         Dim we As Net.WebException = Nothing
@@ -33,8 +123,9 @@ Public Class CoinRates
             Dim Key As String = FromCurrency.ToUpper & "/" & ToCurrency.ToUpper
             Dim rate As CoinRates = Nothing
             Dim C = Soss.Client.CacheFactory.GetCache(SessionBasket.CacheName)
+
             rate = CType(C.Retrieve("Rate_" & Key, False), CoinRates)
-            If rate IsNot Nothing AndAlso rate.ExpirationTime > Stopwatch.GetTimestamp() Then
+            If rate IsNot Nothing Then 'AndAlso rate.ExpirationTime > Stopwatch.GetTimestamp() Then
                 Return rate.Rate
             End If
 
@@ -78,7 +169,7 @@ Public Class CoinRates
 
                             rate.Key = Key
                             rate.Rate = value
-                            rate.ExpirationTime = Stopwatch.GetTimestamp() + Stopwatch.Frequency * 91 ' rate expires in 91 second
+                            'rate.ExpirationTime = Stopwatch.GetTimestamp() + Stopwatch.Frequency * 91 ' rate expires in 91 second
                             C.Insert("Rate_" & Key, rate, New CreatePolicy(2, True), True, False)
                             C.Insert("RateBackup_" & Key, rate, New CreatePolicy(5, True), True, False)
                         End If
@@ -176,10 +267,10 @@ Public Class CoinRates
                     'BTCUSDT
                     'BTCGBP
                     'BTCEUR
-                    rate = Await GetRateCoinMarketCapAsync(fromCoinCode, toCoinCode).ConfigureAwait(False)
+                    rate = GetRateCoinMarketCap(fromCoinCode, toCoinCode) ' Await GetRateCoinMarketCapAsync(fromCoinCode, toCoinCode).ConfigureAwait(False)
                 Else
                     'BTCETH
-                    rate = 1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
+                    rate = 1D / GetRateCoinMarketCap(toCoinCode, fromCoinCode) 'Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
                 End If
             Case "eth"
                 'ETHBTC
@@ -187,35 +278,37 @@ Public Class CoinRates
                 'ETHUSDT
                 'ETHGBP
                 'ETHEUR
-                rate = Await GetRateCoinMarketCapAsync(fromCoinCode, toCoinCode).ConfigureAwait(False)
+                rate = GetRateCoinMarketCap(fromCoinCode, toCoinCode) 'Await GetRateCoinMarketCapAsync(fromCoinCode, toCoinCode).ConfigureAwait(False)
             Case "usdc"
                 If toCoinCode.ToLower = "usdt" Then
                     'USDCUSDT
-                    rate = Await GetRateCoinMarketCapAsync(fromCoinCode, toCoinCode).ConfigureAwait(False)
+                    rate = GetRateCoinMarketCap(fromCoinCode, toCoinCode) 'Await GetRateCoinMarketCapAsync(fromCoinCode, toCoinCode).ConfigureAwait(False)
                 Else
                     If toCoinCode.ToLower = "btc" OrElse toCoinCode.ToLower = "eth" Then
                         'USDCBTC
                         'USDCETH
-                        rate = 1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
+                        rate = 1D / GetRateCoinMarketCap(toCoinCode, fromCoinCode) '1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
                     ElseIf toCoinCode.ToLower = "gbp" OrElse toCoinCode.ToLower = "eur" Then
                         'USDCGBP
                         'USDCEUR
-                        rate = Await GetRateCoinMarketCapAsync("ETH", toCoinCode).ConfigureAwait(False) / Await GetRateCoinMarketCapAsync("ETH", fromCoinCode).ConfigureAwait(False)
+                        rate = GetRateCoinMarketCap("ETH", toCoinCode) / GetRateCoinMarketCap("ETH", fromCoinCode)
+                        'rate = Await GetRateCoinMarketCapAsync("ETH", toCoinCode).ConfigureAwait(False) / Await GetRateCoinMarketCapAsync("ETH", fromCoinCode).ConfigureAwait(False)
                     End If
                 End If
             Case "usdt"
                 If toCoinCode.ToLower = "usdc" Then
                     'USDTUSDC
-                    rate = 1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
+                    rate = 1D / GetRateCoinMarketCap(toCoinCode, fromCoinCode) '1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
                 Else
                     If toCoinCode.ToLower = "btc" OrElse toCoinCode.ToLower = "eth" Then
                         'USDTBTC
                         'USDTETH
-                        rate = 1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
+                        rate = 1D / GetRateCoinMarketCap(toCoinCode, fromCoinCode) '1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
                     ElseIf toCoinCode.ToLower = "gbp" OrElse toCoinCode.ToLower = "eur" Then
                         'USDTGBP
                         'USDTEUR
-                        rate = Await GetRateCoinMarketCapAsync("ETH", toCoinCode).ConfigureAwait(False) / Await GetRateCoinMarketCapAsync("ETH", fromCoinCode).ConfigureAwait(False)
+                        rate = GetRateCoinMarketCap("ETH", toCoinCode) / GetRateCoinMarketCap("ETH", fromCoinCode)
+                        'rate = Await GetRateCoinMarketCapAsync("ETH", toCoinCode).ConfigureAwait(False) / Await GetRateCoinMarketCapAsync("ETH", fromCoinCode).ConfigureAwait(False)
                     End If
                 End If
             Case "gbp", "eth"
@@ -224,7 +317,7 @@ Public Class CoinRates
                     'GBPETH
                     'EURBTC
                     'EURETH
-                    rate = 1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
+                    rate = 1D / GetRateCoinMarketCap(toCoinCode, fromCoinCode) '1D / Await GetRateCoinMarketCapAsync(toCoinCode, fromCoinCode).ConfigureAwait(False)
                 Else
                     'GBPUSDC
                     'GBPUSDT
@@ -232,7 +325,8 @@ Public Class CoinRates
                     'EURUSDC
                     'EURUSDT
                     'EURGBP
-                    rate = Await GetRateCoinMarketCapAsync("ETH", toCoinCode).ConfigureAwait(False) / Await GetRateCoinMarketCapAsync("ETH", fromCoinCode).ConfigureAwait(False)
+                    rate = GetRateCoinMarketCap("ETH", toCoinCode) / GetRateCoinMarketCap("ETH", fromCoinCode)
+                    'rate = Await GetRateCoinMarketCapAsync("ETH", toCoinCode).ConfigureAwait(False) / Await GetRateCoinMarketCapAsync("ETH", fromCoinCode).ConfigureAwait(False)
                 End If
         End Select
 

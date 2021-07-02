@@ -12,6 +12,8 @@ Public Class GasPriceHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
+            Await GlobalStaffing.CoinRates.RefreshRatesAsync.ConfigureAwait(False)
+
             Await GlobalStaffing.GasMgr.RefreshGasPriceAsync().ConfigureAwait(False)
 
             GasPriceReady = True
