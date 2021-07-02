@@ -2936,7 +2936,7 @@ Public Class SessionBasket
                 output.Add(Customer.TotalFee(Customer.eFee.Anonymous, spent, fiatGrossAmount))
             ElseIf CardFill Then
                 output.Add(Customer.TotalFee(Customer.eFee.Card, spent, fiatGrossAmount))
-            ElseIf WithdrawExchange <> ExchangeService.Exchange.Coinbase AndAlso WithdrawExchange <> ExchangeService.Exchange.SendWyre Then
+            ElseIf WithdrawExchange <> ExchangeService.Exchange.None AndAlso WithdrawExchange <> ExchangeService.Exchange.Coinbase AndAlso WithdrawExchange <> ExchangeService.Exchange.SendWyre Then
                 output.Add(Customer.TotalFee(Customer.eFee.Exchange, spent, fiatGrossAmount))
             End If
 

@@ -106,7 +106,12 @@ Public Class CoinRates
             ToCurrency = "USDT"
         End If
 
-        R = output(FromCurrency & ToCurrency)
+        Try
+            R = output(FromCurrency & ToCurrency)
+        Catch ex As Exception
+            Throw New Exception("Rates not found for: " & FromCurrency & ToCurrency)
+        End Try
+
         If reverse Then
             Return 1 / R.Rate
         Else
