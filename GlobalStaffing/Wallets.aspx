@@ -20,6 +20,25 @@
             popIt("message", "", 550, lblRefer, RefererFriend);
         }
 
+        function showBBWalletPopup() {
+                loading ? loading.classList.add("visible") : void 0;
+                var content = '<p class="m0">Blockchain Bank is powered by its own Blockchain to allow instant transactions with minimal gas fees. When you deposit coins into your wallet, they will be wrapped into our blockchain and called BB-BTC, BB-ETH, BB-USDC, or BB-USDT. The coins are minted when deposits are made and burned when coins are withdrawn. Your actual unwrapped coins are safe in our encrypted reserve wallets and will be instantly available when you are ready to withdraw them.</p>';
+
+                overlayBox.setup({
+                    content: content,
+                    width: 480,
+                    padding: '15px',
+                    mobileSleek: true,
+                    hideX: false,
+                    onOpen: function () {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        overlayBox.setsize();
+                    }
+                });
+
+                return false
+        }
+
         function prepareFundCard(x, id) {
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
