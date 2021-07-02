@@ -1767,6 +1767,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .mcolumns-count3 { column-count: 3; -webkit-column-count: 3; }
 
     .gsContextMenu:after { background: url("/Content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; }
+    .mBarContextMenuBtn .gsContextMenu:after { background: none; }
     .OverlayBox .gsContextMenu:after { background: url("/Content/icons/close.svg") center center no-repeat; background-size: 12px 12px; }
 
     /* shadows */
