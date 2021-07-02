@@ -102,7 +102,7 @@
                                 <div class="col col-12 col-md-4 mb-3 dmb0">
                                     <label for="" class="muted t-6 db"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Monthly") %>:</label>
                                     <div class="modCheckBox mt-1_5">
-                                        <input type="checkbox" ID="chkMonthly" name="chkMonthly" />
+                                        <input type="checkbox" ID="chkMonthly" checked name="chkMonthly" />
                                         <label for="chkMonthly"></label>
                                     </div>
                                 </div>
