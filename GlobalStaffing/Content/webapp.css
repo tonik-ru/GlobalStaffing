@@ -1860,7 +1860,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     #users-page .Settings_content table td {padding: 8px 12px;}
     .mBarContextMenuBtn .gs_cmw {text-align: left;}
     .mBarContextMenuBtn .gs_cmw .gs_cm_item {padding-left: 45px; font-size: 15px; font-weight: 600; line-height: 15px;}
-    .mBarContextMenuBtn .gs_cmw .gs_cm_item svg {height: 20px; margin-right: 10px;}
+    .mBarContextMenuBtn .gs_cmw .gs_cm_item svg {height: 30px; margin-right: 10px;}
     .mBarContextMenuBtn .gs_cmw .gs_cm_item svg:not(.icon-payees):not(.icon-wallet) {fill: #1c60d6;}
     
     /* DATA CARDS */
@@ -2114,7 +2114,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
    .mBar_i > span:last-child { padding-right:30px;}
    .mBar_i > span svg { width: 20px; }
    .mBar_i > span svg.icon-transfer-1 {width: 50px;fill: #1c60d6;}
-   .mBar_i > span.active svg { fill: var(--color-primary); }
+   .mBar_i > span .active svg { width: 30px;}
    .mBarContextMenuBtn {width: 74px; height: 74px; border-radius: 50%; border: 2px solid #FFF;}
    .mBarContextMenuBtn > div {width: 64px; height: 64px; border-radius: 50%; background-color: #FFF;}
 
