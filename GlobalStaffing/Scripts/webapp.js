@@ -1284,7 +1284,7 @@ function ajaxErrorMulti(data, scroll) {
                 text = errorData.toString();
             } 
         }
-        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>" + langdict.ge_Oops +"</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
         if (isPopup) {
             errorBox.style.display = 'block';
             if (isOverlaybox) {
