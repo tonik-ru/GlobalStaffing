@@ -103,7 +103,7 @@ Public Class siteDepositSchedule
         Else
             lastCheck = "--"
         End If
-        If Val(R("transferAmount").ToString) = 0 AndAlso Val(R("transferAmount")) = 0 Then
+        If Val(R("transferAmount").ToString) = 0 Then
             lastRun = LabelMgr.GetText(LabelMgr.eType.Label, "Not Active - Amount needed") & "<br/><a href='javascript:void(0)' onclick='showSingleTransfer(" & R("id") & ")'>" & LabelMgr.GetText(LabelMgr.eType.Label, "One time Transfer") & "</a>"
         ElseIf R("lastError").ToString <> "" Then
             lastRun &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
