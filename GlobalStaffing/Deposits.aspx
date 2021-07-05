@@ -148,7 +148,8 @@
         function assignActionBtn(type) {
             let fakeBtn = x0("[data-temporary]");
             if (fakeBtn) { fakeBtn.remove(); }
-
+            let ttl = x0(".content_title");
+            ttl.classList.add("mdn");
             if (type == null || type == "") {
                 let btnDepMain = x0("#btnDepositMain");
                 if (btnDepMain) {
@@ -164,10 +165,11 @@
             if (type == 1) {
                 let oBtn = x0(".content_title a");
                 let ttl = x0(".content_title");
+                ttl.classList.remove("mdn");
                 if (oBtn) {
                     oBtn.parentNode.removeChild(oBtn);
                 }
-                actionBtn = '<a href="javascript:void(0)" id="btnDepositMain" onclick="requestWyreDep();" data-title="' + langdict.gl_reqWyreDeposit + '" class="btn btn-primary btn-wide btn-glow btn-lg"><span>' + langdict.gl_reqWyreDeposit + '</span></a>';
+                actionBtn = '<a href="javascript:void(0)" id="btnDepositMain" onclick="requestWyreDep();" data-title="' + langdict.gl_reqWyreDeposit + '" class="btn btn-primary btn-wide btn-glow btn-lg"><svg class="icon-add-plus ddn tdn"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">' + langdict.gl_reqWyreDeposit + '</span></a>';
                 ttl.insertAdjacentHTML('beforeend', actionBtn);
                 //ttl.querySelector("h2").innerHTML = langdict.gl_ManageAccounts;
             }

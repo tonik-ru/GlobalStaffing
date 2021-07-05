@@ -8,12 +8,12 @@
 
          <div class="page_top_wTabs">
             <div class="container">
-                <div class="content_title wBtn">
+                <div class="content_title wBtn mdn">
                     <h2><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recurring Deposits") %></h2>
                 </div>
                 <div class="switch_tabs w100">
-                    <a class="switch_tab <%=If(hTabActive.Value = "Transfers", "active", "")%>" data-id="sw_Transfers" href="javascript:void(search(2))"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Activity") %></a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "Deposits", "active", "")%>" data-id="sw_Deposits" href="javascript:void(search(1))"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Deposits") %></a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Transfers", "active", "")%>" data-id="sw_Transfers" data-switchrun="search(2)"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Activity") %></a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Deposits", "active", "")%>" data-id="sw_Deposits" data-switchrun="search(1)"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Deposits") %></a>
                 </div>
             </div>
         </div>
@@ -103,25 +103,15 @@
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         var errorBox = document.querySelector(".divError");
-                        var errorData = data;
+                        const { Message } = data.responseJSON
                         if (errorBox) {
-                        var text = "";
-                        for (let i = 0; i < errorData.length; i++) {
-                            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                            var eID = errorData[i].ID;
-                            if (eID != null && eID != "critical") {
-                                console.log(eID)
-                                if (document.getElementsByName(eID)[0]) {
-                                    document.getElementsByName(eID)[0].classList.add("error");
-                                }
+                            var text = Message;
+                            if (errorBox.querySelector(".alert")) {
+                                errorBox.querySelector(".alert").remove();
                             }
+                            var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                            $(errorBox).prepend(contentEr)
                         }
-                        if (errorBox.querySelector(".alert")) {
-                            errorBox.querySelector(".alert").remove();
-                        }
-                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-                        $(errorBox).prepend(contentEr)
-                    }
                     }
                 });
             });
