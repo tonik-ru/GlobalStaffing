@@ -6086,6 +6086,11 @@ function gasHeat(coinCode) {
 
         let chartH = 400;
         let bodyContent = "<div id='heatmap' style='min-height:" + chartH + "px' ></div>";
+        
+        let chartOptions = { title: d.title, height: chartH };
+        if (!isMobile) {
+            chartOptions.width = 700;
+        }
 
         content = "<div class='editModuleBody'><h2 class='mSleek_title'>Average Transaction Price</h2>" + bodyContent + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
         overlayBox.setup({
@@ -6125,7 +6130,7 @@ function gasHeat(coinCode) {
                         }
                     };
                     const options = {
-                        chart: { title: d.title, width: 700, height: chartH },
+                        chart: chartOptions,
                         xAxis: {
                             title: 'Hour',
                         },
