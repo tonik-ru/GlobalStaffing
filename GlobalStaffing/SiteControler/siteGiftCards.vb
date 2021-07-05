@@ -485,6 +485,7 @@ Public Class siteGiftCards
         output.Add("CoinTo", CoinTo.CoinCode)
         output.Add("CoinCurrency", CoinCurrency.CoinCode)
         output.Add("maxCoinCurrency", 0)
+        output.Add("totalCoinCurrency", 0)
         output.Add("feeType", CInt(fees.Type))
 
         Dim js As New Script.Serialization.JavaScriptSerializer()

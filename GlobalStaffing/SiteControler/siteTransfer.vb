@@ -1197,9 +1197,16 @@ Public Class siteTransfer
 
             Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
             Dim balance As Decimal = item.availableCoin
+            Dim usdcBalanceReserved As Decimal = 0
+            Dim balanceReserved As Decimal = 0
+            If WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC" Then
+                usdcBalanceReserved = GasMgr.NetworkFee(WalletFrom.CoinCode, eTransferSpeed.Immediate) * 1.2
+                balanceReserved = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdcBalanceReserved).GetAwaiter.GetResult())
+            End If
             If String.Compare(WalletFrom.CoinCode, CoinCurrency.CoinCode, True) = 0 Then
                 Dim multiplier = Math.Pow(10, CoinCurrency.RoundingDigits)
-                output.Add("maxCoinCurrency", Math.Floor(balance * multiplier) / multiplier)
+                output.Add("maxCoinCurrency", Math.Floor((balance - balanceReserved) * multiplier) / multiplier)
+                output.Add("totalCoinCurrency", Math.Floor(balance * multiplier) / multiplier)
             Else
                 Dim usdAmount As Decimal
                 If WalletFrom.CoinCode = "USDC" Then
@@ -1208,6 +1215,12 @@ Public Class siteTransfer
                     usdAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, "USDC", balance).GetAwaiter.GetResult())
                 End If
                 output.Add("maxCoinCurrency", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdAmount).GetAwaiter.GetResult()), CoinCurrency.RoundingDigits))
+                If WalletFrom.CoinCode = "USDC" Then
+                    usdAmount = balance - balanceReserved
+                Else
+                    usdAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, "USDC", balance - balanceReserved).GetAwaiter.GetResult())
+                End If
+                output.Add("totalCoinCurrency", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdAmount).GetAwaiter.GetResult()), CoinCurrency.RoundingDigits))
             End If
 
 
