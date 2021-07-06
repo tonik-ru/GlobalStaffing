@@ -5360,6 +5360,9 @@ function tcPopulate(data) {
     let el_hFeeType = "";
     let el_hNetwork = "";
     let el_hPrefill = "";
+    let el_cboSpeed = "";
+    let context_cboSpeed = "";
+    let context_hGuarantee = "";
 
     if (isPopup) {
         el_fromID = x0(".OverlayBox #fromID");
@@ -5375,6 +5378,9 @@ function tcPopulate(data) {
         AMOUNT = x0(".OverlayBox #txtAmount");
         el_hNetwork = x0(".OverlayBox #hNetwork"); 
         el_error = x0(".OverlayBox .popupError");
+        el_cboSpeed = x0(".OverlayBox #cboSpeed");
+        context_cboSpeed = x0(".OverlayBox .gsContextMenu[data-update='cboSpeed']");
+        context_hGuarantee = x0(".OverlayBox .gsContextMenu[data-update='hGuarantee']");
     } else {
         el_fromID = x0(".pageWrap #fromID");
         el_toID = x0(".pageWrap #toID");
@@ -5388,6 +5394,9 @@ function tcPopulate(data) {
         el_hPrefill = x0(".pageWrap #hPrefill");
         AMOUNT = x0(".pageWrap .txtAmountInvoice");
         el_error = x0(".pageWrap .divError");
+        el_cboSpeed = x0(".pageWrap #cboSpeed");
+        context_cboSpeed = x0(".pageWrap .gsContextMenu[data-update='cboSpeed']");
+        context_hGuarantee = x0(".pageWrap .gsContextMenu[data-update='hGuarantee']");
     }
 
     if (el_cboCurrency) {
@@ -5507,11 +5516,27 @@ function tcPopulate(data) {
             <p class="text-center fs90 mb0">Please note that by dusting there is no reserved fees and your transaction might need some time to complete.</p>
         </div>`;
         el_transfers_summary.insertAdjacentHTML('afterend', dustWarning);
+        if (el_cboSpeed) {
+            el_cboSpeed.value = "10";
+            updateContextMenu(el_cboSpeed, "10");
+        }
+        if (context_cboSpeed)
+            context_cboSpeed.classList.add("disabled");
+        if (context_hGuarantee)
+            context_hGuarantee.classList.add("disabled");
     } else {
         el_transfers_summary.classList.remove("dn-i");
         let dustWarBox = x0(".dustWarning");
         if (dustWarBox)
             dustWarBox.remove();
+        if (el_cboSpeed) {
+            el_cboSpeed.value = "3";
+            updateContextMenu(el_cboSpeed, "3");
+        }
+        if (context_cboSpeed)
+            context_cboSpeed.classList.remove("disabled");
+        if (context_hGuarantee)
+            context_hGuarantee.classList.remove("disabled");
     }
 
     let el_appContent = x0(".app_pop_content");
