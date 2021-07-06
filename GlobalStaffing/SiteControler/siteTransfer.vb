@@ -744,7 +744,7 @@ Public Class siteTransfer
                 Dim convertedAmount As Decimal
 
 
-                If prefill > 0 Then
+                If prefill > 0 AndAlso prefill < 100 Then
                     convertedAmount = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode).availableCoin
 
                     If WalletFrom Is SessionBasket.Visitor.ActiveCustomer.EntryWallet AndAlso sendWyreWithdraw = False Then
@@ -791,6 +791,8 @@ Public Class siteTransfer
 
                     convertedAmount = convertedAmount * prefill / 100
                     fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, ActiveCustomer.fiatCode, convertedAmount).GetAwaiter.GetResult())
+                ElseIf prefill = 100 Then
+                    convertedAmount = -100
                 Else
                     If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
                         convertedAmount = enteredAmount

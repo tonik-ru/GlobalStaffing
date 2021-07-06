@@ -1258,7 +1258,7 @@ Public Class siteWallets
             If CoinCurrency.isFiat = False AndAlso (Direction = eTransferDirection.Sending OrElse Gurantee OrElse feeType = eFeeType.GlossBased) Then
                 Dim convertedAmount As Decimal
 
-                If prefill > 0 Then
+                If prefill > 0 AndAlso prefill < 100 Then
                     convertedAmount = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode).availableCoin
 
                     If WalletFrom Is SessionBasket.Visitor.ActiveCustomer.EntryWallet AndAlso sendWyreWithdraw = False Then
@@ -1304,6 +1304,8 @@ Public Class siteWallets
 
                     convertedAmount = convertedAmount * prefill / 100
                     fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, convertedAmount).GetAwaiter.GetResult())
+                ElseIf prefill = 100 Then
+                    convertedAmount = -100
                 Else
                     If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
                         convertedAmount = amount
