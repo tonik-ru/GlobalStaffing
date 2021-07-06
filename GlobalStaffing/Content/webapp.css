@@ -15,6 +15,7 @@ body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 .dtc { display: table-cell; }
 .di { display: inline; }
 .dib { display: inline-block; }
+.dib-i { display: inline-block !important; }
 .df { display: -webkit-box; display: flex; }
 .df-i { display: -webkit-box !important; display: flex !important; }
 .dif { display: inline-flex; }

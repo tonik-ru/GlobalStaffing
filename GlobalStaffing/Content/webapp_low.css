@@ -572,6 +572,11 @@ body.tablet .OverlayBoxWrapper.addingBank, body.mobile .OverlayBoxWrapper.adding
 .transfers_divide { width: 1px; height: 100%; top: 0; left: 50%; background: #eaedef; }
 .transfers_divide:after { content: ""; width: 24px; height: 24px; border-radius: 50%; z-index: 2; background: url(/Content/icons/arrow-point-right.svg) center center no-repeat #dee3e6; background-size: 12px 12px; position: absolute; top: calc(50% - 12px); left: -12px; }
 
+.caseDust { display: none; }
+.dustWarning { background: #F6F8F9; padding: 20px; }
+.dustWarning svg { width: 24px; height: 24px; margin-bottom: 7px; }
+.dustWarning h5 { font-size:16px; line-height:16px; font-weight:500; margin-bottom:7px; }
+
 .feesTipBtn { top: calc(100% + -11px); left: 50%; transform: translateX(-50%); }
 .feesTipBtn:before {position:absolute; content:""; display: block; top: -5px; left: calc(50% - 3px); border-bottom: 5px solid var(--color-success); border-left: 5px solid transparent; border-right: 5px solid transparent; height: 0; width: 0; }
 

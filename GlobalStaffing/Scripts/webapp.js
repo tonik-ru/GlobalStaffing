@@ -4354,8 +4354,6 @@ var processAction = {
                 }
             }
 
-            debugger
-
             $.ajax({
                 type: "POST",
                 url: "/api/Site/" + processActionSettings.action,
@@ -4859,11 +4857,28 @@ var transfersCalculate = {
                     let fIDV = el_fromID.value;
                     let aToID = el_toID.value;
                     if (aToID == "") { aToID = fIDV; }
+                    let vCoinFrom = el_coinFrom.value;
 
                     let hprofID = "";
                     if (el_hProfileID) {
                         hprofID = el_hProfileID.value;
                         aToID = ""; // cboTo pass to pay bill and others blank because to dropdown doesn't exist, instead hProfileID needs to be passed
+                    }
+
+                    if (vCoinFrom.toLowerCase() == "btc" || vCoinFrom.toLowerCase() == "eth") {
+                        x(".caseDust").forEach(function (cd) {
+                            cd.classList.add("dib-i");
+                        });
+                        let c100 = x0(".case100");
+                        if (c100)
+                            c100.classList.add("dn-i");
+                    } else {
+                        x(".caseDust").forEach(function (cd) {
+                            cd.classList.remove("dib-i");
+                        });
+                        let c100 = x0(".case100");
+                        if (c100)
+                            c100.classList.remove("dn-i");
                     }
 
                     if (cboCV != "" && fIDV != "" && el_toID.value != "") {
@@ -4913,7 +4928,12 @@ var transfersCalculate = {
 
                     let el_hPrefill = x0("#hPrefill");
                     if (el_hPrefill) {
-                        el_hPrefill.value = passAmount;
+                        // -100 indicates DUSTING. Only in this case we fill hprefill field to let server know it's a 100% dust, otherwise keep blank and it uses amount box
+                        if (passAmount == "-100") {
+                            el_hPrefill.value = "100";
+                        } else {
+                            el_hPrefill.value = "";
+                        }
                     }
 
                     $.ajax({
@@ -4926,6 +4946,7 @@ var transfersCalculate = {
                             if (dMax != "" && passAmount) {
                                 if (passAmount == "-100") { // DUST type, abs number to +100 so calculation is positive and server will still get -100 for dusting purposes
                                     passAmount = "100";
+                                    dMax = data["totalCoinCurrency"] || "";
                                 }
                                 let number = dMax * parseInt(passAmount) / 100
                                 AMOUNT.value = Math.fixRounding(number, dLength);
@@ -5338,6 +5359,7 @@ function tcPopulate(data) {
     let el_hFee = "";
     let el_hFeeType = "";
     let el_hNetwork = "";
+    let el_hPrefill = "";
 
     if (isPopup) {
         el_fromID = x0(".OverlayBox #fromID");
@@ -5349,6 +5371,7 @@ function tcPopulate(data) {
         el_transAmount = x0(".OverlayBox #hTransactionAmount");
         el_hFee = x0(".OverlayBox #hFee");
         el_hFeeType = x0(".OverlayBox #hFeeType");
+        el_hPrefill = x0(".OverlayBox #hPrefill");
         AMOUNT = x0(".OverlayBox #txtAmount");
         el_hNetwork = x0(".OverlayBox #hNetwork"); 
         el_error = x0(".OverlayBox .popupError");
@@ -5362,6 +5385,7 @@ function tcPopulate(data) {
         el_transAmount = x0(".pageWrap #hTransactionAmount");
         el_hFee = x0(".pageWrap #hFee");
         el_hFeeType = x0(".pageWrap #hFeeType");
+        el_hPrefill = x0(".pageWrap #hPrefill");
         AMOUNT = x0(".pageWrap .txtAmountInvoice");
         el_error = x0(".pageWrap .divError");
     }
@@ -5473,6 +5497,22 @@ function tcPopulate(data) {
         x0(".transfers_receive_est_coin").innerText = formatterCrypto(toAmount, CoinTo, decimalLength);
         x0(".transfers_receive_est_coin").style.display = "";
     }    
+
+    // IF DUSTING REPLACE ESTIMATE BOX WITH WARNING
+    if (el_hPrefill && el_hPrefill.value == "100") {
+        el_transfers_summary.classList.add("dn-i");
+        let dustWarning = `<div class="dustWarning b-r">
+            <svg class="icon-exclamation-triangle text-warning AlignCenter dt-i"><use xlink:href="/Content/icons/icons.svg#icon-exclamation-triangle"></use></svg>
+            <h5 class="AlignCenter dt-i">Wallet Dust</h5>
+            <p class="text-center fs90 mb0">Please note that by dusting there is no reserved fees and your transaction might need some time to complete.</p>
+        </div>`;
+        el_transfers_summary.insertAdjacentHTML('afterend', dustWarning);
+    } else {
+        el_transfers_summary.classList.remove("dn-i");
+        let dustWarBox = x0(".dustWarning");
+        if (dustWarBox)
+            dustWarBox.remove();
+    }
 
     let el_appContent = x0(".app_pop_content");
     if (el_appContent) {
