@@ -1147,7 +1147,7 @@ Public Class Login
 
             If oldID < 0 Then
                 SessionBasket.KYC(oldID) = Nothing
-                SessionBasket.CurrentVisitor.User.KYCid = ID
+                SessionBasket.CurrentVisitor.User.KYCid = KYC.ID
                 SessionBasket.CurrentVisitor.IsDirty = True
                 SessionBasket.Visitor = SessionBasket.CurrentVisitor
             End If
