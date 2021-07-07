@@ -1,7 +1,9 @@
 ﻿Imports System.Net
 Imports System.Numerics
 Imports System.Threading
+Imports BitcoreClient
 Imports GlobalStaffingCrypto
+Imports GlobalStaffingCrypto.Core
 Imports NBitcoin
 Imports NBitcoin.Protocol
 Imports NBitcoin.RPC
@@ -185,9 +187,9 @@ Public Class Bitcoin
             Throw New Exception("Error while building transaction", ex)
         End Try
 
-        For Each x In t.Inputs
-            x.Sequence = UInteger.MaxValue - 100
-        Next
+        'For Each x In t.Inputs
+        '    x.Sequence = UInteger.MaxValue - 100
+        'Next
         builder.SignTransactionInPlace(t)
         Return New TransferEvent(btccoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = amount, .From = fromAddress, .[To] = toAddress}
     End Function
@@ -521,10 +523,10 @@ Public Class Bitcoin
             builder = Network.Main.CreateTransactionBuilder()
 
             Dim List = (Await GetUtxoList(key.GetAddress(ScriptPubKeyType.Legacy).ToString, tx.GetVirtualSize * newFeeRate, "fastestBTC").ConfigureAwait(False)).ToList
-            If list.Count > 0 Then
+            If List.Count > 0 Then
                 Dim c As New Coin(tx, tx.Outputs.FirstOrDefault(Function(x) x.ScriptPubKey.GetDestinationAddress(Network.Main).Equals(key.GetAddress(ScriptPubKeyType.Legacy))))
                 List.Add(c)
-                builder.AddCoins(list)
+                builder.AddCoins(List)
             Else
                 Throw New Exception("Not enough funds to adjust")
             End If
@@ -680,5 +682,111 @@ Public Class Bitcoin
         'Next
         Return list
 
+    End Function
+
+    Private Shared Async Function GetAllUtxo(address As String) As Task(Of List(Of BitcoreClient.Model.Coin))
+        Dim apiClient = ApiClientFactory.GetBitcoreClient("btc")
+        Using Await NodeAccessLimit.UseWaitAsync().ConfigureAwait(False)
+            Dim res = Await apiClient.GetAddressUtxos(address).ConfigureAwait(False)
+            Return res.Where(Function(x) x.MintHeight <> -3).ToList()
+        End Using
+        Return Nothing
+    End Function
+
+    'IMPORTANT note! after you adjust fee, do not overwrite old txid in database,
+    'keep both txids, because successful call to SendTransaction doesn't guarantee that network will accept this tx
+    Public Shared Async Function FeeAdjustTest_AddInputs(privateKey As String, txID As String, newFeeRate As Decimal) As Task(Of TransferEvent)
+        Dim rpcClient = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
+        'we could take utxos from Bitcore also
+        Dim tx = Await rpcClient.GetRawTransactionAsync(uint256.Parse(txID)).ConfigureAwait(False)
+
+        Dim bitcoinPrivateKey = New BitcoinSecret(privateKey)
+        Dim utxos = Await GetAllUtxo(bitcoinPrivateKey.GetAddress(ScriptPubKeyType.Legacy).ToString()).ConfigureAwait(False)
+        utxos = utxos.Where(Function(x) x.MintHeight > 0).ToList()
+
+        'take inputs from original transaction
+        Dim prevUsedUtxos = utxos.Where(Function(x) tx.Inputs.Any(Function(y) y.PrevOut.Hash.ToString() = x.MintTxid AndAlso y.PrevOut.N = x.MintIndex)).ToList()
+        Dim prevUsedInputs = prevUsedUtxos.Select(Function(x) CreateCointFromUtxo(x)).ToList()
+
+        Dim builder = Network.Main.CreateTransactionBuilder()
+        builder.OptInRBF = True
+        builder.AddCoins(prevUsedInputs) _
+            .AddKeys(bitcoinPrivateKey) _
+            .SetChange(bitcoinPrivateKey.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey)
+
+        'take all outputs except change
+        Dim outputs = tx.Outputs.Where(Function(x) x.ScriptPubKey <> bitcoinPrivateKey.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).ToList()
+        outputs.ForEach(Sub(txOut) builder.Send(txOut.ScriptPubKey, txOut.Value))
+
+        'here we take minted utxos, that we didn't use in original transaction yet
+        Dim unusedInputs = utxos.Except(prevUsedUtxos).ToList()
+        Dim curIdx As Integer = 0
+
+        While True
+            Try
+                Dim tmpTx = builder.BuildTransaction(True)
+                Dim totalSize = tmpTx.GetVirtualSize()
+                'docs say that fee should cover both transactions.
+                'but if we use "Urgent" level, this should work fine also, so comment this out for now
+                'totalSize += tx.GetVirtualSize()
+                Dim feeTotal = CLng(totalSize * CLng(newFeeRate) / 1000)
+                'if we want to cover both transactions with "Urgent" fee level, recalculate this here. take total fee amount and devide by current tx size
+                Dim updatedFeeRatePerK = CLng((feeTotal / CDbl(tmpTx.GetVirtualSize()) * 1000))
+                builder.SendEstimatedFees(New FeeRate(New Money(updatedFeeRatePerK)))
+                Exit While
+            Catch ex As NotEnoughFundsException
+                If curIdx >= unusedInputs.Count Then Throw New ApplicationException("Not enough funds to adjust", ex)
+            End Try
+
+            builder.AddCoins(CreateCointFromUtxo(unusedInputs(curIdx)))
+            curIdx += 1
+        End While
+
+        Dim tx1 = builder.BuildTransaction(True)
+        Dim te As New TransferEvent(Nothing, tx1.GetHash().ToString()) With {.RawBtcTx = tx1}
+        Return Await SendTransaction(te).ConfigureAwait(False)
+    End Function
+
+    Public Shared Async Function FeeAdjustTest_ReduceAmount(privateKey As String, txId As String, newFeeRate As Decimal) As Task(Of TransferEvent)
+        Dim rpcClient = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
+        Dim tx = Await rpcClient.GetRawTransactionAsync(uint256.Parse(txId))
+
+        Dim bitcoinPrivateKey = New BitcoinSecret(privateKey)
+        Dim utxos = Await GetAllUtxo(bitcoinPrivateKey.GetAddress(ScriptPubKeyType.Legacy).ToString()).ConfigureAwait(False)
+        utxos = utxos.Where(Function(x) (x.SpentHeight = -2 OrElse x.SpentHeight = -1) AndAlso x.MintHeight > 0).ToList()
+
+        Dim prevUsedUtxos = utxos.Where(Function(x) tx.Inputs.Any(Function(y) y.PrevOut.Hash.ToString() = x.MintTxid AndAlso y.PrevOut.N = x.MintIndex)).ToList()
+        Dim prevUsedInputs = prevUsedUtxos.Select(Function(x) CreateCointFromUtxo(x)) _
+            .ToList()
+
+        'we may have only 1 output (except change)
+        Dim txOut = tx.Outputs.Where(Function(x) x.ScriptPubKey <> bitcoinPrivateKey.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).First()
+
+        Dim builder = Network.Main.CreateTransactionBuilder()
+        builder.OptInRBF = True
+        builder.AddCoins(prevUsedInputs) _
+            .AddKeys(bitcoinPrivateKey) _
+            .SendAllRemaining(txOut.ScriptPubKey) _
+            .SendEstimatedFees(New FeeRate(New Money(CLng(newFeeRate))))
+
+        Dim tx1 = builder.BuildTransaction(True)
+        Dim te As New TransferEvent(Nothing, tx1.GetHash().ToString()) With {.RawBtcTx = tx1}
+        Return Await SendTransaction(te).ConfigureAwait(False)
+    End Function
+
+    Private Shared Function CreateCointFromUtxo(ByVal utxo As Model.Coin) As ICoin
+        Dim c = New NBitcoin.Coin() With {
+            .Amount = New Money(utxo.Value),
+            .Outpoint = New OutPoint With {
+                .Hash = uint256.Parse(utxo.MintTxid),
+                .N = CUInt(utxo.MintIndex)
+            },
+            .ScriptPubKey = Script.FromHex(utxo.Script),
+            .TxOut = New TxOut With {
+                .Value = New Money(utxo.Value),
+                .ScriptPubKey = Script.FromHex(utxo.Script)
+            }
+        }
+        Return c
     End Function
 End Class

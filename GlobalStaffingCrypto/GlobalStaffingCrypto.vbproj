@@ -176,6 +176,7 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ApiClientFactory.vb" />
     <Compile Include="bbEth.vb" />
     <Compile Include="Bitcoin.vb" />
     <Compile Include="Connected Services\ExchangeService\Reference.vb">
@@ -183,6 +184,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
+    <Compile Include="Core\AsyncLock.vb" />
     <Compile Include="Crypto.vb" />
     <Compile Include="CryptoCoin.vb" />
     <Compile Include="Eth.vb" />
@@ -349,6 +351,12 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Connected Services\ExchangeService\item11.disco" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BitcoreClient\BitcoreClient.csproj">
+      <Project>{4b88f87e-5730-48b9-bce2-c08027ec80a4}</Project>
+      <Name>BitcoreClient</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>
