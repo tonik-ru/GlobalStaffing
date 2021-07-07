@@ -59,6 +59,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Tron.Net.Crypto", "Tron\Tro
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tron.Test", "Tron\Tron.Test\Tron.Test.csproj", "{1D6CD078-D229-451C-995D-289381D65BC1}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BitcoreClient", "BitcoreClient\BitcoreClient.csproj", "{4B88F87E-5730-48B9-BCE2-C08027EC80A4}"
+EndProject
 Global
 	GlobalSection(SubversionScc) = preSolution
 		Svn-Managed = True
@@ -313,6 +315,18 @@ Global
 		{1D6CD078-D229-451C-995D-289381D65BC1}.Release|x64.Build.0 = Release|Any CPU
 		{1D6CD078-D229-451C-995D-289381D65BC1}.Release|x86.ActiveCfg = Release|Any CPU
 		{1D6CD078-D229-451C-995D-289381D65BC1}.Release|x86.Build.0 = Release|Any CPU
+		{4B88F87E-5730-48B9-BCE2-C08027EC80A4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4B88F87E-5730-48B9-BCE2-C08027EC80A4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4B88F87E-5730-48B9-BCE2-C08027EC80A4}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4B88F87E-5730-48B9-BCE2-C08027EC80A4}.Debug|x64.Build.0 = Debug|Any CPU
+		{4B88F87E-5730-48B9-BCE2-C08027EC80A4}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4B88F87E-5730-48B9-BCE2-C08027EC80A4}.Debug|x86.Build.0 = Debug|Any CPU
+		{4B88F87E-5730-48B9-BCE2-C08027EC80A4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4B88F87E-5730-48B9-BCE2-C08027EC80A4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4B88F87E-5730-48B9-BCE2-C08027EC80A4}.Release|x64.ActiveCfg = Release|Any CPU
+		{4B88F87E-5730-48B9-BCE2-C08027EC80A4}.Release|x64.Build.0 = Release|Any CPU
+		{4B88F87E-5730-48B9-BCE2-C08027EC80A4}.Release|x86.ActiveCfg = Release|Any CPU
+		{4B88F87E-5730-48B9-BCE2-C08027EC80A4}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
