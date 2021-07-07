@@ -39,15 +39,16 @@ Public Class ScheduleHandler
                     Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.CoinCode)
                     If coin Is Nothing Then Return
                     Dim balance As Decimal = 0
+                    Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, coin).ConfigureAwait(False)
+                    balance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, CDec(B) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
+
                     If P.Type = eDestinationProfileType.Wallet Then
-                        Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, coin).ConfigureAwait(False)
-                        balance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, CDec(B) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
                     End If
                     'If coin.Decimals < 0 Then
                     '    Await GlobalStaffingCrypto.Crypto.GetCoinDecimalsAsync(coin)
                     'End If
 
-                    If P.Type > eDestinationProfileType.Wallet OrElse balance >= S.Amount Then
+                    If balance >= S.Amount Then
                         Dim estimatedFee As Decimal = Math.Max(10, S.Amount * 0.01)
                         'Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(S.Amount,
                         '                                                             FiatCode,
