@@ -2968,6 +2968,9 @@ Public Class SessionBasket
                         output.Add(Customer.TotalFee(Customer.eFee.Wallet, spent, fiatGrossAmount))
                     End If
                 Else
+                    If CardFill = False AndAlso Anonymous = eAnonymousType.None AndAlso WithdrawExchange = ExchangeService.Exchange.None Then
+                        output.Add(Customer.TotalFee(Customer.eFee.Wallet, spent, fiatGrossAmount))
+                    End If
                     padding = Math.Floor(output.Amount * 0.15 * 100) / 100
                 End If
             End If
