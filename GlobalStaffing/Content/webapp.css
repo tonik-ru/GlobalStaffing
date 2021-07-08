@@ -895,6 +895,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 body .alert-dismissible { padding-right:15px;}
 .divError.floating > .alert { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; border-radius: 0px !important; max-height: 350px; overflow-y: auto; margin-top: 0; }
 .container.errorboxCont { position:relative; z-index:99;}
+.divError .alert-dismissible .close { padding: 3px 5px; }
 /* page */
 .page_top_wTabs {user-select: none; }
 /* toolbars */

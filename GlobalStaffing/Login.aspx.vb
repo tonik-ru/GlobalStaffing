@@ -459,7 +459,7 @@ Public Class Login
                         hCaptchaFlag.Value = "1"
                     End If
 
-                    divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><br>" & softError.Value & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
+                    divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'>" & softError.Value & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
                 End If
 
                 If V.NewBlockLevel > 0 AndAlso V.LoginAttempts = 5 Then
@@ -546,7 +546,7 @@ Public Class Login
                     Response.Redirect("/login?newp=1")
                 End If
             Else
-                divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><br>" & errors & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
+                divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'>" & errors & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
             End If
         Catch ex As Exception
             LoginShowError(ex.ToString)
@@ -1253,8 +1253,8 @@ Public Class Login
         End Try
     End Sub
     Public Sub LoginShowError(text As String)
-        divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert' style='word-break: break-all'><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
-                End Sub
+        divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert' style='word-break: break-all'>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
+    End Sub
 
     Private Sub PrepareRegistration()
         cboQuestion1.Items.Insert(0, New ListItem(LabelMgr.GetText(LabelMgr.eType.Label, "Choose one"), 0))

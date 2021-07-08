@@ -530,7 +530,7 @@
                                         document.getElementsByName(eID)[0].classList.add("error");
                                     }
                                 }
-                                errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                                errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + text + "</div>";
                                 errorBox.scrollIntoView({ behavior: 'smooth' });
                             }
                         }
@@ -539,7 +539,7 @@
             } else {
                 var errorBox = document.querySelector(".divError");
                 if (errorBox) {
-                    errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>Please select a profile with existing previous invoice.</div>";
+                    errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'>Please select a profile with existing previous invoice.</div>";
                     errorBox.scrollIntoView({ behavior: 'smooth' });
                 }
             }
