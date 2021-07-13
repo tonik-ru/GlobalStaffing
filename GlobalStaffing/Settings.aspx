@@ -1171,11 +1171,11 @@
                                                 <div class="appRuleCont_i df flex-wrap w100 mb-3">
                                                     <input value="`+ editID +`" id="appID" hidden name="id" />
                                                     <span class="flex-break mb-2 ha"><label class="t-6 mb-0">Rule Settings</label></span>
-                                                    <select id="appType" class="tiny req" data-acm data-lbl="Type" name="toType" `+ (isEdit ? "disabled" : "") +` onchange="appTypeChange(this)">`+ types +`</select>
-                                                    <select id="appTriggerUser" name="triggerBy" class="tiny req" `+ (isEdit ? "disabled" : "") +` data-acm data-lbl="Trigger By">`+ dp + `</select>
+                                                    <select id="appType" class="tiny req" data-acm data-lbl="To Account Type" name="toType" `+ (isEdit ? "disabled" : "") +` onchange="appTypeChange(this)">`+ types +`</select>
+                                                    <select id="appTo" class="tiny req" data-acm data-lbl="To Account" name="toID" `+ (isEdit ? "disabled" : "") +`>`+ dataTo + `</select>
                                                     <span class="flex-break mb-2"></span>
                                                     <select id="appFrom" class="tiny req" data-acm data-lbl="From Account" name="fromID" `+ (isEdit ? "disabled" : "") +`>`+ dataFrom + `</select>
-                                                    <select id="appTo" class="tiny req" data-acm data-lbl="To Account" name="toID" `+ (isEdit ? "disabled" : "") +`>`+ dataTo + `</select>
+                                                    <select id="appTriggerUser" name="triggerBy" class="tiny req" `+ (isEdit ? "disabled" : "") +` data-acm data-lbl="Trigger By">`+ dp + `</select>
                                                     <span class="flex-break mb-2"></span>
                                                     <div class="w100"><span class="muted w100 fs80 db mb-2">Amount</span><input id="amountFiat" value="`+ (isEdit ? editApp.amountFiat : "0") +`" class="form-control req" name="amountFiat" data-format="currency" /></div>
                                                     <div class="w100"><span class="muted w100 fs80 db mb-2">Day Interval</span><input class="form-control req" name="dayInterval" value="`+ (isEdit ? editApp.dayInterval : "1") +`" /></div>
@@ -1435,7 +1435,6 @@
     function appTypeChange(type) {
         if (typeof appData != "undefined") {
             let sType = type.value;
-            let el_appFrom = x0("#appFrom");
             let el_appTo = x0("#appTo");
             let dp = "";
             if (sType == "3") {
@@ -1447,6 +1446,10 @@
                 el_appTo.innerHTML = "<option value='0' selected>Any</option>" + dp;
                 generateContextMenu(el_appTo);
             } else if (sType == "1") {
+                el_appTo.innerHTML = "<option value='0' selected>Any</option>";
+                generateContextMenu(el_appTo);
+            } else {
+                // 0
                 el_appTo.innerHTML = "<option value='0' selected>Any</option>";
                 generateContextMenu(el_appTo);
             }
