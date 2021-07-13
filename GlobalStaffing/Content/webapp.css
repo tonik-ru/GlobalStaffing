@@ -438,7 +438,7 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 .btn.btn-wide { padding-left: 30px; padding-right: 30px; }
 .btn.btn-widi { padding-left: 20px; padding-right: 20px; }
 
-.btn svg {width:14px; height:14px; position:relative; vertical-align:middle;}
+.btn svg {width:14px; height:14px; position:relative; vertical-align:middle; margin-right:5px;}
 .btn-xxs svg { width: 10px; height: 10px; margin: 1px 0 0 4px; }
 .btn-xxxs svg { width: 10px; height: 10px; margin: 1px 0 0 4px;}
 

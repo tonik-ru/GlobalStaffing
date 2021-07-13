@@ -6317,9 +6317,12 @@ function activeLoad() {
                             dupdate.getElementsByTagName("span")[0].innerHTML = duList.innerHTML;
                         }
                     } else if (dupdate.querySelectorAll(".gs_cm_item").length <= 0) {
-                        dupdate.querySelector(".gs_cmw").insertAdjacentHTML('beforeend', '<span class="gs_cm_item active" value="' + uVal + '" selected="selected">' + uVal +'</span>');
-                        if (dupdate.getAttribute("data-keeplabel") == null) {
-                            dupdate.getElementsByTagName("span")[0].innerHTML = uVal;
+                        let ducmw = dupdate.querySelector(".gs_cmw");
+                        if (ducmw) {
+                            dupdate.querySelector(".gs_cmw").insertAdjacentHTML('beforeend', '<span class="gs_cm_item active" value="' + uVal + '" selected="selected">' + uVal + '</span>');
+                            if (dupdate.getAttribute("data-keeplabel") == null) {
+                                dupdate.getElementsByTagName("span")[0].innerHTML = uVal;
+                            }
                         }
                     }
                 }
