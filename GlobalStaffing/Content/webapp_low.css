@@ -318,13 +318,23 @@ html.no-touch .invoiceToolbar a:hover { background: #ccc; }
 .tra_invoice_fields_left .tra_invoice_price input { }
 .tra_invoice_fields_left .tra_invoice_qty { float: left; clear: right; width: 12%; border-left: 1px solid #ccc; border-right: 1px solid #ccc; }
 .tra_invoice_fields_left .tra_invoice_field input { width: 100%; }
-.tra_invoice_fields_left .tra_invoice_field { position: relative; }
-.tra_invoice_fields_left .tra_invoice_field span { display: none; font-size: 11px; line-height: 11px; font-weight: 600; position: absolute; top: -22px; left: 0; user-select: none; }
+.tra_invoice_fields_left .tra_invoice_field span { display: none; font-size: 11px; line-height: 11px; font-weight: 600; position: absolute; top: -22px; user-select: none; }
+
+body.rd-m.mobile .tra_invoice_fields, body.rd-m.mobile .tra_invoice_fields_left { border: none; border-radius: unset; }
+body.rd-m.mobile .tra_invoice_fields_left .tra_invoice_field.tra_invoice_item span { display: none; }
+body.rd-m.mobile .tra_invoice_fields_left .tra_invoice_field.tra_invoice_qty span { display: none; }
+body.rd-m.mobile .tra_invoice_fields_left .tra_invoice_field.tra_invoice_price span { display: none; }
+body.rd-m.mobile .tra_invoice_fields_left .tra_invoice_field.tra_invoice_item { width: 100%; margin-bottom: 1%; }
+body.rd-m.mobile .tra_invoice_fields_left .tra_invoice_field.tra_invoice_qty { width: 30%; margin-right: 1%; margin-bottom: 1%; }
+body.rd-m.mobile .tra_invoice_fields_left .tra_invoice_field.tra_invoice_price { width: 69%; }
+body.rd-m.mobile .tra_invoice_fields_left .tra_invoice_field { border: 1px solid #ccc; border-radius: 5px; }
+body.rd-m.mobile .tra_invoice_fields_left textarea.tra_invoice_desc { border: 1px solid #ccc; border-radius: 5px; margin-bottom: 1%;}
+
 .tra_invoice_fields:first-of-type .tra_invoice_field span { display: block; }
 .tra_invoice_fields_left textarea.tra_invoice_desc { float: left; clear: left; width: 100%; border-top: 1px solid #ccc; min-height: 50px; }
 .tra_invoice_fields_right { float: right; width: 20%; height: 100%; }
 .tra_invoice_fields_right span { float: right; clear: both; padding: 10px 10px 5px 10px; font-weight: 600; font-size: 14px; line-height: 14px; }
-.tra_invoice_fields_right .tra_item_conv { float: right; clear: both; display: block; font-size: 13px; line-height: 13px; padding: 0 10px; }
+.tra_invoice_fields_right .tra_item_conv { float: right; clear: both; display: block; font-size: 13px; line-height: 13px; padding: 0 10px 10px; }
 a.tra_invoice_fields_add { display: block; padding: 5px 10px 5px 35px; background: #e7f3fb; border: 1px solid #93cdff; margin: 10px 0 0; text-decoration: none !important; border-radius: 5px; position: relative; user-select: none; }
 html.no-touch .tra_invoice_fields_add:hover { background: #ceeaff; }
 a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; top: calc(50% - 10px); left: 10px; }

@@ -667,7 +667,7 @@
         function showInvoices(s, e) {
             loading ? loading.classList.remove("visible") : void 0;
 
-            if (s == undefined) {
+            if (s == undefined || isMobile) {
                 renderInvoices(document.body.querySelector('.cboProfile').value);
             }
             else
