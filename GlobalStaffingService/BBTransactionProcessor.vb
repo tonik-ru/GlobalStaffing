@@ -318,12 +318,12 @@ Public Class BBTransactionProcessor
                                 RT.confirmDate = Now
                                 Await RT.SaveAsync(CN).ConfigureAwait(False)
 
-                                pList.Clear()
-                                pList.Add(New SqlParameter("@id", T.id))
-                                pList.Add(New SqlParameter("@customerID", T.CustomerID))
-                                pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                                pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.Complete))
-                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                'pList.Clear()
+                                'pList.Add(New SqlParameter("@id", T.id))
+                                'pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                                'pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                'pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.Complete))
+                                'Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                                 pList.Clear()
                                 pList.Add(New SqlParameter("@parentTransactionID", T.id))
                                 pList.Add(New SqlParameter("@txID", TE.TxID))

@@ -532,7 +532,7 @@ Public Class PendingTransactionHandler
                         End If
                     End If
 
-                    If Not feeFailed AndAlso T.feeStatus = eTransactionStatus.Unknown AndAlso Customer.RunBatch = False Then
+                    If Not feeFailed AndAlso T.feeStatus = eTransactionStatus.Unknown AndAlso Customer.RunBatch = False AndAlso T.type <> eTransactionType.ServiceReplenish Then
                         Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
                         Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat, 0, 0)
                         Select Case cf("result")
@@ -1945,6 +1945,8 @@ Public Class PendingTransactionHandler
                             If fromCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
                                 Return False
                             End If
+
+                            bbFromCoin = Nothing
                         End If
 
 
@@ -2158,9 +2160,21 @@ Public Class PendingTransactionHandler
                                 If System.Reflection.Assembly.GetEntryAssembly().GetName().Name = "Tester" Then
                                     taskID = Nothing
                                 End If
+
+                                Dim speed As GlobalStaffingCrypto.ExchangeService.ExchangeUrgency
+                                Select Case T.transactionSpeed
+                                    Case eTransferSpeed.Safe
+                                        speed = ExchangeService.ExchangeUrgency.Level1
+                                    Case eTransferSpeed.Normal
+                                        speed = ExchangeService.ExchangeUrgency.Level2
+                                    Case eTransferSpeed.Fast, eTransferSpeed.Auto
+                                        speed = ExchangeService.ExchangeUrgency.Level3
+                                    Case eTransferSpeed.Urgent, eTransferSpeed.Immediate
+                                        speed = ExchangeService.ExchangeUrgency.Level4
+                                End Select
                                 res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, nominatedCoin, P.Anonymous,
                                 ExchangeInfo1, taskID, P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
-                                eTransferSpeed.Safe, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, If(ServiceFee > 0, RefundWallet, T.fromAddress), T.fromAmount, T.Network, cardProvider).ConfigureAwait(False)
+                                speed, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, If(ServiceFee > 0, RefundWallet, T.fromAddress), T.fromAmount, T.Network, cardProvider).ConfigureAwait(False)
                             Catch ex As Exception
                                 If ex.ToString.IndexOf("Timestamp for this request is outside of the recvWindow") > 0 Then
                                     'need to retry

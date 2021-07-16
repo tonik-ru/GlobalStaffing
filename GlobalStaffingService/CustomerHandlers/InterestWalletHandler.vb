@@ -325,7 +325,7 @@ Public Class InterestWalletHandler
                             If gasUsedFiat <> 0 Then
                                 Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, T.ParentTransactionID, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.amountFiat).Amount * -1, eTransactrionFeeType.Transaction, T.txID, 0, 0).ConfigureAwait(False)
                             End If
-
+                            lastUpdated(CustomerID) = Today.AddDays(-1)
                         Else
                             Return
                         End If
@@ -679,6 +679,7 @@ Public Class InterestWalletHandler
                             If gasUsedFiat <> 0 Then
                                 Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, T.ParentTransactionID, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.amountFiat).Amount * -1, eTransactrionFeeType.Transaction, T.txID, 0, 0).ConfigureAwait(False)
                             End If
+                            lastUpdated(CustomerID) = Today.AddDays(-1)
                         Else
                             Return
                         End If
@@ -708,6 +709,7 @@ Public Class InterestWalletHandler
 
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
                     Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, T.ParentTransactionID, 0, -mtx.TotalFees, 0, eTransactrionFeeType.Transaction, txID, 0, 0).ConfigureAwait(False)
+                    lastUpdated(CustomerID) = Today.AddDays(-1)
 
                 ElseIf mtx?.CancelledAt.HasValue Then
                     Await CancelTransactionWithError(T, A, Nothing, "Cancelled on interest market").ConfigureAwait(False)

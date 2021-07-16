@@ -3235,7 +3235,7 @@ Public Class SessionBasket
         Dim C As Customer = Visitor.ActiveCustomer
 
         Dim where As String = "(triggerBy is null or triggerBy = " & U.ID & ") and (fromAccountID is null or fromAccountID = " & FromAccount.ID & ")"
-        where &= " and (toType = " & ToType & " and (toID is null or toID = " & ToID & "))"
+        where &= " and ((toType = 0 or toType = " & ToType & ") and (toID is null or toID = " & ToID & "))"
 
         Dim rows = GetCustomerApprovalRule(C.ID).Select(where, "approveBy5 desc, approveBy4 desc, approveBy3 desc, approveBy2 desc")
         Dim rule As ApprovalRule = Nothing

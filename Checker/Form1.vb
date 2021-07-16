@@ -249,6 +249,11 @@ Public Class Form1
         For Each R As DataRow In ds.Tables(0).Rows
             'customer loop
             CustomerID = GlobalStaffing.Common.ConvertInteger(R("id"))
+
+            If CustomerID = 168 Then 'skip batch customer
+                Continue For
+            End If
+
             Dim Apps = GlobalStaffing.SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
             Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb")}).ToList()
             Dim Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, New List(Of PlaidAccount))).ToList()
@@ -289,7 +294,7 @@ Public Class Form1
                     End Try
                 Next
 
-                If coin.isStableCoin Then
+                If coin.isUSDCoin Then
                     bcAmount = Math.Round(bcAmount, 2)
                 End If
                 If dbAmount <> bcAmount Then

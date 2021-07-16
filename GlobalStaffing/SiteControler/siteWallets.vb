@@ -1099,6 +1099,9 @@ Public Class siteWallets
                 If WalletTo.Type = eAccountType.InterestWalet AndAlso WalletFrom.CoinCode <> "USDC" Then
                     errors.Add(New DataItem With {.ID = "cboFrom", .Value = "USDC " & LabelMgr.GetText(LabelMgr.eType.Err, "coinRestriction")})
                 End If
+                If WalletFrom.Type = eAccountType.InterestWalet AndAlso WalletFrom.CoinCode <> WalletTo.CoinCode Then
+                    errors.Add(New DataItem With {.ID = "cboFrom", .Value = "USDC " & LabelMgr.GetText(LabelMgr.eType.Err, "coinRestriction")})
+                End If
 
                 If WalletFrom.CoinCode.ToLower = "btc" AndAlso prefill >= 0 Then
                     Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin("BTC")

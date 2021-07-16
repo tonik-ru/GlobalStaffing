@@ -45,6 +45,15 @@ Public Class CryptoCoin
         End Select
 
     End Function
+    Public Function isUSDCoin() As Boolean
+        Select Case CoinCode.ToLower
+            Case "usdc", "eurs", "busd", "gusd", "usds", "bbusdc"
+                Return True
+            Case Else
+                Return False
+        End Select
+
+    End Function
 
     Public Function isFiat() As Boolean
         Select Case CoinCode.ToLower
