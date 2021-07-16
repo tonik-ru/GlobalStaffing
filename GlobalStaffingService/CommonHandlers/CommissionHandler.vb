@@ -76,7 +76,7 @@ Public Class CommissionHandler
                         If currentTransaction.confirmStatus = eTransactionStatus.Complete Then
                             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCommission", New SqlParameter() {New SqlParameter("@ids", R("ids")), New SqlParameter("@status", 2)}).ConfigureAwait(False)
                         ElseIf currentTransaction.confirmStatus = eTransactionStatus.Cancelled Then
-                            Throw New Exception("Transaction ID " & currentTransaction.id & " cancelled.  Commission IDs effected: " & R("ids"))
+                            Throw New Exception("Transaction ID " & currentTransaction.id & " cancelled.  Commission IDs affected: " & R("ids"))
                         Else
                             Await Task.Delay(30000).ConfigureAwait(False)
                         End If

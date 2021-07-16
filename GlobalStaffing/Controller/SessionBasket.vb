@@ -3241,17 +3241,18 @@ Public Class SessionBasket
         Dim rule As ApprovalRule = Nothing
         If rows.Count > 0 Then
             rule = New ApprovalRule(rows(0))
-            If rows(0)("amountFiat") = 0 OrElse AmountFiat > rows(0)("amountFiat") Then
+            If rows(0)("amountFiat") = 0 OrElse AmountFiat > rows(0)("amountFiat") Then 'already more then limit
                 'do nothing
             Else
+                'check if over the limit within time interval
                 Dim params As New List(Of SqlParameter)
-                params.Add(New SqlParameter("@ruleID", rows(0)("id")))
+                params.Add(New SqlParameter("@ruleID", rule.ID))
                 Dim CN As SqlConnection = SessionBasket.CN
                 Dim DT As DataTable
                 Using CN
                     DT = DB.ExecuteDT(CN, "spGetCustomerApprovalRuleSpent", params.ToArray)
                 End Using
-                If Val(DT.Rows(0)("spent").ToString) + AmountFiat > rows(0)("amountFiat") Then
+                If Val(DT.Rows(0)("spent").ToString) + AmountFiat > rule.AmountFiat Then
                     'do nothing
                 Else
                     rule = Nothing

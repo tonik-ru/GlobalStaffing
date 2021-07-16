@@ -294,9 +294,9 @@ Public Class Form1
                     End Try
                 Next
 
-                If coin.isUSDCoin Then
-                    bcAmount = Math.Round(bcAmount, 2)
-                End If
+                'If coin.isUSDCoin Then
+                '    bcAmount = Math.Round(bcAmount, 2)
+                'End If
                 If dbAmount <> bcAmount Then
                     If profileID = 0 Then
                         DT = Await DB.ExecuteTextDTAsync(CN, "select top 1 id from destinationProfile where customerID=@cid and profileType =1 and incomingTransfer =1", {New SqlParameter("@cid", CustomerID)}, False)

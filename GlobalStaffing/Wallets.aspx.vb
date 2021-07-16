@@ -161,7 +161,7 @@ Public Class Wallets
 
         Dim walletBalance = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, W.Address, W.CoinCode)
         Dim balance As Decimal = walletBalance.availableFiat
-        Dim coinBalance As Decimal
+        Dim coinBalance As Decimal = Math.Round(CDec(walletBalance.availableCoin), CryptoCoin.RoundingDigits(W.CoinCode))
         'Dim coin As String = If(W.CoinCode = "USDC", "", " <span class='dsh_coin'>(<img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg' />" & W.CoinCode & ")</span>")
         Dim coinText As String
         Dim bbCoinText As String = ""
@@ -178,12 +178,6 @@ Public Class Wallets
         Dim display As String = "d-none"
         Dim pin As String = "unpinned"
         Dim showBalanceDetails As Boolean = False
-
-        If coin.isUSDCoin Then
-            coinBalance = Math.Round(CDec(walletBalance.availableFiat), CryptoCoin.RoundingDigits(W.CoinCode))
-        Else
-            coinBalance = Math.Round(CDec(walletBalance.availableCoin), CryptoCoin.RoundingDigits(W.CoinCode))
-        End If
 
         If W.Favorite OrElse W.Type = eAccountType.InterestWalet OrElse W.Type = eAccountType.IncomeWallet Then
             pin = "pinned"

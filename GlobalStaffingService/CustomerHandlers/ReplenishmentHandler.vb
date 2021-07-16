@@ -448,7 +448,7 @@ Public Class ReplenishmentHandler
                 availableBalance -= fiatAmount
 
                 If availableBalance < 1 Then
-                    Logger.Log("ReplenishmentHandler.CheckExchangeReserve", "Failed to to replenish Exchange - " & pair.Value.Account & ". wallet: " & pair.Value.DepositAddress)
+                    Logger.Log("ReplenishmentHandler.CheckExchangeReserve", "Failed to to replenish. Not enough funds to send. Exchange - " & pair.Value.Account & ". wallet: " & pair.Value.DepositAddress)
                     Exit For
                 End If
 
