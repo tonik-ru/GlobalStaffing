@@ -243,108 +243,110 @@ function postAjax(url, data, success, error) {
 //postAjax('http://foo.bar/', { p1: 1, p2: 'Hello World' }, function (data) { console.log(data); });
 
 function execute(event) {
-    var element = "";
-    var dataF = "";
-    var dataP = "";
-    if (event.srcElement != undefined || event.target != undefined) {
-        // is DOM element
-        if (event.srcElement != undefined) {
-            element = event.srcElement;
-            if (element.getAttribute("data-f") == null) {
-                if (element.closest("[data-f]")) {
-                    element = element.closest("[data-f]");
+    if (typeof event != "undefined") {
+        var element = "";
+        var dataF = "";
+        var dataP = "";
+        if (event.srcElement != undefined || event.target != undefined) {
+            // is DOM element
+            if (event.srcElement != undefined) {
+                element = event.srcElement;
+                if (element.getAttribute("data-f") == null) {
+                    if (element.closest("[data-f]")) {
+                        element = element.closest("[data-f]");
+                    }
+                }
+            } else if (event.target != undefined) {
+                element = event.target;
+                if (element.getAttribute("data-f") == null) {
+                    if (element.closest("[data-f]")) {
+                        element = element.closest("[data-f]");
+                    }
                 }
             }
-        } else if (event.target != undefined) {
-            element = event.target;
-            if (element.getAttribute("data-f") == null) {
-                if (element.closest("[data-f]")) {
-                    element = element.closest("[data-f]");
+            //element.classList.add("ex__targcls");
+            dataF = element.getAttribute("data-f");
+            dataP = element.getAttribute("data-p");
+        } else {
+            // object parameters
+            dataF = event.dataF;
+            if (event.dataP != undefined) {
+                dataP = event.dataP;
+                /* prevent fail by checking for function() and remove () leaving function name only otherwise function will return undefined when executed */
+                if (dataF.indexOf("(") > -1) {
+                    ndataF = dataF.split("(")[0];
+                    dataF = ndataF;
                 }
-            }
-        }
-        //element.classList.add("ex__targcls");
-        dataF = element.getAttribute("data-f");
-        dataP = element.getAttribute("data-p");
-    } else {
-        // object parameters
-        dataF = event.dataF;
-        if (event.dataP != undefined) {
-            dataP = event.dataP;
-            /* prevent fail by checking for function() and remove () leaving function name only otherwise function will return undefined when executed */
-            if (dataF.indexOf("(") > -1) {
-                ndataF = dataF.split("(")[0];
-                dataF = ndataF;
-            }
-        } else {
-            dataP = "";
-            if (dataF.indexOf("(") > -1) {
-                //function('asdasd')
-                ndataF = dataF.split("(")[0];
-                ndataP = dataF.split("(")[1].split(")")[0];
-                dataF = ndataF;
-                dataP = ndataP;
-            }
-        }
-    }
-    var fnstring = dataF;
-    var fn = window[fnstring];
-
-    var fnparams = "";
-
-    if (Array.isArray(dataP)) {
-        fnparams = dataP;
-    } else {
-        if (typeof dataP == "object") {
-            fnparams = dataP;
-        }else if (dataP.toString().indexOf(",") > -1) {
-            /* split by comma ONLY OUTSIDE parenthesis */
-            fnparams = dataP.split(/\,\s?(?![^\(]*\))/);
-        } else {
-            fnparams = [dataP];
-        }
-    }
-
-    if (fnparams == null) {
-        fnparams = "";
-    }
-
-    // replaces !!~!! with comma from executePost data to avoid comma parameter split issue
-    for (var i = 0; i < fnparams.length; i++) {
-        if (typeof fnparams[i] == "string") {
-            fnparams[i] = fnparams[i].replace(/!!~!!/g, ',');
-        }
-    }
-    /* auto convert "this" from onclick to DOM object, will only convert it you pass "this" as a part of parameters */
-    if (Array.isArray(fnparams)) {
-        //fnparams = fnparams.map(string => string.trim());
-        fnparams = fnparams.map(function (e) {
-            if (typeof e == "string") {
-                return e.trim();
             } else {
-                return e;
-            }
-        });
-        for (var i = 0; i < fnparams.length; i++) {
-            if (fnparams[i] == "this") {
-                fnparams[i] = event.srcElement;
+                dataP = "";
+                if (dataF.indexOf("(") > -1) {
+                    //function('asdasd')
+                    ndataF = dataF.split("(")[0];
+                    ndataP = dataF.split("(")[1].split(")")[0];
+                    dataF = ndataF;
+                    dataP = ndataP;
+                }
             }
         }
-    } else if (typeof fnparams == "object") {
-        Object.keys(fnparams).forEach(function (key) {
-            if (fnparams[key] == "this") {
-                fnparams[key] = event.srcElement;
+        var fnstring = dataF;
+        var fn = window[fnstring];
+
+        var fnparams = "";
+
+        if (Array.isArray(dataP)) {
+            fnparams = dataP;
+        } else {
+            if (typeof dataP == "object") {
+                fnparams = dataP;
+            }else if (dataP.toString().indexOf(",") > -1) {
+                /* split by comma ONLY OUTSIDE parenthesis */
+                fnparams = dataP.split(/\,\s?(?![^\(]*\))/);
+            } else {
+                fnparams = [dataP];
             }
-        });
-        fnparams = [fnparams]
+        }
+
+        if (fnparams == null) {
+            fnparams = "";
+        }
+
+        // replaces !!~!! with comma from executePost data to avoid comma parameter split issue
+        for (var i = 0; i < fnparams.length; i++) {
+            if (typeof fnparams[i] == "string") {
+                fnparams[i] = fnparams[i].replace(/!!~!!/g, ',');
+            }
+        }
+        /* auto convert "this" from onclick to DOM object, will only convert it you pass "this" as a part of parameters */
+        if (Array.isArray(fnparams)) {
+            //fnparams = fnparams.map(string => string.trim());
+            fnparams = fnparams.map(function (e) {
+                if (typeof e == "string") {
+                    return e.trim();
+                } else {
+                    return e;
+                }
+            });
+            for (var i = 0; i < fnparams.length; i++) {
+                if (fnparams[i] == "this") {
+                    fnparams[i] = event.srcElement;
+                }
+            }
+        } else if (typeof fnparams == "object") {
+            Object.keys(fnparams).forEach(function (key) {
+                if (fnparams[key] == "this") {
+                    fnparams[key] = event.srcElement;
+                }
+            });
+            fnparams = [fnparams]
+        }
+        // is object a function?
+        let fnpass = fnparams;
+        // groups array of arrays into a single object with arrays inside (otherwise function apply won't pass proplery all the arrays)
+        // example usage: country dropdown on kyc to populate states
+        // example of single object where it doesn't group: new wallet create
+        if (fnparams.length > 1 && typeof fnparams[0] == 'object' && fnparams[0].constructor == Object ) { fnpass = [fnparams] }
+        if (typeof fn === "function") fn.apply(null, fnpass);
     }
-    // is object a function?
-    let fnpass = fnparams;
-    // groups array of arrays into a single object with arrays inside (otherwise function apply won't pass proplery all the arrays)
-    // example usage: country dropdown on kyc to populate states
-    // example of single object where it doesn't group: new wallet create
-    if (fnparams.length > 1 && typeof fnparams[0] == 'object' && fnparams[0].constructor == Object ) { fnpass = [fnparams] }
-    if (typeof fn === "function") fn.apply(null, fnpass);
 }
 
 function executePost(options) {
@@ -5888,6 +5890,9 @@ function popIt(type, style, size, title, content, extra, inner) {
     var pMes = "";
     var onopen = "";
     let closeAll = false;
+    if (extra == "closeAll") {
+        closeAll = true;
+    }
     if (content && content != "" && content != null && typeof content != "object") {
         pMes = "<p class='popIt_text'>" + content + "</p>";
     } else if (content && typeof content == "object") {
@@ -5905,20 +5910,54 @@ function popIt(type, style, size, title, content, extra, inner) {
             closeAll = content.closeall
         }
 
+        var selectCallFunction = false;
+        if (content.select) {
+            pMes += "<div class='popIt_form'>";
+            content.select.forEach(function (el) {
+                let id = el.id || "";
+                let cls = el.class || "form-control";
+                let style = el.style || "";
+                let label = el.label || "";
+                let labeltop = el.labeltop || "";
+                let fancy = el.fancy || false;
+                let options = el.options || "";
+                let col2 = "col-sm-12";
+                let lbl = "";
+                let fncy = "";
+                if (fancy) { fncy = "s__2"; }
+                if (options != "" && options.indexOf("<option") > 0) {
+                    options = options;
+                } else if (options != "" && options.indexOf("<option") < 0) {
+                    selectCallFunction = options
+                    options = "";
+                }
+                if (label != "") {
+                    col2 = "col-sm-9";
+                    lbl = "<label class='col-sm-3 col-form-label " + fncy + "'>" + label + "</label>";
+                }
+                if (labeltop != "") {
+                    col2 = "col-sm-12";
+                    lbl = "<label class='col-sm-12 col-form-label " + fncy + "'>" + labeltop + "</label>";
+                }
+                pMes += "<div class='form-group row flex-vm'>" + lbl + "<div class='" + col2 + "'><select id='" + id + "' class='" + cls + " " + fncy +"' style='" + style + "'>" + options + "</select> </div></div>";
+            });
+            pMes += "</div>";
+        }
+
         if (content.input) {
             pMes += "<div class='popIt_form'>";
             content.input.forEach(function (el) {
-                const id = el.id || "";
-                const val = el.value || "";
-                const ph = el.placeholder || "";
-                const cls = el.class || "form-control";
-                const style = el.style || "";
-                const label = el.label || "";
-                const labeltop = el.labeltop || "";
-                const fancy = el.fancy || false;
-                var col2 = "col-sm-12";
-                var lbl = "";
-                var fncy = "";
+                let id = el.id || "";
+                let val = el.value || "";
+                let ph = el.placeholder || "";
+                let cls = el.class || "form-control";
+                let style = el.style || "";
+                let label = el.label || "";
+                let labeltop = el.labeltop || "";
+                let fancy = el.fancy || false;
+                let col2 = "col-sm-12";
+                let lbl = "";
+                let fncy = "";
                 if (fancy) { fncy = "s__2"; }
                 if (label != "") {
                     col2 = "col-sm-9";
@@ -5935,12 +5974,12 @@ function popIt(type, style, size, title, content, extra, inner) {
         if (content.toggle) {
             pMes += "<div class='popIt_form'>";
             content.toggle.forEach(function (el) {
-                const id = el.id || "";
-                const cls = el.class || "form-control";
-                const label = el.label || "";
-                var checked = el.checked || "";
+                let id = el.id || "";
+                let cls = el.class || "form-control";
+                let label = el.label || "";
+                let checked = el.checked || "";
                 if (checked != "") { checked = "checked" }
-                const runafter = "data-runafter='" + el.runAfter + "'" || "";
+                let runafter = "data-runafter='" + el.runAfter + "'" || "";
                 pMes += "<div class='modCheckBox " + cls + "'><input type='checkbox' id='" + id + "' name='" + id + "' value='0' " + checked + " " + runafter +"/><label for='" + id + "'>" + label +"</label></div>";
             });
             pMes += "</div>";
@@ -6003,6 +6042,9 @@ function popIt(type, style, size, title, content, extra, inner) {
             mobileSleek: true,
             onOpen: function () {
                 execute({ dataF: onopen });
+                if (selectCallFunction != false) {
+                    execute({ dataF: selectCallFunction });
+                }
             },
             onClose: function () {
                 if (extra && typeof extra == "object") {

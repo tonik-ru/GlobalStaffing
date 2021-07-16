@@ -192,6 +192,7 @@ Transfer Funds	Transfer Funds
 Pay Bill	Pay Bill
 Fund Debit Card	Fund Debit Card
 From Account	From Account
+To Account	To Account
 Select account	Select account
 Send Amount	Send Amount
 hSendType.Sending	Sending

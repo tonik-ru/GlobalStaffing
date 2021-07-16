@@ -369,6 +369,7 @@ Public Class mergeResource
             out.Append("langdict.gl_Transfer = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer") & """; ")
             out.Append("langdict.gl_Pending = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pending") & """; ")
             out.Append("langdict.gl_Request = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Request") & """; ")
+            out.Append("langdict.gl_ToAccount = """ & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "To Account") & """; ")
 
 
             'choices 

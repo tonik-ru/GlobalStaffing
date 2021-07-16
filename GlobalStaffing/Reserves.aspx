@@ -37,8 +37,11 @@
         langdict.gl_accountFundShortly = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "accountFundShortly") %>";
 
 
-        function sendFunds(id,coinCode,maxBalance) {
+        function sendFunds(id, coinCode, maxBalance) {
             popIt("form", "single", 500, langdict.gl_Send + " <b>" + coinCode + "</b> " + langdict.gl_Funds, {
+                select: [
+                    { id: "cboTo", class: "form-control s__2 AlignCenter req", labeltop: langdict.gl_ToAccount, options: "reserveGetToAccounts("+ coinCode +")" },
+                ],
                 input: [
                     { id: "txtAmount", class: "form-control s__2 AlignCenter req", placeholder: langdict.gl_Amount, labeltop: langdict.gl_Amount + ":", max: maxBalance }],
                 footlink: [
@@ -47,18 +50,31 @@
             }, "", false);
         }
 
+        function reserveGetToAccounts(coin) {
+            let el_cboTo = x0("#cboTo");
+            let el_cboWallets = x0("#cboWallets").options;
+            let options = "";
+            for (i = 0; i < el_cboWallets.length; i++) {
+                if (el_cboWallets[i].getAttribute("data-coin") == coin) {
+                    options += "<option value='"+ el_cboWallets[i].value +"'>"+ el_cboWallets[i].text +"</option>";
+                }
+            }
+
+            el_cboTo.insertAdjacentHTML('beforeend', options);
+        }
+
         function startSendFunds(id, coinCode) {
             var amount = x0("#txtAmount").value;
-
+            let toAcc = x0("#cboTo").value;
             loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
                     url: "/api/Site/reserveSendFunds",
-                    data: { id : id, amount : amount, coinCode : coinCode },
+                    data: { id : id, amount : amount, coinCode : coinCode, toAccount : toAcc },
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        popIt("message", "success", 550, langdict.gl_transactionSuccessful, langdict.gl_accountFundShortly + "<br>TxID: " + data);
+                        popIt("message", "success", 650, langdict.gl_transactionSuccessful, langdict.gl_accountFundShortly + "<br>TxID: " + data, "closeAll");
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
