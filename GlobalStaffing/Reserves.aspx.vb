@@ -37,7 +37,7 @@
 
                 html.Append("<table class='cell-valignMiddle'><tr><th>Reserve</th><th>Coin</th><th>Wallet</th><th class='text-right'>Amount</th></tr>")
                 For Each R In DS.Tables(1).Rows
-                    If cboAsset.SelectedValue <> "" AndAlso cboAsset.SelectedValue <> R("coinCode").ToString Then
+                    If cboAsset.SelectedValue <> "" AndAlso cboAsset.SelectedValue <> R("coinCode").ToString.Trim Then
                         Continue For
                     ElseIf txtBalance.Text <> "" AndAlso Val(txtBalance.Text) > Val(R("balance").ToString) Then
                         Continue For
@@ -53,6 +53,18 @@
                 Next
                 html.Append("</table>
                     </div></div>")
+
+                html.Append("<div style='display:none'>
+                <select name='cboWallets' ID='cboWallets'>")
+
+                For Each A In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+                    If A.IsTransferAllowed AndAlso (A.Type = eAccountType.IncomeWallet OrElse A.Type = eAccountType.StorageWallet) AndAlso A.IsBB = False Then
+                        html.Append("<option value='" & A.ID & "' data-coin='" & A.CoinCode & "'>" & A.Name & "</option>")
+                    End If
+                Next
+                html.Append("</select>
+                    </div>")
+
                 phList.Controls.Clear()
                 phList.Controls.Add(New LiteralControl(html.ToString))
             End If
