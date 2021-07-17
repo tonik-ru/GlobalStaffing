@@ -42,6 +42,9 @@
         langdict.gh_expenseCategoryName = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "expenseCategoryName") %>";
         langdict.gh_vedorNameNew = "<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "vedorNameNew") %>";
 
+        window.onload = function () {
+            autocompleteActions();
+        };
 
 
         function checkNewCat(box) {
