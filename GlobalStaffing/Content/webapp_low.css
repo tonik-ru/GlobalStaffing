@@ -242,6 +242,10 @@ html.no-touch .newAccTypeBox a:hover { border-color: var(--dropdown-option-selec
 .dashAccountsList.reodering .walletBox .title-bar { padding: 10px; min-height: 61px; }
 .dashAccountsList.reodering .dashAcc:after { content: "::"; background-size: 18px 18px; display: block; width: 20px; height: 35px; position: absolute; top: calc(50% - 20px); right: 15px; z-index: 10; font-size: 16px; color: #a1abc1; font-weight: 600; letter-spacing: 2px; top: calc(50% - 13px); display: block; height: 27px; vertical-align: middle; } }
 .dashAccountsList.reodering .edit-wallet-name-icon { display: block; }
+.walletTitle { width: 55%; }
+@media screen and (min-width: 992px) and (max-width: 1200px) {
+    .walletTitle { width: 45%; }
+}
 
 /* TRANSACTIONS */
 .trans_db_floatHdr { padding: 32px 15px; width: 100%; background: #445268; color: white; z-index: 10; position: absolute; transition: padding 0.2s ease; -webkit-transition: padding 0.2s ease; }

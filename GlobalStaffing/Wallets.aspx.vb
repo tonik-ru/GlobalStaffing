@@ -273,7 +273,7 @@ Public Class Wallets
         html.Append("    <div Class='dashAcc " & display & " " & wIconClass & " " & pin & " " & coinCode & " " & If(balance = 0, "empty", "") & "' data-id='" & W.ID & "'>")
         html.Append("        <div Class='walletBox " & wIconClass & "'>")
         html.Append("            <div Class='title-bar dt w100'>")
-        html.Append("                <div class='dtc text-left align-vm'>")
+        html.Append("                <div class='dtc text-left align-vm walletTitle mw100'>")
         html.Append("                    <div class='w_icon' " & bbCoinToolTip & ">" & walletIcon & "</div>")
         html.Append("                    <div Class='fl cn p-r dash_wal_hdr'>")
         html.Append("                       <div Class='w_currency'>" & If(W.IsBB, "<span class='bbcoin btn round btn-xxxs' onclick='showBBWalletPopup()'><svg class='icon-bolt'><use xlink:href='/Content/icons/icons.svg#icon-bolt'></use></svg>BB</span>", ""))
@@ -289,7 +289,7 @@ Public Class Wallets
             html.Append("                   </a>")
         End If
         html.Append("                </div>")
-        html.Append("                <div Class='dtc align-vm w_top_right " & If(W.PrivateKeyID = "" AndAlso W.Type <> eAccountType.DebitCard, "shows_ro", "") & "'>")
+        html.Append("                <div Class='dtc align-vt w_top_right " & If(W.PrivateKeyID = "" AndAlso W.Type <> eAccountType.DebitCard, "shows_ro", "") & "'>")
 
         html.Append("<div class='gsContextMenu fr cn' onclick='gsContextMenu(this,event)'>")
         html.Append("<div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
