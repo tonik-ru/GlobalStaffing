@@ -9,8 +9,8 @@ Imports GlobalStaffingService
 Public Class ReplenishmentHandler
     Inherits HandlerBase
 
-    Shared Property ethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = "", .isBBNetwork = False}
-    Shared Property bbethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = "", .isBBNetwork = True}
+    Shared Property ethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = "", .isBBNetwork = False, .Network = "ETH"}
+    Shared Property bbethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = "", .isBBNetwork = True, .Network = "BB"}
 
     Dim exchangeReplenishTime As DateTime = DateTime.MinValue
 
@@ -33,7 +33,7 @@ Public Class ReplenishmentHandler
                     End If
                     Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(gasCoin, 1, address)
                     If replenishAmount > 0 Then
-                        Await ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.IntermediateReplenishment, address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), "", "", True).ConfigureAwait(False)
+                        Await ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.IntermediateReplenishment, address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), gasCoin, "", True).ConfigureAwait(False)
                     End If
                 Next
 
@@ -136,12 +136,13 @@ Public Class ReplenishmentHandler
         End If
     End Function
 
-    Public Shared Async Function ReplenishGasIfNeeded(T As GlobalStaffing.Transaction, tiID As Integer, trID As Integer, iID As Integer, replenishment As EthReplenishment, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coinCode As String, originalToAddress As String, Optional WaitComplete As Boolean = False) As Task(Of String)
-        If coinCode.ToLower = "btc" OrElse (coinCode.ToLower = "eth" AndAlso replenishment IsNot PendingTransactionHandler.IntermediateReplenishment) Then Return Nothing
-
-        If coinCode.ToLower.StartsWith("bb") Then
-            Return Await ReplenishBBGasIfNeeded(T, tiID, trID, iID, replenishment, toAddress, FiatCode, reserve, coinCode, originalToAddress, WaitComplete).ConfigureAwait(False)
+    Public Shared Async Function ReplenishGasIfNeeded(T As GlobalStaffing.Transaction, tiID As Integer, trID As Integer, iID As Integer, replenishment As EthReplenishment, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coin As CryptoCoin, originalToAddress As String, Optional WaitComplete As Boolean = False) As Task(Of String)
+        If coin.isbbEthBlockchain Then
+            Return Await ReplenishBBGasIfNeeded(T, tiID, trID, iID, replenishment, toAddress, FiatCode, reserve, coin.CoinCode, originalToAddress, WaitComplete).ConfigureAwait(False)
         End If
+
+        If Not coin.isEthBlockchain OrElse (coin.CoinCode.ToLower = "eth" AndAlso replenishment IsNot PendingTransactionHandler.IntermediateReplenishment) Then Return Nothing
+
 
         Dim fiatAmount As Decimal = 0
         If replenishment.LowLimit > 0 Then
@@ -256,7 +257,7 @@ Public Class ReplenishmentHandler
                 Dim client As New ExchangeService.TokensExchangeServiceClient
                 Dim res As DateTime = Await client.GetEstimatedFinishDateAsync(fiatAmount, 1).ConfigureAwait(False)
 
-                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower)
+                Dim coin = Coins.FindCoin(CheckingWallet.CoinCode, CheckingWallet.network)
                 Dim fromAccount As New GlobalStaffing.Account With {.Type = CheckingWallet.typeID, .AppID = CheckingWallet.appID}
                 Dim estimatedFee = GlobalStaffing.SessionBasket.GetTransferFee(Customer, fromAccount, Nothing, Profile.ID, "", coin, ethBalance, ethcoin, ethcoin, fiatAmount, False, GlobalStaffing.eTransferSpeed.Auto, 1, False, False).FirstOrDefault(Function(x) x.Choosen)
 
@@ -366,7 +367,7 @@ Public Class ReplenishmentHandler
                 Return True
             End If
 
-            Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = CheckingWallet.CoinCode)
+            Dim fromCoin As CryptoCoin = Coins.FindCoin(CheckingWallet.CoinCode, CheckingWallet.network)
 
 
             params.Clear()

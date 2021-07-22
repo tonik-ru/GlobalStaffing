@@ -1130,14 +1130,13 @@ Public Class siteProfiles
 
     Public Shared Function AvailableNetwork(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim Coin = SessionBasket.Visitor.ActiveCustomer.Coin(ReqParams("coinCode").ToLower)
 
 
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(js.Serialize(SessionBasket.AvailableNetworks(Coin.CoinCode)), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(js.Serialize(SessionBasket.AvailableNetworks(ReqParams("coinCode"))), Encoding.UTF8, "application/json")
         Return res
     End Function
 End Class

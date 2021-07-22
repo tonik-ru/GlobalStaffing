@@ -116,12 +116,12 @@ Public Class DepositScheduleHandler
                     pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
                     pList.Add(New SqlParameter("@exchangeState", res.State))
                 ElseIf isWalletSource(S) Then
-                    Dim fromCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromApp.bankName)
+                    Dim fromCoin = Coins.FindCoin(S.fromApp.bankName, S.fromApp.Network)
                     If fromCoin Is Nothing Then Return
-                    Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.toApp.bankName)
+                    Dim toCoin = Coins.FindCoin(S.toApp.bankName, S.toApp.Network)
                     'Dim privateKey = Service1.GetVaultString(S.fromApp.SecretKey)
                     Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin.CoinCode, FiatCode, T.transferAmount).ConfigureAwait(False)
-                    If fromCoin.CoinCode <> toCoin.CoinCode Then
+                    If fromCoin IsNot toCoin Then
                         Dim res = Await GlobalStaffingCrypto.Crypto.Exchange(S.fromApp.bankID, S.fromApp.SecretKey, S.toApp.bankID, fromCoin, toCoin, Now.AddHours(4), 0, amount, -1, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 1D, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1, "D" + T.ID.ToString(), 0).ConfigureAwait(False)
                         If res IsNot Nothing Then
                             If Not String.IsNullOrEmpty(res.LastError) Then
@@ -142,7 +142,7 @@ Public Class DepositScheduleHandler
                             If fromCoin.CoinCode.ToLower = "eth" Then
                                 reserve = amount
                             End If
-                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, repl, S.fromApp.bankID, FiatCode, reserve, fromCoin.CoinCode, "").ConfigureAwait(False)
+                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, repl, S.fromApp.bankID, FiatCode, reserve, fromCoin, "").ConfigureAwait(False)
                             If String.IsNullOrEmpty(id) Then
                                 Return
                             End If
@@ -211,7 +211,7 @@ Public Class DepositScheduleHandler
                         Logger.Log("DepositScheduleHandler.ProcessPending", $"Schedule (ID={T.scheduleID.ToString()}) not found for transaction {T.ID.ToString()}")
                         Return
                     End If
-                    Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromApp.bankName)
+                    Dim coin = Coins.FindCoin(S.fromApp.bankName, S.fromApp.Network)
                     If coin Is Nothing Then
                         Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromApp.bankName}) not found for deposit schedule {S.ID.ToString()}")
                         Return
@@ -308,7 +308,7 @@ Public Class DepositScheduleHandler
                         End If
                     End If
                 Else
-                    Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromApp.bankName)
+                    Dim coin = Coins.FindCoin(S.fromApp.bankName, S.fromApp.Network)
                     If coin Is Nothing Then
                         Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromApp.bankName}) not found for deposit schedule {S.ID.ToString()}")
                         Throw New Exception($"Coin ({S.fromApp.bankName}) not found for deposit schedule {S.ID.ToString()}")

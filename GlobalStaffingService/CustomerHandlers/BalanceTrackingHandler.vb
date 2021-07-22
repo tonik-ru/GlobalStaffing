@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports GlobalStaffing
+Imports GlobalStaffingCrypto.extListOfCryptoCoin
 Imports GlobalStaffingService
 
 '<DailyStartTime("2 am")>
@@ -165,7 +166,7 @@ Public Class BalanceTrackingHandler
                 Dim changesMade As Boolean = False
                 Dim dateStamp As DateTime = Now
                 For Each a As GlobalStaffingCrypto.ExchangeService.BalanceInfo In res.Balances
-                    Dim Coin As GlobalStaffingCrypto.CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = a.Asset)
+                    Dim Coin As GlobalStaffingCrypto.CryptoCoin = Coins.FindCoin(a.Asset, If(a.Asset.ToLower = "btc", "btc", "eth"))
                     If Coin IsNot Nothing Then
                         Dim currentBalance As Decimal = a.Balance
                         If Coin.CoinCode = "USDC" Then 'add USD amount to it as well
@@ -280,10 +281,11 @@ Public Class BalanceTrackingHandler
             Dim walletTo As New Account With {.Type = W.typeID, .CoinCode = W.CoinCode, .AppID = W.appID}
 
             Dim Profile As DestinationProfile = New DestinationProfile(rows(0))
-            Dim CoinFrom = Customer.AllCoins.FirstOrDefault(Function(x) x.Key = walletFrom.CoinCode).Value
+            'TODO Nick - refactor code to search coins by network
+            Dim CoinFrom = Customer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = walletFrom.CoinCode.ToLower AndAlso x.Value.Network.ToLower = walletFrom.Network.ToLower).Value
 
             Dim coinCode As String = If(walletTo.CoinCode = "USD" OrElse walletTo.CoinCode = "", "USDC", walletTo.CoinCode)  'needed for debit Visa card, as its USD
-            Dim CoinTo = Customer.AllCoins.FirstOrDefault(Function(x) x.Key = coinCode).Value
+            Dim CoinTo = Customer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = coinCode AndAlso x.Value.Network.ToLower = walletTo.Network.ToLower).Value
 
             Dim usdcAmount As Decimal = Amount
 

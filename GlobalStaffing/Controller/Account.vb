@@ -9,6 +9,7 @@ Public Class Account
     Public Property Address As String
     Public Property PrivateKeyID As String
     Public Property CoinCode As String
+    Public Property Network As String
     Public Property Type As eAccountType
     Public Property InvestType As eInvestAccountType
     Public Property InvestAPR As Decimal

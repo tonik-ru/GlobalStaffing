@@ -17,7 +17,7 @@ Public Class AgreementHandler
             Dim pList As New List(Of SqlParameter)
             Dim lastException As Exception = Nothing
             Try
-                Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower)
+                Dim toCoin = Coins.FindCoin(CheckingWallet.CoinCode, CheckingWallet.network)
 
                 pList.Add(New SqlParameter("@customerID", CustomerID))
                 pList.Add(New SqlParameter("@status", 3))   'waiting to transfer to entry wallet
@@ -79,7 +79,7 @@ Public Class AgreementHandler
                             Dim reserve As Numerics.BigInteger = 0
                             If toCoin.CoinCode.ToLower <> "btc" Then
                                 If toCoin.CoinCode.ToLower = "eth" Then reserve = amount * Math.Pow(10, toCoin.Decimals)
-                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, toCoin.CoinCode, "", True).ConfigureAwait(False)
+                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, toCoin, "", True).ConfigureAwait(False)
                                 If String.IsNullOrEmpty(id) Then
                                     Return
                                 End If

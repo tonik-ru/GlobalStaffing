@@ -36,7 +36,7 @@ Public Class ScheduleHandler
             If S.NextTransaction <= Now Then
                 Dim P = Profiles.FirstOrDefault(Function(x) x.ID = S.ProfileID)
                 If P IsNot Nothing Then
-                    Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.CoinCode)
+                    Dim coin As CryptoCoin = Coins.FindCoin(S.CoinCode, S.Network)
                     If coin Is Nothing Then Return
                     Dim balance As Decimal = 0
                     Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, coin).ConfigureAwait(False)
@@ -146,6 +146,7 @@ Public Class ScheduleHandler
             StartDate = GlobalStaffing.Common.ConvertDate(R("startDate"))
             Interval = GlobalStaffing.Common.ConvertInteger(R("interval"))
             CoinCode = GlobalStaffing.Common.ConvertString(R("coinCode"))
+            Network = GlobalStaffing.Common.ConvertString(R("network"))
             Amount = GlobalStaffing.Common.ConvertDecimal(R("amount"))
             ProfileType = GlobalStaffing.Common.ConvertInteger(R("type"))
             LastTransaction = GlobalStaffing.Common.ConvertDate(R("lastTransaction"))
@@ -161,6 +162,7 @@ Public Class ScheduleHandler
         Public Property StartDate As Date
         Public Property Interval As Integer
         Public Property CoinCode As String
+        Public Property Network As String
         Public Property Amount As Decimal
         Public Property ProfileType As Integer
         Public Property LastTransaction As Date

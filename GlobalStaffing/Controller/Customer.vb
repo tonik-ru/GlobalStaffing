@@ -216,7 +216,8 @@ Public Class Customer
                                 .ContractAddress = rr("contractAddress").ToString,
                                 .bbCoinCode = GlobalStaffing.Common.ConvertString(rr("bbCoinCode")),
                                 .bbContractAddress = GlobalStaffing.Common.ConvertString(rr("bbContractAddress")),
-                                .isBBNetwork = rr("coinCode").ToString().ToLower().StartsWith("bb")}))
+                                .isBBNetwork = rr("coinCode").ToString().ToLower().StartsWith("bb"),
+                                .Network = rr("network").ToString}))
                 Next
             End If
 
@@ -237,6 +238,7 @@ Public Class Customer
                         .Address = address,
                         .PrivateKeyID = rr("privateKeyID").ToString,
                         .CoinCode = rr("coinCode").ToString.ToUpper,
+                        .Network = rr("network").ToString,
                         .InvestAPR = Val(rr("investAPR").ToString),
                         .InvestType = Val(rr("InvestTypeID").ToString),
                         .Name = rr("name").ToString,
@@ -291,24 +293,27 @@ Public Class Customer
 
     Public ReadOnly Property Coin As CryptoCoin
         Get
-            Return AllCoins.FirstOrDefault(Function(x) String.Compare(coinCode, x.Key, True) = 0).Value
+            Dim A = Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.IncomeWallet)
+            Return AllCoins.Select(Function(x) x.Value).ToList.FindCoin(A.CoinCode, A.Network)
         End Get
     End Property
 
-    Public ReadOnly Property Coin(CoinCode As String) As CryptoCoin
+    Public ReadOnly Property Coin(CoinCode As String, Network As String) As CryptoCoin
         Get
-            Return AllCoins.FirstOrDefault(Function(x) String.Compare(CoinCode, x.Key, True) = 0).Value
+            Return AllCoins.Select(Function(x) x.Value).ToList.FindCoin(CoinCode, Network)
         End Get
     End Property
+
     Public ReadOnly Property PublicCoins As List(Of CryptoCoin)
         Get
             Return AllCoins.Where(Function(x) x.Value.isBBNetwork = False).Select(Function(x) x.Value).ToList
         End Get
     End Property
+    <Obsolete("TODO Nick - refactor code to search coins by network")>
     Public ReadOnly Property bbCoin(coinCode As String) As CryptoCoin
         Get
             Dim bbCoinCode As String = AllCoins.FirstOrDefault(Function(x) x.Key.ToLower = coinCode.ToLower).Value.bbCoinCode
-            Return AllCoins.FirstOrDefault(Function(x) x.Key.ToLower = bbCoinCode.ToLower).Value
+            Return AllCoins.Select(Function(x) x.Value).ToList.FindCoin(bbCoinCode, "BB")
         End Get
     End Property
 

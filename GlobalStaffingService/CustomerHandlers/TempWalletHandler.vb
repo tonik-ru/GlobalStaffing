@@ -45,7 +45,7 @@ Public Class TempWalletHandler
                                 Dim reserve As Numerics.BigInteger = 0
                                 If T.Coin.CoinCode.ToLower = "eth" Then reserve = CoinAmount * CDec(Math.Pow(10, T.Coin.Decimals))
                                 Dim x = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail), .transactionSpeed = GlobalStaffing.eTransferSpeed.Urgent}
-                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(x, 0, 0, 0, PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, T.Coin.CoinCode, "", True).ConfigureAwait(False)
+                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(x, 0, 0, 0, PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, T.Coin, "", True).ConfigureAwait(False)
                                 If String.IsNullOrEmpty(id) Then
                                     Return
                                 End If
@@ -84,7 +84,7 @@ Public Class TempWalletHandler
                                 If T.Coin.CoinCode.ToLower = "eth" Then
                                     reserve = T.Amount
                                 End If
-                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, T.Coin.CoinCode, "", True).ConfigureAwait(False)
+                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, T.Coin, "", True).ConfigureAwait(False)
                                 If String.IsNullOrEmpty(id) Then
                                     Return
                                 End If

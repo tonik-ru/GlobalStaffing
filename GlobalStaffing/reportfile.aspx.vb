@@ -99,7 +99,7 @@ Public Class reportfile
 
     Private Sub ReportDifferences(output As StringBuilder, DS As DataSet, fromDt As Date, toDt As Date)
         Dim entryWallet As String = DS.Tables(1).Rows(0)("entryWallet").ToString
-        Dim coins = DS.Tables(2).Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+        Dim coins = DS.Tables(2).Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .Network = Row("network").ToString}).ToList()
         Dim Events As List(Of GlobalStaffingCrypto.TransferEvent) = Nothing
         If fromDt <= toDt Then
             Events = GlobalStaffingCrypto.Crypto.GetTransactionHistoryAsync(entryWallet, coins, fromDt.Date, toDt.AddDays(1).Date).GetAwaiter().GetResult()

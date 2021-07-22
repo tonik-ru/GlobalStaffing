@@ -24,14 +24,24 @@ namespace WyreApi.Model
         public string Notes { get; set; }
     }
 
+    public class SubAccountList
+    {
+        public List<SubAccountInfo> Data { get; set; }
+        public int Position { get; set; }
+        public int RecordsTotal { get; set; }
+        public int RecordsFiltered { get; set; }
+    }
+
     public partial class SubAccountInfo
     {
         public string Name { get; set; }
         public string Id { get; set; }
-        public string Srn { get; set; }    
+        public string Srn { get; set; }
         public Uri CallbackUrl { get; set; }
         public string Notes { get; set; }
         public string PusherChannel { get; set; }
+        public string type { get; set; }
+        public string status { get; set; }
         public Dictionary<string, string> DepositAddresses { get; set; }
         public Dictionary<string, decimal> TotalBalances { get; set; }
         public Dictionary<string, decimal> AvailableBalances { get; set; }

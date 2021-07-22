@@ -68,7 +68,7 @@ Public Class Form1
         Dim Plaids = ds.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
         Dim PlaidTokens = ds.Tables(0).Select.Select(Function(x) New PlaidToken(x, Plaids)).ToList()
         Dim Apps = GlobalStaffing.SessionBasket.Apps(C.ID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
-        Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb")}).ToList()
+        Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network").ToString}).ToList()
         Dim Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).Where(Function(x) x.typeID = eAccountType.IncomeWallet OrElse x.typeID = eAccountType.StorageWallet).ToList()
 
         Report(Wallets.Count & " wallets found")
@@ -80,7 +80,7 @@ Public Class Form1
 
     Private Async Function CheckLedger(C As Customer, Coins As List(Of CryptoCoin), W As CustomerAccount) As Task
         Report("Checking wallet " & W.address)
-        Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
+        Dim coin = Coins.FindCoin(W.CoinCode, W.network)
         Dim trList = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({W.address}, {coin}.ToList, #1/1/2019#).ConfigureAwait(False)
         Report(vbTab & "got " & trList.Count & " transactions from blockchain")
         Dim IncomeList = trList.Where(Function(x) x.To.ToLower <> x.From.ToLower AndAlso x.To.ToLower = W.address.ToLower).ToList
@@ -255,7 +255,7 @@ Public Class Form1
             End If
 
             Dim Apps = GlobalStaffing.SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
-            Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb")}).ToList()
+            Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network").ToString}).ToList()
             Dim Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, New List(Of PlaidAccount))).ToList()
             Dim wList = Wallets.Where(Function(x) x.typeID = eAccountType.IncomeWallet OrElse x.typeID = eAccountType.StorageWallet).ToList
             Report(CustomerID & ": " & GlobalStaffing.Common.ConvertString(R("name")))
@@ -275,11 +275,13 @@ Public Class Form1
 
                 Dim address As String = W.address
                 Dim coinCode As String = W.CoinCode
+                Dim network As String = W.network
                 If Not String.IsNullOrEmpty(W.bbAddress) Then
                     address = W.bbAddress
                     coinCode = W.bbCoinCode
+                    network = "BB"
                 End If
-                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = coinCode.ToLower)
+                Dim coin = Coins.FindCoin(coinCode, network)
                 Dim bcAmount As Decimal
                 For i = 1 To 5
                     Try
@@ -382,8 +384,8 @@ Public Class Form1
 
         Dim DT = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "Select cc.*, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress  
     From dbo.customerCoinCode cc
-    inner Join etherToken et on cc.coinCode = et.coinCode", Nothing, False).ConfigureAwait(False)
-        Dim Coins = DT.Rows.Cast(Of DataRow).ToList.Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb")}).ToList()
+    inner Join etherToken et on cc.coinCode = et.coinCode and cc.network=et.network", Nothing, False).ConfigureAwait(False)
+        Dim Coins = DT.Rows.Cast(Of DataRow).ToList.Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network").ToString}).ToList()
 
 
         DT = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "
@@ -394,7 +396,7 @@ from customerApp app inner join customer c on c.id = app.customerID
 where exchangeID Is null And bankID Is Not null And cardExternalID Is null and groupID is not null and secretKeyID is not null 
 group by fiatcode,app.id, c.id, c.name, app.name, app.bankID,app.secretKeyID, app.bankName,app.archiveDate,app.deleteDate", Nothing, False).ConfigureAwait(False)
 
-        Dim ethCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "eth")
+        Dim ethCoin = Coins.FindCoin("ETH", "ETH")
 
         If transferLooseTo <> "" OrElse transferInterLooseTo <> "" Then
             Await GlobalStaffing.GasMgr.RefreshGasPriceAsync().ConfigureAwait(False)
@@ -402,7 +404,7 @@ group by fiatcode,app.id, c.id, c.name, app.name, app.bankID,app.secretKeyID, ap
 
         For Each R As DataRow In DT.Rows
             Try
-                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = R("bankName").ToString.ToLower)
+                Dim coin = Coins.FindCoin(R("bankName").ToString, R("network").ToString)
                 If R("active") = 0 Then
                     Dim bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(R("bankID"), coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                     If bcAmount > 0 Then
@@ -458,14 +460,14 @@ group by p.id, p.entryWallet, p.entryWalletBTC,p.privateKeyID", Nothing, False).
         For Each R As DataRow In DT.Rows
             Try
                 If R("coin").ToString = "BTC" Then
-                    Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "BTC".ToLower)
+                    Dim coin = Coins.FindCoin("BTC", "BTC")
                     Dim bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(R("wallet"), coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                     If bcAmount > 0 Then
                         Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, GlobalStaffing.Common.ConvertString(R("fiatCode")), bcAmount).ConfigureAwait(False)
                         Report(vbTab & "2" & vbTab & R("id").ToString & vbTab & vbTab & vbTab & R("wallet").ToString & vbTab & coin.CoinCode & vbTab & amountFiat & vbTab & R("dt").ToString & vbTab)
                     End If
                 Else
-                    Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "USDC".ToLower)
+                    Dim coin = Coins.FindCoin("USDC", "ETH")
                     Dim bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(R("wallet"), coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                     If bcAmount > 0 Then
                         Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, "USD", bcAmount).ConfigureAwait(False)
@@ -575,15 +577,15 @@ group by p.id, p.entryWallet, p.entryWalletBTC,p.privateKeyID", Nothing, False).
             'customer loop
             CustomerID = GlobalStaffing.Common.ConvertInteger(R("id"))
             Dim Apps = GlobalStaffing.SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
-            Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb")}).ToList()
+            Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network").ToString}).ToList()
             Dim Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, New List(Of PlaidAccount))).ToList()
             Dim wList = Wallets.Where(Function(x) x.typeID = eAccountType.IncomeWallet OrElse x.typeID = eAccountType.StorageWallet).ToList
             Report(CustomerID & ": " & GlobalStaffing.Common.ConvertString(R("name")))
             Dim profileID As Integer = 0
             Dim W As CustomerAccount = Wallets.FirstOrDefault(Function(x) x.typeID = eAccountType.IncomeWallet)
             If Not String.IsNullOrEmpty(W.App.bbWallet) Then
-                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
-                Dim bbCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = coin.bbCoinCode.ToLower)
+                Dim coin = Coins.FindCoin(W.CoinCode, W.network)
+                Dim bbCoin = Coins.FindCoin(coin.bbCoinCode, "BB")
                 Dim bbBalance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.App.bbWallet, bbCoin).ConfigureAwait(False)
                 If bbBalance = 0 Then
                     Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))

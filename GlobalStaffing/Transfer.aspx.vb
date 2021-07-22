@@ -155,7 +155,7 @@ Public Class Transfer
                 End If
                 lnkWalletAddress.Visible = (lnkWalletAddress.HRef <> "")
 
-                Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(pRow("toCoinCode"))
+                Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(pRow("toCoinCode"), pRow("preferredNetwork"))
                 If coin.isFiat Then
                     hToPrice.Value = ""
                 Else

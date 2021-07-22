@@ -1,4 +1,5 @@
-﻿Imports GlobalStaffingCrypto
+﻿Imports System.Runtime.CompilerServices
+Imports GlobalStaffingCrypto
 
 <Serializable>
 Public Class CryptoCoin
@@ -11,29 +12,38 @@ Public Class CryptoCoin
     Public Property bbCoinCode As String
     Public Property bbContractAddress As String
     Public Property isBBNetwork As Boolean
+    Public Property Network As String
 
     Public Overrides Function ToString() As String
-        Return CoinCode & " (" & If(isBBNetwork, "BB blockchain", If(isBtcBlockchain(), "BTC blockchain", "ETH blockchain")) & ")"
+        Return CoinCode & " (" & Network & " blockchain)"
     End Function
 
     Public Function isEthBlockchain() As Boolean
-        If CoinCode.ToLower() = "btc" Then Return False
-        If isBBNetwork Then Return False
-        Return True
+        Return String.Compare(Network, "eth", True) = 0
     End Function
 
     Public Function isbbEthBlockchain() As Boolean
-        Return isBBNetwork
+        Return String.Compare(Network, "bb", True) = 0
     End Function
 
     Public Function isBtcBlockchain() As Boolean
-        If isBBNetwork Then Return False
-        Select Case CoinCode.ToLower
-            Case "btc"
-                Return True
-            Case Else
-                Return False
-        End Select
+        Return String.Compare(Network, "btc", True) = 0
+    End Function
+
+    Public Function isMoneroBlockchain() As Boolean
+        Return String.Compare(Network, "xmr", True) = 0
+    End Function
+
+    Public Function isTronBlockchain() As Boolean
+        Return String.Compare(Network, "trx", True) = 0
+    End Function
+
+    Public Function isStellarBlockchain() As Boolean
+        Return String.Compare(Network, "xlm", True) = 0
+    End Function
+
+    Public Function isBinanceBlockchain() As Boolean
+        Return String.Compare(Network, "bnb", True) = 0
     End Function
 
     Public Function isStableCoin() As Boolean
@@ -86,4 +96,23 @@ Public Class CryptoCoin
     Public Function CompareTo(other As CryptoCoin) As Integer Implements IComparable(Of CryptoCoin).CompareTo
         Return String.Compare(CoinCode, other.CoinCode)
     End Function
+
+    Public ReadOnly Property Blockchain As ExchangeService.Blockchain
+        Get
+            If isBtcBlockchain() Then Return ExchangeService.Blockchain.BTC
+            If isbbEthBlockchain() Then Return ExchangeService.Blockchain.BBMainNet
+            If isEthBlockchain() Then Return ExchangeService.Blockchain.EthereumMainnet
+            If isMoneroBlockchain() Then Return ExchangeService.Blockchain.Monero
+            If isTronBlockchain() Then Return ExchangeService.Blockchain.Tron
+            'If isStellarBlockchain() Then Return ExchangeService.Blockchain.Stellar 
+            Return ExchangeService.Blockchain.None
+        End Get
+    End Property
 End Class
+
+Public Module extListOfCryptoCoin
+    <Extension()>
+    Public Function FindCoin(L As List(Of CryptoCoin), coinCode As String, network As String) As CryptoCoin
+        Return L.FirstOrDefault(Function(x) x.CoinCode.ToLower = coinCode.ToLower AndAlso (String.IsNullOrEmpty(network) OrElse x.Network.ToLower = network.ToLower))
+    End Function
+End Module

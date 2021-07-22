@@ -232,7 +232,7 @@ Public Class InterestWalletHandler
                     Await CancelTransactionWithError(T, A, W, T.fromWallet & " wallet not found").ConfigureAwait(False)
                     Return
                 End If
-                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.coinCode.ToLower)
+                Dim coin = Coins.FindCoin(T.coinCode, T.network)
                 If coin Is Nothing Then
                     Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
                     Return
@@ -242,7 +242,7 @@ Public Class InterestWalletHandler
                     If coin.CoinCode.ToLower = "eth" Then
                         reserve = T.amount
                     End If
-                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin.CoinCode, "", True).ConfigureAwait(False)
+                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True).ConfigureAwait(False)
                     If String.IsNullOrEmpty(id) Then
                         Return
                     End If
@@ -303,7 +303,7 @@ Public Class InterestWalletHandler
 
             Dim newConfirmStatus As Integer
             Dim pList As New List(Of SqlParameter)
-            Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.coinCode.ToLower)
+            Dim coin = Coins.FindCoin(T.coinCode, T.network)
             Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
             If T.typeID = eInvestTransactionType.Deposit Then
                 newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(coin, T.txID), Nothing, coin, 2).ConfigureAwait(False)
@@ -563,7 +563,7 @@ Public Class InterestWalletHandler
                         Await CancelTransactionWithError(T, A, W, T.fromWallet & " wallet not found").ConfigureAwait(False)
                         Return
                     End If
-                    Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.coinCode.ToLower)
+                    Dim coin = Coins.FindCoin(T.coinCode, T.network)
                     If coin Is Nothing Then
                         Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
                         Return
@@ -574,7 +574,7 @@ Public Class InterestWalletHandler
                             reserve = T.amount
                         End If
                         Dim x = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail), .transactionSpeed = T.transactionSpeed}
-                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin.CoinCode, "", True).ConfigureAwait(False)
+                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True).ConfigureAwait(False)
                         If String.IsNullOrEmpty(id) Then
                             Return
                         End If
@@ -586,7 +586,7 @@ Public Class InterestWalletHandler
                         gasSpeed = "Special" & T.id.ToString()
                         GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
                     End If
-                    Dim z = Common.GetVaultStringAsync("u6MMGLpRavGkhKQBZsxFPCTQ4Uq4Cv1hET/RuOgv0+PN6EQKWUHf8/JzZlhpVAboFyjNZkjsRuinXCpK0vMeCSdsKKFjyGWay21Pks9Qkep8btSdyXIDfFXvAN4FNeGwipWgFmvxfj+RHXLlblvTw9pQGnimRih4gUc5XMlkv8L9su99dwwt5gwhVOXdmbmqIYrz9DTiuRbIF4VaD1A0ew==").GetAwaiter.GetResult
+                    'Dim z = Common.GetVaultStringAsync("u6MMGLpRavGkhKQBZsxFPCTQ4Uq4Cv1hET/RuOgv0+PN6EQKWUHf8/JzZlhpVAboFyjNZkjsRuinXCpK0vMeCSdsKKFjyGWay21Pks9Qkep8btSdyXIDfFXvAN4FNeGwipWgFmvxfj+RHXLlblvTw9pQGnimRih4gUc5XMlkv8L9su99dwwt5gwhVOXdmbmqIYrz9DTiuRbIF4VaD1A0ew==").GetAwaiter.GetResult
 
                     Dim te = Await PendingTransactionHandler.SendAsync(CN, T.ParentTransaction, 0, 0, T.id, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), gasSpeed, T.lostTxID, False, False, "invest" & T.id).ConfigureAwait(False)
                     If te.LastError IsNot Nothing AndAlso TypeOf te.LastError Is LostTransactionException Then
@@ -616,13 +616,13 @@ Public Class InterestWalletHandler
             ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
                 Dim acc = Await api.GetSubAccount(A.InvestAccountID).ConfigureAwait(False)
                 If acc IsNot Nothing Then
-                    If acc.AvailableBalances("USDC") >= T.amount Then
+                    If acc.AvailableBalances(T.coinCode) >= T.amount Then
                         Dim req As New WyreApi.Model.TransferRequest With {
                             .Source = acc.Srn,
                             .SourceAmount = T.amount,
-                            .SourceCurrency = "USDC",
-                            .Dest = "ethereum:" & T.toWallet,
-                            .DestCurrency = "USDC",
+                            .SourceCurrency = T.coinCode,
+                            .Dest = If(T.coinCode.ToLower = "btc", "bitcoin:", "ethereum:") & T.toWallet,
+                            .DestCurrency = T.coinCode,
                             .AutoConfirm = True,
                             .CustomId = "I" & T.id,
                             .AmountIncludesFees = True,
@@ -630,7 +630,7 @@ Public Class InterestWalletHandler
                             }
                         Dim tr = Await api.Transfer(req).ConfigureAwait(False)
                         'Dim tr = Await api.CreateTransfer(acc.Srn, T.amount, "USDC", "ethereum:" & T.toWallet, 0, "USDC", True, "I" & T.id, True, False).ConfigureAwait(False)
-                        T.marketTxID = tr.id
+                        T.marketTxID = tr.Id
                         Dim pList As New List(Of SqlParameter)
                         pList.Add(New SqlParameter("@id", T.id))
                         pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -657,7 +657,7 @@ Public Class InterestWalletHandler
 
             Dim newConfirmStatus As Integer
             Dim pList As New List(Of SqlParameter)
-            Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.coinCode.ToLower)
+            Dim coin = Coins.FindCoin(T.coinCode, T.network)
             Dim api = New WyreApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey)
             If T.typeID = eInvestTransactionType.Deposit Then
                 newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(coin, T.txID), Nothing, coin, 2).ConfigureAwait(False)

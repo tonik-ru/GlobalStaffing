@@ -1282,7 +1282,7 @@ Public Class siteAccounts
                 If newRecord Then
                     SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
                     If mode = "accountW" Then
-                        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.CoinCode)
+                        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.CoinCode, W.Network)
                         Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.Address, C)).GetAwaiter.GetResult())
                         Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                         Dim fiatAmount As Decimal = CoinRates.GetAmountFromCoinAsync(W.CoinCode, SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode, coinAmount).GetAwaiter.GetResult
@@ -1412,7 +1412,8 @@ Public Class siteAccounts
                             clearSecretKey = True
                         End If
                     ElseIf cboBank = "< NEW >" Then
-                        Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(cboCoin).GetAwaiter.GetResult
+                        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = cboCoin.ToLower AndAlso ((String.IsNullOrEmpty(network) AndAlso x.Value.Network = "ETH") OrElse x.Value.Network = network)).Value
+                        Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
 
                         cboBank = newWallet.Address
                         txtSecretKey = newWallet.EncodedKey
@@ -1429,7 +1430,8 @@ Public Class siteAccounts
                     End If
 
                     If bbWallet Then
-                        Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync("eth").GetAwaiter.GetResult
+                        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = "eth" AndAlso x.Value.Network = "ETH").Value
+                        Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
                         bbWalletAddress = newWallet.Address
                         bbWalletSecretKey = newWallet.EncodedKey
                     End If
@@ -1495,7 +1497,8 @@ Public Class siteAccounts
             Dim DT As DataTable
 
             If mode = "wallet" AndAlso recreateInterval > 0 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.TempWallet = "" Then
-                Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(cboCoin).GetAwaiter.GetResult
+                Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = cboCoin.ToLower AndAlso ((String.IsNullOrEmpty(network) AndAlso x.Value.Network = "ETH") OrElse x.Value.Network = network)).Value
+                Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
 
                 params.Clear()
                 params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
@@ -1564,7 +1567,7 @@ Public Class siteAccounts
             End If
 
             If balanceAdjustment Then
-                Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(BankName.ToUpper)
+                Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(BankName.ToUpper, network)
                 Dim Amount = CDec(GlobalStaffingCrypto.Crypto.GetBalanceAsync(cboBank, coin).GetAwaiter.GetResult) / CDec(Math.Pow(10, coin.Decimals))
                 If coin.isStableCoin Then
                     Amount = Math.Round(Amount, 2)

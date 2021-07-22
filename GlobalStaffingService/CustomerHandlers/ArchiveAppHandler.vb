@@ -93,7 +93,7 @@ Public Class ArchiveAppHandler
                                                     Throw New AddressChangeAttackException($"AppID={App.ID.ToString()}")
                                                 End If
                                                 gasUsedFiat += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast")) * GasMgr.GasMultipier(coin.CoinCode)
-                                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, App.bankID, FiatCode, 0, coin.CoinCode, "", True).ConfigureAwait(False)
+                                                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, App.bankID, FiatCode, 0, coin, "", True).ConfigureAwait(False)
                                                 If String.IsNullOrEmpty(id) Then
                                                     Return
                                                 End If

@@ -7,6 +7,7 @@
         fromWallet = GlobalStaffing.Common.ConvertString(R("fromWallet"))
         toWallet = GlobalStaffing.Common.ConvertString(R("toWallet"))
         coinCode = GlobalStaffing.Common.ConvertString(R("coinCode"))
+        network = GlobalStaffing.Common.ConvertString(R("network"))
         amount = GlobalStaffing.Common.ConvertDecimal(R("amount"))
         amountFiat = GlobalStaffing.Common.ConvertDecimal(R("amountFiat"))
         txID = GlobalStaffing.Common.ConvertString(R("txID"))
@@ -31,6 +32,7 @@
     Public Property fromWallet As String
     Public Property toWallet As String
     Public Property coinCode As String
+    Public Property network As String
     Public Property amount As Decimal
     Public Property amountFiat As Decimal
     Public Property txID As String

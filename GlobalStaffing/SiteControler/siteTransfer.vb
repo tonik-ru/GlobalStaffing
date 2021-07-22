@@ -503,7 +503,8 @@ Public Class siteTransfer
         Dim Profile As DestinationProfile = New DestinationProfile(profileRow)
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim toAddress As String = ""
-        Dim CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"))
+        Dim network As String = ReqParams("hNetwork")
+        Dim CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"), network)
         Dim toCoin As String = profileRow("toCoinCode").ToString
         Dim enteredAmount As Decimal = Val(ReqParams("txtAmount"))
         Dim fees As Decimal = Val(ReqParams(FindKey("hFee")))
@@ -511,7 +512,6 @@ Public Class siteTransfer
         Dim feeType As eFeeType = Val(ReqParams("hFeeType"))
         Dim Gurantee As Boolean = (ReqParams("hGuarantee") = "2")
         Dim prefill As Integer = Val(ReqParams("hPrefill"))
-        Dim network As String = ReqParams("hNetwork")
         Dim wireNote As String = ReqParams("txtWireNote")
 
         Dim WalletFrom As Account = Nothing
@@ -624,7 +624,7 @@ Public Class siteTransfer
             End If
 
             If WalletFrom.CoinCode.ToLower = "btc" Then
-                Dim C = ActiveCustomer.Coin("BTC")
+                Dim C = ActiveCustomer.Coin("BTC", "BTC")
                 Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C)).GetAwaiter.GetResult())
                 Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                 Dim neededAmount As Decimal
@@ -778,7 +778,7 @@ Public Class siteTransfer
 
                             Dim privateKey = vault.GetString(0, New VaultClient.StorageKey(WalletFrom.PrivateKeyID))
 
-                            Dim Coin = ActiveCustomer.Coin(WalletFrom.CoinCode)
+                            Dim Coin = ActiveCustomer.Coin(WalletFrom.CoinCode, WalletFrom.Network)
                             Dim gas = CDec(GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(privateKey, toAddress, Coin, convertedAmount * CDec(Math.Pow(10, Coin.Decimals)), maxGasSpeed).GetAwaiter.GetResult)
                             If Coin.isBtcBlockchain Then
                                 convertedAmount -= gas * 1.1 / CDec(Math.Pow(10, Coin.Decimals))
@@ -999,7 +999,7 @@ Public Class siteTransfer
         Else
             output.Amount = info.Price
             output.Asset = info.Asset
-            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(ReqParams("cboCurrency"))
+            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(ReqParams("cboCurrency"), WalletFrom.Network)
             Dim usdcAmount As Decimal
             If CoinCurrency.CoinCode = "USDC" Then
                 usdcAmount = output.Amount
@@ -1069,29 +1069,32 @@ Public Class siteTransfer
         Else
             WalletFrom = ActiveCustomer.EntryWallet
         End If
+        'TODO Nick - refactor code to search coins by network
         Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode OrElse (x.Key = "USDC" AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletFrom.CoinCode.Length > 6)).Value
         Dim CoinTo As GlobalStaffingCrypto.CryptoCoin
         Dim CoinCurrency As GlobalStaffingCrypto.CryptoCoin
         Dim Profile As DataRow = Nothing
         Dim Direction As eTransferDirection = Val(ReqParams("hSendType"))
         Dim Gurantee As Boolean = (ReqParams("hGuarantee") = "2")
+        Dim network = "ETH"
 
         If ReqParams("hProfileID") <> "" Then
             Profile = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
         End If
 
         If ReqParams("cboCurrency") <> "" Then
-            CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"))
+            If ReqParams("cboCurrency").ToLower = "btc" Then network = "BTC"
+            CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"), If(ReqParams("hNetwork") <> "", ReqParams("hNetwork").ToString, network))
 
             If Profile Is Nothing Then
                 CoinTo = CoinCurrency
             ElseIf {"GBP", "EUR"}.Contains(Profile("toCoinCode").ToUpper) Then
-                CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile("toCoinCode").ToUpper, .Decimals = 0, .ContractAddress = ""}
+                CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile("toCoinCode").ToUpper, .Decimals = 0, .ContractAddress = "", .Network = "FIAT"}
             Else
-                CoinTo = ActiveCustomer.Coin(Profile("toCoinCode"))
+                CoinTo = ActiveCustomer.Coin(Profile("toCoinCode"), If(Profile("preferredNetwork") <> "", Profile("preferredNetwork"), network))
             End If
         Else
-            CoinTo = ActiveCustomer.Coin(Profile("toCoinCode"))
+            CoinTo = ActiveCustomer.Coin(Profile("toCoinCode"), If(Profile("preferredNetwork") <> "", Profile("preferredNetwork"), network))
             CoinCurrency = CoinFrom
         End If
 
@@ -1403,7 +1406,7 @@ Public Class siteTransfer
             coinCode = "USDC"
             coinCodeDigits = 2
         Else
-            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(Profile.toCoinCode)
+            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(Profile.toCoinCode, Profile.PreferredNetwork)
             coinCode = Profile.toCoinCode
             coinCodeDigits = coin.RoundingDigits
         End If
@@ -1528,23 +1531,23 @@ Public Class siteTransfer
                     fromID = X.ID
                 End If
                 If X.IsPaymentAllowed Then
-                    Dim cc As String
+                    Dim coin As CryptoCoin
                     If SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, X.CoinCode, True) = 0) Then
-                        cc = X.CoinCode
+                        coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(X.CoinCode, X.Network)
                     Else
-                        cc = "USDC" 'might have bank name for exchanges
+                        coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH")  'might have bank name for exchanges
                     End If
 
-                    Dim coin = New CryptoCoin With {.CoinCode = cc}
-                    Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, X.Address, cc)
+
+                    Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, X.Address, coin.CoinCode)
                     Dim balance As Decimal = item.availableFiat
                     Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
-                    Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & cc & ")")
+                    Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
 
-                    fromOpt &= ("<option value='" & X.ID & "' " & If(count = 0, " selected='selected'", "") & " data-asset='" & cc & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
+                    fromOpt &= ("<option value='" & X.ID & "' " & If(count = 0, " selected='selected'", "") & " data-asset='" & coin.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
                     fromOpt2 &= ("<span class='gs_cm_item " & If(count = 0, "active", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
                     If count = 0 Then
-                        fromCurrency = cc
+                        fromCurrency = coin.CoinCode
                         initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
                     End If
                 End If

@@ -99,7 +99,7 @@ Public Class ReserveHandler
             Dim R As DataRow = DS.Tables(0).Rows(0)
 
             _MasterCustomer = New GlobalStaffing.Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"))
-            Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb")}).ToList()
+            Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network")}).ToList()
 
             _MasterAccount = _MasterCustomer.EntryWallet
             _MasterAccount.Address = R("entryWallet").ToString
@@ -114,14 +114,14 @@ Public Class ReserveHandler
         Dim rows As DataRow() = DT.Select("id=" & ProfileID)
         Dim Profile = New DestinationProfile(rows(0))
 
-        Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = Account.CoinCode.ToLower)
+        Dim coin As CryptoCoin = Coins.FindCoin(Account.CoinCode, Account.Network)
         Dim bal As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(Account.Address, coin).ConfigureAwait(False))
         bal = bal / CDec(Math.Pow(10, coin.Decimals))
 
         If AmountFiat > bal Then
             Return False
         End If
-        Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, EthReplenishment, Account.Address, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Account.CoinCode, "", True).ConfigureAwait(False)
+        Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, EthReplenishment, Account.Address, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), coin, "", True).ConfigureAwait(False)
 
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@id", -1))

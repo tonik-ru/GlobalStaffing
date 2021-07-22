@@ -217,7 +217,7 @@ Public Class siteGiftCards
                 fromID = X.ID
             End If
             If X.IsTransferAllowed Then
-                Dim coin = New CryptoCoin With {.CoinCode = X.CoinCode}
+                Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(X.CoinCode, X.Network)
                 Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, X.Address, X.CoinCode)
                 Dim balance As Decimal = item.availableFiat
                 Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
@@ -418,13 +418,13 @@ Public Class siteGiftCards
             WalletFrom = ActiveCustomer.EntryWallet
         End If
 
-        Dim CoinFrom = ActiveCustomer.Coin(WalletFrom.CoinCode)
+        Dim CoinFrom = ActiveCustomer.Coin(WalletFrom.CoinCode, WalletFrom.Network)
 
-        Dim CoinTo = ActiveCustomer.Coin("USDC")
+        Dim CoinTo = ActiveCustomer.Coin("USDC", "ETH")
 
-        Dim CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"))
+        Dim CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"), Nothing) 'TODO Nick check if coin's Network is accessable to use it
         If CoinCurrency Is Nothing Then
-            CoinCurrency = New CryptoCoin With {.CoinCode = ReqParams("cboCurrency")}
+            CoinCurrency = New CryptoCoin With {.CoinCode = ReqParams("cboCurrency"), .Network = "ETH"} 'TODO Nick check if coin's Network is accessable to use it
         End If
 
         Dim amount As Decimal = ReqParams("txtAmount")

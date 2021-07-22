@@ -54,11 +54,18 @@ Public Class CustomerAccount
     Public Property App As CustomerApp
     Public Property Plaid As PlaidAccount
 
+    Public ReadOnly Property network As String
+        Get
+            Return App?.Network
+        End Get
+    End Property
+
     Public ReadOnly Property address As String
         Get
             Return App?.bankID.ToString()
         End Get
     End Property
+
     Public ReadOnly Property bbAddress As String
         Get
             Return App?.bbWallet.ToString()

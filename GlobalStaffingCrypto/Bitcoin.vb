@@ -23,7 +23,7 @@ Public Class Bitcoin
     Private Shared blockDates As New Dictionary(Of BigInteger, DateTime)
     Private Shared blockRemoveDates As New Dictionary(Of BigInteger, DateTime)
     Private Shared ReadOnly ReferenceDate As Date
-    Shared Property btccoin As New CryptoCoin With {.CoinCode = "BTC", .Decimals = 0, .ContractAddress = ""}
+    Shared Property btccoin As New CryptoCoin With {.CoinCode = "BTC", .Decimals = 0, .ContractAddress = "", .Network = "BTC"}
 
     Shared Sub New()
         Dim reader = New System.Configuration.AppSettingsReader
@@ -321,7 +321,7 @@ Public Class Bitcoin
     End Function
 
     Public Shared Async Function GetNewTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
-        If coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "btc") Is Nothing Then Return New List(Of TransferEvent)()
+        If coins.FirstOrDefault(Function(x) x.isBtcBlockchain) Is Nothing Then Return New List(Of TransferEvent)()
 
         Dim json As String = Await LoadTxs(incomingAddress, 0).ConfigureAwait(False)
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
@@ -363,7 +363,7 @@ Public Class Bitcoin
     End Function
 
     Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
-        If coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "btc") Is Nothing Then Return New List(Of TransferEvent)()
+        If coins.FirstOrDefault(Function(x) x.isBtcBlockchain) Is Nothing Then Return New List(Of TransferEvent)()
         Dim ret As New List(Of TransferEvent)
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
         Dim height = Await GetBlockCount.ConfigureAwait(False)
@@ -598,7 +598,7 @@ Public Class Bitcoin
     End Function
 
     Public Shared Async Function GetBitcoreBtcTransactions(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
-        If coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "btc") Is Nothing Then Return New List(Of TransferEvent)
+        If coins.FirstOrDefault(Function(x) x.isBtcBlockchain) Is Nothing Then Return New List(Of TransferEvent)
         Dim addresses = AddressList.ToList
         Dim body = Newtonsoft.Json.JsonConvert.SerializeObject(New With {addresses})
 

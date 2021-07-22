@@ -282,35 +282,33 @@ Public Class ReservePoolMgr
     End Property
 
     <Obsolete("no more reserves", False)>
-    Public Shared Function CalculateReserveAmount(FiatAmount As Decimal, FiatCode As String, Fees As Decimal, ProfileType As eDestinationProfileType, TransactionType As eTransactionType, ToAddress As String, FromCoinCode As String, ToCoinCode As String, Anonymous As eAnonymousType, WithdrawExchangeID As Integer) As DataItem
+    Public Shared Function CalculateReserveAmount(FiatAmount As Decimal, FiatCode As String, Fees As Decimal, ProfileType As eDestinationProfileType, TransactionType As eTransactionType, ToAddress As String, FromCoin As CryptoCoin, ToCoin As CryptoCoin, Anonymous As eAnonymousType, WithdrawExchangeID As Integer) As DataItem
 
         'Dim isSkipReserve As Boolean = (ProfileType = eDestinationProfileType.BitPay OrElse ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Not Anonymous
 
-        Dim type As eReserveType = ReserveType(ProfileType, TransactionType, ToAddress, FromCoinCode, ToCoinCode, Anonymous, WithdrawExchangeID)
+        Dim type As eReserveType = ReserveType(ProfileType, TransactionType, ToAddress, FromCoin.CoinCode, ToCoin.CoinCode, Anonymous, WithdrawExchangeID)
         Select Case type
             Case eReserveType.NoReserve
-                Return New DataItem With {.ID = FromCoinCode, .Value = 0, .Value2 = 0, .Value3 = type.ToString}
+                Return New DataItem With {.ID = FromCoin.CoinCode, .Value = 0, .Value2 = 0, .Value3 = type.ToString}
             Case eReserveType.InputEstimateFee
                 Dim reserveAmount As Decimal = Fees
-                Dim reserveAmountCoin = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(FromCoinCode, FiatCode, reserveAmount).GetAwaiter.GetResult
+                Dim reserveAmountCoin = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(FromCoin.CoinCode, FiatCode, reserveAmount).GetAwaiter.GetResult
 
-                Dim coin = New CryptoCoin With {.CoinCode = FromCoinCode}
-                If coin.isStableCoin Then
+                If FromCoin.isStableCoin Then
                     reserveAmountCoin = Math.Ceiling(reserveAmountCoin)
                 End If
 
-                Return New DataItem With {.ID = FromCoinCode, .Value = reserveAmountCoin, .Value2 = reserveAmount, .Value3 = reserveAmountCoin, .Value4 = type.ToString}
+                Return New DataItem With {.ID = FromCoin.CoinCode, .Value = reserveAmountCoin, .Value2 = reserveAmount, .Value3 = reserveAmountCoin, .Value4 = type.ToString}
             Case eReserveType.Input
                 Dim reserveAmount As Decimal = FiatAmount * AnonymousReserve + Fees
                 If reserveAmount < 10 Then reserveAmount = 10
-                Dim reserveAmountCoin = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(FromCoinCode, FiatCode, reserveAmount).GetAwaiter.GetResult
+                Dim reserveAmountCoin = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(FromCoin.CoinCode, FiatCode, reserveAmount).GetAwaiter.GetResult
 
-                Dim coin = New CryptoCoin With {.CoinCode = FromCoinCode}
-                If coin.isStableCoin Then
+                If FromCoin.isStableCoin Then
                     reserveAmountCoin = Math.Ceiling(reserveAmountCoin)
                 End If
 
-                Return New DataItem With {.ID = FromCoinCode, .Value = reserveAmountCoin, .Value2 = reserveAmount, .Value3 = reserveAmountCoin, .Value4 = type.ToString}
+                Return New DataItem With {.ID = FromCoin.CoinCode, .Value = reserveAmountCoin, .Value2 = reserveAmount, .Value3 = reserveAmountCoin, .Value4 = type.ToString}
 
             Case eReserveType.Output
                 Dim reserveAmount As Decimal = FiatAmount + Math.Max(10, OutputReserve * Fees)
@@ -323,10 +321,9 @@ Public Class ReservePoolMgr
                     minReserve = 7
                 End If
 
-                Dim reserveAmountCoin = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ToCoinCode, FiatCode, reserveAmount).GetAwaiter.GetResult
-                Dim minReserveAmountCoin = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ToCoinCode, FiatCode, minReserve).GetAwaiter.GetResult
-                Dim coin = New CryptoCoin With {.CoinCode = ToCoinCode}
-                If coin.isStableCoin Then
+                Dim reserveAmountCoin = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ToCoin.CoinCode, FiatCode, reserveAmount).GetAwaiter.GetResult
+                Dim minReserveAmountCoin = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ToCoin.CoinCode, FiatCode, minReserve).GetAwaiter.GetResult
+                If ToCoin.isStableCoin Then
                     reserveAmountCoin = Math.Ceiling(reserveAmountCoin)
                     minReserveAmountCoin = Math.Ceiling(minReserveAmountCoin)
                 Else
@@ -336,10 +333,10 @@ Public Class ReservePoolMgr
 
 
 
-                Return New DataItem With {.ID = ToCoinCode, .Value = reserveAmountCoin, .Value2 = reserveAmount, .Value3 = minReserveAmountCoin, .Value4 = type.ToString}
+                Return New DataItem With {.ID = ToCoin.CoinCode, .Value = reserveAmountCoin, .Value2 = reserveAmount, .Value3 = minReserveAmountCoin, .Value4 = type.ToString}
 
             Case Else
-                Return New DataItem With {.ID = FromCoinCode, .Value = 0, .Value2 = 0, .Value3 = 0, .Value4 = type.ToString}
+                Return New DataItem With {.ID = FromCoin.CoinCode, .Value = 0, .Value2 = 0, .Value3 = 0, .Value4 = type.ToString}
         End Select
     End Function
 

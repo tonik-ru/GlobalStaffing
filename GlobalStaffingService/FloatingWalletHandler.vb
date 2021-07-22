@@ -23,7 +23,7 @@ Public Class FloatingWalletHandler
                     Dim Plaids = dsPlaids.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
                     'PlaidTokens = dsPlaids.Tables(0).Select.Select(Function(x) New PlaidToken(x, Plaids)).ToList()
                     Dim Apps = GlobalStaffing.SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
-                    Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+                    Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .Network = Row("network").ToString}).ToList()
                     Dim Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).ToList()
                     Service1.IncrementWorkingThreads(CustomerID)
                     Service1.DecrementWorkingThreads(CustomerID) ' increment then decrement. Need this to ensure entry for the customer will exists when I set pause on the customer
@@ -36,10 +36,10 @@ Public Class FloatingWalletHandler
                     Dim Wal = Wallets.FirstOrDefault(Function(x) x.typeID = eAccountType.IncomeWallet)
                     If Wal?.App IsNot Nothing Then
                         If Wal.App.isMultisig AndAlso String.IsNullOrEmpty(Wal.App.signerKeyID) Then
-                            Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = Wal.CoinCode.ToLower)
+                            Dim coin = Coins.FindCoin(Wal.CoinCode, Wal.network)
                             If coin IsNot Nothing Then
                                 Try
-                                    Dim wallet As GlobalStaffing.WalletBasket = Await GlobalStaffing.WalletPoolMgr.GetWalletsAsync(Wal.CoinCode).ConfigureAwait(False)
+                                    Dim wallet As GlobalStaffing.WalletBasket = Await GlobalStaffing.WalletPoolMgr.GetWalletsAsync(coin).ConfigureAwait(False)
                                     Dim contract = Await GlobalStaffingCrypto.Crypto.CreateMultisigWalletAsync(Wal.PrivateKey, wallet.Address, Wal.CoinCode, Nothing).ConfigureAwait(False)
                                     If Not String.IsNullOrEmpty(contract) Then
                                         Wal.App.signerKeyID = wallet.EncodedKey
@@ -101,7 +101,7 @@ Public Class FloatingWalletHandler
                             Dim balances As New Dictionary(Of String, Decimal)
 
                             For Each W In walletsToProcess
-                                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
+                                Dim coin = Coins.FindCoin(W.CoinCode, W.network)
                                 Dim Balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False))
                                 Dim fiatBalance As Decimal = 0
 
@@ -122,7 +122,7 @@ Public Class FloatingWalletHandler
 
                                 balances.Add(W.address, Balance)
 
-                                Dim newW As GlobalStaffing.WalletBasket = Await GlobalStaffing.WalletPoolMgr.GetWalletsAsync(W.CoinCode)
+                                Dim newW As GlobalStaffing.WalletBasket = Await GlobalStaffing.WalletPoolMgr.GetWalletsAsync(coin)
                                 Dim newApp As CustomerApp = W.App.Clone(newW)
                                 Dim pList As New List(Of SqlParameter)
                                 pList.Add(New SqlParameter("@id", newApp.ID))
@@ -168,7 +168,7 @@ Public Class FloatingWalletHandler
                                 Dim DT = Await DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray).ConfigureAwait(False)
 
                                 Dim newApp As CustomerApp = newApps.FirstOrDefault(Function(x) x.name = W.App.name AndAlso x.groupID = W.App.groupID)
-                                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
+                                Dim coin = Coins.FindCoin(W.CoinCode, W.network)
                                 Dim balance As Decimal = balances.Item(W.address)
                                 Dim gasUsedFiat As Decimal = 0
 
@@ -176,7 +176,7 @@ Public Class FloatingWalletHandler
                                     balance -= CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest") * GasMgr.GasMultipier(coin.CoinCode))
                                     gasUsedFiat += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * GasMgr.GasMultipier(coin.CoinCode)
                                 ElseIf coin.CoinCode.ToLower <> "btc" Then
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, 0, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin, "").ConfigureAwait(False)
                                     If String.IsNullOrEmpty(id) Then
                                         Continue For
                                     End If

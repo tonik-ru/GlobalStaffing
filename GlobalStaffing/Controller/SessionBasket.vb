@@ -882,7 +882,7 @@ Public Class SessionBasket
                         Dim DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
 
                         Dim value As Decimal = Math.Floor(DT.Rows(0)("availableFiat") * 100) / 100
-                        Dim coin = New CryptoCoin With {.CoinCode = CoinCode}
+                        'Dim coin = New CryptoCoin With {.CoinCode = CoinCode}
                         Dim d As DateTime
                         DateTime.TryParse(DT.Rows(0)("dt").ToString, d)
 
@@ -1175,6 +1175,7 @@ Public Class SessionBasket
 
                     Dim W = CurrentVisitor()?.ActiveCustomer?.Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.IncomeWallet)
                     If W IsNot Nothing Then
+                        'TODO Nick - refactor code to search coins by network
                         Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) If(W.IsBB, x.Key = "BBUSDC", x.Key = "USDC")).Value
                         Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.Address, C)).GetAwaiter.GetResult())
                         Dim usdcAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
@@ -2236,6 +2237,7 @@ Public Class SessionBasket
         Dim fromApp As DataRow = Nothing
 
         If InputCoin.isbbEthBlockchain Then
+            'TODO Nick - refactor code to search coins by network
             Dim coin = CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.bbCoinCode.ToLower = InputCoin.CoinCode.ToLower).Value
             If coin IsNot Nothing Then
                 InputCoin = coin
@@ -2243,6 +2245,7 @@ Public Class SessionBasket
         End If
 
         If OutputCoin.isbbEthBlockchain Then
+            'TODO Nick - refactor code to search coins by network
             Dim coin = CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.bbCoinCode.ToLower = OutputCoin.CoinCode.ToLower).Value
             If coin IsNot Nothing Then
                 OutputCoin = coin
@@ -2250,6 +2253,7 @@ Public Class SessionBasket
         End If
 
         If OutputAmountCurrency.isbbEthBlockchain Then
+            'TODO Nick - refactor code to search coins by network
             Dim coin = CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.bbCoinCode.ToLower = OutputAmountCurrency.CoinCode.ToLower).Value
             If coin IsNot Nothing Then
                 OutputAmountCurrency = coin
@@ -2456,7 +2460,7 @@ Public Class SessionBasket
                 Dim tempAmount As Decimal
                 If OutputAmountCurrency.isFiat Then
                     tempAmount = CoinRates.GetAmountFromFiatAsync("USDC", OutputAmountCurrency.CoinCode, OutputAmount).GetAwaiter.GetResult
-                    OutputAmountCurrency = New CryptoCoin With {.CoinCode = "USDC"}
+                    OutputAmountCurrency = New CryptoCoin With {.CoinCode = "USDC", .Network = "ETH"}
                 Else
                     tempAmount = OutputAmount
                 End If

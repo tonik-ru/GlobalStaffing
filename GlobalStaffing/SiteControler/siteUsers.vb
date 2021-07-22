@@ -1336,9 +1336,10 @@ Public Class siteUsers
         Dim appID As Integer
 
         Dim output As New NewCustomerInfo
-        output.entryWallet = WalletPoolMgr.GetWalletsAsync("usdc").GetAwaiter.GetResult
-        output.refundWallet = WalletPoolMgr.GetWalletsAsync("usdc").GetAwaiter.GetResult
-        output.investWallet = WalletPoolMgr.GetWalletsAsync("usdc").GetAwaiter.GetResult
+        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = "usdc" AndAlso x.Value.Network = "ETH").Value
+        output.entryWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+        output.refundWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+        output.investWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
 
         Dim feeServiceWallet As String = "0xe0a4c097a3c82bab66e90aad29559245f84fd36e"
 

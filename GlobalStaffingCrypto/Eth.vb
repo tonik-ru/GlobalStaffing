@@ -29,7 +29,7 @@ Public Class EthBase
         End Get
     End Property
     Public NodePort As Integer = 3000
-    Public Shared ReadOnly ethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18}
+    Public Shared ReadOnly ethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH"}
 
     Protected blockDates As Dictionary(Of BigInteger, DateTime)
     Protected blockRemoveDates As Dictionary(Of BigInteger, DateTime)

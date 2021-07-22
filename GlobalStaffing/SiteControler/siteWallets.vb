@@ -200,7 +200,7 @@ Public Class siteWallets
 
         For Each X As Account In ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
-                Dim coin = New CryptoCoin With {.CoinCode = X.CoinCode}
+                Dim coin = ActiveCustomer.AllCoins.FirstOrDefault(Function(c) c.Value.CoinCode.ToLower = X.CoinCode.ToLower AndAlso c.Value.Network.ToLower = X.Network.ToLower).Value
                 Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, X.Address, X.CoinCode)
                 Dim balance As Decimal = item.availableFiat
                 Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
@@ -561,14 +561,14 @@ Public Class siteWallets
             Else
                 WalletFrom = ActiveCustomer.EntryWallet
             End If
-
+            'TODO Nick - refactor code to search coins by network
             Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode OrElse (x.Key = "USDC" AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletFrom.CoinCode.Length > 6)).Value
             Dim coinCode As String = If(WalletTo.CoinCode = "USD" OrElse WalletTo.CoinCode = "", "USDC", WalletTo.CoinCode)  'needed for debit Visa card, as its USD
-            Dim CoinTo = ActiveCustomer.Coin(coinCode)
+            Dim CoinTo = ActiveCustomer.Coin(coinCode, WalletTo.Network)
 
-            Dim CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"))
+            Dim CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"), Nothing) 'TODO Nick check if coin's Network is awailable to use it
             If CoinCurrency Is Nothing Then
-                CoinCurrency = New CryptoCoin With {.CoinCode = ReqParams("cboCurrency")}
+                CoinCurrency = New CryptoCoin With {.CoinCode = ReqParams("cboCurrency"), .Network = "ETH"}
             End If
 
             Dim fiatAmount As Decimal
@@ -680,7 +680,7 @@ Public Class siteWallets
 
                                 Dim privateKey = vault.GetString(0, New VaultClient.StorageKey(WalletFrom.PrivateKeyID))
 
-                                Dim Coin = SessionBasket.Visitor.ActiveCustomer.Coin(WalletFrom.CoinCode)
+                                Dim Coin = SessionBasket.Visitor.ActiveCustomer.Coin(WalletFrom.CoinCode, WalletFrom.Network)
                                 Dim gas = CDec(GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(privateKey, WalletTo.Address, Coin, amount * CDec(Math.Pow(10, Coin.Decimals)), maxGasSpeed).GetAwaiter.GetResult)
                                 If Coin.isBtcBlockchain Then
                                     amount -= gas * 1.1 / CDec(Math.Pow(10, Coin.Decimals))
@@ -831,22 +831,22 @@ Public Class siteWallets
         Dim fromCurrency As String = ""
         For Each X As Account In ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
-                Dim coinCode As String
+                Dim coin As CryptoCoin
                 If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, X.CoinCode, True) = 0) Then
-                    coinCode = X.CoinCode
+                    coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(X.CoinCode, X.Network)
                 Else
-                    coinCode = "USDC" 'might contain bank name for exchanges
+                    coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
                 End If
-                Dim coin = New CryptoCoin With {.CoinCode = coinCode}
-                Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, X.Address, coinCode)
+
+                Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, X.Address, coin.CoinCode)
                 Dim balance As Decimal = item.availableFiat
                 Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
-                Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coinCode & ")")
+                Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
 
-                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & coinCode & "' data-type='" & X.Type & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
+                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & coin.CoinCode & "' data-type='" & X.Type & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
                 fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "' data-type='" & X.Type & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
                 If X.ID = ID Then
-                    fromCurrency = coinCode
+                    fromCurrency = coin.CoinCode
                     initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
                 End If
             End If
@@ -1034,10 +1034,11 @@ Public Class siteWallets
         ElseIf errors.Count = 0 Then
             '******* below code assumes that customer fiat = USD.  and coinCode = USDC
             '********
-
+            Dim network = "ETH"
+            If ReqParams("cboCurrency").ToLower = "btc" Then network = "BTC"
             Dim CoinCurrency As CryptoCoin = Nothing
             Try
-                CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(ReqParams("cboCurrency"))
+                CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(ReqParams("cboCurrency"), network)
             Catch
             End Try
 
@@ -1104,7 +1105,7 @@ Public Class siteWallets
                 End If
 
                 If WalletFrom.CoinCode.ToLower = "btc" AndAlso prefill >= 0 Then
-                    Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin("BTC")
+                    Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.Coin("BTC", "BTC")
                     Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(WalletFrom.Address, C)).GetAwaiter.GetResult())
                     Dim coinAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                     Dim neededAmount As Decimal
@@ -1184,6 +1185,10 @@ Public Class siteWallets
             Dim fromCoin As String
             Dim toAddress As String
             Dim toCoin As String
+            Dim network = "ETH"
+            If ReqParams("cboCurrency").ToLower = "btc" Then
+                network = "BTC"
+            End If
 
             If WalletFrom.Type = eAccountType.Exchange Then
                 fromAddress = "accID:" & WalletFrom.ID
@@ -1202,7 +1207,7 @@ Public Class siteWallets
                 fromCoin = WalletFrom.CoinCode
             End If
 
-            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(ReqParams("cboCurrency"))
+            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(ReqParams("cboCurrency"), network)
             Dim fiatAmount As Decimal
             Dim amount As Decimal = Val(ReqParams("txtAmount"))
             If CoinCurrency.CoinCode = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode Then
@@ -1294,7 +1299,7 @@ Public Class siteWallets
 
                             Dim privateKey = vault.GetString(0, New VaultClient.StorageKey(WalletFrom.PrivateKeyID))
 
-                            Dim Coin = SessionBasket.Visitor.ActiveCustomer.Coin(WalletFrom.CoinCode)
+                            Dim Coin = SessionBasket.Visitor.ActiveCustomer.Coin(WalletFrom.CoinCode, WalletFrom.Network)
                             Dim gas = CDec(GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(privateKey, toAddress, Coin, convertedAmount * CDec(Math.Pow(10, Coin.Decimals)), maxGasSpeed).GetAwaiter.GetResult)
                             If Coin.isBtcBlockchain Then
                                 convertedAmount -= gas / CDec(Math.Pow(10, Coin.Decimals))

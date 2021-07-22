@@ -48,13 +48,13 @@ Public Class RefundWalletHandler
                 DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
 
                 txList = DS.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).ToList
-                Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").First).ConfigureAwait(False))
-                Dim trans = Await GlobalStaffingCrypto.Crypto.GetNewTransactionsAsync(RefundWallet, Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").ToList, StartDate.ToUniversalTime, RefundWalletLastBlock + 1).ConfigureAwait(False)
+                Dim lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(Coins.Where(Function(x) x.isEthBlockchain).First).ConfigureAwait(False))
+                Dim trans = Await GlobalStaffingCrypto.Crypto.GetNewTransactionsAsync(RefundWallet, Coins.Where(Function(x) x.isEthBlockchain).ToList, StartDate.ToUniversalTime, RefundWalletLastBlock + 1).ConfigureAwait(False)
                 Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) <= lastBlockRead).ToList
                 If trList IsNot Nothing AndAlso trList.Count > 0 Then
                     Dim ethReplAddr = GlobalStaffingCrypto.Crypto.GetWalletAddress(PendingTransactionHandler.RefundReplenishment.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
                     Dim pList As New List(Of SqlParameter)
-                    Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(RefundWallet, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).First).ConfigureAwait(False))
+                    Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(RefundWallet, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower AndAlso x.Network.ToLower = CheckingWallet.network.ToLower).First).ConfigureAwait(False))
                     For Each T In trList
                         If Service1.isPaused(CustomerID) Then Return
                         If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
@@ -111,6 +111,7 @@ Public Class RefundWalletHandler
                             pList.Add(New SqlParameter("@toCoinCode", T.Coin.CoinCode))
                             pList.Add(New SqlParameter("@fromAmount", CoinAmount))
                             pList.Add(New SqlParameter("@toAmount", CoinAmount))
+                            pList.Add(New SqlParameter("@network", T.Coin.Network))
                             pList.Add(New SqlParameter("@fromAmountFiat", AmountFiat))
                             pList.Add(New SqlParameter("@toAmountFiat", AmountFiat))
                             pList.Add(New SqlParameter("@txID", T.TxID))
@@ -167,9 +168,9 @@ Public Class RefundWalletHandler
         SubTask.Enter("RefundStep1")
         Try
 
-            Dim Coin = Coins.FirstOrDefault(Function(x) x.CoinCode = tx.fromCoinCode)
-            If Coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.isEthReplenishmentAvailable Then
-                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(tx, 0, 0, 0, PendingTransactionHandler.RefundReplenishment, RefundWallet, FiatCode, 0, tx.fromCoinCode, "").ConfigureAwait(False)
+            Dim Coin = Coins.FindCoin(tx.fromCoinCode, tx.Network)
+            If Not Coin.isBtcBlockchain AndAlso PendingTransactionHandler.isEthReplenishmentAvailable Then
+                Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(tx, 0, 0, 0, PendingTransactionHandler.RefundReplenishment, RefundWallet, FiatCode, 0, Coin, "").ConfigureAwait(False)
                 If String.IsNullOrEmpty(id) Then
                     Return
                 End If
@@ -195,7 +196,7 @@ Public Class RefundWalletHandler
     Private Async Function RefundStep2(tx As Transaction) As Task
         SubTask.Enter("RefundStep2")
         Try
-            Dim Coin = Coins.FirstOrDefault(Function(x) x.CoinCode = tx.fromCoinCode)
+            Dim Coin = Coins.FindCoin(tx.fromCoinCode, tx.Network)
             Dim status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, tx.refundTxID), Nothing, Coin, 2).ConfigureAwait(False)
             If status <> eTransactionStatus.Processing Then
                 If status = eTransactionStatus.Complete Then

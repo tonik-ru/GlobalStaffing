@@ -663,7 +663,8 @@ Public Class Crypto
         If fromWallet IsNot Nothing AndAlso fromWallet.Tag <> "exchange" Then
             source = New ExchangeService.WalletAccount With {
             .Address = fromWallet.address,
-            .PrivateKey = fromWallet.privateKey
+            .PrivateKey = fromWallet.privateKey,
+            .Blockchain = fromWallet.coin.Blockchain
             }
             Addresses.Add(New AddressInfo With {.Address = fromWallet.address, .Tag = fromWallet.Tag})
             FundsSource = FundsSource.Wallet

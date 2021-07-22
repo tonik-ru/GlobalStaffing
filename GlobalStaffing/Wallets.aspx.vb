@@ -157,7 +157,7 @@ Public Class Wallets
     Private Function WalletBox(W As Account) As String
         Dim U As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
         Dim html As New StringBuilder
-        Dim coin = New CryptoCoin With {.CoinCode = W.CoinCode}
+        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(W.CoinCode, W.Network)
 
         Dim walletBalance = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, W.Address, W.CoinCode)
         Dim balance As Decimal = walletBalance.availableFiat
@@ -205,7 +205,7 @@ Public Class Wallets
         End If
 
         If W.IsBB Then
-            Dim bbCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.bbCoinCode)
+            Dim bbCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(W.bbCoinCode, "BB")
             'bbCoinText = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & bbCoin.CoinCode.ToLower & ".svg'/>Powered by Blockchain</span>"
             walletIcon = "<img src='/Content/icons/crypto/" & bbCoin.CoinCode.ToLower & ".svg'/>"
             wIconClass &= " bbCoin"
