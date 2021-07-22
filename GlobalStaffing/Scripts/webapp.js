@@ -1286,7 +1286,7 @@ function ajaxErrorMulti(data, scroll) {
                 text = errorData.toString();
             } 
         }
-        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
         if (isPopup) {
             errorBox.style.display = 'block';
             if (isOverlaybox) {
@@ -5454,10 +5454,11 @@ function tcPopulate(data) {
     let transfers_send_fee = x0(".transfers_send_fee");
     let transfers_receive_est = x0(".transfers_receive_est");
     let transfers_receive_fee = x0(".transfers_receive_fee");
+    let ncPnl = x0("#networkChoice");
+
 
     /* render network choices */
     if (networksHTML != "") {
-        let ncPnl = x0("#networkChoice");
         if (ncPnl) {
             ncPnl.innerHTML = networksHTML;
         }
@@ -5470,7 +5471,7 @@ function tcPopulate(data) {
         }
 
     }
-    if (typeof networks == "object" && networks.length > 1 && el_transfers_summary) {
+    if (typeof networks == "object" && networks.length > 1 && ncPnl && ncPnl.children.length > 0) {
         // el_transfers_summary.append("<a href='' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network'><use xlink:href='/Content/icons/icons.svg#icon-network'></use></svg> Get Lower Fees</a>");
         let netHTML = "<p>" + langdict.gh_feesTipText + "<br><br> <b class='muted'>" + langdict.gh_feesTipText2 +"</b></p>";
         netHTML += "<table class='styled mt-4'><thead><tr><th class='fs90 nowrap'>" + langdict.gl_Network + "</th><th class='fs90 nowrap'>" + langdict.gl_Discount + "</th><th class='fs90 nowrap'>" + langdict.gl_YourFee + "</th><th class='fs90 nowrap'>" + langdict.gl_RecipientFee +"</th></tr><tbody>";
@@ -5478,7 +5479,7 @@ function tcPopulate(data) {
             netHTML += "<tr><td>" + net.ID + "</td><td><span class='text-success t-6'>" + net.Value + "% off</span></td><td>" + formatter(net.Value2) + "</td><td>" + formatter(net.Value3) + "</td></tr>";
         });
         netHTML += "</tbody></table>";
-        el_transfers_summary.insertAdjacentHTML('beforeend', "<a href='javascript:void(0)' onclick='overlayBoxInnerPopup(\"" + escape(netHTML) + "\", \"" + langdict.gh_feesTipTitle + "\", false, 300, false, \"bottom\")' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network svg-13 mr-1'><use xlink:href='/Content/icons/icons.svg#icon-network'></use></svg>" + langdict.gl_lowerFeeAv +"</a>");
+        ncPnl.insertAdjacentHTML('afterbegin', "<a href='javascript:void(0)' onclick='overlayBoxInnerPopup(\"" + escape(netHTML) + "\", \"" + langdict.gh_feesTipTitle + "\", false, 300, false, \"bottom\")' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network svg-13 mr-1'><use xlink:href='/Content/icons/icons.svg#icon-network'></use></svg>" + langdict.gl_lowerFeeAv +"</a>");
     }
 
     /* populate from estimate */

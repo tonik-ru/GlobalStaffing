@@ -1019,17 +1019,6 @@
             }, 250);
         }
 
-        function netChoice(network, element) {
-            let el_hNetwork = x0("#hNetwork");
-            if (el_hNetwork) {
-                el_hNetwork.value = network;
-            }
-            x(".netChoice_c").forEach(function (ee) { ee.classList.remove("active"); });
-            element.classList.add("active");
-
-            tc("paybill", "update");
-        }
-
         var recSearchTmr;
         function searchGiftCards() {
             clearTimeout(recSearchTmr);
