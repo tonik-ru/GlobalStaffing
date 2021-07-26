@@ -1876,7 +1876,7 @@ Public Class PendingTransactionHandler
                         If bbToCoin IsNot Nothing Then
                             'find reserve for destination address and switch toAddress to that reserve
                             If wTo IsNot Nothing AndAlso wTo.IsWalletSource Then
-                                Dim pool = Await ReservePoolMgr.ReservePoolAsync(reserveID, toCoin.CoinCode).ConfigureAwait(False)
+                                Dim pool = Await ReservePoolMgr.ReservePoolAsync(reserveID, toCoin.CoinCode, toCoin.Network).ConfigureAwait(False)
                                 If pool IsNot Nothing Then
                                     toAddress = pool.Wallets.Where(Function(w) w.coinCode.ToLower = toCoin.CoinCode.ToLower).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault.address
                                 End If
@@ -1887,7 +1887,7 @@ Public Class PendingTransactionHandler
                                     Dim dtCust = Await DB.ExecuteTextDTAsync(CN, "select reserveID from customer where id=" & cust.ToString(), Nothing).ConfigureAwait(False)
                                     If dtCust.Rows.Count > 0 Then
                                         Dim rID = dtCust.Rows(0)("reserveID")
-                                        Dim pool = Await ReservePoolMgr.ReservePoolAsync(rID, toCoin.CoinCode).ConfigureAwait(False)
+                                        Dim pool = Await ReservePoolMgr.ReservePoolAsync(rID, toCoin.CoinCode, toCoin.Network).ConfigureAwait(False)
                                         If pool IsNot Nothing Then
                                             toAddress = pool.Wallets.Where(Function(w) w.coinCode.ToLower = toCoin.CoinCode.ToLower).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault.address
                                         End If

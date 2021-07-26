@@ -76,7 +76,7 @@ Public Class ReservePoolMgr
 
         If retryPull Then
             Await Threading.Tasks.Task.Delay(5000).ConfigureAwait(False)
-            Return Await ReservePoolAsync(ID, CoinCode).ConfigureAwait(False)
+            Return Await ReservePoolAsync(ID, CoinCode, network).ConfigureAwait(False)
         Else
             Return output
         End If
@@ -126,16 +126,16 @@ Public Class ReservePoolMgr
     End Function
 
     <Obsolete("no more reserves", False)>
-    Public Shared Function GetReserve(CoinCode As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As List(Of ReserveAmount)
+    Public Shared Function GetReserve(CoinCode As String, network As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As List(Of ReserveAmount)
         Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GetReserve(SessionBasket.CurrentVisitor.ActiveCustomer.ID,
-                                                                                    SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID, CoinCode, Amount, MinAmount, True, 0).GetAwaiter.GetResult
+                                                                                    SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID, CoinCode, network, Amount, MinAmount, True, 0).GetAwaiter.GetResult
 
         Return reserves
     End Function
 
     <Obsolete("no more reserves", False)>
-    Public Shared Async Function GetReserve(CustomerID As Integer, PoolID As Integer, CoinCode As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As Threading.Tasks.Task(Of List(Of ReserveAmount))
-        Dim pool As ReservePool = Await ReservePoolAsync(PoolID, CoinCode).ConfigureAwait(False)
+    Public Shared Async Function GetReserve(CustomerID As Integer, PoolID As Integer, CoinCode As String, network As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As Threading.Tasks.Task(Of List(Of ReserveAmount))
+        Dim pool As ReservePool = Await ReservePoolAsync(PoolID, CoinCode, network).ConfigureAwait(False)
         Dim output As New List(Of ReserveAmount)
 
         If ParentTransactionID > 0 Then
