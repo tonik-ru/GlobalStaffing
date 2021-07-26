@@ -28,7 +28,7 @@ Public Class ReservePoolMgr
     End Function
 
     <Obsolete("no more reserves", False)>
-    Public Shared Async Function ReservePoolAsync(ID As Integer, CoinCode As String) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
+    Public Shared Async Function ReservePoolAsync(ID As Integer, CoinCode As String, network As String) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
         Dim output As GlobalStaffing.ReservePool = Nothing
 
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
@@ -48,7 +48,8 @@ Public Class ReservePoolMgr
             output = New ReservePool With {.ID = ID}
             Dim result As ICollection = cache.Query(querySpec)
             For Each key As CachedObjectId In result
-                output.Wallets.Add(CType(key.Value, ReserveWallet))
+                Dim rw = CType(key.Value, ReserveWallet)
+                If rw.network.ToLower = network.ToLower Then output.Wallets.Add(rw)
             Next
 
             If output.Wallets.Count = 0 Then

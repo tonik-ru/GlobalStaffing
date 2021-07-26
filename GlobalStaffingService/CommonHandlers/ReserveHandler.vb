@@ -24,7 +24,7 @@ Public Class ReserveHandler
                 Dim Pool As GlobalStaffing.ReservePool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(P.ID, "").ConfigureAwait(False)
 
                 For Each W In Pool.Wallets
-                    Dim coin = CoinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.coinCode.ToLower)
+                    Dim coin = CoinList.FindCoin(W.coinCode, W.network)
                     Dim newBalance As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                     'Dim newPending As Decimal
                     If newBalance <> W.WalletBalance Then

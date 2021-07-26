@@ -7,6 +7,7 @@ Public Class ReserveWallet
     Public Sub New(R As DataRow)
         ID = Common.ConvertInteger(R("id"))
         coinCode = Common.ConvertString(R("coinCode")).Trim
+        network = Common.ConvertString(R("network"))
         reserveID = Common.ConvertInteger(R("reserveID"))
         address = Common.ConvertString(R("address"))
         privateKeyID = Common.ConvertString(R("privateKeyID"))
@@ -22,6 +23,7 @@ Public Class ReserveWallet
 
     Public Property ID As Integer
     Public Property coinCode As String
+    Public Property network As String
     Public Property address As String
     Public Property privateKeyID As String
     Public Property signerKeyID As String

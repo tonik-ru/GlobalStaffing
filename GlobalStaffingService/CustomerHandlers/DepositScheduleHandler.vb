@@ -71,9 +71,9 @@ Public Class DepositScheduleHandler
     Private Function isWalletSource(s As GlobalStaffingType.DepositSchedule) As Boolean
         SubTask.Enter("isWalletSource")
         Try
-            Dim fromCoin = CoinList.FirstOrDefault(Function(x) x.CoinCode = s.fromApp.bankName)
+            Dim fromCoin = CoinList.FindCoin(s.fromApp.bankName, s.fromApp.Network)
             If fromCoin Is Nothing Then Return False
-            Dim toCoin = CoinList.FirstOrDefault(Function(x) x.CoinCode = s.toApp.bankName)
+            Dim toCoin = CoinList.FindCoin(s.toApp.bankName, s.toApp.Network)
             If toCoin Is Nothing Then Return False
             If Not GlobalStaffing.Common.isValidCoinAddress(fromCoin.CoinCode, s.fromApp.bankID) OrElse Not GlobalStaffing.Common.isValidCoinAddress(toCoin.CoinCode, s.toApp.bankID) Then Return False
             Return Not String.IsNullOrEmpty(s.fromApp.secretKeyID)

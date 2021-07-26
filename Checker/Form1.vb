@@ -283,55 +283,60 @@ Public Class Form1
                 End If
                 Dim coin = Coins.FindCoin(coinCode, network)
                 Dim bcAmount As Decimal
-                For i = 1 To 5
-                    Try
-                        bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
-                        Exit For
-                    Catch ex As Exception
-                        If i = 5 Then
-                            Throw
-                        Else
-                            Threading.Thread.Sleep(500)
-                        End If
-                    End Try
-                Next
+                If coin IsNot Nothing Then
 
-                'If coin.isUSDCoin Then
-                '    bcAmount = Math.Round(bcAmount, 2)
-                'End If
-                If dbAmount <> bcAmount Then
-                    If profileID = 0 Then
-                        DT = Await DB.ExecuteTextDTAsync(CN, "select top 1 id from destinationProfile where customerID=@cid and profileType =1 and incomingTransfer =1", {New SqlParameter("@cid", CustomerID)}, False)
-                        If DT.Rows.Count > 0 Then
-                            profileID = GlobalStaffing.Common.ConvertInteger(DT.Rows(0)("id"))
+                    For i = 1 To 5
+                        Try
+                            bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                            Exit For
+                        Catch ex As Exception
+                            If i = 5 Then
+                                Throw
+                            Else
+                                Threading.Thread.Sleep(500)
+                            End If
+                        End Try
+                    Next
+
+                    'If coin.isUSDCoin Then
+                    '    bcAmount = Math.Round(bcAmount, 2)
+                    'End If
+                    If dbAmount <> bcAmount Then
+                        If profileID = 0 Then
+                            DT = Await DB.ExecuteTextDTAsync(CN, "select top 1 id from destinationProfile where customerID=@cid and profileType =1 and incomingTransfer =1", {New SqlParameter("@cid", CustomerID)}, False)
+                            If DT.Rows.Count > 0 Then
+                                profileID = GlobalStaffing.Common.ConvertInteger(DT.Rows(0)("id"))
+                            End If
+                        End If
+                        Dim amount As Decimal = bcAmount - dbAmount
+                        Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, GlobalStaffing.Common.ConvertString(R("fiatCode")), amount).ConfigureAwait(False)
+                        Report("   " & W.address & " DB: " & dbAmount & " BC: " & bcAmount & " Diff: " & dbAmount - bcAmount)
+
+                        If Not checkOnly Then
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@id", -1))
+                            pList.Add(New SqlParameter("@customerID", CustomerID))
+                            pList.Add(New SqlParameter("@fromWallet", "n/a"))
+                            pList.Add(New SqlParameter("@toWallet", W.address))
+                            pList.Add(New SqlParameter("@fromCoinCode", W.CoinCode))
+                            pList.Add(New SqlParameter("@toCoinCode", W.CoinCode))
+                            pList.Add(New SqlParameter("@fromAmount", amount))
+                            pList.Add(New SqlParameter("@toAmount", amount))
+                            pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
+                            pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
+                            pList.Add(New SqlParameter("@type", eTransactionType.Incoming))
+                            pList.Add(New SqlParameter("@confirmStatus", 2))
+                            pList.Add(New SqlParameter("@confirmDate", Now))
+                            pList.Add(New SqlParameter("@txID", "n/a"))
+                            pList.Add(New SqlParameter("@destinationProfileID", profileID))
+                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                            pList.Add(New SqlParameter("@createDate", #1/1/2019#))
+                            pList.Add(New SqlParameter("@notes", "auto ledger adjustment " & Today.ToShortDateString))
+                            Dim dsSave As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                         End If
                     End If
-                    Dim amount As Decimal = bcAmount - dbAmount
-                    Dim amountFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, GlobalStaffing.Common.ConvertString(R("fiatCode")), amount).ConfigureAwait(False)
-                    Report("   " & W.address & " DB: " & dbAmount & " BC: " & bcAmount & " Diff: " & dbAmount - bcAmount)
-
-                    If Not checkOnly Then
-                        pList.Clear()
-                        pList.Add(New SqlParameter("@id", -1))
-                        pList.Add(New SqlParameter("@customerID", CustomerID))
-                        pList.Add(New SqlParameter("@fromWallet", "n/a"))
-                        pList.Add(New SqlParameter("@toWallet", W.address))
-                        pList.Add(New SqlParameter("@fromCoinCode", W.CoinCode))
-                        pList.Add(New SqlParameter("@toCoinCode", W.CoinCode))
-                        pList.Add(New SqlParameter("@fromAmount", amount))
-                        pList.Add(New SqlParameter("@toAmount", amount))
-                        pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
-                        pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
-                        pList.Add(New SqlParameter("@type", eTransactionType.Incoming))
-                        pList.Add(New SqlParameter("@confirmStatus", 2))
-                        pList.Add(New SqlParameter("@confirmDate", Now))
-                        pList.Add(New SqlParameter("@txID", "n/a"))
-                        pList.Add(New SqlParameter("@destinationProfileID", profileID))
-                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                        pList.Add(New SqlParameter("@createDate", #1/1/2019#))
-                        pList.Add(New SqlParameter("@notes", "auto ledger adjustment " & Today.ToShortDateString))
-                        Dim dsSave As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
-                    End If
+                Else
+                    Report("   " & W.address & " Error: Coin " & coinCode & " in network: " & network & " is not found")
                 End If
             Next
 

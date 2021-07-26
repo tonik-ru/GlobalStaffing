@@ -145,7 +145,7 @@ Public Class Form1
 
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
         GlobalStaffing.WalletPoolMgr.Load()
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.ReserveHandler))
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.ReserveHandler))
         'Await GlobalStaffingService.FloatingWalletHandler.RunAsync()
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
@@ -443,7 +443,7 @@ Public Class Form1
                     coin = bbUsdcCoin
             End Select
             Dim ready As Boolean = False
-            Dim ticket = Await GlobalStaffingCrypto.Crypto.MintCoin(coin, frm.Address, frm.Amount, False)
+            Dim ticket = Await GlobalStaffingCrypto.Crypto.MintCoin(coin, frm.Address, frm.Amount, Nothing)
             While Not ready
                 Await Task.Delay(5000)
                 Dim res = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(ticket)
@@ -491,7 +491,7 @@ Public Class Form1
                     coin = bbUsdcCoin
             End Select
             Dim ready As Boolean = False
-            Dim ticket = Await GlobalStaffingCrypto.Crypto.BurnCoin(coin, frm.Address, frm.Amount, False)
+            Dim ticket = Await GlobalStaffingCrypto.Crypto.BurnCoin(coin, frm.Address, frm.Amount, Nothing)
             While Not ready
                 Await Task.Delay(5000)
                 Dim res = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(ticket)

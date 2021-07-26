@@ -1,8 +1,12 @@
+print N'Don''t forget to CLEAR Scaleout CACHE after running this script !!!'
 if not exists(select top 1 1 from sys.columns where object_id=object_id('etherToken') and name='network')
 	alter table etherToken ADD network nvarchar(20) NULL
 GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerCoinCode') and name='network')
 	alter table customerCoinCode ADD network nvarchar(20) NULL
+GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerReserveWallet') and name='network')
+	alter table customerReserveWallet ADD network nvarchar(20) NULL
 GO
 /* To prevent any potential data loss issues, you should review this script in detail before running it outside the context of the database designer.*/
 BEGIN TRANSACTION
@@ -30,20 +34,27 @@ ALTER TABLE dbo.Tmp_etherToken SET (LOCK_ESCALATION = TABLE)
 GO
 IF EXISTS(SELECT * FROM dbo.etherToken)
 begin
-	update etherToken set network='BB' where coinCode in ('BBETH','BBBTC','BBUSDC','BBUSDT')
-	update etherToken set network='BTC' where coinCode ='BTC'
-	update etherToken set network='XMR' where coinCode ='XMR'
-	update etherToken set network='TRX' where coinCode ='TRX'
-	update etherToken set network='XLM' where coinCode ='XLM'
-	update etherToken set network='BNB' where coinCode ='BNB'
-	update etherToken set network='ETH' where network is null
-	update customerCoinCode set network='BB' where coinCode in ('BBETH','BBBTC','BBUSDC','BBUSDT')
-	update customerCoinCode set network='BTC' where coinCode ='BTC'
-	update customerCoinCode set network='XMR' where coinCode ='XMR'
-	update customerCoinCode set network='TRX' where coinCode ='TRX'
-	update customerCoinCode set network='XLM' where coinCode ='XLM'
-	update customerCoinCode set network='BNB' where coinCode ='BNB'
+	update etherToken set network='BB' where coinCode in ('BBETH','BBBTC','BBUSDC','BBUSDT') and network is null
+	update etherToken set network='BTC' where coinCode ='BTC' and network is null
+	update etherToken set network='XMR' where coinCode ='XMR' and network is null
+	update etherToken set network='TRX' where coinCode ='TRX' and network is null
+	update etherToken set network='XLM' where coinCode ='XLM' and network is null
+	update etherToken set network='BNB' where coinCode ='BNB' and network is null
+	update etherToken set network='ETH' where network is null 
+	update customerCoinCode set network='BB' where coinCode in ('BBETH','BBBTC','BBUSDC','BBUSDT') and network is null
+	update customerCoinCode set network='BTC' where coinCode ='BTC' and network is null
+	update customerCoinCode set network='XMR' where coinCode ='XMR' and network is null
+	update customerCoinCode set network='TRX' where coinCode ='TRX' and network is null
+	update customerCoinCode set network='XLM' where coinCode ='XLM' and network is null
+	update customerCoinCode set network='BNB' where coinCode ='BNB' and network is null
 	update customerCoinCode set network='ETH' where network is null
+	update customerReserveWallet set network='BB' where coinCode in ('BBETH','BBBTC','BBUSDC','BBUSDT') and network is null
+	update customerReserveWallet set network='BTC' where coinCode ='BTC' and network is null
+	update customerReserveWallet set network='XMR' where coinCode ='XMR' and network is null
+	update customerReserveWallet set network='TRX' where coinCode ='TRX' and network is null
+	update customerReserveWallet set network='XLM' where coinCode ='XLM' and network is null
+	update customerReserveWallet set network='BNB' where coinCode ='BNB' and network is null
+	update customerReserveWallet set network='ETH' where network is null
 
 	 EXEC('INSERT INTO dbo.Tmp_etherToken (coinCode, contractAddress, decimals, bbContractAddress, bbCoinCode, network)
 		SELECT coinCode, contractAddress, decimals, bbContractAddress, bbCoinCode, network FROM dbo.etherToken WITH (HOLDLOCK TABLOCKX)')
@@ -220,7 +231,7 @@ SET NOCOUNT ON;
 		inner join @customerSubject s on ((s.runBatch = 1 and w.typeID = 1) or w.customerID = s.customerID )
 		inner join @apps apps on apps.groupID = w.appGroupID 
 		inner join customerApp app on apps.appID = app.id 
-		left join etherToken t on app.bankName = t.coinCode and bbWallet is not null
+		left join etherToken t on app.bankName = t.coinCode and app.network=t.network and bbWallet is not null
 	where w.deleteDate is null
 	and app.deleteDate is null
 
@@ -265,8 +276,12 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transactionSchedule') and name='network')
 	alter table transactionSchedule ADD network nvarchar(10) NULL
 GO
-update transactionSchedule set network='BTC' where coinCode ='BTC'
+update transactionSchedule set network='BTC' where coinCode ='BTC' and network is null
 update transactionSchedule set network='ETH' where network is null
+update customerApp set network='BTC' where bankname='BTC' and network is null
+update customerApp set network='ETH' where bankname='ETH' and network is null
+update customerApp set network='ETH' where bankname='USDC' and network is null
+update customerApp set network='ETH' where bankname='USDT' and network is null
 GO
 ALTER proc [dbo].[spGetCustomerApps]
 @customerID int,
@@ -283,7 +298,7 @@ as
 			,a.bbSecretKeyID
 			,t.bbCoinCode
 		from customerApp  a
-			inner join etherToken t on a.bankName = t.coinCode and bbWallet is not null
+			inner join etherToken t on a.bankName = t.coinCode and a.network=t.network and bbWallet is not null
 		where a.deleteDate is null and secretKeyID is not null and exchangeID is null and apiKey is null
 	end
 	else
@@ -337,7 +352,7 @@ as
 			,t.bbCoinCode
 		from customerApp  a
 			left join (select distinct appGroupID from customerAccount where typeID = 1 and deleteDate is null) as acc on a.groupID = acc.appGroupID 
-			left join etherToken t on a.bankName = t.coinCode and bbWallet is not null
+			left join etherToken t on a.bankName = t.coinCode and a.network=t.network and bbWallet is not null
 		where a.deleteDate is null
 		and ((@runBatch = 1 and acc.appGroupID is not null) or (@runBatch = 0 and a.customerID = @customerID))
 		and a.archiveDate is null
@@ -385,4 +400,21 @@ as
 	from dbo.customerCoinCode cc
 	left outer join etherToken et on cc.coinCode = et.coinCode and cc.network = et.network 
 	group by cc.coinCode, cc.network, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress
+GO
+ALTER VIEW [dbo].[vCustomerApp]
+AS 
+SELECT a.id, a.customerID, a.name, a.exchangeID, a.apiKey, a.secretKeyID, a.signerKeyID, a.bankID, a.bankName, a.plaidID, a.cardExternalID, a.autoReplinish, a.createDate, a.deleteDate, a.updateDate, a.updateBy, a.locked, a.lockedType, a.investTypeID, a.investAccountID, a.investAccessKey, a.investSecretKeyID, a.investUsername, a.investPassword, a.proxyID, a.groupID, a.archiveDate, 
+         a.archiveScanDate, a.archiveLastTransferDate, a.recreateInterval, a.recreateCheckDate, b.storageLastBlock lastBlock, a.autoReplinishMinTrigger, a.autoReplinishAmount, a.multisig, a.useIntermediate, a.clearGas, a.tag, a.network, a.secretKeyExposedDate, a.secretKeyExposedBy,
+		 bb.storageLastBlock lastBlockBB,
+		 a.bbWallet,
+		 a.bbSecretKeyID,
+		 t.bbCoinCode   
+FROM  dbo.customerApp AS a
+INNER JOIN (SELECT MAX(id) id
+            FROM  dbo.customerApp AS aa
+            WHERE (deleteDate IS NULL)
+            GROUP BY groupID) AS data ON data.id = a.id
+left join etherToken t on a.bankName = t.coinCode and a.network = t.network and bbWallet is not null
+LEFT OUTER JOIN dbo.walletBlocks b ON a.customerID = b.customerID and b.blockchain='ETH'
+LEFT OUTER JOIN dbo.walletBlocks bb ON a.customerID = bb.customerID and bb.blockchain='BBETH'
 GO
