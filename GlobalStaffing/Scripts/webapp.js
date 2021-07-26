@@ -5891,6 +5891,7 @@ function popIt(type, style, size, title, content, extra, inner) {
     var pMes = "";
     var onopen = "";
     let closeAll = false;
+    var selectCallFunction = false;
     if (extra == "closeAll") {
         closeAll = true;
     }
@@ -5911,7 +5912,6 @@ function popIt(type, style, size, title, content, extra, inner) {
             closeAll = content.closeall
         }
 
-        var selectCallFunction = false;
         if (content.select) {
             pMes += "<div class='popIt_form'>";
             content.select.forEach(function (el) {
