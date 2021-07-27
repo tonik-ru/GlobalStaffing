@@ -102,6 +102,7 @@ Public Class BBTransactionProcessor
             Await RT.SaveAsync(CN).ConfigureAwait(False)
             rtList.Add(RT)
 
+            pList.Clear()
             pList.Add(New SqlParameter("@id", T.id))
             pList.Add(New SqlParameter("@customerID", T.CustomerID))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
@@ -137,6 +138,7 @@ Public Class BBTransactionProcessor
                     T.toAmount = T.fromAmount
                 End If
                 T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(rCoin.CoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
+                pList.Clear()
                 pList.Add(New SqlParameter("@sendTxDate", Now))
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", T.CustomerID))
@@ -156,6 +158,7 @@ Public Class BBTransactionProcessor
             If Status = eTransactionStatus.Complete Then
                 If RT.confirmStatus = eTransactionStatus.Pending Then
 
+                    pList.Clear()
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", T.CustomerID))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
@@ -344,6 +347,7 @@ Public Class BBTransactionProcessor
                         End If
                     ElseIf Status = eTransactionStatus.Cancelled Then
                         Await PendingTransactionHandler.RefundBB(T, amount, bbCoin, FiatCode).ConfigureAwait(False)
+                        pList.Clear()
                         pList.Add(New SqlParameter("@lastError", "Reserve transaction was failed"))
                         pList.Add(New SqlParameter("@id", T.id))
                         pList.Add(New SqlParameter("@customerID", T.CustomerID))
@@ -353,6 +357,7 @@ Public Class BBTransactionProcessor
                     End If
                 End If
             ElseIf Status = eTransactionStatus.Cancelled Then
+                pList.Clear()
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", T.CustomerID))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
