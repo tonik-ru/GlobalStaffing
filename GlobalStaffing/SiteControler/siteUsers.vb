@@ -1375,8 +1375,8 @@ Public Class siteUsers
         params.Add(New SqlParameter("@updateBy", UserID))
 
 
-        params.Add(New SqlParameter("@feeReplenishMin", 0))
-        params.Add(New SqlParameter("@feeReplenishAmount", 5))
+        params.Add(New SqlParameter("@feeReplenishMin", -10))
+        params.Add(New SqlParameter("@feeReplenishAmount", 20))
         params.Add(New SqlParameter("@feeExchange", 100))
         params.Add(New SqlParameter("@feeExchangeMin", 0))
         params.Add(New SqlParameter("@feeExchangeMax", 0.5))

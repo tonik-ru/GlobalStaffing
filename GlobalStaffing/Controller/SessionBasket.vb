@@ -1176,7 +1176,7 @@ Public Class SessionBasket
                     Dim W = CurrentVisitor()?.ActiveCustomer?.Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.IncomeWallet)
                     If W IsNot Nothing Then
                         'TODO Nick - refactor code to search coins by network
-                        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) If(W.IsBB, x.Key = "BBUSDC", x.Key = "USDC")).Value
+                        Dim C = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) If(W.IsBB, x.Key = "BBUSDC-BB", x.Key = "USDC-ETH")).Value
                         Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.Address, C)).GetAwaiter.GetResult())
                         Dim usdcAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                         balance.Add(New DataItem With {.ID = "usdcWallet" & W.Address, .Value = usdcAmount, .Value2 = 0})

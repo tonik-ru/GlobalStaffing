@@ -481,6 +481,12 @@ Public Class PendingTransactionHandler
             Else
                 fromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
             End If
+            If fromCoin Is Nothing AndAlso Wfrom.typeID = eAccountType.Exchange AndAlso Wfrom.App.exchangeID = ExchangeService.Exchange.SendWyre Then
+                fromCoin = Coins.FindCoin("USDC", "ETH")
+            ElseIf fromCoin Is Nothing Then
+                Throw New Exception("From Coin was not found")
+            End If
+
             Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
             If wal IsNot Nothing Then
                 toCoin = Coins.FindCoin(wal.BBcoinCode, "BB")

@@ -948,7 +948,7 @@ Public Class siteAccounts
         '    Next
         '    html.Append("</select></div></div>")
         'End If
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & ":</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control req' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pAccount Name") & "' value='" & W.Name & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & ":</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control req' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pAccount Name") & "' value='" & W.Name & "' maxlength='100' /> </div></div>")
         If W.Type = eAccountType.StorageWallet AndAlso (W.ID <= 0 OrElse W.PrivateKeyID <> "") Then
             html.Append("<input type='hidden' id='chkBalance' name='chkBalance' value='1'/>")
             html.Append("<div class='form-group row rowEarnIntr'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Earn Interest") & ":</label>")

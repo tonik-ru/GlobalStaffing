@@ -504,7 +504,8 @@ Public Class siteTransfer
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim toAddress As String = ""
         Dim network As String = ReqParams("hNetwork")
-        Dim CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"), network)
+        Dim cboCurrency = Split(ReqParams("cboCurrency"), "-")
+        Dim CoinCurrency = ActiveCustomer.Coin(cboCurrency(0), cboCurrency(1))
         Dim toCoin As String = profileRow("toCoinCode").ToString
         Dim enteredAmount As Decimal = Val(ReqParams("txtAmount"))
         Dim fees As Decimal = Val(ReqParams(FindKey("hFee")))
@@ -960,8 +961,8 @@ Public Class siteTransfer
             SessionBasket.Profiles = SessionBasket.Profiles
 
             Dim disclaimer As String = ""
-            If ReqParams("cboCurrency") <> ActiveCustomer.coinCode Then
-                disclaimer = "<br/><span class='muted smaller'>(" & LabelMgr.GetText(LabelMgr.eType.Label, "estimated based on") & enteredAmount & " " & ReqParams("cboCurrency") & ")</span>"
+            If cboCurrency(0) <> ActiveCustomer.coinCode Then
+                disclaimer = "<br/><span class='muted smaller'>(" & LabelMgr.GetText(LabelMgr.eType.Label, "estimated based on") & enteredAmount & " " & cboCurrency(0) & ")</span>"
             End If
             'Dim data As String = "[{""wallet"":""" & T.DestinationWallet & """,""walletname"":""" & Profile("name").ToString & """, ""walletdesc"":""" & Left(Profile("description").ToString, 25) & """, ""amount"":""" & FormatCurrency(T.Amount) & """}]"
             Dim out As New Confirmation With {.wallet = toAddress, .walletname = Profile.Name, .walletdesc = Left(profileRow("description").ToString, 25), .amount = FormatCurrency(fiatAmount) & disclaimer, .sourcewallet = WalletFrom.Address, .blockchain = "https://etherscan.io/address/" & WalletFrom.Address}
@@ -986,11 +987,11 @@ Public Class siteTransfer
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim output As New BitpayValidation
         output.Errors = New List(Of DataItem)
-
+        Dim cboCurrency = Split(ReqParams("cboCurrency"), "-")
         Dim client As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
         Dim info As ExchangeService.BitPayInvoiceInfo
         Try
-            info = client.GetBitPayInvoiceInfo(ReqParams("txtInvoiceID"), ReqParams("cboCurrency"))
+            info = client.GetBitPayInvoiceInfo(ReqParams("txtInvoiceID"), cboCurrency(0))
         Catch ex As Exception
             info = Nothing
         End Try
@@ -999,7 +1000,7 @@ Public Class siteTransfer
         Else
             output.Amount = info.Price
             output.Asset = info.Asset
-            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(ReqParams("cboCurrency"), WalletFrom.Network)
+            Dim CoinCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(cboCurrency(0), cboCurrency(1))
             Dim usdcAmount As Decimal
             If CoinCurrency.CoinCode = "USDC" Then
                 usdcAmount = output.Amount
@@ -1069,32 +1070,38 @@ Public Class siteTransfer
         Else
             WalletFrom = ActiveCustomer.EntryWallet
         End If
-        'TODO Nick - refactor code to search coins by network
-        Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode OrElse (x.Key = "USDC" AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletFrom.CoinCode.Length > 6)).Value
+
+        Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletFrom.CoinCode.Length > 6)).Value
         Dim CoinTo As GlobalStaffingCrypto.CryptoCoin
         Dim CoinCurrency As GlobalStaffingCrypto.CryptoCoin
         Dim Profile As DataRow = Nothing
         Dim Direction As eTransferDirection = Val(ReqParams("hSendType"))
         Dim Gurantee As Boolean = (ReqParams("hGuarantee") = "2")
         Dim network = "ETH"
-
+        Dim cboCurrency = Split(ReqParams("cboCurrency"), "-")
         If ReqParams("hProfileID") <> "" Then
             Profile = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
         End If
 
-        If ReqParams("cboCurrency") <> "" Then
-            If ReqParams("cboCurrency").ToLower = "btc" Then network = "BTC"
-            CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"), If(ReqParams("hNetwork") <> "", ReqParams("hNetwork").ToString, network))
+        If cboCurrency(0) <> "" Then
+            If cboCurrency(0).ToLower = "btc" Then network = "BTC"
+            CoinCurrency = ActiveCustomer.Coin(cboCurrency(0), cboCurrency(1))
 
             If Profile Is Nothing Then
                 CoinTo = CoinCurrency
             ElseIf {"GBP", "EUR"}.Contains(Profile("toCoinCode").ToUpper) Then
                 CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile("toCoinCode").ToUpper, .Decimals = 0, .ContractAddress = "", .Network = "FIAT"}
             Else
-                CoinTo = ActiveCustomer.Coin(Profile("toCoinCode"), If(Profile("preferredNetwork") <> "", Profile("preferredNetwork"), network))
+                If Profile("toCoinCode").tolower = "btc" AndAlso Profile("preferredNetwork").ToString = "" Then
+                    network = "btc"
+                End If
+                CoinTo = ActiveCustomer.Coin(Profile("toCoinCode"), If(Profile("preferredNetwork").ToString <> "", Profile("preferredNetwork"), network))
             End If
         Else
-            CoinTo = ActiveCustomer.Coin(Profile("toCoinCode"), If(Profile("preferredNetwork") <> "", Profile("preferredNetwork"), network))
+            If Profile("toCoinCode").tolower = "btc" AndAlso Profile("preferredNetwork").ToString = "" Then
+                network = "btc"
+            End If
+            CoinTo = ActiveCustomer.Coin(Profile("toCoinCode"), If(Profile("preferredNetwork").ToString <> "", Profile("preferredNetwork"), network))
             CoinCurrency = CoinFrom
         End If
 
@@ -1403,7 +1410,8 @@ Public Class siteTransfer
             dd = ""
         Else
             Dim cCoinCode = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode
-            For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Where(Function(x) x.Key = cCoinCode OrElse x.Key = Profile.toCoinCode)
+            Dim network = If(cCoinCode = "BTC", "BTC", "ETH")
+            For Each C As KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin) In SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Where(Function(x) x.Key = cCoinCode & "-" & network OrElse x.Key = Profile.toCoinCode)
                 dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & C.Value.RoundingDigits & "' onclick=""estimateTotal('switch', this)"">" & C.Key & "</a>"
             Next
             dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
@@ -1418,11 +1426,12 @@ Public Class siteTransfer
         Dim coinCode As String
         Dim coinCodeDigits As Integer
         If {"GBP", "EUR"}.Contains(Profile.toCoinCode.ToUpper) Then
-            coinCode = "USDC"
+            coinCode = "USDC-ETH"
             coinCodeDigits = 2
         Else
-            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(Profile.toCoinCode, Profile.PreferredNetwork)
-            coinCode = Profile.toCoinCode
+            Dim network = If(Profile.PreferredNetwork <> "", Profile.PreferredNetwork, If(Profile.toCoinCode = "BTC", "BTC", "ETH"))
+            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin(Profile.toCoinCode, network)
+            coinCode = coin.CoinCode & "-" & coin.Network
             coinCodeDigits = coin.RoundingDigits
         End If
 
@@ -1539,6 +1548,7 @@ Public Class siteTransfer
             Dim fromOpt2 As String = ""
             Dim initTitle As String = LabelMgr.GetText(LabelMgr.eType.Label, "Select account")
             Dim fromCurrency As String = ""
+            Dim fromCurrencyFull As String = ""
             Dim fromID = ""
             Dim count As Integer = 0
             For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
@@ -1547,7 +1557,7 @@ Public Class siteTransfer
                 End If
                 If X.IsPaymentAllowed Then
                     Dim coin As CryptoCoin
-                    If SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, X.CoinCode, True) = 0) Then
+                    If SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, X.CoinCode & "-" & X.Network, True) = 0) Then
                         coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(X.CoinCode, X.Network)
                     Else
                         coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH")  'might have bank name for exchanges
@@ -1559,10 +1569,11 @@ Public Class siteTransfer
                     Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
                     Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
 
-                    fromOpt &= ("<option value='" & X.ID & "' " & If(count = 0, " selected='selected'", "") & " data-asset='" & coin.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
+                    fromOpt &= ("<option value='" & X.ID & "' " & If(count = 0, " selected='selected'", "") & " data-asset='" & coin.CoinCode & "-" & coin.Network & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
                     fromOpt2 &= ("<span class='gs_cm_item " & If(count = 0, "active", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
                     If count = 0 Then
                         fromCurrency = coin.CoinCode
+                        fromCurrencyFull = coin.CoinCode & "-" & coin.Network
                         initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
                     End If
                 End If
@@ -1570,6 +1581,7 @@ Public Class siteTransfer
             Next
             If fromCurrency = "" Then
                 fromCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode
+                fromCurrencyFull = fromCurrency & If(fromCurrency = "BTC", "BTC", "ETH")
             End If
             html.Append("<span>" & initTitle & "</span>")
             html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
@@ -1607,9 +1619,9 @@ Public Class siteTransfer
 
             dd = ""
             For Each C As GlobalStaffingCrypto.CryptoCoin In SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins
-                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.CoinCode & "' data-assetType='crypto' data-decimals='" & C.RoundingDigits & "' onclick='tc(""paybill"", ""switch"", this)'>" & C.CoinCode & "</a>"
+                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.CoinCode & "-" & C.Network & "' data-assetType='crypto' data-decimals='" & C.RoundingDigits & "' onclick='tc(""paybill"", ""switch"", this)'>" & C.CoinCode & "</a>"
             Next
-            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "' data-assetType='fiat' data-decimals='" & CryptoCoin.RoundingDigits(SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode) & "' onclick='tc(""paybill"", ""switch"", this)'>" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "</a>"
+            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "-' data-assetType='fiat' data-decimals='" & CryptoCoin.RoundingDigits(SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode) & "' onclick='tc(""paybill"", ""switch"", this)'>" & SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "</a>"
             dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-update2='CoinCurrency' data-open-pos='left middle' data-selectclose>
                 <span>" & fromCurrency & "</span>
                 <div class='gs_cmw animated fadeIn m-slideInUp animated-fast transAssetsOpt'>
@@ -1672,16 +1684,16 @@ Public Class siteTransfer
             html.Append("</div>") 'end row
 
 
-            html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "' data-assetType='crypto' data-decimals='" & CryptoCoin.RoundingDigits(fromCurrency) & "'/>")
+            html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrencyFull & "' data-assetType='crypto' data-decimals='" & CryptoCoin.RoundingDigits(fromCurrency) & "'/>")
             html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>
                     <input type='hidden' name='hPrefill' id='hPrefill' value=''/>
                     <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
                     <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                     <input type='hidden' name='fromID' id='fromID' value='" & fromID & "'/>
                     <input type='hidden' name='toID' id='toID' value='0'/>
-                    <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & fromCurrency & "'/>
+                    <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & fromCurrencyFull & "'/>
                     <input type='hidden' name='CoinTo' id='CoinTo' value='" & Profile.toCoinCode.ToUpper & "'/>
-                    <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & fromCurrency & "'/>
+                    <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & fromCurrencyFull & "'/>
                     <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
                     <input type='hidden' id='hNetwork' name='hNetwork' value='' />
                     ")

@@ -209,7 +209,7 @@ Public Class Customer
 
             If coinsRows IsNot Nothing Then
                 For Each rr As DataRow In coinsRows
-                    Me.AllCoins.Add(New KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin)(rr("coinCode").ToString,
+                    Me.AllCoins.Add(New KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin)(rr("coinCode").ToString & "-" & rr("network").ToString,
                     New GlobalStaffingCrypto.CryptoCoin With {
                                 .CoinCode = rr("coinCode").ToString.ToUpper,
                                 .Decimals = Val(rr("decimals").ToString),
@@ -309,7 +309,6 @@ Public Class Customer
             Return AllCoins.Where(Function(x) x.Value.isBBNetwork = False).Select(Function(x) x.Value).ToList
         End Get
     End Property
-    <Obsolete("TODO Nick - refactor code to search coins by network")>
     Public ReadOnly Property bbCoin(coinCode As String) As CryptoCoin
         Get
             Dim bbCoinCode As String = AllCoins.FirstOrDefault(Function(x) x.Key.ToLower = coinCode.ToLower).Value.bbCoinCode

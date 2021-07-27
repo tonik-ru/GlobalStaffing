@@ -167,15 +167,15 @@ Public Class SiteMaster
 
                 hkyc.Value = SessionBasket.CurrentVisitor.User.KYCid
                 hLocale.Value = Request.UserLanguages.First
-                hCurrency.Value = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode
-                hCryptoDefault.Value = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode
+                hCurrency.Value = SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode & "-"
+                hCryptoDefault.Value = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode & "-" & If(SessionBasket.CurrentVisitor.ActiveCustomer.coinCode = "BTC", "BTC", "ETH")
                 hDecimal.Value = New Globalization.CultureInfo(hLocale.Value).NumberFormat.CurrencyDecimalSeparator
                 Select Case hCurrency.Value
-                    Case "USD"
+                    Case "USD-"
                         hCurrencyFormat.Value = "$x"
-                    Case "EUR"
+                    Case "EUR-"
                         hCurrencyFormat.Value = "x€"
-                    Case "GBP"
+                    Case "GBP-"
                         hCurrencyFormat.Value = "£x"
                 End Select
 

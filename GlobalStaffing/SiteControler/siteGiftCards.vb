@@ -70,10 +70,11 @@ Public Class siteGiftCards
 
         Dim dd As String = ""
         Dim fromCurrency As String = "USDC"
+        Dim fromCurrencyFull As String = "USDC-ETH"
         For Each C As GlobalStaffingCrypto.CryptoCoin In SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins
             'allow only USDC for now...
             If C.CoinCode = "USDC" Then
-                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.CoinCode & "' data-assetType='crypto' data-decimals='" & C.RoundingDigits & "' onclick='tc(""giftcard"", ""switch"", this)'>" & C.CoinCode & "</a>"
+                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.CoinCode & "-" & C.CoinCode & "' data-assetType='crypto' data-decimals='" & C.RoundingDigits & "' onclick='tc(""giftcard"", ""switch"", this)'>" & C.CoinCode & "</a>"
                 Exit For
             End If
         Next
@@ -223,10 +224,12 @@ Public Class siteGiftCards
                 Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
                 Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
 
-                fromOpt &= ("<option value='" & X.ID & "' " & If(count = 0, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
+                fromOpt &= ("<option value='" & X.ID & "' " & If(count = 0, " selected='selected'", "") & " data-asset='" & X.CoinCode & "-" & X.Network & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
                 fromOpt2 &= ("<span class='gs_cm_item " & If(count = 0, "active", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
                 If count = 0 Then
                     fromCurrency = X.CoinCode
+                    fromCurrencyFull = X.CoinCode & "-" & X.Network
+
                     initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
                 End If
             End If
@@ -234,6 +237,7 @@ Public Class siteGiftCards
         Next
         If fromCurrency = "" Then
             fromCurrency = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode
+            fromCurrencyFull = fromCurrency & If(fromCurrency = "BTC", "BTC", "ETH")
         End If
         html.Append("<span>" & initTitle & "</span>")
         html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
@@ -253,10 +257,10 @@ Public Class siteGiftCards
                     <input type='hidden' id='hTransactionAmount' name='hTransactionAmount' value='' />
                     <input type='hidden' name='fromID' id='fromID' value='" & inputWallet.ID & "'/>
                     <input type='hidden' name='toID' id='toID' value='1'/>
-                    <input type='hidden' name='CoinFrom' id='CoinFrom' value='USDC'/>
-                    <input type='hidden' name='CoinTo' id='CoinTo' value='USDC'/>
-                    <input type='hidden' name='cboCurrency' id='CoinCurrency' value='USDC'/>
-                    <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='USDC'/>
+                    <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & fromCurrencyFull & "'/>
+                    <input type='hidden' name='CoinTo' id='CoinTo' value='" & fromCurrencyFull & "'/>
+                    <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrencyFull & "'/>
+                    <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & fromCurrencyFull & "'/>
                     <input type='hidden' id='hCard' name='hCard' value='" & card.name & "' />")
 
 
@@ -422,7 +426,8 @@ Public Class siteGiftCards
 
         Dim CoinTo = ActiveCustomer.Coin("USDC", "ETH")
 
-        Dim CoinCurrency = ActiveCustomer.Coin(ReqParams("cboCurrency"), Nothing) 'TODO Nick check if coin's Network is accessable to use it
+        Dim cboCurrency = Split(ReqParams("cboCurrency"), "-")
+        Dim CoinCurrency = ActiveCustomer.Coin(cboCurrency(0), cboCurrency(1))
         If CoinCurrency Is Nothing Then
             CoinCurrency = New CryptoCoin With {.CoinCode = ReqParams("cboCurrency"), .Network = "ETH"} 'TODO Nick check if coin's Network is accessable to use it
         End If
@@ -552,13 +557,6 @@ Public Class siteGiftCards
             End If
         End If
 
-        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(Customer.EntryWallet, ApprovalRule.eRuleType.GiftCard, Profile.ID, ReqParams("txtAmount"))
-        'If holdPayment Then
-        '    Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
-        '    If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
-        '        errors.Add(New DataItem With {.ID = "critical", .Value = "Admin must confirm previous transcation before new transaction can be initiated"})
-        '    End If
-        'End If
 
         If errors.Count > 0 Then
             Dim resE As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
@@ -566,6 +564,14 @@ Public Class siteGiftCards
             resE.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
             Return resE
         End If
+
+        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(Customer.EntryWallet, ApprovalRule.eRuleType.GiftCard, Profile.ID, ReqParams("txtAmount"))
+        'If holdPayment Then
+        '    Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
+        '    If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then
+        '        errors.Add(New DataItem With {.ID = "critical", .Value = "Admin must confirm previous transcation before new transaction can be initiated"})
+        '    End If
+        'End If
 
 
         Dim DT As DataTable
