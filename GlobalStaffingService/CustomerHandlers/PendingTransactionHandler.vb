@@ -1193,10 +1193,21 @@ Public Class PendingTransactionHandler
             Dim resetCache As Boolean = False
             Dim Wfrom = FindWallet(T.fromAddress)
             Dim Wto = FindWallet(T.toAddress)
-            Dim code = If(Not String.IsNullOrEmpty(Wfrom.bbCoinCode), Wfrom.bbCoinCode, T.fromCoinCode)
-            Dim fromCoin As CryptoCoin = Coins.FindCoin(code, Wfrom.network)
+
+            Dim fromCoin As CryptoCoin
+            If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then
+                fromCoin = Coins.FindCoin(Wfrom.bbCoinCode, "BB")
+            Else
+                fromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
+            End If
+            If fromCoin Is Nothing AndAlso Wfrom.typeID = eAccountType.Exchange AndAlso Wfrom.App.exchangeID = ExchangeService.Exchange.SendWyre Then
+                fromCoin = Coins.FindCoin("USDC", "ETH")
+            ElseIf fromCoin Is Nothing Then
+                Throw New Exception("From Coin was not found")
+            End If
+
             Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
-            code = If(wal IsNot Nothing, wal.BBcoinCode, T.toCoinCode)
+            Dim code = If(wal IsNot Nothing, wal.BBcoinCode, T.toCoinCode)
             Dim toCoin As CryptoCoin = Coins.FindCoin(code, If(wal IsNot Nothing, "BB", T.Network))
 
             If toCoin Is Nothing Then
