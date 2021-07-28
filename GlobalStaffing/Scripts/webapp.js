@@ -19,7 +19,9 @@ Math.fixRounding = function fixRounding(value, precision) {
 
 function formatter(number, abbr, decimals) {
     let f2 = abbr || currencyAbbr;
-    f2 = f2.replace("-", "")
+    if (f2 != "" && f2.endsWith("-")) {
+        f2 = f2.replace("-", "")
+    }
     let f3 = decimals || 2;
     let f = new Intl.NumberFormat(hLocale, {
         style: 'decimal',
