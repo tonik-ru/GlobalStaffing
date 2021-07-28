@@ -82,7 +82,7 @@ Public Class Transfer
 
                 Dim customerCoin As CryptoCoin = SessionBasket.CurrentVisitor.ActiveCustomer.Coin
                 For Each Coin As GlobalStaffingCrypto.CryptoCoin In SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins
-                    cboFromCoin.Items.Add(New ListItem(Coin.CoinCode, Coin.CoinCode))
+                    cboFromCoin.Items.Add(New ListItem(Coin.CoinCode, Coin.CoinCode & "-" & Coin.Network))
                     If Coin Is customerCoin Then
                         cboFromCoin.SelectedIndex = cboFromCoin.Items.Count - 1
                     End If
@@ -162,7 +162,7 @@ Public Class Transfer
                     hToPrice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode.ToUpper, "USD", 1)).GetAwaiter.GetResult())
                 End If
                 hToCoin.Value = coin.CoinCode.ToUpper
-                CoinTo.Value = coin.CoinCode.ToUpper
+                CoinTo.Value = coin.CoinCode.ToUpper & "-" & coin.Network
                 CoinFrom.Value = coin.CoinCode.ToUpper
                 CoinCurrency.Value = coin.CoinCode.ToUpper
 

@@ -179,6 +179,7 @@ Public Class siteWallets
         Dim errors As String = ""
         Dim html As New StringBuilder
         Dim fromCurrency As String = ""
+        Dim fromCurrencyFull As String = ""
 
         html.Append("<div class='app_pop_wrap'>")
 
@@ -200,22 +201,25 @@ Public Class siteWallets
 
         For Each X As Account In ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
-                Dim coin = ActiveCustomer.AllCoins.FirstOrDefault(Function(c) c.Value.CoinCode.ToLower = X.CoinCode.ToLower AndAlso c.Value.Network.ToLower = X.Network.ToLower).Value
+                Dim coin = ActiveCustomer.AllCoins.FirstOrDefault(Function(c) c.Value.CoinCode.ToLower = X.CoinCode.ToLower AndAlso c.Value.Network.ToLower = X.Network.ToLower OrElse (c.Key = "USDC-ETH" AndAlso X.Type = eAccountType.Exchange AndAlso X.CoinCode.Length > 6)).Value
                 Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, X.Address, X.CoinCode)
                 Dim balance As Decimal = item.availableFiat
                 Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
                 Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
 
-                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
-                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
                 If X.ID = ID Then
                     fromCurrency = X.CoinCode
+                    fromCurrencyFull = X.CoinCode & "-" & X.Network
                     initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
                 End If
+
+                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & fromCurrencyFull & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
+                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
             End If
         Next
         If fromCurrency = "" Then
             fromCurrency = ActiveCustomer.coinCode
+            fromCurrencyFull = ActiveCustomer.coinCode & "-" & If(ActiveCustomer.coinCode = "BTC", "BTC", "ETH")
         End If
         html.Append("<span>" & initTitle & "</span>")
         html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
@@ -235,6 +239,7 @@ Public Class siteWallets
             toOpt2 &= "<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>"
             If ID = X.ID OrElse list.Count = 1 Then
                 fromCurrency = X.CoinCode
+                fromCurrencyFull = X.CoinCode & "-" & X.Network
                 selected = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span>"
             End If
         Next
@@ -326,15 +331,15 @@ Public Class siteWallets
 
 
 
-        html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "' data-assetType='crypto' data-decimals='" & CryptoCoin.RoundingDigits(fromCurrency) & "'/>")
+        html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrencyFull & "' data-assetType='crypto' data-decimals='" & CryptoCoin.RoundingDigits(fromCurrency) & "'/>")
         html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>
                     <input type='hidden' name='hPrefill' id='hPrefill' value=''/>
                      <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
                     <input type='hidden' name='fromID' id='fromID' value=''/>
                     <input type='hidden' name='toID' id='toID' value='" & ID & "'/>
-                    <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & fromCurrency & "'/>
+                    <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & fromCurrencyFull & "'/>
                     <input type='hidden' name='CoinTo' id='CoinTo' value=''/>
-                    <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & fromCurrency & "'/>
+                    <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & fromCurrencyFull & "'/>
                      <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
 
         html.Append("<div class='app_pop_bottom'>")
@@ -723,7 +728,7 @@ Public Class siteWallets
             output.Add("fromID", WalletFrom.ID)
             output.Add("toID", WalletTo.ID)
             output.Add("CoinFrom", CoinFrom.CoinCode)
-            output.Add("CoinTo", CoinTo.CoinCode)
+            output.Add("CoinTo", CoinTo.CoinCode & "-" & CoinTo.Network)
             output.Add("CoinCurrency", CoinCurrency.CoinCode)
 
             Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
@@ -857,7 +862,7 @@ Public Class siteWallets
         Next
         If fromCurrency = "" Then
             fromCurrency = ActiveCustomer.coinCode
-            fromCurrencyFull = fromCurrency & If(fromCurrency = "BTC", "BTC", "ETH")
+            fromCurrencyFull = fromCurrency & "-" & If(fromCurrency = "BTC", "BTC", "ETH")
         End If
         html.Append("<span data-label='" & selAccoutTitle & "'>" & initTitle & "</span>")
         html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")

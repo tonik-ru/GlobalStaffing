@@ -1204,7 +1204,7 @@ Public Class siteTransfer
             output.Add("fromID", WalletFrom.ID)
             output.Add("toID", "0")
             output.Add("CoinFrom", CoinFrom.CoinCode)
-            output.Add("CoinTo", CoinTo.CoinCode)
+            output.Add("CoinTo", CoinTo.CoinCode & "-" & CoinTo.Network)
             output.Add("CoinCurrency", CoinCurrency.CoinCode)
 
             Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
@@ -1692,7 +1692,7 @@ Public Class siteTransfer
                     <input type='hidden' name='fromID' id='fromID' value='" & fromID & "'/>
                     <input type='hidden' name='toID' id='toID' value='0'/>
                     <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & fromCurrencyFull & "'/>
-                    <input type='hidden' name='CoinTo' id='CoinTo' value='" & Profile.toCoinCode.ToUpper & "'/>
+                    <input type='hidden' name='CoinTo' id='CoinTo' value='" & coinCode & "'/>
                     <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & fromCurrencyFull & "'/>
                     <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
                     <input type='hidden' id='hNetwork' name='hNetwork' value='' />
