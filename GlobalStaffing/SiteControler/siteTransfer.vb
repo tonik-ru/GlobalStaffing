@@ -1297,7 +1297,7 @@ Public Class siteTransfer
                 Dim count As Integer = 0
                 For Each N In networks
                     html.Append("
-                        <span class='gs_cm_item netChoice_sp" & If(N.Value4 = "True", " active", "") & "' value='" & N.Value & "'>
+                        <span class='gs_cm_item netChoice_sp" & If(N.Value4 = "True", " active", "") & "' value='" & N.ID & "'>
                             <div class='netChoice_n' data-id='" & N.ID & "'><span>" & an.Value & " (" & N.ID & ")</span><span>" & an.Value & "</span></div>" &
                             If(N.Value > 0, "<span class='netChoice_s'>Save: " & N.Value & "</span>", "") & "
                         </span>
@@ -1726,13 +1726,13 @@ Public Class siteTransfer
 
             html.Append("</div>") 'end app_pop_bottom
 
-                html.Append("</div>") 'end gc-popenter
+            html.Append("</div>") 'end gc-popenter
 
 
-            End If
-            '<Button type ='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
+        End If
+        '<Button type ='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
 
-            html.Append("</div>") 'end app_pop_content
+        html.Append("</div>") 'end app_pop_content
 
         html.Append("</div>") 'end app_pop_wrap
         html.Append("</form>")
