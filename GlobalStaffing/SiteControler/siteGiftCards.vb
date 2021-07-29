@@ -429,7 +429,7 @@ Public Class siteGiftCards
         Dim cboCurrency = Split(ReqParams("cboCurrency"), "-")
         Dim CoinCurrency = ActiveCustomer.Coin(cboCurrency(0), cboCurrency(1))
         If CoinCurrency Is Nothing Then
-            CoinCurrency = New CryptoCoin With {.CoinCode = ReqParams("cboCurrency"), .Network = "ETH"} 'TODO Nick check if coin's Network is accessable to use it
+            CoinCurrency = New CryptoCoin With {.CoinCode = If(cboCurrency(0) = "USD", "USDC", cboCurrency(0)), .Network = cboCurrency(1)} 'TODO Nick check if coin's Network is accessable to use it
         End If
 
         Dim amount As Decimal = ReqParams("txtAmount")

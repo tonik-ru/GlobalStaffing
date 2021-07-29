@@ -575,7 +575,7 @@ Public Class siteWallets
             Dim cboCurrency = Split(ReqParams("cboCurrency"), "-")
             Dim CoinCurrency = ActiveCustomer.Coin(cboCurrency(0), cboCurrency(1))
             If CoinCurrency Is Nothing Then
-                CoinCurrency = New CryptoCoin With {.CoinCode = cboCurrency(0), .Network = cboCurrency(1)}
+                CoinCurrency = New CryptoCoin With {.CoinCode = If(cboCurrency(0) = "USD", "USDC", cboCurrency(0)), .Network = cboCurrency(1)}
             End If
 
             Dim fiatAmount As Decimal
