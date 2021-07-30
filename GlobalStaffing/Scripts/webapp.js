@@ -1769,13 +1769,32 @@ function gsContextMenu(element, event, option) {
                     if (context.offset().left < 0 || context.offset().left <= 150) {
                         context.addClass("right");
                     }
-                    if ((window.innerHeight + window.scrollY) < context.offset().top + context.outerHeight()) {
-                        let difference = (window.innerHeight + window.scrollY) - (context.offset().top + context.outerHeight());
-                        let headerH = document.querySelector(".main_hdr").clientHeight;
-                        context.css({ "top": difference + "px" });
+                    let headerH = document.querySelector(".main_hdr").clientHeight;
+                    function setMenuTopPosition(topPos) {
+                        context.css({ "top": topPos + "px" });
+                        
                         if (context.offset().top < headerH) {
-                            context.css({ "top": (difference - context.offset().top) + headerH + "px" });
-                        }                        
+                            context.css({ "top": (topPos - context.offset().top) + headerH + "px" });
+                        }                      
+                    }
+
+                    if (context.attr("data-open-pos").includes("top-right")) {
+                        const menuParentRight = context.closest('.gsContextMenu').offset().left + context.closest('.gsContextMenu').innerWidth();
+                        let menuRightPosition = menuParentRight - context.innerWidth() < 0 ?
+                                                menuParentRight - context.innerWidth() : 0;
+
+                        setMenuTopPosition("-" + context.outerHeight());
+                        context.css({ "right": menuRightPosition });
+                    } else if (context.attr("data-open-pos").includes("top-left")) {
+                        const menuParentLeft = context.closest('.gsContextMenu').offset().left;
+                        let menuLeftPosition = menuParentLeft + context.innerWidth() > document.body.offsetWidth ?
+                                                document.body.offsetWidth - (menuParentLeft + context.innerWidth()) : 0;
+                        setMenuTopPosition("-" + context.outerHeight());
+                        context.css({ "left": menuLeftPosition + 'px' });
+                        
+                    } else if ((window.innerHeight + window.scrollY) < context.offset().top + context.outerHeight()) {
+                        let topPosition = (window.innerHeight + window.scrollY) - (context.offset().top + context.outerHeight());
+                        setMenuTopPosition(topPosition);
                     }
                 }, 0);
             } else {

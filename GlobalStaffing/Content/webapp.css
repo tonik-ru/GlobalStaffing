@@ -618,7 +618,7 @@ html.no-touch .accver_verify .btn-icon:hover { background: var(--bg-default-hove
 .gsContextMenu[data-customicon]:after {display:none !important;}
 .gsContextMenu:after { content: ""; width: 40px; height: 40px;  background-size: 12px 12px; position: absolute; top: 0px; left: 0; display: none; }
 .gsContextMenu.active {background-color:#d3d6e0; z-index:11;}
-.gs_cmw, .gs_sub_cmw {display:none; position:absolute; z-index:99; padding:15px 0; right:40px; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:white; overflow:visible !important; }
+.gs_cmw, .gs_sub_cmw {display:none; position:absolute; z-index:99; padding:15px 0; right:100%; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:white; overflow:visible !important; }
 .gs_cmw[data-scrollbar] { position:absolute; display:none;}
 .gs_cmw.wScroll { padding: 0; }
 .gs_cmw.wScroll .scroll-content { padding:15px 0; background-color: #fbfbfb;}
@@ -626,8 +626,8 @@ html.no-touch .accver_verify .btn-icon:hover { background: var(--bg-default-hove
 .gsContextMenu.active:before {display:none;}
 .gsContextMenu.active:after {display:block;}
 .gsContextMenu.active .gs_cmw, .gs_sub_cmw.active {display:block;}
-.gs_cmw.right {right:auto; left:40px;}
-.gs_cmw.top {top:auto; bottom:40px;}
+.gs_cmw.right {right:auto; left:100%;}
+.gs_cmw.top {top:auto; bottom:100%;}
 .gs_cm_item, .gsSubMenuItem { display: block; width: 100%; padding: 10px 15px; font-size: 14px; line-height: 14px; text-decoration: none !important; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
 .gs_cm_item > a { text-decoration: none !important; }
 .gs_cm_item > svg, .gs_cm_item > a > svg { max-height: 20px; margin-right: 4px; }
