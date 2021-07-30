@@ -96,7 +96,7 @@ Public Class siteTransfer
         T.DestinationWallet = ReqParams(FindKey("hWalletAddress")) 'Profile("destinationWallet").ToString
 
         T.ProfileID = Val(ReqParams(FindKey("cboProfile")))
-        T.FromCoinCode = ReqParams(FindKey("cboFromCoin"))
+        T.FromCoinCode = Split(ReqParams(FindKey("cboFromCoin")), "-")(0)
         T.TypeID = Val(ReqParams(FindKey("cboType")))
         T.Amount = Val(ReqParams(FindKey("txtAmount")))
         T.EstimatedFees = Val(ReqParams(FindKey("hFee")))

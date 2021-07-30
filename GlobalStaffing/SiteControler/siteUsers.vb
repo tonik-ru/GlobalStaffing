@@ -1336,7 +1336,7 @@ Public Class siteUsers
         Dim appID As Integer
 
         Dim output As New NewCustomerInfo
-        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = "usdc" AndAlso x.Value.Network = "ETH").Value
+        Dim coin = New CryptoCoin() With {.CoinCode = "USDC", .Network = "ETH"}
         output.entryWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
         output.refundWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
         output.investWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
