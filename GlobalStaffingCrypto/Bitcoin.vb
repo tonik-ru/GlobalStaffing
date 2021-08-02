@@ -118,6 +118,9 @@ Public Class Bitcoin
         ElseIf feeRate.ToLower.EndsWith("btc") = False Then
             feeRate &= "BTC"
         End If
+        If String.IsNullOrEmpty(toAddress) Then
+            toAddress = "12bYRwRsJXAuQU6kJoWBBUG8BErtrJfM5X" 'got random address from explorer just for calculation
+        End If
         Dim Coins = (Await GetUtxoList(key.GetAddress(ScriptPubKeyType.Legacy).ToString, amount, feeRate).ConfigureAwait(False)).ToList
         Dim AvailableAmount = Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.Satoshi))
         If AvailableAmount < amount Then
@@ -126,7 +129,7 @@ Public Class Bitcoin
         Dim builder = Network.Main.CreateTransactionBuilder()
         Dim t As Transaction = Nothing
         Try
-            t = builder.AddCoins(Coins).AddKeys(key).Send(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey, New Money(AvailableAmount / 2, MoneyUnit.Satoshi)) _
+            t = builder.AddCoins(Coins).AddKeys(key).Send(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey, New Money(amount, MoneyUnit.Satoshi)) _
                 .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
                 .BuildTransaction(True)
             'Catch ex As NBitcoin.NotEnoughFundsException
