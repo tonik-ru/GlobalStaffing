@@ -417,7 +417,7 @@ Public Class siteTransfer
                 If holdPayment.Rule IsNot Nothing Then
                     params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
                 End If
-                params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1ID))
+                params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1aID))
             End If
 
             If T.FeeType = eFeeType.GlossBased Then
@@ -877,7 +877,7 @@ Public Class siteTransfer
                 If holdPayment.Rule IsNot Nothing Then
                     params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
                 End If
-                params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1ID))
+                params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1aID))
             End If
 
             If ReqParams("txtInvoiceID") <> "" Then

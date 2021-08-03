@@ -5,14 +5,30 @@ Public Class ApprovalRule
     Public Property CreateBy As Integer
     Public Property TriggerBy As Integer
     Public Property TriggerByName As String
-    Public Property ApproveBy1 As Integer
-    Public Property ApproveBy1Name As String
-    Public Property ApproveBy1Mobile As String
-    Public Property ApproveBy1Email As String
-    Public Property ApproveBy2 As Integer
-    Public Property ApproveBy2Name As String
-    Public Property ApproveBy2Mobile As String
-    Public Property ApproveBy2Email As String
+    Public Property ApproveBy1a As Integer
+    Public Property ApproveBy1aName As String
+    Public Property ApproveBy1aMobile As String
+    Public Property ApproveBy1aEmail As String
+    Public Property ApproveBy1b As Integer
+    Public Property ApproveBy1bName As String
+    Public Property ApproveBy1bMobile As String
+    Public Property ApproveBy1bEmail As String
+    Public Property ApproveBy1c As Integer
+    Public Property ApproveBy1cName As String
+    Public Property ApproveBy1cMobile As String
+    Public Property ApproveBy1cEmail As String
+    Public Property ApproveBy2a As Integer
+    Public Property ApproveBy2aName As String
+    Public Property ApproveBy2aMobile As String
+    Public Property ApproveBy2aEmail As String
+    Public Property ApproveBy2b As Integer
+    Public Property ApproveBy2bName As String
+    Public Property ApproveBy2bMobile As String
+    Public Property ApproveBy2bEmail As String
+    Public Property ApproveBy2c As Integer
+    Public Property ApproveBy2cName As String
+    Public Property ApproveBy2cMobile As String
+    Public Property ApproveBy2cEmail As String
     Public Property ApproveBy3 As Integer
     Public Property ApproveBy3Name As String
     Public Property ApproveBy3Mobile As String
@@ -41,23 +57,39 @@ Public Class ApprovalRule
         CreateBy = Common.ConvertInteger(R("CreateBy"))
         TriggerBy = Common.ConvertInteger(R("TriggerBy"))
         TriggerByName = Common.ConvertString(R("TriggerByName"))
-        ApproveBy1 = Common.ConvertInteger(R("ApproveBy1"))
-        ApproveBy2 = Common.ConvertInteger(R("ApproveBy2"))
+        ApproveBy1a = Common.ConvertInteger(R("ApproveBy1a"))
+        ApproveBy1b = Common.ConvertInteger(R("ApproveBy1b"))
+        ApproveBy1c = Common.ConvertInteger(R("ApproveBy1c"))
+        ApproveBy2a = Common.ConvertInteger(R("ApproveBy2a"))
+        ApproveBy2b = Common.ConvertInteger(R("ApproveBy2b"))
+        ApproveBy2c = Common.ConvertInteger(R("ApproveBy2c"))
         ApproveBy3 = Common.ConvertInteger(R("ApproveBy3"))
         ApproveBy4 = Common.ConvertInteger(R("ApproveBy4"))
         ApproveBy5 = Common.ConvertInteger(R("ApproveBy5"))
-        ApproveBy1Name = Common.ConvertString(R("ApproveBy1Name"))
-        ApproveBy2Name = Common.ConvertString(R("ApproveBy2Name"))
+        ApproveBy1aName = Common.ConvertString(R("ApproveBy1aName"))
+        ApproveBy1bName = Common.ConvertString(R("ApproveBy1bName"))
+        ApproveBy1cName = Common.ConvertString(R("ApproveBy1cName"))
+        ApproveBy2aName = Common.ConvertString(R("ApproveBy2aName"))
+        ApproveBy2bName = Common.ConvertString(R("ApproveBy2bName"))
+        ApproveBy2cName = Common.ConvertString(R("ApproveBy2cName"))
         ApproveBy3Name = Common.ConvertString(R("ApproveBy3Name"))
         ApproveBy4Name = Common.ConvertString(R("ApproveBy4Name"))
         ApproveBy5Name = Common.ConvertString(R("ApproveBy5Name"))
-        ApproveBy1Mobile = Common.ConvertString(R("ApproveBy1Mobile"))
-        ApproveBy2Mobile = Common.ConvertString(R("ApproveBy2Mobile"))
+        ApproveBy1aMobile = Common.ConvertString(R("ApproveBy1aMobile"))
+        ApproveBy1bMobile = Common.ConvertString(R("ApproveBy1bMobile"))
+        ApproveBy1cMobile = Common.ConvertString(R("ApproveBy1cMobile"))
+        ApproveBy2aMobile = Common.ConvertString(R("ApproveBy2aMobile"))
+        ApproveBy2bMobile = Common.ConvertString(R("ApproveBy2bMobile"))
+        ApproveBy2cMobile = Common.ConvertString(R("ApproveBy2cMobile"))
         ApproveBy3Mobile = Common.ConvertString(R("ApproveBy3Mobile"))
         ApproveBy4Mobile = Common.ConvertString(R("ApproveBy4Mobile"))
         ApproveBy5Mobile = Common.ConvertString(R("ApproveBy5Mobile"))
-        ApproveBy1Email = Common.ConvertString(R("ApproveBy1Email"))
-        ApproveBy2Email = Common.ConvertString(R("ApproveBy2Email"))
+        ApproveBy1aEmail = Common.ConvertString(R("ApproveBy1aEmail"))
+        ApproveBy1bEmail = Common.ConvertString(R("ApproveBy1bEmail"))
+        ApproveBy1cEmail = Common.ConvertString(R("ApproveBy1cEmail"))
+        ApproveBy2aEmail = Common.ConvertString(R("ApproveBy2aEmail"))
+        ApproveBy2bEmail = Common.ConvertString(R("ApproveBy2bEmail"))
+        ApproveBy2cEmail = Common.ConvertString(R("ApproveBy2cEmail"))
         ApproveBy3Email = Common.ConvertString(R("ApproveBy3Email"))
         ApproveBy4Email = Common.ConvertString(R("ApproveBy4Email"))
         ApproveBy5Email = Common.ConvertString(R("ApproveBy5Email"))

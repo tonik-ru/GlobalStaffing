@@ -506,7 +506,7 @@ Public Class siteWallets
                 If holdPayment.Rule IsNot Nothing Then
                     params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
                 End If
-                params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1ID))
+                params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1aID))
             End If
 
             params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
@@ -1376,7 +1376,7 @@ Public Class siteWallets
                 If holdPayment.Rule IsNot Nothing Then
                     params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
                 End If
-                params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1ID))
+                params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1aID))
             End If
 
 

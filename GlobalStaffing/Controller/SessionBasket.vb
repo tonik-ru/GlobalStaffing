@@ -3268,7 +3268,7 @@ Public Class SessionBasket
             Return Nothing
         ElseIf rule Is Nothing AndAlso C.ConfirmPaymentSMS Then
             Dim R As New TransactionsApprovalRule
-            R.ApproveBy1ID = C.MasterUserID
+            R.ApproveBy1aID = C.MasterUserID
             Return R
         ElseIf rule IsNot Nothing Then
             Dim R As New TransactionsApprovalRule(rule)

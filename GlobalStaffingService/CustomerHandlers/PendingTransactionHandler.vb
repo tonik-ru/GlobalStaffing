@@ -538,7 +538,7 @@ Public Class PendingTransactionHandler
                     End If
                 End If
 
-                If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso amount > -100 Then
+                If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso amount > -100 AndAlso (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet) AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then
                     Dim speed As String
                     Select Case T.transactionSpeed
                         Case eTransferSpeed.Safe

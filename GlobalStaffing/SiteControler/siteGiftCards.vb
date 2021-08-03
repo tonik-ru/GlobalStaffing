@@ -660,7 +660,7 @@ Public Class siteGiftCards
             If holdPayment.Rule IsNot Nothing Then
                 params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
             End If
-            params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1ID))
+            params.Add(New SqlParameter("@approveById", holdPayment.ApproveBy1aID))
         End If
         'If T.ReplenishAmount > 0 Then params.Add(New SqlParameter("@replenishAmountFiat", T.ReplenishAmount))  'REPLENISHMENT
 

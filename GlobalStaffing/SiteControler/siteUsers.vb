@@ -897,6 +897,7 @@ Public Class siteUsers
         Dim prep As New Dictionary(Of String, Dictionary(Of String, Object))
         For Each R In SessionBasket.GetCustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Rows.OfType(Of DataRow).Select(Function(x) New ApprovalRule(x))
             Dim u As New Dictionary(Of String, Object)
+            Dim u2 As New Dictionary(Of String, Object)
             Dim x As Dictionary(Of String, String)
 
             u.Add("id", R.ID)
@@ -908,15 +909,47 @@ Public Class siteUsers
             x.Add("name", If(R.TriggerBy = 0, "Any", R.TriggerByName))
             u.Add("TriggerBy", x)
 
-            x = New Dictionary(Of String, String)
-            x.Add("id", R.ApproveBy1)
-            x.Add("name", R.ApproveBy1Name)
-            u.Add("approveBy1", x)
+            u2 = New Dictionary(Of String, Object)
+            u2.Add("id", R.ApproveBy1a)
+            u2.Add("name", R.ApproveBy1aName)
+            If R.ApproveBy1b > 0 Then
+                Dim Alt = New Dictionary(Of String, Dictionary(Of String, String))
+                x = New Dictionary(Of String, String)
+                x.Add("id", R.ApproveBy1b)
+                x.Add("name", R.ApproveBy1bName)
+                Alt.Add("alt1", x)
 
-            x = New Dictionary(Of String, String)
-            x.Add("id", R.ApproveBy2)
-            x.Add("name", R.ApproveBy2Name)
-            u.Add("approveBy2", x)
+                If R.ApproveBy1c > 0 Then
+                    x = New Dictionary(Of String, String)
+                    x.Add("id", R.ApproveBy1c)
+                    x.Add("name", R.ApproveBy1cName)
+                    Alt.Add("alt2", x)
+                End If
+
+                u2.Add("alt", Alt)
+            End If
+            u.Add("approveBy1", u2)
+
+            u2 = New Dictionary(Of String, Object)
+            u2.Add("id", R.ApproveBy2a)
+            u2.Add("name", R.ApproveBy2aName)
+            If R.ApproveBy2b > 0 Then
+                Dim Alt = New Dictionary(Of String, Dictionary(Of String, String))
+                x = New Dictionary(Of String, String)
+                x.Add("id", R.ApproveBy2b)
+                x.Add("name", R.ApproveBy2bName)
+                Alt.Add("alt1", x)
+
+                If R.ApproveBy2c > 0 Then
+                    x = New Dictionary(Of String, String)
+                    x.Add("id", R.ApproveBy2c)
+                    x.Add("name", R.ApproveBy2cName)
+                    Alt.Add("alt2", x)
+                End If
+
+                u2.Add("alt", Alt)
+            End If
+            u.Add("approveBy2", u2)
 
             x = New Dictionary(Of String, String)
             x.Add("id", R.ApproveBy3)
