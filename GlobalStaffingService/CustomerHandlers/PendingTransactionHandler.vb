@@ -476,6 +476,9 @@ Public Class PendingTransactionHandler
             Dim Wto = FindWallet(T.toAddress)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
             Dim fromCoin As CryptoCoin, toCoin As CryptoCoin
+            If Wfrom Is Nothing Then
+                Throw New Exception("Customer: " & CustomerID & ". From Wallet not found - " & T.fromAddress)
+            End If
             If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then
                 fromCoin = Coins.FindCoin(Wfrom.bbCoinCode, "BB")
             Else
@@ -484,7 +487,7 @@ Public Class PendingTransactionHandler
             If fromCoin Is Nothing AndAlso Wfrom.typeID = eAccountType.Exchange AndAlso Wfrom.App.exchangeID = ExchangeService.Exchange.SendWyre Then
                 fromCoin = Coins.FindCoin("USDC", "ETH")
             ElseIf fromCoin Is Nothing Then
-                Throw New Exception("From Coin was not found")
+                Throw New Exception("Customer: " & CustomerID & ". From Coin was not found")
             End If
 
             Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)

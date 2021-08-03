@@ -215,7 +215,7 @@ Public Class GasMgr
 
             Return output
         Catch ex As Exception
-            If ex.ToString.Contains("No connection could be made because the target machine actively refused it 144.168.49.233:3000") Then
+            If ex.ToString.Contains("No connection could be made because the target machine actively refused it") Then
                 Throw New gsException("ETH Node is not accessible. - " & ex.Message)
             Else
                 Throw

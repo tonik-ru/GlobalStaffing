@@ -126,7 +126,7 @@ Public MustInherit Class HandlerBase
 
                     Await instance.RunAsync().ConfigureAwait(False)
                 Catch e As Exception
-                    lastError = e
+                    lastError = New Exception("unexpected error, customer:" & id & " - " & e.ToString)
                 End Try
                 instance.EndTime = Now
 

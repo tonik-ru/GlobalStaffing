@@ -48,6 +48,8 @@
                 msg = "Unable to connect to the remote server"
             ElseIf e.ToString().Contains("(429) Too Many Requests") Then
                 msg = "(429) Too Many Requests"
+            ElseIf e.ToString().Contains("(503) Server Unavailable") Then
+                msg = "(503) Server Unavailable"
             End If
             SyncLock lock
                 'Dim rows = errorCache.Select($"loc='{where.Replace("'", "''")}' and msg='{msg.Replace("'", "''")}'")
