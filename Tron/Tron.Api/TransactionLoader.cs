@@ -34,12 +34,12 @@ namespace Tron.Api
             this.endBlock = endBlock;
         }
 
-        public async Task<GetTransactionsResult> GetNextTransactions()
+        public async Task<BlockTransactions> GetNextTransactions()
         {
             if (curBlock > endBlock)
                 return null;
             var txs = await GetTransactionsInBlock();
-            var res = new GetTransactionsResult { BlockHeight = curBlock, Transactions = txs };
+            var res = new BlockTransactions { BlockHeight = curBlock, Transactions = txs };
             curBlock++;
             return res;
         }
@@ -63,6 +63,5 @@ namespace Tron.Api
             }
             return res;
         }
-
     }
 }

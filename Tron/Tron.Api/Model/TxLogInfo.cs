@@ -14,5 +14,9 @@ namespace Tron.Api.Model
         public string ToAddress { get; set; }
         public long Amount { get; set; }
         public string ContractAddress { get; set; }
+        public DateTime Timestamp { get; set; }
+        public int Fee { get; set; }
+        public string ContractResult { get; set; }
+        public int Confirmations { get; set; }
     }
 }

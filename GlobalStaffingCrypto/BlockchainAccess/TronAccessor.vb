@@ -1,0 +1,228 @@
+﻿Option Strict On
+Imports System.Numerics
+Imports System.Threading
+Imports GlobalStaffingCrypto.BlockchainAccess.Model
+Imports Tron.Api
+Imports Tron.Api.Model
+
+Namespace BlockchainAccess
+    Public Class TronAccessor
+        Implements IBlockchainAccess
+
+        Private wallet As Wallet
+        Private blockStateManager As BlockStateManager
+
+        Private lastBlockGetDate As DateTime = DateTime.MinValue
+        Private latestBlockNum As Integer
+        Private blockLock As SemaphoreSlim = New SemaphoreSlim(1, 1)
+        Private apiClient As ApiClient
+
+        Public Sub New()
+            Dim reader = New System.Configuration.AppSettingsReader()
+            Dim apiSecret = CStr(reader.GetValue("tronExplorerApiSecret", GetType(String)))
+            Dim apiUrl = CStr(reader.GetValue("tronExplorerUrl", GetType(String)))
+            Init(apiUrl, apiSecret)
+        End Sub
+
+        Public Sub New(apiUrl As String, apiSecret As String)
+            'Me.apiUrl = apiUrl
+            'Me.apiSecret = apiSecret
+            Init(apiUrl, apiSecret)
+        End Sub
+
+        Private Sub Init(apiUrl As String, apiSecret As String)
+            apiClient = New ApiClient(apiUrl, apiSecret)
+            wallet = New Wallet(Nothing, Function() apiClient)
+            AddHandler wallet.BlockLoaded, AddressOf wallet_blockLoaded
+            blockStateManager = New BlockStateManager(Me)
+        End Sub
+
+        Private Function GetWallet(privateKey As String) As Wallet
+            Return New Wallet(privateKey, Function() apiClient)
+        End Function
+
+        Private Sub wallet_blockLoaded(sender As Object, e As BlockLoadedEventArgs)
+            blockStateManager.RegisterBlockTimestamp(e.BlockNumber, e.BlockTimestamp)
+        End Sub
+
+        Public Async Function GetTransactionByHash(coin As CryptoCoin, txID As String) As Task(Of TransferEvent) Implements IBlockchainAccess.GetTransactionByHash
+            Dim tx = Await wallet.GetTransactionDetails(txID).ConfigureAwait(False)
+            If tx Is Nothing Then
+                Return Nothing
+            End If
+
+            Return New TransferEvent(coin, txID) With
+            {
+                .Amount = tx.Amount,
+                .BlockNumber = tx.BlockNum,
+                .From = tx.FromAddress,
+                .[To] = tx.ToAddress,
+                .BlockDate = tx.Timestamp
+            }
+        End Function
+
+        Public Function GetBlockTimestamp(blockNumber As BigInteger) As Task(Of Date) Implements IBlockchainAccess.GetBlockTimestamp
+            Return wallet.GetBlockTimestampAsync(CInt(blockNumber))
+        End Function
+
+        Public Async Function GetLastBlockAsync() As Task(Of BigInteger) Implements IBlockchainAccess.GetLastBlockAsync
+            Using Await blockLock.UseWaitAsync()
+                If (DateTime.Now - lastBlockGetDate).TotalSeconds < 30 Then Return latestBlockNum
+                latestBlockNum = Await wallet.GetNowBlock().ConfigureAwait(False)
+                lastBlockGetDate = DateTime.Now
+            End Using
+
+            Return latestBlockNum
+        End Function
+
+        Private Function IsValidCoin(coin As CryptoCoin) As Boolean
+            Return coin.isTronBlockchain()
+        End Function
+
+        Public Async Function GetNewTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
+            Throw New NotImplementedException()
+
+            Dim validCoins = coins.Where(Function(x) IsValidCoin(x)).ToArray()
+            If validCoins.Length = 0 Then Return New List(Of TransferEvent)()
+
+            Dim startBlk As New BigInteger(startBlock)
+            If startBlk < 2 Then
+                startBlk = Await blockStateManager.FindStartBlock(startDate).ConfigureAwait(False)
+            End If
+
+            Dim TransferEvents = New List(Of TransferEvent)()
+            Dim txLoader = New TronTxLoader(wallet, blockStateManager)
+
+            'Dim tasks = coins.Select(Function(x) GetNewTransactionsForCoinAsync(incomingAddress, x, startDate, startBlk))
+            'Dim results = Await Task.WhenAll(tasks).ConfigureAwait(False)
+            Dim contractAddresses = validCoins.Select(Function(x) x.ContractAddress) _
+                .Where(Function(x) Not String.IsNullOrEmpty(x)) _
+                .Distinct() _
+                .ToArray()
+
+            Dim maxBlock = Await wallet.GetNowBlock().ConfigureAwait(False)
+            Dim txs = Await txLoader.GetTransactions(New String() {incomingAddress}, contractAddresses, CInt(startBlk), maxBlock - 30).ConfigureAwait(False)
+            Dim res = New List(Of TransferEvent)()
+            For Each tx In txs
+                Dim coin = validCoins.Where(Function(x) x.ContractAddress = tx.ContractAddress).First()
+                Dim te = New TransferEvent(coin, tx.TxId)
+                te.Amount = tx.Amount
+                te.BlockNumber = tx.BlockNum
+                te.BlockDate = tx.Timestamp
+                te.From = tx.FromAddress
+                te.To = tx.ToAddress
+                res.Add(te)
+            Next
+            Return res
+        End Function
+
+        Public Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As BigInteger = Nothing, Optional gasLimit As BigInteger = Nothing) As Task(Of TransferEvent) Implements IBlockchainAccess.PrepareSendAsync
+            Try
+                Dim w = GetWallet(privateKey)
+                Dim pt As PreparedTransaction
+                If String.IsNullOrEmpty(coin.ContractAddress) Then
+                    pt = Await w.PrepareTransferTRC20(coin.ContractAddress, toAddress, CLng(amount), 5000000).ConfigureAwait(False)
+                Else
+                    pt = Await w.PrepareTransfer(toAddress, CLng(amount)).ConfigureAwait(False)
+                End If
+                Return New TransferEvent(coin, pt.transaction.txID) With
+                {
+                    .Amount = amount,
+                    .From = fromAddress,
+                    .To = toAddress,
+                    .RawTx = Newtonsoft.Json.JsonConvert.SerializeObject(pt)
+                }
+            Catch ex As Exception
+                Return New TransferEvent(ex)
+            End Try
+        End Function
+
+        Public Async Function SendTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SendTransaction
+            Dim pt = Newtonsoft.Json.JsonConvert.DeserializeObject(Of PreparedTransaction)(te.RawTx)
+            Dim res = Await wallet.BroadcastTx(pt).ConfigureAwait(False)
+            Return te
+        End Function
+
+        Public Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync
+            Dim balance = Await wallet.GetBalance(coin.ContractAddress, incomingAddress).ConfigureAwait(False)
+            Return New BigInteger(balance)
+        End Function
+
+        Public Async Function PopulateCoinDecimalsAsync(coin As CryptoCoin) As Task Implements IBlockchainAccess.PopulateCoinDecimalsAsync
+            If Not IsValidCoin(coin) Then Return
+
+            If String.IsNullOrEmpty(coin.ContractAddress) Then
+                coin.Decimals = 6
+            Else
+                Dim decimals = Await wallet.GetTRC20ContractDecimals(coin.ContractAddress).ConfigureAwait(False)
+                coin.Decimals = CInt(decimals)
+            End If
+        End Function
+
+        Public Async Function GetTransactionStatusAsync(te As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
+            If Not IsValidCoin(coin) Then Return TransactionStatus.Unknown
+
+            Dim tx = Await wallet.GetTransactionById(te.TxID).ConfigureAwait(False)
+            If tx Is Nothing Then Return TransactionStatus.Unknown
+
+            If tx.ret Is Nothing OrElse tx.ret.Length = 0 Then Return TransactionStatus.Processing
+
+            If tx.ret(0).contractRet = "SUCCESS" Then
+                Return TransactionStatus.Completed
+            Else
+                Return TransactionStatus.Cancelled
+            End If
+        End Function
+
+        Public Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger) Implements IBlockchainAccess.GetEstimateTransactionFeeAsync
+            Return Task.FromResult(New BigInteger(0))
+        End Function
+
+        Public Function CreateWallet() As NewWallet Implements IBlockchainAccess.CreateWallet
+            Dim w = New Wallet()
+            Return New NewWallet With
+            {
+                .address = w.Address,
+                .privateKey = w.PrivateKey
+            }
+        End Function
+
+        Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail) Implements IBlockchainAccess.GetTransactionDetailsAsync
+            Dim tx = Await wallet.GetTransactionDetails(txID).ConfigureAwait(False)
+            Dim curBlock = Await GetLastBlockAsync().ConfigureAwait(False)
+            Dim res = New BlockchainDetail With
+            {
+                .amount = tx.Amount,
+                .blockNum = tx.BlockNum,
+                .coinCode = coin.CoinCode,
+                .ContractAddress = coin.ContractAddress,
+                .From = tx.FromAddress,
+                .To = tx.ToAddress,
+                .txID = tx.TxId
+            }
+            If res.blockNum > 0 Then
+                res.Confirmations = Math.Max(1, CInt(curBlock) - tx.BlockNum)
+            End If
+            If res.Confirmations > 10 Then
+                res.ConfirmStatus = ConfirmationStatus.Confirmed
+            ElseIf res.Confirmations > 0 Then
+                res.ConfirmStatus = ConfirmationStatus.AwaitingMoreConfirmations
+            ElseIf tx.ContractResult <> "SUCCESS" Then
+                res.ConfirmStatus = ConfirmationStatus.Failed
+            Else
+                res.ConfirmStatus = ConfirmationStatus.NotConfirmed
+            End If
+
+            Return res
+        End Function
+
+        Public Async Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing) As Task(Of TransferEvent) Implements IBlockchainAccess.AdjustGasPriceAsync
+            Return Nothing
+        End Function
+
+        Public Function GetWalletAddress(pk As String) As String Implements IBlockchainAccess.GetWalletAddress
+            Dim w = GetWallet(pk)
+            Return w.Address
+        End Function
+    End Class
+End Namespace

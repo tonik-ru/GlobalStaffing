@@ -53,14 +53,18 @@
   <ItemGroup>
     <Compile Include="ApiClient.cs" />
     <Compile Include="Model\BlockInfo.cs" />
+    <Compile Include="Model\BlockLoadedEvent.cs" />
     <Compile Include="Model\CallContractRequest.cs" />
     <Compile Include="Model\EncodedFunctionNames.cs" />
     <Compile Include="Model\Enums.cs" />
-    <Compile Include="Model\GetAffectedAddressesResult.cs" />
+    <Compile Include="Model\BlockTransactions.cs" />
     <Compile Include="Model\JsonNetSerializer.cs" />
+    <Compile Include="Model\MillisecondsEpochConverter.cs" />
+    <Compile Include="Model\PreparedTransaction.cs" />
     <Compile Include="Model\Responses.cs" />
     <Compile Include="Model\TxLogInfo.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SemaphoreSlimExtensions.cs" />
     <Compile Include="TransactionLoader.cs" />
     <Compile Include="Wallet.cs" />
     <Compile Include="WalletAddress.cs" />

@@ -179,6 +179,11 @@
     <Compile Include="ApiClientFactory.vb" />
     <Compile Include="bbEth.vb" />
     <Compile Include="Bitcoin.vb" />
+    <Compile Include="BlockchainAccess\BlockStateManager.vb" />
+    <Compile Include="BlockchainAccess\Model\ConfirmationStatus.vb" />
+    <Compile Include="BlockchainAccess\Model\TransactionStatus.vb" />
+    <Compile Include="BlockchainAccess\TronAccessor.vb" />
+    <Compile Include="BlockchainAccess\TronTxLoader.vb" />
     <Compile Include="Connected Services\ExchangeService\Reference.vb">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -192,6 +197,7 @@
     <Compile Include="ExchangeTaskResult.vb" />
     <Compile Include="ExchangeTaskState.vb" />
     <Compile Include="ExchangeTaskStatus.vb" />
+    <Compile Include="BlockchainAccess\IBlockchainAccess.vb" />
     <Compile Include="LostTransactionException.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
@@ -356,6 +362,10 @@
     <ProjectReference Include="..\BitcoreClient\BitcoreClient.csproj">
       <Project>{4b88f87e-5730-48b9-bce2-c08027ec80a4}</Project>
       <Name>BitcoreClient</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Tron\Tron.Api\Tron.Api.csproj">
+      <Project>{95F74C0B-352A-4756-94E4-A0D1EFF82507}</Project>
+      <Name>Tron.Api</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />

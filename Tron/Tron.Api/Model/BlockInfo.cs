@@ -10,14 +10,8 @@ namespace Tron.Api.Model
     public class BlockInfo
     {
         public string blockID { get; set; }
-        public Block_Header block_header { get; set; }
+        public BlockHeader block_header { get; set; }
         public Transaction2[] transactions { get; set; }
-    }
-
-    public class Block_Header
-    {
-        public Raw_Data raw_data { get; set; }
-        public string witness_signature { get; set; }
     }
 
     public class Raw_Data

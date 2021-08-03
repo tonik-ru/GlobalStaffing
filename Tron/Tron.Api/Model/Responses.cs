@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -68,7 +69,8 @@ namespace Tron.Api.Model
         public string witness_address { get; set; }
         public string parentHash { get; set; }
         public int version { get; set; }
-        public long timestamp { get; set; }
+        [JsonConverter(typeof(MillisecondsEpochConverter))]
+        public DateTime timestamp { get; set; }
     }
 
     public class TriggerConstantContractResult
@@ -80,6 +82,8 @@ namespace Tron.Api.Model
     public class ResultStatus
     {
         public bool result { get; set; }
+        public string code { get; set; }
+        public string message { get; set; }
     }
 
 
@@ -102,8 +106,10 @@ namespace Tron.Api.Model
         public Contract[] contract { get; set; }
         public string ref_block_bytes { get; set; }
         public string ref_block_hash { get; set; }
-        public long expiration { get; set; }
-        public long timestamp { get; set; }
+        [JsonConverter(typeof(MillisecondsEpochConverter))]
+        public DateTime expiration { get; set; }
+        [JsonConverter(typeof(MillisecondsEpochConverter))]
+        public DateTime timestamp { get; set; }
     }
 
     public class Contract
@@ -140,7 +146,8 @@ namespace Tron.Api.Model
         public string id { get; set; }
         public int fee { get; set; }
         public int blockNumber { get; set; }
-        public long blockTimeStamp { get; set; }
+        [JsonConverter(typeof(MillisecondsEpochConverter))]
+        public DateTime blockTimeStamp { get; set; }
         public string[] contractResult { get; set; }
         public string contract_address { get; set; }
         public Receipt receipt { get; set; }

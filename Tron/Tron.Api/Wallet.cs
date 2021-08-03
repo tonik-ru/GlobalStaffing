@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Tron.Api.Model;
 using Tron.Net.Common;
@@ -16,7 +17,16 @@ namespace Tron.Api
         private string ownerAddress;
         private ApiClient apiClient;
 
+        public event EventHandler<BlockLoadedEventArgs> BlockLoaded;
+
         public string Address { get { return ownerAddress; } }
+        public string PrivateKey { get { return pk.PrivateKeyString; } }
+
+        public Wallet()
+        {
+            pk = new ECKey();
+            ownerAddress = WalletAddress.MainNetWalletAddress(pk).ToString();
+        }
 
         public Wallet(string privateKey, Func<ApiClient> apiClientFactory)
         {
@@ -28,23 +38,75 @@ namespace Tron.Api
             }
         }
 
-        public async Task<BroadcastTransactionResult> TransferTRC20(string contractAddress, string toAddress, long amount, int fee)
+        protected virtual void OnBlockLoaded(int blockNum, DateTime blockTimestamp)
         {
-            var paramStr = AbiUtils.Encode(new AbiParam("address", toAddress), new AbiParam("uint256", amount));
-            var r = await apiClient.TransferTRC20(AddressUtils.ConvertAddressTo42(ownerAddress), AddressUtils.ConvertAddressTo42(contractAddress), paramStr, fee);
-            if (r.transaction?.txID == null)
-                throw new ApplicationException("Failed to create transaction");
+            BlockLoaded?.Invoke(this, new BlockLoadedEventArgs { BlockNumber = blockNum, BlockTimestamp = blockTimestamp });
+        }
 
-            var signature = pk.SignHash(r.transaction.txID);
-            var r2 = await apiClient.BroadcastTransaction(r.transaction.txID, r.transaction.raw_data, r.transaction.raw_data_hex, new string[] { signature });
-            if (r2.message != null)
-                throw new ApplicationException(Encoding.Default.GetString(Utils.FromHexToByteArray(r2.message)));
+        public async Task<BroadcastTransactionResult> BroadcastTx(PreparedTransaction preparedTx)
+        {
+            var r2 = await apiClient.BroadcastTransaction(preparedTx.transaction.txID, preparedTx.transaction.raw_data, preparedTx.transaction.raw_data_hex, preparedTx.signatures).ConfigureAwait(false);
+            if (r2.code != null)
+                throw new ApplicationException($"{r2.code} " + Encoding.Default.GetString(Utils.FromHexToByteArray(r2.message)));
             return r2;
         }
 
-        public Task<TransactionInfo> GetTransactionInfoById(string txid)
+        public async Task<BroadcastTransactionResult> TransferTRC20(string contractAddress, string toAddress, long amount, int fee)
         {
-            return apiClient.GetTransactionInfoById(txid);
+            var ptx = await PrepareTransferTRC20(contractAddress, toAddress, amount, fee).ConfigureAwait(false);
+            var r2 = await BroadcastTx(ptx).ConfigureAwait(false);
+            return r2;
+        }
+
+        public async Task<PreparedTransaction> PrepareTransferTRC20(string contractAddress, string toAddress, long amount, int fee)
+        {
+            var paramStr = AbiUtils.Encode(new AbiParam("address", toAddress), new AbiParam("uint256", amount));
+            var r = await apiClient.TransferTRC20(AddressUtils.ConvertAddressTo42(ownerAddress), AddressUtils.ConvertAddressTo42(contractAddress), paramStr, fee).ConfigureAwait(false);
+            if (r.transaction?.txID == null)
+                throw new ApplicationException("Failed to create transaction");
+            
+            var signature = pk.SignHash(r.transaction.txID);
+            var res = new PreparedTransaction { transaction = r.transaction, signatures = new string[] { signature } };
+            return res;
+        }
+
+        public Task<TransactionInfo> GetTransactionInfoById(string txId)
+        {
+            return apiClient.GetTransactionInfoById(txId);
+        }
+
+        public async Task<TxLogInfo> GetTransactionDetails(string txId)
+        {
+            var r1 = await apiClient.GetTransactionById(txId).ConfigureAwait(false);
+            var ti = await apiClient.GetTransactionInfoById(txId).ConfigureAwait(false);
+
+            var c = r1.raw_data.contract.First();
+            if (c.type == "TransferContract")
+            {
+                var res = ConvertToTxLogInfo(r1, c, ti.blockNumber, ti.blockTimeStamp);
+                if (ti != null)
+                {
+                    res.ContractResult = ti.contractResult?.FirstOrDefault();
+                    res.Fee = ti.fee;
+                }
+                return res;
+            }
+
+            if (ti == null || ti.log?.Any() != true)
+                return null;
+
+            var l = ti.log.First();
+            if (l.topics[0] != EncodedFunctionNames.Transfer || l.data == null)
+                return null;
+
+            var res2 = ConvertToTxLogInfo(ti, l);
+
+            return res2;
+        }
+
+        public Task<Transaction2> GetTransactionById(string txId)
+        {
+            return apiClient.GetTransactionById(txId);
         }
 
         public Task<long> GetTRC20Balance(string contractAddress, string address)
@@ -54,24 +116,58 @@ namespace Tron.Api
 
         public async Task<long> GetTRXBalance(string address)
         {
-            var r = await apiClient.GetAccount(address);
+            var r = await apiClient.GetAccount(address).ConfigureAwait(false);
             return r.balance;
         }
 
-        public Task<Block> GetNowBlock()
+        public async Task<long> GetBalance(string contractAddress, string address)
         {
-            return apiClient.GetNowBlock();
+            if (contractAddress == null)
+                return await GetTRXBalance(address).ConfigureAwait(false);
+            return await GetTRC20Balance(contractAddress, address).ConfigureAwait(false);
+        }
+
+        public Task<long> GetTRC20ContractDecimals(string contractAddress)
+        {
+            return apiClient.GetTRC20ContractDecimals(contractAddress);
+        }
+
+        public async Task<int> GetNowBlock()
+        {
+            var b = await apiClient.GetNowBlock().ConfigureAwait(false);
+            OnBlockLoaded(b.block_header.raw_data.number, b.block_header.raw_data.timestamp);
+            return b.block_header.raw_data.number;
+            //if ((DateTime.Now - lastBlockGetDate).TotalSeconds < 30)
+            //    return latestBlockNum;
+            //using (await blockLock.UseWaitAsync())
+            //{
+            //    if ((DateTime.Now - lastBlockGetDate).TotalSeconds < 30)
+            //        return latestBlockNum;
+            //    var b = await apiClient.GetNowBlock();
+            //    latestBlockNum = b.block_header.raw_data.number;
+            //    lastBlockGetDate = DateTime.Now;
+            //}
+
+            //return latestBlockNum;
         }
 
         public async Task<BroadcastTransactionResult> Transfer(string toAddress, long amount)
         {
-            var tr = await apiClient.CreateTransaction(AddressUtils.ConvertAddressTo42(ownerAddress), AddressUtils.ConvertAddressTo42(toAddress), amount);
+            var ptx = await PrepareTransfer(toAddress, amount).ConfigureAwait(false);
+            var r2 = await BroadcastTx(ptx).ConfigureAwait(false);
+            return r2;
+        }
+
+        public async Task<PreparedTransaction> PrepareTransfer(string toAddress, long amount)
+        {
+            var tr = await apiClient.CreateTransaction(AddressUtils.ConvertAddressTo42(ownerAddress), AddressUtils.ConvertAddressTo42(toAddress), amount).ConfigureAwait(false);
             if (tr.txID == null)
                 throw new ApplicationException("Failed to create transaction");
 
             var signature = pk.SignHash(tr.txID);
-            var r2 = await apiClient.BroadcastTransaction(tr.txID, tr.raw_data, tr.raw_data_hex, new string[] { signature });
-            return r2;
+            //var s2 = await apiClient.SignTransaction(tr, pk.PrivateKeyString).ConfigureAwait(false);
+            var res = new PreparedTransaction { transaction = tr, signatures = new string[] { signature } };
+            return res;
         }
 
         public Task<List<TxLogInfo>> GetTRC20Transactions(IEnumerable<string> addresses, IEnumerable<string> contractAddresses, int blockNum)
@@ -96,11 +192,11 @@ namespace Tron.Api
                 if (tr.contract_address == null)
                     continue;
                 var c1 = WalletAddress.Encode58Check(Utils.FromHexToByteArray(tr.contract_address));
-                if (!contractAddresses.Contains(c1) && contractAddresses.Any())
+                if (contractAddresses != null && contractAddresses.Contains(c1) && contractAddresses.Any())
                     continue;
                 if (tr.log == null)
                     continue;
-                
+
                 foreach (var l in tr.log)
                 {
                     if (l.topics[0] != EncodedFunctionNames.Transfer || l.data == null)
@@ -108,18 +204,12 @@ namespace Tron.Api
                     var from = WalletAddress.Encode58CheckPrefix(Utils.FromHexToByteArray(l.topics[1]));
                     var to = WalletAddress.Encode58CheckPrefix(Utils.FromHexToByteArray(l.topics[2]));
 
-                    if (!decodedAddresses.Contains(from) && !decodedAddresses.Contains(to) && decodedAddresses.Any())
+                    if (decodedAddresses != null && decodedAddresses.Any()
+                        && !decodedAddresses.Contains(from) 
+                        && !decodedAddresses.Contains(to))
                         continue;
 
-                    res.Add(new TxLogInfo
-                    {
-                        BlockNum = tr.blockNumber,
-                        ContractAddress = c1,
-                        FromAddress = from,
-                        ToAddress = to,
-                        TxId = tr.id,
-                        Amount = new Org.BouncyCastle.Math.BigInteger(Utils.FromHexToByteArray(l.data)).LongValue
-                    });
+                    res.Add(ConvertToTxLogInfo(tr, l));
                 }
             }
             return res;
@@ -130,6 +220,7 @@ namespace Tron.Api
             var res = new List<TxLogInfo>();
 
             var bi = await apiClient.GetBlockByNum(blockNum);
+            OnBlockLoaded(bi.block_header.raw_data.number, bi.block_header.raw_data.timestamp);
             if (bi.transactions == null)
                 return res;
             foreach (var tr in bi.transactions)
@@ -141,21 +232,54 @@ namespace Tron.Api
                 {
                     if (c.type != "TransferContract")
                         continue;
-                    if (!decodedAddresses.Contains(c.parameter.value.owner_address)
-                        && !decodedAddresses.Contains(c.parameter.value.to_address)
-                        && decodedAddresses.Any())
+                    if (decodedAddresses != null && decodedAddresses.Any()
+                        && !decodedAddresses.Contains(c.parameter.value.owner_address)
+                        && !decodedAddresses.Contains(c.parameter.value.to_address))
                         continue;
-                    res.Add(new TxLogInfo
-                    {
-                        TxId = tr.txID,
-                        BlockNum = bi.block_header.raw_data.number,
-                        FromAddress = WalletAddress.Encode58Check(Utils.FromHexToByteArray(c.parameter.value.owner_address)),
-                        ToAddress = WalletAddress.Encode58Check(Utils.FromHexToByteArray(c.parameter.value.to_address)),
-                        Amount = c.parameter.value.amount
-                    });
+
+                    res.Add(ConvertToTxLogInfo(tr, c, blockNum, bi.block_header.raw_data.timestamp));
                 }
             }
             return res;
+        }
+
+        private TxLogInfo ConvertToTxLogInfo(Transaction2 tr, Contract c, int blockNum, DateTime blockDate)
+        {
+            var res = new TxLogInfo
+            {
+                Amount = c.parameter.value.amount,
+                FromAddress = WalletAddress.Encode58Check(Utils.FromHexToByteArray(c.parameter.value.owner_address)),
+                ToAddress = WalletAddress.Encode58Check(Utils.FromHexToByteArray(c.parameter.value.to_address)),
+                TxId = tr.txID,
+                //Timestamp = tr.raw_data.timestamp,
+                BlockNum = blockNum,
+                Timestamp = blockDate
+            };
+            return res;
+        }
+
+        private TxLogInfo ConvertToTxLogInfo(TransactionInfo tr, Log l)
+        {
+            var res = new TxLogInfo
+            {
+                BlockNum = tr.blockNumber,
+                ContractAddress = WalletAddress.Encode58Check(Utils.FromHexToByteArray(tr.contract_address)),
+                FromAddress = WalletAddress.Encode58CheckPrefix(Utils.FromHexToByteArray(l.topics[1])),
+                ToAddress = WalletAddress.Encode58CheckPrefix(Utils.FromHexToByteArray(l.topics[2])),
+                TxId = tr.id,
+                Amount = new Org.BouncyCastle.Math.BigInteger(Utils.FromHexToByteArray(l.data)).LongValue,
+                Fee = tr.fee,
+                Timestamp = tr.blockTimeStamp,
+                ContractResult = tr.contractResult?.FirstOrDefault()
+            };
+            return res;
+        }
+
+        public async Task<DateTime> GetBlockTimestampAsync(int blockNum)
+        {
+            var r = await apiClient.GetBlockByNum(blockNum);
+            OnBlockLoaded(blockNum, r.block_header.raw_data.timestamp);
+            return r.block_header.raw_data.timestamp;
         }
     }
 }

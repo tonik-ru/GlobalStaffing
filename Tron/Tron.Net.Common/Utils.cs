@@ -18,6 +18,8 @@
 
         public static byte[] FromHexToByteArray(this string input)
         {
+            if (string.IsNullOrEmpty(input))
+                return new byte[0];
             var numberChars = input.Length;
             var bytes = new byte[numberChars / 2];
             for (var i = 0; i < numberChars; i += 2)

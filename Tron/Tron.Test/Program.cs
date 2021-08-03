@@ -11,6 +11,7 @@ namespace Tron.Test
         static void Main(string[] args)
         {
             var t = new TestApp();
+            t.SendTRX().Wait();
             t.LoadTransactions().Wait();
         }
     }

@@ -31,10 +31,10 @@ namespace Tron.Api
             return ExecuteRequest<Account>(req, new { address, visible = true });
         }
 
-        public Task<Block> GetNowBlock()
+        public Task<BlockInfo> GetNowBlock()
         {
             var req = new RestRequest($"/wallet/getnowblock", Method.POST);
-            return ExecuteRequest<Block>(req);
+            return ExecuteRequest<BlockInfo>(req);
         }
 
         public async Task<long> GetTRC20Balance(string contractAddress, string address)
@@ -43,7 +43,7 @@ namespace Tron.Api
             var ca = AddressUtils.ConvertAddressTo42(contractAddress);
             var oa = AddressUtils.ConvertAddressTo42(address);
             var req = new RestRequest($"/wallet/triggerconstantcontract", Method.POST);
-            var r = await ExecuteRequest<TriggerConstantContractResult>(req, new { owner_address = oa, contract_address = ca, function_selector = "balanceOf(address)", parameter = a });
+            var r = await ExecuteRequest<TriggerConstantContractResult>(req, new { owner_address = oa, contract_address = ca, function_selector = "balanceOf(address)", parameter = a }).ConfigureAwait(false);
             if (!r.result.result)
                 return 0;
             var bytes = Utils.FromHexToByteArray(r.constant_result[0]);
@@ -51,7 +51,20 @@ namespace Tron.Api
             return bi.LongValue;
         }
 
-        public async Task<TriggerContractResult> TransferTRC20(string ownerAddress, string contractAddress, string paramStr, int feeLimit)
+        public async Task<long> GetTRC20ContractDecimals(string contractAddress)
+        {
+            var ca = AddressUtils.ConvertAddressTo42(contractAddress);
+            var oa = AddressUtils.ConvertAddressTo42(contractAddress);
+            var req = new RestRequest($"/wallet/triggerconstantcontract", Method.POST);
+            var r = await ExecuteRequest<TriggerConstantContractResult>(req, new { owner_address = oa, contract_address = ca, function_selector = "decimals()" }).ConfigureAwait(false);
+            if (!r.result.result && r.result.message != null)
+                throw new ApplicationException(Encoding.Default.GetString(Utils.FromHexToByteArray(r.result.message)));
+            var bytes = Utils.FromHexToByteArray(r.constant_result[0]);
+            var bi = new BigInteger(bytes);
+            return bi.LongValue;
+        }
+
+        public Task<TriggerContractResult> TransferTRC20(string ownerAddress, string contractAddress, string paramStr, int feeLimit)
         {
             //var paramStr = AbiUtils.Encode(new AbiParam("address", toAddress), new AbiParam("uint256", amount));
             var ccr = new CallContractRequest
@@ -63,8 +76,7 @@ namespace Tron.Api
                 fee_limit = feeLimit
             };
             var req = new RestRequest($"/wallet/triggersmartcontract", Method.POST);
-            var r = await ExecuteRequest<TriggerContractResult>(req, ccr);
-            return r;
+            return ExecuteRequest<TriggerContractResult>(req, ccr);
         }
 
         public Task<BroadcastTransactionResult> BroadcastTransaction(string txId, object rawData, string rawDataHex, string[] signature)
@@ -73,10 +85,10 @@ namespace Tron.Api
             return ExecuteRequest<BroadcastTransactionResult>(req, new { raw_data = rawData, txID = txId, raw_data_hex = rawDataHex, signature });
         }
 
-        public Task<TransactionInfo> GetTransactionInfoById(string txid)
+        public Task<TransactionInfo> GetTransactionInfoById(string txId)
         {
             var req = new RestRequest($"/wallet/gettransactioninfobyid", Method.POST);
-            return ExecuteRequest<TransactionInfo>(req, new { value = txid });
+            return ExecuteRequest<TransactionInfo>(req, new { value = txId });
         }
 
         public Task<Transaction> CreateTransaction(string ownerAddress, string toAddress, long amount)
@@ -100,6 +112,19 @@ namespace Tron.Api
             return ExecuteRequest<BlockInfo>(req, tx);
         }
 
+        public Task<Transaction2> GetTransactionById(string txId)
+        {
+            var req = new RestRequest($"/wallet/gettransactionbyid", Method.POST);
+            return ExecuteRequest<Transaction2>(req, new { value = txId });
+        }
+
+        public Task<object> SignTransaction(object tx, string privateKey)
+        {
+            var p = new { transaction = tx, privateKey };
+            var req = new RestRequest($"/wallet/gettransactionsign", Method.POST);
+            return ExecuteRequest<object>(req, p);
+        }
+
 
         #region Infrastructure
         protected async Task<T> ExecuteRequest<T>(IRestRequest req, object body = null) where T : new()
@@ -112,7 +137,7 @@ namespace Tron.Api
 
             req.OnBeforeDeserialization = resp => { resp.ContentType = "application/json"; };
 
-            var res = await client.ExecuteTaskAsync<T>(req);
+            var res = await client.ExecuteTaskAsync<T>(req).ConfigureAwait(false);
             if (res.IsSuccessful)
                 return res.Data;
 

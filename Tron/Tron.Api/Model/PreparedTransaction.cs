@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace Tron.Api.Model
 {
-    public class GetTransactionsResult
+    public class PreparedTransaction
     {
-        public int BlockHeight { get; set; }
-        public List<TxLogInfo> Transactions { get; set; }
+        public Transaction transaction { get; set; }
+        public string[] signatures { get; set; }
     }
 }
