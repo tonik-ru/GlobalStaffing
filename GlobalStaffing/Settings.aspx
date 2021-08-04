@@ -1199,7 +1199,13 @@
                                                 <a href="javascript:void(0)" onclick="appRuleAction('cancel')" class="btn btn-default btn-sm">Cancel</a>
                                             </div>`;
 
-            let lastSelApp = x0("#appUser" + fillCount);
+            let appUserID = fillCount;
+            if (appUserID == "1") {
+                appUserID = "1a";
+            } else if (appUserID == "2") {
+                appUserID = "2a";
+            }
+            let lastSelApp = x0("#appUser" + appUserID);
             if (lastSelApp) {
                 appUserSet(lastSelApp); // unlock next dropdown from last selected approvee
             }
@@ -1226,19 +1232,19 @@
     function appUserSet(userbox) {
         let uID = userbox.id || "";
 
-        let u1 = x0("#appUser1");
-        let u2 = x0("#appUser2");
+        let u1 = x0("#appUser1a");
+        let u2 = x0("#appUser2a");
         let u3 = x0("#appUser3");
         let u4 = x0("#appUser4");
         let u5 = x0("#appUser5");
         switch (uID) {
-            case "appUser1":
+            case "appUser1a":
                 u2.disabled = false; u2.value = "0"; updateContextMenu(u2);
                 u3.disabled = true; u3.value = "0"; updateContextMenu(u3);
                 u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
                 u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
                 break;
-            case "appUser2":
+            case "appUser2a":
                 if (u2.value == "0" || u2.value == "") {
                     u3.disabled = true; u3.value = "0"; updateContextMenu(u3);
                 } else {
