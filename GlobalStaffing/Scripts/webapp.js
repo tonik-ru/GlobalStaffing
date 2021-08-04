@@ -1778,14 +1778,16 @@ function gsContextMenu(element, event, option) {
                         }                      
                     }
 
-                    if (context.attr("data-open-pos").includes("top-right")) {
+                    const openPos = context.attr("data-open-pos") || "";
+
+                    if (openPos.includes("top-right")) {
                         const menuParentRight = context.closest('.gsContextMenu').offset().left + context.closest('.gsContextMenu').innerWidth();
                         let menuRightPosition = menuParentRight - context.innerWidth() < 0 ?
                                                 menuParentRight - context.innerWidth() : 0;
 
                         setMenuTopPosition("-" + context.outerHeight());
                         context.css({ "right": menuRightPosition });
-                    } else if (context.attr("data-open-pos").includes("top-left")) {
+                    } else if (openPos.includes("top-left")) {
                         const menuParentLeft = context.closest('.gsContextMenu').offset().left;
                         let menuLeftPosition = menuParentLeft + context.innerWidth() > document.body.offsetWidth ?
                                                 document.body.offsetWidth - (menuParentLeft + context.innerWidth()) : 0;
