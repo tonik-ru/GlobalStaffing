@@ -1122,6 +1122,12 @@
                 if (appIndex > 0) {
                     dis = "disabled";
                 }
+                if (appIndexI == 1) {
+                    appIndexI = "1a";
+                } else if (appIndexI == 2) {
+                    appIndexI = "2a";
+                }
+                
                 let ruleApprovals = (isEdit ? [editApp.approveBy1.id, editApp.approveBy2.id, editApp.approveBy3.id, editApp.approveBy4.id, editApp.approveBy5.id] : "");
                 let selC = 0;
                 objUsers.forEach(function (cmi, index) {
