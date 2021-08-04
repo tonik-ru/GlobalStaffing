@@ -555,7 +555,8 @@ html.no-touch .modRadioCards > input[type="radio"] + label:hover { box-shadow: 0
 .modCheckBox > input[type="checkbox"]:checked + label:before, .modCheckBox > span.aspNetDisabled.checked + label:before { background: #71C462; }
 .modCheckBox > input[type="checkbox"]:checked + label:after, .modCheckBox > span.aspNetDisabled.checked + label:after { right: 2px; }
 .modCheckBox > span.aspNetDisabled { display:none; }
-.modCheckBox > span.aspNetDisabled + label:before{ opacity: 0.3; }
+.modCheckBox > span.aspNetDisabled + label:after { cursor: default !important; }
+.modCheckBox > span.aspNetDisabled + label:before{ opacity: 0.3; cursor:default !important;}
 .modCheckBox.s { padding-top: 5px; padding-bottom: 5px; }
 .modCheckBox.l > label:before { float:left; margin-left:0; margin-right:8px; }
 .modCheckBox.l > label:after { right: auto; left: 2px; }
