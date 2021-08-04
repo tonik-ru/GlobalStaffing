@@ -2385,7 +2385,7 @@ function updateContextMenu(eID, value) {
             let ddLabelSpan = matchContext1.querySelectorAll("span")[0];
             let ddOptAll = matchContext1.querySelectorAll(".gs_cm_item");
             let ddOpt = matchContext1.querySelector(".gs_cm_item[value='" + value + "']");
-            if (ddLabelSpan) {
+            if (ddLabelSpan && ddOpt) {
                 ddLabelSpan.innerHTML = ddOpt.innerHTML;
             }
             ddOptAll.forEach(function (ddopt) { ddopt.classList.remove("active") });
@@ -2403,7 +2403,7 @@ function updateContextMenu(eID, value) {
             let ddLabelSpan = matchContext2.querySelectorAll("span")[0];
             let ddOptAll = matchContext2.querySelectorAll(".gs_cm_item");
             let ddOpt = matchContext2.querySelector(".gs_cm_item[value='" + value + "']");
-            if (ddLabelSpan) {
+            if (ddLabelSpan && ddOpt ) {
                 ddLabelSpan.innerHTML = ddOpt.innerHTML;
             }
             ddOptAll.forEach(function (ddopt) { ddopt.classList.remove("active") });
@@ -4675,7 +4675,6 @@ var transfersCalculate = {
                 assetDDItems = assetDD.querySelectorAll(".gs_cm_item");
                 assetArray = [CoinFromV, CoinToV, hCryptoDefault, currencyAbbr];
                 hSendType = x0("#hSendType").value || "1";
-
                 let avAssetsList = [];
                 let activeAsset = "";
                 assetDDItems.forEach(function (asset) {
@@ -4840,7 +4839,6 @@ var transfersCalculate = {
                 assetDDItems = assetDD.querySelectorAll(".gs_cm_item");
                 hSendType = x0("#hSendType").value || "1";
                 assetArray = [CoinFromV, CoinToV, hCryptoDefault, currencyAbbr];
-
                 let transferFunds_afill = x0(".transferFunds_afill");
                 if (transferFunds_afill) {
                     if (hSendType == 1) {

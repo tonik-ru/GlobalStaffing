@@ -1114,18 +1114,24 @@
             let objUsers = Object.keys(appData.users);
             let appOpt = "";
             let skipNext = [];
+            let dis = "";
+            let fillCount = 0;
             appUsers.forEach(function (apy, appIndex) {
                 appOpt = "";
                 let appIndexI = appIndex + 1;
+                if (appIndex > 0) {
+                    dis = "disabled";
+                }
                 let ruleApprovals = (isEdit ? [editApp.approveBy1.id, editApp.approveBy2.id, editApp.approveBy3.id, editApp.approveBy4.id, editApp.approveBy5.id] : "");
-                approvees += `<select id="appUser` + appIndexI + `" value="" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + appIndexI + `" onchange="appUserSet(this)">`;
                 let selC = 0;
                 objUsers.forEach(function (cmi, index) {
                     let disp = "";
                     let sl = ""
                     if (typeof ruleApprovals == "object" && ruleApprovals[appIndex] == appData.users[cmi].id) {
                         sl = "selected";
+                        dis = "";
                         selC += 1;
+                        fillCount += 1;
                     }
                     if (skipNext.includes(appData.users[cmi].id)) {
                         disp = "style='display:none;'";
@@ -1133,17 +1139,18 @@
                     //return; // removes this selected user from next approvees dropdowns (approval user must not be selected twice)
                     appOpt += `<option ` + disp + ` ` + sl + ` value='` + appData.users[cmi].id + `'>` + appData.users[cmi].name + `</option>`;
                     if (index + 1 == objUsers.length) {                        
-                        if (appIndex == 0) {
                             appOpt = `<option hidden ` + (isEdit && objUsers.includes(editApp.approveBy1.id) ? "" : "selected") + ` value="">User</option>` + appOpt;
-                        } else {
-                            appOpt = `<option value="0" ` + (selC < 1 ? "selected" : "") + ` >Disabled</option>` + appOpt;
-                        }
+                        //if (appIndex == 0) {
+                        //} else {
+                        //    appOpt = `<option value="0" ` + (selC < 1 ? "selected" : "") + ` >Disabled</option>` + appOpt;
+                        //}
                     }
                     if (ruleApprovals[appIndex] == appData.users[cmi].id) // ruleApprovals.includes("" + appData.users[cmi].id + "")
                         skipNext.push(appData.users[cmi].id);
                 });
-                approvees += appOpt + "</select>";
+                approvees += `<select id="appUser` + appIndexI + `" `+ dis +` value="" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + appIndexI + `" onchange="appUserSet(this)">` + appOpt + `</select>`;
             });
+            
             //get to accounts
             selected = "";
             let toTypePoint = (tSelID == "2" ? appData.accounts : (tSelID == "3" ? appData.payees : "")) || "";
@@ -1186,6 +1193,10 @@
                                                 <a href="javascript:void(0)" onclick="appRuleAction('cancel')" class="btn btn-default btn-sm">Cancel</a>
                                             </div>`;
 
+            let lastSelApp = x0("#appUser" + fillCount);
+            if (lastSelApp) {
+                appUserSet(lastSelApp); // unlock next dropdown from last selected approvee
+            }
             autoCM();
             formatCurrency();
             if (dID != "") {
