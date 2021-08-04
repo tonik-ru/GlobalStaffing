@@ -668,11 +668,12 @@
     <%If showMobileBar <> True Then %>
         <div class="report-problem-btn btn round h-primary gsContextMenu" onclick='gsContextMenu(this,event)'> Report an Issue
             <div class='gs_cmw animated fadeIn m-slideInUp animated-fast' data-open-pos="top-right">
-                <a href='https://forms.clickup.com/f/6a503-1492/BFL78TCAQOLECD7OPT' target="_blank" class='gs_cm_item'>Bug reporting (internal)</a>
-                <a href='https://forms.clickup.com/f/6a503-1499/S531K8TGDJP5VV1CP0' target="_blank"  class='gs_cm_item'>Bug reporting (external/public)</a>
-                <a href='https://forms.clickup.com/f/6a503-1457/11I37ARNRP9IDOOXFA' target="_blank"  class='gs_cm_item'>Feature/improvement request (internal)</a>
-                <a href='https://forms.clickup.com/f/6a503-1506/2MQLRIZ8WOOHFHFMMH' target="_blank"  class='gs_cm_item'>Feature/improvement request (external)</a>
-                <a href='https://forms.clickup.com/f/6a503-2129/1XVKVYLWF8T7TYJ64M' target="_blank"  class='gs_cm_item'>Experience issues/Reports</a>
+                <a href='https://forms.clickup.com/f/6a503-1499/S531K8TGDJP5VV1CP0' target="_blank"  class='gs_cm_item t-4 h-t-6'>Report a Bug</a>
+                <a href='https://forms.clickup.com/f/6a503-1506/2MQLRIZ8WOOHFHFMMH' target="_blank"  class='gs_cm_item t-4 h-t-6'>Request a Feature/Improvement</a>
+                <a href='https://forms.clickup.com/f/6a503-2129/1XVKVYLWF8T7TYJ64M' target="_blank"  class='gs_cm_item t-4 h-t-6'>Experience Issues/Reports</a>
+                <hr>
+                <a href='https://forms.clickup.com/f/6a503-1492/BFL78TCAQOLECD7OPT' target="_blank" class='gs_cm_item t-4 h-t-6' title="User this form if you're a part of BBA dev/management team">Internal Bug Report</a>
+                <a href='https://forms.clickup.com/f/6a503-1457/11I37ARNRP9IDOOXFA' target="_blank"  class='gs_cm_item t-4 h-t-6' title="User this form if you're a part of BBA dev/management team">Internal Features Request</a>
             </div>
         </div>
     <%End if %>

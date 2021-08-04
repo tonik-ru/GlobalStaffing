@@ -267,6 +267,8 @@ p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 
 .t-4 {font-weight:400 !important;}
 .t-6 { font-weight: 600 !important; }
+.h-t-4:hover { font-weight: 400 !important; }
+.h-t-6:hover { font-weight: 600 !important; }
 
 .t-i { font-style: italic; }
 

@@ -1154,7 +1154,7 @@
                     if (ruleApprovals[appIndex] == appData.users[cmi].id) // ruleApprovals.includes("" + appData.users[cmi].id + "")
                         skipNext.push(appData.users[cmi].id);
                 });
-                approvees += `<select id="appUser` + appIndexI + `" `+ dis +` value="" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + appIndexI + `" onchange="appUserSet(this)">` + appOpt + `</select>`;
+                approvees += `<select id="appUser` + appIndexI + `" `+ dis +` value="" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + appIndexI + `" onchange="appUserSet()">` + appOpt + `</select>`;
             });
             
             //get to accounts
@@ -1199,16 +1199,7 @@
                                                 <a href="javascript:void(0)" onclick="appRuleAction('cancel')" class="btn btn-default btn-sm">Cancel</a>
                                             </div>`;
 
-            let appUserID = fillCount;
-            if (appUserID == "1") {
-                appUserID = "1a";
-            } else if (appUserID == "2") {
-                appUserID = "2a";
-            }
-            let lastSelApp = x0("#appUser" + appUserID);
-            if (lastSelApp) {
-                appUserSet(lastSelApp); // unlock next dropdown from last selected approvee
-            }
+            appUserSet();
             autoCM();
             formatCurrency();
             if (dID != "") {
@@ -1229,49 +1220,71 @@
 
     }
 
-    function appUserSet(userbox) {
-        let uID = userbox.id || "";
+    function appUserSet() {
+        //let uID = userbox.id || "";
 
-        let u1 = x0("#appUser1a");
-        let u2 = x0("#appUser2a");
-        let u3 = x0("#appUser3");
-        let u4 = x0("#appUser4");
-        let u5 = x0("#appUser5");
-        switch (uID) {
-            case "appUser1a":
-                u2.disabled = false; u2.value = "0"; updateContextMenu(u2);
-                u3.disabled = true; u3.value = "0"; updateContextMenu(u3);
-                u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
-                u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
-                break;
-            case "appUser2a":
-                if (u2.value == "0" || u2.value == "") {
-                    u3.disabled = true; u3.value = "0"; updateContextMenu(u3);
+        let gSel = x("select[id^='appUser']");
+        //let u1 = x0("#appUser1a");
+        //let u2 = x0("#appUser2a");
+        //let u3 = x0("#appUser3");
+        //let u4 = x0("#appUser4");
+        //let u5 = x0("#appUser5");
+
+        for (var i = 0; i < gSel.length; ++i) {
+            if (i == 0) {
+                gSel[i].disabled = false;
+                updateContextMenu(gSel[i]);
+                continue;
+            }
+            if (gSel[i].value == "0" || gSel[i].value == "") {
+                if (gSel[i - 1] && gSel[i - 1].value != "0" && gSel[i - 1].value != "") {
+                    gSel[i].disabled = false;
+                    updateContextMenu(gSel[i]);
                 } else {
-                    u3.disabled = false; updateContextMenu(u3);
+                    gSel[i].disabled = true;
+                    updateContextMenu(gSel[i]);
                 }
-                u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
-                u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
-                break;
-            case "appUser3":
-                if (u3.value == "0" || u3.value == "") {
-                    u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
-                } else {
-                    u4.disabled = false; updateContextMenu(u4);
-                }
-                u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
-                break;
-            case "appUser4":
-                if (u4.value == "0" || u4.value == "") {
-                    u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
-                } else {
-                    u5.disabled = false; updateContextMenu(u5);
-                }
-                break;
+            } else {
+                gSel[i].disabled = false;
+                updateContextMenu(gSel[i]);
+            }
         }
 
+        //switch (uID) {
+        //    case "appUser1a":
+        //        u2.disabled = false; u2.value = "0"; updateContextMenu(u2);
+        //        u3.disabled = true; u3.value = "0"; updateContextMenu(u3);
+        //        u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
+        //        u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
+        //        break;
+        //    case "appUser2a":
+        //        if (u2.value == "0" || u2.value == "") {
+        //            u3.disabled = true; u3.value = "0"; updateContextMenu(u3);
+        //        } else {
+        //            u3.disabled = false; updateContextMenu(u3);
+        //        }
+        //        u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
+        //        u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
+        //        break;
+        //    case "appUser3":
+        //        if (u3.value == "0" || u3.value == "") {
+        //            u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
+        //        } else {
+        //            u4.disabled = false; updateContextMenu(u4);
+        //        }
+        //        u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
+        //        break;
+        //    case "appUser4":
+        //        if (u4.value == "0" || u4.value == "") {
+        //            u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
+        //        } else {
+        //            u5.disabled = false; updateContextMenu(u5);
+        //        }
+        //        break;
+        //}
+
         let sValues = [];
-        let gSel = x("select[id^='appUser']");
+        
         let gmSel = x(".gsContextMenu[data-update^='appUser']");
         gSel.forEach(function (aU) { sValues.push(aU.value) });
 
