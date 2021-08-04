@@ -1199,7 +1199,7 @@
                                                 <a href="javascript:void(0)" onclick="appRuleAction('cancel')" class="btn btn-default btn-sm">Cancel</a>
                                             </div>`;
 
-            appUserSet();
+            appUserSet("load");
             autoCM();
             formatCurrency();
             if (dID != "") {
@@ -1220,7 +1220,7 @@
 
     }
 
-    function appUserSet() {
+    function appUserSet(type) {
         //let uID = userbox.id || "";
 
         let gSel = x("select[id^='appUser']");
@@ -1283,28 +1283,35 @@
         //        break;
         //}
 
-        let sValues = [];
-        
-        let gmSel = x(".gsContextMenu[data-update^='appUser']");
-        gSel.forEach(function (aU) { sValues.push(aU.value) });
+        let tmr = 0;
+        if (type == "load") {
+            tmr = 700;
+        }
 
-        let gArr = [];
-        x(".gsContextMenu[data-update^='appUser']").forEach(function (gcm) {
-            gArr.push(gcm);
-            gcm.querySelectorAll(".gs_cm_item").forEach(function (gcmi) {
-                gcmi.style.display = "";
-            });
-        });
+        setTimeout(function () {
+            let sValues = [];
+            let gmSel = x(".gsContextMenu[data-update^='appUser']");
+            gSel.forEach(function (aU) { sValues.push(aU.value) });
 
-        sValues.forEach(function (key) {
-            if (key == "0") return;
-            gArr.forEach(function (gcm) {
-                let gii = gcm.querySelector(".gs_cm_item[value='" + key + "']");
-                if (gii) {
-                    gii.style.display = "none";
-                }
+            let gArr = [];
+            x(".gsContextMenu[data-update^='appUser']").forEach(function (gcm) {
+                gArr.push(gcm);
+                gcm.querySelectorAll(".gs_cm_item").forEach(function (gcmi) {
+                    gcmi.style.display = "";
+                });
             });
-        });
+
+            sValues.forEach(function (key) {
+                if (key == "0") return;
+                gArr.forEach(function (gcm) {
+                    let gii = gcm.querySelector(".gs_cm_item[value='" + key + "']");
+                    if (gii) {
+                        gii.style.display = "none";
+                    }
+                });
+            });
+        }, tmr);
+
     }
 
     function loadAppRules(id) {
