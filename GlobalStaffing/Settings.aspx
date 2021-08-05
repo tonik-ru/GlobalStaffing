@@ -45,6 +45,16 @@
             __doPostBack('<%= updUsers.ClientID  %>', '');
         }
 
+        function qbDelink() {
+            if (document.getElementById("divError"))
+                document.getElementById("divError").innerHTML = '';
+
+            if (confirm('This will remove all categories as well. Are you sure')) {
+                document.getElementById("<%=hAction.ClientID %>").value = "qbDelink";
+                __doPostBack('<%= updUsers.ClientID  %>', '');
+            }
+        }
+
         function resetPssword() {
             if (document.getElementById("divError"))
                 document.getElementById("divError").innerHTML = '';
@@ -298,7 +308,7 @@
                                         <div class="switch_tab_box_inr">
                                             <div class="p30 dt w100 mp0">                                                
                                                 <div id="approvalSimple" class="form-group active">
-                                                    <h5 class="db mb-1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Additional SMS Verifications") %></h5>
+                                                    <h5 class="db mb-1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Admin SMS Verifications") %></h5>
                                                     <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "adminSMSInfo") %></p>
                                                     <div class='modCheckBox'>
                                                         <asp:CheckBox runat="server" ID="chkConfirmOutgoing" ClientIDMode="Static" />
@@ -385,6 +395,7 @@
                                                 <hr>
                                                 <input id="butSaveCustomerQuickbooks" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="saveCustomer()" class="btn btn-primary btn-wide fl cl" />
                                                 <a href="javascript:void(qbReset())" class="btn btn-default fr cr"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Reset QuickBooks Cache") %></a>
+                                                <a href="javascript:void(qbDelink())" class="btn btn-default fr cr"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Remove") %></a>
                                             </div>
                                             </div>
                                         </div>

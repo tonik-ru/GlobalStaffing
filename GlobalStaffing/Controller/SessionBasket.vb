@@ -2535,6 +2535,9 @@ Public Class SessionBasket
             Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)
             'Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
             Dim network As DataItem = SessionBasket.AvailableNetworks(OutputCoin.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
+            If network Is Nothing Then
+                Throw New Exception("Output coin network wasn't found")
+            End If
             For Each res In response.Results
                 Dim gasFee = res.Fees.FirstOrDefault(Function(x) x.FeeType = ExchangeService.FeeType.Network)
                 Dim out As New FeeInfo
@@ -2718,6 +2721,7 @@ Public Class SessionBasket
                                                      )
 
                             List = res.Networks.Select(Function(x) New DataItem With {.ID = x.Network, .Value = x.Title, .Value2 = x.AddressRegex, .Value3 = x.IsDefault}).ToList
+
                             'List.Insert(0, New DataItem With {.ID = "BB", .Value = "BB", .Value2 = "^(0x)[0-9A-Fa-f]{40}$", .Value3 = "True"})
 
                     End Select
@@ -3105,7 +3109,7 @@ Public Class SessionBasket
             Else
                 Return New DataItem With {.ID = ID, .Value = "0", .Value2 = "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "refillingGas") & "</span>" & If(AllowCancel, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"}
             End If
-        ElseIf confirmStatus = eTransactionStatus.Pending AndAlso R("feeStatus") <> eTransactionStatus.Complete Then
+        ElseIf confirmStatus = eTransactionStatus.Pending AndAlso R("feeStatus") <> eTransactionStatus.Complete AndAlso R("feeStatus") <> eTransactionStatus.Unknown Then
             If OutputText Then
                 Return "<div class='tStatus'><span class='mt-1 mb-1 db t_status_label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "refillingEscrow") & "</span>" & If(AllowCancel, "<a href='javascript:void(0)' class='trans_statusLnk mb-1 btn btn-default btn-xxxs round' onclick='transStatusCancel(" & R("id") & ",0)' style=""display:block;"">" & LabelMgr.GetText(LabelMgr.eType.Label, "Cancel Payment") & "<svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a>", "") & "</div>"
             Else
@@ -3241,7 +3245,7 @@ Public Class SessionBasket
         Dim where As String = "(triggerBy is null or triggerBy = " & U.ID & ") and (fromAccountID is null or fromAccountID = " & FromAccount.ID & ")"
         where &= " and ((toType = 0 or toType = " & ToType & ") and (toID is null or toID = " & ToID & "))"
 
-        Dim rows = GetCustomerApprovalRule(C.ID).Select(where, "approveBy5 desc, approveBy4 desc, approveBy3 desc, approveBy2 desc")
+        Dim rows = GetCustomerApprovalRule(C.ID).Select(where, "approveBy5 desc, approveBy4 desc, approveBy3 desc, approveBy2a desc")
         Dim rule As ApprovalRule = Nothing
         If rows.Count > 0 Then
             rule = New ApprovalRule(rows(0))
@@ -4132,7 +4136,7 @@ Public Class SessionBasket
             Catch ex As Soss.Client.ObjectExistsException
                 rnd = CType(PollForCachedObj(key), Random)
             Catch ex As Exception
-                Throw New Exception("Error getting Themes", ex)
+                Throw New Exception("Error getting RandomNumber", ex)
             End Try
         End If
 

@@ -166,6 +166,23 @@ Public Class Settings
                     Case "qbReset"
                         SessionBasket.ResetQbCache()
                         Master.PopError(True, "Cache was cleared", "")
+                    Case "qbDelink"
+                        SessionBasket.ResetQbCache()
+
+                        Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", C.ID))
+                        Dim dt As DataTable = DB.ExecuteDT(CN, "spClearAccountingToken", params.ToArray)
+                        C.TimeStamp = dt.Rows(0).Item("timeStamp")
+                        C.AccountingCompanyPrivate = ""
+                        C.AccountingProxyPrivateID = 0
+                        C.AccountingTokenPrivate = ""
+
+                        SessionBasket.Addresses = Nothing
+                        SessionBasket.Visitor.IsDirty = True
+                        SessionBasket.Visitor = SessionBasket.Visitor
+
+                        Master.PopError(True, "QBO was removed", "")
                     Case "newIncomeCategory"
                         Dim comp As String = ""
                         Dim token As String = ""

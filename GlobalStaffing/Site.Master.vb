@@ -391,7 +391,13 @@ Public Class SiteMaster
         divError.Controls.Clear()
     End Sub
     Public Sub ShowSystemError(ex As Exception)
-        Dim text As String = ex.ToString
+        Dim text As String
+        If TypeOf ex Is gsException Then
+            text = ex.Message
+        Else
+            text = ex.ToString()
+        End If
+
 
         If text.Contains("ThreadAbortException") Then
             Exit Sub

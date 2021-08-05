@@ -127,7 +127,7 @@ Public Class GasMgr
         Dim delay = Task.Delay(30000)
 
         If (Await Task.WhenAny(delay, Task.WhenAll(t1, t2)).ConfigureAwait(False)) Is delay Then
-            Throw New System.TimeoutException("Cannot get Gas Price")
+            Throw New gsException("Cannot get Gas Price")
         End If
 
 
@@ -181,7 +181,7 @@ Public Class GasMgr
         Catch ex As Soss.Client.ObjectExistsException
             output = CType(SessionBasket.PollForCachedObj(key), Dictionary(Of String, BigInteger))
         Catch ex As Exception
-            Throw New Exception("Error getting RefreshGasPriceAsync", ex)
+            Throw New gsException("Error getting RefreshGasPriceAsync")
         End Try
 
         Return output
