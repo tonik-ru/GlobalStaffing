@@ -68,8 +68,7 @@ Public Class EthBase
         Password = reader.GetValue("EthPassword", GetType(String)) ' "7a046bee5fb4460b98f9c1f15f518eb7"
         Url = reader.GetValue("EthUrl", GetType(String)) ' "https://mainnet.infura.io/v3/b1510d0b17e545b59c3aa96db190a3c0"
         _NodeURL = reader.GetValue("EthNodeUrl", GetType(String))
-        Dim auth = New UserAuthentication() With {.UserName = Username, .Password = Password}
-        AuthenticationHeader = auth.GetBasicAuthenticationHeaderValue()
+        AuthenticationHeader = New Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(Text.Encoding.UTF8.GetBytes(Username + ":" + Password)))
 
         blockRemoveDates = New Dictionary(Of BigInteger, Date)
         blockDates = New Dictionary(Of BigInteger, Date)
@@ -85,6 +84,7 @@ Public Class EthBase
     Friend Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin) As Task(Of BigInteger)
         If coin.CoinCode.ToLower = "btc" Then Return 0
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+
         Dim result As BigInteger
 
         Await Log("GetBalanceAsync" & vbTab & System.Environment.StackTrace.Replace(vbCr, " ").Replace(vbLf, " ")).ConfigureAwait(False)
@@ -621,7 +621,7 @@ Public Class EthBase
 
                 Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
-                    changes = Await events.GetAllChanges(filter).ConfigureAwait(False)
+                    changes = Await events.GetAllChangesAsync(filter).ConfigureAwait(False)
                 Finally
                     NodeHeavyAccessLimit.Release(1)
                 End Try
@@ -1040,7 +1040,7 @@ Public Class EthBase
 
                 Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
-                    changes = Await events.GetAllChanges(filter).ConfigureAwait(False)
+                    changes = Await events.GetAllChangesAsync(filter).ConfigureAwait(False)
                 Finally
                     NodeHeavyAccessLimit.Release(1)
                 End Try
@@ -1180,7 +1180,7 @@ Public Class EthBase
                 Dim changes As List(Of EventLog(Of TransferEventDTO))
                 Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
-                    changes = Await events.GetAllChanges(filter).ConfigureAwait(False)
+                    changes = Await events.GetAllChangesAsync(filter).ConfigureAwait(False)
                 Finally
                     NodeHeavyAccessLimit.Release(1)
                 End Try

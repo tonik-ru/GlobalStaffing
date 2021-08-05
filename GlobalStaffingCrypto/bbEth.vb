@@ -1,4 +1,5 @@
-﻿Imports System.Numerics
+﻿Imports System.Net
+Imports System.Numerics
 Imports Nethereum.JsonRpc.Client
 Imports Nethereum.Web3
 
@@ -13,8 +14,7 @@ Public Class bbEth
         Password = reader.GetValue("bbEthPassword", GetType(String)) ' "7a046bee5fb4460b98f9c1f15f518eb7"
         Url = reader.GetValue("bbEthUrl", GetType(String)) ' "https://mainnet.infura.io/v3/b1510d0b17e545b59c3aa96db190a3c0"
         _NodeURL = reader.GetValue("bbEthNodeUrl", GetType(String))
-        Dim auth = New UserAuthentication() With {.UserName = Username, .Password = Password}
-        AuthenticationHeader = auth.GetBasicAuthenticationHeaderValue()
+        AuthenticationHeader = New Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(Text.Encoding.UTF8.GetBytes(Username + ":" + Password)))
 
         blockRemoveDates = New Dictionary(Of BigInteger, Date)
         blockDates = New Dictionary(Of BigInteger, Date)

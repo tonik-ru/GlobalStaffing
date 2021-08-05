@@ -22,7 +22,7 @@ Public Class DailyAgreementHandler
                                  .dt = GlobalStaffing.Common.ConvertDate(R("createDate")),
                                  .agreementTriggerID = GlobalStaffing.Common.ConvertInteger(R("triggerID")),
                                  .url = GlobalStaffing.Common.ConvertString(R("url")),
-                                 .rightSignatureAPI = Common.ConvertString(R("rightSignatureAPI")),
+                                 .rightSignatureAPI = GlobalStaffing.Common.ConvertString(R("rightSignatureAPI")),
                                  .signerName = GlobalStaffing.Common.ConvertString(R("signerName")),
                                  .SignerEmail = GlobalStaffing.Common.ConvertString(R("emailAddress")),
                                  .agreementAmount = GlobalStaffing.Common.ConvertDecimal(R("agreementAmount")),

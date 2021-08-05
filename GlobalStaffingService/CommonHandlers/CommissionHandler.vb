@@ -18,7 +18,7 @@ Public Class CommissionHandler
 
             Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCommission", New SqlParameter() {New SqlParameter("@forPayout", 1), New SqlParameter("@sourceWallet", Account.Address)}).ConfigureAwait(False)
             For Each R As DataRow In DS.Tables(0).Rows
-                Dim tID As Integer = Common.ConvertInteger(R("payoutTransactionID"))
+                Dim tID As Integer = GlobalStaffing.Common.ConvertInteger(R("payoutTransactionID"))
 
                 If tID = 0 Then
                     Dim dt As DataTable

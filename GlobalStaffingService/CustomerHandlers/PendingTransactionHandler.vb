@@ -256,7 +256,7 @@ Public Class PendingTransactionHandler
         Dim start = Now
         Dim pk As String = Nothing
         If detail IsNot Nothing Then
-            pk = Await Common.GetVaultStringAsync(detail.privateKeyID).ConfigureAwait(False)
+            pk = Await GlobalStaffing.Common.GetVaultStringAsync(detail.privateKeyID).ConfigureAwait(False)
         End If
         Dim receipt As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2).ConfigureAwait(False)
         While receipt = eTransactionStatus.Processing
@@ -612,7 +612,7 @@ Public Class PendingTransactionHandler
                                 Dim dtBalance = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestBalances", New SqlParameter() {New SqlParameter("customerID", CustomerID)}).ConfigureAwait(False)
                                 Dim rows = dtBalance.Select("accountID=" & Wfrom.appID)
                                 If rows.Length > 0 Then
-                                    balance = Common.ConvertDecimal(rows("balance"))
+                                    balance = GlobalStaffing.Common.ConvertDecimal(rows("balance"))
                                 Else
                                     balance = 0
                                 End If
@@ -1289,7 +1289,7 @@ Public Class PendingTransactionHandler
             Else
                 Dim pk As String = Nothing
                 If Not String.IsNullOrEmpty(detail?.privateKeyID) Then
-                    pk = Await Common.GetVaultStringAsync(detail.privateKeyID).ConfigureAwait(False)
+                    pk = Await GlobalStaffing.Common.GetVaultStringAsync(detail.privateKeyID).ConfigureAwait(False)
                 End If
                 newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, TE.Coin).ConfigureAwait(False)
             End If
@@ -1479,7 +1479,7 @@ Public Class PendingTransactionHandler
             Dim TE As New TransferEvent(coin, If(details IsNot Nothing, details.txID, info.it.txID)) With {.RawTx = details?.rawTx}
             Dim pk As String = Nothing
             If Not String.IsNullOrEmpty(details?.privateKeyID) Then
-                pk = Await Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
+                pk = Await GlobalStaffing.Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
             End If
 
             Dim newConfirmStatus As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2).ConfigureAwait(False)
@@ -2444,7 +2444,7 @@ Public Class PendingTransactionHandler
                 Dim TE As New TransferEvent(coin, If(details IsNot Nothing, details.txID, T.txID)) With {.RawTx = details?.rawTx}
                 Dim pk As String = Nothing
                 If Not String.IsNullOrEmpty(details?.privateKeyID) Then
-                    pk = Await Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
+                    pk = Await GlobalStaffing.Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
                 End If
 
                 newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2).ConfigureAwait(False)

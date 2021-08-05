@@ -22,7 +22,7 @@ Public Class IntermediateBalanceHandler
                                                                                                               .privateKeyID = x("privateKeyID").ToString,
                                                                                                               .entryWalletBTC = x("entryWalletBTC").ToString,
                                                                                                               .privateKeyIDBTC = x("privateKeyIDBTC").ToString,
-                                                                                                              .lastTransaction = Common.ConvertDate(x("lastTransaction"))}
+                                                                                                              .lastTransaction = GlobalStaffing.Common.ConvertDate(x("lastTransaction"))}
                                                                                                        GetBalances(p).GetAwaiter.GetResult()
                                                                                                    End Sub)
 

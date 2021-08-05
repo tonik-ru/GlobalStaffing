@@ -504,8 +504,8 @@ Public Class Bitcoin
         Dim needMoreFunds As Boolean
         Try
             Dim coins = tx.Inputs.Select(Function(c) GetCoinFromTxIn(client, c).GetAwaiter().GetResult).ToArray
-            builder.AddCoins(coins)
             builder.OptInRBF = True
+            builder.AddCoins(coins)
             builder.AddKeys(key)
             Dim outputs = tx.Outputs.Where(Function(x) Not x.ScriptPubKey.GetDestinationAddress(Network.Main).Equals(key.GetAddress(ScriptPubKeyType.Legacy)))
             For Each o In outputs
@@ -770,7 +770,7 @@ Public Class Bitcoin
         builder.AddCoins(prevUsedInputs) _
             .AddKeys(bitcoinPrivateKey) _
             .SendAllRemaining(txOut.ScriptPubKey) _
-            .SendEstimatedFees(New FeeRate(New Money(CLng(newFeeRate))))
+            .SendEstimatedFees(New FeeRate(newFeeRate))
 
         Dim tx1 = builder.BuildTransaction(True)
         Dim te As New TransferEvent(Nothing, tx1.GetHash().ToString()) With {.RawBtcTx = tx1}

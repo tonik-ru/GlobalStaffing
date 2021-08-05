@@ -73,8 +73,8 @@ Public Class AdjustTransactionHandler
 
                 ElseIf D Is details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce).OrderBy(Function(z) z.gasPrice).Last Then
                     Dim pk As String = Nothing, sk As String = Nothing
-                    If Not String.IsNullOrEmpty(D.privateKeyID) Then pk = Await Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
-                    If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
+                    If Not String.IsNullOrEmpty(D.privateKeyID) Then pk = Await GlobalStaffing.Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
+                    If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
                     If Not String.IsNullOrEmpty(pk) Then
                         Dim maxGasSpeed As String
                         Select Case D.transactionSpeed
@@ -156,7 +156,7 @@ Public Class AdjustTransactionHandler
 
                 Dim pk As String = Nothing, sk As String = Nothing
 
-                If Not String.IsNullOrEmpty(D.privateKeyID) Then pk = Await Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
+                If Not String.IsNullOrEmpty(D.privateKeyID) Then pk = Await GlobalStaffing.Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
 
                 If D.dt.AddMinutes(10) > Now AndAlso String.IsNullOrEmpty(D.rawTx) = False Then 'up to 10 min
                     te.RawTx = D.rawTx
@@ -175,7 +175,7 @@ Public Class AdjustTransactionHandler
                         Await SetError(D.id, "Gas not adjusted. " & lastError.Message).ConfigureAwait(False)
                     End If
                 ElseIf D.dt.AddDays(3) > Now Then 'up to 3 days
-                    If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
+                    If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
                     Dim teNew = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, pk, sk, te.To, te.Coin, te.Amount, "safeLow", D.txID, New HexBigInteger(te.Nonce)).ConfigureAwait(False)
                     Await GlobalStaffingCrypto.Crypto.SendTransaction(te.Coin, pk, teNew).ConfigureAwait(False)
 

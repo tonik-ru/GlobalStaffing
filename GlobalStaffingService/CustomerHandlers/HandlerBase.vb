@@ -180,7 +180,7 @@ Public MustInherit Class HandlerBase
         tempWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("tempWalletPrivateKeyID"))
         'TempWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("tempWalletLastBlock"))
         TempWalletAgreementHook = GlobalStaffing.Common.ConvertString(R("TempWalletAgreementHook"))
-        TempWalletRightSignatureAPI = Common.ConvertString(R("tempWalletRightSignatureAPI"))
+        TempWalletRightSignatureAPI = GlobalStaffing.Common.ConvertString(R("tempWalletRightSignatureAPI"))
         SignerName = GlobalStaffing.Common.ConvertString(R("SignerName"))
         SignerEmail = GlobalStaffing.Common.ConvertString(R("SignerEmail"))
         Proxy = GlobalStaffing.Common.ConvertString(R("proxy"))
@@ -207,13 +207,13 @@ Public MustInherit Class HandlerBase
         Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .bbCoinCode = GlobalStaffing.Common.ConvertString(Row("bbCoinCode")), .bbContractAddress = GlobalStaffing.Common.ConvertString(Row("bbContractAddress")), .isBBNetwork = Row("coinCode").ToString().ToLower().StartsWith("bb"), .Network = Row("network")}).ToList()
         Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).ToList()
         Dim lbRows = R.GetChildRows("LastBlocks")
-        LastBlock = Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("storageLastBlock"))
-        LastBlockBB = Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "BBETH")?("storageLastBlock"))
-        LastBlockBTC = Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "BTC")?("storageLastBlock"))
-        ArchiveLastBlock = Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("archiveLastBlock"))
-        TempWalletLastBlock = Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("tempWalletLastBlock"))
-        RefundWalletLastBlock = Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("refundWalletLastBlock"))
-        RefundWalletBTCLastBlock = Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "BTC")?("refundWalletLastBlock"))
+        LastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("storageLastBlock"))
+        LastBlockBB = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "BBETH")?("storageLastBlock"))
+        LastBlockBTC = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "BTC")?("storageLastBlock"))
+        ArchiveLastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("archiveLastBlock"))
+        TempWalletLastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("tempWalletLastBlock"))
+        RefundWalletLastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "ETH")?("refundWalletLastBlock"))
+        RefundWalletBTCLastBlock = GlobalStaffing.Common.ConvertULong(lbRows.FirstOrDefault(Function(x) CInt(x("customerID")) = CustomerID AndAlso x("blockchain").ToString = "BTC")?("refundWalletLastBlock"))
 
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -245,7 +245,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_ServiceKey) Then
                 Try
-                    _ServiceKey = Common.GetVaultStringAsync(serviceKeyID).GetAwaiter().GetResult()
+                    _ServiceKey = GlobalStaffing.Common.GetVaultStringAsync(serviceKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in serviceKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -287,7 +287,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_TempWalletPrivateKey) Then
                 Try
-                    _TempWalletPrivateKey = Common.GetVaultStringAsync(tempWalletPrivateKeyID).GetAwaiter().GetResult()
+                    _TempWalletPrivateKey = GlobalStaffing.Common.GetVaultStringAsync(tempWalletPrivateKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in tempWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -318,7 +318,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_apiSecretKey) Then
                 Try
-                    _apiSecretKey = Common.GetVaultStringAsync(secretKeyID).GetAwaiter().GetResult()
+                    _apiSecretKey = GlobalStaffing.Common.GetVaultStringAsync(secretKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in secretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -346,7 +346,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_ExchangeSecretKey) Then
                 Try
-                    _ExchangeSecretKey = Common.GetVaultStringAsync(exchangeSecretKeyID).GetAwaiter().GetResult()
+                    _ExchangeSecretKey = GlobalStaffing.Common.GetVaultStringAsync(exchangeSecretKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in exchangeSecretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -366,7 +366,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_ExchangeSecretKeyA) Then
                 Try
-                    _ExchangeSecretKeyA = Common.GetVaultStringAsync(exchangeSecretKeyIDA).GetAwaiter().GetResult()
+                    _ExchangeSecretKeyA = GlobalStaffing.Common.GetVaultStringAsync(exchangeSecretKeyIDA).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in exchangeSecretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -386,7 +386,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_RefundWalletPrivateKey) Then
                 Try
-                    _RefundWalletPrivateKey = Common.GetVaultStringAsync(refundWalletPrivateKeyID).GetAwaiter().GetResult()
+                    _RefundWalletPrivateKey = GlobalStaffing.Common.GetVaultStringAsync(refundWalletPrivateKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in refundWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -407,7 +407,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_RefundWalletBTCPrivateKey) Then
                 Try
-                    _RefundWalletBTCPrivateKey = Common.GetVaultStringAsync(refundWalletBTCPrivateKeyID).GetAwaiter().GetResult()
+                    _RefundWalletBTCPrivateKey = GlobalStaffing.Common.GetVaultStringAsync(refundWalletBTCPrivateKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in refundWalletBTCPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())

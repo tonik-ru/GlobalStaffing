@@ -24,7 +24,7 @@ Public Class DailyProxyHandler
 
     Protected Async Function CheckProxy(R As DataRow) As Task
         Try
-            Dim proxy As String = Common.ConvertString(R("proxy"))
+            Dim proxy As String = GlobalStaffing.Common.ConvertString(R("proxy"))
             Dim pList As New List(Of SqlParameter)
             If Await SessionBasket.ProxyCheckAsync(proxy).ConfigureAwait(False) Then
                 pList.Add(New SqlParameter("@status", -1))

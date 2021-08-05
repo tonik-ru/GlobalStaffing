@@ -259,7 +259,7 @@ Public Class BBTransactionProcessor
                     Dim TE As New TransferEvent(rCoin, If(details IsNot Nothing, details.txID, RT.txID)) With {.RawTx = details?.rawTx}
                     Dim pk As String = Nothing
                     If Not String.IsNullOrEmpty(details?.privateKeyID) Then
-                        pk = Await Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
+                        pk = Await GlobalStaffing.Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
                     End If
 
                     ' wait reserve sequеnce step (6)

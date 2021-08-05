@@ -491,7 +491,7 @@ Public Class Form1
                     coin = bbUsdcCoin
             End Select
             Dim ready As Boolean = False
-            Dim ticket = Await GlobalStaffingCrypto.Crypto.BurnCoin(coin, frm.Address, frm.Amount, False)
+            Dim ticket = Await GlobalStaffingCrypto.Crypto.BurnCoin(coin, frm.Address, frm.Amount, "")
             While Not ready
                 Await Task.Delay(5000)
                 Dim res = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(ticket)
