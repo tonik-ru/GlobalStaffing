@@ -1239,6 +1239,9 @@ Public Class PendingTransactionHandler
             Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
             Dim code = If(wal IsNot Nothing, wal.BBcoinCode, T.toCoinCode)
             Dim toCoin As CryptoCoin = Coins.FindCoin(code, If(wal IsNot Nothing, "BB", T.Network))
+            If Not fromCoin.isbbEthBlockchain AndAlso toCoin?.isbbEthBlockchain Then
+                toCoin = Nothing
+            End If
 
             If toCoin Is Nothing Then
                 toCoin = Coins.FindCoin(T.toCoinCode, T.Network) 'in case of BB and customer don't have BB activated
@@ -1303,6 +1306,24 @@ Public Class PendingTransactionHandler
             '    pList.Add(New SqlParameter("@sendTxDate", Now))
             'End If
             If newConfirmStatus <> eTransactionStatus.Processing Then
+                If newConfirmStatus = eTransactionStatus.Complete AndAlso wal IsNot Nothing AndAlso Not fromCoin.isbbEthBlockchain Then
+                    Dim bbC = Coins.FindCoin(code, "BB")
+                    Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, wal.BBaddress, T.toAmount, TE.TxID).ConfigureAwait(False)
+                    Dim pLst As New List(Of SqlParameter)
+                    pLst.Add(New SqlParameter("@id", -1L))
+                    pLst.Add(New SqlParameter("@customerID", CustomerID))
+                    pLst.Add(New SqlParameter("@opCode", 1)) 'eBBOpCode.Mint
+                    pLst.Add(New SqlParameter("@coinCode", bbC.CoinCode))
+                    pLst.Add(New SqlParameter("@address", wal.BBaddress))
+                    pLst.Add(New SqlParameter("@amount", T.toAmount))
+                    pLst.Add(New SqlParameter("@taskID", taskID))
+                    pLst.Add(New SqlParameter("@txID", T.txID))
+                    pLst.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing)) 'eTransactionStatus.Processing
+                    pLst.Add(New SqlParameter("@parentTransactionID", T.id))
+
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pLst.ToArray).ConfigureAwait(False)
+
+                End If
                 If detail IsNot Nothing Then
                     Await SaveTransactionDetailStatus(CN, newConfirmStatus, detail)
                 End If
