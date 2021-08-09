@@ -37,7 +37,7 @@ function formatterCrypto(number, abbr, decimals) {
         f2 = f2.split("-")[0];
     }
     let f3 = decimals || 2;
-    if (f3 == false) { // put decimals to false to avoid rounding
+    if (decimals == false) { // put decimals to false to avoid rounding
         return number + " " + f2;
     }
     let n = Math.fixRounding(number, f3);
