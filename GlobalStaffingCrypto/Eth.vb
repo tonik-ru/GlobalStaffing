@@ -1288,7 +1288,7 @@ Public Class EthBase
                 ret.gasUsed = 0
             End If
             ret.gasPrice = T.GasPrice.Value
-            ret.blockNum = T.BlockNumber.Value
+            ret.blockNum = If(T.BlockNumber IsNot Nothing, T.BlockNumber.Value, 0)
             ret.Nonce = T.Nonce.Value
             ret.amount = T.Value.Value
             ret.From = T.From
@@ -1555,4 +1555,30 @@ Public Class EthBase
         End Try
     End Function
 
+    Public Shared Async Function TestNew() As Task
+        Dim reader = New System.Configuration.AppSettingsReader
+        Dim web3 As New Web3(reader.GetValue("EthUrl", GetType(String)),
+                             Nothing,
+                             New Http.Headers.AuthenticationHeaderValue("Basic",
+                                                                        Convert.ToBase64String(Text.Encoding.UTF8.GetBytes(reader.GetValue("EthUsername", GetType(String)) + ":" + reader.GetValue("EthPassword", GetType(String))))))
+        Dim sugg1 = Await web3.FeeSuggestion.GetSimpleFeeSuggestionStrategy().SuggestFeeAsync(Nothing).ConfigureAwait(False)
+        Dim sugg2 = Await web3.FeeSuggestion.GetMedianPriorityFeeHistorySuggestionStrategy().SuggestFeeAsync(Nothing).ConfigureAwait(False)
+        Dim sugg3 = Await web3.FeeSuggestion.GeTimePreferenceFeeSuggestionStrategy().SuggestFeeAsync(Nothing).ConfigureAwait(False)
+        Dim sugg4 = Await web3.FeeSuggestion.GeTimePreferenceFeeSuggestionStrategy().SuggestFeesAsync().ConfigureAwait(False)
+        sugg1.ToString()
+        Dim lb = Await web3.Eth.Blocks.GetBlockNumber().SendRequestAsync().ConfigureAwait(False)
+        Dim hist = Await web3.Eth.FeeHistory.SendRequestAsync(New HexBigInteger(1), New BlockParameter(lb)).ConfigureAwait(False)
+        hist.ToString()
+        Dim blk = Await web3.Eth.Blocks.GetBlockWithTransactionsHashesByNumber().SendRequestAsync(New BlockParameter(lb)).ConfigureAwait(False)
+        blk.ToString()
+        'Dim resp = Await web3.Client.SendRequestAsync(Of Object)("txpool_content", Nothing).ConfigureAwait(False)
+        'resp.ToString()
+        Dim resp = Await web3.Client.SendRequestAsync(Of JToken)("eth_getTransactionByHash", Nothing, "0x6b519f5bb39df71185367ef082450a3ad934fce8c2547ebeb84ffa566f9e9081").ConfigureAwait(False)
+        resp.ToString()
+        Dim t = resp.ToObject(Of Transaction)()
+        Dim resp2 = Await web3.Client.SendRequestAsync(Of Transaction)("eth_getTransactionByHash", Nothing, "0x6b519f5bb39df71185367ef082450a3ad934fce8c2547ebeb84ffa566f9e9081").ConfigureAwait(False)
+        resp2.ToString()
+    End Function
+
 End Class
+
