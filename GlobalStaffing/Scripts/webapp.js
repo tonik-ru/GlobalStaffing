@@ -33,7 +33,13 @@ function formatter(number, abbr, decimals) {
 
 function formatterCrypto(number, abbr, decimals) {
     let f2 = abbr || hCryptoDefault;
+    if (f2.indexOf("-") > -1) {
+        f2 = f2.split("-")[0];
+    }
     let f3 = decimals || 2;
+    if (f2 == false) {
+        return number + " " + f2;
+    }
     let n = Math.fixRounding(number, f3);
     return n + " " + f2;
 }
@@ -5528,7 +5534,7 @@ function tcPopulate(data) {
     /* populate to estimate */
     if (transfers_receive_est) {
         x0(".transfers_receive_est_fiat").innerText = formatter(toAmountFiatTotal);
-        x0(".transfers_receive_est_coin").innerText = formatterCrypto(toAmount, CoinTo, decimalLength);
+        x0(".transfers_receive_est_coin").innerText = formatterCrypto(toAmount, CoinTo, false);
         x0(".transfers_receive_est_coin").style.display = "";
     }    
 
