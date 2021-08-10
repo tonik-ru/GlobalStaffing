@@ -2541,15 +2541,21 @@ Public Class SessionBasket
             For Each res In response.Results
                 Dim gasFee = res.Fees.FirstOrDefault(Function(x) x.FeeType = ExchangeService.FeeType.Network)
                 Dim out As New FeeInfo
+                Dim anonumous As eAnonymousType
+                If SendAnonymously Then
+                    anonumous = eAnonymousType.Monero
+                Else
+                    anonumous = eAnonymousType.None
+                End If
                 If IncludeProfit Then
                     If feetype = eFeeType.GlossBased Then
-                        out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                        out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
                         out.ReceivingFee = 0
                     Else
                         out.FeeDetails = New SortedDictionary(Of String, Decimal)
 
-                        Dim trueCost As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount  'true exchange cost
-                        Dim price As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                        Dim trueCost As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount  'true exchange cost
+                        Dim price As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
                         Dim serviceFee As Decimal = price - trueCost
 
                         If Direction = eTransferDirection.Sending Then
@@ -2569,10 +2575,10 @@ Public Class SessionBasket
                     End If
                 Else
                     If Direction = eTransferDirection.Sending Then
-                        out.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                        out.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
                         out.SendingFee = gasFee.AmountUSD
                     Else
-                        out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                        out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
                         out.ReceivingFee = 0
                     End If
                 End If

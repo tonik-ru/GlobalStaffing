@@ -495,7 +495,11 @@ Public Class PendingTransactionHandler
                 toCoin = Coins.FindCoin(wal.BBcoinCode, "BB")
             Else
                 toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
+                If toCoin Is Nothing Then
+                    toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network}
+                End If
             End If
+
             Dim rtList = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
             If rtList.Where(Function(x) x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Processing).Count = 0 AndAlso T.cancelBy > 0 Then
                 newConfirmStatus = eTransactionStatus.Cancelled
@@ -538,7 +542,7 @@ Public Class PendingTransactionHandler
                     End If
                 End If
 
-                If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso amount > -100 AndAlso (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet) AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then
+                If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso amount > -100 AndAlso (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet) AndAlso String.IsNullOrEmpty(T.fromWalletBB) AndAlso (T.fromCoinCode = "ETH" OrElse T.fromCoinCode = "BTC") Then
                     Dim speed As String
                     Select Case T.transactionSpeed
                         Case eTransferSpeed.Safe

@@ -326,6 +326,7 @@ Public Class Customer
         WithdrawCoinbase = 5
         WithdrawSendWyreUSD = 6
         WithdrawSyndWyreOTH = 7
+        WalletBB = 8
     End Enum
 
     Public Enum eActiveStatus As Integer
@@ -369,7 +370,7 @@ Public Class Customer
                 If feeExchangeType > eFeeType.Free AndAlso feeWithdrawSWothType <> eFeeType.GlossBased AndAlso feeExchangeMin > x Then x = feeExchangeMin
                 If feeExchangeType > eFeeType.Free AndAlso feeExchangeMax > 0 AndAlso feeExchangeMax < x Then x = feeExchangeMax
                 output.Type = feeExchangeType
-            Case eFee.Wallet
+            Case eFee.Wallet, eFee.WalletBB
                 Select Case feeWalletType
                     Case eFeeType.CostBased
                         x = Math.Floor(FeeTotalAmount * feeWallet) / 100

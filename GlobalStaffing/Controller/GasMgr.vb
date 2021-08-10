@@ -191,7 +191,7 @@ Public Class GasMgr
 
     Private Shared Async Function RecommendedGasPriceAsync() As Task(Of Dictionary(Of String, BigInteger))
         Try
-            Dim prices = Await Crypto.GetGasPrices().ConfigureAwait(False)
+            Dim prices = Await GlobalStaffingCrypto.Crypto.GetGasPrices().ConfigureAwait(False)
 
             Dim defaultSpeed As String = ""
             Try

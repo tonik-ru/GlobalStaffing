@@ -76,7 +76,7 @@ Public Class WalletPoolMgr
             If cacheCount <= minWallets Then
                 For i As Integer = minWallets - cacheCount + 2 To 0 Step -1
                     Dim basket As New WalletBasket With {.CreateDate = Now}
-                    basket.Wallet = Crypto.CreateWallet(CoinCode)
+                    basket.Wallet = GlobalStaffingCrypto.Crypto.CreateWallet(CoinCode)
                     Dim key1 As IStorageKey = vault.AddString(basket.Wallet.privateKey)
                     basket.EncodedKey = key1.EncodedKey
 
