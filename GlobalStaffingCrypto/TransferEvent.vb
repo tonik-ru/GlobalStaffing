@@ -48,7 +48,11 @@ Public Class TransferEvent
     End Sub
     Public Sub New(coin As CryptoCoin, tx As Nethereum.RPC.Eth.DTOs.Transaction)
         Me.Coin = coin
-        Me.BlockNumber = tx.BlockNumber?.Value
+        If tx.BlockNumber IsNot Nothing AndAlso tx.BlockNumber.Value > 0 Then
+            Me.BlockNumber = tx.BlockNumber.Value
+        Else
+            Me.BlockNumber = 0
+        End If
         Me.TxID = tx.TransactionHash
         Me.From = tx.From
         Me.To = tx.To
