@@ -1310,7 +1310,7 @@ Public Class PendingTransactionHandler
             '    pList.Add(New SqlParameter("@sendTxDate", Now))
             'End If
             If newConfirmStatus <> eTransactionStatus.Processing Then
-                If newConfirmStatus = eTransactionStatus.Complete AndAlso wal IsNot Nothing AndAlso Not fromCoin.isbbEthBlockchain Then
+                If newConfirmStatus = eTransactionStatus.Complete AndAlso wal IsNot Nothing AndAlso wal.CustomerID = CustomerID AndAlso Not fromCoin.isbbEthBlockchain Then
                     Dim bbC = Coins.FindCoin(code, "BB")
                     Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, wal.BBaddress, T.toAmount, TE.TxID).ConfigureAwait(False)
                     Dim pLst As New List(Of SqlParameter)
