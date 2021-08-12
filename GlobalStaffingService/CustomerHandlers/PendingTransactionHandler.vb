@@ -1934,6 +1934,9 @@ Public Class PendingTransactionHandler
                         If toCoin Is Nothing AndAlso {"GBP", "EUR"}.Contains(T.toCoinCode.ToUpper) Then 'TODO maybe to create new FiatCoins as List(Of CryptoCoin)
                             toCoin = fromCoin
                             nominatedCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = "FIAT"}
+                        ElseIf toCoin Is Nothing Then
+                            toCoin = New CryptoCoin() With {.CoinCode = T.toCoinCode, .Network = T.Network}
+                            nominatedCoin = toCoin
                         End If
                         If fromCoin.isbbEthBlockchain Then
                             bbFromCoin = fromCoin
