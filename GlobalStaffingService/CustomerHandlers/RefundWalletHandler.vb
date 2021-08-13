@@ -31,7 +31,13 @@ Public Class RefundWalletHandler
                 For Each tx In txList
                     If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = tx
-                    Await RefundStep2(tx).ConfigureAwait(False)
+                    If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                        Try
+                            Await RefundStep2(tx).ConfigureAwait(False)
+                        Finally
+                            ReleaseTransaction(currentTransaction).GetAwaiter.GetResult()
+                        End Try
+                    End If
                 Next
 
                 DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 8), New SqlParameter("@status", 1)}).ConfigureAwait(False)
@@ -40,7 +46,13 @@ Public Class RefundWalletHandler
                 For Each tx In txList
                     If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = tx
-                    Await RefundStep1(tx).ConfigureAwait(False)
+                    If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                        Try
+                            Await RefundStep1(tx).ConfigureAwait(False)
+                        Finally
+                            ReleaseTransaction(currentTransaction).GetAwaiter.GetResult()
+                        End Try
+                    End If
                 Next
 
 

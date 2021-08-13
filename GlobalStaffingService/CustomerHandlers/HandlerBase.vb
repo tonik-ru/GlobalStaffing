@@ -222,6 +222,47 @@ Public MustInherit Class HandlerBase
 
     Protected MustOverride Async Function RunAsync() As Task
 
+    Protected Shared Async Function LockTransaction(T As Transaction) As Task(Of Boolean)
+        Return Await LockTransaction(T.id).ConfigureAwait(False)
+    End Function
+
+    Public Shared Async Function LockTransaction(tID As Integer) As Task(Of Boolean)
+        'TODO check with Nick if we need scaleout for this
+        If Await LockObj.WaitAsync(200) Then
+            Try
+                Dim lock As SemaphoreSlim
+                If TransactionLocks.ContainsKey(tID) Then
+                    lock = TransactionLocks(tID)
+                Else
+                    lock = New SemaphoreSlim(1, 1)
+                    TransactionLocks(tID) = lock
+                End If
+                Return Await lock.WaitAsync(100).ConfigureAwait(False)
+            Finally
+                LockObj.Release()
+            End Try
+        End If
+        Return False
+    End Function
+
+    Protected Shared Async Function ReleaseTransaction(T As Transaction) As Task
+        Await ReleaseTransaction(T.id).ConfigureAwait(False)
+    End Function
+
+    Public Shared Async Function ReleaseTransaction(tID As Integer) As Task
+        Await LockObj.WaitAsync().ConfigureAwait(False)
+        Try
+            If TransactionLocks.ContainsKey(tID) Then
+                TransactionLocks(tID).Release()
+            End If
+        Finally
+            LockObj.Release()
+        End Try
+    End Function
+
+    Private Shared LockObj As New SemaphoreSlim(1, 1)
+    Private Shared TransactionLocks As New Dictionary(Of Integer, SemaphoreSlim)
+
     Property Customer As Customer
     Property reserveID As Integer
     Property Plaids As List(Of PlaidAccount)

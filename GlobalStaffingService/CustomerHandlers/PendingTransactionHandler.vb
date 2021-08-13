@@ -83,8 +83,15 @@ Public Class PendingTransactionHandler
                     For Each R As DataRow In DS.Tables(0).Select("", "id")
                         If Service1.isPaused(CustomerID) Then Return
                         currentTransaction = New Transaction(CN, R)
-                        If currentTransaction.type <> eTransactionType.Refund Then
-                            Await ProcessStep9(currentTransaction).ConfigureAwait(False)
+                        If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                            Try
+                                If currentTransaction.type <> eTransactionType.Refund Then
+                                    Await ProcessStep9(currentTransaction).ConfigureAwait(False)
+                                End If
+                            Finally
+                                ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                            End Try
+
                         End If
                     Next
                     currentTransaction = Nothing
@@ -96,8 +103,15 @@ Public Class PendingTransactionHandler
                     For Each R As DataRow In DS.Tables(0).Select("", "id")
                         If Service1.isPaused(CustomerID) Then Return
                         currentTransaction = New Transaction(CN, R)
-                        If currentTransaction.type <> eTransactionType.Refund Then
-                            Await ProcessStep8(currentTransaction).ConfigureAwait(False)
+                        If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                            Try
+                                If currentTransaction.type <> eTransactionType.Refund Then
+                                    Await ProcessStep8(currentTransaction).ConfigureAwait(False)
+                                End If
+                            Finally
+                                ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                            End Try
+
                         End If
                     Next
                     currentTransaction = Nothing
@@ -109,8 +123,15 @@ Public Class PendingTransactionHandler
                     For Each R As DataRow In DS.Tables(0).Select("", "id")
                         If Service1.isPaused(CustomerID) Then Return
                         currentTransaction = New Transaction(CN, R)
-                        If currentTransaction.type <> eTransactionType.Refund Then
-                            Await ProcessStep7(currentTransaction).ConfigureAwait(False)
+                        If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                            Try
+                                If currentTransaction.type <> eTransactionType.Refund Then
+                                    Await ProcessStep7(currentTransaction).ConfigureAwait(False)
+                                End If
+                            Finally
+                                ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                            End Try
+
                         End If
                     Next
                     currentTransaction = Nothing
@@ -123,11 +144,17 @@ Public Class PendingTransactionHandler
                         If Service1.isPaused(CustomerID) Then Return
                         If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
                         currentTransaction = New Transaction(CN, R)
-                        If currentTransaction.type <> eTransactionType.Refund Then
-                            Dim result = Await ProcessStep6(currentTransaction).ConfigureAwait(False)
-                            If result = False Then
-                                walletsInProgress.Add(R("fromWallet").ToString.ToLower)
-                            End If
+                        If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                            Try
+                                If currentTransaction.type <> eTransactionType.Refund Then
+                                    Dim result = Await ProcessStep6(currentTransaction).ConfigureAwait(False)
+                                    If result = False Then
+                                        walletsInProgress.Add(R("fromWallet").ToString.ToLower)
+                                    End If
+                                End If
+                            Finally
+                                ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                            End Try
                         End If
                     Next
                     currentTransaction = Nothing
@@ -140,11 +167,17 @@ Public Class PendingTransactionHandler
                         If Service1.isPaused(CustomerID) Then Return
                         If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
                         currentTransaction = New Transaction(CN, R)
-                        If currentTransaction.type <> eTransactionType.Refund Then
-                            Dim result = Await ProcessStep5(currentTransaction).ConfigureAwait(False)
-                            If result = False Then
-                                walletsInProgress.Add(R("fromWallet").ToString.ToLower)
-                            End If
+                        If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                            Try
+                                If currentTransaction.type <> eTransactionType.Refund Then
+                                    Dim result = Await ProcessStep5(currentTransaction).ConfigureAwait(False)
+                                    If result = False Then
+                                        walletsInProgress.Add(R("fromWallet").ToString.ToLower)
+                                    End If
+                                End If
+                            Finally
+                                ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                            End Try
                         End If
                     Next
                     currentTransaction = Nothing
@@ -157,11 +190,17 @@ Public Class PendingTransactionHandler
                         If Service1.isPaused(CustomerID) Then Return
                         If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
                         currentTransaction = New Transaction(CN, R)
-                        If currentTransaction.type <> eTransactionType.Refund Then
-                            Dim result = Await ProcessStep4(currentTransaction).ConfigureAwait(False)
-                            If result = False Then
-                                walletsInProgress.Add(R("fromWallet").ToString.ToLower)
-                            End If
+                        If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                            Try
+                                If currentTransaction.type <> eTransactionType.Refund Then
+                                    Dim result = Await ProcessStep4(currentTransaction).ConfigureAwait(False)
+                                    If result = False Then
+                                        walletsInProgress.Add(R("fromWallet").ToString.ToLower)
+                                    End If
+                                End If
+                            Finally
+                                ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                            End Try
                         End If
                     Next
                     currentTransaction = Nothing
@@ -185,10 +224,16 @@ Public Class PendingTransactionHandler
                             If Service1.isPaused(CustomerID) Then Return
                             If walletsInProgress.Contains(T.fromAddress.ToLower) Then Continue For
                             currentTransaction = T
-                            Dim result = Await ProcessStep1(T).ConfigureAwait(False)
-                            'If result = False Then
-                            walletsInProgress.Add(T.fromAddress.ToString.ToLower) 'one transaction per wallet in single iteration to make sure there are enough gas and fee available
-                            'End If
+                            If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                                Try
+                                    Dim result = Await ProcessStep1(T).ConfigureAwait(False)
+                                    'If result = False Then
+                                    walletsInProgress.Add(T.fromAddress.ToString.ToLower) 'one transaction per wallet in single iteration to make sure there are enough gas and fee available
+                                    'End If
+                                Finally
+                                    ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                                End Try
+                            End If
                         Next
                         currentTransaction = Nothing
                     End If
@@ -1650,7 +1695,7 @@ Public Class PendingTransactionHandler
                                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
                                 End If
                             End If
-                            End If
+                        End If
                         Dim rT As New Transaction With {.id = tID, .Details = New List(Of TransactionDetail)}
                         Dim te = Await SendAsync(CN, rT, 0, 0, 0, If(coin.isBtcBlockchain, ip.entryWalletBTC, ip.entryWallet), If(coin.isBtcBlockchain, ip.privateKeyBTC, ip.privateKey), Nothing, If(coin.isBtcBlockchain, ip.privateKeyIDBTC, ip.privateKeyID), Nothing, refundAddress, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
                         If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on Refund in SendAsync", te?.LastError)

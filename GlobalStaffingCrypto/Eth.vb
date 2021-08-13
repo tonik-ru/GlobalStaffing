@@ -186,8 +186,12 @@ Public Class EthBase
     Public Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing) As Task(Of TransferEvent)
         Dim needRestart = False
         Dim throwEx As Exception = Nothing
-
+        Dim gasPrices = Await GetGasPrices().ConfigureAwait(False)
         Await Log("SendAsync").ConfigureAwait(False)
+        Dim selectedGasPrice As BigInteger = 0
+        If (Not gasPrices.TryGetValue(gasSpeed, selectedGasPrice)) Then
+            selectedGasPrice = RecommendedGasPrice(gasSpeed)
+        End If
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
@@ -200,7 +204,7 @@ Public Class EthBase
                 ti = New TransactionInput With {
                     .From = fromAddress,
                     .Gas = If(gasLimit, New HexBigInteger(21000)),
-                    .GasPrice = If(coin.isBBNetwork, New HexBigInteger(1), New HexBigInteger(RecommendedGasPrice(gasSpeed))),
+                    .GasPrice = If(coin.isBBNetwork, New HexBigInteger(1), New HexBigInteger(selectedGasPrice)),
                     .[To] = toAddress,
                     .Value = New HexBigInteger(BigInteger.Parse(Math.Floor(amount).ToString()))
                     }
@@ -213,9 +217,9 @@ Public Class EthBase
                 svc.SetContractAddress(coin.ContractAddress)
                 Dim func = New TransferFunction With {
                         .[To] = toAddress,
-                        .Value = amount,
-                        .GasPrice = If(coin.isBBNetwork, New HexBigInteger(1), RecommendedGasPrice(gasSpeed)),
-                        .Gas = If(gasLimit, New HexBigInteger(75000))
+                        .Value = New BigInteger(amount),
+                        .GasPrice = If(coin.isBBNetwork, New BigInteger(1), selectedGasPrice),
+                        .Gas = If(gasLimit, New BigInteger(75000))
                     }
                 If Nonce IsNot Nothing Then func.Nonce = Nonce.Value
                 ti = svc.CreateTransactionInput(func)
@@ -1428,41 +1432,24 @@ Public Class EthBase
 
     Public Async Function GetGasPrices() As Task(Of Dictionary(Of String, BigInteger))
         Await Log("GetGasPrices").ConfigureAwait(False)
-
-        Dim lb = Await GetParityLastBlockAsync().ConfigureAwait(False)
-        Dim bwt As New BlockWithTransactions With {.Transactions = New Transaction() {}}
-        Dim avg As Decimal = 0
-        Dim prices As IEnumerable(Of Decimal) = Nothing
-        While bwt Is Nothing OrElse bwt.Transactions.Count < 100 OrElse prices Is Nothing OrElse prices.Count = 0
-            bwt = Await LoadBlock(lb).ConfigureAwait(False)
-            If bwt IsNot Nothing AndAlso bwt.Transactions.Count >= 100 Then
-                avg = bwt.Transactions.Select(Function(x) CDec(x.GasPrice.Value)).Average
-                prices = bwt.Transactions.Select(Function(x) CDec(x.GasPrice.Value)).Where(Function(y) y >= (avg * 0.5) AndAlso y <= (avg * 1.5))
-            End If
-            lb -= 1
-        End While
-        'Dim gp As HexBigInteger
-        'Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-        'Try
-        '    Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
-        '    gp = Await web3.Eth.GasPrice.SendRequestAsync().ConfigureAwait(False)
-        'Finally
-        '    NodeAccessLimit.Release(1)
-        'End Try
         Dim ret As New Dictionary(Of String, BigInteger)
+        Try
+            Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+            Dim lb = Await web3.Eth.Blocks.GetBlockNumber().SendRequestAsync().ConfigureAwait(False)
+            Dim hist = Await web3.Eth.FeeHistory.SendRequestAsync(New HexBigInteger(1), New BlockParameter(lb)).ConfigureAwait(False)
+            ' safeLow - current block base fee - 10%
+            ' average - next block base fee
+            ' fast    - next block base fee +  2 Gwei
+            ' fastest - next block base fee + 10 Gwei
 
-        Dim gasTable = String.Join(vbCrLf, bwt.Transactions.Select(Function(x) (CDec(x.GasPrice.Value) / CDec(1000000000.0)).ToString))
+            ret.Add("safeLow", CDec(Math.Round(CDec(hist.BaseFeePerGas(0).Value) / 100000000.0) * 90000000.0))
+            ret.Add("average", CDec(hist.BaseFeePerGas(1).Value))
+            ret.Add("fast", CDec(hist.BaseFeePerGas(1).Value + 2000000000))
+            ret.Add("fastest", CDec(hist.BaseFeePerGas(1).Value + 10000000000))
 
-        Dim grp = prices.GroupBy(Function(x) x)
-        Dim median = grp.Select(Function(x) x.Key * x.Count).Sum / prices.Count
-        Dim median2 = grp.Where(Function(x) x.Key <= median).Select(Function(x) x.Key * x.Count).Sum / prices.Where(Function(y) y <= median).Count
-
-        Dim sigma = Math.Sqrt(bwt.Transactions.Select(Function(x) Math.Pow(avg - CDec(x.GasPrice.Value), 2)).Average)
-
-        ret.Add("safeLow", CDec(Math.Round(prices.Min / 115000000.0) * 100000000.0))
-        ret.Add("average", CDec(Math.Round((median2 + prices.Min) / 200000000.0) * 100000000.0))
-        ret.Add("fast", CDec(Math.Round(median2 / 100000000.0) * 100000000.0))
-        ret.Add("fastest", CDec(Math.Round((median + median2) / 200000000.0) * 100000000.0))
+        Catch ex As Exception
+            Throw New Exception("Error on getting fee per gas", ex)
+        End Try
 
         'gasTable.ToString()
 

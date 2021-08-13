@@ -17,15 +17,21 @@ Public Class AdjustTransactionHandler
             For Each D In list
                 'TODO add network column to details table to search proper coin
                 'Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, Nothing)
-                Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, If(D.fromCoinCode.ToLower = "btc", "btc", If(D.fromCoinCode.ToLower.StartsWith("bb"), "bb", "eth")))
-                If fromCoin.isEthBlockchain Then ' skip for BTC and BB
-                    If used.Contains(D.fromWallet.ToLower & "-" & D.nonce.ToString) Then
-                        Continue For
-                    End If
+                If Await HandlerBase.LockTransaction(D.transactionID).ConfigureAwait(False) Then
+                    Try
+                        Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, If(D.fromCoinCode.ToLower = "btc", "btc", If(D.fromCoinCode.ToLower.StartsWith("bb"), "bb", "eth")))
+                        If fromCoin.isEthBlockchain Then ' skip for BTC and BB
+                            If used.Contains(D.fromWallet.ToLower & "-" & D.nonce.ToString) Then
+                                Continue For
+                            End If
 
-                    If Await CheckTx(D, details).ConfigureAwait(False) Then
-                        used.Add(D.fromWallet.ToLower & "-" & D.nonce.ToString)
-                    End If
+                            If Await CheckTx(D, details).ConfigureAwait(False) Then
+                                used.Add(D.fromWallet.ToLower & "-" & D.nonce.ToString)
+                            End If
+                        End If
+                    Finally
+                        HandlerBase.ReleaseTransaction(D.transactionID).GetAwaiter().GetResult()
+                    End Try
                 End If
             Next
 
