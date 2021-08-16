@@ -789,7 +789,8 @@ Public Class PendingTransactionHandler
                         Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
                         fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower AndAlso
                                 P.Anonymous = eAnonymousType.None AndAlso
-                                P.exchangeSplit <= 1 Then
+                                P.exchangeSplit <= 1 AndAlso
+                                P.Type = eDestinationProfileType.Wallet Then
                             Dim bp As New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, amount)
                             Dim status = Await bp.Process().ConfigureAwait(False)
                             If status = eTransactionStatus.Complete Then
