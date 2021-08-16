@@ -68,8 +68,10 @@ Public Class IncomingTransactionHandler
             bbCoin = coin
             coin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = bbCoin.CoinCode.ToLower)
         End If
-        Dim groupIDs = New HashSet(Of Integer)(Wallets.Where(Function(x) sameBlockchainCoins.Select(Function(y) y.CoinCode.ToLower).Contains(If(bbCoin IsNot Nothing, x.bbCoinCode.ToLower, x.CoinCode.ToLower)) AndAlso (x.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse x.typeID = GlobalStaffing.eAccountType.StorageWallet)).Select(Function(y) y.appGroupID))
+        Dim SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = x.CoinCode.ToLower AndAlso y.Network.ToLower = x.network.ToLower))
+        Dim groupIDs = New HashSet(Of Integer)(SelectedWallets.Select(Function(y) y.appGroupID))
         Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False).Select(Function(z) If(bbCoin IsNot Nothing, z.bbWallet, z.bankID)).ToList
+        If AddressList.Count = 0 Then Return 0
         Dim ethReplAddr As String = Nothing
         Dim refAddr As String = Nothing
 
@@ -148,13 +150,18 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@id", -1))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     pList.Add(New SqlParameter("@coinCode", If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode)))
+                    pList.Add(New SqlParameter("@network", If(bbCoin IsNot Nothing, eCoin.Network, T.Coin.Network)))
                     If bbCoin IsNot Nothing Then
                         pList.Add(New SqlParameter("@fromWalletBB", T.From))
                         pList.Add(New SqlParameter("@toWalletBB", T.To))
                         pList.Add(New SqlParameter("@txIDBB", T.TxID))
                         pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
                     Else
-                        pList.Add(New SqlParameter("@fromWallet", T.From))
+                        If eCoin.isBtcBlockchain AndAlso T.From.Contains(","c) Then
+                            pList.Add(New SqlParameter("@fromWallet", "Multiple addresses"))
+                        Else
+                            pList.Add(New SqlParameter("@fromWallet", T.From))
+                        End If
                         pList.Add(New SqlParameter("@txID", T.TxID))
                         pList.Add(New SqlParameter("@toWallet", T.To))
                     End If
