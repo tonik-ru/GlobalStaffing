@@ -883,8 +883,6 @@ Public Class SessionBasket
 
                         Dim value As Decimal = Math.Floor(DT.Rows(0)("availableFiat") * 100) / 100
                         'Dim coin = New CryptoCoin With {.CoinCode = CoinCode}
-                        Dim d As DateTime
-                        DateTime.TryParse(DT.Rows(0)("dt").ToString, d)
 
                         Item = New WalletBalance() With {.CoinCode = CoinCode,
                                                         .availableCoin = DT.Rows(0)("availableCoin"), 'value3
@@ -893,7 +891,7 @@ Public Class SessionBasket
                                                         .waitingTransaction = DT.Rows(0)("waitingTransaction"), 'value2
                                                         .interestFiatPending = DT.Rows(0)("interestFiatPending"),
                                                         .Total = DT.Rows(0)("amountFiatTotal"),
-                                                        .Dt = d
+                                                        .Dt = Common.ConvertDate(DT.Rows(0)("dt").ToString)
                                                         }
                     End Using
 

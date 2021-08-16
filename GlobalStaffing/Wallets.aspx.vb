@@ -215,6 +215,9 @@ Public Class Wallets
             showBalanceDetails = True
             coinText = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & " " & coinBalance.ToString("#,0." & New String("0", CryptoCoin.RoundingDigits(W.CoinCode)), CultureInfo.InvariantCulture) & " " & W.CoinCode & "</span>"
         Else
+            If W.PrivateKeyID = "" Then
+                showBalanceDetails = True
+            End If
             coinText = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/> " & W.CoinCode & "</span>"
         End If
         If W.secretKeyExposed Then

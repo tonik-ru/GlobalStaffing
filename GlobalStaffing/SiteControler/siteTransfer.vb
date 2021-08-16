@@ -1212,7 +1212,15 @@ Public Class siteTransfer
             Dim usdcBalanceReserved As Decimal = 0
             Dim balanceReserved As Decimal = 0
             If WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC" Then
-                usdcBalanceReserved = GasMgr.NetworkFee(WalletFrom.CoinCode, eTransferSpeed.Immediate) * 1.2
+                Dim networkFee As Decimal
+                If CoinFrom.isBtcBlockchain Then
+                    networkFee = Bitcoin.EstimateFeeAsync(WalletFrom.PrivateKey, Nothing, item.availableCoin * Math.Pow(10, CoinFrom.Decimals), "fastest").GetAwaiter.GetResult  'got random address from explorer just for calculation
+                    networkFee = CoinRates.GetAmountFromCoinAsync("btc", ActiveCustomer.fiatCode, networkFee / Math.Pow(10, CoinFrom.Decimals)).GetAwaiter.GetResult
+                Else
+                    networkFee = GasMgr.NetworkFee(CoinFrom.CoinCode, eTransferSpeed.Immediate)
+                End If
+
+                usdcBalanceReserved = networkFee * 1.2
                 balanceReserved = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinCurrency.CoinCode, "USDC", usdcBalanceReserved).GetAwaiter.GetResult())
             End If
             If String.Compare(WalletFrom.CoinCode, CoinCurrency.CoinCode, True) = 0 Then

@@ -128,15 +128,21 @@ Public Class Bitcoin
         End If
         Dim builder = Network.Main.CreateTransactionBuilder()
         Dim t As Transaction = Nothing
+        Dim missing As NBitcoin.Money = Nothing
         Try
             t = builder.AddCoins(Coins).AddKeys(key).Send(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey, New Money(amount, MoneyUnit.Satoshi)) _
                 .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
                 .BuildTransaction(True)
-            'Catch ex As NBitcoin.NotEnoughFundsException
-            '    Return Nothing
+        Catch ex As NBitcoin.NotEnoughFundsException
+            missing = ex.Missing
         Catch ex As Exception
             Return Nothing
         End Try
+
+        If missing IsNot Nothing Then
+            Return Await EstimateFeeAsync(privateKey, toAddress, amount - missing.ToUnit(MoneyUnit.Satoshi), feeRate).ConfigureAwait(False)
+        End If
+
         If t Is Nothing Then Return Nothing
         Return t.GetFee(Coins.ToArray).Satoshi
     End Function

@@ -275,13 +275,13 @@ Public Class siteDeposits
 
         Dim html As New StringBuilder
         html.Append("<div class='text-left'>")
-        html.Append("<span class='db'>Instructions: " & r.WireDetails.Instructions.Replace(vbLf, "<br/>") & "</span>")
+        html.Append("<span class='db'>Instructions: " & r.WireDetails?.Instructions?.Replace(vbLf, "<br/>") & "</span>")
         html.Append("<span class='db mt-3'><span class='t-6'>Amount to Send:</span> " & FormatCurrency(ReqParams("txtAmount")) & "</span>")
         html.Append("<span class='db mt-3'><span class='t-6'>Send From:</span> " & r.SourceName & "</span>")
-        html.Append("<span class='db mt-3'><span class='t-6'>Bank:</span> " & r.WireDetails.BankAddress.Replace(vbLf, "<br/>") & "</span>")
-        html.Append("<span class='db mt-3'><span class='t-6'>Account #</span> " & r.WireDetails.AccountNumber & "</span>")
-        html.Append("<span class='db mt-3'><span class='t-6'>Routing #</span> " & r.WireDetails.RoutingNumber & "</span>")
-        html.Append("<span class='db mt-3'><span class='t-6'>Beneficiary</span> " & r.WireDetails.Beneficiary & "<br/>" & r.WireDetails.BeneficiaryAddress.Replace(vbLf, "<br/>") & "</span>")
+        html.Append("<span class='db mt-3'><span class='t-6'>Bank:</span> " & r.WireDetails?.BankAddress?.Replace(vbLf, "<br/>") & "</span>")
+        html.Append("<span class='db mt-3'><span class='t-6'>Account #</span> " & r.WireDetails?.AccountNumber & "</span>")
+        html.Append("<span class='db mt-3'><span class='t-6'>Routing #</span> " & r.WireDetails?.RoutingNumber & "</span>")
+        html.Append("<span class='db mt-3'><span class='t-6'>Beneficiary</span> " & r.WireDetails?.Beneficiary & "<br/>" & r.WireDetails?.BeneficiaryAddress?.Replace(vbLf, "<br/>") & "</span>")
         html.Append("</div>")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

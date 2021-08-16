@@ -277,15 +277,16 @@ Public Class BalanceTrackingHandler
                 Return False
             End If
 
-            Dim walletFrom As New Account With {.Type = Customer.EntryWallet.Type, .CoinCode = Customer.EntryWallet.CoinCode, .AppID = Customer.EntryWallet.AppID}
-            Dim walletTo As New Account With {.Type = W.typeID, .CoinCode = W.CoinCode, .AppID = W.appID}
+            Dim app = SessionBasket.Apps(Customer.ID).Select("id=" & Customer.EntryWallet.AppID)(0)
+            Dim walletFrom As New Account With {.Type = Customer.EntryWallet.Type, .CoinCode = Customer.EntryWallet.CoinCode, .AppID = app("id"), .Network = app("network")}
+            Dim walletTo As New Account With {.Type = W.typeID, .CoinCode = W.CoinCode, .AppID = W.appID, .Network = "ETH"}
 
             Dim Profile As DestinationProfile = New DestinationProfile(rows(0))
             'TODO Nick - refactor code to search coins by network
             Dim CoinFrom = Customer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = walletFrom.CoinCode.ToLower AndAlso x.Value.Network.ToLower = walletFrom.Network.ToLower).Value
 
             Dim coinCode As String = If(walletTo.CoinCode = "USD" OrElse walletTo.CoinCode = "", "USDC", walletTo.CoinCode)  'needed for debit Visa card, as its USD
-            Dim CoinTo = Customer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = coinCode AndAlso x.Value.Network.ToLower = walletTo.Network.ToLower).Value
+            Dim CoinTo = Customer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = coinCode.ToLower AndAlso x.Value.Network.ToLower = walletTo.Network.ToLower).Value
 
             Dim usdcAmount As Decimal = Amount
 

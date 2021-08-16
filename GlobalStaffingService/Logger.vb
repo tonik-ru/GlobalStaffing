@@ -50,6 +50,8 @@
                 msg = "(429) Too Many Requests"
             ElseIf e.ToString().Contains("(503) Server Unavailable") Then
                 msg = "(503) Server Unavailable"
+            ElseIf e.ToString.Contains(" incoming transaction skipped - ") Then
+                msg = "incoming transaction skipped"
             End If
             SyncLock lock
                 'Dim rows = errorCache.Select($"loc='{where.Replace("'", "''")}' and msg='{msg.Replace("'", "''")}'")

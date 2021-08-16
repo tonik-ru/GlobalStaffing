@@ -154,6 +154,14 @@ Public Class Account
         End Get
     End Property
 
+    Public Function PrivateKey() As String
+        Dim vault As New VaultClient.DataManager(Nothing) With {
+                                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+        Return vault.GetString(0, New VaultClient.StorageKey(PrivateKeyID))
+    End Function
 
     Public Enum eBlockChain
         Auto = 0
