@@ -572,13 +572,20 @@ Public Class siteCommon
     Public Shared Function GetDictionary(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim type As LabelMgr.eType = Val(ReqParams("type"))
-        If type = LabelMgr.eType.None Then
-            Throw New Exception("Type was not defined")
-        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Dim js As New Script.Serialization.JavaScriptSerializer()
-        res.Content = New StringContent(js.Serialize(LabelMgr.Dictionary("en", type)), Encoding.UTF8, "application/json")
+        If type = LabelMgr.eType.None Then
+            Dim output As New Dictionary(Of String, Dictionary(Of String, String))
+            output.Add(LabelMgr.eType.Label, LabelMgr.Dictionary("en", LabelMgr.eType.Label))
+            output.Add(LabelMgr.eType.Help, LabelMgr.Dictionary("en", LabelMgr.eType.Help))
+            output.Add(LabelMgr.eType.Err, LabelMgr.Dictionary("en", LabelMgr.eType.Err))
+
+            res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+        Else
+            res.Content = New StringContent(js.Serialize(LabelMgr.Dictionary("en", type)), Encoding.UTF8, "application/json")
+        End If
+
         Return res
     End Function
 
