@@ -4888,6 +4888,9 @@ var transfersCalculate = {
                     let aToID = el_toID.value;
                     if (aToID == "") { aToID = fIDV; }
                     let vCoinFrom = el_coinFrom.value;
+                    if (vCoinFrom.indexOf("-") > -1) {
+                        vCoinFrom = vCoinFrom.split("-")[0];
+                    }
 
                     let hprofID = "";
                     if (el_hProfileID) {
