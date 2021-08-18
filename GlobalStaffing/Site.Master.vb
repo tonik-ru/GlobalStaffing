@@ -184,7 +184,6 @@ Public Class SiteMaster
                 If Page.Title IsNot Nothing Then
                     contentFrame.Attributes("data-pg") = Page.Title.ToLower
                 End If
-
                 If isMobile Then
                     showMobileBar = True
                     If Page.Title.ToLower = "dashboard" OrElse Page.Title.ToLower = "settings" OrElse Page.Title.ToLower = "billing" Then
