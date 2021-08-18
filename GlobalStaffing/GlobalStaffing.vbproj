@@ -421,6 +421,7 @@
     <Content Include="ContentTheme\5\terms.htm" />
     <Content Include="ContentTheme\5\webapp-theme.css" />
     <Content Include="ContentTheme\5\webapp_low-theme.css" />
+    <Content Include="ui\rollup.config.js" />
     <Content Include="ui\src\content\icons\app\multicolor\mc-accounts.svg" />
     <Content Include="ui\src\content\icons\app\multicolor\mc-deposit.svg" />
     <Content Include="ui\src\content\icons\app\multicolor\mc-exchanges.svg" />
@@ -618,7 +619,6 @@
     <Content Include="ui\public\favicon.png" />
     <Content Include="ui\public\global.css" />
     <Content Include="ui\public\index.aspx" />
-    <Content Include="ui\rollup.config.js" />
     <Content Include="ui\src\css\topCSS.js" />
     <Content Include="ui\src\services\approvals.js" />
     <Content Include="Users.aspx" />

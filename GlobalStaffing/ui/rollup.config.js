@@ -37,7 +37,7 @@ function serve() {
 export default [{
 	input: 'src/main.ts',
 	output: {
-		sourcemap: false,
+		sourcemap: !production,
 		format: 'esm', //iife
 		name: 'bba',
 		//file: 'public/build/bundle.js'
@@ -57,7 +57,7 @@ export default [{
 			sourceMap: !production,
 			minimize: !production,
 			inject: false
-		  }),
+		}),
 		del({
 			targets: ['public/build/*.js', 'public/build/*.map'],
 			hook: 'buildEnd'
