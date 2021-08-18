@@ -1082,9 +1082,9 @@
   </ItemGroup>
   <ItemGroup>
     <TypeScriptCompile Include="ui\src\main.ts" />
-    <TypeScriptCompile Include="ui\src\services\fetch.ts" />
-    <TypeScriptCompile Include="ui\src\services\languages.ts" />
-    <TypeScriptCompile Include="ui\src\services\stores.ts" />
+    <TypeScriptCompile Include="ui\src\services\utilities\fetch.ts" />
+    <TypeScriptCompile Include="ui\src\services\utilities\languages.ts" />
+    <TypeScriptCompile Include="ui\src\services\utilities\stores.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\cookie.ts" />
   </ItemGroup>
   <PropertyGroup>

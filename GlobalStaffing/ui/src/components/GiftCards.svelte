@@ -1,9 +1,8 @@
 <script lang="ts">
     import Dropdown from './elements/Dropdown.svelte';
 	import WalletLoader from './loaders/WalletLoader.svelte';
-	import LocalStorage from './utility/LocalStorage.svelte';
 	// import _ from '../services/languages';
-	import fetch from '../services/fetch';
+	import fetch from '../services/utilities/fetch';
     export let name = "Irena";
 	let componentLoaded = false;
 	setTimeout(function(){

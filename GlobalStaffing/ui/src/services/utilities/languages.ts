@@ -1,4 +1,4 @@
-import fetch from '../services/fetch';
+import fetch from '../utilities/fetch';
 
 class TranslationService {
     private cacheSet: boolean = false;

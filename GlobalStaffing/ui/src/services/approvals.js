@@ -1,4 +1,4 @@
-import fetch from './fetch'
+import fetch from './utilities/fetch'
 
 // class Init {
 // }

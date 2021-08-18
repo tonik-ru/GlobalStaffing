@@ -1,6 +1,6 @@
 <script type="ts">
     import { onMount } from 'svelte';
-    import _ from '../services/languages';
+    import _ from '../services/utilities/languages';
 
     export let component = "";
     let LoadComponent : any;

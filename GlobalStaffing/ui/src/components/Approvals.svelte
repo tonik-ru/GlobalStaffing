@@ -3,7 +3,7 @@
     import Dropdown from './elements/Dropdown.svelte';
 	import Button from './elements/Button.svelte'
 	import WalletLoader from './loaders/WalletLoader.svelte';
-	import _ from '../services/languages';
+	import _ from '../services/utilities/languages';
 
 	const ApprovalRules = Approvals.Load()
 	let NewRule = false;
