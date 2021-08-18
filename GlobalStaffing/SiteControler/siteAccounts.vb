@@ -1394,6 +1394,10 @@ Public Class siteAccounts
                     End If
                 End If
 
+                If network <> "ETH" AndAlso network <> "BTC" Then
+                    errors.Add(New DataItem With {.ID = "cboNetwork", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletInvalid")})
+                End If
+
                 If newRow AndAlso txtSecretKey <> "" AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank & "' and id <> " & ID & " and bankName = '" & cboCoin & "'").Count > 0 Then
                     errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletExists")})
                 ElseIf newRow AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank & "' and id <> " & ID & " and bankname = '" & cboCoin & "'").Count > 0 Then

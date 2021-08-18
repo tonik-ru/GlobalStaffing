@@ -104,6 +104,38 @@ Public Class LabelMgr
         End If
     End Function
 
+    Public Shared Function DictionaryDate() As DateTime
+        Dim key As String = "dictDate"
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim t As String = ""
+
+        Dim finalDt As DateTime = cache.Retrieve(key, False)
+        If finalDt = DateTime.MinValue Then
+            For type = 1 To 3
+                Select Case type
+                    Case eType.Label
+                        t = "label"
+                    Case eType.Help
+                        t = "help"
+                    Case eType.Err
+                        t = "error"
+                End Select
+                Dim file As String = "en" & "-" & t
+                Dim filename = Web.HttpContext.Current.Server.MapPath("\dict\" & file & ".txt")
+
+                Dim info As New FileInfo(filename)
+                Dim dt = If(info.LastWriteTime > info.CreationTime, info.LastWriteTime, info.CreationTime)
+
+                If dt > finalDt Then
+                    finalDt = dt
+                End If
+            Next
+            cache.Insert("dictDate", finalDt, New CreatePolicy(2880, True), True, False)
+        End If
+
+        Return finalDt
+    End Function
+
     Private Shared Function ParseFile(path As String) As Dictionary(Of String, String)
         Dim out As New Dictionary(Of String, String)
 
@@ -144,5 +176,7 @@ Public Class LabelMgr
         Dim name As String = IO.Path.GetFileNameWithoutExtension(e.FullPath)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         cache.Remove("dict-" & name)
+
+        cache.Insert("dictDate", Now, New CreatePolicy(2880, True), True, False)
     End Sub
 End Class

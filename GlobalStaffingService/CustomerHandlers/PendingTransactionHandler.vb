@@ -559,6 +559,11 @@ Public Class PendingTransactionHandler
             '    End If
             'Next
 
+            Dim Anonymous As eAnonymousType = P.Anonymous
+            If T.type = eTransactionType.ServiceReplenish Then
+                Anonymous = eAnonymousType.None
+            End If
+
             If newConfirmStatus <> eTransactionStatus.Cancelled Then
 
                 'Calculate amount
@@ -786,11 +791,12 @@ Public Class PendingTransactionHandler
                         End If
 
                         If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
-                        Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
-                        fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower AndAlso
-                                P.Anonymous = eAnonymousType.None AndAlso
+                                Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
+                                fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower AndAlso
+                                Anonymous = eAnonymousType.None AndAlso
                                 P.exchangeSplit <= 1 AndAlso
                                 P.Type = eDestinationProfileType.Wallet Then
+
                             Dim bp As New BBTransactionProcessor(T, reserveID, T.toAddress, FiatCode, amount)
                             Dim status = Await bp.Process().ConfigureAwait(False)
                             If status = eTransactionStatus.Complete Then
@@ -827,12 +833,13 @@ Public Class PendingTransactionHandler
 
                             End If
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
-                        Wfrom.IsWalletSource AndAlso
+                             Wfrom.IsWalletSource AndAlso
                             (T.fromCoinCode = T.toCoinCode OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower)) AndAlso
-                                P.Anonymous = eAnonymousType.None AndAlso
+                                Anonymous = eAnonymousType.None AndAlso
                                 P.Type = eDestinationProfileType.Wallet AndAlso
                                 P.exchangeSplit <= 1 AndAlso
                                     (Wto Is Nothing OrElse Wto.IsWalletSource) Then
+
                             If SessionBasket.TransactionCancelPending(T.id) Then
                                 newConfirmStatus = eTransactionStatus.Cancelled
                             Else
@@ -892,9 +899,9 @@ Public Class PendingTransactionHandler
                             End If
                             'Send coins to destination wallet
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso (Wfrom.typeID = eAccountType.Exchange OrElse
-                        (P.Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
-                        (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) OrElse
-                        Wfrom.typeID <> eAccountType.IncomeWallet) Then
+                            (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
+                            (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None) OrElse
+                            Wfrom.typeID <> eAccountType.IncomeWallet) Then
 
                             If gasAmount > 0 Then
                                 Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)

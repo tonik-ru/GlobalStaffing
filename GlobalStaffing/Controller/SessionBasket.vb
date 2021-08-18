@@ -1651,6 +1651,7 @@ Public Class SessionBasket
         list.Add(New KeyValuePair(Of Integer, String)(6, "Preparing Reserve"))
         list.Add(New KeyValuePair(Of Integer, String)(7, "Processing"))
         list.Add(New KeyValuePair(Of Integer, String)(8, "Almost Complete"))
+        list.Add(New KeyValuePair(Of Integer, String)(9, "Cleanup"))
 
         Web.HttpContext.Current.Items("TransactionStatuses") = list
         Return list

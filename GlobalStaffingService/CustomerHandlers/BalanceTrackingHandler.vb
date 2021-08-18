@@ -220,7 +220,7 @@ Public Class BalanceTrackingHandler
                 Dim res As GlobalStaffingCrypto.ExchangeService.GetTransactionHistoryResponse = ec.GetBitPayCardTransactionHistory(New GlobalStaffingCrypto.ExchangeService.GetBitPayCardTransactionHistoryRequest _
                                                                 With {.Id = W.App.cardExternalID,
                                                                         .RawData = W.App.apiKey,
-                                                                        .StartDate = Today.AddDays(-1),
+                                                                        .StartDate = Today.AddDays(-10),
                                                                         .EndDate = Today})
                 Dim changesMade As Boolean = False
                 Dim dateStamp As DateTime = Now
@@ -237,6 +237,27 @@ Public Class BalanceTrackingHandler
                 Dim DT As DataTable = Await SaveEntry(CustomerID, entry, CN).ConfigureAwait(False)
                 If DT.Rows(0).Item("changed") = 1 Then
                     changesMade = True
+
+                    'find last charge
+                    If res.Data.TransactionList IsNot Nothing AndAlso res.Data.TransactionList.Count > 0 Then
+                        Dim ignoreList As New List(Of GlobalStaffingCrypto.ExchangeService.TransactionInfo1)
+                        Dim goodList As New List(Of GlobalStaffingCrypto.ExchangeService.TransactionInfo1)
+                        For Each x As GlobalStaffingCrypto.ExchangeService.TransactionInfo1 In res.Data.TransactionList
+                            If ignoreList.Contains(x) Then
+                                Continue For
+                            ElseIf x.Type = "SE" Then
+                                'ignore authorization void
+                                ignoreList.AddRange(res.Data.TransactionList.Where(Function(z) z.Type = "BO" AndAlso x.Time = z.Time AndAlso x.Amount * -1 = z.Amount))
+                                'ignore authoriaztion
+                                ignoreList.AddRange(res.Data.TransactionList.Where(Function(z) z.Type = "AU" AndAlso x.Timestamp = z.Timestamp AndAlso x.Amount = z.Amount AndAlso x.Merchant.Name = z.Merchant.Name))
+                            End If
+                            If x.Amount < 0 Then 'debit
+                                goodList.Add(x)
+                            End If
+                        Next
+
+                        Notifications.SendCardChargeNotification(ThemeURL, CustomerID, goodList.Last.Merchant.Name, FormatCurrency(goodList.Last.Amount * -1))
+                    End If
                 End If
 
                 If changesMade Then

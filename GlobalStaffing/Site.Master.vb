@@ -409,6 +409,13 @@ Public Class SiteMaster
 
             phCSSTop.Controls.Add(New LiteralControl(Theme.SettingValue("header")))
             phCSSBottom.Controls.Add(New LiteralControl(Theme.SettingValue("footer")))
+
+            Dim C As New HttpCookie("dictDate")
+            C.Path += ";SameSite=Strict"
+            C.Value = LabelMgr.DictionaryDate
+            C.Expires = Now.AddDays(7)
+            Response.Cookies.Add(C)
+
         Catch ex As Exception
             ShowSystemError(ex)
         End Try

@@ -189,7 +189,7 @@ Public Class EthBase
         Dim gasPrices = Await GetGasPrices().ConfigureAwait(False)
         Await Log("SendAsync").ConfigureAwait(False)
         Dim selectedGasPrice As BigInteger = 0
-        If (Not gasPrices.TryGetValue(gasSpeed, selectedGasPrice)) Then
+        If String.IsNullOrEmpty(gasSpeed) OrElse (Not gasPrices.TryGetValue(gasSpeed, selectedGasPrice)) Then
             selectedGasPrice = RecommendedGasPrice(gasSpeed)
         End If
 

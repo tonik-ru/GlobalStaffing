@@ -491,7 +491,7 @@ Public Class siteProfiles
         Dim availCoins As String
         If screenMode = "wire" Then
             availCoins = "USDC"
-            rows = SessionBasket.Apps.Select("exchangeID in (3)")
+            rows = SessionBasket.Apps.Select("exchangeID in (3) and isnull(bankName,'') = ''")
             For Each aR As DataRow In rows
                 html.Append("<option value='" & aR("id") & "' " & If(Profile.withdrawAppID = aR("id"), " selected='selected' ", "") & " data-coin='" & availCoins & "'>" & aR("name") & If(Profile.BankSettings IsNot Nothing, " (" & Profile.BankSettings.AccountNumber & ")", "") & "</Option>")
             Next
@@ -578,43 +578,7 @@ Public Class siteProfiles
         html.Append("</div>") 'end gEditPopMainRow
 
 
-
-
-
-
-
-        Dim html3 As New StringBuilder
-        html3.Append("<div class='d-none profileGiftCards'>")
-
-        html3.Append("<div class='profileGiftCardsInr'>")
-        html3.Append("<div class='cardsAvlb'><span>" & SessionBasket.GiftCards.Count & " " & LabelMgr.GetText(LabelMgr.eType.Label, "Gift Cards Available") & "</span></div>")
-
-        html3.Append("<div class='row'>")
-        For Each Card As GiftCard In SessionBasket.GiftCards
-            html3.Append("<div class='col col-12 col-sm-12 col-md-6'>")
-            html3.Append("<div class='gcBox'>")
-            html3.Append("<a href='http://" & Card.website & "' class='gclink' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/>")
-            html3.Append("  <span>")
-            html3.Append("      <span class='gcname'>" & Card.name & "</span>")
-            If Card.type = "fixed" Then
-                html3.Append("  <span class='gcamount'>" & Join(Card.amount.Select(Function(x) "$" & x).ToArray, ", ") & "</span>")
-            Else
-                html3.Append("  <span class='gcamount'> $" & Card.minAmount & " - $" & Card.maxAmount & "</span>")
-            End If
-            html3.Append("</span>")
-            html3.Append("</a>")
-            html3.Append("<a class='gcmoreinfo' href='javascript:void(0)' onclick='gcMoreTgl(this)'>More Info</a>")
-            html3.Append("</div>") 'end gcBox
-            html3.Append("<span class='gcInstructions'>" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "</span>")
-            html3.Append("</div>")
-        Next
-        html3.Append("</div>") 'end row
-
-        html3.Append("</div>") 'end profileGiftCardsInr
-        html3.Append("<div class='gcbackBg'><a href='javascript:void(0)' onclick='closeGiftCardsPopup()' class='btn btn-primary round btn-sm'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "</a></div>")
-        html3.Append("</div>") 'end profileGiftCards
-
-        Return "<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & html3.ToString & "<div class='profileBankAccWrp'></div></form>"
+        Return "<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
     End Function
     Public Shared Function BuildGridRow(screenMode As String, R As DataRow, IncludeRow As Boolean) As String
 

@@ -29,6 +29,7 @@ walletRequired	Wallet Address is required
 walletRequired2	Destination Wallet Address is required
 walletInvalid	Wallet Address is not valid
 walletInvalid2	Destination Wallet Address is not valid
+networkInvalid	Selected network is not supported at this time
 walletAddressGetEr	Error retrieving wallet address
 walletExists	This Wallet already exists
 coinRequired	Coin is required
