@@ -1030,7 +1030,6 @@
     <Content Include="ui\src\components\loaders\WalletLoader.svelte" />
     <Content Include="ui\src\components\Test.svelte" />
     <Content Include="ui\src\components\utility\LocalStorage.svelte" />
-    <Content Include="ui\src\dict\en-label.json" />
     <Content Include="ui\.gitignore" />
     <Content Include="ui\package-lock.json" />
     <Content Include="ui\package.json" />
