@@ -258,7 +258,7 @@
                                                     <asp:DropDownList ID="cboQuestion3" runat="server" CssClass="form-control mb-1"></asp:DropDownList>
                                                     <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
 
-                                                    <a href="javascript:void(0)" onclick='pa("resetq")' class="link-icon"><svg class="icon-refresh"><use xlink:href="/Content/icons/icons.svg#icon-refresh"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Reset Secret Questions") %></a>
+                                                    <a href="javascript:void(0)" onclick='pa("resetq")' class="link-icon"><svg class="icon-refresh"><use xlink:href="/ui/src/content/icons/icons.svg#icon-refresh"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Reset Secret Questions") %></a>
                                                 
                                                 </div>                
                                             
@@ -317,6 +317,8 @@
                                                 </div> 
 
                                                 <hr>
+
+                                                <div id="bbaSvelte-Approvals"></div>
 
                                                 <div id="approvalAdvanced" class="form-group">
                                                     <h5 class="db mb-1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Custom Outgoing Rules") %></h5>
@@ -509,7 +511,7 @@
                                                         <div class="input-group mb-3 btn-combo">
                                                             <asp:TextBox ID="txtAPIkey" runat="server" CssClass="form-control" ReadOnly="True" ClientIDMode="Static"></asp:TextBox>
                                                             <div class="input-group-append">
-                                                                <button id="btnMerchAPICopy" data-tooltip="Copy" type="button" onclick="copyTextToClipboard(this,'API KEY')" class="btn btn-default btn-icon"><svg class="icon-files"><use xlink:href="/content/icons/icons.svg#icon-files"></use></svg>&nbsp;</button>
+                                                                <button id="btnMerchAPICopy" data-tooltip="Copy" type="button" onclick="copyTextToClipboard(this,'API KEY')" class="btn btn-default btn-icon"><svg class="icon-files"><use xlink:href="/ui/src/content/icons/icons.svg#icon-files"></use></svg>&nbsp;</button>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -518,7 +520,7 @@
                                                         <div class="input-group mb-3 btn-combo">
                                                             <asp:TextBox ID="txtAPISecret" runat="server" CssClass="form-control" ReadOnly="True" ClientIDMode="Static"></asp:TextBox>
                                                             <div class="input-group-append">
-                                                                <button id="btnMerchAPICopy" data-tooltip="Copy" type="button" onclick="copyTextToClipboard(this,'SECRET KEY')" class="btn btn-default btn-icon"><svg class="icon-files"><use xlink:href="/content/icons/icons.svg#icon-files"></use></svg>&nbsp;</button>
+                                                                <button id="btnMerchAPICopy" data-tooltip="Copy" type="button" onclick="copyTextToClipboard(this,'SECRET KEY')" class="btn btn-default btn-icon"><svg class="icon-files"><use xlink:href="/ui/src/content/icons/icons.svg#icon-files"></use></svg>&nbsp;</button>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -1156,7 +1158,7 @@
                     //return; // removes this selected user from next approvees dropdowns (approval user must not be selected twice)
                     appOpt += `<option ` + disp + ` ` + sl + ` value='` + appData.users[cmi].id + `'>` + appData.users[cmi].name + `</option>`;
                     if (index + 1 == objUsers.length) {                        
-                            appOpt = `<option hidden ` + (isEdit && objUsers.includes(editApp.approveBy1.id) ? "" : "selected") + ` value="">User</option>` + appOpt;
+                            appOpt = `<option  ` + (isEdit && objUsers.includes(editApp.approveBy1.id) ? "" : "selected") + ` value="0">User</option>` + appOpt;
                         //if (appIndex == 0) {
                         //} else {
                         //    appOpt = `<option value="0" ` + (selC < 1 ? "selected" : "") + ` >Disabled</option>` + appOpt;
@@ -1165,7 +1167,15 @@
                     if (ruleApprovals[appIndex] == appData.users[cmi].id) // ruleApprovals.includes("" + appData.users[cmi].id + "")
                         skipNext.push(appData.users[cmi].id);
                 });
-                approvees += `<select id="appUser` + appIndexI + `" `+ dis +` value="" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + appIndexI + `" onchange="appUserSet()">` + appOpt + `</select>`;
+                if (appIndexI == "1a") {
+                    approvees += `<div class='appUserAltsW'>`;
+                    approvees += `<select id="appUser` + appIndexI + `" ` + dis + ` value="" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + Math.round(appIndex + 1) + `" onchange="appUserSet()">` + appOpt + `</select>`;
+                    //approvees += `<select id="appUser1b"  value="" name="approveBy1b" class="tiny" data-acm data-lbl="Alternative 1 for #1" onchange="appUserSet()">` + appOpt + `</select>`;
+                    //approvees += `<select id="appUser1c"  value="" name="approveBy1c" class="tiny" data-acm data-lbl="Alternative 2 for #1" onchange="appUserSet()">` + appOpt + `</select>`;
+                    approvees += `</div>`;
+                } else {
+                    approvees += `<select id="appUser` + appIndexI + `" ` + dis + ` value="" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + Math.round(appIndex + 1) + `" onchange="appUserSet()">` + appOpt + `</select>`;
+                }
             });
             
             //get to accounts
@@ -1362,10 +1372,10 @@
                     let icon = "";
                     let preicon = "";
                     if (i == 0) {
-                        preicon = `<span class="apprule-prei" data-tooltip="Approval Order"><svg class="icon-payees"><use xlink:href="/Content/icons/icons.svg#icon-payees"></use></svg></span>`;
+                        preicon = `<span class="apprule-prei" data-tooltip="Approval Order"><svg class="icon-payees"><use xlink:href="/ui/src/content/icons/icons.svg#icon-payees"></use></svg></span>`;
                     }
                     if (i+1 != approvals.length) {
-                        icon = `<span class="apprule-nexti"><svg class="icon-angle-down r270"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg></span>`;
+                        icon = `<span class="apprule-nexti"><svg class="icon-angle-down r270"><use xlink:href="/ui/src/content/icons/icons.svg#icon-angle-down"></use></svg></span>`;
                     }                                
                     aHTML += preicon + `<span class="apprule-usern">` + approvals[i] + `</span>` + icon;
                 }
@@ -1426,7 +1436,7 @@
             approvalRulesCall("", id);
         } else if (action == "remove") {
             popIt("form", "single", 440, "Remove Confirm", {
-                icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                 text: "<span class='db text-center'>Sure?</span>",
                 footlink: [{ name: langdict.gl_Confirm, onclick: `appRuleOptions("cremove", ` + id + `)` }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }],
                 //passObject: btnDataset
@@ -1596,7 +1606,7 @@
         }
         postAjax('/api/Site/kycVerify', {id: <%=kycid%>, flag: flag}, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
-            content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/" + icon + "' class='payBill-confirm-icon'><h2>" + ttl + " " + langdict.gl_Verification + "</h2><p>" + text + " " + langdict.gh_enterVerificationCode + "</p><input inputmode='decimal' type='number' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='" + langdict.gl_Code + "'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>" + langdict.gl_Verify + "</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
+            content = "<div class='s2fa_content text-center'><img src='/ui/src/content/icons/app/" + icon + "' class='payBill-confirm-icon'><h2>" + ttl + " " + langdict.gl_Verification + "</h2><p>" + text + " " + langdict.gh_enterVerificationCode + "</p><input inputmode='decimal' type='number' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='" + langdict.gl_Code + "'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>" + langdict.gl_Verify + "</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
             show2faPopup.setup({
                 content: content,
                 customclass: "editModule popIt text-center ",
@@ -1620,13 +1630,13 @@
         postAjax('/api/Site/kycValidate', { id: <%=kycid%>, flag: flag, code: document.getElementById("txtCode").value }, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
             if (validate == "phone") {
-                x0(".valbox_phone").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
+                x0(".valbox_phone").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
                 x0("#txtUserMobile").value = data;
                 let pwrp = x0(".phoneVerify");
                 pwrp.classList.add("ni");
                 highlightArea(true, pwrp);
             } else if (validate == "email") {
-                x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
+                x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
                 let pwrp = x0(".emailVerify");
                 pwrp.classList.add("ni");
                 highlightArea(true, pwrp);
@@ -1698,8 +1708,8 @@
         var itemc = item.element.value.toLowerCase();
 
         if (badcode.includes(item.id.toLowerCase())) {
-            countryUrl = "/Content/icons/";
-            stateUrl = "/Content/icons/";
+            countryUrl = "/ui/src/content/icons/";
+            stateUrl = "/ui/src/content/icons/";
             itemc = "badflag";
         }
 

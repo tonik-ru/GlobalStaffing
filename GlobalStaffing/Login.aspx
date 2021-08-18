@@ -176,7 +176,7 @@
                                     <asp:DropDownList ID="cboGroup" runat="server"  CssClass="form-control small-text mr-3 w35 mw45" onchange="filterGroup(this)" ClientIDMode="Static"></asp:DropDownList>
 
                                     <div id="recSearchWrp" runat="server" class="recSearchWrp p0 w65 mw55 small-text">
-                                        <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                        <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/src/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/src/content/icons/icons.svg#icon-search-find"></use></svg></span>
                                         <input type="text" id="recSearch" class="recSearch form-control small-text" onkeyup="searchUsers()" onpaste="searchUsers()" placeholder="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "pSearch") %>" autocomplete="off">
                                     </div>
                                 </div>
@@ -195,9 +195,9 @@
 
             <asp:View ID="viewRegister" runat="server">
                 <div class="registerSteps ni ns bbl0 bbr0">
-                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-payees svg-21"><use xlink:href="/Content/icons/icons.svg#icon-payees"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Personal") %></a>
-                    <a href="javascript:void(0)"><svg class="icon-shield svg-24"><use xlink:href="/Content/icons/icons.svg#icon-shield"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Security") %></a>
-                    <a href="javascript:void(0)"><svg class="icon-unlock-alt svg-24"><use xlink:href="/Content/icons/icons.svg#icon-unlock-alt"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Verification") %></a>
+                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-payees svg-21"><use xlink:href="/ui/src/content/icons/icons.svg#icon-payees"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Personal") %></a>
+                    <a href="javascript:void(0)"><svg class="icon-shield svg-24"><use xlink:href="/ui/src/content/icons/icons.svg#icon-shield"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Security") %></a>
+                    <a href="javascript:void(0)"><svg class="icon-unlock-alt svg-24"><use xlink:href="/ui/src/content/icons/icons.svg#icon-unlock-alt"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Verification") %></a>
                 </div>
 
                 <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox btl0 btr0">
@@ -285,9 +285,9 @@
 
             <asp:View ID="viewVerify" runat="server">
                 <div class="registerSteps ni ns">
-                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Personal") %></a>
-                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Security") %></a>
-                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-unlock-alt svg-24"><use xlink:href="/Content/icons/icons.svg#icon-unlock-alt"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Verification") %></a>
+                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/ui/src/content/icons/icons.svg#icon-check"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Personal") %></a>
+                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/ui/src/content/icons/icons.svg#icon-check"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Security") %></a>
+                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-unlock-alt svg-24"><use xlink:href="/ui/src/content/icons/icons.svg#icon-unlock-alt"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Verification") %></a>
                 </div>
 
                 <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox btl0 btr0">
@@ -329,9 +329,9 @@
 
             <asp:View ID="viewSecurity" runat="server">
                 <div class="registerSteps ni ns">
-                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/Content/icons/icons.svg#icon-check"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Personal") %></a>
-                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-shield svg-24"><use xlink:href="/Content/icons/icons.svg#icon-shield"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Security") %></a>
-                    <a href="javascript:void(0)"><svg class="icon-unlock-alt svg-24"><use xlink:href="/Content/icons/icons.svg#icon-unlock-alt"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Verification") %></a>
+                    <a href="javascript:void(0)" class="done"><svg class="icon-check svg-24"><use xlink:href="/ui/src/content/icons/icons.svg#icon-check"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Personal") %></a>
+                    <a href="javascript:void(0)" class="active text-primary"><svg class="icon-shield svg-24"><use xlink:href="/ui/src/content/icons/icons.svg#icon-shield"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Security") %></a>
+                    <a href="javascript:void(0)"><svg class="icon-unlock-alt svg-24"><use xlink:href="/ui/src/content/icons/icons.svg#icon-unlock-alt"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Verification") %></a>
                 </div>
 
 
@@ -748,7 +748,7 @@
                                     <div class="form-group connectAcc">
                                         <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js" async></script>
                                         <h6 class="mb-3 mt-3"><small class="db fl cb" style="line-height:13px;">Option 2:</small><span class="db fl cb">Connect your bank account using Plaid (US only)</span></h6>
-                                        <a id="connectPlaid" href="javascript:void(0)" onclick="initPlaid()" class="btn btn-default round"><svg class="icon-add-plus p-r mr-2 svg-14"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect With Plaid</span></a>
+                                        <a id="connectPlaid" href="javascript:void(0)" onclick="initPlaid()" class="btn btn-default round"><svg class="icon-add-plus p-r mr-2 svg-14"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect With Plaid</span></a>
                                         <div id="cPlaidOK" class="dn-i"><span class="svg-success-circle l m">Plaid Connected Successfully.</span></div>
                                     </div>
                                 </div>
@@ -769,7 +769,7 @@
                                             <div class="col-lg-6">
                                                 <div id="docCI" class="docBusUploader file-dz req" data-req="" data-itemvalue="1">
                                                     <div class="dz-message needsclick">
-                                                        <img class="uploader-note-img img-30 AlignCenter mb-2" src="/Content/icons/upload.svg"/>
+                                                        <img class="uploader-note-img img-30 AlignCenter mb-2" src="/ui/src/content/icons/upload.svg"/>
                                                         <span class="h4 df flex-hc flex-vm">Company Identification</span>
                                                         <span class="note needsclick"><span class="btn btn-sm btn-primary round">Upload</span><i class="db cb mt-1">(5mb max.)</i></span>
                                                     </div>
@@ -778,7 +778,7 @@
                                             <div class="col-lg-6">
                                                 <div id="docIBO" class="docBusUploader file-dz req" data-req="" data-itemvalue="2">
                                                     <div class="dz-message needsclick">
-                                                        <img class="uploader-note-img img-30 AlignCenter mb-2" src="/Content/icons/upload.svg"/>
+                                                        <img class="uploader-note-img img-30 AlignCenter mb-2" src="/ui/src/content/icons/upload.svg"/>
                                                         <span class="h4 df flex-hc flex-vm">Identification of Beneficial Owners</span>
                                                         <span class="note needsclick"><span class="btn btn-sm btn-primary round">Upload</span><i class="db cb mt-1">(5mb max.)</i></span>
                                                     </div>
@@ -789,7 +789,7 @@
                                             <div class="col-lg-6">
                                                 <div id="docBBS" class="docBusUploader file-dz" data-req="" data-itemvalue="3">
                                                     <div class="dz-message needsclick">
-                                                        <img class="uploader-note-img img-30 AlignCenter mb-2" src="/Content/icons/upload.svg"/>
+                                                        <img class="uploader-note-img img-30 AlignCenter mb-2" src="/ui/src/content/icons/upload.svg"/>
                                                         <span class="h4 df flex-hc flex-vm">Business Bank Statmements (last 3 months)</span>
                                                         <span class="note needsclick"><span class="btn btn-sm btn-primary round">Upload</span><i class="db cb mt-1">(5mb max. each)</i></span>
                                                     </div>
@@ -798,7 +798,7 @@
                                             <div class="col-lg-6">
                                                 <div id="docEFS" class="docBusUploader file-dz" data-req="" data-itemvalue="4">
                                                     <div class="dz-message needsclick">
-                                                        <img class="uploader-note-img img-30 AlignCenter mb-2" src="/Content/icons/upload.svg"/>
+                                                        <img class="uploader-note-img img-30 AlignCenter mb-2" src="/ui/src/content/icons/upload.svg"/>
                                                         <span class="h4 df flex-hc flex-vm">End-of-year financial statement</span>
                                                         <span class="note needsclick"><span class="btn btn-sm btn-primary round">Upload</span><i class="db cb mt-1">(5mb max.)</i></span>
                                                     </div>
@@ -1015,7 +1015,7 @@
                     uploader.classList.remove("dz-started");
                     //uploader.classList.add("dz-error");
                     //uploader.querySelector(".note").innerText = errorMsg;
-                    //uploader.querySelector(".uploader-note-img").setAttribute("src", "/Content/icons/warning-red.svg");
+                    //uploader.querySelector(".uploader-note-img").setAttribute("src", "/ui/src/content/icons/warning-red.svg");
 
                     popIt("message", "danger", 500, "Documents Upload", errorMsg);
                 },
@@ -1235,7 +1235,7 @@
         }
         postAjax('/api/Site/kycVerify', {id: 1, flag: flag}, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
-            content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/" + icon + "' class='payBill-confirm-icon'><h2>" + ttl + " " + langdict.gl_Verification + "</h2><p>" + text + " " + langdict.gh_enterVerificationCode + "</p><input type='number' inputmode='decimal' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='" + langdict.gl_Code + "'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>" + langdict.gl_Verify + "</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
+            content = "<div class='s2fa_content text-center'><img src='/ui/src/content/icons/app/" + icon + "' class='payBill-confirm-icon'><h2>" + ttl + " " + langdict.gl_Verification + "</h2><p>" + text + " " + langdict.gh_enterVerificationCode + "</p><input type='number' inputmode='decimal' id='txtCode' name='txtCode' class='form-control AlignCenter border-round s__2' placeholder='" + langdict.gl_Code + "'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>" + langdict.gl_Verify + "</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>" + langdict.gl_Cancel + "</a> </div>";
             show2faPopup.setup({
                 content: content,
                 customclass: "editModule popIt text-center ",
@@ -1259,13 +1259,13 @@
         postAjax('/api/Site/kycValidate', { id: 1, flag: flag, code: document.getElementById("txtCode").value }, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
             if (validate == "phone") {
-                x0(".valbox_phone").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
+                x0(".valbox_phone").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
                 x0("#txtNewMobile").value = data;
                 let pwrp = x0(".phoneVerify");
                 pwrp.classList.add("ni");
                 highlightArea(true, pwrp);
             } else if (validate == "email") {
-                x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
+                x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
                 let pwrp = x0(".emailVerify");
                 pwrp.classList.add("ni");
                 highlightArea(true, pwrp);
@@ -1315,8 +1315,8 @@
         var itemc = item.element.value.toLowerCase();
 
         if (badcode.includes(item.id.toLowerCase())) {
-            countryUrl = "/Content/icons/";
-            stateUrl = "/Content/icons/";
+            countryUrl = "/ui/src/content/icons/";
+            stateUrl = "/ui/src/content/icons/";
             itemc = "badflag";
         }
 

@@ -394,14 +394,14 @@ body .bg-blur { background: rgba(250, 250, 250, 0.95); /* adds in webapp_low */ 
 
 /* icons */
 .svg-success-circle { position:relative;}
-.svg-success-circle:before {content:""; position: absolute; background: url(/Content/icons/check-circle-green.svg) center center no-repeat; background-size: contain; width:24px; height:24px; }
+.svg-success-circle:before {content:""; position: absolute; background: url(/ui/src/content/icons/check-circle-green.svg) center center no-repeat; background-size: contain; width:24px; height:24px; }
 .svg-success-circle.l { padding-left:35px;}
 .svg-success-circle.l:before { left:0;}
 .svg-success-circle.m:before { top:calc(50% - 12px);}
 
 /* misc general */
 *[data-ta-arrow] { position: relative; padding-right: 45px !important; }
-*[data-ta-arrow]:after { content: ""; display: block; background: url(/Content/icons/arrow-down.svg) center center no-repeat; background-size: 16px 16px; position: absolute; top: calc(50% - 8px); right: 15px; width: 16px; height: 16px; transition: transform 0.2s ease; -webkit-transition: transform 0.2s ease; }
+*[data-ta-arrow]:after { content: ""; display: block; background: url(/ui/src/content/icons/arrow-down.svg) center center no-repeat; background-size: 16px 16px; position: absolute; top: calc(50% - 8px); right: 15px; width: 16px; height: 16px; transition: transform 0.2s ease; -webkit-transition: transform 0.2s ease; }
 html.no-touch *[data-ta-arrow]:hover:after { transform: translateY(2px); -webkit-transform: translateY(2px); }
 *[data-ta-arrow].active:after { transform: rotate(180deg); -webkit-transform: rotate(180deg); }
 *[data-ta-arrow*='right']:after, *[data-ta-arrow*='right']:hover:after, *[data-ta-arrow*='right'].active:after { transform: rotate(-90deg); -webkit-transform: rotate(-90deg); }
@@ -585,7 +585,6 @@ body.notReady .container.errorboxCont { display: none; }
 
 
 /* phone verification email verification */
-.accver_verify > input.form-control { }
 .accver_verify .btn-icon { position: relative; background: var(--bg-default); border: 1px solid var(--default-wire-border); border-left: none; border-top-right-radius: 3px !important; border-bottom-right-radius: 3px !important; }
 html.no-touch .accver_verify .btn-icon:hover { background: var(--bg-default-hover); }
 .accver_verify .btn-icon svg { width: 14px; height: 14px; position: relative; margin: -1px 5px 0 0; }
@@ -614,7 +613,7 @@ html.no-touch .accver_verify .btn-icon:hover { background: var(--bg-default-hove
 
 /* context menu */
 .gsContextMenu { position: relative; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; background: var(--menu-button-bg); z-index: 4; }
-.gsContextMenu:before { content: ""; width: 40px; height: 40px; background: url("/Content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; position: absolute; top: 0px; left: 0; transform: rotate(0); -webkit-transform: rotate(0); display: block; }
+.gsContextMenu:before { content: ""; width: 40px; height: 40px; background: url("/ui/src/content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; position: absolute; top: 0px; left: 0; transform: rotate(0); -webkit-transform: rotate(0); display: block; }
 .mBarContextMenuBtn .gsContextMenu:before { content: none;  }
 .mBarContextMenuBtn .gsContextMenu {background-color: #FFF; box-shadow: 0 0 10px rgba(18, 61, 136, 0.09) }
 .gsContextMenu[data-customicon]:before {background:none;}
@@ -651,7 +650,6 @@ html.no-touch .gs_cm_item.active:hover { letter-spacing: 0px; }
 /* context custom dropdown mode */
 .gsContextMenu[data-dropdown] { width: 100%; position: relative; height: auto; }
 .gsContextMenu[data-dropdown] > span { display: block; padding: 10px 30px 10px 20px; border: 1px solid #DCE1E8; width: 100%; background: white; border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position: relative; z-index: 5; font-size: 14px; line-height: 23px; height: 45px; }
-.gsContextMenu.active[data-dropdown] > span, html.no-touch .gsContextMenu.active[data-dropdown] > span:hover { }
 html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15px rgba(7, 17, 51, 0.10); }
 .gsContextMenu[data-dropdown] > span:after { position: absolute; display: block; content: ""; top: 0; right: 0; width: 26px; height: 100%; background: white; z-index: 1; }
 .gsContextMenu[data-dropdown]:before { background: none; width: 0; height: 0; z-index: 10; border-style: solid; border-width: 6px 4px 0 4px; border-color: #000000 transparent transparent transparent; right: 10px; left: auto; top: calc(50% - 3px); }
@@ -693,7 +691,7 @@ html.no-touch .grid_regular .gsContextMenu:hover, html.no-touch td.action .gsCon
 .grid_regular table > thead th:last-of-type, table.styled > thead th:last-of-type { padding-right: 20px; width: 60px; }
 .grid_regular table.noAction th:last-of-type, table.styled.noAction th:last-of-type { width: auto; }
 .grid_regular table thead th a, table.styled thead th a { display: block; position: relative; text-decoration: none !important; padding-right:20px; }
-.grid_regular table thead th a:after, table.styled thead th a:after { width: 16px; height: 16px; background: url(/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }
+.grid_regular table thead th a:after, table.styled thead th a:after { width: 16px; height: 16px; background: url(/ui/src/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }
 html.no-touch .grid_regular table th a:hover:after, html.no-touch table.styled th a:hover:after { opacity: 1; }
 .grid_regular table tr td, table.styled tr td { vertical-align: top; padding: 17px 9px; border-bottom: 1px solid #eaecef; font-size: 13px; line-height: 16px; }
 .grid_regular table:not(.nostrip) tr:not(.tempTR):nth-child(2n) td, table.styled:not(.nostrip) tr:not(.tempTR):nth-child(2n) td { background: #fcfcfc; }
@@ -723,7 +721,7 @@ html.no-touch .grid_regular table th a:hover:after, html.no-touch table.styled t
 table.modv2 > tbody > tr > td { padding: 17px 10px; border-bottom: 1px solid #eaecef; }
 table.modv2 > tbody > tr:not([onclick]) { display:none;}
 table.modv2.collapsible > tbody > tr[onclick] > td:last-of-type { position: relative; padding-right: 50px; }
-table.modv2.collapsible > tbody > tr[onclick] > td:last-of-type:after { content: ""; display: block; width: 16px; height: 16px; background: url("/Content/icons/arrow-down.svg"); opacity: 0.4; background-size: 16px; position: absolute; top: calc(50% - 8px); right: 20px; z-index: 100; transition: all 0.2s ease; }
+table.modv2.collapsible > tbody > tr[onclick] > td:last-of-type:after { content: ""; display: block; width: 16px; height: 16px; background: url("/ui/src/content/icons/arrow-down.svg"); opacity: 0.4; background-size: 16px; position: absolute; top: calc(50% - 8px); right: 20px; z-index: 100; transition: all 0.2s ease; }
 table.modv2 > tbody > tr[onclick].active > td {font-weight:600;}
 table.modv2.collapsible > tbody > tr[onclick].active > td:last-of-type:after { transform: rotate(180deg); -webkit-transform: rotate(180deg); opacity: 1; }
 html.no-touch table.modv2.collapsible > tbody > tr[onclick]:hover > td:last-of-type:after { opacity: 1; }
@@ -742,7 +740,6 @@ table.collapsible > tbody > tr:not([onclick]).active > td > table tr td { border
 table.modv2.collapsible.wAction > thead th:last-of-type, table.collapsible.wAction > thead th:last-of-type { width:100px;}
 
 /* style 3*/
-.grid_regular table.modv3, table.styled.modv3 { }
 .grid_regular table.modv3 > thead th, table.modv3 > thead th { padding:9px; background:white;border:none; border-top:1px solid black; border-bottom:1px solid black;}
 .grid_regular table.modv3 > tbody th, table.modv3 > tbody th { padding: 9px; background: white; border: none; position:relative;}
 .grid_regular table.modv3 > tbody td, table.modv3 > tbody td { padding:9px; border:none; }
@@ -942,7 +939,7 @@ body .alert-dismissible { padding-right:15px;}
 .payStepLnk.step2:before { content: "2"; }
 .payStepLnk.disabled:before { background:gray;}
 .payStepLnk.done { color: var(--color-success);}
-.payStepLnk.done:before { content: ""; background: url("/Content/icons/check-white.svg") center center no-repeat var(--color-success); background-size: 20px; }
+.payStepLnk.done:before { content: ""; background: url("/ui/src/content/icons/check-white.svg") center center no-repeat var(--color-success); background-size: 20px; }
 .tb_payBill .btn { margin-left:30px; }
 
 .divPayees .h5, .divPayeesAZ .h5 { font-size:16px; line-height:18px; font-weight:600; margin:0 0 20px 0; display:block; }
@@ -989,7 +986,6 @@ html.no-touch .gcBoxOptions a:hover svg { fill: var(--tabs-color-active); }
 .payee_to { margin-bottom:10px;}
 .payee_to > div { vertical-align: middle; }
 .payee_to > div:nth-child(1) { font-size: 19px; font-weight: bold; }
-.payee_to > div:nth-child(2) { }
 .payee_to > div.r a { font-size: 13px; line-height: 13px; color: #336fca; text-decoration: none !important; position: relative; top: -1px; margin-left:10px; }
 .payee_to > div.r a svg { width: 19px; height: 19px; margin-right: 2px; }
 
@@ -1253,7 +1249,7 @@ input.depositAmount { border-radius: 0px 45px 45px 0; text-align: center; font-w
 
 .OverlayBox .qrDepoInst { margin-bottom:5px; display:inline;}
 .OverlayBox .divQRCode { margin: 10px 0 10px 0; }
-.OverlayBox .divQRCode img { width: 205px; background: url('/Content/images/loading.gif') center center no-repeat; }
+.OverlayBox .divQRCode img { width: 205px; background: url('/ui/src/content/images/loading.gif') center center no-repeat; }
 .quickDeposit h2 { font-size: 29px; line-height: 25px; margin-bottom: 30px; }
 .OverlayBox .dep_wallet_pending { margin-bottom:0;}
 
@@ -1449,7 +1445,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .dashScrope { background: white; border-radius: 5px; padding: 5px; width: 32px; height: 32px; position:relative; margin:-4px 0 0 15px; }
 .gsContextMenu.dashScrope > svg { width: 17px; height: 17px; top: calc(50% - 8px); left: calc(50% - 8px); }
 .dashScrope .gs_cm_item.active { position: relative; padding-left: 42px; }
-.dashScrope .gs_cm_item.active:before { content: ""; display: block; width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 15px; background: url("/Content/icons/check-black.svg") center center no-repeat; background-size: 16px; }
+.dashScrope .gs_cm_item.active:before { content: ""; display: block; width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 15px; background: url("/ui/src/content/icons/check-black.svg") center center no-repeat; background-size: 16px; }
 
 .dashSort{ background: white; border-radius: 5px; padding: 5px; width: 32px; height: 32px; position: relative; margin: -4px 0 0 4px; }
 .dashSort.active{ background: #d3d6e0; }
@@ -1554,7 +1550,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 .trans_fin tbody tr[onclick].active td { font-weight:600;}
 .trans_fin tbody tr[onclick].active td { opacity:0;}
 .trans_fin tbody tr:not([data-parentid]).active th { border-color: transparent; }
-.trans_fin tbody tr[onclick] th:before { content: ""; display: block; width: 10px; height: 10px; background: url("/Content/icons/arrow-down.svg"); background-size: 10px; position: absolute; top: calc(50% - 5px); left: 11px; z-index: 100; transition: all 0.2s ease; transform: rotate( 270deg ); }
+.trans_fin tbody tr[onclick] th:before { content: ""; display: block; width: 10px; height: 10px; background: url("/ui/src/content/icons/arrow-down.svg"); background-size: 10px; position: absolute; top: calc(50% - 5px); left: 11px; z-index: 100; transition: all 0.2s ease; transform: rotate( 270deg ); }
 .trans_fin tbody tr[onclick].active th:before { transform: rotate( 0deg) ; }
 .trans_fin tbody tr > td { vertical-align:middle; font-size:12px; text-align:right;}
 .trans_fin tbody tr[onclick] th { padding-left: 25px; }
@@ -1772,9 +1768,9 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .mcolumns-count2 { column-count: 2; -webkit-column-count: 2; }
     .mcolumns-count3 { column-count: 3; -webkit-column-count: 3; }
 
-    .gsContextMenu:after { background: url("/Content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; }
+    .gsContextMenu:after { background: url("/ui/src/content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; }
     .mBarContextMenuBtn .gsContextMenu:after { background: none; }
-    .OverlayBox .gsContextMenu:after { background: url("/Content/icons/close.svg") center center no-repeat; background-size: 12px 12px; }
+    .OverlayBox .gsContextMenu:after { background: url("/ui/src/content/icons/close.svg") center center no-repeat; background-size: 12px 12px; }
 
     /* shadows */
     .mshadow_n { box-shadow: none; }
@@ -1799,11 +1795,11 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .pageWrap .switch_tabs { position: relative; height: 50px; width: inherit; overflow: hidden; float: left; clear: none; display: block; background: white; border: 1px solid #ececec; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); }
     .pageWrap .switch_tabs a { width: 100%; position: absolute; top: 0; left: 0; display: none; border-bottom: none; padding: 15px; }
     .pageWrap .switch_tabs a.active { display: block; }
-    .pageWrap .switch_tabs:not(.side) > a:after { content: ""; display: block; width: 18px; height: 16px; background: url("/Content/icons/arrow-down.svg") center center no-repeat;a background-size: 18px; position: absolute; top: calc(50% - 8px); right: 15px; }
+    .pageWrap .switch_tabs:not(.side) > a:after { content: ""; display: block; width: 18px; height: 16px; background: url("/ui/src/content/icons/arrow-down.svg") center center no-repeat; background-size: 18px; position: absolute; top: calc(50% - 8px); right: 15px; }
 
     .pageWrap .switch_tabs.mobDDActive { overflow: visible; }
     .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab svg { display:none; }
-    #mobTabsDDClose { width: 50px; height: 50px; position: fixed; top: 20px; right: 20px; z-index: 201; background: url(/Content/icons/close.svg) center center no-repeat; background-size: 20px 20px; }
+    #mobTabsDDClose { width: 50px; height: 50px; position: fixed; top: 20px; right: 20px; z-index: 201; background: url(/ui/src/content/icons/close.svg) center center no-repeat; background-size: 20px 20px; }
 
     /*body.m_tabsSide_open .pageWrap, body.m_tabsSide_closing .pageWrap { overflow: visible !important; }
     body.m_tabsSide_closing .switch_tab { user-select:none; pointer-events:none; touch-action:none;}*/
@@ -1858,7 +1854,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .gs_cmw, .gs_cmw:not([data-type="search"]), body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw:not([data-type="search"]), .gs_cm_title { max-width: 100% !important; border-top-left-radius: 10px !important; border-top-right-radius: 10px !important; }
     html.landscape .gs_cmw, html.landscape .gs_cmw:not([data-type="search"]) { max-height: 66vh !important; }
     .gs_cmw:before { display: none; }
-    #gs_mob_close { width: 50px; height: 30px; position: fixed; top: -40px; right: 10px; z-index:201; background: url("/Content/icons/close-white.svg") center center no-repeat; background-size: 20px 20px; }
+    #gs_mob_close { width: 50px; height: 30px; position: fixed; top: -40px; right: 10px; z-index:201; background: url("/ui/src/content/icons/close-white.svg") center center no-repeat; background-size: 20px 20px; }
     .gs_cm_item { padding: 15px; }
     .gs_cm_ni {padding:15px;}
     .gs_cm_title_cmnd { position:absolute; right:15px;}
@@ -1985,7 +1981,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary, .OverlayBoxWrapper .form-group.row .btn-default { font-size: 13px; height: 36px; line-height: 21px; }
     .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #DCE1E8; }
 
-    .gsContextMenu:after {background: url("/Content/icons/close.svg") center center no-repeat; background-size:12px 12px;}
+    .gsContextMenu:after {background: url("/ui/src/content/icons/close.svg") center center no-repeat; background-size:12px 12px;}
 
     /* DATA GRIDS */
     .grid_regular table.tiny, table.styled.tiny { font-size: 13px; }
@@ -2132,7 +2128,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 
    /* sub menus on mobile display as collapisables not tabs*/
    body.rd-m.mobile .switch_tab_sub_mobTitle { display: block; clear: both; padding: 15px; font-size: 16px; line-height: 16px; font-weight: 600; background: white; border: 1px solid #ececec; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); margin-bottom: 5px; position: relative; text-decoration: none !important; }
-   body.rd-m.mobile .switch_tab_sub_mobTitle:after { content: ""; display: block; width: 18px; height: 16px; background: url(/Content/icons/arrow-down.svg) center center no-repeat; background-size: 14px; position: absolute; top: calc(50% - 7px); right: 15px; transform: none; -webkit-transform: none; transition: all 0.3s ease; -webkit-transition: all 0.3s ease; }
+   body.rd-m.mobile .switch_tab_sub_mobTitle:after { content: ""; display: block; width: 18px; height: 16px; background: url(/ui/src/content/icons/arrow-down.svg) center center no-repeat; background-size: 14px; position: absolute; top: calc(50% - 7px); right: 15px; transform: none; -webkit-transform: none; transition: all 0.3s ease; -webkit-transition: all 0.3s ease; }
    body.rd-m.mobile .switch_tab_box.active > .switch_tab_sub_mobTitle.switch_tab_sub_mobTitle:after { transform: rotate(180deg); -webkit-transform: rotate(180deg); }
    body.rd-m.mobile .switch_tab_box_inr { display: none; }
    body.rd-m.mobile .switch_tab_box.active > .switch_tab_box_inr { display: table; width: 100%; border: 1px solid #ececec; padding: 30px 15px; background: white; margin-bottom: 15px; }
@@ -2152,7 +2148,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
    /* SWITCH TABS */
    html.no-touch body.rd-m.mobile .switch_tabs > a.h-primary:hover, .switch_tabs > a.h-primary.active { color: inherit !important; background: white !important; }
    body.rd-m.mobile .switch_tab_s_title { display:none; }
-   body.rd-m.mobile .pageWrap .switch_tabs.side a:after { content: ""; display: block; width: 18px; height: 16px; background: url("/Content/icons/arrow-down.svg") center center no-repeat; transform: rotate(-90deg); -webkit-transform: rotate(-90deg); background-size: 18px; position: absolute; top: calc(50% - 8px); right: 15px; border-width: 0px; margin-top: 0; left: auto; }
+   body.rd-m.mobile .pageWrap .switch_tabs.side a:after { content: ""; display: block; width: 18px; height: 16px; background: url("/ui/src/content/icons/arrow-down.svg") center center no-repeat; transform: rotate(-90deg); -webkit-transform: rotate(-90deg); background-size: 18px; position: absolute; top: calc(50% - 8px); right: 15px; border-width: 0px; margin-top: 0; left: auto; }
 
    body.rd-m.mobile .switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab { display: block; position: relative; text-align: center; font-size: 18px; font-weight: 600;}
 
@@ -2626,7 +2622,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     header .userSettingsPopup a.logoff { color: #c74949; }
     html.no-touch header .wnusersspn:hover .userSettingsPopup { display: block; }
 
-    header select.groupsDropdown { background: url('/Content/icons/filter.svg') center center no-repeat; color:transparent !important; background-size: 16px 16px; width: 44px; padding-left: 5px; padding-right: 5px; font-size: 0px; line-height: 21px; height: 33px; appearance: none; -moz-appearance: none; -webkit-appearance: none; }
+    header select.groupsDropdown { background: url('/ui/src/content/icons/filter.svg') center center no-repeat; color:transparent !important; background-size: 16px 16px; width: 44px; padding-left: 5px; padding-right: 5px; font-size: 0px; line-height: 21px; height: 33px; appearance: none; -moz-appearance: none; -webkit-appearance: none; }
     header select.groupsDropdown option { color:black !important; min-width:100px; width:100px;}
     header .hdr_sw_filterwrp { width: 60px; margin-right: 0px; padding-right: 0px; }
 

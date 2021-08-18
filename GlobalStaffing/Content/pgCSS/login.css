@@ -54,7 +54,7 @@ body.kyc .altStylePage_wrp.login .divError { max-width:800px;}
 .registerSteps a.done:first-of-type { border-color: #18a022; }
 
 .registerBox label { color: #6d7484; }
-.regbox_loginbtn { background: url("/Content/icons/login.svg") center left no-repeat; background-size: 20px; padding-left: 24px; }
+.regbox_loginbtn { background: url("/ui/src/content/icons/login.svg") center left no-repeat; background-size: 20px; padding-left: 24px; }
 
 .login2FAManual { text-align: center; padding-bottom: 20px; min-height: 220px; }
 .login2FAManual input.form-control[readonly] { padding: 22px; font-size: 12px; background: whitesmoke; }
@@ -90,7 +90,7 @@ body.kyc .altStylePage_wrp.login .divError { max-width:800px;}
 .kyc_s:before { content: ""; display: block; width: 16px; height: 16px; z-index: 2; background: #ececec; border-radius: 50%; position: absolute; top: -20px; left: calc(50% - 8px); }
 .kyc_s:after { content: ""; display: block; width: 100%; height: 2px; position: absolute; top: -13px; left: 50%; background: #eaeaea; }
 .kyc_s.done { color: #51af2b; }
-.kyc_s.done:before { width: 24px; height: 24px; top: -24px; left: calc(50% - 12px); background: url(/Content/icons/check-white.svg) center center no-repeat #77d351; background-size: 13px 13px; }
+.kyc_s.done:before { width: 24px; height: 24px; top: -24px; left: calc(50% - 12px); background: url(/ui/src/content/icons/check-white.svg) center center no-repeat #77d351; background-size: 13px 13px; }
 .kyc_s.done:after { background: #77d351; }
 .kyc_s.active { color: #13171E; }
 .kyc_s.active:before { background:white;}

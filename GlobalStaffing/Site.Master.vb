@@ -127,12 +127,12 @@ Public Class SiteMaster
                 "<a href='/kyc'>Compliance</a>" &
                 If(IsSuperUser, "</div>", "")
                 Dim userAction As String = "<a href='javascript:void(0)' id='hdrCompanySwitch' class='userHdr_switch dif flex-hc' data-customers-count='" & customersCount & "' data-hover='gsContextMenu' data-disable-click data-open-pos='right' data-hover-search data-url='/api/Site/usersAvailableCompanies' data-width='300' >" &
-                                                "<span class='df'><span class='userHdr_icon'><svg class='icon-user-mini svg-15'><use xlink:href='/content/icons/icons.svg#icon-user-mini'></use></svg></span>" &
+                                                "<span class='df'><span class='userHdr_icon'><svg class='icon-user-mini svg-15'><use xlink:href='/ui/src/content/icons/icons.svg#icon-user-mini'></use></svg></span>" &
                                                 "<span class='companySwitchTitle df flex-vm flex-dc'>" &
                                                     "<span>" & WelcomeText & "</span>" &
                                                     If(customersCount > 1, "<span class='cstmrName'>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>", "") &
                                                 "</span></span>" &
-                                                "<span class='companySwitchArrow'><svg class='icon-angle-down svg-22'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></span>" &
+                                                "<span class='companySwitchArrow'><svg class='icon-angle-down svg-22'><use xlink:href='/ui/src/content/icons/icons.svg#icon-angle-down'></use></svg></span>" &
                                            "</a>"
                 WelcomeTextHam = "<div id='WelcomeName'> <span>" & WelcomeText & "</span>" & If(customersCount > 1, "<span class='cstmrName'>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>", "") & "</div>"
                 WelcomeText = "<div id='WelcomeName'>" & userAction & "</div>"
@@ -200,7 +200,7 @@ Public Class SiteMaster
                     If pnlExtra.Visible = True Then
                         pnlExtra.InnerHtml = "<header class='main_hdr light dynamic' onclick='goToSlide(1)'>
                                                     <div class='hdr_dynamic'>
-                                                        <svg class='icon-angle-down hdr_dynamic_back r90'><use xlink:href='/Content/icons/icons.svg#icon-angle-down'></use></svg>
+                                                        <svg class='icon-angle-down hdr_dynamic_back r90'><use xlink:href='/ui/src/content/icons/icons.svg#icon-angle-down'></use></svg>
                                                         <span>" & pnlExtraTitle & "</span>
                                                     </div>
                                                 </header>
@@ -245,7 +245,7 @@ Public Class SiteMaster
 				                                </span>")
             If showAvFunds Then
                 headerHTML.Append("                 <span id='divAvailableFunds' Class='divAvailableFunds'><span class='span_hdr_avLbl'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Balance") & ": </span><span class='span_hdr_funds'><a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a></span>" &
-                                                    "<a href='/Deposits' class='hdr_depo_icn d-none' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & "'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a></span>")
+                                                    "<a href='/Deposits' class='hdr_depo_icn d-none' title='" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & "'><svg class='icon-plus svg-14'><use xlink:href='/ui/src/content/icons/icons.svg#icon-plus'></use></svg></a></span>")
             End If
             headerHTML.Append("             </div>")
             headerHTML.Append("")
@@ -263,7 +263,7 @@ Public Class SiteMaster
                     End If
                     If AllowTransfer Then
                         headerHTML.Append("<div Class='nav_item'>")
-                        headerHTML.Append("<a href='javascript:void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay & Transfer") & " <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
+                        headerHTML.Append("<a href='javascript:void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay & Transfer") & " <svg class='icon-caret-down svg-14'><use xlink:href='/ui/src/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
                         headerHTML.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
                         headerHTML.Append("    <a Class='dropdown-item' href='/Pay/Bill'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay Bills") & "</a>")
                         headerHTML.Append("    <a Class='dropdown-item' href='/Wallets?tb=1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Funds") & "</a>")
@@ -274,7 +274,7 @@ Public Class SiteMaster
                     End If
                     If AllowTransfer OrElse AllowDepositSchedule Then
                         headerHTML.Append("<div Class='nav_item'>")
-                        headerHTML.Append("<a href='javascript:void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & " <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
+                        headerHTML.Append("<a href='javascript:void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Deposit") & " <svg class='icon-caret-down svg-14'><use xlink:href='/ui/src/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
                         headerHTML.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
                         If AllowTransfer Then
                             headerHTML.Append("<a class= 'dropdown-item' href='/Deposits'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Onetime Deposit") & "</a>")
@@ -296,7 +296,7 @@ Public Class SiteMaster
                     End If
                     If IsMaster Then
                         headerHTML.Append(" <div Class='nav_item'>")
-                        headerHTML.Append("         <a href='javascript:void(0)'>Backoffice <svg Class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
+                        headerHTML.Append("         <a href='javascript:void(0)'>Backoffice <svg Class='icon-caret-down svg-14'><use xlink:href='/ui/src/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
                         headerHTML.Append("         <div Class='nav_itemMega borderRadius animated animated-fast fadeIn col-2'>")
                         headerHTML.Append("             <div Class='dt w100'>")
                         headerHTML.Append("                 <div Class='fl cl w50'>")
@@ -347,34 +347,63 @@ Public Class SiteMaster
             End Select
 
             Dim Theme As Theme = SessionBasket.CurrentTheme("")
+            Dim rndNum As Integer = New Random().Next(1000, 9999)
+            Dim cacheVersion = ""
             If SessionBasket.IsLocalAccess Then
-                Dim rndNum As Integer = New Random().Next(1000, 9999)
-                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=" & rndNum & "'></script>"))
-                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/bootstrap.css'/>"))
-                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/Site.css'/>"))
-                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/webapp.css'/>"))
-                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp-theme.css'/>"))
+                cacheVersion = "?v=" & rndNum
+            Else
+                cacheVersion = "?v=11.376"
+            End If
 
-                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/bootstrap_low.css'/>"))
-                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/webapp_low.css'/>"))
-                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp_low-theme.css'/>"))
+            'top
+            phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle-top.css" & cacheVersion & "'/>"))
+            phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp-theme.css" & cacheVersion & "'/>"))
+            'bottom
+            phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle-bottom.css" & cacheVersion & "'/>"))
+            phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp_low-theme.css" & cacheVersion & "'/>"))
 
-                phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/overlaybox.js'></script>"))
-                phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/webapp.js'></script>"))
+            If SessionBasket.IsLocalAccess Then
+                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & cacheVersion.Replace("?", "&") & "'></script>"))
+
+                phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/overlaybox.js" & cacheVersion & "'></script>"))
+                phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/webapp.js" & cacheVersion & "'></script>"))
                 If isMobile Then
                     phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/mFingerControl.js'></script>"))
-                    phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/inobounce.js'></script>"))
                 End If
-
-
-                'phCSSBottom.Controls.Add(New LiteralControl("<script src='http://localhost:35729/livereload.js?snipver=1'></script>"))
             Else
-                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=11.376'></script>"))
-                phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopCSS & "&v=11.376'/>"))
-
-                phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomCSS & "&v=11.376'/>"))
-                phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & "&v=11.376'></script>"))
+                phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & cacheVersion.Replace("?", "&") & "'></script>"))
+                phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & cacheVersion.Replace("?", "&") & "'></script>"))
             End If
+
+
+            'If SessionBasket.IsLocalAccess Then
+            '    Dim rndNum As Integer = New Random().Next(1000, 9999)
+            '    phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & "&v=" & rndNum & "'></script>"))
+            '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/bootstrap.css'/>"))
+            '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/Site.css'/>"))
+            '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/webapp.css'/>"))
+            '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp-theme.css'/>"))
+
+            '    phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/bootstrap_low.css'/>"))
+            '    phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/Content/webapp_low.css'/>"))
+            '    phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp_low-theme.css'/>"))
+
+            '    phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/overlaybox.js'></script>"))
+            '    phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/webapp.js'></script>"))
+            '    If isMobile Then
+            '        phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/mFingerControl.js'></script>"))
+            '        phCSSBottom.Controls.Add(New LiteralControl("<script src='/Scripts/inobounce.js'></script>"))
+            '    End If
+
+
+            '    'phCSSBottom.Controls.Add(New LiteralControl("<script src='http://localhost:35729/livereload.js?snipver=1'></script>"))
+            'Else
+            '    phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & cacheVersion &"'></script>"))
+            '    phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopCSS & cacheVersion &"'/>"))
+
+            '    phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomCSS & cacheVersion &"'/>"))
+            '    phCSSBottom.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.BottomJS & cacheVersion &"'></script>"))
+            'End If
 
             'phCSSBottom.Controls.Add(New LiteralControl(Optimization.Styles.Render("~/ContentTheme/" & Theme.ID & "/webapp_low-theme.css").ToString))
             'phCSSTop.Controls.Add(New LiteralControl(Optimization.Styles.Render("~/ContentTheme/" & Theme.ID & "/webapp-theme.css").ToString))

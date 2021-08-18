@@ -165,7 +165,7 @@ Public Class siteUsers
 
     End Function
     Public Shared Function BuildGridRow(R As DataRow, IncludeRow As Boolean) As String
-        Dim check As String = "<svg class='icon-checkmark-round' style='width:12px; height:12px;'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg>"
+        Dim check As String = "<svg class='icon-checkmark-round' style='width:12px; height:12px;'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg>"
         '<span style='height: 1rem; font-size: 0.75rem; color:#767c8c;'>(" & R("name") & ")</span>
         Dim master As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = R("id")
         Dim super As Boolean = SessionBasket.CurrentVisitor.User.SuperUser
@@ -514,18 +514,18 @@ Public Class siteUsers
         If C.Tag <> "" Then
             text &= "<div class='log_cmpt_grp'>"
             If count > 10 Then
-                text &= "<a href='javascript:void(0)' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, LabelMgr.GetText(LabelMgr.eType.Label, "Unpin User"), LabelMgr.GetText(LabelMgr.eType.Label, "Pin User")) & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this, " & CInt(PopupView) & ");'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
+                text &= "<a href='javascript:void(0)' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, LabelMgr.GetText(LabelMgr.eType.Label, "Unpin User"), LabelMgr.GetText(LabelMgr.eType.Label, "Pin User")) & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this, " & CInt(PopupView) & ");'><svg class='icon-pin'><use xlink:href='/ui/src/content/icons/icons.svg#icon-pin'></use></svg></a>"
             End If
             text &= "<span class='log_cmpt_comp'>" & C.Tag & "</span><span class='log_cmpt_name'>" & name & "</span>"
         Else
             text &= "<div class='log_cmpt_grp no_group'>"
             If count > 10 Then
-                text &= "<a href='javascript:void(0)' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, LabelMgr.GetText(LabelMgr.eType.Label, "Unpin User"), LabelMgr.GetText(LabelMgr.eType.Label, "Pin User")) & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this, " & CInt(PopupView) & ");'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
+                text &= "<a href='javascript:void(0)' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, LabelMgr.GetText(LabelMgr.eType.Label, "Unpin User"), LabelMgr.GetText(LabelMgr.eType.Label, "Pin User")) & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this, " & CInt(PopupView) & ");'><svg class='icon-pin'><use xlink:href='/ui/src/content/icons/icons.svg#icon-pin'></use></svg></a>"
             End If
             text &= "<span class='log_cmpt_name'>" & name & "</span>"
         End If
         If PopupView = False AndAlso C.MasterUserID = UserID Then
-            text &= "<a href='javascript:void(0)' class='log_cmpt_edit' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit group name") & "' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """, this);'><svg class='icon-pencil-square-o'><use xlink:href='/Content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>"
+            text &= "<a href='javascript:void(0)' class='log_cmpt_edit' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit group name") & "' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """, this);'><svg class='icon-pencil-square-o'><use xlink:href='/ui/src/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>"
         End If
         text &= "</div>" 'end log_cmpt_grp
 

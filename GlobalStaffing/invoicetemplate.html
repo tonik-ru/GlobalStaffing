@@ -1,11 +1,11 @@
 ﻿<div id="traInvoice~id~" class="tra_invoice borderRadius shadow-normal" data-id="~id~">
     <input type="hidden" id="hInvoiceID~id~" name="hInvoiceID~id~" value="~invoiceID~" />
     <input type="hidden" id="hrows~id~" name="hrows~id~" class="hrows" value="~hrows~" />
-    <span class="h4 ns" onclick="toggleActive(this, '-1', false, false)">~invoiceName~ <div class="invoiceToolbar"><a href="javascript:void(0)" class="invTlbr copyLastPaid d-none" data-tooltip="Copy Last Paid Invoice" onclick="invoiceCopyLastPaid(this)"><svg class="icon-files"><use xlink:href="/Content/icons/icons.svg#icon-files"></use></svg></a><a href="javascript:void(0)" class="invTlbr reset" data-tooltip="Reset" onclick="invoiceResetItems(this)"><svg class="icon-ccw"><use xlink:href="/Content/icons/icons.svg#icon-ccw"></use></svg></a></div> </span>
+    <span class="h4 ns" onclick="toggleActive(this, '-1', false, false)">~invoiceName~ <div class="invoiceToolbar"><a href="javascript:void(0)" class="invTlbr copyLastPaid d-none" data-tooltip="Copy Last Paid Invoice" onclick="invoiceCopyLastPaid(this)"><svg class="icon-files"><use xlink:href="/ui/src/content/icons/icons.svg#icon-files"></use></svg></a><a href="javascript:void(0)" class="invTlbr reset" data-tooltip="Reset" onclick="invoiceResetItems(this)"><svg class="icon-ccw"><use xlink:href="/ui/src/content/icons/icons.svg#icon-ccw"></use></svg></a></div> </span>
     <div class="tra_invoice_body">
         ~fields~
 
-        <a href="javascript:void(0)" onclick="transferInvoiceAddLine(this)" class="tra_invoice_fields_add"><svg class="icon-plus-1"><use xlink:href="/content/icons/icons.svg#icon-plus-1"></use></svg>Add another line item</a>
+        <a href="javascript:void(0)" onclick="transferInvoiceAddLine(this)" class="tra_invoice_fields_add"><svg class="icon-plus-1"><use xlink:href="/ui/src/content/icons/icons.svg#icon-plus-1"></use></svg>Add another line item</a>
 
         <div class="tra_memo mw100 mfn tw100 tfn">
             <textarea class="tra_invoice_desc form-control" placeholder="Memo (optional)" id="txtMemo~id~" name="txtMemo~id~">~memo~</textarea>

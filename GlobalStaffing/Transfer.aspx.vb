@@ -285,11 +285,11 @@ Public Class Transfer
             'Next
 
             'recentVendors.Append("<div class='payee_toggleWrp'>" &
-            '    "<div class='payee_srchBox animated animated-fast fadeIn'> <svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg> <input id='payeeSearch' placeholder='Search Payees' /> <a href='javascript:void(0)' onclick='payeeToggle(3)'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a> </div>" &
+            '    "<div class='payee_srchBox animated animated-fast fadeIn'> <svg class='icon-search-find'><use xlink:href='/ui/src/content/icons/icons.svg#icon-search-find'></use></svg> <input id='payeeSearch' placeholder='Search Payees' /> <a href='javascript:void(0)' onclick='payeeToggle(3)'><svg class='icon-cross-mark'><use xlink:href='/ui/src/content/icons/icons.svg#icon-cross-mark'></use></svg></a> </div>" &
             '    "<div class='payee_toggle'>" &
             '    "<a href ='javascript:void(0)' id='payeeTogAll' class='active' onclick='payeeToggle(0)'>All</a><a id='payeeTogRec' href='javascript:void(0)' onclick='payeeToggle(1)'>Recent</a>" &
             '    "</div>" &
-            '    "<a id='payeeTogSrch' class='payeeTogSrch' href='javascript:void(0)' onclick='payeeToggle(2)'><svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg></a>" &
+            '    "<a id='payeeTogSrch' class='payeeTogSrch' href='javascript:void(0)' onclick='payeeToggle(2)'><svg class='icon-search-find'><use xlink:href='/ui/src/content/icons/icons.svg#icon-search-find'></use></svg></a>" &
             '    "</div>")
 
             'recentVendors.Append("<div class='gs_addcont'>")
@@ -468,18 +468,18 @@ Public Class Transfer
         End If
         payeesHTML.Append("<span class='gs_cm_ni pb_c_paydtl'>" & hint & "</span>")
         payeesHTML.Append("<hr>")
-        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='selectProfile(" & Profile.ID & ", event)' data-tooltip='Create an Invoice' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Create an Invoice") & "</a></span>")
-        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='payeeEdit(" & Profile.ID & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Edit Payee") & "</a></span>")
-        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='removePayee(this, ""vendor" & Profile.ID & """)' data-tooltip='Remove' data-tfixed='false'><svg class='icon-trash-o'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Remove Payee") & "</a></span>")
+        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='selectProfile(" & Profile.ID & ", event)' data-tooltip='Create an Invoice' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/ui/src/content/icons/icons.svg#icon-list-alt'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Create an Invoice") & "</a></span>")
+        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='payeeEdit(" & Profile.ID & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/ui/src/content/icons/icons.svg#icon-pencil-square-o'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Edit Payee") & "</a></span>")
+        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='removePayee(this, ""vendor" & Profile.ID & """)' data-tooltip='Remove' data-tfixed='false'><svg class='icon-trash-o'><use xlink:href='/ui/src/content/icons/icons.svg#icon-trash-o'></use></svg> " & LabelMgr.GetText(LabelMgr.eType.Label, "Remove Payee") & "</a></span>")
 
         payeesHTML.Append("</div>") 'end gs_cmw
         payeesHTML.Append("</div>") 'end gsContextMenu
 
 
         payeesHTML.Append("<div class='gcBoxOptions'>")
-        payeesHTML.Append("<a href='javascript:void(0)' onclick='selectProfile(" & Profile.ID & ", event)' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Create an Invoice") & "' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg></a>")
-        payeesHTML.Append("<a href='javascript:void(0)' onclick='payeeEdit(" & Profile.ID & ")' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>")
-        payeesHTML.Append("<a href='javascript:void(0)' data-tooltip=""" & hint & """><svg class='icon-payees'><use xlink:href='/content/icons/icons.svg#icon-payees'></use></svg></a>")
+        payeesHTML.Append("<a href='javascript:void(0)' onclick='selectProfile(" & Profile.ID & ", event)' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Create an Invoice") & "' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/ui/src/content/icons/icons.svg#icon-list-alt'></use></svg></a>")
+        payeesHTML.Append("<a href='javascript:void(0)' onclick='payeeEdit(" & Profile.ID & ")' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Edit") & "' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/ui/src/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>")
+        payeesHTML.Append("<a href='javascript:void(0)' data-tooltip=""" & hint & """><svg class='icon-payees'><use xlink:href='/ui/src/content/icons/icons.svg#icon-payees'></use></svg></a>")
         payeesHTML.Append("</div>") 'end gcBoxOptions
         payeesHTML.Append("<div class='gcContent'>")
 

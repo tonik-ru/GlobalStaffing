@@ -15,11 +15,11 @@ Public Class Settings
     Protected CChtml As String
 
     Private VerifySuccess As String = "<span class='verify_check'>
-                                                <svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg>
+                                                <svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg>
                                                 <span>" & LabelMgr.GetText(LabelMgr.eType.Label, "VERIFIED") & "</span>
                                             </span>"
     Private VerifyFail As String = "<span class='verify_check'>
-                                                <svg class='icon-exclamation-triangle text-danger'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg>
+                                                <svg class='icon-exclamation-triangle text-danger'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>
                                                 <span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "NOT VERIFIED") & "</span>
                                             </span>"
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
@@ -65,7 +65,7 @@ Public Class Settings
                     If setting.ccID <> "" Then
                         CChtml = "
                             <label class='db t-6 fs90'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Credit Card") & "</label>
-                            <span class='db'><svg class='icon-card svg-18 mr-1'><use xlink:href='/Content/icons/icons.svg#icon-card'></use></svg> ***** " & setting.ccLast4 & "</span>
+                            <span class='db'><svg class='icon-card svg-18 mr-1'><use xlink:href='/ui/src/content/icons/icons.svg#icon-card'></use></svg> ***** " & setting.ccLast4 & "</span>
                             <br>
                             <label class='db t-6 fs90'>Address</label>
                             <span class='db'>" & setting.FirstName & " " & setting.LastName & "</span>
@@ -723,7 +723,7 @@ Public Class Settings
                 If R("dangerScore") IsNot DBNull.Value Then
                     score = R("dangerScore")
                     If SessionBasket.CurrentVisitor.User.SuperUser Then
-                        score &= "<span data-tooltip='" & Join(SessionBasket.CurrentVisitor.DangerMgr.DangerScoreCodes(R("dangerScoreReason").ToString), "</br>") & "'><svg class='icon-help-circled svg-16 muted  p-r ml-1 db'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></span>"
+                        score &= "<span data-tooltip='" & Join(SessionBasket.CurrentVisitor.DangerMgr.DangerScoreCodes(R("dangerScoreReason").ToString), "</br>") & "'><svg class='icon-help-circled svg-16 muted  p-r ml-1 db'><use xlink:href='/ui/src/content/icons/icons.svg#icon-help-circled'></use></svg></span>"
                     End If
                 End If
                 html.Append("<tr onclick=""gridToggleRow(this)"">
@@ -809,7 +809,7 @@ Public Class Settings
 
                 html.Append("<div class='dataCard " & invalidated & "' data-id=''>")
                 html.Append("   <div class='dc-content'>")
-                html.Append("       <div class='devices_img'><img src='/Content/icons/app/devices/" & deviceIcon & "'/> <span class='devices_n'>" & deviceName & "</span> </div>")
+                html.Append("       <div class='devices_img'><img src='/ui/src/content/icons/app/devices/" & deviceIcon & "'/> <span class='devices_n'>" & deviceName & "</span> </div>")
                 html.Append("       <div class='devices_info'>")
                 html.Append("           <div class='row'>")
                 html.Append("           <div class='col-sm-12 col-6 col-md-6'>")

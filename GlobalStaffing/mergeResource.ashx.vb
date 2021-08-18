@@ -62,10 +62,10 @@ Public Class mergeResource
                 Case ResourceType.BottomCSS
                     type = ContnetType.CSS
                     context.Response.ContentType = ContentTypes.Css
-                    subjects.Add(context.Server.MapPath("~\Content\bootstrap_low.css"))
-                    subjects.Add(context.Server.MapPath("~\Content\webapp_low.css"))
-                    subjects.Add(context.Server.MapPath("~\ContentTheme\" & Theme.ID & "\webapp_low-theme.css"))
-                    subjects.Add(context.Server.MapPath("~\Content\webapp_low.css"))
+                    'subjects.Add(context.Server.MapPath("~\Content\bootstrap_low.css"))
+                    'subjects.Add(context.Server.MapPath("~\Content\webapp_low.css"))
+                    'subjects.Add(context.Server.MapPath("~\ContentTheme\" & Theme.ID & "\webapp_low-theme.css"))
+                    'subjects.Add(context.Server.MapPath("~\Content\webapp_low.css"))
                 Case ResourceType.BottomJS
                     type = ContnetType.JS
                     context.Response.ContentType = ContentTypes.Js
@@ -77,10 +77,10 @@ Public Class mergeResource
                 Case ResourceType.TopCSS
                     type = ContnetType.CSS
                     context.Response.ContentType = ContentTypes.Css
-                    subjects.Add(context.Server.MapPath("~\Content\bootstrap.css"))
-                    subjects.Add(context.Server.MapPath("~\Content\Site.css"))
-                    subjects.Add(context.Server.MapPath("~\Content\webapp.css"))
-                    subjects.Add(context.Server.MapPath("~\ContentTheme\" & Theme.ID & "\webapp-theme.css"))
+                    'subjects.Add(context.Server.MapPath("~\Content\bootstrap.css"))
+                    'subjects.Add(context.Server.MapPath("~\Content\Site.css"))
+                    'subjects.Add(context.Server.MapPath("~\Content\webapp.css"))
+                    'subjects.Add(context.Server.MapPath("~\ContentTheme\" & Theme.ID & "\webapp-theme.css"))
 
                 Case ResourceType.TopJS
                     type = ContnetType.JS

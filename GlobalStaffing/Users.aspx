@@ -225,11 +225,11 @@
                         <div id="sw_ab" class="switch_tab_box active">
                             <div class="content_title wBtn mdn">
                                 <h4 class="t-6">Users</h4>
-                                <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow btn-lg gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Invite User</span></a>
+                                <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow btn-lg gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Invite User</span></a>
                             </div>
                             
                             <%If isMobile Then %>
-                            <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow btn-lg mb-4 fr cb"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span>Invite User</span></a>
+                            <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow btn-lg mb-4 fr cb"><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span>Invite User</span></a>
                             <% End If %>
 
                             <div Class="grid_regular borderRadius shadow-normal">

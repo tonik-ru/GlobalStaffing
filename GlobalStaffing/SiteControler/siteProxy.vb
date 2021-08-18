@@ -26,7 +26,7 @@ Public Class siteProxy
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
         htmlSearch.Append("<div class='recSearchWrp mt-4'>
-                                <span data-icon='<svg class=""icon-search-find""><use xlink:href=""/content/icons/icons.svg#icon-search-find""></use></svg>'><svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg></span>
+                                <span data-icon='<svg class=""icon-search-find""><use xlink:href=""/ui/src/content/icons/icons.svg#icon-search-find""></use></svg>'><svg class='icon-search-find'><use xlink:href='/ui/src/content/icons/icons.svg#icon-search-find'></use></svg></span>
                                 <input type='text' id='recSearch' Class='recSearch form-control' onkeyup='searchTable(""cashflowEarnings"")' onpaste='searchTable(""cashflowEarnings"")' placeholder='" & LabelMgr.GetText(LabelMgr.eType.Label, "pSearch") & "' autocomplete='off'>
                             </div>")
 
@@ -57,9 +57,9 @@ Public Class siteProxy
 
                         Select Case Val(R("status").ToString)
                             Case 0 : status = "<span class='statusBadge'>None</span>"
-                            Case 1 : status = "<span class='statusBadge'><svg class='icon-circle text-success'><use xlink:href='/content/icons/icons.svg#icon-circle'></use></svg>Good</span>"
-                            Case 2 : status = "<span class='statusBadge'><svg class='icon-circle text-warning'><use xlink:href='/content/icons/icons.svg#icon-circle'></use></svg>Warning</span>"
-                            Case 3 : status = "<span class='statusBadge'><svg class='icon-circle text-danger'><use xlink:href='/content/icons/icons.svg#icon-circle'></use></svg>Bad</span>"
+                            Case 1 : status = "<span class='statusBadge'><svg class='icon-circle text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-circle'></use></svg>Good</span>"
+                            Case 2 : status = "<span class='statusBadge'><svg class='icon-circle text-warning'><use xlink:href='/ui/src/content/icons/icons.svg#icon-circle'></use></svg>Warning</span>"
+                            Case 3 : status = "<span class='statusBadge'><svg class='icon-circle text-danger'><use xlink:href='/ui/src/content/icons/icons.svg#icon-circle'></use></svg>Bad</span>"
                         End Select
 
                         html.Append("
@@ -79,7 +79,7 @@ Public Class siteProxy
                         End If
                         html.Append("
                                     <div class='input-group mb-3 proxies_actions fl cb mt-2'>
-                                        <a href=""javascript:void(0)"" onclick=""testProxy(this, " & R("id") & ")"" class='proxies_check' data-tooltip='Test check proxy' data-icon=""<svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg></a>
+                                        <a href=""javascript:void(0)"" onclick=""testProxy(this, " & R("id") & ")"" class='proxies_check' data-tooltip='Test check proxy' data-icon=""<svg class='icon-exchange'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exchange'></use></svg>""><svg class='icon-exchange'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exchange'></use></svg></a>
                                         <input type='text' class='form-control' style='font-size:12px !important;' value='" & R("proxy").ToString & "' id='txtProxy" & R("id") & "' oninput='resetProxyTest(this)'/>
                                         <div class='input-group-append'>
                                             <input type='hidden' id='hName" & R("id") & "' value='" & R("name") & "'/>
@@ -115,7 +115,7 @@ Public Class siteProxy
                 End If
 
                 If DS IsNot Nothing Then
-                    html1.Append("<a href='javascript:void(0)' onclick='addZone(" & customerID & ","""")' class='btn btn-primary wire round fr cb mb-3'><svg class='icon-add-plus svg-14'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'></use></svg> Create New Zone</a>")
+                    html1.Append("<a href='javascript:void(0)' onclick='addZone(" & customerID & ","""")' class='btn btn-primary wire round fr cb mb-3'><svg class='icon-add-plus svg-14'><use xlink:href='/ui/src/content/icons/icons.svg#icon-add-plus'></use></svg> Create New Zone</a>")
                 End If
 
                 If DS Is Nothing OrElse DS.Tables(0).Rows.Count = 0 Then

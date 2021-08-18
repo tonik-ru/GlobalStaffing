@@ -223,8 +223,8 @@
             <%If showMobileBar Then %>
             <div id="mBar" class="mBar">
                 <div class="mBar_i">
-                    <span onclick="mBarGo('dash')" class="<%If Request.Url.AbsolutePath.ToLower = "/wallets" Then%>active<%end If%>"><svg class="icon-wallet-1"><use xlink:href="/Content/icons/icons.svg#icon-wallet-1"></use></svg></span>
-                    <span onclick="mBarGo('gc')" class="<%If Request.Url.AbsolutePath.ToLower = "/giftcards" Then%>active<%end If%>"><svg class="icon-gift-full"><use xlink:href="/Content/icons/icons.svg#icon-gift-full"></use></svg></span>
+                    <span onclick="mBarGo('dash')" class="<%If Request.Url.AbsolutePath.ToLower = "/wallets" Then%>active<%end If%>"><svg class="icon-wallet-1"><use xlink:href="/ui/src/content/icons/icons.svg#icon-wallet-1"></use></svg></span>
+                    <span onclick="mBarGo('gc')" class="<%If Request.Url.AbsolutePath.ToLower = "/giftcards" Then%>active<%end If%>"><svg class="icon-gift-full"><use xlink:href="/ui/src/content/icons/icons.svg#icon-gift-full"></use></svg></span>
                     <span onclick="mBarGo('trans')" class="df flex-hc flex-vm p-r <%If Request.Url.AbsolutePath.ToLower = "/transactions" Then%>active<%end If%>">
                         <div class="df flex-hc flex-vm p-a mBarContextMenuBtn">
                             <div class="df flex-hc flex-vm p-a">
@@ -257,15 +257,15 @@
                                             <span>Manage Accounts</span>
                                         </a>
                                     </div>
-                                    <svg class="icon-transfer-1"><use xlink:href="/Content/icons/icons.svg#icon-transfer-1"></use></svg>
+                                    <svg class="icon-transfer-1"><use xlink:href="/ui/src/content/icons/icons.svg#icon-transfer-1"></use></svg>
                                 </div>
                             </div>
                         </div>
-                        <%--<svg class="icon-transfer-1"><use xlink:href="/Content/icons/icons.svg#icon-transfer-1"></use></svg>--%>
+                        <%--<svg class="icon-transfer-1"><use xlink:href="/ui/src/content/icons/icons.svg#icon-transfer-1"></use></svg>--%>
 
                     </span>
-                    <span onclick="mBarGo('depo')" class="<%If Request.Url.AbsolutePath.ToLower = "/deposits" Then%>active<%end If%>"><svg class="icon-deposit-full"><use xlink:href="/Content/icons/icons.svg#icon-deposit-full"></use></svg></span>
-                    <span onclick="mBarGo('set')" class="<%If Request.Url.AbsolutePath.ToLower = "/settings" Then%>active<%end If%>"><svg class="icon-gear-full"><use xlink:href="/Content/icons/icons.svg#icon-gear-full"></use></svg></span>
+                    <span onclick="mBarGo('depo')" class="<%If Request.Url.AbsolutePath.ToLower = "/deposits" Then%>active<%end If%>"><svg class="icon-deposit-full"><use xlink:href="/ui/src/content/icons/icons.svg#icon-deposit-full"></use></svg></span>
+                    <span onclick="mBarGo('set')" class="<%If Request.Url.AbsolutePath.ToLower = "/settings" Then%>active<%end If%>"><svg class="icon-gear-full"><use xlink:href="/ui/src/content/icons/icons.svg#icon-gear-full"></use></svg></span>
                 </div>
             </div>
             <%End if %>
@@ -314,7 +314,7 @@
                         <%=WelcomeTextHam %>  
                         </span>
                     </div>
-                    <a href="javascript:void(0)" class="hamTgl_v2" onclick="ham()"><svg class='icon-angle-down hdr_dynamic_back r270'><use xlink:href='/Content/icons/icons.svg#icon-angle-down'></use></svg></a>
+                    <a href="javascript:void(0)" class="hamTgl_v2" onclick="ham()"><svg class='icon-angle-down hdr_dynamic_back r270'><use xlink:href='/ui/src/content/icons/icons.svg#icon-angle-down'></use></svg></a>
                 </div>
                 <div class="hamM_in">
 
@@ -501,12 +501,12 @@
 <%--                        <div class="quickAccess">
                             <span class="h5"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Quick Access") %></span>
                             <div class="qacinr">
-                                <a href="/Pay/Bill"><span><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay Bills") %></span></a>
-                                <a href="/Deposits"><span><svg class="icon-payees"><use xlink:href="/content/icons/icons.svg#icon-payees"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Deposit") %></span></a>
-                                <a href="/Pay/Withdraw"><span><svg class="icon-transfer"><use xlink:href="/content/icons/icons.svg#icon-transfer"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Withdrawal") %></span></a>
-                                <a href="/GiftCards"><span><svg class="icon-giftcards" style="transform: scale(1.4);"><use xlink:href="/content/icons/icons.svg#icon-giftcards"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Gift Cards") %></span></a>
-                                <a href="/?switchcompany=1"><span><svg class="icon-refresh"><use xlink:href="/content/icons/icons.svg#icon-refresh"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Switch Account") %></span></a>
-                                <a href="/?logoff=1"><span><svg class="icon-power-off"><use xlink:href="/content/icons/icons.svg#icon-power-off"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Logoff") %></span></a>
+                                <a href="/Pay/Bill"><span><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Pay Bills") %></span></a>
+                                <a href="/Deposits"><span><svg class="icon-payees"><use xlink:href="/ui/src/content/icons/icons.svg#icon-payees"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Deposit") %></span></a>
+                                <a href="/Pay/Withdraw"><span><svg class="icon-transfer"><use xlink:href="/ui/src/content/icons/icons.svg#icon-transfer"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Withdrawal") %></span></a>
+                                <a href="/GiftCards"><span><svg class="icon-giftcards" style="transform: scale(1.4);"><use xlink:href="/ui/src/content/icons/icons.svg#icon-giftcards"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Gift Cards") %></span></a>
+                                <a href="/?switchcompany=1"><span><svg class="icon-refresh"><use xlink:href="/ui/src/content/icons/icons.svg#icon-refresh"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Switch Account") %></span></a>
+                                <a href="/?logoff=1"><span><svg class="icon-power-off"><use xlink:href="/ui/src/content/icons/icons.svg#icon-power-off"></use></svg><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Logoff") %></span></a>
                             </div>
                         </div>--%>
 
@@ -654,15 +654,14 @@
         //}
     </script>
 
-    <link rel="stylesheet" href="/Content/animate.css" media="print" onload="this.media='all'">
+    <%--<link rel="stylesheet" href="/Content/animate.css" media="print" onload="this.media='all'">
     <noscript>
         <link rel="stylesheet" href="/Content/animate.css">
-    </noscript>
+    </noscript>--%>
 
     <asp:PlaceHolder runat="server" ID="phCSSBottom">
     </asp:PlaceHolder>
 
-    
     <script type="module" src="/ui/public/build/main.js"></script>
 
     <%If showMobileBar <> True Then %>

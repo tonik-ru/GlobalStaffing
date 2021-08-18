@@ -23,7 +23,7 @@
             <div class="container">
                 <div class="content_title wBtn">
                     <h2><%: Title %></h2>
-                    <a href="javascript:void(0)" class="btn btn-primary btn-wide tdn ddn btn-glow btn-lg" data-temporary="replace-on-load" ><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg></a>
+                    <a href="javascript:void(0)" class="btn btn-primary btn-wide tdn ddn btn-glow btn-lg" data-temporary="replace-on-load" ><svg class="icon-add-plus"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg></a>
                 </div>
                 <div class="switch_tabs w100">
                     <a class="switch_tab" data-id="sw_depositw" data-switchrun="assignActionBtn()">Wallet Deposit</a>
@@ -86,7 +86,7 @@
                         </div>
 
                         <div class="missingDataMessage miss_coinbase <%=If(coinbaseAPI <> "", "d-none", "") %>" id="missingCoinbaseAccMsg">
-                            <img src="/Content/images/modules/missingDataGeneral@2x.png" width="72.5" alt="Missing Payees" />
+                            <img src="/ui/src/content/images/modules/missingDataGeneral@2x.png" width="72.5" alt="Missing Payees" />
                             <span class="messageTitle">Add Your First Coinbase account.</span>
                             <span class="messageText">Please add a Coinbase account in order to make a deposit.</span>
                             <a href="javascript:void(0)" onclick="bridgeNewAccount()" class="btn btn-primary AlignCenter round btn-glow btn-lg">Add Account</a>
@@ -169,7 +169,7 @@
                 if (oBtn) {
                     oBtn.parentNode.removeChild(oBtn);
                 }
-                actionBtn = '<a href="javascript:void(0)" id="btnDepositMain" onclick="requestWyreDep();" data-title="' + langdict.gl_reqWyreDeposit + '" class="btn btn-primary btn-wide btn-glow btn-lg"><svg class="icon-add-plus ddn tdn"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">' + langdict.gl_reqWyreDeposit + '</span></a>';
+                actionBtn = '<a href="javascript:void(0)" id="btnDepositMain" onclick="requestWyreDep();" data-title="' + langdict.gl_reqWyreDeposit + '" class="btn btn-primary btn-wide btn-glow btn-lg"><svg class="icon-add-plus ddn tdn"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">' + langdict.gl_reqWyreDeposit + '</span></a>';
                 ttl.insertAdjacentHTML('beforeend', actionBtn);
                 //ttl.querySelector("h2").innerHTML = langdict.gl_ManageAccounts;
             }

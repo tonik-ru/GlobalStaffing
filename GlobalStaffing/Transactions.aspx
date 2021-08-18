@@ -185,7 +185,7 @@
                             </div>
                         </div>
                         <% if isMobile Then%>
-                        <a href="javascript:void(0)" class="btn round btn-sm btn-default AlignCenter s__2 trans_toggleAdvFilters mb-3 mt-1" onclick="toggleActive(this, 'trans_advtfilters1')"> <svg class='icon-plus svg-20'><use xlink:href='/Content/icons/icons.svg#icon-plus'></use></svg> Advanced Filters</a>
+                        <a href="javascript:void(0)" class="btn round btn-sm btn-default AlignCenter s__2 trans_toggleAdvFilters mb-3 mt-1" onclick="toggleActive(this, 'trans_advtfilters1')"> <svg class='icon-plus svg-20'><use xlink:href='/ui/src/content/icons/icons.svg#icon-plus'></use></svg> Advanced Filters</a>
                         <%End if %>
 
                         <button type="button" value="Search" onclick="search(2);" class="btn btn-primary btn-wide btn-lg btn-glow trans_acBtn mw100"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Search") %></button>

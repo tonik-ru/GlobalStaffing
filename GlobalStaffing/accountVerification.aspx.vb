@@ -19,11 +19,11 @@ Public Class accountVerification
     End Enum
 
     Const VerifySuccess As String = "<span class='verify_check'>
-                                                <svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg>
+                                                <svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg>
                                                 <span>VERIFIED</span>
                                             </span>"
     Const VerifyFail As String = "<span class='verify_check'>
-                                                <svg class='icon-exclamation-triangle text-danger'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg>
+                                                <svg class='icon-exclamation-triangle text-danger'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>
                                                 <span class='mdn'>NOT VERIFIED</span>
                                             </span>"
 

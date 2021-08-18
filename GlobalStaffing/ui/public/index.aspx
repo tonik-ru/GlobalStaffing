@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset='utf-8'>
+	<meta name='viewport' content='width=device-width,initial-scale=1'>
+	<title>BBA Components</title>
+
+	<link rel='icon' type='image/png' href='/favicon.png'>
+
+	<link rel='stylesheet' href='/global.css'>
+	<link rel='stylesheet' href='/build/bundle.css'>
+
+	<script defer type="module" src='/build/main.js'></script>
+</head>
+
+<body>
+	<!--<bba-giftcards></bba-giftcards>-->
+	<div id="bbaSvelte-GiftCards" name="Nejc"></div>
+
+	<bba-giftcards></bba-giftcards>
+	<hr>
+	<div id="bbaSvelte-Test" bubble="Big" sugar="good"></div>
+
+</body>
+</html>
