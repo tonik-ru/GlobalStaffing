@@ -252,6 +252,7 @@ Public Class EthBase
             Return Await PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, tryCount - 1)
         End If
 
+
         If throwEx IsNot Nothing Then Throw throwEx
         Return Nothing
     End Function
