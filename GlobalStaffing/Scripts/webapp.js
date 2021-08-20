@@ -4964,15 +4964,16 @@ var transfersCalculate = {
                         // -100 indicates DUSTING. Only in this case we fill hprefill field to let server know it's a 100% dust, otherwise keep blank and it uses amount box
                         if (passAmount == "-100") {
                             el_hPrefill.value = "100";
-                        } else {
-                            el_hPrefill.value = "";
                         }
+                        //else {
+                        //    el_hPrefill.value = "";
+                        //}
                     }
 
                     $.ajax({
                         type: "POST",
                         url: "/api/Site/walletCalcTransferAmount",
-                        data: "cboCurrency=" + cboCV + "&cboFrom=" + fIDV + "&cboTo=" + aToID + "&hProfileID=" + hprofID,
+                        data: "cboCurrency=" + cboCV + "&cboFrom=" + fIDV + "&cboTo=" + aToID + "&hProfileID=" + hprofID + "&hPrefill=" + passAmount ,
                         success: function (data) {
                             let dMax = data["maxCoinCurrency"] || "";
                             let dLength = el_cboCurrency.getAttribute("data-decimals") || 8;
