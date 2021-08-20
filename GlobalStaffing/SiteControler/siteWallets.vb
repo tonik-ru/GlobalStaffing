@@ -735,7 +735,7 @@ Public Class siteWallets
             Dim balance As Decimal = item.availableCoin
             Dim usdcBalanceReserved As Decimal = 0
             Dim balanceReserved As Decimal = 0
-            If WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC" Then
+            If amount > 0 AndAlso (WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC") Then
                 Dim networkFee As Decimal
                 If CoinFrom.isBtcBlockchain Then
                     Dim key = WalletFrom.PrivateKey
