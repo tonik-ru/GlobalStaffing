@@ -351,7 +351,7 @@ Public Class SiteMaster
             If SessionBasket.IsLocalAccess Then
                 cacheVersion = "?v=" & rndNum
             Else
-                cacheVersion = "?v=121111"
+                cacheVersion = "?v=121112"
             End If
 
             'top
@@ -411,6 +411,8 @@ Public Class SiteMaster
             phCSSBottom.Controls.Add(New LiteralControl(Theme.SettingValue("footer")))
 
             Dim C As New HttpCookie("dictDate")
+            C.HttpOnly = False
+
             C.Path += ";SameSite=Strict"
             C.Value = LabelMgr.DictionaryDate
             C.Expires = Now.AddDays(7)
