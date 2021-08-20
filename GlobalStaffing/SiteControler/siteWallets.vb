@@ -553,6 +553,7 @@ Public Class siteWallets
             Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
             Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
             Dim amount As Decimal = Val(ReqParams("txtAmount"))
+            Dim hPrefill As Integer = Val(ReqParams("hPrefill"))
             Dim WalletFrom As Account
             Dim WalletTo As Account = Nothing
             If ReqParams("cboTo") <> "" Then 'coming from tranfer funds
@@ -667,37 +668,37 @@ Public Class siteWallets
             ElseIf Direction = eTransferDirection.Sending Then
                 output.Add("fromAmountFiat", fiatAmount)
                 If CoinFrom.CoinCode = CoinCurrency.CoinCode Then
-                    Dim prefill As Integer = Val(ReqParams("hPrefill"))
-                    If prefill > 0 Then
-                        If allReceivingFee = False Then
-                            If WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC" Then
-                                Dim maxGasSpeed As String
-                                Select Case Val(ReqParams("cboSpeed"))
-                                    Case eTransferSpeed.Safe : maxGasSpeed = "safeLow"
-                                    Case eTransferSpeed.Normal : maxGasSpeed = "average"
-                                    Case eTransferSpeed.Fast : maxGasSpeed = "fast"
-                                    Case eTransferSpeed.Urgent : maxGasSpeed = "fastest"
-                                    Case eTransferSpeed.Immediate : maxGasSpeed = "fastest"
-                                    Case Else : maxGasSpeed = Nothing
-                                End Select
-                                Dim vault As New VaultClient.DataManager(Nothing) With {
-                                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+                    'Dim prefill As Integer = hPrefill
+                    'If prefill > 0 Then
+                    '    If allReceivingFee = False Then
+                    '        If WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC" Then
+                    '            Dim maxGasSpeed As String
+                    '            Select Case Val(ReqParams("cboSpeed"))
+                    '                Case eTransferSpeed.Safe : maxGasSpeed = "safeLow"
+                    '                Case eTransferSpeed.Normal : maxGasSpeed = "average"
+                    '                Case eTransferSpeed.Fast : maxGasSpeed = "fast"
+                    '                Case eTransferSpeed.Urgent : maxGasSpeed = "fastest"
+                    '                Case eTransferSpeed.Immediate : maxGasSpeed = "fastest"
+                    '                Case Else : maxGasSpeed = Nothing
+                    '            End Select
+                    '            Dim vault As New VaultClient.DataManager(Nothing) With {
+                    '                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    '                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    '                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-                                Dim privateKey = vault.GetString(0, New VaultClient.StorageKey(WalletFrom.PrivateKeyID))
+                    '            Dim privateKey = vault.GetString(0, New VaultClient.StorageKey(WalletFrom.PrivateKeyID))
 
-                                Dim Coin = SessionBasket.Visitor.ActiveCustomer.Coin(WalletFrom.CoinCode, WalletFrom.Network)
-                                Dim gas = CDec(GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(privateKey, WalletTo.Address, Coin, amount * CDec(Math.Pow(10, Coin.Decimals)), maxGasSpeed).GetAwaiter.GetResult)
-                                If Coin.isBtcBlockchain Then
-                                    amount -= gas * 1.1 / CDec(Math.Pow(10, Coin.Decimals))
-                                ElseIf Coin.isEthBlockchain Then
-                                    Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
-                                    amount -= gas * gasPrice / Math.Pow(10, Coin.Decimals)
-                                End If
-                            End If
-                        End If
-                    End If
+                    '            Dim Coin = SessionBasket.Visitor.ActiveCustomer.Coin(WalletFrom.CoinCode, WalletFrom.Network)
+                    '            Dim gas = CDec(GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(privateKey, WalletTo.Address, Coin, amount * CDec(Math.Pow(10, Coin.Decimals)), maxGasSpeed).GetAwaiter.GetResult)
+                    '            If Coin.isBtcBlockchain Then
+                    '                amount -= gas * 1.1 / CDec(Math.Pow(10, Coin.Decimals))
+                    '            ElseIf Coin.isEthBlockchain Then
+                    '                Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
+                    '                amount -= gas * gasPrice / Math.Pow(10, Coin.Decimals)
+                    '            End If
+                    '        End If
+                    '    End If
+                    'End If
                     output.Add("fromAmount", amount)
                 Else
                     output.Add("fromAmount", Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fees.FiatSendingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits))
@@ -735,7 +736,7 @@ Public Class siteWallets
             Dim balance As Decimal = item.availableCoin
             Dim usdcBalanceReserved As Decimal = 0
             Dim balanceReserved As Decimal = 0
-            If amount > 0 AndAlso (WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC") Then
+            If hPrefill > 0 AndAlso (WalletFrom.CoinCode = "ETH" OrElse WalletFrom.CoinCode = "BTC") Then
                 Dim networkFee As Decimal
                 If CoinFrom.isBtcBlockchain Then
                     Dim key = WalletFrom.PrivateKey

@@ -895,7 +895,7 @@ Public Class SessionBasket
                                                         }
                     End Using
 
-                    If W IsNot Nothing AndAlso Item.availableCoin > 0 AndAlso Item.availableFiat = 0 Then
+                    If W IsNot Nothing AndAlso Item.availableCoin > 0 AndAlso Item.CoinCode <> Customer.coinCode Then
                         Item.availableFiat = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(Item.CoinCode, Customer.fiatCode, Item.availableCoin)).GetAwaiter.GetResult())
                     End If
                     cache.Insert(key, Item, New CreatePolicy(3, True), True, False)
