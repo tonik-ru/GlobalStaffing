@@ -152,10 +152,14 @@ Public Class Bitcoin
         Dim key As New BitcoinSecret(privateKey)
         If String.IsNullOrEmpty(feeRate) Then
             feeRate = "averageBTC"
-        ElseIf feeRate.ToLower.EndsWith("btc") = False Then
+        ElseIf feeRate.ToLower.StartsWith("special") = False AndAlso feeRate.ToLower.EndsWith("btc") = False Then
             feeRate &= "BTC"
         End If
-        Dim Coins = (Await GetUtxoList(key.GetAddress(ScriptPubKeyType.Legacy).ToString, amount, feeRate).ConfigureAwait(False)).ToList
+        Dim tempAmount As Decimal = amount
+        If fee IsNot Nothing Then
+            tempAmount += CDec(fee.Value * 2)
+        End If
+        Dim Coins = (Await GetUtxoList(key.GetAddress(ScriptPubKeyType.Legacy).ToString, tempAmount, feeRate).ConfigureAwait(False)).ToList
         Dim AvailableAmount = Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.Satoshi))
         If AvailableAmount < amount Then
             Dim neededAmount = (amount + _RecommendedFeeRate(feeRate) * 226) / Math.Pow(10, coin.Decimals)
@@ -180,10 +184,18 @@ Public Class Bitcoin
             'If Missing <= _RecommendedFeeRate(feeRate) * 226 Then
             builder = Network.Main.CreateTransactionBuilder()
             Try
-                t = builder.AddCoins(Coins).AddKeys(key) _
-                    .SetChange(BitcoinAddress.Create(toAddress, Network.Main)) _
-                    .SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
-                    .BuildTransaction(True)
+                If fee Is Nothing Then
+                    t = builder.AddCoins(Coins).AddKeys(key) _
+                        .SetChange(BitcoinAddress.Create(toAddress, Network.Main)) _
+                        .SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
+                        .BuildTransaction(True)
+                Else
+                    Throw New Exception("Not enough funds to send full transaction + fee. Available amount: " & Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString())
+                    't = builder.AddCoins(Coins).AddKeys(key) _
+                    '    .SetChange(BitcoinAddress.Create(toAddress, Network.Main)) _
+                    '    .SendFees(New Money(fee.ToUlong - CULng(DirectCast(ex.Missing, NBitcoin.Money).Satoshi))) _
+                    '    .BuildTransaction(True)
+                End If
             Catch ex2 As NBitcoin.NotEnoughFundsException
                 Throw New Exception("Not enough funds to send full transaction + fee. Available amount: " & Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString())
             Catch expt As Exception

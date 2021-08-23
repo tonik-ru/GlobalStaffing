@@ -365,6 +365,9 @@ Public Class PendingTransactionHandler
 
                 If String.IsNullOrEmpty(te.RawTx) Then
                     te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing)).ConfigureAwait(False)
+                    If te.LastError IsNot Nothing Then
+                        Return te
+                    End If
                     If amount <> te.Amount Then
                         Throw New Exception("SendAsync - Amount: " & amount & " is not equal " & te.Amount)
                     End If
@@ -657,6 +660,7 @@ Public Class PendingTransactionHandler
 
                         Dim gasSpeed As String = Nothing
                         Dim gasAmount As BigInteger = Nothing
+                        Dim originalFromAmount As Decimal = T.fromAmount
 
                         If amount < 0 AndAlso (Wfrom.typeID = eAccountType.IncomeWallet OrElse Wfrom.typeID = eAccountType.StorageWallet OrElse Wfrom.typeID = eAccountType.InterestWalet) Then
                             Dim balance As Decimal
@@ -673,19 +677,7 @@ Public Class PendingTransactionHandler
                             End If
                             If balance > 0 Then
                                 If amount = -100 AndAlso (fromCoin.CoinCode.ToLower = "eth" OrElse fromCoin.isBtcBlockchain) Then
-                                    Dim maxGasSpeed As String
-                                    Select Case T.transactionSpeed
-                                        Case eTransferSpeed.Safe
-                                            maxGasSpeed = "safeLow"
-                                        Case eTransferSpeed.Normal
-                                            maxGasSpeed = "average"
-                                        Case eTransferSpeed.Fast
-                                            maxGasSpeed = "fast"
-                                        Case eTransferSpeed.Urgent, eTransferSpeed.Immediate
-                                            maxGasSpeed = "fastest"
-                                        Case Else
-                                            maxGasSpeed = Nothing
-                                    End Select
+                                    Dim maxGasSpeed As String = "fastest"
                                     Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, Wto.address, fromCoin, balance * CDec(Math.Pow(10, fromCoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
                                     If fromCoin.isBtcBlockchain Then
                                         balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
@@ -903,39 +895,43 @@ Public Class PendingTransactionHandler
                             (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None) OrElse
                             Wfrom.typeID <> eAccountType.IncomeWallet) Then
 
-                            If gasAmount > 0 Then
-                                Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
-                                                                                               Return String.Compare(x.fromWallet, T.fromAddress, True) = 0 AndAlso
-                                                                      String.Compare(x.toWallet, T.toAddress, True) = 0 AndAlso
-                                                                      x.intermediateID = 0 AndAlso
-                                                                      x.reserveID = 0 AndAlso
-                                                                      x.investID = 0 AndAlso
-                                                                      (x.isGas = False OrElse x.fromAmount = amount)
-                                                                                           End Function)
+                            If originalFromAmount <> -100 AndAlso fromCoin.CoinCode.ToLower <> "eth" AndAlso Not fromCoin.isBtcBlockchain Then 'step6 will recalculate again
+                                If gasAmount > 0 Then
+                                    Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
+                                                                                                   Return String.Compare(x.fromWallet, T.fromAddress, True) = 0 AndAlso
+                                                                          String.Compare(x.toWallet, T.toAddress, True) = 0 AndAlso
+                                                                          x.intermediateID = 0 AndAlso
+                                                                          x.reserveID = 0 AndAlso
+                                                                          x.investID = 0 AndAlso
+                                                                          (x.isGas = False OrElse x.fromAmount = amount)
+                                                                                               End Function)
 
-                                Dim pDetail As New List(Of SqlParameter)
-                                If detail IsNot Nothing Then
-                                    pDetail.Add(New SqlParameter("@id", detail.id))
+                                    Dim pDetail As New List(Of SqlParameter)
+                                    If detail IsNot Nothing Then
+                                        pDetail.Add(New SqlParameter("@id", detail.id))
+                                    End If
+                                    pDetail.Add(New SqlParameter("@transactionID", T.id))
+                                    pDetail.Add(New SqlParameter("@rawTx", ""))
+                                    pDetail.Add(New SqlParameter("@fromWallet", T.fromAddress))
+                                    pDetail.Add(New SqlParameter("@toWallet", T.toAddress)) ' TODO посмотреть чтобы toWallet был записан для binance на 6 шаге
+                                    pDetail.Add(New SqlParameter("@fromCoinCode", T.fromCoinCode))
+                                    pDetail.Add(New SqlParameter("@fromAmount", amount * CDec(Math.Pow(10, fromCoin.Decimals))))
+                                    pDetail.Add(New SqlParameter("@gasLimit", CDec(gasAmount)))
+                                    pDetail.Add(New SqlParameter("@gasPrice", CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed))))
+                                    pDetail.Add(New SqlParameter("@nonce", 0))
+                                    pDetail.Add(New SqlParameter("@isGas", 0))
+                                    pDetail.Add(New SqlParameter("@pkID", PrivateKeyID))
+                                    pDetail.Add(New SqlParameter("@skID", SignerKeyID))
+                                    pDetail.Add(New SqlParameter("@groupID", "fundbinance"))
+                                    Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
                                 End If
-                                pDetail.Add(New SqlParameter("@transactionID", T.id))
-                                pDetail.Add(New SqlParameter("@rawTx", ""))
-                                pDetail.Add(New SqlParameter("@fromWallet", T.fromAddress))
-                                pDetail.Add(New SqlParameter("@toWallet", T.toAddress)) ' TODO посмотреть чтобы toWallet был записан для binance на 6 шаге
-                                pDetail.Add(New SqlParameter("@fromCoinCode", T.fromCoinCode))
-                                pDetail.Add(New SqlParameter("@fromAmount", amount * CDec(Math.Pow(10, fromCoin.Decimals))))
-                                pDetail.Add(New SqlParameter("@gasLimit", CDec(gasAmount)))
-                                pDetail.Add(New SqlParameter("@gasPrice", CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed))))
-                                pDetail.Add(New SqlParameter("@nonce", 0))
-                                pDetail.Add(New SqlParameter("@isGas", 0))
-                                pDetail.Add(New SqlParameter("@pkID", PrivateKeyID))
-                                pDetail.Add(New SqlParameter("@skID", SignerKeyID))
-                                pDetail.Add(New SqlParameter("@groupID", "fundbinance"))
-                                Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
                             End If
 
                             newConfirmStatus = eTransactionStatus.Step6
-                            pList.Add(New SqlParameter("@fromAmount", amount))
-                            pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+                            If originalFromAmount <> -100 AndAlso fromCoin.CoinCode.ToLower <> "eth" AndAlso Not fromCoin.isBtcBlockchain Then 'step6 will recalculate again
+                                pList.Add(New SqlParameter("@fromAmount", amount))
+                                pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+                            End If
                             pList.Add(New SqlParameter("@toAmount", T.toAmount))
                             pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
 
@@ -1971,9 +1967,53 @@ Public Class PendingTransactionHandler
                         'Else
                         '    rsrvamnt = txList.Where(Function(x) x.toWallet = If(T.fromCoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet) AndAlso x.coinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.confirmStatus = eTransactionStatus.Complete).Sum(Function(x) x.amount)
                         'End If
-                        Dim fromAmount = T.fromAmount + rsrvamnt
                         Dim code = If(Not String.IsNullOrEmpty(wFrom.bbCoinCode), wFrom.bbCoinCode, T.fromCoinCode)
                         Dim fromCoin As CryptoCoin = Coins.FindCoin(code, If(Not String.IsNullOrEmpty(wFrom.bbCoinCode), "BB", wFrom.network))
+                        Dim originalFromAmount As Decimal = T.fromAmount
+
+                        If T.fromAmount = -100 AndAlso (fromCoin.CoinCode.ToLower = "eth" OrElse fromCoin.isBtcBlockchain) Then
+                            Dim balance = CDec(Await GetBalanceAsync(wFrom.address, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
+                            Dim maxGasSpeed As String = "fastest"
+                            Dim gasSpeed As String = Nothing
+                            Dim gasAmount As BigInteger = Nothing
+                            Dim gasPrice As BigInteger = 0
+                            Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(wFrom.PrivateKey, wTo.address, fromCoin, balance * CDec(Math.Pow(10, fromCoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
+                            If fromCoin.isBtcBlockchain Then
+                                balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
+                                gasAmount = gas
+                            ElseIf fromCoin.isEthBlockchain Then
+                                gasPrice = GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed)
+                                balance -= 2 * gas * CDec(gasPrice) / Math.Pow(10, fromCoin.Decimals)
+                                gasSpeed = "Special" & T.id.ToString()
+                                GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
+                                gasAmount = gas
+                            End If
+
+                            T.fromAmount = balance * T.fromAmount / -100D
+                            T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
+
+                            If gasAmount > 0 Then
+                                Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
+                                                                                               Return String.Compare(x.fromWallet, T.fromAddress, True) = 0 AndAlso
+                                                                          String.Compare(x.toWallet, T.toAddress, True) = 0 AndAlso
+                                                                          x.intermediateID = 0 AndAlso
+                                                                          x.reserveID = 0 AndAlso
+                                                                          x.investID = 0 AndAlso
+                                                                          (x.isGas = False OrElse x.fromAmount = T.fromAmount * CDec(Math.Pow(10, fromCoin.Decimals)))
+                                                                                           End Function)
+                                If detail Is Nothing Then
+                                    detail = New TransactionDetail With {.fromAmount = T.fromAmount * CDec(Math.Pow(10, fromCoin.Decimals)),
+                                                                          .fromWallet = T.fromAddress,
+                                                                          .gasLimit = gasAmount,
+                                                                          .gasPrice = gasPrice,
+                                                                          .toWallet = T.toAddress}
+                                    T.Details.Add(detail)
+                                End If
+                            End If
+                        End If
+
+
+                        Dim fromAmount = T.fromAmount + rsrvamnt
                         Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress).ConfigureAwait(False)
                         code = If(wal IsNot Nothing AndAlso Coins.Exists(Function(x) x.CoinCode.ToLower = wal.BBcoinCode), wal.BBcoinCode, T.toCoinCode)
                         Dim toCoin As CryptoCoin = Coins.FindCoin(code, If(wal IsNot Nothing AndAlso Coins.Exists(Function(x) x.CoinCode.ToLower = wal.BBcoinCode), "BB", T.Network))
@@ -2398,7 +2438,7 @@ Public Class PendingTransactionHandler
                                                                       x.intermediateID = 0 AndAlso
                                                                       x.reserveID = 0 AndAlso
                                                                       x.investID = 0 AndAlso
-                                                                      (x.isGas = False OrElse x.fromAmount = fromAmount)
+                                                                      (x.isGas = False OrElse x.fromAmount = fromAmount * CDec(Math.Pow(10, fromCoin.Decimals)))
                                                                                                    End Function)
                                         Dim gasLimit As BigInteger = Nothing
                                         Dim gasSpeed As String = Nothing
@@ -2436,6 +2476,10 @@ Public Class PendingTransactionHandler
                                         Else
                                             newConfirmStatus = eTransactionStatus.Step7
                                             pList.Add(New SqlParameter("@txID", te.TxID))
+                                            If originalFromAmount = -100 Then
+                                                pList.Add(New SqlParameter("@fromAmount", fromAmount))
+                                                pList.Add(New SqlParameter("@fromAmountFiat", Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromWallet.coin.CoinCode, FiatCode, fromAmount).ConfigureAwait(False), 2)))
+                                            End If
                                         End If
                                     End If
                                 Else

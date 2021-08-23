@@ -178,9 +178,9 @@ Public Class IncomingTransactionHandler
                     Dim newID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("id"))
                     Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
 
-                    If oldID = newID OrElse newID = 0 Then
-                        Logger.Log("Incoming", "customerID: " & CustomerID & " / txID:" & T.TxID & " / newID:" & newID & " incoming transaction skipped - " & DB.ConvertToString("spInsertIncomingTransaction", pList.ToArray()))
-                    End If
+                    'If oldID = newID OrElse newID = 0 Then
+                    '    Logger.Log("Incoming", "customerID: " & CustomerID & " / txID:" & T.TxID & " / newID:" & newID & " incoming transaction skipped - " & DB.ConvertToString("spInsertIncomingTransaction", pList.ToArray()))
+                    'End If
 
                     Dim toWallet = Wallets.FirstOrDefault(Function(x) If(bbCoin IsNot Nothing, x.bbAddress.ToLower, x.address.ToLower) = T.To.ToLower AndAlso If(bbCoin IsNot Nothing, x.bbCoinCode, x.CoinCode).ToLower = T.Coin.CoinCode.ToLower)
                     If oldID = -1 AndAlso Not String.IsNullOrEmpty(toWallet?.bbAddress) AndAlso bbCoin Is Nothing Then

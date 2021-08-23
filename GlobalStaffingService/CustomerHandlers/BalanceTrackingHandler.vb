@@ -256,7 +256,9 @@ Public Class BalanceTrackingHandler
                             End If
                         Next
 
-                        Notifications.SendCardChargeNotification(ThemeURL, CustomerID, goodList.Last.Merchant.Name, FormatCurrency(goodList.Last.Amount * -1))
+                        If goodList.Count > 0 Then
+                            Notifications.SendCardChargeNotification(ThemeURL, CustomerID, goodList.First.Merchant.Name, FormatCurrency(goodList.First.Amount * -1))
+                        End If
                     End If
                 End If
 
