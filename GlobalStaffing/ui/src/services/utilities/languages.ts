@@ -1,19 +1,27 @@
 import fetch from '../utilities/fetch';
 
 class TranslationService {
-    private cacheSet: boolean = false;
-    async initLoad(){
+    async initLoad(pull){
         // const delay = ms => new Promise(res => setTimeout(res, ms));
         // await delay(1000);
-        let dictLabel = window["dictLabel"] ? window["dictLabel"] : "";
+        let dictLabel = typeof window["dictLabel"] != "undefined" && window["dictLabel"] != "" ? window["dictLabel"] : "";
         if (dictLabel == "") {
-            fetch.POST("/api/Site/getDictionary", {})
-            .then(response => response.json())
-            .then(json => {
-                window["dictLabel"] = json["1"];
-                window["dictHelp"] = json["2"];
-                window["dictError"] = json["3"];
-            });
+            if (pull) {
+                fetch.POST("/api/Site/getDictionary", {})
+                .then(response => response.json())
+                .then(json => {
+                    window["dictLabel"] = json["1"];
+                    window["dictHelp"] = json["2"];
+                    window["dictError"] = json["3"];
+                    localStorage.setItem("dictLabel", JSON.stringify(json["1"]));
+                    localStorage.setItem("dictHelp",  JSON.stringify(json["2"]));
+                    localStorage.setItem("dictError",  JSON.stringify(json["3"]));
+                });
+            } else {
+                window["dictLabel"] = JSON.parse(localStorage.getItem("dictLabel"));
+                window["dictHelp"] = JSON.parse(localStorage.getItem("dictHelp"));
+                window["dictError"] = JSON.parse(localStorage.getItem("dictError"));
+            }
             // let storedDictLabel = localStorage.getItem("dictLabel");
             // if (storedDictLabel == null) {
             // } else {
@@ -30,7 +38,7 @@ class TranslationService {
     GetLabel(key) {
         let dictLabel = window["dictLabel"] ? window["dictLabel"] : "";
         if(typeof dictLabel == "object" && typeof dictLabel[key] != "undefined"){
-            console.log("from window variable: " + window["dictLabel"][key])
+            //console.log("from window variable: " + window["dictLabel"][key])
             return dictLabel[key];
         } else {
             return ".";
@@ -50,8 +58,8 @@ class TranslationService {
         }
     }
 
-    async LoadLanguage() {
-        await this.initLoad();
+    async LoadLanguage(pull) {
+        await this.initLoad(pull);
     }
 
 }

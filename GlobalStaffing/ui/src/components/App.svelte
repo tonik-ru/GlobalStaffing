@@ -6,12 +6,23 @@
     let LoadComponent : any;
     let passProps = $$props;
     let firstLoad = passProps.firstLoad ? passProps.firstLoad : false;
+    let dictDate = passProps.dictDate ? passProps.dictDate : "";
+    let storedDictDate = passProps.storedDictDate ? passProps.storedDictDate : "";
 
     onMount(async () => {
+        console.log("Svelte Components Init")
         if (firstLoad) {
-            // download languages only on first load (page refresh will trigger first load again)
-            // add logic to prevent unnecessary api calls // maybe language version from server in a cached fetch?
-            await _.LoadLanguage();
+            if ((dictDate != "" && storedDictDate != "") && (dictDate == storedDictDate)) {
+                    console.log("dates match")
+                    await _.LoadLanguage(false);
+            } else {
+                let nDate = dictDate != "" ? dictDate : "1";
+                localStorage.setItem("dictDate", nDate);
+                console.log("downloading dictionary");
+                // download languages only on first load (page refresh will trigger first load again)
+                // add logic to prevent unnecessary api calls // maybe language version from server in a cached fetch?
+                await _.LoadLanguage(true);
+            }
         }
         // const delay = ms => new Promise(res => setTimeout(res, ms));
         // await delay(3000);

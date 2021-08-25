@@ -1,5 +1,5 @@
 ﻿head.load({ hammer: "/Scripts/hammer.min.js" }, function () {
-
+    
     if (!body.classList.contains("altStyle")) {
         function isIos() {
             const userAgent = window.navigator.userAgent.toLowerCase();

@@ -7,6 +7,8 @@
 
 	<link rel='icon' type='image/png' href='/favicon.png'>
 
+	<link rel='stylesheet' href='../src/css/webapp.css'>
+
 	<link rel='stylesheet' href='/global.css'>
 	<link rel='stylesheet' href='/build/bundle.css'>
 
@@ -20,6 +22,8 @@
 	<bba-giftcards></bba-giftcards>
 	<hr>
 	<div id="bbaSvelte-Test" bubble="Big" sugar="good"></div>
+
+	<link rel='stylesheet' href='../src/css/webapp_low.css'>
 
 </body>
 </html>

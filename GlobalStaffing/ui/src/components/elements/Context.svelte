@@ -1,0 +1,62 @@
+<!--
+    BBA Context Menu (left mouse click and tap)
+    Developer: Nejc Fleimisch Bezlaj
+    Example of use:
+        <Context items={[
+            {name: "Edit", value: "1", click: () => functionName(optionalArg) },
+            {name: "Remove", value: "0" }
+            ]}>
+        </Context>
+-->
+
+<script lang="ts">
+    import { fade } from 'svelte/transition';
+    import {cubicInOut} from 'svelte/easing';
+    
+    /* Element options */
+    export let items = [];
+    export let keepOpen = false; // if true it will keep context menu open when item is clicked
+    export let className : string = "";
+    /* End element options */
+
+    export const text : string = "";
+	export const value : string|number = "";
+    export const click : object = {};
+
+    export let ref = null; /** Obtain a reference to the button HTML element */
+    export let open = false;
+
+    $: if (open) {
+        document.addEventListener('click', documentClick, true);
+    } else {
+        document.removeEventListener('click', documentClick, true);
+    }
+
+    
+    /* document event to detect clicks outside element, will close context menu */
+    const documentClick = event => {
+        if (
+            (event.target && ref) &&
+            (ref != event.target && !event.target.closest(".gsContextMenu")) ||
+            (event.target.classList.contains("gs_cm_item") && !keepOpen || event.target.closest(".gs_cm_item") && !keepOpen)
+        ){
+            open = false;
+        }
+    }
+
+</script>
+
+<div
+    bind:this="{ref}"
+    class="gsContextMenu{className != "" ? " " + className : ""}"
+    class:active="{open}"
+    on:click|self="{({ target }) => {open = ref.contains(target) ? !open : false;}}"
+    >
+    {#if open}
+    <div class="gs_cmw" transition:fade="{{duration:250, easing:cubicInOut}}">
+        {#each items as item}
+            <span class="gs_cm_item" value="{item.value}" on:click="{item.click || undefined}">{item.text}</span>
+        {/each}
+    </div>
+    {/if}
+</div>

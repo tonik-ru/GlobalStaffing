@@ -11,8 +11,8 @@ let exportApps = [];
 let app : any;
 let componentName : any;
 let firstLoad = true;
-let dictionaryVersion = typeof getCookie("dictVersion") != "undefined" && getCookie("dictVersion") != "" ? getCookie("dictVersion") : "";
-
+let dictDate : string = typeof getCookie("dictDate") != "undefined" && getCookie("dictDate") != "" ? new Date(getCookie("dictDate")).getTime().toString() : "";
+let storedDictDate : string = localStorage.getItem("dictDate") != null ? localStorage.getItem("dictDate") : "";
 
 findIncluded.forEach(function(component){
 	componentName = component.id.replace("bbaSvelte-", "");
@@ -29,7 +29,9 @@ findIncluded.forEach(function(component){
 		}
 	}
 	dict["component"] = componentName;
-	dict["firstLoad"] = firstLoad
+	dict["firstLoad"] = firstLoad;
+	dict["dictDate"] = dictDate;
+	dict["storedDictDate"] = storedDictDate;
 	app = new App({
 		target: component,
 		props: {...dict},

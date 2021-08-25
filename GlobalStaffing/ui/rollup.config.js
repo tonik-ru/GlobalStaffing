@@ -1,7 +1,7 @@
 import svelte from 'rollup-plugin-svelte';
 import commonjs from '@rollup/plugin-commonjs';
 import resolve from '@rollup/plugin-node-resolve';
-import livereload from 'rollup-plugin-livereload';
+//import livereload from 'rollup-plugin-livereload';
 import { terser } from 'rollup-plugin-terser';
 import sveltePreprocess from 'svelte-preprocess';
 import typescript from '@rollup/plugin-typescript';
@@ -114,12 +114,12 @@ export default [{
 	watch: {
 		clearScreen: false
 	}
-},
-{
+}
+,{
     input: 'src/css/topCSS.js',
     output: {
       file: 'public/build/bba-bundle-top.css',
-      format: 'esm'
+      format: 'esm',
     },
     plugins: [
       postcss({

@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -425,6 +428,9 @@
     <Content Include="ui\node_modules\%40babel\helper-validator-identifier\lib\keyword.js" />
     <Content Include="ui\node_modules\%40babel\helper-validator-identifier\scripts\generate-identifier-regex.js" />
     <Content Include="ui\node_modules\%40babel\highlight\lib\index.js" />
+    <Content Include="ui\node_modules\%40imask\svelte\dist\svelte-imask.js" />
+    <Content Include="ui\node_modules\%40imask\svelte\esm\action.js" />
+    <Content Include="ui\node_modules\%40imask\svelte\esm\index.js" />
     <Content Include="ui\node_modules\%40nodelib\fs.scandir\out\adapters\fs.js" />
     <Content Include="ui\node_modules\%40nodelib\fs.scandir\out\adapters\fs.spec.js" />
     <Content Include="ui\node_modules\%40nodelib\fs.scandir\out\constants.js" />
@@ -1724,6 +1730,37 @@
     <Content Include="ui\node_modules\icss-utils\src\replaceValueSymbols.js" />
     <Content Include="ui\node_modules\ignore\index.js" />
     <Content Include="ui\node_modules\ignore\legacy.js" />
+    <Content Include="ui\node_modules\imask\dist\imask.js" />
+    <Content Include="ui\node_modules\imask\dist\imask.min.js" />
+    <Content Include="ui\node_modules\imask\esm\controls\html-contenteditable-mask-element.js" />
+    <Content Include="ui\node_modules\imask\esm\controls\html-mask-element.js" />
+    <Content Include="ui\node_modules\imask\esm\controls\input.js" />
+    <Content Include="ui\node_modules\imask\esm\controls\mask-element.js" />
+    <Content Include="ui\node_modules\imask\esm\core\action-details.js" />
+    <Content Include="ui\node_modules\imask\esm\core\change-details.js" />
+    <Content Include="ui\node_modules\imask\esm\core\continuous-tail-details.js" />
+    <Content Include="ui\node_modules\imask\esm\core\holder.js" />
+    <Content Include="ui\node_modules\imask\esm\core\tail-details.js" />
+    <Content Include="ui\node_modules\imask\esm\core\utils.js" />
+    <Content Include="ui\node_modules\imask\esm\imask.js" />
+    <Content Include="ui\node_modules\imask\esm\index.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\base.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\date.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\dynamic.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\enum.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\factory.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\function.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\number.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\pattern.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\pattern\block.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\pattern\chunk-tail-details.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\pattern\fixed-definition.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\pattern\input-definition.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\pipe.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\range.js" />
+    <Content Include="ui\node_modules\imask\esm\masked\regexp.js" />
+    <Content Include="ui\node_modules\imask\esm\polyfills.js" />
+    <Content Include="ui\node_modules\imask\esm\_rollupPluginBabelHelpers-74ba0139.js" />
     <Content Include="ui\node_modules\import-cwd\index.js" />
     <Content Include="ui\node_modules\import-fresh\index.js" />
     <Content Include="ui\node_modules\import-from\index.js" />
@@ -2447,6 +2484,10 @@
     <Content Include="ui\node_modules\to-regex-range\index.js" />
     <Content Include="ui\node_modules\totalist\dist\index.js" />
     <Content Include="ui\node_modules\totalist\sync\index.js" />
+    <Content Include="ui\node_modules\ts-debounce\dist\src\index.esm.js" />
+    <Content Include="ui\node_modules\ts-debounce\dist\src\index.js" />
+    <Content Include="ui\node_modules\ts-debounce\dist\src\index.modern.js" />
+    <Content Include="ui\node_modules\ts-debounce\dist\src\index.umd.js" />
     <Content Include="ui\node_modules\tslib\CopyrightNotice.txt" />
     <Content Include="ui\node_modules\tslib\LICENSE.txt" />
     <Content Include="ui\node_modules\tslib\modules\index.js" />
@@ -4439,6 +4480,30 @@
     <Content Include="ui\node_modules\yaml\README.md" />
     <Content Include="ui\node_modules\yaml\types.mjs" />
     <Content Include="ui\node_modules\yaml\util.mjs" />
+    <Content Include="ui\src\components\elements\Context.svelte" />
+    <Content Include="ui\src\components\elements\DropdownGroup.svelte" />
+    <Content Include="ui\src\components\elements\Input.svelte" />
+    <Content Include="ui\.vscode\extensions.json" />
+    <Content Include="ui\node_modules\.cache\%40babel\register\.babel.7.5.5.development.json" />
+    <Content Include="ui\node_modules\%40imask\svelte\dist\svelte-imask.js.map" />
+    <Content Include="ui\node_modules\%40imask\svelte\LICENSE" />
+    <Content Include="ui\node_modules\%40imask\svelte\package.json" />
+    <Content Include="ui\node_modules\%40imask\svelte\README.md" />
+    <Content Include="ui\node_modules\imask\dist\imask.js.map" />
+    <Content Include="ui\node_modules\imask\dist\imask.min.js.map" />
+    <Content Include="ui\node_modules\imask\LICENSE" />
+    <Content Include="ui\node_modules\imask\package.json" />
+    <Content Include="ui\node_modules\imask\README.md" />
+    <Content Include="ui\node_modules\ts-debounce\CHANGELOG.md" />
+    <Content Include="ui\node_modules\ts-debounce\dist\src\index.esm.js.map" />
+    <Content Include="ui\node_modules\ts-debounce\dist\src\index.js.map" />
+    <Content Include="ui\node_modules\ts-debounce\dist\src\index.mjs" />
+    <Content Include="ui\node_modules\ts-debounce\dist\src\index.mjs.map" />
+    <Content Include="ui\node_modules\ts-debounce\dist\src\index.modern.js.map" />
+    <Content Include="ui\node_modules\ts-debounce\dist\src\index.umd.js.map" />
+    <Content Include="ui\node_modules\ts-debounce\LICENSE" />
+    <Content Include="ui\node_modules\ts-debounce\package.json" />
+    <Content Include="ui\node_modules\ts-debounce\README.md" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
@@ -4755,6 +4820,8 @@
     <TypeScriptCompile Include="ui\node_modules\generic-names\index.d.ts" />
     <TypeScriptCompile Include="ui\node_modules\globby\index.d.ts" />
     <TypeScriptCompile Include="ui\node_modules\ignore\index.d.ts" />
+    <TypeScriptCompile Include="ui\node_modules\imask\esm\imask.d.ts" />
+    <TypeScriptCompile Include="ui\node_modules\imask\index.d.ts" />
     <TypeScriptCompile Include="ui\node_modules\import-cwd\index.d.ts" />
     <TypeScriptCompile Include="ui\node_modules\import-fresh\index.d.ts" />
     <TypeScriptCompile Include="ui\node_modules\import-from\index.d.ts" />
@@ -5088,6 +5155,8 @@
     <TypeScriptCompile Include="ui\node_modules\tinydate\index.d.ts" />
     <TypeScriptCompile Include="ui\node_modules\totalist\index.d.ts" />
     <TypeScriptCompile Include="ui\node_modules\totalist\sync\index.d.ts" />
+    <TypeScriptCompile Include="ui\node_modules\ts-debounce\dist\src\index.d.ts" />
+    <TypeScriptCompile Include="ui\node_modules\ts-debounce\dist\src\index.test.d.ts" />
     <TypeScriptCompile Include="ui\node_modules\tslib\tslib.d.ts" />
     <TypeScriptCompile Include="ui\node_modules\typescript\lib\lib.d.ts" />
     <TypeScriptCompile Include="ui\node_modules\typescript\lib\lib.dom.d.ts" />
@@ -5154,7 +5223,10 @@
     <TypeScriptCompile Include="ui\node_modules\yaml\types.d.ts" />
     <TypeScriptCompile Include="ui\node_modules\yaml\util.d.ts" />
     <TypeScriptCompile Include="ui\src\main.ts" />
+    <TypeScriptCompile Include="ui\src\services\utilities\execute.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\fetch.ts" />
+    <TypeScriptCompile Include="ui\src\services\utilities\format.ts" />
+    <TypeScriptCompile Include="ui\src\services\utilities\general.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\languages.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\stores.ts" />
     <TypeScriptCompile Include="ui\src\services\utilities\cookie.ts" />

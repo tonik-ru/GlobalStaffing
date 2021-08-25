@@ -1,6 +1,6 @@
 <script lang="ts">
-	export let text: string;
-    export let onclick: any;
+	export let text: any = "";
+    export let onclick: any = [];
     export let kind:any = "primary";
     export let size:string = "";
 </script>

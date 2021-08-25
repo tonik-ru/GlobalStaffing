@@ -161,7 +161,7 @@
                                     <a class="switch_tab" data-id="security:eventlog" id="securityEventLog"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Activity") %></a>
                                     <a class="switch_tab" data-id="security:approval" id="securityApproval" data-switchrun="loadAppRules()"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Approval") %></a>
                                 </div>
-
+                                
                                 <div class="switch_tabs_component sub">
                                     <div id="access" class="switch_tab_box active">
                                         <a href="javascript:void(0)" class="switch_tab_sub_mobTitle"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Access") %></a>
@@ -318,7 +318,7 @@
 
                                                 <hr>
 
-                                                <%--<div id="bbaSvelte-Approvals"></div>--%>
+                                                <div id="bbaSvelte-Approvals"></div>
 
                                                 <div id="approvalAdvanced" class="form-group">
                                                     <h5 class="db mb-1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Custom Outgoing Rules") %></h5>
