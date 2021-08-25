@@ -2346,6 +2346,24 @@ Public Class PendingTransactionHandler
                             Dim wa As WalletAccount = Nothing
                             If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill Then
                                 wa = fromWallet
+                                If bbFromCoin IsNot Nothing Then
+                                    Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, fromAmount)
+                                    bp.rtList.Clear()
+                                    Dim status = Await bp.Process().ConfigureAwait(False) ' 1) allocate reserves, setup RT, start bb transactuion
+                                    If status = eTransactionStatus.Processing Then
+                                        status = Await bp.Process().ConfigureAwait(False) ' 2) wait completion bb transaction
+                                    End If
+                                    If status <> eTransactionStatus.Complete Then
+                                        Throw New Exception("Failed to start BB transaction")
+                                    End If
+                                    wa.address = bp.RT.fromWallet
+                                    wa.amount = bp.RT.amount
+                                    wa.coin = bp.rCoin
+                                    wa.privateKeyID = If(bp.RT.reserveWalletID = 0, wa.privateKeyID, bp.ReservePrivateKeyID)
+                                    wa.privateKey = If(bp.RT.reserveWalletID = 0, wa.privateKey, Await GlobalStaffing.Common.GetVaultStringAsync(bp.ReservePrivateKeyID).ConfigureAwait(False))
+                                    wa.signerKeyID = If(bp.RT.reserveWalletID = 0, wa.signerKeyID, bp.ReserveSignerKeyID)
+                                    wa.signerKey = If(bp.RT.reserveWalletID = 0, wa.privateKey, Await GlobalStaffing.Common.GetVaultStringAsync(bp.ReserveSignerKeyID).ConfigureAwait(False))
+                                End If
                             ElseIf wFrom.IsWalletSource = False Then
                                 wa = New WalletAccount With {.amount = outputAmount, .coin = toCoin, .Tag = "exchange"}
                             End If
@@ -2708,8 +2726,20 @@ Public Class PendingTransactionHandler
                 End If
 
                 If newConfirmStatus = eTransactionStatus.Complete Then
-                    'Throw New Exception("unexpected Complete status, step7. id:" & T.id)
                     newConfirmStatus = eTransactionStatus.SentToDestination
+                    If Not String.IsNullOrEmpty(T.fromWalletBB) Then
+                        Dim bp As New BBTransactionProcessor(T, reserveID, Nothing, FiatCode)
+                        If bp.RT.txID <> result.txID Then
+                            Await bp.SetReserveTransactionHash(result.txID).ConfigureAwait(False)
+                        End If
+                        Dim status = Await bp.Process().ConfigureAwait(False)
+                        If status <> eTransactionStatus.Complete AndAlso status <> eTransactionStatus.Cancelled Then
+                            newConfirmStatus = eTransactionStatus.Step7
+                        End If
+                        If status = eTransactionStatus.Cancelled Then
+                            Throw New Exception("Failed to finish reserve and BB transactions")
+                        End If
+                    End If
                 End If
                 pList.Add(New SqlParameter("@exchangeState", result.State))
 
