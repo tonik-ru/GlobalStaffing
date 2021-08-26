@@ -763,6 +763,9 @@ Public Class EthBase
             Await Me.Log("GetAllTransactionsAsync").ConfigureAwait(False)
 
             Dim rec = Await web3.Eth.Transactions.GetTransactionReceipt().SendRequestAsync(T.TxID).ConfigureAwait(False)
+            If rec Is Nothing OrElse rec.Status Is Nothing Then
+                Throw New NodeNotReadyException
+            End If
             If rec.Status.Value.IsZero Then
                 Continue For
             End If

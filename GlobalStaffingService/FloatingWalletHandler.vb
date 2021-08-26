@@ -137,6 +137,7 @@ Public Class FloatingWalletHandler
                                 pList.Add(New SqlParameter("@bankName", newApp.bankName))
                                 pList.Add(New SqlParameter("@autoreplenish", newApp.autoReplinish))
                                 pList.Add(New SqlParameter("@locked", newApp.locked))
+                                pList.Add(New SqlParameter("@network", newApp.Network))
                                 'If newApp.InvestTypeID > 0 Then
                                 '    pList.Add(New SqlParameter("@investTypeID", newApp.InvestTypeID))
                                 '    pList.Add(New SqlParameter("@investAccountID", newApp.InvestAccountID))

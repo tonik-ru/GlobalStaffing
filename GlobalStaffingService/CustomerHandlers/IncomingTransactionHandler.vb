@@ -37,7 +37,7 @@ Public Class IncomingTransactionHandler
 
                 startBlock = LastBlockBTC + 1
                 lastBlockRead = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(sameBlockchainCoins.FirstOrDefault).ConfigureAwait(False))
-                blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, startBlock - 12, lastBlockRead, skipWallets).ConfigureAwait(False)
+                blockNum = Await LookupNewIncomingTransactions(sameBlockchainCoins, Math.Max(1, startBlock - 12), lastBlockRead, skipWallets).ConfigureAwait(False)
             End If
 
             '*******************************************
@@ -82,7 +82,13 @@ Public Class IncomingTransactionHandler
             Else
                 endblock = lastBlockRead
             End If
-            Dim trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(AddressList, sameBlockchainCoins, StartDate.ToUniversalTime, startBlock, endblock, getOutgoing:=False).ConfigureAwait(False)
+            Dim trans As List(Of TransferEvent) = Nothing
+            Try
+                trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(AddressList, sameBlockchainCoins, StartDate.ToUniversalTime, startBlock, endblock, getOutgoing:=False).ConfigureAwait(False)
+            Catch ex As GlobalStaffingCrypto.NodeNotReadyException
+                Return 0
+            End Try
+
             For Each T In trans.Where(Function(x) x.To.ToLower = IncomingAddress.ToLower AndAlso x.From.ToLower <> IncomingAddress.ToLower AndAlso x.Coin.CoinCode.ToLower = "eth")
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@customerID", CustomerID))

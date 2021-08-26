@@ -893,9 +893,10 @@ Public Class SessionBasket
                                                         .Total = DT.Rows(0)("amountFiatTotal"),
                                                         .Dt = Common.ConvertDate(DT.Rows(0)("dt").ToString)
                                                         }
+
                     End Using
 
-                    If W IsNot Nothing AndAlso Item.availableCoin > 0 AndAlso Item.CoinCode <> Customer.coinCode Then
+                    If Customer IsNot Nothing AndAlso W IsNot Nothing AndAlso Item.availableCoin > 0 AndAlso Item.CoinCode <> Customer.coinCode Then
                         Item.availableFiat = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(Item.CoinCode, Customer.fiatCode, Item.availableCoin)).GetAwaiter.GetResult())
                     End If
                     cache.Insert(key, Item, New CreatePolicy(3, True), True, False)

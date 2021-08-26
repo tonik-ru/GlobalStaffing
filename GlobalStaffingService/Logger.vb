@@ -38,6 +38,8 @@
             msg = Text.RegularExpressions.Regex.Replace(msg, "\[[\d\.,\s]+\]", "[***]")
             If msg.Contains("SqlException: Execution Timeout Expired") Then
                 msg = "SqlException: Execution Timeout Expired"
+            ElseIf msg.Contains("The timeout period elapsed prior") Then
+                msg = "SqlException: The timeout period elapsed"
             ElseIf e.ToString().Contains("The underlying connection was closed") Then
                 msg = "The underlying connection was closed"
             ElseIf e.ToString().Contains("No connection could be made because the target machine") Then
