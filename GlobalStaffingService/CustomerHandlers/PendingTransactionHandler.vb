@@ -892,8 +892,8 @@ Public Class PendingTransactionHandler
                             'Send coins to destination wallet
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso (Wfrom.typeID = eAccountType.Exchange OrElse
                             (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
-                            (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None) OrElse
-                            Wfrom.typeID <> eAccountType.IncomeWallet) Then
+                            (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None)) Then
+                            'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
 
                             If originalFromAmount <> -100 AndAlso fromCoin.CoinCode.ToLower <> "eth" AndAlso Not fromCoin.isBtcBlockchain Then 'step6 will recalculate again
                                 If gasAmount > 0 Then
@@ -1447,10 +1447,10 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@customerID", CustomerID))
                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
                         pList.Add(New SqlParameter("@lastError", "Fee replenishment transaction failed"))
-                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
+                        'pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
                         Try
                             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                            Await FakeRefund(T.ParentTxID).ConfigureAwait(False)
+                            'Await FakeRefund(T.ParentTxID).ConfigureAwait(False)
                         Catch ex As Exception
                             If ex.ToString.Contains("Completed Transaction cannot be changed") = False Then
                                 Throw
