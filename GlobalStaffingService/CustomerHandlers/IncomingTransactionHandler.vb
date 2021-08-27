@@ -68,9 +68,15 @@ Public Class IncomingTransactionHandler
             bbCoin = coin
             coin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = bbCoin.CoinCode.ToLower)
         End If
-        Dim SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = x.CoinCode.ToLower AndAlso y.Network.ToLower = x.network.ToLower))
+        Dim SelectedWallets As IEnumerable(Of CustomerAccount)
+        If bbCoin Is Nothing Then
+            SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = x.CoinCode.ToLower AndAlso y.Network.ToLower = x.network.ToLower))
+        Else
+            SelectedWallets = Wallets.Where(Function(x) sameBlockchainCoins.Exists(Function(y) y.CoinCode.ToLower = x.bbCoinCode.ToLower))
+        End If
         Dim groupIDs = New HashSet(Of Integer)(SelectedWallets.Select(Function(y) y.appGroupID))
         Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False).Select(Function(z) If(bbCoin IsNot Nothing, z.bbWallet, z.bankID)).ToList
+
         If AddressList.Count = 0 Then Return 0
         Dim ethReplAddr As String = Nothing
         Dim refAddr As String = Nothing
