@@ -2348,7 +2348,7 @@ Public Class PendingTransactionHandler
                                 wa = fromWallet
                                 If bbFromCoin IsNot Nothing Then
                                     Dim bp As New BBTransactionProcessor(T, reserveID, toAddress, FiatCode, fromAmount)
-                                    bp.rtList.Clear()
+                                    bp.SendReserves = False
                                     Dim status = Await bp.Process().ConfigureAwait(False) ' 1) allocate reserves, setup RT, start bb transactuion
                                     If status = eTransactionStatus.Processing Then
                                         status = Await bp.Process().ConfigureAwait(False) ' 2) wait completion bb transaction

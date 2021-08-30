@@ -47,6 +47,7 @@ Partial Class Form1
         Me.ButtonCreateApplicant = New System.Windows.Forms.Button()
         Me.btnMintBB = New System.Windows.Forms.Button()
         Me.btnBurnBB = New System.Windows.Forms.Button()
+        Me.btnAnalyze = New System.Windows.Forms.Button()
         Me.SuspendLayout()
         '
         'btnTest
@@ -290,6 +291,16 @@ Partial Class Form1
         Me.btnBurnBB.Text = "Burn BB"
         Me.btnBurnBB.UseVisualStyleBackColor = True
         '
+        'btnAnalyze
+        '
+        Me.btnAnalyze.Location = New System.Drawing.Point(276, 229)
+        Me.btnAnalyze.Margin = New System.Windows.Forms.Padding(6)
+        Me.btnAnalyze.Name = "btnAnalyze"
+        Me.btnAnalyze.Size = New System.Drawing.Size(222, 44)
+        Me.btnAnalyze.TabIndex = 0
+        Me.btnAnalyze.Text = "Analyze"
+        Me.btnAnalyze.UseVisualStyleBackColor = True
+        '
         'Form1
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(12.0!, 25.0!)
@@ -318,6 +329,7 @@ Partial Class Form1
         Me.Controls.Add(Me.btnRefund)
         Me.Controls.Add(Me.btnBurnBB)
         Me.Controls.Add(Me.btnMintBB)
+        Me.Controls.Add(Me.btnAnalyze)
         Me.Controls.Add(Me.btnTest2)
         Me.Controls.Add(Me.btnTest)
         Me.Margin = New System.Windows.Forms.Padding(6)
@@ -353,4 +365,5 @@ End Sub
     Friend WithEvents ButtonCreateApplicant As Button
     Friend WithEvents btnMintBB As Button
     Friend WithEvents btnBurnBB As Button
+    Friend WithEvents btnAnalyze As Button
 End Class

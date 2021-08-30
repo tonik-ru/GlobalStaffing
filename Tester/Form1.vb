@@ -49,9 +49,13 @@ Public Class Form1
                                                                                  Return False
 
                                                                              End Function
-        Dim usdcCoin = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", .Decimals = 6, .isBBNetwork = False}
-        Dim bbUsdcCoin = New CryptoCoin With {.CoinCode = "BBUSDC", .ContractAddress = "0x80550395B8bD32D1B34dc1Bdf3429D28Fe8c645d", .Decimals = 6, .isBBNetwork = True}
-        Dim bbBtcCoin = New CryptoCoin With {.CoinCode = "BBBTC", .ContractAddress = "0x53ffddb1b319A90e14b791d18f4CFfFB3AAdCd39", .Decimals = 8, .isBBNetwork = True}
+        Dim usdcCoin = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
+        Dim btcCoin = New CryptoCoin With {.CoinCode = "BTC", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "BTC"}
+        Dim bbUsdcCoin = New CryptoCoin With {.CoinCode = "BBUSDC", .ContractAddress = "0x80550395B8bD32D1B34dc1Bdf3429D28Fe8c645d", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
+        Dim bbBtcCoin = New CryptoCoin With {.CoinCode = "BBBTC", .ContractAddress = "0x53ffddb1b319A90e14b791d18f4CFfFB3AAdCd39", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
+
+        'Await EthBase.TestNew().ConfigureAwait(False)
+        'Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync("0x6b519f5bb39df71185367ef082450a3ad934fce8c2547ebeb84ffa566f9e9081", usdcCoin).ConfigureAwait(False)
 
         'Dim txList = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({"0x4764edc03e8067f864e216cfa22c9abe4219b130"}, {usdcCoin}.ToList, #1/1/2021#, 12499540).ConfigureAwait(False)
 
@@ -123,7 +127,7 @@ Public Class Form1
         ' -------------------------
 
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
-        GlobalStaffing.WalletPoolMgr.Load()
+        'GlobalStaffing.WalletPoolMgr.Load()
 
         '**** replace transaction
         'GlobalStaffingCrypto.Crypto.RecommendedGasPrice("specialT") = 31000000000
@@ -155,12 +159,12 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 2)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 165)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 182)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 181)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 181)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.AdjustTransactionHandler))
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.AdjustTransactionHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyProxyHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyAgreementHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
@@ -506,6 +510,30 @@ Public Class Form1
                 End If
             End While
         End If
+    End Sub
+
+    Private Async Sub btnAnalyze_Click(sender As Object, e As EventArgs) Handles btnAnalyze.Click
+        Dim CN As New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DS = Await DB.ExecuteDSAsync(CN, "select * from transactions where customerid=@cID and (fromWallet =@adr or toWallet = @adr) and id>@afterID order by id; select * from bbCoinBook where customerid=@cID and parentTransactionID>@afterID order by id; select * from reserveTransactions where customerid=@cID and parentTransactionID>@afterID order by id;", New SqlParameter() {New SqlParameter("@cID", 165), New SqlParameter("@adr", "0x6038A4767B440f56D2A553cCa7A3853ceA426348"), New SqlParameter("@afterID", 38491)}).ConfigureAwait(False)
+        For Each R As DataRow In DS.Tables(0).Rows
+            Dim Ttype = CInt(R("type"))
+            Dim confirmStatus = CInt(R("confirmStatus"))
+            Dim txID = R("txID").ToString()
+            Dim toAmount = CDec(R("toAmount"))
+            Dim fromAmount = CDec(R("fromAmount"))
+            Dim fromWallet = R("fromWallet").ToString
+            Dim toWallet = R("toWallet").ToString
+            Dim parentTransactionID = CInt(R("parentTransactionID"))
+            Dim ID = CInt(R("id"))
+            Dim fromCoinCode = R("fromCoinCode").ToString
+            Dim toCoinCode = R("toCoinCode").ToString
+            Dim network = R("network").ToString
+            Dim fromWalletBB = R("fromWalletBB").ToString
+            Dim toWalletBB = R("toWalletBB").ToString
+            Dim txIDBB = R("txIDBB").ToString
+            Dim confirmStatusBB = CInt(R("confirmStatusBB"))
+
+        Next
     End Sub
 End Class
 
