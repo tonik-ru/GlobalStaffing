@@ -16,12 +16,16 @@
 </head>
 
 <body>
-	<!--<bba-giftcards></bba-giftcards>-->
-	<div id="bbaSvelte-GiftCards" name="Nejc"></div>
+	<div id="bbaSvelte-Approvals"></div>
 
-	<bba-giftcards></bba-giftcards>
+	<!-- <bba-giftcards></bba-giftcards> -->
+	<!-- <div id="bbaSvelte-GiftCards" name="Nejc"></div> -->
+
+	<!-- <bba-giftcards></bba-giftcards> -->
+	<!-- <bba-Approvals></bba-Approvals> -->
+	<!-- <div id="bbaSvelte-GiftCards" name="Nejc"></div> -->
 	<hr>
-	<div id="bbaSvelte-Test" bubble="Big" sugar="good"></div>
+	<!-- <div id="bbaSvelte-Test" bubble="Big" sugar="good"></div> -->
 
 	<link rel='stylesheet' href='../src/css/webapp_low.css'>
 

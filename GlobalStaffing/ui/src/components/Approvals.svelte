@@ -7,49 +7,41 @@
 	import WalletLoader from './loaders/WalletLoader.svelte';
 	import _ from '../services/utilities/languages';
 	import Context from './elements/Context.svelte';
-
+	
 	let NewRule = false;
 
-	/* To Account and To Type Dropdowns Extra Data Parse */
-	$: obj = [];
-	$: ApprovalRules = Approvals.Load();
-	$: ApprovalRules.then(res => obj = res);
-	$: toType = "";
-	let AnyType = [{text: "Any", value: "0", selected: true}];
-	let itemConst =  "";
-	$: toAccountsList = AnyType;
-	$: fdef = toType == "2" || toType == "3" ? [{name: "Any", id: "0"}] : [];
-	$: if (toType == "2") {
-		toAccountsList = obj["accounts"];
-		itemConst = "text:name,value:id";
-	} else if (toType == "3") {
-		toAccountsList = obj["payees"];
-		itemConst = "text:name,value:id";
-	}
-	 else {
-		toAccountsList = AnyType;
-	}
-	/* End */
-	/* Handle Approval Users Selections */
-	let el_app1a,el_app2a,el_app3,el_app4,el_app5; 
+	let obj = [];
+	let ApprovalRules = Approvals.Load();
+	ApprovalRules.then(res => obj = res);
+	let toType = "";
+	let toAccountsList;
+	let fdef;
+	let selectableUsers = [];
+	let itemConst;
 	let app1a = null, app2a = null, app3 = null, app4 = null, app5 = null;
-	$: {app1a; app2a; app3; app4; app5};
-	$: selectableUsers = obj["users"];
-	// $: if (app1a != "0" && app1a != "" && selectableUsers != undefined) {
-	// 	setTimeout(function(){
+	/* To Account and To Type Dropdowns Extra Data Parse */
 
-	// 		//selectableUsers[14].hidden = true;
-	// 	},1500)
-	// }
-	// $: if (selectableUsers != undefined && app1a != undefined) {
-	// 	Object.keys(selectableUsers).some(r=>{
-	// 		// if (Object.values({app1a, app2a, app3, app4, app5}).includes(parseInt(r))) {
-	// 		// 	selectableUsers[r].hidden = true;
-	// 		// }
-	// 	})
-	// 	console.log(selectableUsers)
-	// 	//selectableUsers = Object.fromEntries(Object.entries(selectableUsers).filter(([k,v]) => k!=app1a));
-	// }
+	$: if (NewRule) {		
+		console.log("test");
+		
+		let AnyType = [{text: "Any", value: "0", selected: true}];
+		itemConst =  "";
+		toAccountsList = AnyType;
+		fdef = toType == "2" || toType == "3" ? [{name: "Any", id: "0"}] : [];
+		if (toType == "2") {
+			toAccountsList = obj["accounts"];
+			itemConst = "text:name,value:id";
+		} else if (toType == "3") {
+			toAccountsList = obj["payees"];
+			itemConst = "text:name,value:id";
+		}
+	 	else {
+			toAccountsList = AnyType;
+		}
+		/* End */
+		/* Handle Approval Users Selections - TEMPORARY, INTEGRATE INTO DROPDOWN COMPONENT LATER // SEQUENTIAL LOGIC */
+		selectableUsers = obj["users"];
+	}
 	/* End*/
 
 </script>
@@ -85,12 +77,12 @@
 			<Input id="dayInterval" name="dayInterval" type="number" value="1" label="Day Interval" />
 			<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
 			
-			<DropdownGroup className="df flex-wrap w100">
-				<Dropdown id="appUser1a" name="appUser1a" label="Approval #1" className="flex-1 mx5" bind:selectedValue={app1a} bind:this={el_app1a} addHiddenControl items={selectableUsers} hideSelectedFromList forceDefault={[{name: "User", id: "0"}]} itemsConstructor="text:name,value:id"/>
-				<Dropdown id="appUser2a" name="appUser2a" label="Approval #2" className="flex-1 mx5" bind:selectedValue={app2a} bind:this={el_app2a} addHiddenControl hideSelectedFromList items={selectableUsers} forceDefault={[{name: "User", id: "0"}]} itemsConstructor="text:name,value:id"/>
-				<Dropdown id="appUser3" name="appUser3" label="Approval #3" className="flex-1 mx5" bind:selectedValue={app3} bind:this={el_app3} addHiddenControl hideSelectedFromList items={selectableUsers} forceDefault={[{name: "User", id: "0"}]} itemsConstructor="text:name,value:id"/>
-				<Dropdown id="appUser4" name="appUser4" label="Approval #4" className="flex-1 mx5" bind:selectedValue={app4} bind:this={el_app4} addHiddenControl hideSelectedFromList items={selectableUsers} forceDefault={[{name: "User", id: "0"}]} itemsConstructor="text:name,value:id"/>
-				<Dropdown id="appUser5" name="appUser5" label="Approval #5" className="flex-1 mx5" bind:selectedValue={app5} bind:this={el_app5} addHiddenControl hideSelectedFromList items={selectableUsers} forceDefault={[{name: "User", id: "0"}]} itemsConstructor="text:name,value:id"/>
+			<DropdownGroup className="df flex-wrap w100" sequential="sidApps" sharedItems={selectableUsers} itemsConstructor="text:name,value:id">
+				<Dropdown id="appUser1a" name="appUser1a" label="Approval #1" className="flex-1 mx5" bind:selectedValue={app1a} addHiddenControl hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+				<Dropdown id="appUser2a" name="appUser2a" label="Approval #2" className="flex-1 mx5" bind:selectedValue={app2a} addHiddenControl hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+				<Dropdown id="appUser3" name="appUser3" label="Approval #3" className="flex-1 mx5" bind:selectedValue={app3} addHiddenControl hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+				<Dropdown id="appUser4" name="appUser4" label="Approval #4" className="flex-1 mx5" bind:selectedValue={app4} addHiddenControl hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+				<Dropdown id="appUser5" name="appUser5" label="Approval #5" className="flex-1 mx5" bind:selectedValue={app5} addHiddenControl hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
 			</DropdownGroup>
 		</div>
 		<Button text="Save Rule" />

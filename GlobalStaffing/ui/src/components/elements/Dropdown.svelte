@@ -15,12 +15,17 @@
         <Dropdown id="appFrom" name="appFrom" label="From Account" addHiddenControl items={data.accounts} forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="text:name,value:id"/>
         <Dropdown id="appTriggerUser" name="appTriggerUser" label="Trigger By" addHiddenControl items={data.users} placeholder="Select User" forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="text:name,value:id"/>
 -->
+<script context="module">
+    let lastSelVal = undefined;
+</script>
 
 <script lang="ts">
     import { fade } from 'svelte/transition';
     import {cubicInOut} from 'svelte/easing';
-        
+    import {getContext} from 'svelte'
+
     /* Element options */
+    //export let items = [];
     export let items = [];
     export let forceDefault = []; // insert item on first position by adding forceDefault={[{name: "User", id: "0"}, {name: "User2", id: "1"}]} 
     export let itemsConstructor : string = ""; // adjust keys of response array keys if not matching the element construct
@@ -35,11 +40,12 @@
     export let placeholder : string = "";
     export let disabled = null;
     export let hideSelectedFromList = undefined;
+    export let sequential = "";
     /* End element options */
-
     export let selectedValue = "";
     let vID = "v-" + id;
     export let selectedIndex = -1;
+    
 
     export const text : string = "";
 	export const value : string|number = "";
@@ -54,13 +60,29 @@
 
     let prevItems = [];
 
+    let sharedItems = [];
+    let parentItemsConstructor : string = "";
     /* items data constructor if server object has different keys that don't match Dropdown element */
+    
     let selectedItem;
     let isArray;
+
+    /* code specific for DropdownGroup parent wrapper */
+    sharedItems = getContext("DDGroup-sharedItems") || undefined;
+    parentItemsConstructor = getContext("DDGroup-itemsConstructor") || "";
+    if (items.length <= 0 && sharedItems != undefined) {
+        items = sharedItems;
+    }
+    if (parentItemsConstructor != "" && itemsConstructor == "") {
+        itemsConstructor = parentItemsConstructor;
+    }
+    sequential = getContext("DDGroup-sequential") || "";
+
     $: {
         isArray = Array.isArray(items);
         items = items && Object.values(items).length > 0 ? Object.values(items) : []; 
 
+        /* Read custom items contructor string and change variable/keys to match the items object */
         if (itemsConstructor != "") {
             let icArr = itemsConstructor.split(",");
             for (let c of icArr) {
@@ -83,6 +105,8 @@
             }
         }
 
+       
+
         if (forceDefault.length == 1) {
             if (!Object.values(items).find(r=> r[itemValueKey] == forceDefault[0][itemValueKey])) {
                 items.unshift(forceDefault[0]);
@@ -98,6 +122,23 @@
         if (forceDefault.length > 0 && selectedIndex < 0) {
             selectedIndex = 0;
         }
+
+        // if (sequential != "") {
+        //     disabled = lastSelVal == undefined? undefined : true;
+        //     if (lastSelVal != undefined && lastSelVal != "0") {
+        //         disabled = undefined;
+        //     }
+        //     if (lastSelVal == "0") {
+        //         disabled = true;
+        //     }
+        //     lastSelVal = selectedValue == null ? 0 : selectedValue;
+        //     console.log(lastSelVal);
+            
+        //     if (selectedIndex < 1 && selectedValue != "0" && selectedValue != "" && selectedValue != "-1" && selectedValue != null) {
+        //         disabled = undefined;
+        //         selectedIndex = items.findIndex(i => i[itemValueKey] == selectedValue);
+        //     }
+        // }
 
         if (isArray) {
             let sItem = items.findIndex(i => i.selected);
@@ -116,24 +157,26 @@
         selectedItem = items[selectedIndex];
         selectedValue = selectedItem && selectedItem[itemValueKey] ? selectedItem[itemValueKey] : undefined;
 
+        /* Option to hide item from list when selected */
         if (hideSelectedFromList != undefined) {
-            console.log(items)
             let hidn = items.find(r => r.hidden)
             if (hidn != undefined) {
                 delete hidn.hidden;
             }
             selectedItem.hidden = true;
-        }
+        }  
 
-        prevItems = items;
+        /* Save previous items to compare if different to reset selected value */ 
+        prevItems = items; 
     }
-    
-    
-    // $: if (items.length != prevItems.length) {
-    // }
-    
-    
-    
+
+    // Store_DDGroupSequential.update(item => {
+    //     let sDateSpread = [...sData];
+    //     debugger
+    //     sDateSpread["id"] = selectedValue;
+    //     return sDateSpread;
+    // });
+
     $: if (open) {
         document.addEventListener('click', documentClick, true);
     } else {
@@ -167,10 +210,11 @@
         bind:this="{ref}"
         class="gsContextMenu"
         data-dropdown
-        class:disabled="{disabled != null}"
+        class:disabled="{disabled != null }"
         class:active="{open}"
         data-selected="{selectedValue}"
         data-index="{selectedIndex}"
+        data-sequential={sequential != "" ? sequential : undefined}
         on:click|self="{({ target }) => {ddClickOpen(target)}}"
         >
             {#if selectedItem}
@@ -192,4 +236,4 @@
 
 </div>
 
-<svelte:options immutable={true} accessors={true}/>
+<svelte:options immutable={false} accessors={true}/>

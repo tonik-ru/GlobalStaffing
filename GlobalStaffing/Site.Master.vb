@@ -361,6 +361,8 @@ Public Class SiteMaster
             phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle-bottom.css" & cacheVersion & "'/>"))
             phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp_low-theme.css" & cacheVersion & "'/>"))
 
+            phCSSBottom.Controls.Add(New LiteralControl("<script type='module' src='/ui/public/build/main.js" & cacheVersion & "'></script>"))
+
             If SessionBasket.IsLocalAccess Then
                 phCSSTop.Controls.Add(New LiteralControl("<script src='/mergeResource.ashx?type=" & mergeResource.ResourceType.TopJS & "&lang=" & Web.HttpContext.Current.Items("dictlanguage") & cacheVersion.Replace("?", "&") & "'></script>"))
 

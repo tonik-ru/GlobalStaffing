@@ -662,8 +662,6 @@
     <asp:PlaceHolder runat="server" ID="phCSSBottom">
     </asp:PlaceHolder>
 
-    <script type="module" src="/ui/public/build/main.js"></script>
-
     <%If showMobileBar <> True Then %>
         <div class="report-problem-btn btn round h-primary gsContextMenu" onclick='gsContextMenu(this,event)'> Report an Issue
             <div class='gs_cmw animated fadeIn m-slideInUp animated-fast' data-open-pos="top-right">

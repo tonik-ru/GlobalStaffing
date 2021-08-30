@@ -37,7 +37,7 @@
                     LoadComponent = (await import('./GiftCards.svelte')).default;          
                 break;
             case "Approvals":           
-                    LoadComponent = (await import('./Approvals.svelte')).default;          
+                    LoadComponent = (await import('./Approvals.svelte')).default;                             
                 break;   
             case "Test":
                     LoadComponent = (await import('./Test.svelte')).default;
