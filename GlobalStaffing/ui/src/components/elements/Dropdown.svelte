@@ -70,13 +70,6 @@
     sharedItems = getContext("DDGroup-sharedItems");
     parentItemsConstructor = getContext("DDGroup-itemsConstructor") || "";
 
-    // if (items.length == 0 && sharedItems.length > 0) {
-    //     items = sharedItems;
-    //     sharedItems = sharedItems;
-    // }
-    // console.log(sharedItems);
-    
-
     if (parentItemsConstructor != "" && itemsConstructor == "") {
         itemsConstructor = parentItemsConstructor;
     }
@@ -117,27 +110,26 @@
                 }
             }
         }
-
-        // if (hideSelectedFromList != undefined && forceDefault.length > 0) {
-        //     for (let fd in forceDefault) {
-        //         delete items[fd][itemValueKey]["hidden"] != undefined ? items[fd][itemValueKey]["hidden"] : null;
-        //     }
-        // }
-
+        
         if (forceDefault.length == 1) {
             if (!Object.values(items).find(r=> r[itemValueKey] == forceDefault[0][itemValueKey])) {
                 items.unshift(forceDefault[0]);
+                if (selectedValue == "" || selectedValue == null) selectedValue = forceDefault[0][itemValueKey];               
             }
             
         } else if (forceDefault.length > 1) {
             for (let f of forceDefault) {
                 if (!Object.values(items).find(r=> r[itemValueKey] == f[itemValueKey])) {
                     items.unshift(f);
+                    if (selectedValue == "" || selectedValue == null) selectedValue = f[itemValueKey];
                 }
             }
         }
-        
-        
+
+        if (selectedValue == "" && placeholder == "" && items.length > 0) {
+            selectedValue = items[0][itemValueKey];
+        }
+
         if (isArray) {
             let sItem = items.findIndex(i => i["selected"]);
             if (sItem > -1) {
@@ -153,14 +145,11 @@
         // RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
         if (selectedValue != "" && selectedItem != null && prevItems != [] && prevItems.length != items.length) {
             //selectedIndex = 0;
-            selectedValue = "0"
+            selectedValue = items[0][itemValueKey];
         }
-        // if (selectedItem != undefined && selectedItem.selected != undefined && selectedItem.selected == true) {
-        //     delete selectedItem.selected;
-        // }
+
         let findItemInList = items.findIndex(i => i[itemValueKey] == selectedValue);
         selectedItem = items[findItemInList] || undefined;
-        //selectedValue = selectedItem && selectedItem[itemValueKey] ? selectedItem[itemValueKey] : undefined;
         
         /* Option to hide item from list when selected */
         if (hideSelectedFromList != undefined && selectedItem != undefined) {
@@ -178,21 +167,9 @@
                 delete deselectedItem["hidden"];
             }     
         }
-        console.log(items);
-        
-
-
-
         /* Save previous items to compare if different to reset selected value */ 
         prevItems = items; 
     }
-
-    // Store_DDGroupSequential.update(item => {
-    //     let sDateSpread = [...sData];
-    //     debugger
-    //     sDateSpread["id"] = selectedValue;
-    //     return sDateSpread;
-    // });
 
     $: if (open) {
         document.addEventListener('click', documentClick, true);
@@ -227,7 +204,7 @@
         bind:this="{ref}"
         class="gsContextMenu"
         data-dropdown
-        class:disabled="{disabled != undefined }"
+        class:disabled="{disabled != undefined && disabled != false }"
         class:active="{open}"
         data-selected="{selectedValue}"
         data-sequential={sequential != "" ? sequential : undefined}

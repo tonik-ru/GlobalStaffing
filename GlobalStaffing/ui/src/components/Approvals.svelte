@@ -34,7 +34,16 @@
 	$: selectableUsers = obj["users"];
 	
 	$: if (NewRule) {
-		
+		if (app1a == "0") {
+			app2a = 0;app3 = 0;app4 = 0;app5 = 0;
+
+		} else if (app2a == "0") {
+			app3 = 0;app4 = 0;app5 = 0;
+		} else if (app3 == "0") {
+			app4 = 0;app5 = 0;
+		} else if (app4 == "0") {
+			app5 = 0;
+		}
 	}
 	
 
@@ -60,7 +69,7 @@
 			<span class="flex-break mb-2 ha t-6 mb-0">Rule Settings</span>
 			<Dropdown id="appType" name="toType" label="To Account Type" hideSelectedFromList bind:selectedValue={toType} addHiddenControl items={[
 				{text: "Any", value: "0"},
-				{text: "Gift Cards", value: "1", selected:true },
+				{text: "Gift Cards", value: "1"},
 				{text: "Account", value: "2" },
 				{text: "Profile", value: "3" }
 			]} />
@@ -75,10 +84,10 @@
 			
 			<DropdownGroup className="df flex-wrap w100" sequential="sidApps" sharedItems={selectableUsers} itemsConstructor="text:name,value:id">
 				<Dropdown id="appUser1a" name="appUser1a" label="Approval #1" className="flex-1 mx5" bind:selectedValue={app1a} addHiddenControl hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-				<Dropdown id="appUser2a" name="appUser2a" label="Approval #2" className="flex-1 mx5" bind:selectedValue={app2a} addHiddenControl hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-				<Dropdown id="appUser3" name="appUser3" label="Approval #3" className="flex-1 mx5" bind:selectedValue={app3} addHiddenControl hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-				<Dropdown id="appUser4" name="appUser4" label="Approval #4" className="flex-1 mx5" bind:selectedValue={app4} addHiddenControl hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
-				<Dropdown id="appUser5" name="appUser5" label="Approval #5" className="flex-1 mx5" bind:selectedValue={app5} addHiddenControl hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+				<Dropdown id="appUser2a" name="appUser2a" label="Approval #2" className="flex-1 mx5" disabled={app1a==0} bind:selectedValue={app2a} addHiddenControl hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+				<Dropdown id="appUser3" name="appUser3" label="Approval #3" className="flex-1 mx5" disabled={app2a==0} bind:selectedValue={app3} addHiddenControl hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+				<Dropdown id="appUser4" name="appUser4" label="Approval #4" className="flex-1 mx5" disabled={app3==0} bind:selectedValue={app4} addHiddenControl hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
+				<Dropdown id="appUser5" name="appUser5" label="Approval #5" className="flex-1 mx5" disabled={app4==0} bind:selectedValue={app5} addHiddenControl hideSelectedFromList forceDefault={[{name: "User", id: "0"}]}/>
 			</DropdownGroup>
 		</div>
 		<Button text="Save Rule" />
