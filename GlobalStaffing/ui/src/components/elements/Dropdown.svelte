@@ -32,9 +32,10 @@
     export let keepOpen = false; // if true it will keep context menu open when item is clicked
     let randomN = Math.random().toString(36);
     export let id = "bbDD-" + randomN;
-    export let name = "bbDD-" + randomN;
+    //export let name = "bbDD-" + randomN;
     export const selected = false;
-    export let addHiddenControl = false; // add a hidden control "input" that is used to serialize name and value in a string for server processing!
+    //export let addHiddenControl = false; // add a hidden control "input" that is used to serialize name and value in a string for server processing!
+    export let required = undefined;
     export let label = "";
     export let className : string = "";
     export let placeholder : string = "";
@@ -43,7 +44,7 @@
     export let sequential = "";
     /* End element options */
     export let selectedValue = "";
-    let vID = "v-" + id;
+    //let vID = "v-" + id;
     // export let selectedIndex = -1;
     
     export const text : string = "";
@@ -65,6 +66,8 @@
     
     let selectedItem;
     let isArray = false;
+
+    let error= false;
 
     /* code specific for DropdownGroup parent wrapper */
     sharedItems = getContext("DDGroup-sharedItems");
@@ -114,14 +117,14 @@
         if (forceDefault.length == 1) {
             if (!Object.values(items).find(r=> r[itemValueKey] == forceDefault[0][itemValueKey])) {
                 items.unshift(forceDefault[0]);
-                if (selectedValue == "" || selectedValue == null) selectedValue = forceDefault[0][itemValueKey];               
+                if ((selectedValue == "" || selectedValue == null) && placeholder == "") selectedValue = forceDefault[0][itemValueKey];               
             }
             
         } else if (forceDefault.length > 1) {
             for (let f of forceDefault) {
                 if (!Object.values(items).find(r=> r[itemValueKey] == f[itemValueKey])) {
                     items.unshift(f);
-                    if (selectedValue == "" || selectedValue == null) selectedValue = f[itemValueKey];
+                    if ((selectedValue == "" || selectedValue == null) && placeholder == "") selectedValue = f[itemValueKey];
                 }
             }
         }
@@ -151,6 +154,19 @@
         let findItemInList = items.findIndex(i => i[itemValueKey] == selectedValue);
         selectedItem = items[findItemInList] || undefined;
         
+        if (placeholder != "" && forceDefault.length > 0) {
+                for (let i in items) {
+                    if (items[i][itemTextKey] == placeholder && items[i][itemValueKey] != selectedValue) {
+                        if (selectedItem == null) {
+                            items[i]["hidden"] = true;
+                        } else {
+                            delete items[i]["hidden"];
+                        }
+                        break;
+                    }
+                }
+        }
+
         /* Option to hide item from list when selected */
         if (hideSelectedFromList != undefined && selectedItem != undefined) {
             if (sharedItems == undefined) {
@@ -167,8 +183,10 @@
                 delete deselectedItem["hidden"];
             }     
         }
+
         /* Save previous items to compare if different to reset selected value */ 
         prevItems = items; 
+
     }
 
     $: if (open) {
@@ -181,11 +199,25 @@
         if (
             (event.target && ref) &&
             (
-                (ref != event.target && !event.target.closest("#"+vID)) ||
+                (ref != event.target && !event.target.closest("#"+id)) ||
                 (event.target.classList.contains("gs_cm_item") && !keepOpen || event.target.closest(".gs_cm_item") && !keepOpen)
             )
         ){
             open = false;
+            
+            setTimeout(() => {
+
+                if ( required != undefined && (selectedValue == "" ||selectedValue == null || selectedValue == "-1" || selectedValue == "0")) {
+                    if (forceDefault.length > 0) {
+                        let hasValueof0 = forceDefault[0][itemValueKey] == "0" && selectedValue == "0" ? false : true;
+                        error = hasValueof0;
+                    } else {
+                        error = true;
+                    } 
+                } else {
+                    error = false;
+                }
+            },50);
         }
     }
     function ddClickOpen(target) {
@@ -200,9 +232,10 @@
     <span class="muted w100 fs80 db mb-2">{label}</span>
     {/if}
     <div
-        id="{vID}"
+        id="{id}"
         bind:this="{ref}"
         class="gsContextMenu"
+        class:error={error}
         data-dropdown
         class:disabled="{disabled != undefined && disabled != false }"
         class:active="{open}"
@@ -223,9 +256,9 @@
             </div>
         {/if}
     </div>
-    {#if addHiddenControl}
+    <!-- {#if addHiddenControl}
     <input hidden id="{id}" name="{name}" bind:value="{selectedValue}" disabled={disabled != null}>
-    {/if}
+    {/if} -->
 
 </div>
 

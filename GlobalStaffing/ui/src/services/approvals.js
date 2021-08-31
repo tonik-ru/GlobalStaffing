@@ -13,9 +13,12 @@ import fetch from './utilities/fetch'
 // export default new Init();
 
 
-async function Load() {
+export async function Load() {
     const response = await fetch.POST("/api/Site/usersTransactionApprovalRules", {})
     return await response.json()
 }
-  
-  export {Load};
+
+export async function Save(ser) {
+  const response = await fetch.POST("/api/Site/usersSaveCustomerApprovalRule", ser)
+  return await response.json()
+}

@@ -49,7 +49,7 @@
     <!-- bind:this="{ref}" -->
     <input
     id="{id}"
-    name="{name}"
+    name="{id != "" && !id.startsWith("bbInput") && name.startsWith("bbInput") ? id : name}"
     use:setType
     class="form-control{className != "" ? " " + className : ""}"
     bind:this={ref}
