@@ -2089,7 +2089,7 @@ Public Class PendingTransactionHandler
                         If wFrom IsNot Nothing AndAlso wFrom.typeID = eAccountType.Exchange Then
                             fromWallet = Nothing
                             fromAmount = 0
-                        ElseIf (P.Anonymous = eAnonymousType.None AndAlso wFrom.App.useIntermediate = eChoice.No) OrElse (wFrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) OrElse wFrom.typeID <> eAccountType.IncomeWallet Then
+                        ElseIf (P.Anonymous = eAnonymousType.None AndAlso wFrom.App.useIntermediate = eChoice.No) OrElse (wFrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) Then
                             Dim fromCoinCode As String = fromCoin.CoinCode
                             Dim network As String = fromCoin.Network
                             If fromCoin.isbbEthBlockchain Then

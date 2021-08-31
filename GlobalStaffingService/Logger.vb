@@ -44,8 +44,8 @@
                 msg = "The underlying connection was closed"
             ElseIf e.ToString().Contains("No connection could be made because the target machine") Then
                 msg = "No connection could be made because the target machine"
-            ElseIf e.ToString().Contains("Unable to connect to the remote server") Then
-                msg = "Unable to connect to the remote server"
+            ElseIf e.ToString().Contains("establishing a connection to SQL Server") Then
+                msg = "SQL Server not available"
             ElseIf e.ToString().Contains("Unable to connect to the remote server") Then
                 msg = "Unable to connect to the remote server"
             ElseIf e.ToString().Contains("(429) Too Many Requests") Then

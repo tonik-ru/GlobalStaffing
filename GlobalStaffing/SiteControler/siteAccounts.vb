@@ -721,6 +721,8 @@ Public Class siteAccounts
             R = DT.NewRow
             R("id") = -1
             R("bankName") = SessionBasket.CurrentVisitor.ActiveCustomer.coinCode
+            R("useIntermediate") = 2
+            R("clearGas") = 2
             newRow = True
         End If
 
@@ -821,26 +823,26 @@ Public Class siteAccounts
 
         End If
 
-        If primaryAccount Then
-            html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Proxy Wallet") & ": <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "proxyWalletNote") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Proxy Wallet") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/ui/src/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
-            html.Append("<div class='col-sm-9'>
-                        <select id='cboRecreate' name='cboUseIntermediate' class='form-control' onchange='accountsEditProp()'>
-                            <option value='0' " & If(Val(R("useIntermediate").ToString) = eChoice.Auto, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Auto") & "</option>
-                            <option value='1' " & If(Val(R("useIntermediate").ToString) = eChoice.Yes, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "On") & "</option>
-                            <option value='2' " & If(Val(R("useIntermediate").ToString) = eChoice.No, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Off") & "</option>
-                        </select>
-                        </div></div>")
+        'If primaryAccount Then
+        html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Proxy Wallet") & ": <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "proxyWalletNote") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Proxy Wallet") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/ui/src/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+        html.Append("<div class='col-sm-9'>
+                    <select id='cboRecreate' name='cboUseIntermediate' class='form-control' onchange='accountsEditProp()'>
+                        <option value='0' " & If(Val(R("useIntermediate").ToString) = eChoice.Auto, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Auto") & "</option>
+                        <option value='1' " & If(Val(R("useIntermediate").ToString) = eChoice.Yes, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "On") & "</option>
+                        <option value='2' " & If(Val(R("useIntermediate").ToString) = eChoice.No, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Off") & "</option>
+                    </select>
+                    </div></div>")
 
-            html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Threat Monitor") & ": <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "threatNote") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Threat Monitor") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/ui/src/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
-            html.Append("<div class='col-sm-9'>
-                        <select id='cboRecreate' name='cboClearGas' class='form-control' onchange='accountsEditProp()'>
-                            <option value='0' " & If(Val(R("clearGas").ToString) = eChoice.Auto, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Auto") & "</option>
-                            <option value='1' " & If(Val(R("clearGas").ToString) = eChoice.Yes, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "On") & "</option>
-                            <option value='2' " & If(Val(R("clearGas").ToString) = eChoice.No, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Off") & "</option>
-                        </select>
-                        </div></div>")
+        html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Threat Monitor") & ": <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "threatNote") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Threat Monitor") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/ui/src/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+        html.Append("<div class='col-sm-9'>
+                    <select id='cboRecreate' name='cboClearGas' class='form-control' onchange='accountsEditProp()'>
+                        <option value='0' " & If(Val(R("clearGas").ToString) = eChoice.Auto, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Auto") & "</option>
+                        <option value='1' " & If(Val(R("clearGas").ToString) = eChoice.Yes, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "On") & "</option>
+                        <option value='2' " & If(Val(R("clearGas").ToString) = eChoice.No, " selected='selected' ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Off") & "</option>
+                    </select>
+                    </div></div>")
 
-        End If
+        'End If
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")
