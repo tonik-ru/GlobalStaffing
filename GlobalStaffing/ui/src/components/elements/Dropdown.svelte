@@ -38,15 +38,14 @@
     export let label = "";
     export let className : string = "";
     export let placeholder : string = "";
-    export let disabled = null;
+    export let disabled = undefined;
     export let hideSelectedFromList = undefined;
     export let sequential = "";
     /* End element options */
     export let selectedValue = "";
     let vID = "v-" + id;
-    export let selectedIndex = -1;
+    // export let selectedIndex = -1;
     
-
     export const text : string = "";
 	export const value : string|number = "";
     export const click : object = {};
@@ -60,28 +59,42 @@
 
     let prevItems = [];
 
-    let sharedItems = [];
+    let sharedItems = undefined;
     let parentItemsConstructor : string = "";
     /* items data constructor if server object has different keys that don't match Dropdown element */
     
     let selectedItem;
-    let isArray;
+    let isArray = false;
 
     /* code specific for DropdownGroup parent wrapper */
-    sharedItems = getContext("DDGroup-sharedItems") || undefined;
+    sharedItems = getContext("DDGroup-sharedItems");
     parentItemsConstructor = getContext("DDGroup-itemsConstructor") || "";
-    if (items.length <= 0 && sharedItems != undefined) {
-        items = sharedItems;
-    }
+
+    // if (items.length == 0 && sharedItems.length > 0) {
+    //     items = sharedItems;
+    //     sharedItems = sharedItems;
+    // }
+    // console.log(sharedItems);
+    
+
     if (parentItemsConstructor != "" && itemsConstructor == "") {
         itemsConstructor = parentItemsConstructor;
     }
     sequential = getContext("DDGroup-sequential") || "";
 
-    $: {
-        isArray = Array.isArray(items);
-        items = items && Object.values(items).length > 0 ? Object.values(items) : []; 
+    let deselectedItem = undefined;
 
+    $: {
+        if (selectedItem != undefined) {
+            deselectedItem = selectedItem;
+        }
+        if (sharedItems != undefined && sharedItems != undefined) {
+            items = sharedItems;         
+        }
+        
+        items = items && Object.values(items).length > 0 ? Object.values(items) : []; 
+        isArray = Array.isArray(items);
+        
         /* Read custom items contructor string and change variable/keys to match the items object */
         if (itemsConstructor != "") {
             let icArr = itemsConstructor.split(",");
@@ -105,7 +118,11 @@
             }
         }
 
-       
+        // if (hideSelectedFromList != undefined && forceDefault.length > 0) {
+        //     for (let fd in forceDefault) {
+        //         delete items[fd][itemValueKey]["hidden"] != undefined ? items[fd][itemValueKey]["hidden"] : null;
+        //     }
+        // }
 
         if (forceDefault.length == 1) {
             if (!Object.values(items).find(r=> r[itemValueKey] == forceDefault[0][itemValueKey])) {
@@ -115,56 +132,56 @@
         } else if (forceDefault.length > 1) {
             for (let f of forceDefault) {
                 if (!Object.values(items).find(r=> r[itemValueKey] == f[itemValueKey])) {
-                items.unshift(f);
+                    items.unshift(f);
                 }
             }
         }
-        if (forceDefault.length > 0 && selectedIndex < 0) {
-            selectedIndex = 0;
-        }
-
-        // if (sequential != "") {
-        //     disabled = lastSelVal == undefined? undefined : true;
-        //     if (lastSelVal != undefined && lastSelVal != "0") {
-        //         disabled = undefined;
-        //     }
-        //     if (lastSelVal == "0") {
-        //         disabled = true;
-        //     }
-        //     lastSelVal = selectedValue == null ? 0 : selectedValue;
-        //     console.log(lastSelVal);
-            
-        //     if (selectedIndex < 1 && selectedValue != "0" && selectedValue != "" && selectedValue != "-1" && selectedValue != null) {
-        //         disabled = undefined;
-        //         selectedIndex = items.findIndex(i => i[itemValueKey] == selectedValue);
-        //     }
-        // }
-
+        
+        
         if (isArray) {
-            let sItem = items.findIndex(i => i.selected);
+            let sItem = items.findIndex(i => i["selected"]);
             if (sItem > -1) {
-                delete items[sItem].selected;
-                selectedIndex = sItem;
+                if (selectedItem == undefined) {
+                    if (hideSelectedFromList == undefined) {
+                        delete items[sItem]["selected"];
+                    }
+                    let itmVal = items[sItem][itemValueKey];
+                    selectedValue = itmVal;
+                }
             }
         }
         // RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
         if (selectedValue != "" && selectedItem != null && prevItems != [] && prevItems.length != items.length) {
-            selectedIndex = 0;
+            //selectedIndex = 0;
+            selectedValue = "0"
         }
         // if (selectedItem != undefined && selectedItem.selected != undefined && selectedItem.selected == true) {
         //     delete selectedItem.selected;
         // }
-        selectedItem = items[selectedIndex];
-        selectedValue = selectedItem && selectedItem[itemValueKey] ? selectedItem[itemValueKey] : undefined;
-
+        let findItemInList = items.findIndex(i => i[itemValueKey] == selectedValue);
+        selectedItem = items[findItemInList] || undefined;
+        //selectedValue = selectedItem && selectedItem[itemValueKey] ? selectedItem[itemValueKey] : undefined;
+        
         /* Option to hide item from list when selected */
-        if (hideSelectedFromList != undefined) {
-            let hidn = items.find(r => r.hidden)
-            if (hidn != undefined) {
-                delete hidn.hidden;
-            }
-            selectedItem.hidden = true;
-        }  
+        if (hideSelectedFromList != undefined && selectedItem != undefined) {
+            if (sharedItems == undefined) {
+                let hidn = items.findIndex(r => r["hidden"]);
+                if (hidn > -1) {
+                    delete items[hidn]["hidden"];
+                }
+            } 
+            
+            selectedItem["selected"] = true;
+            selectedItem["hidden"] = true;
+            if (deselectedItem != undefined) {
+                delete deselectedItem["selected"];
+                delete deselectedItem["hidden"];
+            }     
+        }
+        console.log(items);
+        
+
+
 
         /* Save previous items to compare if different to reset selected value */ 
         prevItems = items; 
@@ -210,10 +227,9 @@
         bind:this="{ref}"
         class="gsContextMenu"
         data-dropdown
-        class:disabled="{disabled != null }"
+        class:disabled="{disabled != undefined }"
         class:active="{open}"
         data-selected="{selectedValue}"
-        data-index="{selectedIndex}"
         data-sequential={sequential != "" ? sequential : undefined}
         on:click|self="{({ target }) => {ddClickOpen(target)}}"
         >
@@ -225,7 +241,7 @@
             {#if open}
             <div class="gs_cmw" transition:fade="{{duration:250, easing:cubicInOut}}">
                 {#each items as item, i}
-                    <span class="gs_cm_item" class:active="{selectedItem == item}" class:dn-i="{item.hidden != undefined}" value="{item[itemValueKey]}" on:click="{() => selectedIndex = i}" on:click="{item['click'] || undefined}">{item[itemTextKey]}</span>
+                    <span class="gs_cm_item" class:active="{selectedItem == item}" class:dn-i="{item.hidden != undefined}" value="{item[itemValueKey]}" on:click="{() => selectedValue = item[itemValueKey]}" on:click="{item['click'] || undefined}">{item[itemTextKey]}</span>
                 {/each}
             </div>
         {/if}

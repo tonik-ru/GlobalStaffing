@@ -7,41 +7,37 @@
 	import WalletLoader from './loaders/WalletLoader.svelte';
 	import _ from '../services/utilities/languages';
 	import Context from './elements/Context.svelte';
-	
+
 	let NewRule = false;
 
-	let obj = [];
-	let ApprovalRules = Approvals.Load();
-	ApprovalRules.then(res => obj = res);
-	let toType = "";
-	let toAccountsList;
-	let fdef;
-	let selectableUsers = [];
-	let itemConst;
-	let app1a = null, app2a = null, app3 = null, app4 = null, app5 = null;
 	/* To Account and To Type Dropdowns Extra Data Parse */
-
-	$: if (NewRule) {		
-		console.log("test");
-		
-		let AnyType = [{text: "Any", value: "0", selected: true}];
-		itemConst =  "";
-		toAccountsList = AnyType;
-		fdef = toType == "2" || toType == "3" ? [{name: "Any", id: "0"}] : [];
-		if (toType == "2") {
-			toAccountsList = obj["accounts"];
-			itemConst = "text:name,value:id";
-		} else if (toType == "3") {
-			toAccountsList = obj["payees"];
-			itemConst = "text:name,value:id";
-		}
-	 	else {
-			toAccountsList = AnyType;
-		}
-		/* End */
-		/* Handle Approval Users Selections - TEMPORARY, INTEGRATE INTO DROPDOWN COMPONENT LATER // SEQUENTIAL LOGIC */
-		selectableUsers = obj["users"];
+	let AnyType = [{text: "Any", value: "0", selected: true}];
+	let itemConst =  "text:name,value:id";
+	$: obj = [];
+	$: ApprovalRules = Approvals.Load();
+	$: ApprovalRules.then(res => obj = res);
+	$: toType = "";
+	$: toAccountsList = AnyType;
+	$: fdef = toType == "2" || toType == "3" ? [{name: "Any", id: "0"}] : [];
+	$: if (toType == "2") {
+		toAccountsList = obj["accounts"];
+	} else if (toType == "3") {
+		toAccountsList = obj["payees"];
 	}
+	 else {
+		toAccountsList = AnyType;
+	}
+	/* End */
+	/* Handle Approval Users Selections - TEMPORARY, INTEGRATE INTO DROPDOWN COMPONENT LATER // SEQUENTIAL LOGIC */
+	let selectableUsers = [];
+	let app1a = null, app2a = null, app3 = null, app4 = null, app5 = null;
+	$: selectableUsers = obj["users"];
+	
+	$: if (NewRule) {
+		
+	}
+	
+
 	/* End*/
 
 </script>
@@ -62,7 +58,7 @@
 		<div class="appRuleCont_i df flex-wrap w100 mb-3">
 			<input hidden id="appID" name="id" value="-1">
 			<span class="flex-break mb-2 ha t-6 mb-0">Rule Settings</span>
-			<Dropdown id="appType" name="toType" label="To Account Type" bind:selectedValue={toType} addHiddenControl items={[
+			<Dropdown id="appType" name="toType" label="To Account Type" hideSelectedFromList bind:selectedValue={toType} addHiddenControl items={[
 				{text: "Any", value: "0"},
 				{text: "Gift Cards", value: "1", selected:true },
 				{text: "Account", value: "2" },

@@ -8,7 +8,7 @@
   import {afterUpdate, setContext} from 'svelte'
 
   export const items = [];
-  export let sharedItems = [];
+  export let sharedItems = undefined;
   export let className : string = "";
   export let sequential = ""; // Set an ID as a string to activate sequential logic
   export let itemsConstructor : string = ""; // adjust keys of response array keys if not matching the element construct
@@ -17,7 +17,7 @@
   // let itemTextKey = "text"
   // let itemValueKey = "value";
   
-  if (sharedItems != []) {
+  if (sharedItems != undefined) {
     if (itemsConstructor != "") {
       setContext("DDGroup-itemsConstructor", itemsConstructor)
     }
