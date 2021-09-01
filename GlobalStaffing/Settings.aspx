@@ -318,7 +318,7 @@
 
                                                 <hr>
 
-                                                <%--<div id="bbaSvelte-Approvals"></div>--%>
+                                                <div id="bbaSvelte-Approvals"></div>
 
                                                 <div id="approvalAdvanced" class="form-group">
                                                     <h5 class="db mb-1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Custom Outgoing Rules") %></h5>

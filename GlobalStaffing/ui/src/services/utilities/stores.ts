@@ -1,3 +1,3 @@
-import { writable } from 'svelte/store';
+import { writable, derived } from 'svelte/store';
 
-export const Store_DDGroupSequential = writable(undefined);
+export const StoreApprovalsData = writable();

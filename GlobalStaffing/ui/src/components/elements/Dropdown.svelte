@@ -68,6 +68,7 @@
     let isArray = false;
 
     let error= false;
+    let pass= required != undefined? !required : true;
 
     /* code specific for DropdownGroup parent wrapper */
     sharedItems = getContext("DDGroup-sharedItems");
@@ -80,7 +81,9 @@
 
     let deselectedItem = undefined;
 
+    
     $: {
+        
         if (selectedItem != undefined) {
             deselectedItem = selectedItem;
         }
@@ -184,6 +187,18 @@
             }     
         }
 
+        if ( required != undefined && (selectedValue == "" ||selectedValue == null || selectedValue == "-1" || selectedValue == "0")) {
+            if (forceDefault.length > 0) {
+                let hasValueof0 = forceDefault[0][itemValueKey] == "0" && selectedValue == "0" ? true : false;
+                pass = hasValueof0;
+            } else {
+                pass = false;
+            } 
+        } else {
+            pass = true;
+        }
+        //if (pass == true ) error = false;
+
         /* Save previous items to compare if different to reset selected value */ 
         prevItems = items; 
 
@@ -204,7 +219,7 @@
             )
         ){
             open = false;
-            
+
             setTimeout(() => {
 
                 if ( required != undefined && (selectedValue == "" ||selectedValue == null || selectedValue == "-1" || selectedValue == "0")) {
@@ -233,12 +248,14 @@
     {/if}
     <div
         id="{id}"
+        data-dropdown
         bind:this="{ref}"
         class="gsContextMenu"
-        class:error={error}
-        data-dropdown
         class:disabled="{disabled != undefined && disabled != false }"
         class:active="{open}"
+        class:error="{error}"
+        aria-required="{required}"
+        aria-selected="{pass}"
         data-selected="{selectedValue}"
         data-sequential={sequential != "" ? sequential : undefined}
         on:click|self="{({ target }) => {ddClickOpen(target)}}"
