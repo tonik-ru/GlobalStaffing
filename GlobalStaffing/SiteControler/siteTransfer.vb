@@ -546,7 +546,7 @@ Public Class siteTransfer
             Dim client As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
             Dim info As ExchangeService.BitPayInvoiceInfo
             Try
-                info = client.GetBitPayInvoiceInfo(ReqParams("txtInvoiceID"), ReqParams("cboCurrency"))
+                info = client.GetBitPayInvoiceInfo(ReqParams("txtInvoiceID"), cboCurrency(0))
             Catch ex As Exception
                 info = Nothing
             End Try
@@ -1203,9 +1203,9 @@ Public Class siteTransfer
             output.Add("feeType", fees.Type)
             output.Add("fromID", WalletFrom.ID)
             output.Add("toID", "0")
-            output.Add("CoinFrom", CoinFrom.CoinCode)
+            output.Add("CoinFrom", CoinFrom.CoinCode & "-" & CoinFrom.Network)
             output.Add("CoinTo", CoinTo.CoinCode & "-" & CoinTo.Network)
-            output.Add("CoinCurrency", CoinCurrency.CoinCode)
+            output.Add("CoinCurrency", CoinCurrency.CoinCode & "-" & CoinCurrency.Network)
 
             Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
             Dim balance As Decimal = item.availableCoin
