@@ -5564,10 +5564,10 @@ function tcPopulate(data) {
         let dustWarBox = x0(".dustWarning");
         if (dustWarBox)
             dustWarBox.remove();
-        if (el_cboSpeed) {
-            el_cboSpeed.value = "3";
-            updateContextMenu(el_cboSpeed, "3");
-        }
+        //if (el_cboSpeed) {
+        //    el_cboSpeed.value = "3";
+        //    updateContextMenu(el_cboSpeed, "3");
+        //}
         if (context_cboSpeed)
             context_cboSpeed.classList.remove("disabled");
         if (context_hGuarantee)
