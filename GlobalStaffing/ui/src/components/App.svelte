@@ -47,3 +47,4 @@
     });
 </script>
 <svelte:component this={LoadComponent} {...passProps}></svelte:component>
+

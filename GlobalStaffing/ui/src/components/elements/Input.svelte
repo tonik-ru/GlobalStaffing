@@ -12,9 +12,7 @@
 <script lang="ts">
 
     import Format from "../../services/utilities/format";
-    // import { debounce } from 'ts-debounce';
 
-    
 
     /* Element options */
     let randomN = Math.random().toString(36);
