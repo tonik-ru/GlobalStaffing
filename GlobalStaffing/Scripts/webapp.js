@@ -2745,6 +2745,16 @@ function refreshHeadAmount() {
     }
 }
 
+function appendPendingStatus() {
+    $("#transactionsView .gridRow").each(function(idx, row) {
+        if ($(row).find(".tStatus[data-pending-status]").length > 0) {
+            const status = $(row).find(".tStatus[data-pending-status]").attr('data-pending-status');
+            $(row).addClass('pending');
+            row.insertAdjacentHTML('beforeend', "<span class='pending-status'><span class='inlineLoader-small'></span>"+status+"</span>")
+        }
+    });
+}
+
 function appRulesNotice() {
     let el_topNotice = x0(".topNotice");
     if (el_topNotice) {

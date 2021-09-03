@@ -1002,7 +1002,13 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
 
 
     textarea { /*zero code to improve scroll performances on mobile*/ height: 100%; white-space: pre-wrap; word-wrap: break-word; overflow-x: hidden; overflow-y: auto; scroll-behavior: auto; -webkit-overflow-scrolling: auto; -moz-overflow-scrolling: auto; overflow-scrolling: auto; box-sizing: border-box; background-origin: border-box; background-clip: border-box; text-size-adjust: 100%; touch-action: manipulation; resize: none; user-zoom: none; -webkit-user-drag: none; -moz-user-drag: none; user-drag: none; }
-
+    body.rd-m.mobile #transactionsView .gridRow { position: relative; }
+    body.rd-m.mobile #transactionsView .gridRow.pending td:not(.action) {padding-top: 25px; padding-bottom: 15px;}
+    body.rd-m.mobile #transactionsView .gridRow td.action { border-left: 1px solid #dfe2ef; }
+    body.rd-m.mobile #transactionsView .gridRow > td::before {content: ""; display: block; background: none; border-color: #000 transparent transparent; border-style: solid; border-width: 6px 4px 0; height: 0; left: 5px; top: calc(50% - 3px); width: 0; position: absolute; }
+    body.rd-m.mobile #transactionsView .gridRowToggled > td::before {transform: rotate(180deg);}
+    body.rd-m.mobile #transactionsView .pending-status { left: 10%; position: absolute; top: 10px; font-style: italic; color: #1c60d6; font-size: 10px; }
+    body.rd-m.mobile #transactionsView .pending-status .inlineLoader-small { left: -13px; width: 10px; height: 10px; border-top-color: #1c60d6; top: calc(50% - 5px);}
 }
 
 

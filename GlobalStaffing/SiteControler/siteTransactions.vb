@@ -719,7 +719,7 @@ Public Class siteTransactions
                         Dim HasPublicInvoice As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice
                         Dim dataID As String = If(confirmStatus <> eTransactionStatus.Complete AndAlso confirmStatus <> eTransactionStatus.Cancelled, "data-id='" & R("id") & "'", "")
                         html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"" " & dataID & ">" &
-                        "                <td>" & CDate(R("createDate")).ToShortDateString & "<br/>" & CDate(R("createDate")).ToShortTimeString & "</td>" &
+                        "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & typeName & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & R("invoice").ToString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & R("PO").ToString & "</td>" &

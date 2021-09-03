@@ -466,7 +466,9 @@
                         }
 
                         qTipLoad();
-
+                        if (isMobile) {
+                            appendPendingStatus();
+                        }
                         clearTimeout(searchTmr);
                         searchTmr = setTimeout(function () {
                             //search(type, 0)
