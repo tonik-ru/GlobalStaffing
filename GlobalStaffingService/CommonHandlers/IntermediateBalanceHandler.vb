@@ -34,7 +34,7 @@ Public Class IntermediateBalanceHandler
     Private Async Function GetBalances(ip As IntermediateProfile) As Task
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        For Each coin In CoinList.SkipWhile(Function(x) x.CoinCode.ToLower = "btc" AndAlso x.isBBNetwork).OrderByDescending(Function(x) x.CoinCode)
+        For Each coin In CoinList.Where(Function(x) x.isEthBlockchain OrElse x.isBtcBlockchain).OrderByDescending(Function(x) x.CoinCode)
             Try
                 Dim wallet As String
                 If coin.CoinCode.ToLower = "btc" Then
