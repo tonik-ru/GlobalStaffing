@@ -23,6 +23,7 @@
     import { fade } from 'svelte/transition';
     import {cubicInOut} from 'svelte/easing';
     import {getContext} from 'svelte'
+    import { onDestroy } from 'svelte';
 
     /* Element options */
     //export let items = [];
@@ -49,7 +50,7 @@
     
     export const text : string = "";
 	export const value : string|number = "";
-    export const click : object = {};
+    export const onclick : object = {};
 
     export let ref = null; /** Obtain a reference to the button HTML element */
     export let open = false;
@@ -81,7 +82,6 @@
 
     let deselectedItem = undefined;
 
-    
     $: {
         
         if (selectedItem != undefined) {
@@ -172,19 +172,19 @@
 
         /* Option to hide item from list when selected */
         if (hideSelectedFromList != undefined && selectedItem != undefined) {
-            if (sharedItems == undefined) {
-                let hidn = items.findIndex(r => r["hidden"]);
-                if (hidn > -1) {
-                    delete items[hidn]["hidden"];
-                }
-            } 
+            // if (sharedItems == undefined) {
+            //     let hidn = items.findIndex(r => r["hidden"]);
+            //     if (hidn > -1) {
+            //         delete items[hidn]["hidden"];
+            //     }
+            // } 
             
-            selectedItem["selected"] = true;
-            selectedItem["hidden"] = true;
-            if (deselectedItem != undefined) {
-                delete deselectedItem["selected"];
-                delete deselectedItem["hidden"];
-            }     
+            // selectedItem["selected"] = true;
+            // selectedItem["hidden"] = true;
+            // if (deselectedItem != undefined) {
+            //     delete deselectedItem["selected"];
+            //     delete deselectedItem["hidden"];
+            // }     
         }
 
         if ( required != undefined && (selectedValue == "" ||selectedValue == null || selectedValue == "-1" || selectedValue == "0")) {
@@ -196,6 +196,12 @@
             } 
         } else {
             pass = true;
+            error = false;
+            
+            if (ref != null && ref.classList.contains("error")) {
+                ref.classList.remove("error")
+            }
+            
         }
         //if (pass == true ) error = false;
 
@@ -239,6 +245,10 @@
         open = ref.contains(target) ? !open : false
     }
 
+    onDestroy(() => {
+        selectedValue = "";
+    });
+
 </script>
 
 <div class="bbDD{className != "" ? " " + className : ""}">
@@ -278,5 +288,9 @@
     {/if} -->
 
 </div>
+
+<style>
+    .bbDD {width:100%;}
+</style>
 
 <svelte:options immutable={false} accessors={true}/>

@@ -12,7 +12,7 @@
 <script lang="ts">
 
     import Format from "../../services/utilities/format";
-
+    import { onDestroy } from 'svelte';
 
     /* Element options */
     let randomN = Math.random().toString(36);
@@ -38,6 +38,10 @@
         }
     }
 
+    onDestroy(() => {
+        value = "";
+    });
+
 </script>
 
 <div class="bbInput w100">
@@ -53,5 +57,6 @@
     bind:this={ref}
     bind:value="{value}"
     placeholder="{placeholder}"
+    
     />
 </div>

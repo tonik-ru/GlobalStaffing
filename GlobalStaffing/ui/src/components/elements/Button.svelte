@@ -1,14 +1,24 @@
 <script lang="ts">
+    import fetch from '../../services/utilities/fetch';
+
 	export let text: any = "";
-    export let onclick: any = [];
+    export let onClick: any = [];
     export let postURL : string = ""; // API URL where to submit serialized string after validating included form elements // checks automatically
     export let postForm : string = ""; // Either class name or ID to identify parent element of form elements // parses and validates automatically // if empty, logic will try to get it automatically for general cases
+    export let postData : any = undefined; 
     export let kind:any = "primary";
     export let size:string = "";
+    export let successMessage : string = ""
 
     let postFormFunc : any = undefined;
+    let OverlayBoxComponent;
+    let OBProps = {};
+    let OBOpen = false;
 
-    if (postURL != "") {
+    import { createEventDispatcher } from 'svelte';
+	const dispatch = createEventDispatcher();
+
+    if (postURL != "" && postForm != "") {
         postFormFunc = event => {
             let target = event.target;
             let parentForm = undefined;
@@ -24,22 +34,70 @@
                     let ser = res.Serialize(parentForm);
                     if (!ser) {
                         parentForm.scrollIntoView({behavior: 'smooth'});
+                    } else {
+                        let resp;
+                        if (successMessage == "") {
+                            fetch.POST(postURL, ser).then(res => {
+                                resp = res;
+                                if (resp.ok) {
+                                        dispatch("submit");
+                                    } else {
+                                        alert("Problem submitting from Button component");
+                                    }
+                            });
+                            dispatch("submit");
+                        } else {
+                            fetch.POST(postURL, ser).then(res => {
+                                resp = res;
+                                import('../elements/Overlaybox.svelte').then(res => {
+                                    if (resp.ok) {
+                                        OBOpen = true;
+                                        OBProps["title"] = "Success";
+                                        OBProps["text"] = successMessage;
+                                        OBProps["kind"] = "success";
+                                        OverlayBoxComponent = res.default;
+                                        
+                                    } else {
+                                        dispatch("submit");
+                                    }
+                                });
+                                
+                            });
+                        }
                     }
-                    
                 });
-                //const { Serialize } = import('../services/utilities/general');
-
-                // import(Serialize from '../services/utilities/general')
-                // .then(obj => {
-
-                // })
-                // .catch(err => "<loading error, e.g. if no such module>")
-                // //import {Serialize} from '../services/utilities/general';
             }
             
+        }
+    } else if(postURL != "" && postData != undefined) {
+        postFormFunc = event => {
+            let processData;
+            if (typeof postData == "string") {
+                // Expected serialized string, example: ?id=1&value=100 // ? at the beginning is optional and will be added automatically if missing
+                processData = postData.startsWith("?") ? postData : "?" + postData;
+            } else {
+                processData = postData;
+            }
+
+            let resp;
+            let a = typeof processData == "object" ? postURL : postURL + processData
+            let b = typeof processData == "object" ? processData : {};
+            fetch.POST(a, b).then(res => {
+                resp = res;
+                if (resp.ok) {
+                    dispatch("submit")
+                } else {
+                    alert("Problem submitting");
+                }
+            });
         }
     }
 
 </script>
 
-<button class="btn btn-{kind}{size!="" ? " btn-"+size : ""}" on:click|preventDefault={onclick} on:click|preventDefault={postFormFunc}>{text}</button>
+<button class="btn btn-{kind}{size!="" ? " btn-"+size : ""}" on:click|preventDefault={onClick} on:click|preventDefault={postFormFunc}>{text}</button>
+
+<!-- OverlayBox for post response message popups-->
+{#if OBOpen}
+<svelte:component bind:open={OBOpen} this={OverlayBoxComponent} {...OBProps} on:close={()=> dispatch("submit")}/>
+{/if}

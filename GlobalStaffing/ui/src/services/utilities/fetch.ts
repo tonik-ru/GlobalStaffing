@@ -1,5 +1,7 @@
 class Fetch {
     public POST (url='', data = {}) {
+        // example of url: /api/Site/usersTransactionApprovalRules
+        url = url.startsWith("/api/Site/") ? url : "/api/Site/" + url;
         return fetch(url, {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'no-cors', // no-cors, *cors, same-origin

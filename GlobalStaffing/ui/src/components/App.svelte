@@ -3,6 +3,7 @@
     import _ from '../services/utilities/languages';
 
     export let component = "";
+    
     let LoadComponent : any;
     let passProps = $$props;
     let firstLoad = passProps.firstLoad ? passProps.firstLoad : false;
@@ -10,7 +11,6 @@
     let storedDictDate = passProps.storedDictDate ? passProps.storedDictDate : "";
 
     onMount(async () => {
-        console.log("Svelte Components Init")
         if (firstLoad) {
             if ((dictDate != "" && storedDictDate != "") && (dictDate == storedDictDate)) {
                     console.log("dates match")
@@ -38,9 +38,6 @@
                 break;
             case "Approvals":           
                     LoadComponent = (await import('./Approvals.svelte')).default;                             
-                break;   
-            case "Test":
-                    LoadComponent = (await import('./Test.svelte')).default;
                 break;
             // End Components List 
         }

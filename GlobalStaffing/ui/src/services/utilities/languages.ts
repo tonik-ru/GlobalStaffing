@@ -37,9 +37,10 @@ class TranslationService {
 
     GetLabel(key) {
         let dictLabel = window["dictLabel"] ? window["dictLabel"] : "";
-        if(typeof dictLabel == "object" && typeof dictLabel[key] != "undefined"){
+        let k = key.toLocaleLowerCase();
+        if(typeof dictLabel == "object" && typeof dictLabel[k] != "undefined"){
             //console.log("from window variable: " + window["dictLabel"][key])
-            return dictLabel[key];
+            return dictLabel[k];
         } else {
             return ".";
             // await this.downloadDict(1);

@@ -360,6 +360,7 @@ Public Class SiteMaster
 
             'top
             phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle-top.css" & cacheVersion & "'/>"))
+            phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle.css" & cacheVersion & "'/>"))
             phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp-theme.css" & cacheVersion & "'/>"))
             'bottom
             phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle-bottom.css" & cacheVersion & "'/>"))

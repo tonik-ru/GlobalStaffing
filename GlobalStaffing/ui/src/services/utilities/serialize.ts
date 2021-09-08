@@ -32,9 +32,9 @@ export function Serialize(form) {
             throw 'You must supply a form element';
         }
 
-        let BBAInputs = form.querySelectorAll(Selectors.BBAInputs);
+        //let BBAInputs = form.querySelectorAll(Selectors.BBAInputs);
         let BBADropdowns = form.querySelectorAll(Selectors.BBADropdowns);
-        let BBElements = [...BBAInputs, ...BBADropdowns];
+        let BBElements = [...BBADropdowns];
 
         for (let ele of BBElements) {
             if (ele.nodeName == "INPUT") addNameValue(ele.name, ele.value);
@@ -48,7 +48,7 @@ export function Serialize(form) {
         
         for (i = 0, len = form.elements.length; i < len; i++) {
             formElement = form.elements[i];
-            if (formElement.name === '' || formElement.disabled) {
+            if (formElement.name === '' || formElement.disabled ){
                 continue;
             }
             switch (formElement.nodeName.toLowerCase()) {

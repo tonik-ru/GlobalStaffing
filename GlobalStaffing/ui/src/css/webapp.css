@@ -49,15 +49,19 @@ body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 .align-vt {vertical-align:top !important;}
 .align-vm {vertical-align:middle !important;}
 .align-vb {vertical-align:bottom 1;}
+.flex-dc {flex-direction: column; -webkit-flex-direction:column;}
 .flex-hc { -webkit-box-align: center; -webkit-align-items: center; align-items: center;  }
 .flex-vm { -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
 .flex-aifs { -webkit-box-align: start; align-items: flex-start; }
 .flex-sb { -webkit-justify-content: space-between; justify-content: space-between;}
+.flex-jc { -webkit-justify-content: center; justify-content:center;}
 .flex-dc { -webkit-box-orient: vertical; flex-direction: column; }
 .flex-wrap { flex-wrap: wrap; -webkit-flex-wrap:wrap;}
 .flex-break { flex-basis: 100% !important; -webkit-flex-basis: 100% !important; height: 0; }
 .flex-1 {flex:1; -webkit-flex:1;}
 .jc-l { justify-content: left !important; -webkit-justify-content: left !important; }
+.jc-c { justify-content: center !important; -webkit-justify-content: center !important; }
+.i-vc {align-items: center; -webkit-align-items:center;}
 
 .fl { float: left; }
 .fr { float: right; }
@@ -254,6 +258,8 @@ body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 .mx40 { margin-left: 40px !important; margin-right: 40px !important; }
 .mx50 { margin-left: 50px !important; margin-right: 50px !important; }
 
+.mb25 {margin-bottom: 25px;}
+
 .px-1 { padding-left: 0.25rem !important; padding-right: 0.25rem !important; }
 .px-2 { padding-left: 0.5rem !important; padding-right: 0.5rem !important; }
 .px-3 { padding-left: 1rem !important; padding-right: 1rem !important; }
@@ -346,6 +352,10 @@ img.img-40 { width:40px !important; height:40px !important;}
 .borderRadius, .b-r { border-radius: 5px; }
 .border-round { border-radius: 50px; }
 .b-r-0 { border-radius:0 !important;}
+.b-r-b-l {border-bottom-left-radius: var(--border-radius);}
+.b-r-b-r {border-bottom-right-radius: var(--border-radius);}
+.b-r-t-l {border-top-left-radius: var(--border-radius);}
+.b-r-t-r {border-top-right-radius: var(--border-radius);}
 .btl0 { border-top-left-radius: 0 !important; }
 .btr0 { border-top-right-radius: 0 !important; }
 .bbl0 { border-bottom-left-radius: 0 !important; }

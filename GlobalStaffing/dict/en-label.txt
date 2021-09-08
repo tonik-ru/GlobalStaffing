@@ -31,6 +31,7 @@ Leave account	Exit Company
 Available Balance	Available Balance
 Unexpected Error	Unexpected Error!
 Error	Error!
+Success	Success
 Save Successful	Save Successful
 Edit Successful	Edit Successful
 Service Fee	Service Fee
