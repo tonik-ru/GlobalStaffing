@@ -43,6 +43,8 @@ Public Class EthBase
     Protected Shared FileAccessLoc As New Object
     Protected Shared LogTransactionsFromNode As Boolean
 
+    Private web3 As Web3
+
     Public Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get
             SyncLock syncRecommendedGasPrice
@@ -79,11 +81,13 @@ Public Class EthBase
         defaultGasSpeed = reader.GetValue("EthSelectGasPrice", GetType(String))
         LogTransactionsFromNode = reader.GetValue("LogTransactionsFromNode", GetType(Boolean))
         Nethereum.JsonRpc.Client.ClientBase.ConnectionTimeout = TimeSpan.FromSeconds(300)
+
+        web3 = New Web3(Url, Nothing, AuthenticationHeader)
     End Sub
 
     Friend Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin) As Task(Of BigInteger)
         If coin.CoinCode.ToLower = "btc" Then Return 0
-        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
 
         Dim result As BigInteger
 
@@ -105,7 +109,7 @@ Public Class EthBase
     End Function
 
     Public Async Function GetTransactionByHash(txID As String) As Task(Of Transaction)
-        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             Dim T = Await web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txID).ConfigureAwait(False)
@@ -118,7 +122,7 @@ Public Class EthBase
     Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
         If coin.CoinCode.ToLower = "btc" Then Return 0
         If String.IsNullOrEmpty(TE.TxID) Then Return 0
-        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Dim T As TransactionReceipt
 
         Await Log("GetTransactionStatusAsync").ConfigureAwait(False)
@@ -361,7 +365,6 @@ Public Class EthBase
     End Function
 
     Public Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
-
         Dim TransferEvents As New List(Of TransferEvent)
         'Dim account = New Account(privateKey)
         Dim startBlk As New BigInteger(startBlock)
@@ -383,7 +386,7 @@ Public Class EthBase
     End Function
     Private Async Function FindStartBlock(startDate As Date, StartBlock As BigInteger) As Task(Of BigInteger)
         Dim latest As BigInteger
-        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Await Log("FindStartBlock").ConfigureAwait(False)
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
@@ -431,7 +434,7 @@ Public Class EthBase
 
     Public Async Function GetDecimalsAsync(coin As CryptoCoin) As Task
         If coin.CoinCode.ToLower = "btc" Then Return
-        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
@@ -449,7 +452,7 @@ Public Class EthBase
     Public Async Function GetNewTransactionsForCoinAsync(incomingAddress As String, coin As CryptoCoin, startDate As Date, startBlock As BigInteger) As Task(Of IEnumerable(Of TransferEvent))
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of TransferEvent)
 
-        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
 
         If coin.Decimals < 0 Then
             Await GetDecimalsAsync(coin).ConfigureAwait(False)
@@ -471,7 +474,7 @@ Public Class EthBase
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
-            Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+            'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
             Return Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
 
         Finally
@@ -486,9 +489,10 @@ Public Class EthBase
     Public Async Function GetBlockDateAsync(web3 As Web3, blockNumber As BigInteger) As Task(Of Date)
         Await Log("GetBlockDateAsync").ConfigureAwait(False)
 
-        If web3 Is Nothing Then
-            web3 = New Web3(Url, Nothing, AuthenticationHeader)
-        End If
+        'If web3 Is Nothing Then
+        '    web3 = New Web3(Url, Nothing, AuthenticationHeader)
+        'End If
+        web3 = If(web3, Me.web3)
 
         Dim dt As Date
         Await blockDatesLock.WaitAsync().ConfigureAwait(False)
@@ -513,7 +517,7 @@ Public Class EthBase
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
-            Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+            'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
             Dim latest = Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)
             Dim retVal As Decimal = 0
             Decimal.TryParse(latest.Value.ToString(), retVal)
@@ -675,7 +679,7 @@ Public Class EthBase
         Dim wc As New WebClient
         Dim url As String = NodeURL & "api/ETH/mainnet/address/transactions?fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString
 
-        Dim json As String = Newtonsoft.Json.JsonConvert.SerializeObject(incomingAddresses.Select(Function(x) Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(x)).ToArray)
+        Dim json As String = Newtonsoft.Json.JsonConvert.SerializeObject(New With {.addresses = incomingAddresses.Select(Function(x) Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(x)).ToArray()})
 
         Dim data As String = Nothing
         Dim timestamp = Stopwatch.GetTimestamp()
@@ -683,9 +687,9 @@ Public Class EthBase
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             wc.Headers(HttpRequestHeader.ContentType) = "application/json"
-            data = Await wc.UploadStringTaskAsync(url, "POST", "{""addresses"":" & json & "}").ConfigureAwait(False)
+            data = Await wc.UploadStringTaskAsync(url, "POST", json).ConfigureAwait(False)
         Catch ex As Exception
-            Throw New Exception("Error in GetActiveWalletsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & " /  payload: {""addresses"":" & json & "}", ex)
+            Throw New Exception("Error in GetActiveWalletsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" / Url: {url}{vbTab}payload: {json}", ex)
         Finally
             NodeHeavyAccessLimit.Release(1)
         End Try
@@ -724,7 +728,7 @@ Public Class EthBase
         Try
             data = Await wc.UploadStringTaskAsync(url, body).ConfigureAwait(False)
         Catch ex As Exception
-            Throw New Exception("Error in GetAllTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & " /  payload: " & body, ex)
+            Throw New Exception("Error in GetAllTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}{vbTab}payload: {body}", ex)
         Finally
             NodeHeavyAccessLimit.Release(1)
         End Try
@@ -1133,7 +1137,7 @@ Public Class EthBase
     Public Async Function GetTransactionsForCoinAsync(AddressList As IEnumerable(Of String), coin As CryptoCoin, startBlock As BigInteger, endBlock As BigInteger, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of IEnumerable(Of TransferEvent))
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of TransferEvent)
 
-        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
 
         If coin.Decimals < 0 Then
             Await GetDecimalsAsync(coin).ConfigureAwait(False)
@@ -1241,7 +1245,7 @@ Public Class EthBase
     Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail)
         If coin.CoinCode.ToLower = "btc" Then Return Nothing
         If String.IsNullOrEmpty(txID) Then Throw New ArgumentException("Empty txID", "txID")
-        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         web3.Eth.Transactions.SetDefaultBlock(BlockParameter.CreatePending())
         'Dim T = Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
         Dim T As Transaction
@@ -1427,7 +1431,7 @@ Public Class EthBase
     Public Async Function LoadBlock(number As BigInteger) As Task(Of BlockWithTransactions)
         Await Log("LoadBlock").ConfigureAwait(False)
         Try
-            Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+            'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
             Return Await web3.Eth.Blocks.GetBlockWithTransactionsByNumber().SendRequestAsync(New BlockParameter(New HexBigInteger(number))).ConfigureAwait(False)
         Catch ex As Exception
             Return Nothing
@@ -1438,7 +1442,7 @@ Public Class EthBase
         Await Log("GetGasPrices").ConfigureAwait(False)
         Dim ret As New Dictionary(Of String, BigInteger)
         Try
-            Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+            'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
             Dim lb = Await web3.Eth.Blocks.GetBlockNumber().SendRequestAsync().ConfigureAwait(False)
             Dim hist = Await web3.Eth.FeeHistory.SendRequestAsync(New HexBigInteger(1), New BlockParameter(lb)).ConfigureAwait(False)
             ' safeLow - current block base fee - 10%
@@ -1465,7 +1469,7 @@ Public Class EthBase
         Await Log("EstimateGasAsync").ConfigureAwait(False)
         Try
             Dim fromAddress As String = GetWalletAddress(privateKey)
-            Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+            'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
             Dim ti As TransactionInput = Nothing
             If coin.CoinCode.ToLower = "eth" Then
                 ti = New TransactionInput With {
