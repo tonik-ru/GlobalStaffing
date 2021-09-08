@@ -1542,6 +1542,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Monero = 7
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Stellar = 10
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -3926,6 +3929,9 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private DepositAddressField As String
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NetworkDepositAddressesField() As ExchangeService.NetworkDepositAddress
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -3984,6 +3990,82 @@ Namespace ExchangeService
                 If (Me.BalanceUSDField.Equals(value) <> true) Then
                     Me.BalanceUSDField = value
                     Me.RaisePropertyChanged("BalanceUSD")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property DepositAddress() As String
+            Get
+                Return Me.DepositAddressField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.DepositAddressField, value) <> true) Then
+                    Me.DepositAddressField = value
+                    Me.RaisePropertyChanged("DepositAddress")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property NetworkDepositAddresses() As ExchangeService.NetworkDepositAddress()
+            Get
+                Return Me.NetworkDepositAddressesField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.NetworkDepositAddressesField, value) <> true) Then
+                    Me.NetworkDepositAddressesField = value
+                    Me.RaisePropertyChanged("NetworkDepositAddresses")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="NetworkDepositAddress", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class NetworkDepositAddress
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BlockchainField As ExchangeService.Blockchain
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private DepositAddressField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Blockchain() As ExchangeService.Blockchain
+            Get
+                Return Me.BlockchainField
+            End Get
+            Set
+                If (Me.BlockchainField.Equals(value) <> true) Then
+                    Me.BlockchainField = value
+                    Me.RaisePropertyChanged("Blockchain")
                 End If
             End Set
         End Property
@@ -6523,6 +6605,9 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BlockchainField As ExchangeService.Blockchain
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ExchangeTaskIdField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -6535,6 +6620,19 @@ Namespace ExchangeService
             End Get
             Set
                 Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Blockchain() As ExchangeService.Blockchain
+            Get
+                Return Me.BlockchainField
+            End Get
+            Set
+                If (Me.BlockchainField.Equals(value) <> true) Then
+                    Me.BlockchainField = value
+                    Me.RaisePropertyChanged("Blockchain")
+                End If
             End Set
         End Property
         
@@ -8203,6 +8301,12 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListDeposits", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListDepositsResponse")>  _
         Function ListDepositsAsync(ByVal req As ExchangeService.ListDepositsRequest) As System.Threading.Tasks.Task(Of ExchangeService.ListDepositsResponse)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskUrgency", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskUrgencyResponse")>  _
+        Sub SetExchangeTaskUrgency(ByVal exchangeTaskId As Integer, ByVal urgency As ExchangeService.ExchangeUrgency)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskUrgency", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskUrgencyResponse")>  _
+        Function SetExchangeTaskUrgencyAsync(ByVal exchangeTaskId As Integer, ByVal urgency As ExchangeService.ExchangeUrgency) As System.Threading.Tasks.Task
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -8498,6 +8602,14 @@ Namespace ExchangeService
         
         Public Function ListDepositsAsync(ByVal req As ExchangeService.ListDepositsRequest) As System.Threading.Tasks.Task(Of ExchangeService.ListDepositsResponse) Implements ExchangeService.ITokensExchangeService.ListDepositsAsync
             Return MyBase.Channel.ListDepositsAsync(req)
+        End Function
+        
+        Public Sub SetExchangeTaskUrgency(ByVal exchangeTaskId As Integer, ByVal urgency As ExchangeService.ExchangeUrgency) Implements ExchangeService.ITokensExchangeService.SetExchangeTaskUrgency
+            MyBase.Channel.SetExchangeTaskUrgency(exchangeTaskId, urgency)
+        End Sub
+        
+        Public Function SetExchangeTaskUrgencyAsync(ByVal exchangeTaskId As Integer, ByVal urgency As ExchangeService.ExchangeUrgency) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.SetExchangeTaskUrgencyAsync
+            Return MyBase.Channel.SetExchangeTaskUrgencyAsync(exchangeTaskId, urgency)
         End Function
     End Class
 End Namespace

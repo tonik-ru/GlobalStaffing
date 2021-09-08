@@ -123,6 +123,7 @@ Public Class BalanceTrackingHandler
                     .currency = "",
                     .accountID = W.ID,
                     .amountFiat = currentBalance,
+                    .amountCoin = currentBalance,
                     .pending = False
                     }
 
@@ -231,6 +232,7 @@ Public Class BalanceTrackingHandler
                         .currency = "USD",
                         .accountID = W.ID,
                         .amountFiat = currentBalance,
+                        .amountCoin = currentBalance,
                         .pending = False
                         }
 

@@ -896,8 +896,12 @@ Public Class SessionBasket
 
                     End Using
 
-                    If Customer IsNot Nothing AndAlso W IsNot Nothing AndAlso Item.availableCoin > 0 AndAlso Item.CoinCode <> Customer.coinCode Then
-                        Item.availableFiat = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(Item.CoinCode, Customer.fiatCode, Item.availableCoin)).GetAwaiter.GetResult())
+                    If Customer IsNot Nothing AndAlso W IsNot Nothing AndAlso Item.CoinCode <> Customer.coinCode Then
+                        If Item.availableCoin > 0 Then
+                            Item.availableFiat = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(Item.CoinCode, Customer.fiatCode, Item.availableCoin)).GetAwaiter.GetResult())
+                        Else
+                            Item.availableFiat = 0
+                        End If
                     End If
                     cache.Insert(key, Item, New CreatePolicy(3, True), True, False)
 
@@ -2948,10 +2952,13 @@ Public Class SessionBasket
 
             If Anonymous > eAnonymousType.None AndAlso Customer.feeAnonymous > 0 Then
                 output.Add(Customer.TotalFee(Customer.eFee.Anonymous, spent, fiatGrossAmount))
+                spent = 0 'dont add again
             ElseIf CardFill Then
                 output.Add(Customer.TotalFee(Customer.eFee.Card, spent, fiatGrossAmount))
+                spent = 0 'dont add again
             ElseIf WithdrawExchange <> ExchangeService.Exchange.None AndAlso WithdrawExchange <> ExchangeService.Exchange.Coinbase AndAlso WithdrawExchange <> ExchangeService.Exchange.SendWyre Then
                 output.Add(Customer.TotalFee(Customer.eFee.Exchange, spent, fiatGrossAmount))
+                spent = 0 'dont add again
             End If
 
             If output.Type <> eFeeType.GlossBased Then

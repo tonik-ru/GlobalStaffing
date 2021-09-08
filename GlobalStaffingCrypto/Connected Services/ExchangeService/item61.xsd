@@ -141,6 +141,13 @@
       <xs:enumeration value="Tron" />
       <xs:enumeration value="BTC" />
       <xs:enumeration value="Monero" />
+      <xs:enumeration value="Stellar">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">10</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Blockchain" nillable="true" type="tns:Blockchain" />
@@ -708,9 +715,23 @@
       <xs:element minOccurs="0" name="Balance" type="xs:decimal" />
       <xs:element minOccurs="0" name="BalanceUSD" type="xs:decimal" />
       <xs:element minOccurs="0" name="DepositAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="NetworkDepositAddresses" nillable="true" type="tns:ArrayOfNetworkDepositAddress" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="BalanceInfo" nillable="true" type="tns:BalanceInfo" />
+  <xs:complexType name="ArrayOfNetworkDepositAddress">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="NetworkDepositAddress" nillable="true" type="tns:NetworkDepositAddress" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfNetworkDepositAddress" nillable="true" type="tns:ArrayOfNetworkDepositAddress" />
+  <xs:complexType name="NetworkDepositAddress">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Blockchain" type="tns:Blockchain" />
+      <xs:element minOccurs="0" name="DepositAddress" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="NetworkDepositAddress" nillable="true" type="tns:NetworkDepositAddress" />
   <xs:complexType name="ListBalancesResult">
     <xs:sequence>
       <xs:element minOccurs="0" name="Accounts" nillable="true" type="tns:ArrayOfBalanceAccountInfo" />
@@ -956,6 +977,7 @@
   <xs:element name="ServiceState" nillable="true" type="tns:ServiceState" />
   <xs:complexType name="ExchangeTaskDepositDetails">
     <xs:sequence>
+      <xs:element minOccurs="0" name="Blockchain" type="tns:Blockchain" />
       <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
       <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
     </xs:sequence>

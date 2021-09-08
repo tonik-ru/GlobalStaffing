@@ -374,9 +374,10 @@ Public Class siteWallets
     End Function
 
     Public Shared Function InitiateFundCard(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim totalAmount As Decimal = Web.HttpContext.Current.Request.Params("txtAmount")
-        Dim prefill As Integer = Val(Web.HttpContext.Current.Request.Params("hPrefill"))
-        Dim fees As Decimal = Web.HttpContext.Current.Request.Params("hFee")
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim totalAmount As Decimal = ReqParams("txtAmount")
+        Dim prefill As Integer = Val(ReqParams("hPrefill"))
+        Dim fees As Decimal = ReqParams("hFee")
 
         Dim errorResponse = siteCommon.IsAuthenticatedV2(Request, "cardLoad", totalAmount, LabelMgr.GetText(LabelMgr.eType.Label, "Authentication Needed"))
         If errorResponse IsNot Nothing Then
@@ -384,8 +385,14 @@ Public Class siteWallets
         End If
 
         Dim errors As New List(Of DataItem)
+        Dim WalletFrom As Account
+        If ReqParams("cboFrom") <> "" Then
+            WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
+        Else
+            WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
+        End If
 
-        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, totalAmount, Val(Web.HttpContext.Current.Request.Params("hFee")))
+        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, totalAmount, Val(Web.HttpContext.Current.Request.Params("hFee")))
         If avail < 0 Then
             errors.Add(New DataItem With {.ID = "critical", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughFunds") & FormatCurrency(totalAmount + avail)})
         End If
@@ -438,7 +445,7 @@ Public Class siteWallets
         'End If
 
         If errors.Count = 0 Then
-            Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, ApprovalRule.eRuleType.Profile, Profile.ID, totalAmount)
+            Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Profile, Profile.ID, totalAmount)
 
             Dim DT As DataTable
             Dim params As List(Of SqlParameter)
@@ -488,7 +495,7 @@ Public Class siteWallets
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
             params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor))
             params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
-            params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
+            params.Add(New SqlParameter("@fromWallet", WalletFrom.Address))
             params.Add(New SqlParameter("@toWallet", Profile.toAddress))
             params.Add(New SqlParameter("@fromCoinCode", "USDC"))
             params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
@@ -499,7 +506,7 @@ Public Class siteWallets
             params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, eTransactionStatus.Pending, eTransactionStatus.AdminConfirmation)))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-            params.Add(New SqlParameter("@transactionSpeeed", Val(Web.HttpContext.Current.Request.Params("cboSpeed"))))
+            params.Add(New SqlParameter("@transactionSpeeed", Val(ReqParams("cboSpeed"))))
             params.Add(New SqlParameter("@estimateFee", fees))
 
             If holdPayment IsNot Nothing Then
@@ -511,8 +518,8 @@ Public Class siteWallets
 
             params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
             params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
-            If SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.IsBB Then
-                params.Add(New SqlParameter("@fromWalletBB", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.bbWallet))
+            If WalletFrom.IsBB Then
+                params.Add(New SqlParameter("@fromWalletBB", WalletFrom.bbWallet))
             End If
             Dim bbW = SessionBasket.AppBB(Profile.toAddress)
             If bbW IsNot Nothing Then

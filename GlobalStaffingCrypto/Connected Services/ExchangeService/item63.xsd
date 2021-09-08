@@ -450,4 +450,17 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:element name="SetExchangeTaskUrgency">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="exchangeTaskId" type="xs:int" />
+        <xs:element xmlns:q47="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="urgency" type="q47:ExchangeUrgency" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SetExchangeTaskUrgencyResponse">
+    <xs:complexType>
+      <xs:sequence />
+    </xs:complexType>
+  </xs:element>
 </xs:schema>
