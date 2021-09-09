@@ -433,10 +433,12 @@
     <Content Include="ui\src\components\loaders\WalletLoader.svelte" />
     <Content Include="ui\src\components\Test.svelte" />
     <Content Include="ui\src\components\utility\LocalStorage.svelte" />
+	<Content Include="ui\src\components\**" />
     <Content Include="ui\src\services\**" />
     <Content Include="ui\src\css\**" />
     <Content Include="ui\src\content\icons\**" />
     <Content Include="ui\rollup.config.js" />
+	<Content Include="ui\src\content\icons\**" />
     <Content Include="ui\src\content\icons\app\multicolor\mc-accounts.svg" />
     <Content Include="ui\src\content\icons\app\multicolor\mc-deposit.svg" />
     <Content Include="ui\src\content\icons\app\multicolor\mc-exchanges.svg" />
