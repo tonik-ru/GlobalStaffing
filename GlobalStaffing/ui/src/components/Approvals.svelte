@@ -7,36 +7,43 @@
 	import WalletLoader from './loaders/WalletLoader.svelte';
 	import _ from '../services/utilities/languages';
 	import Context from './elements/Context.svelte';
-	import {onMount} from 'svelte';
-
+	import { scale } from 'svelte/transition';
+	import {writable} from 'svelte/store';
+	import fetch from '../services/utilities/fetch'
 	import OverlayBox from '../components/elements/Overlaybox.svelte'
 
 	let NewRule = false;
+	let isEdit = false;
+	/* Form Values */
+	
 
-	let appRulesLoaded = false; 
-	let appRules; 
+	let appID = "-1";
+	let toID ="";
+	let fromID = "";
+	let triggerBy = "";
+	let amountFiat = 0;
+	let dayInterval = 1;
 	let AnyType = [{text: "Any", value: "0", selected: true}];
 	let itemConst = "text:name,value:id";
-
-	$: toType = "";
-	$: toAccountsList = AnyType;
-	$: fdef = toType == "2" || toType == "3" ? [{name: "Any", id: "0"}] : [];
-	$: selectableUsers = appRules != undefined ? appRules["users"]: [];
 	$: app1a = null;
 	$: app2a = null;
 	$: app3 = null;
 	$: app4 = null;
 	$: app5 = null;
-	$: if (toType == "2") {
-		toAccountsList = appRules["accounts"];
-	} else if (toType == "3") {
-		toAccountsList = appRules["payees"];
-	} else {
-		toAccountsList = AnyType;
-	}
 
-	$: if (NewRule == true) {
-		if (app1a == "0" || app1a == "" || app1a == null) {
+	$: toType = "";
+	$: toAccountsList = AnyType;
+	$: fdef = toType == "2" || toType == "3" ? [{name: "Any", id: "0"}] : [];
+	$: selectableUsers = getDataRes != null ? getDataRes["users"] : null;
+	$: {
+		if (toType == "2") {
+			toAccountsList = getDataRes != null ? getDataRes["accounts"] : null;
+		} else if (toType == "3") {
+			toAccountsList = getDataRes != null ? getDataRes["payees"] : null;
+		} else {
+			toAccountsList = AnyType;
+		}
+		if (app1a == "" || app1a == "" || app1a == null) {
 			app2a = 0;app3 = 0;app4 = 0;app5 = 0;
 		} else if (app2a == "0") {
 			app3 = 0;app4 = 0;app5 = 0;
@@ -47,25 +54,50 @@
 		}
 	}
 
-	const appRulesLoad = async() => {
-		appRules = await Approvals.Load();
-		appRulesLoaded = true;
+	async function addRule(){
+		appID = "-1";
+		toID ="";
+		fromID = "";
+		triggerBy = "";
+		amountFiat = 0;
+		dayInterval = 1;
+		app1a = null,app2a = 0,app3 = 0,app4 = 0,app5 = 0;
+		NewRule = true;
+		isEdit = false;
 	}
 
+	/* Load App Data */
+	let getData = writable(null);
+	let getDataRes = null;
+	async function appDataLoad() {
+		if ($getData == null) {
+			const response = await fetch.POST("/api/Site/usersTransactionApprovalRules", {})
+			$getData = await response.json();  
+			getDataRes = $getData;
+		}
+		return $getData;
+	}
+	let appRules = appDataLoad(); 
 
-	onMount(async () => {
-		appRulesLoad();
-	});
-	
-	// function saveApprovalRule() {
-	// 	const form = document.querySelector(".appRuleCont_i");
-	// 	let serialized = Serialize(form);
-	// 	Approvals.Save(serialized)	
-	// }
+	/* Edit App */
+	async function editApp(id) {
+		if (getDataRes != null && getDataRes.rules[id] != undefined) {
+			let d = getDataRes.rules[id];
+			amountFiat = d.amountFiat;
+			appID = d.id;
+			toID = d.To.id;
+			fromID = d.fromAccountID.id;
+			triggerBy = d.TriggerBy.id;
+			dayInterval = d.dayInterval;
+			app1a = d.approveBy1.id,app2a = d.approveBy2.id,app3 = d.approveBy3.id,app4 = d.approveBy4.id,app5 = d.approveBy5.id;
+			NewRule = true;	
+			isEdit = true;
+		}
+		
+	}
 
-	/* End*/
+	/* Remove App */
 	let OBAppROpen=false;
-	let appID = null;
 	const hideApp = (id) => {
 		document.querySelector(".appRule[data-id='"+id+"']").classList.add("dn-i");
 	}
@@ -78,33 +110,32 @@
 
 <h5>Custom Outgoin Rules</h5>
 <p>All outgoing payments will require Admin to confirm via SMS</p>
-<Button kind="primary" size="lg" text="Add a Rule" onClick="{() => NewRule = !NewRule}"/>
+<Button kind="primary" size="lg" text="Add a Rule" onClick="{() => addRule()}"/>
 
+<!-- <button on:click|preventDefault="{()=>appRules = appDataLoad()}">reload</button>
+<button on:click|preventDefault="{()=>$getData=null}">clear api cache</button> -->
 
-
-
-{#if appRulesLoaded}
 {#await appRules}
 	<WalletLoader width={"400"} />
 {:then data}
 	{#if NewRule}
 	<div class="appRuleCont bg-lightgrey p15 b-r mt-3">
 			<div class="appRuleCont_i df flex-wrap w100 mb-3">
-				<input hidden id="appID" name="id" value="-1">
+				<input hidden id="appID" name="id" value={appID}>
 				<span class="flex-break mb-2 ha t-6 mb-0">Rule Settings</span>
-				<Dropdown id="toType" label="To Account Type" hideSelectedFromList bind:selectedValue={toType} items={[
+				<Dropdown id="toType" label="To Account Type" disabled={isEdit} hideSelectedFromList bind:selectedValue={toType} items={[
 					{text: "Any", value: "0"},
 					{text: "Gift Cards", value: "1"},
-					{text: "Account", value: "2" },
+					{text: "Account", value: "2"},
 					{text: "Profile", value: "3" }
 				]} />
-				<Dropdown id="toID" label="To Account" items={toAccountsList} forceDefault={fdef} itemsConstructor="{itemConst}"/>
+				<Dropdown id="toID" label="To Account" disabled={isEdit} items={toAccountsList} forceDefault={fdef} bind:selectedValue={toID} itemsConstructor="{itemConst}"/>
 				<div class="flex-break mb-2"></div>
-				<Dropdown id="fromID" label="From Account" items={data.accounts} forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="text:name,value:id"/>
-				<Dropdown id="triggerBy" label="Trigger By" items={data.users} forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="text:name,value:id"/>
+				<Dropdown id="fromID" label="From Account" disabled={isEdit} items={data["accounts"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={fromID} itemsConstructor="text:name,value:id"/>
+				<Dropdown id="triggerBy" label="Trigger By" disabled={isEdit} items={data["users"]} forceDefault={[{name: "Any", id: "0"}]} bind:selectedValue={triggerBy} itemsConstructor="text:name,value:id"/>
 				<div class="flex-break mb-2"></div>
-				<Input id="amountFiat" type="text" value="0" label="Trigger Amount" format="currency" />
-				<Input id="dayInterval" name="dayInterval" type="number" value="1" label="Day Interval" />
+				<Input id="amountFiat" type="text" bind:value={amountFiat} label="Trigger Amount" format="currency" />
+				<Input id="dayInterval" name="dayInterval" type="number" bind:value={dayInterval} label="Day Interval" />
 				<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
 				
 				<DropdownGroup className="df flex-wrap w100" sequential="sidApps" sharedItems={selectableUsers} itemsConstructor="text:name,value:id">
@@ -120,17 +151,17 @@
 				postURL="/api/Site/usersSaveCustomerApprovalRule"
 				postForm='appRuleCont_i'
 				successMessage="Approval rule created successfully."
-				on:submit={()=>{NewRule = false;appRulesLoad();}}
+				on:submit={()=>{NewRule = false;$getData=null;appRules = appDataLoad();}}
 			/>
 			<Button text="{_.GetLabel("cancel")}" kind="default" onClick={() => NewRule = false}/>
 	</div>
 	{/if}
 
 	<!-- Check for exisint approvals rules and show them on screen -->
-	{#if Object.values(data.rules).length > 0 && !NewRule}
+	{#if Object.values(data["rules"]).length > 0 && !NewRule}
 		<h6 class="t-6 mt-4">Approval Rules</h6>
-		{#each Object.values(data.rules) as rule }
-			<div class="appRule df flex-wrap w100 bg-white p15 b-r b-1 mt-2" data-id="{rule['id']}">
+		{#each Object.values(data["rules"]) as rule,index }
+			<div in:scale="{{duration:150 + (index > 10 ? 400 : index*100) , start: 0.95}}" class="appRule df flex-wrap w100 bg-white p15 b-r b-1 mt-2" data-id="{rule['id']}">
 				<div class="flex-1 w100">
 					<label for="" class="t-6 db mb-0 fs80">Triggered by:</label>
 					<span class="fs90">{rule['TriggerBy']['name']}</span>
@@ -154,7 +185,7 @@
 
 				<div class="wa">
 					<Context items={[
-						{text: "Edit", value: rule["id"] },
+						{text: "Edit", value: rule["id"], onclick:()=>{editApp(rule["id"])} },
 						{text: "Remove", value: rule["id"], onclick: ()=>{OBAppROpen=true; appID=rule["id"]} }
 					]}/>
 				</div>
@@ -200,4 +231,3 @@
 {:catch error}
 	<div class="alert alert-danger test123">Problem loading Approvals Component.</div>
 {/await}
-{/if}

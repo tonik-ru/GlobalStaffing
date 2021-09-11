@@ -318,9 +318,9 @@
 
                                                 <hr>
 
-                                                <%--<div id="bbaSvelte-Approvals"></div>--%>
-
-                                                <div id="approvalAdvanced" class="form-group">
+                                                <div id="bbaSvelte-Approvals"></div>
+    
+                                                <%--<div id="approvalAdvanced" class="form-group">
                                                     <h5 class="db mb-1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Custom Outgoing Rules") %></h5>
                                                     <p><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "adminSMSInfo") %></p>
 
@@ -328,7 +328,7 @@
                                                     <div id="approvalRulesNew" style="display:none;"></div>
                                                     <div id="approvalRules" style="display:none;"></div>
 
-                                                </div>
+                                                </div>--%>
 <%--                                                <input id="btnApprovalRules" type="button" value="<%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Save") %>" onclick="pa('approvalrules')" class="btn btn-primary btn-wide" />--%>
                                             
                                             </div>
@@ -1057,491 +1057,491 @@
         });
     }
 
-    function approvalRulesCall(type,id) {
-        let el_approvalRulesNew = x0("#approvalRulesNew");
-        let el_approvalRules = x0("#approvalRules");
-        dID = id || "";
-        if (type == "basic") {
-            if (chkConfirmOutgoing.checked) {
-                postAjax("/api/Site/usersSaveConfirmPayment", { chkConfirmOutgoing: 1 });
-            } else {
-                postAjax("/api/Site/usersSaveConfirmPayment", { chkConfirmOutgoing: 0 });
-            }
-            return;
-        }
+    //function approvalRulesCall(type,id) {
+    //    let el_approvalRulesNew = x0("#approvalRulesNew");
+    //    let el_approvalRules = x0("#approvalRules");
+    //    dID = id || "";
+    //    if (type == "basic") {
+    //        if (chkConfirmOutgoing.checked) {
+    //            postAjax("/api/Site/usersSaveConfirmPayment", { chkConfirmOutgoing: 1 });
+    //        } else {
+    //            postAjax("/api/Site/usersSaveConfirmPayment", { chkConfirmOutgoing: 0 });
+    //        }
+    //        return;
+    //    }
 
-        if (dID == "") {
-            el_approvalRules.before(el_approvalRulesNew)
-            el_approvalRulesNew.style.display = "";
-            el_approvalRules.style.display = "none";
-        }
+    //    if (dID == "") {
+    //        el_approvalRules.before(el_approvalRulesNew)
+    //        el_approvalRulesNew.style.display = "";
+    //        el_approvalRules.style.display = "none";
+    //    }
         
-        loading ? loading.classList.add("visible") : void 0;
-        postAjax("/api/Site/usersTransactionApprovalRules", {}, function (data) {
-            loading ? loading.classList.remove("visible") : void 0;
-            appData = JSON.parse(data);
-            let dp = "";
-            let approvees = "";
-            let types = "";
-            let dataTo = "";
-            let dataFrom = "<option value='0'>Any</option>";
-            let selected = "";
+    //    loading ? loading.classList.add("visible") : void 0;
+    //    postAjax("/api/Site/usersTransactionApprovalRules", {}, function (data) {
+    //        loading ? loading.classList.remove("visible") : void 0;
+    //        appData = JSON.parse(data);
+    //        let dp = "";
+    //        let approvees = "";
+    //        let types = "";
+    //        let dataTo = "";
+    //        let dataFrom = "<option value='0'>Any</option>";
+    //        let selected = "";
 
-            let editApp = "";
-            if (dID != "") {
-                editApp = appData.rules[dID]
-            }
+    //        let editApp = "";
+    //        if (dID != "") {
+    //            editApp = appData.rules[dID]
+    //        }
 
-            let isEdit = (typeof editApp == "object" ? true : false);
+    //        let isEdit = (typeof editApp == "object" ? true : false);
 
-            //get type
-            let typeArray = [{
-                    "name": `Any`,
-                    "id": "0",
-                },{
-                    "name": `Gift Card`,
-                    "id": "1",
-                }, {
-                    "name": `Account`,
-                    "id": "2",
-                }, {
-                    "name": `Profile`,
-                    "id": "3",
-                }];
-            let tSelID = (isEdit ? editApp.To.typeID : "") || "0";
-            typeArray.forEach(function (ta) {
-                selected = (tSelID == "" ? (ta.id == "0" ? "selected" : "") : (ta.id == tSelID ? "selected" : ""));
-                types += `<option ` + selected + ` value="` + ta.id +`">` + ta.name + `</option>`;
-            });
+    //        //get type
+    //        let typeArray = [{
+    //                "name": `Any`,
+    //                "id": "0",
+    //            },{
+    //                "name": `Gift Card`,
+    //                "id": "1",
+    //            }, {
+    //                "name": `Account`,
+    //                "id": "2",
+    //            }, {
+    //                "name": `Profile`,
+    //                "id": "3",
+    //            }];
+    //        let tSelID = (isEdit ? editApp.To.typeID : "") || "0";
+    //        typeArray.forEach(function (ta) {
+    //            selected = (tSelID == "" ? (ta.id == "0" ? "selected" : "") : (ta.id == tSelID ? "selected" : ""));
+    //            types += `<option ` + selected + ` value="` + ta.id +`">` + ta.name + `</option>`;
+    //        });
 
-            // get users for triggered by box
-            selected = "";
-            Object.keys(appData.users).forEach(function (cmi, index) {
-                selected = (isEdit && editApp.TriggerBy.id == appData.users[cmi].id ? "selected" : "");
-                if (index == 0) dp = `<option ` + (selected == "" ? "selected": "") +` value="0">Any</option>`;
-                dp += `<option ` + selected + ` value='` + appData.users[cmi].id + `'>` + appData.users[cmi].name + `</option>`
-            });
+    //        // get users for triggered by box
+    //        selected = "";
+    //        Object.keys(appData.users).forEach(function (cmi, index) {
+    //            selected = (isEdit && editApp.TriggerBy.id == appData.users[cmi].id ? "selected" : "");
+    //            if (index == 0) dp = `<option ` + (selected == "" ? "selected": "") +` value="0">Any</option>`;
+    //            dp += `<option ` + selected + ` value='` + appData.users[cmi].id + `'>` + appData.users[cmi].name + `</option>`
+    //        });
 
-            // approvees
-            let appUsers = ["1", "2", "3", "4", "5"];
-            let objUsers = Object.keys(appData.users);
-            let appOpt = "";
-            let skipNext = [];
-            let dis = "";
-            let fillCount = 0;
-            appUsers.forEach(function (apy, appIndex) {
-                appOpt = "";
-                let appIndexI = appIndex + 1;
-                if (appIndex > 0) {
-                    dis = "disabled";
-                }
-                if (appIndexI == 1) {
-                    appIndexI = "1a";
-                } else if (appIndexI == 2) {
-                    appIndexI = "2a";
-                }
+    //        // approvees
+    //        let appUsers = ["1", "2", "3", "4", "5"];
+    //        let objUsers = Object.keys(appData.users);
+    //        let appOpt = "";
+    //        let skipNext = [];
+    //        let dis = "";
+    //        let fillCount = 0;
+    //        appUsers.forEach(function (apy, appIndex) {
+    //            appOpt = "";
+    //            let appIndexI = appIndex + 1;
+    //            if (appIndex > 0) {
+    //                dis = "disabled";
+    //            }
+    //            if (appIndexI == 1) {
+    //                appIndexI = "1a";
+    //            } else if (appIndexI == 2) {
+    //                appIndexI = "2a";
+    //            }
                 
-                let ruleApprovals = (isEdit ? [editApp.approveBy1.id, editApp.approveBy2.id, editApp.approveBy3.id, editApp.approveBy4.id, editApp.approveBy5.id] : "");
-                let selC = 0;
-                objUsers.forEach(function (cmi, index) {
-                    let disp = "";
-                    let sl = ""
-                    if (typeof ruleApprovals == "object" && ruleApprovals[appIndex] == appData.users[cmi].id) {
-                        sl = "selected";
-                        dis = "";
-                        selC += 1;
-                        fillCount += 1;
-                    }
-                    if (skipNext.includes(appData.users[cmi].id)) {
-                        disp = "style='display:none;'";
-                    }
-                    //return; // removes this selected user from next approvees dropdowns (approval user must not be selected twice)
-                    appOpt += `<option ` + disp + ` ` + sl + ` value='` + appData.users[cmi].id + `'>` + appData.users[cmi].name + `</option>`;
-                    if (index + 1 == objUsers.length) {                        
-                            appOpt = `<option  ` + (isEdit && objUsers.includes(editApp.approveBy1.id) ? "" : "selected") + ` value="0">User</option>` + appOpt;
-                        //if (appIndex == 0) {
-                        //} else {
-                        //    appOpt = `<option value="0" ` + (selC < 1 ? "selected" : "") + ` >Disabled</option>` + appOpt;
-                        //}
-                    }
-                    if (ruleApprovals[appIndex] == appData.users[cmi].id) // ruleApprovals.includes("" + appData.users[cmi].id + "")
-                        skipNext.push(appData.users[cmi].id);
-                });
-                if (appIndexI == "1a") {
-                    approvees += `<div class='appUserAltsW'>`;
-                    approvees += `<select id="appUser` + appIndexI + `" ` + dis + ` value="" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + Math.round(appIndex + 1) + `" onchange="appUserSet()">` + appOpt + `</select>`;
-                    //approvees += `<select id="appUser1b"  value="" name="approveBy1b" class="tiny" data-acm data-lbl="Alternative 1 for #1" onchange="appUserSet()">` + appOpt + `</select>`;
-                    //approvees += `<select id="appUser1c"  value="" name="approveBy1c" class="tiny" data-acm data-lbl="Alternative 2 for #1" onchange="appUserSet()">` + appOpt + `</select>`;
-                    approvees += `</div>`;
-                } else {
-                    approvees += `<select id="appUser` + appIndexI + `" ` + dis + ` value="" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + Math.round(appIndex + 1) + `" onchange="appUserSet()">` + appOpt + `</select>`;
-                }
-            });
+    //            let ruleApprovals = (isEdit ? [editApp.approveBy1.id, editApp.approveBy2.id, editApp.approveBy3.id, editApp.approveBy4.id, editApp.approveBy5.id] : "");
+    //            let selC = 0;
+    //            objUsers.forEach(function (cmi, index) {
+    //                let disp = "";
+    //                let sl = ""
+    //                if (typeof ruleApprovals == "object" && ruleApprovals[appIndex] == appData.users[cmi].id) {
+    //                    sl = "selected";
+    //                    dis = "";
+    //                    selC += 1;
+    //                    fillCount += 1;
+    //                }
+    //                if (skipNext.includes(appData.users[cmi].id)) {
+    //                    disp = "style='display:none;'";
+    //                }
+    //                //return; // removes this selected user from next approvees dropdowns (approval user must not be selected twice)
+    //                appOpt += `<option ` + disp + ` ` + sl + ` value='` + appData.users[cmi].id + `'>` + appData.users[cmi].name + `</option>`;
+    //                if (index + 1 == objUsers.length) {                        
+    //                        appOpt = `<option  ` + (isEdit && objUsers.includes(editApp.approveBy1.id) ? "" : "selected") + ` value="0">User</option>` + appOpt;
+    //                    //if (appIndex == 0) {
+    //                    //} else {
+    //                    //    appOpt = `<option value="0" ` + (selC < 1 ? "selected" : "") + ` >Disabled</option>` + appOpt;
+    //                    //}
+    //                }
+    //                if (ruleApprovals[appIndex] == appData.users[cmi].id) // ruleApprovals.includes("" + appData.users[cmi].id + "")
+    //                    skipNext.push(appData.users[cmi].id);
+    //            });
+    //            if (appIndexI == "1a") {
+    //                approvees += `<div class='appUserAltsW'>`;
+    //                approvees += `<select id="appUser` + appIndexI + `" ` + dis + ` value="" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + Math.round(appIndex + 1) + `" onchange="appUserSet()">` + appOpt + `</select>`;
+    //                //approvees += `<select id="appUser1b"  value="" name="approveBy1b" class="tiny" data-acm data-lbl="Alternative 1 for #1" onchange="appUserSet()">` + appOpt + `</select>`;
+    //                //approvees += `<select id="appUser1c"  value="" name="approveBy1c" class="tiny" data-acm data-lbl="Alternative 2 for #1" onchange="appUserSet()">` + appOpt + `</select>`;
+    //                approvees += `</div>`;
+    //            } else {
+    //                approvees += `<select id="appUser` + appIndexI + `" ` + dis + ` value="" name="approveBy` + appIndexI + `" class="tiny` + (appIndex == 0 ? " req" : "") + `" data-acm data-lbl="Approval #` + Math.round(appIndex + 1) + `" onchange="appUserSet()">` + appOpt + `</select>`;
+    //            }
+    //        });
             
-            //get to accounts
-            selected = "";
-            let toTypePoint = (tSelID == "2" ? appData.accounts : (tSelID == "3" ? appData.payees : "")) || "";
-            if (toTypePoint != "") {
-                Object.keys(toTypePoint).forEach(function (cmi, index) {
-                    if (tSelID == "") {
-                        selected = (toTypePoint[cmi].id == "0" ? "selected" : "");
-                    } else {
-                        selected = (toTypePoint[cmi].id == tSelID ? "selected" : "");
-                    }
-                    if (index == 0) dataTo = `<option ` + selected + ` value="0">Any</option>`;
-                    dataTo += `<option ` + selected + ` value='` + toTypePoint[cmi].id + `'>` + toTypePoint[cmi].name + `</option>`
-                });
-            } else {
-                dataTo = `<option ` + selected + ` value="0">Any</option>`;
-            }
+    //        //get to accounts
+    //        selected = "";
+    //        let toTypePoint = (tSelID == "2" ? appData.accounts : (tSelID == "3" ? appData.payees : "")) || "";
+    //        if (toTypePoint != "") {
+    //            Object.keys(toTypePoint).forEach(function (cmi, index) {
+    //                if (tSelID == "") {
+    //                    selected = (toTypePoint[cmi].id == "0" ? "selected" : "");
+    //                } else {
+    //                    selected = (toTypePoint[cmi].id == tSelID ? "selected" : "");
+    //                }
+    //                if (index == 0) dataTo = `<option ` + selected + ` value="0">Any</option>`;
+    //                dataTo += `<option ` + selected + ` value='` + toTypePoint[cmi].id + `'>` + toTypePoint[cmi].name + `</option>`
+    //            });
+    //        } else {
+    //            dataTo = `<option ` + selected + ` value="0">Any</option>`;
+    //        }
 
-            let editID = (isEdit ? editApp.id : "-1") || "-1";
+    //        let editID = (isEdit ? editApp.id : "-1") || "-1";
 
 
-            //get from accounts
-            Object.keys(appData.accounts).forEach(function (cmi) { dataFrom += `<option  value='` + appData.accounts[cmi].id + `'>` + appData.accounts[cmi].name + `</option>` });
+    //        //get from accounts
+    //        Object.keys(appData.accounts).forEach(function (cmi) { dataFrom += `<option  value='` + appData.accounts[cmi].id + `'>` + appData.accounts[cmi].name + `</option>` });
 
-            el_approvalRulesNew.innerHTML = `<div class="appRuleCont bg-lightgrey p15 b-r mt-3">
-                                                <div class="appRuleCont_i df flex-wrap w100 mb-3">
-                                                    <input value="`+ editID +`" id="appID" hidden name="id" />
-                                                    <span class="flex-break mb-2 ha"><label class="t-6 mb-0">Rule Settings</label></span>
-                                                    <select id="appType" class="tiny req" data-acm data-lbl="To Account Type" name="toType" `+ (isEdit ? "disabled" : "") +` onchange="appTypeChange(this)">`+ types +`</select>
-                                                    <select id="appTo" class="tiny req" data-acm data-lbl="To Account" name="toID" `+ (isEdit ? "disabled" : "") +`>`+ dataTo + `</select>
-                                                    <span class="flex-break mb-2"></span>
-                                                    <select id="appFrom" class="tiny req" data-acm data-lbl="From Account" name="fromID" `+ (isEdit ? "disabled" : "") +`>`+ dataFrom + `</select>
-                                                    <select id="appTriggerUser" name="triggerBy" class="tiny req" `+ (isEdit ? "disabled" : "") +` data-acm data-lbl="Trigger By">`+ dp + `</select>
-                                                    <span class="flex-break mb-2"></span>
-                                                    <div class="w100"><span class="muted w100 fs80 db mb-2">Amount</span><input id="amountFiat" value="`+ (isEdit ? editApp.amountFiat : "0") +`" class="form-control req" name="amountFiat" data-format="currency" /></div>
-                                                    <div class="w100"><span class="muted w100 fs80 db mb-2">Day Interval</span><input class="form-control req" name="dayInterval" value="`+ (isEdit ? editApp.dayInterval : "1") +`" /></div>
-                                                    <span class="flex-break mb-2 ha"><label class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
-                                                    `+ approvees +`
-                                                </div>
-                                                <a href="javascript:void(0)" onclick="appRuleAction('save')" class="btn btn-primary btn-sm">Save Rule</a>
-                                                <a href="javascript:void(0)" onclick="appRuleAction('cancel')" class="btn btn-default btn-sm">Cancel</a>
-                                            </div>`;
+    //        el_approvalRulesNew.innerHTML = `<div class="appRuleCont bg-lightgrey p15 b-r mt-3">
+    //                                            <div class="appRuleCont_i df flex-wrap w100 mb-3">
+    //                                                <input value="`+ editID +`" id="appID" hidden name="id" />
+    //                                                <span class="flex-break mb-2 ha"><label class="t-6 mb-0">Rule Settings</label></span>
+    //                                                <select id="appType" class="tiny req" data-acm data-lbl="To Account Type" name="toType" `+ (isEdit ? "disabled" : "") +` onchange="appTypeChange(this)">`+ types +`</select>
+    //                                                <select id="appTo" class="tiny req" data-acm data-lbl="To Account" name="toID" `+ (isEdit ? "disabled" : "") +`>`+ dataTo + `</select>
+    //                                                <span class="flex-break mb-2"></span>
+    //                                                <select id="appFrom" class="tiny req" data-acm data-lbl="From Account" name="fromID" `+ (isEdit ? "disabled" : "") +`>`+ dataFrom + `</select>
+    //                                                <select id="appTriggerUser" name="triggerBy" class="tiny req" `+ (isEdit ? "disabled" : "") +` data-acm data-lbl="Trigger By">`+ dp + `</select>
+    //                                                <span class="flex-break mb-2"></span>
+    //                                                <div class="w100"><span class="muted w100 fs80 db mb-2">Amount</span><input id="amountFiat" value="`+ (isEdit ? editApp.amountFiat : "0") +`" class="form-control req" name="amountFiat" data-format="currency" /></div>
+    //                                                <div class="w100"><span class="muted w100 fs80 db mb-2">Day Interval</span><input class="form-control req" name="dayInterval" value="`+ (isEdit ? editApp.dayInterval : "1") +`" /></div>
+    //                                                <span class="flex-break mb-2 ha"><label class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
+    //                                                `+ approvees +`
+    //                                            </div>
+    //                                            <a href="javascript:void(0)" onclick="appRuleAction('save')" class="btn btn-primary btn-sm">Save Rule</a>
+    //                                            <a href="javascript:void(0)" onclick="appRuleAction('cancel')" class="btn btn-default btn-sm">Cancel</a>
+    //                                        </div>`;
 
-            appUserSet("load");
-            autoCM();
-            formatCurrency();
-            if (dID != "") {
-                editRule = x0(".appRule[data-id='" + dID + "']");
-                if (editRule) {
-                    showMenuButtons();
-                    editRule.querySelector('.wa').style.display = 'none';
-                    editRule.append(el_approvalRulesNew);
-                    el_approvalRulesNew.style.display = "";
+    //        appUserSet("load");
+    //        autoCM();
+    //        formatCurrency();
+    //        if (dID != "") {
+    //            editRule = x0(".appRule[data-id='" + dID + "']");
+    //            if (editRule) {
+    //                showMenuButtons();
+    //                editRule.querySelector('.wa').style.display = 'none';
+    //                editRule.append(el_approvalRulesNew);
+    //                el_approvalRulesNew.style.display = "";
                     
-                }
-            }
-            delete dID;
-        }, function (data) {
-            loading ? loading.classList.remove("visible") : void 0;
-            ajaxErrorMulti(data, true);
-        });
+    //            }
+    //        }
+    //        delete dID;
+    //    }, function (data) {
+    //        loading ? loading.classList.remove("visible") : void 0;
+    //        ajaxErrorMulti(data, true);
+    //    });
 
-    }
+    //}
 
-    function appUserSet(type) {
-        //let uID = userbox.id || "";
+    //function appUserSet(type) {
+    //    //let uID = userbox.id || "";
 
-        let gSel = x("select[id^='appUser']");
-        //let u1 = x0("#appUser1a");
-        //let u2 = x0("#appUser2a");
-        //let u3 = x0("#appUser3");
-        //let u4 = x0("#appUser4");
-        //let u5 = x0("#appUser5");
+    //    let gSel = x("select[id^='appUser']");
+    //    //let u1 = x0("#appUser1a");
+    //    //let u2 = x0("#appUser2a");
+    //    //let u3 = x0("#appUser3");
+    //    //let u4 = x0("#appUser4");
+    //    //let u5 = x0("#appUser5");
 
-        for (var i = 0; i < gSel.length; ++i) {
-            if (i == 0) {
-                gSel[i].disabled = false;
-                updateContextMenu(gSel[i]);
-                continue;
-            }
-            if (gSel[i].value == "0" || gSel[i].value == "") {
-                if (gSel[i - 1] && gSel[i - 1].value != "0" && gSel[i - 1].value != "") {
-                    gSel[i].disabled = false;
-                    updateContextMenu(gSel[i]);
-                } else {
-                    gSel[i].disabled = true;
-                    updateContextMenu(gSel[i]);
-                }
-            } else {
-                gSel[i].disabled = false;
-                updateContextMenu(gSel[i]);
-            }
-        }
+    //    for (var i = 0; i < gSel.length; ++i) {
+    //        if (i == 0) {
+    //            gSel[i].disabled = false;
+    //            updateContextMenu(gSel[i]);
+    //            continue;
+    //        }
+    //        if (gSel[i].value == "0" || gSel[i].value == "") {
+    //            if (gSel[i - 1] && gSel[i - 1].value != "0" && gSel[i - 1].value != "") {
+    //                gSel[i].disabled = false;
+    //                updateContextMenu(gSel[i]);
+    //            } else {
+    //                gSel[i].disabled = true;
+    //                updateContextMenu(gSel[i]);
+    //            }
+    //        } else {
+    //            gSel[i].disabled = false;
+    //            updateContextMenu(gSel[i]);
+    //        }
+    //    }
 
-        //switch (uID) {
-        //    case "appUser1a":
-        //        u2.disabled = false; u2.value = "0"; updateContextMenu(u2);
-        //        u3.disabled = true; u3.value = "0"; updateContextMenu(u3);
-        //        u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
-        //        u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
-        //        break;
-        //    case "appUser2a":
-        //        if (u2.value == "0" || u2.value == "") {
-        //            u3.disabled = true; u3.value = "0"; updateContextMenu(u3);
-        //        } else {
-        //            u3.disabled = false; updateContextMenu(u3);
-        //        }
-        //        u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
-        //        u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
-        //        break;
-        //    case "appUser3":
-        //        if (u3.value == "0" || u3.value == "") {
-        //            u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
-        //        } else {
-        //            u4.disabled = false; updateContextMenu(u4);
-        //        }
-        //        u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
-        //        break;
-        //    case "appUser4":
-        //        if (u4.value == "0" || u4.value == "") {
-        //            u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
-        //        } else {
-        //            u5.disabled = false; updateContextMenu(u5);
-        //        }
-        //        break;
-        //}
+    //    //switch (uID) {
+    //    //    case "appUser1a":
+    //    //        u2.disabled = false; u2.value = "0"; updateContextMenu(u2);
+    //    //        u3.disabled = true; u3.value = "0"; updateContextMenu(u3);
+    //    //        u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
+    //    //        u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
+    //    //        break;
+    //    //    case "appUser2a":
+    //    //        if (u2.value == "0" || u2.value == "") {
+    //    //            u3.disabled = true; u3.value = "0"; updateContextMenu(u3);
+    //    //        } else {
+    //    //            u3.disabled = false; updateContextMenu(u3);
+    //    //        }
+    //    //        u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
+    //    //        u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
+    //    //        break;
+    //    //    case "appUser3":
+    //    //        if (u3.value == "0" || u3.value == "") {
+    //    //            u4.disabled = true; u4.value = "0"; updateContextMenu(u4);
+    //    //        } else {
+    //    //            u4.disabled = false; updateContextMenu(u4);
+    //    //        }
+    //    //        u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
+    //    //        break;
+    //    //    case "appUser4":
+    //    //        if (u4.value == "0" || u4.value == "") {
+    //    //            u5.disabled = true; u5.value = "0"; updateContextMenu(u5);
+    //    //        } else {
+    //    //            u5.disabled = false; updateContextMenu(u5);
+    //    //        }
+    //    //        break;
+    //    //}
 
-        let tmr = 0;
-        if (type == "load") {
-            tmr = 700;
-        }
+    //    let tmr = 0;
+    //    if (type == "load") {
+    //        tmr = 700;
+    //    }
 
-        setTimeout(function () {
-            let sValues = [];
-            let gmSel = x(".gsContextMenu[data-update^='appUser']");
-            gSel.forEach(function (aU) { sValues.push(aU.value) });
+    //    setTimeout(function () {
+    //        let sValues = [];
+    //        let gmSel = x(".gsContextMenu[data-update^='appUser']");
+    //        gSel.forEach(function (aU) { sValues.push(aU.value) });
 
-            let gArr = [];
-            x(".gsContextMenu[data-update^='appUser']").forEach(function (gcm) {
-                gArr.push(gcm);
-                gcm.querySelectorAll(".gs_cm_item").forEach(function (gcmi) {
-                    gcmi.style.display = "";
-                });
-            });
+    //        let gArr = [];
+    //        x(".gsContextMenu[data-update^='appUser']").forEach(function (gcm) {
+    //            gArr.push(gcm);
+    //            gcm.querySelectorAll(".gs_cm_item").forEach(function (gcmi) {
+    //                gcmi.style.display = "";
+    //            });
+    //        });
 
-            sValues.forEach(function (key) {
-                if (key == "0") return;
-                gArr.forEach(function (gcm) {
-                    let gii = gcm.querySelector(".gs_cm_item[value='" + key + "']");
-                    if (gii) {
-                        gii.style.display = "none";
-                    }
-                });
-            });
-        }, tmr);
+    //        sValues.forEach(function (key) {
+    //            if (key == "0") return;
+    //            gArr.forEach(function (gcm) {
+    //                let gii = gcm.querySelector(".gs_cm_item[value='" + key + "']");
+    //                if (gii) {
+    //                    gii.style.display = "none";
+    //                }
+    //            });
+    //        });
+    //    }, tmr);
 
-    }
+    //}
 
-    function loadAppRules(id) {
-        postAjax("/api/Site/usersTransactionApprovalRules", {}, function (data) {
-            let d = JSON.parse(data);
-            let el_approvalRules = x0("#approvalRules");
-            el_approvalRules.style.display = "";
+    //function loadAppRules(id) {
+    //    postAjax("/api/Site/usersTransactionApprovalRules", {}, function (data) {
+    //        let d = JSON.parse(data);
+    //        let el_approvalRules = x0("#approvalRules");
+    //        el_approvalRules.style.display = "";
             
-            let rules = d.rules;
-            if (rules.length == 0) return;
-            // id means it was added and appending new into list
-            //if (id != "") {
-            //    for (let i = 0; i < Object.keys(rules).length; i++) {
-            //        if (Object.keys(rules)[i] == id) {
-            //            debugger
-            //            rules = [{ id: rules[id]}];
-            //            break;
-            //        }
-            //    }
-            //}
+    //        let rules = d.rules;
+    //        if (rules.length == 0) return;
+    //        // id means it was added and appending new into list
+    //        //if (id != "") {
+    //        //    for (let i = 0; i < Object.keys(rules).length; i++) {
+    //        //        if (Object.keys(rules)[i] == id) {
+    //        //            debugger
+    //        //            rules = [{ id: rules[id]}];
+    //        //            break;
+    //        //        }
+    //        //    }
+    //        //}
             
-            let rHTML = "";
-            // key is id not list count use Object.keys(xxx) to loop
-            Object.keys(rules).forEach(function (appRule) {
-                if (id != "")
-                    if (rules[appRule].id != id)
-                        return;
+    //        let rHTML = "";
+    //        // key is id not list count use Object.keys(xxx) to loop
+    //        Object.keys(rules).forEach(function (appRule) {
+    //            if (id != "")
+    //                if (rules[appRule].id != id)
+    //                    return;
 
-                let approvals = [];
-                let aHTML = "";
-                rules[appRule].approveBy1.name != "" ? approvals.push(rules[appRule].approveBy1.name) : "";
-                rules[appRule].approveBy2.name != "" ? approvals.push(rules[appRule].approveBy2.name) : "";
-                rules[appRule].approveBy3.name != "" ? approvals.push(rules[appRule].approveBy3.name) : "";
-                rules[appRule].approveBy4.name != "" ? approvals.push(rules[appRule].approveBy4.name) : "";
-                rules[appRule].approveBy5.name != "" ? approvals.push(rules[appRule].approveBy5.name) : "";
-                for (let i = 0; i < approvals.length; i++) {
-                    let icon = "";
-                    let preicon = "";
-                    if (i == 0) {
-                        preicon = `<span class="apprule-prei" data-tooltip="Approval Order"><svg class="icon-payees"><use xlink:href="/ui/src/content/icons/icons.svg#icon-payees"></use></svg></span>`;
-                    }
-                    if (i+1 != approvals.length) {
-                        icon = `<span class="apprule-nexti"><svg class="icon-angle-down r270"><use xlink:href="/ui/src/content/icons/icons.svg#icon-angle-down"></use></svg></span>`;
-                    }                                
-                    aHTML += preicon + `<span class="apprule-usern">` + approvals[i] + `</span>` + icon;
-                }
+    //            let approvals = [];
+    //            let aHTML = "";
+    //            rules[appRule].approveBy1.name != "" ? approvals.push(rules[appRule].approveBy1.name) : "";
+    //            rules[appRule].approveBy2.name != "" ? approvals.push(rules[appRule].approveBy2.name) : "";
+    //            rules[appRule].approveBy3.name != "" ? approvals.push(rules[appRule].approveBy3.name) : "";
+    //            rules[appRule].approveBy4.name != "" ? approvals.push(rules[appRule].approveBy4.name) : "";
+    //            rules[appRule].approveBy5.name != "" ? approvals.push(rules[appRule].approveBy5.name) : "";
+    //            for (let i = 0; i < approvals.length; i++) {
+    //                let icon = "";
+    //                let preicon = "";
+    //                if (i == 0) {
+    //                    preicon = `<span class="apprule-prei" data-tooltip="Approval Order"><svg class="icon-payees"><use xlink:href="/ui/src/content/icons/icons.svg#icon-payees"></use></svg></span>`;
+    //                }
+    //                if (i+1 != approvals.length) {
+    //                    icon = `<span class="apprule-nexti"><svg class="icon-angle-down r270"><use xlink:href="/ui/src/content/icons/icons.svg#icon-angle-down"></use></svg></span>`;
+    //                }                                
+    //                aHTML += preicon + `<span class="apprule-usern">` + approvals[i] + `</span>` + icon;
+    //            }
 
-                rHTML += `<div class="appRule df flex-wrap w100 bg-white p15 b-r b-1 mt-2" data-id="` + rules[appRule].id +`">
-                                <div class="flex-1 w100">
-                                    <label class="t-6 db mb-0 fs80">Triggered by:</label>
-                                    <span class="fs90">`+ rules[appRule].TriggerBy.name +`</span>
-                                </div>                                
-                                <div class="flex-1 w100">
-                                    <label class="t-6 db mb-0 fs80">From:</label>
-                                    <span class="fs90">`+ rules[appRule].fromAccountID.name +`</span>
-                                </div>
-                                <div class="flex-1 w100">
-                                    <label class="t-6 db mb-0 fs80">To:</label>
-                                    <span class="fs90">`+ rules[appRule].To.name +`</span>
-                                </div>
-                                <div class="flex-1 w100">
-                                    <label class="t-6 db mb-0 fs80">Amount:</label>
-                                    <span class="fs90">`+ rules[appRule].amountFiat +`</span>
-                                </div> 
-                                <div class="flex-1 w100">
-                                    <label class="t-6 db mb-0 fs80">Day Interval:</label>
-                                    <span class="fs90">`+ rules[appRule].dayInterval +`</span>
-                                </div>
-                                <div class="wa">
-                                    <span><select data-acm='icon' data-withouttitle class="fr"><option data-item="appRuleOptions('edit','`+ rules[appRule].id + `')">Edit</option><option data-item="appRuleOptions('remove','` + rules[appRule].id +`')" class="text-danger">Remove</option></select></span>
-                                </div>
-                                <span class="flex-break"></span>
-                                <div class="flex-1 df w100 mt-1">
-                                    <span class='flex-1 w100'>`+ aHTML +`</span>
-                                </div>
-                            </div>`;
-            });
-            if (id != "") {
-                if (x0("#approvalRules h6")) {
-                    let el_approvalRulesNew = x0("#approvalRulesNew");
-                    let el_approvalRules = x0("#approvalRules");
-                    el_approvalRules.before(el_approvalRulesNew)
-                    el_approvalRulesNew.style.display = "none";
-                    if (x0(".appRule[data-id='" + id + "']")) {
-                        x0(".appRule[data-id='" + id + "']").remove();
-                    }
-                    x0("#approvalRules h6").insertAdjacentHTML('afterend', rHTML);
-                } else {
-                    el_approvalRules.innerHTML = `<h6 class="t-6 mt-4">Approval Rules</h6>` + rHTML;
-                }
-            } else {
-                rHTML == "" ? "" : el_approvalRules.innerHTML = `<h6 class="t-6 mt-4">Approval Rules</h6>` + rHTML;
-            }
-            autoCM();
-            qTipLoad();
-        });
-    }
+    //            rHTML += `<div class="appRule df flex-wrap w100 bg-white p15 b-r b-1 mt-2" data-id="` + rules[appRule].id +`">
+    //                            <div class="flex-1 w100">
+    //                                <label class="t-6 db mb-0 fs80">Triggered by:</label>
+    //                                <span class="fs90">`+ rules[appRule].TriggerBy.name +`</span>
+    //                            </div>                                
+    //                            <div class="flex-1 w100">
+    //                                <label class="t-6 db mb-0 fs80">From:</label>
+    //                                <span class="fs90">`+ rules[appRule].fromAccountID.name +`</span>
+    //                            </div>
+    //                            <div class="flex-1 w100">
+    //                                <label class="t-6 db mb-0 fs80">To:</label>
+    //                                <span class="fs90">`+ rules[appRule].To.name +`</span>
+    //                            </div>
+    //                            <div class="flex-1 w100">
+    //                                <label class="t-6 db mb-0 fs80">Amount:</label>
+    //                                <span class="fs90">`+ rules[appRule].amountFiat +`</span>
+    //                            </div> 
+    //                            <div class="flex-1 w100">
+    //                                <label class="t-6 db mb-0 fs80">Day Interval:</label>
+    //                                <span class="fs90">`+ rules[appRule].dayInterval +`</span>
+    //                            </div>
+    //                            <div class="wa">
+    //                                <span><select data-acm='icon' data-withouttitle class="fr"><option data-item="appRuleOptions('edit','`+ rules[appRule].id + `')">Edit</option><option data-item="appRuleOptions('remove','` + rules[appRule].id +`')" class="text-danger">Remove</option></select></span>
+    //                            </div>
+    //                            <span class="flex-break"></span>
+    //                            <div class="flex-1 df w100 mt-1">
+    //                                <span class='flex-1 w100'>`+ aHTML +`</span>
+    //                            </div>
+    //                        </div>`;
+    //        });
+    //        if (id != "") {
+    //            if (x0("#approvalRules h6")) {
+    //                let el_approvalRulesNew = x0("#approvalRulesNew");
+    //                let el_approvalRules = x0("#approvalRules");
+    //                el_approvalRules.before(el_approvalRulesNew)
+    //                el_approvalRulesNew.style.display = "none";
+    //                if (x0(".appRule[data-id='" + id + "']")) {
+    //                    x0(".appRule[data-id='" + id + "']").remove();
+    //                }
+    //                x0("#approvalRules h6").insertAdjacentHTML('afterend', rHTML);
+    //            } else {
+    //                el_approvalRules.innerHTML = `<h6 class="t-6 mt-4">Approval Rules</h6>` + rHTML;
+    //            }
+    //        } else {
+    //            rHTML == "" ? "" : el_approvalRules.innerHTML = `<h6 class="t-6 mt-4">Approval Rules</h6>` + rHTML;
+    //        }
+    //        autoCM();
+    //        qTipLoad();
+    //    });
+    //}
 
-    function appRuleOptions(action, id) {
-        if (action == "edit") {
-            approvalRulesCall("", id);
-        } else if (action == "remove") {
-            popIt("form", "single", 440, "Remove Confirm", {
-                icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
-                text: "<span class='db text-center'>Sure?</span>",
-                footlink: [{ name: langdict.gl_Confirm, onclick: `appRuleOptions("cremove", ` + id + `)` }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }],
-                //passObject: btnDataset
-            }, "", true);
-        } else if (action == "cremove") {
-            //overlayBoxClose(true);
-            executePost({ send: [{ action: "usersSaveCustomerApprovalRule" }], data: "id=" + id + "&toType=0", answer: true })
-            document.addEventListener('usersSaveCustomerApprovalRule', () => {
-                overlayBoxClose();
-                if (x0(".appRule[data-id='" + id + "']")) {
-                    x0(".appRule[data-id='" + id + "']").remove();
-                    if (x("#approvalRules .appRule").length === 0) {
-                        x0("#approvalRules").innerHTML = "";
-                    }
-                }
-            });
-        }
-    }
+    //function appRuleOptions(action, id) {
+    //    if (action == "edit") {
+    //        approvalRulesCall("", id);
+    //    } else if (action == "remove") {
+    //        popIt("form", "single", 440, "Remove Confirm", {
+    //            icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+    //            text: "<span class='db text-center'>Sure?</span>",
+    //            footlink: [{ name: langdict.gl_Confirm, onclick: `appRuleOptions("cremove", ` + id + `)` }, { name: langdict.gl_Cancel, onclick: "close2fa()", class: "btn btn-danger" }],
+    //            //passObject: btnDataset
+    //        }, "", true);
+    //    } else if (action == "cremove") {
+    //        //overlayBoxClose(true);
+    //        executePost({ send: [{ action: "usersSaveCustomerApprovalRule" }], data: "id=" + id + "&toType=0", answer: true })
+    //        document.addEventListener('usersSaveCustomerApprovalRule', () => {
+    //            overlayBoxClose();
+    //            if (x0(".appRule[data-id='" + id + "']")) {
+    //                x0(".appRule[data-id='" + id + "']").remove();
+    //                if (x("#approvalRules .appRule").length === 0) {
+    //                    x0("#approvalRules").innerHTML = "";
+    //                }
+    //            }
+    //        });
+    //    }
+    //}
 
-    function appRuleAction(action) {
-        let newRule = x0(".appRuleCont_i");
+    //function appRuleAction(action) {
+    //    let newRule = x0(".appRuleCont_i");
         
-        if (action == "cancel") {
-            let el_approvalRulesNew = x0("#approvalRulesNew");
-            let el_approvalRules = x0("#approvalRules");
-            el_approvalRules.before(el_approvalRulesNew)
-            el_approvalRulesNew.style.display = "none";
-            el_approvalRules.style.display = "";
-            showMenuButtons();
-            return;
-        }
+    //    if (action == "cancel") {
+    //        let el_approvalRulesNew = x0("#approvalRulesNew");
+    //        let el_approvalRules = x0("#approvalRules");
+    //        el_approvalRules.before(el_approvalRulesNew)
+    //        el_approvalRulesNew.style.display = "none";
+    //        el_approvalRules.style.display = "";
+    //        showMenuButtons();
+    //        return;
+    //    }
 
-        let formData = generateFormData(newRule);
+    //    let formData = generateFormData(newRule);
 
-        if (validateForm(newRule)) {
-            loading ? loading.classList.add("visible") : void 0;
-            $.ajax({
-                type: "POST",
-                url: "/api/Site/usersSaveCustomerApprovalRule",
-                data: formData,
-                success: function (data) {
-                    loading ? loading.classList.remove("visible") : void 0;
-                    quickConfirm("Rule was added successfully");
+    //    if (validateForm(newRule)) {
+    //        loading ? loading.classList.add("visible") : void 0;
+    //        $.ajax({
+    //            type: "POST",
+    //            url: "/api/Site/usersSaveCustomerApprovalRule",
+    //            data: formData,
+    //            success: function (data) {
+    //                loading ? loading.classList.remove("visible") : void 0;
+    //                quickConfirm("Rule was added successfully");
 
-                    loadAppRules(data)
+    //                loadAppRules(data)
 
-                    let el_approvalRules = x0("#approvalRules");
-                    let el_approvalRulesNew = x0("#approvalRulesNew");
-                    el_approvalRulesNew.style.display = "none";
-                    el_approvalRules.style.display = "";
-                    showMenuButtons();
-                }, error: function (data) {
-                    loading ? loading.classList.remove("visible") : void 0;
-                    ajaxErrorMulti(data, true);
-                }
-            });
-        }
-    }
+    //                let el_approvalRules = x0("#approvalRules");
+    //                let el_approvalRulesNew = x0("#approvalRulesNew");
+    //                el_approvalRulesNew.style.display = "none";
+    //                el_approvalRules.style.display = "";
+    //                showMenuButtons();
+    //            }, error: function (data) {
+    //                loading ? loading.classList.remove("visible") : void 0;
+    //                ajaxErrorMulti(data, true);
+    //            }
+    //        });
+    //    }
+    //}
 
-    function appTypeChange(type) {
-        if (typeof appData != "undefined") {
-            let sType = type.value;
-            let el_appTo = x0("#appTo");
-            let dp = "";
-            if (sType == "3") {
-                Object.keys(appData.payees).forEach(function (cmi) { dp += `<option value='` + appData.payees[cmi].id + `'>` + appData.payees[cmi].name + `</option>` });
-                el_appTo.innerHTML = "<option value='0' selected>Any</option>" + dp;
-                generateContextMenu(el_appTo);
-            } else if (sType == "2") {
-                Object.keys(appData.accounts).forEach(function (cmi) { dp += `<option value='` + appData.accounts[cmi].id + `'>` + appData.accounts[cmi].name + `</option>` });
-                el_appTo.innerHTML = "<option value='0' selected>Any</option>" + dp;
-                generateContextMenu(el_appTo);
-            } else if (sType == "1") {
-                el_appTo.innerHTML = "<option value='0' selected>Any</option>";
-                generateContextMenu(el_appTo);
-            } else {
-                // 0
-                el_appTo.innerHTML = "<option value='0' selected>Any</option>";
-                generateContextMenu(el_appTo);
-            }
+    //function appTypeChange(type) {
+    //    if (typeof appData != "undefined") {
+    //        let sType = type.value;
+    //        let el_appTo = x0("#appTo");
+    //        let dp = "";
+    //        if (sType == "3") {
+    //            Object.keys(appData.payees).forEach(function (cmi) { dp += `<option value='` + appData.payees[cmi].id + `'>` + appData.payees[cmi].name + `</option>` });
+    //            el_appTo.innerHTML = "<option value='0' selected>Any</option>" + dp;
+    //            generateContextMenu(el_appTo);
+    //        } else if (sType == "2") {
+    //            Object.keys(appData.accounts).forEach(function (cmi) { dp += `<option value='` + appData.accounts[cmi].id + `'>` + appData.accounts[cmi].name + `</option>` });
+    //            el_appTo.innerHTML = "<option value='0' selected>Any</option>" + dp;
+    //            generateContextMenu(el_appTo);
+    //        } else if (sType == "1") {
+    //            el_appTo.innerHTML = "<option value='0' selected>Any</option>";
+    //            generateContextMenu(el_appTo);
+    //        } else {
+    //            // 0
+    //            el_appTo.innerHTML = "<option value='0' selected>Any</option>";
+    //            generateContextMenu(el_appTo);
+    //        }
 
-        }
-    }
+    //    }
+    //}
 
-    function appUserAssign(item) {
-        let autocm = item.closest(".appRuleCont_i");
+    //function appUserAssign(item) {
+    //    let autocm = item.closest(".appRuleCont_i");
 
-        if (item.classList.contains("active")) {
-            item.classList.remove("active")
-        } else {
-            item.classList.add("active")
-        }
+    //    if (item.classList.contains("active")) {
+    //        item.classList.remove("active")
+    //    } else {
+    //        item.classList.add("active")
+    //    }
 
-        let usrList = [];
-        item.parentElement.querySelectorAll(".active").forEach(function (aI) {
-            usrList.push(aI.innerHTML);
-        });
+    //    let usrList = [];
+    //    item.parentElement.querySelectorAll(".active").forEach(function (aI) {
+    //        usrList.push(aI.innerHTML);
+    //    });
 
-        let aul = autocm.querySelector(".appUsersList");
-        if (aul) {
-            aul.innerHTML = usrList.join(", ");
-        } else {
-            autocm.insertAdjacentHTML('afterBegin', '<div class="appUsersList fs100 t-6 mb-1">'+ usrList.join(", ") +'</div>');
-        }
-    }
+    //    let aul = autocm.querySelector(".appUsersList");
+    //    if (aul) {
+    //        aul.innerHTML = usrList.join(", ");
+    //    } else {
+    //        autocm.insertAdjacentHTML('afterBegin', '<div class="appUsersList fs100 t-6 mb-1">'+ usrList.join(", ") +'</div>');
+    //    }
+    //}
 
     function confirmReset2fa() {
         window.location.href ='/login';

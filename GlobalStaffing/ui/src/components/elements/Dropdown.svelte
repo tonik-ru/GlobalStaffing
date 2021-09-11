@@ -16,7 +16,8 @@
         <Dropdown id="appTriggerUser" name="appTriggerUser" label="Trigger By" addHiddenControl items={data.users} placeholder="Select User" forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="text:name,value:id"/>
 -->
 <script context="module">
-    let lastSelVal = undefined;
+    let sharedItemsGroup = undefined;
+    let sharedItemsObj = [];
 </script>
 
 <script lang="ts">
@@ -80,6 +81,10 @@
     }
     sequential = getContext("DDGroup-sequential") || "";
 
+     if (sequential != "") {
+        sharedItemsGroup = sequential;
+    }
+
     let deselectedItem = undefined;
 
     $: {
@@ -132,10 +137,12 @@
             }
         }
 
+        // IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
         if (selectedValue == "" && placeholder == "" && items.length > 0) {
             selectedValue = items[0][itemValueKey];
         }
 
+        // IF SELECTED IN ARRAY OF ITEMS
         if (isArray) {
             let sItem = items.findIndex(i => i["selected"]);
             if (sItem > -1) {
@@ -148,18 +155,19 @@
                 }
             }
         }
+        
         // RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
         if (selectedValue != "" && selectedItem != null && prevItems != [] && prevItems.length != items.length) {
             //selectedIndex = 0;
-            selectedValue = items[0][itemValueKey];
+            selectedValue = items[0][itemValueKey];    
         }
 
         let findItemInList = items.findIndex(i => i[itemValueKey] == selectedValue);
         selectedItem = items[findItemInList] || undefined;
         
         if (placeholder != "" && forceDefault.length > 0) {
-                for (let i in items) {
-                    if (items[i][itemTextKey] == placeholder && items[i][itemValueKey] != selectedValue) {
+            for (let i in items) {
+                if (items[i][itemTextKey] == placeholder && items[i][itemValueKey] != selectedValue) {
                         if (selectedItem == null) {
                             items[i]["hidden"] = true;
                         } else {
@@ -167,24 +175,11 @@
                         }
                         break;
                     }
-                }
-        }
-
-        /* Option to hide item from list when selected */
-        if (hideSelectedFromList != undefined && selectedItem != undefined) {
-            // if (sharedItems == undefined) {
-            //     let hidn = items.findIndex(r => r["hidden"]);
-            //     if (hidn > -1) {
-            //         delete items[hidn]["hidden"];
-            //     }
-            // } 
-            
-            // selectedItem["selected"] = true;
-            // selectedItem["hidden"] = true;
-            // if (deselectedItem != undefined) {
-            //     delete deselectedItem["selected"];
-            //     delete deselectedItem["hidden"];
-            // }     
+            }
+            // Prevent selection of item with same name as placeholder (used for sequential cases)
+            if (selectedItem != undefined && selectedItem[itemTextKey] == placeholder) {
+                selectedValue = "";
+            }
         }
 
         if ( required != undefined && (selectedValue == "" ||selectedValue == null || selectedValue == "-1" || selectedValue == "0")) {
@@ -203,6 +198,18 @@
             }
             
         }
+
+        if (deselectedItem != undefined && sharedItemsObj[deselectedItem[itemValueKey]] != undefined) {
+            delete sharedItemsObj[deselectedItem[itemValueKey]];
+        }
+
+        if (pass && sequential == sharedItemsGroup && sharedItemsObj[selectedValue] == undefined) {
+            if (sharedItems != undefined && selectedValue != null && selectedValue != "" && selectedValue != "-1" && selectedValue != "0") {
+                sharedItemsObj[selectedValue] = selectedValue;
+            } 
+        }
+        
+        
         //if (pass == true ) error = false;
 
         /* Save previous items to compare if different to reset selected value */ 
@@ -246,6 +253,7 @@
     }
 
     onDestroy(() => {
+        sharedItemsObj = [];
         selectedValue = "";
     });
 
@@ -278,7 +286,16 @@
             {#if open}
             <div class="gs_cmw" transition:fade="{{duration:250, easing:cubicInOut}}">
                 {#each items as item, i}
-                    <span class="gs_cm_item" class:active="{selectedItem == item}" class:dn-i="{item.hidden != undefined}" value="{item[itemValueKey]}" on:click="{() => selectedValue = item[itemValueKey]}" on:click="{item['click'] || undefined}">{item[itemTextKey]}</span>
+                    <span
+                        class="gs_cm_item"
+                        class:active="{selectedItem == item}"
+                        class:dn-i="{(hideSelectedFromList != undefined && selectedItem == item) || item.hidden || (sharedItemsObj != undefined && sharedItemsObj[item[itemValueKey]] != undefined) }"
+                        value="{item[itemValueKey]}"
+                        on:click="{() => selectedValue = item[itemValueKey]}"
+                        on:click="{item['click'] || undefined}"
+                    >
+                        {item[itemTextKey]}
+                    </span>
                 {/each}
             </div>
         {/if}

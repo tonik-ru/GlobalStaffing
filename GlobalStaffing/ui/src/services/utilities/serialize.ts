@@ -55,6 +55,7 @@ export function Serialize(form) {
                 case 'input':
                     switch (formElement.type) {
                         case 'text':
+                        case 'number':
                         case 'hidden':
                         case 'password':
                         case 'button': // Not submitted when submitting form manually, though jQuery does serialize this and it can be an HTML4 successful control

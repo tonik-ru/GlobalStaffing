@@ -7,6 +7,9 @@ export default class Format {
         let o = new StoreSettings;
         let decimal = o["hDecimal"];
         let thousandsSep = decimal == "." ? "," : ".";
+        if (ref != undefined && ref.value != undefined && ref.value.indexOf(o["hCurrencyFormat"].split("x")[0]) > -1) {
+            ref.value = ref.value.replace(o["hCurrencyFormat"].split("x")[0],"").replace(thousandsSep == "." ? /./g : /,/g, '');
+        }
         let maskOptions = {
             mask: o["hCurrencyFormat"], 
             blocks: {
