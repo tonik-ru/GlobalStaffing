@@ -190,11 +190,13 @@ Public Class EthBase
     Public Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing) As Task(Of TransferEvent)
         Dim needRestart = False
         Dim throwEx As Exception = Nothing
-        Dim gasPrices = Await GetGasPrices().ConfigureAwait(False)
         Await Log("SendAsync").ConfigureAwait(False)
         Dim selectedGasPrice As BigInteger = 0
-        If String.IsNullOrEmpty(gasSpeed) OrElse (Not gasPrices.TryGetValue(gasSpeed, selectedGasPrice)) Then
-            selectedGasPrice = RecommendedGasPrice(gasSpeed)
+        If coin.isBBNetwork = False Then
+            Dim gasPrices = Await GetGasPrices().ConfigureAwait(False)
+            If String.IsNullOrEmpty(gasSpeed) OrElse (Not gasPrices.TryGetValue(gasSpeed, selectedGasPrice)) Then
+                selectedGasPrice = RecommendedGasPrice(gasSpeed)
+            End If
         End If
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)

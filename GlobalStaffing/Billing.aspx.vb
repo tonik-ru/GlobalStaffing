@@ -12,6 +12,7 @@
                 Exit Sub
             End If
 
+
             Dim U As User = SessionBasket.CurrentVisitor.User
             AllowUsers = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowUsers OrElse U.SuperUser
             AllowNotifications = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser

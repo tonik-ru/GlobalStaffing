@@ -520,104 +520,105 @@ Public Class InterestWalletHandler
     Private Async Function ProcessSendWyre(T As InvestTransaction, A As CustomerApp) As Task
         SubTask.Enter("ProcessSendWyre")
         Try
-
-            Dim api = New WyreApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey)
-            If T.typeID = eInvestTransactionType.Deposit Then
-                If String.IsNullOrEmpty(A.InvestAccountID) Then
-                    Dim req = New WyreApi.Model.CreateSubAccountRequest() With {
+            Dim lastException As Exception = Nothing
+            Try
+                Dim api = New WyreApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey)
+                If T.typeID = eInvestTransactionType.Deposit Then
+                    If String.IsNullOrEmpty(A.InvestAccountID) Then
+                        Dim req = New WyreApi.Model.CreateSubAccountRequest() With {
                         .Name = "Savings" & A.customerID.ToString & "-" & T.coinCode,
                         .Type = "SAVINGS"
                         }
-                    Dim resp = Await api.CreateSubAccount(req).ConfigureAwait(False)
-                    Dim pList As New List(Of SqlParameter)
-                    pList.Add(New SqlParameter("@id", A.ID))
-                    pList.Add(New SqlParameter("@customerID", A.customerID))
-                    pList.Add(New SqlParameter("@groupID", A.groupID))
-                    pList.Add(New SqlParameter("@investAccountID", resp.Id))
-                    Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray()).ConfigureAwait(False)
-                    If dt.Rows(0)("id") = A.ID Then
-                        A.InvestAccountID = resp.Id
-                        SessionBasket.Apps(CustomerID) = Nothing
-                    End If
-                End If
-                Dim acc = Await api.GetSubAccount(A.InvestAccountID).ConfigureAwait(False)
-                Dim address = acc.DepositAddresses(If(T.coinCode.ToLower = "btc", "BTC", "ETH")) ' Deposit address for USDC is in ETH blockchain
-                If Not String.IsNullOrEmpty(T.ParentTransaction.fromWalletBB) Then
-                    Dim BB As New BBTransactionProcessor(T.ParentTransaction, reserveID, address, FiatCode, T.amount)
-                    Dim status = Await BB.Process().ConfigureAwait(False)
-                    If status = eTransactionStatus.Cancelled Then
-                        Await CancelTransactionWithError(T, A, Nothing, "Cancelled on bb processing").ConfigureAwait(False)
-                        Return
-                    ElseIf status = eTransactionStatus.Complete Then
+                        Dim resp = Await api.CreateSubAccount(req).ConfigureAwait(False)
                         Dim pList As New List(Of SqlParameter)
-                        pList.Add(New SqlParameter("@id", T.id))
-                        pList.Add(New SqlParameter("@customerID", CustomerID))
-                        pList.Add(New SqlParameter("@txID", BB.RT.txID))
-                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
-                        pList.Add(New SqlParameter("@confirmDate", Now))
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
-                    End If
-                Else
-                    Dim W = Wallets.FirstOrDefault(Function(x) x.address = T.fromWallet)
-                    If W Is Nothing Then
-                        Await CancelTransactionWithError(T, A, W, T.fromWallet & " wallet not found").ConfigureAwait(False)
-                        Return
-                    End If
-                    Dim coin = Coins.FindCoin(T.coinCode, T.network)
-                    If coin Is Nothing Then
-                        Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
-                        Return
-                    End If
-                    If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.isEthReplenishmentAvailable Then
-                        Dim reserve As Decimal = 0
-                        If coin.CoinCode.ToLower = "eth" Then
-                            reserve = T.amount
+                        pList.Add(New SqlParameter("@id", A.ID))
+                        pList.Add(New SqlParameter("@customerID", A.customerID))
+                        pList.Add(New SqlParameter("@groupID", A.groupID))
+                        pList.Add(New SqlParameter("@investAccountID", resp.Id))
+                        Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray()).ConfigureAwait(False)
+                        If dt.Rows(0)("id") = A.ID Then
+                            A.InvestAccountID = resp.Id
+                            SessionBasket.Apps(CustomerID) = Nothing
                         End If
-                        Dim x = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail), .transactionSpeed = T.transactionSpeed}
-                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True).ConfigureAwait(False)
-                        If String.IsNullOrEmpty(id) Then
+                    End If
+                    Dim acc = Await api.GetSubAccount(A.InvestAccountID).ConfigureAwait(False)
+                    Dim address = acc.DepositAddresses(If(T.coinCode.ToLower = "btc", "BTC", "ETH")) ' Deposit address for USDC is in ETH blockchain
+                    If Not String.IsNullOrEmpty(T.ParentTransaction.fromWalletBB) Then
+                        Dim BB As New BBTransactionProcessor(T.ParentTransaction, reserveID, address, FiatCode, T.amount)
+                        Dim status = Await BB.Process().ConfigureAwait(False)
+                        If status = eTransactionStatus.Cancelled Then
+                            Await CancelTransactionWithError(T, A, Nothing, "Cancelled on bb processing").ConfigureAwait(False)
+                            Return
+                        ElseIf status = eTransactionStatus.Complete Then
+                            Dim pList As New List(Of SqlParameter)
+                            pList.Add(New SqlParameter("@id", T.id))
+                            pList.Add(New SqlParameter("@customerID", CustomerID))
+                            pList.Add(New SqlParameter("@txID", BB.RT.txID))
+                            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+                            pList.Add(New SqlParameter("@confirmDate", Now))
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
+                        End If
+                    Else
+                        Dim W = Wallets.FirstOrDefault(Function(x) x.address = T.fromWallet)
+                        If W Is Nothing Then
+                            Await CancelTransactionWithError(T, A, W, T.fromWallet & " wallet not found").ConfigureAwait(False)
                             Return
                         End If
-                    End If
+                        Dim coin = Coins.FindCoin(T.coinCode, T.network)
+                        If coin Is Nothing Then
+                            Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
+                            Return
+                        End If
+                        If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.isEthReplenishmentAvailable Then
+                            Dim reserve As Decimal = 0
+                            If coin.CoinCode.ToLower = "eth" Then
+                                reserve = T.amount
+                            End If
+                            Dim x = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail), .transactionSpeed = T.transactionSpeed}
+                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(Nothing, 0, 0, T.id, PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin, "", True).ConfigureAwait(False)
+                            If String.IsNullOrEmpty(id) Then
+                                Return
+                            End If
+                        End If
 
-                    Dim gasSpeed As String = Nothing
-                    If T.transactionSpeed = eTransferSpeed.Immediate Then
-                        Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest"))
-                        gasSpeed = "Special" & T.id.ToString()
-                        GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
-                    End If
-                    'Dim z = Common.GetVaultStringAsync("u6MMGLpRavGkhKQBZsxFPCTQ4Uq4Cv1hET/RuOgv0+PN6EQKWUHf8/JzZlhpVAboFyjNZkjsRuinXCpK0vMeCSdsKKFjyGWay21Pks9Qkep8btSdyXIDfFXvAN4FNeGwipWgFmvxfj+RHXLlblvTw9pQGnimRih4gUc5XMlkv8L9su99dwwt5gwhVOXdmbmqIYrz9DTiuRbIF4VaD1A0ew==").GetAwaiter.GetResult
+                        Dim gasSpeed As String = Nothing
+                        If T.transactionSpeed = eTransferSpeed.Immediate Then
+                            Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest"))
+                            gasSpeed = "Special" & T.id.ToString()
+                            GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
+                        End If
+                        'Dim z = Common.GetVaultStringAsync("u6MMGLpRavGkhKQBZsxFPCTQ4Uq4Cv1hET/RuOgv0+PN6EQKWUHf8/JzZlhpVAboFyjNZkjsRuinXCpK0vMeCSdsKKFjyGWay21Pks9Qkep8btSdyXIDfFXvAN4FNeGwipWgFmvxfj+RHXLlblvTw9pQGnimRih4gUc5XMlkv8L9su99dwwt5gwhVOXdmbmqIYrz9DTiuRbIF4VaD1A0ew==").GetAwaiter.GetResult
 
-                    Dim te = Await PendingTransactionHandler.SendAsync(CN, T.ParentTransaction, 0, 0, T.id, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), gasSpeed, T.lostTxID, False, False, "invest" & T.id).ConfigureAwait(False)
-                    If te.LastError IsNot Nothing AndAlso TypeOf te.LastError Is LostTransactionException Then
-                        Dim ex = DirectCast(te.LastError, LostTransactionException)
-                        Dim pList As New List(Of SqlParameter)
-                        pList.Add(New SqlParameter("@id", T.id))
-                        pList.Add(New SqlParameter("@customerID", CustomerID))
-                        pList.Add(New SqlParameter("@lostTxID", ex.txID))
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
+                        Dim te = Await PendingTransactionHandler.SendAsync(CN, T.ParentTransaction, 0, 0, T.id, W.address, W.PrivateKey, W.SignerKey, W.PrivateKeyID, W.SignerKeyID, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), gasSpeed, T.lostTxID, False, False, "invest" & T.id).ConfigureAwait(False)
+                        If te.LastError IsNot Nothing AndAlso TypeOf te.LastError Is LostTransactionException Then
+                            Dim ex = DirectCast(te.LastError, LostTransactionException)
+                            Dim pList As New List(Of SqlParameter)
+                            pList.Add(New SqlParameter("@id", T.id))
+                            pList.Add(New SqlParameter("@customerID", CustomerID))
+                            pList.Add(New SqlParameter("@lostTxID", ex.txID))
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
+                        End If
+                        If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                            Await CancelTransactionWithError(T, A, W, "Error on SendAsync: " & te?.LastError.Message).ConfigureAwait(False)
+                            Return
+                        Else
+                            Dim pList As New List(Of SqlParameter)
+                            pList.Add(New SqlParameter("@id", T.id))
+                            pList.Add(New SqlParameter("@customerID", CustomerID))
+                            'pList.Add(New SqlParameter("@appID", A.ID))
+                            pList.Add(New SqlParameter("@accountID", W.ID))
+                            'pList.Add(New SqlParameter("@toWallet", address))
+                            pList.Add(New SqlParameter("@txID", te.TxID))
+                            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+                            pList.Add(New SqlParameter("@confirmDate", Now))
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
+                        End If
                     End If
-                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                        Await CancelTransactionWithError(T, A, W, "Error on SendAsync: " & te?.LastError.Message).ConfigureAwait(False)
-                        Return
-                    Else
-                        Dim pList As New List(Of SqlParameter)
-                        pList.Add(New SqlParameter("@id", T.id))
-                        pList.Add(New SqlParameter("@customerID", CustomerID))
-                        'pList.Add(New SqlParameter("@appID", A.ID))
-                        pList.Add(New SqlParameter("@accountID", W.ID))
-                        'pList.Add(New SqlParameter("@toWallet", address))
-                        pList.Add(New SqlParameter("@txID", te.TxID))
-                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
-                        pList.Add(New SqlParameter("@confirmDate", Now))
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
-                    End If
-                End If
-            ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
-                Dim acc = Await api.GetSubAccount(A.InvestAccountID).ConfigureAwait(False)
-                If acc IsNot Nothing Then
-                    If acc.AvailableBalances(T.coinCode) >= T.amount Then
-                        Dim req As New WyreApi.Model.TransferRequest With {
+                ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
+                    Dim acc = Await api.GetSubAccount(A.InvestAccountID).ConfigureAwait(False)
+                    If acc IsNot Nothing Then
+                        If acc.AvailableBalances(T.coinCode) >= T.amount Then
+                            Dim req As New WyreApi.Model.TransferRequest With {
                             .Source = acc.Srn,
                             .SourceAmount = T.amount,
                             .SourceCurrency = T.coinCode,
@@ -628,22 +629,41 @@ Public Class InterestWalletHandler
                             .AmountIncludesFees = True,
                             .Preview = False
                             }
-                        Dim tr = Await api.Transfer(req).ConfigureAwait(False)
-                        'Dim tr = Await api.CreateTransfer(acc.Srn, T.amount, "USDC", "ethereum:" & T.toWallet, 0, "USDC", True, "I" & T.id, True, False).ConfigureAwait(False)
-                        T.marketTxID = tr.Id
-                        Dim pList As New List(Of SqlParameter)
-                        pList.Add(New SqlParameter("@id", T.id))
-                        pList.Add(New SqlParameter("@customerID", CustomerID))
-                        'pList.Add(New SqlParameter("@appID", A.ID))
-                        pList.Add(New SqlParameter("@accountID", DBNull.Value))
-                        pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
-                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
-                        pList.Add(New SqlParameter("@confirmDate", Now))
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
-                    Else
-                        Await CancelTransactionWithError(T, A, Nothing, "Not enough coins on balance").ConfigureAwait(False)
-                        Return
+                            Dim tr = Await api.Transfer(req).ConfigureAwait(False)
+                            'Dim tr = Await api.CreateTransfer(acc.Srn, T.amount, "USDC", "ethereum:" & T.toWallet, 0, "USDC", True, "I" & T.id, True, False).ConfigureAwait(False)
+                            T.marketTxID = tr.Id
+                            Dim pList As New List(Of SqlParameter)
+                            pList.Add(New SqlParameter("@id", T.id))
+                            pList.Add(New SqlParameter("@customerID", CustomerID))
+                            'pList.Add(New SqlParameter("@appID", A.ID))
+                            pList.Add(New SqlParameter("@accountID", DBNull.Value))
+                            pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
+                            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+                            pList.Add(New SqlParameter("@confirmDate", Now))
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
+                        Else
+                            Await CancelTransactionWithError(T, A, Nothing, "Not enough coins on balance").ConfigureAwait(False)
+                            Return
+                        End If
                     End If
+                End If
+            Catch ex As Exception
+                lastException = ex
+            End Try
+
+            If lastException IsNot Nothing Then
+                Dim pList As New List(Of SqlParameter)
+                pList.Add(New SqlParameter("@id", T.ParentTransactionID))
+                pList.Add(New SqlParameter("@customerID", CustomerID))
+                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                pList.Add(New SqlParameter("@confirmDate", Now))
+                pList.Add(New SqlParameter("@lastError", lastException.Message))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+
+                If lastException.ToString.Contains("Transfer limit exceeded") Then
+                    Await CancelTransactionWithError(T, A, Nothing, "Transfer limit exceeded").ConfigureAwait(False)
+                Else
+                    Throw New Exception("Error processSendWyre", lastException)
                 End If
             End If
         Finally

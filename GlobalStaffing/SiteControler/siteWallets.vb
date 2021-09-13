@@ -200,7 +200,7 @@ Public Class siteWallets
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
 
         For Each X As Account In ActiveCustomer.Accounts
-            If X.IsTransferAllowed Then
+            If X.IsTransferAllowed AndAlso X.CoinCode <> "" Then
                 Dim coin = ActiveCustomer.AllCoins.FirstOrDefault(Function(c) c.Value.CoinCode.ToLower = X.CoinCode.ToLower AndAlso c.Value.Network.ToLower = X.Network.ToLower OrElse (c.Key = "USDC-ETH" AndAlso X.Type = eAccountType.Exchange AndAlso X.CoinCode.Length > 6)).Value
                 Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, X.Address, X.CoinCode)
                 Dim balance As Decimal = item.availableFiat
