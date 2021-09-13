@@ -1757,13 +1757,26 @@ function gsContextMenu(element, event, option) {
                 if (isMobile && cb.is('.funds_show')) {
                     $('.editModuleFooter').hide();
                 }
-                
+                const isMobilePopup = isMobile && cb.closest(".s2fa_box").length > 0;
+                let popupMenu = cb.find(".gs_cmw")[0];
+                if (isMobilePopup) {
+                    popupMenu.classList.remove("m-slideInUp");
+                }
+
                 cb.addClass("active");
+
                 /* fix mobile context menu because of transform change on screen swipes */
                 if (isMobile && !isPopup && opt.includes("in-fixed") == false) {
                     if (window.innerWidth < 768) {
                         context[0].style.cssText = `left: ${x0('.Settings_content') ? '200' : '100'}vw !important;`;
                     }
+                } else if (isMobilePopup) {
+                    const { height, top, left } = popupMenu.getBoundingClientRect();
+                    const bottomMenuPosition = height + top - window.innerHeight;
+                    const bottomStyle = bottomMenuPosition != 0 ? `bottom: ${bottomMenuPosition}px !important; ` : '';
+                    const leftStyle = left > 0 ? `left: -${ left + 1 }px !important; `: '';
+                    popupMenu.style.cssText += `${bottomStyle}${leftStyle}`;    
+
                 }
                 
                 if (opt.includes("mbar-keep") == false && isMobile) {
