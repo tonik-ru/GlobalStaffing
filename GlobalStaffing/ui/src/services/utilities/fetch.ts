@@ -3,7 +3,7 @@ class Fetch {
         // example of url: /api/Site/usersTransactionApprovalRules
         url = url.startsWith("/api/Site/") ? url : "/api/Site/" + url;
 
-        if (window.location.origin.toLocaleLowerCase().indexOf("localhost") > -1 && url.indexOf("globaltest") == -1) {
+        if (window.location.origin.toLocaleLowerCase().indexOf("localhost:5000") > -1 && url.indexOf("globaltest") == -1) {
             url = "https://www.globaltest.com" + url;
         }
 
