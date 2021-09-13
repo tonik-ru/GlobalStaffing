@@ -2,6 +2,11 @@ class Fetch {
     public POST (url='', data = {}) {
         // example of url: /api/Site/usersTransactionApprovalRules
         url = url.startsWith("/api/Site/") ? url : "/api/Site/" + url;
+
+        if (window.location.origin.toLocaleLowerCase().indexOf("localhost") > -1 && url.indexOf("globaltest") == -1) {
+            url = "https://www.globaltest.com" + url;
+        }
+
         return fetch(url, {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'no-cors', // no-cors, *cors, same-origin

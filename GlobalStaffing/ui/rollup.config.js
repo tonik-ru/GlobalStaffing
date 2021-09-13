@@ -9,7 +9,7 @@ import typescript from '@rollup/plugin-typescript';
 //import cleaner from 'rollup-plugin-cleaner';
 import del from 'rollup-plugin-delete';
 import postcss from 'rollup-plugin-postcss'
-//import replace from '@rollup/plugin-replace';
+// import replace from '@rollup/plugin-replace';
 
 const production = !process.env.ROLLUP_WATCH;
 
@@ -60,7 +60,7 @@ export default [{
 		}),
 		del({
 			targets: ['public/build/*.js', 'public/build/*.map'],
-			hook: 'buildEnd'
+			hook: 'buildStart'
 		}),
 		//cleaner({
 		//	targets: [

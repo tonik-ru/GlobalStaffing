@@ -12,11 +12,8 @@
   export let className : string = "";
   export let sequential = ""; // Set an ID as a string to activate sequential logic
   export let itemsConstructor : string = ""; // adjust keys of response array keys if not matching the element construct
-  export let group = [];    
 
   let ref = null;
-  // let itemTextKey = "text"
-  // let itemValueKey = "value";
  
   if (sharedItems != undefined) {
     if (itemsConstructor != "") {

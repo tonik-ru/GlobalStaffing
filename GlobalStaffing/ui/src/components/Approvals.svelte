@@ -1,21 +1,19 @@
 <script lang="ts">
-	import * as Approvals from '../services/approvals';
-	import Dropdown from './elements/Dropdown.svelte';
-    import DropdownGroup from './elements/DropdownGroup.svelte';
-	import Input from './elements/Input.svelte';
-	import Button from './elements/Button.svelte'
-	import WalletLoader from './loaders/WalletLoader.svelte';
 	import _ from '../services/utilities/languages';
-	import Context from './elements/Context.svelte';
 	import { scale } from 'svelte/transition';
 	import {writable} from 'svelte/store';
 	import fetch from '../services/utilities/fetch'
+	import WalletLoader from '../components/loaders/WalletLoader.svelte';
+	import Dropdown from '../components/elements/Dropdown.svelte';
+    import DropdownGroup from '../components/elements/DropdownGroup.svelte';
+	import Input from '../components/elements/Input.svelte';
+	import Button from '../components/elements/Button.svelte'
+	import Context from '../components/elements/Context.svelte';
 	import OverlayBox from '../components/elements/Overlaybox.svelte'
 
 	let NewRule = false;
 	let isEdit = false;
-	/* Form Values */
-	
+	/* Form Values */	
 
 	let appID = "-1";
 	let toID ="";

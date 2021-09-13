@@ -1,0 +1,27 @@
+class Components {
+    async Get(componentName = "") {
+        let LoadComponent;
+        switch (componentName) {
+            // List of all callable components from outside svelte app
+            // !! ONLY INCLUDE COMPONENTS THAT ARE CALLED FROM OUTSIDE SVELTE APP !!
+            // When new component is created, please add it as a case here
+            // case name ie "GiftCards" is extract from ID that calls it from outside svelte app
+            // example <div id="bbaSvelte-GiftCards"></div> splits ID "bbaSvelte-" "GiftCards" and takes second part as case
+            case "DevDocs":           
+                    LoadComponent = (await import('../components/DevDocs.svelte')).default;                             
+                break;
+            case "GiftCards":           
+                    LoadComponent = (await import('../components/GiftCards.svelte')).default;          
+                break;
+            case "Approvals":           
+                    LoadComponent = (await import('../components/Approvals.svelte')).default;                     
+                break;
+            // End Components List 
+        }
+
+        let loadedComponent = {load:LoadComponent};
+        return await loadedComponent;
+    }
+}
+
+export default new Components();

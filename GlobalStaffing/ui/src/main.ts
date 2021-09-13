@@ -16,7 +16,7 @@ let storedDictDate : string = localStorage.getItem("dictDate") != null ? localSt
 
 findIncluded.forEach(function(component){
 	componentName = component.id.replace("bbaSvelte-", "");
-	const componentRoot = `./components/${componentName}.svelte`;
+	//const componentRoot = `./components/${componentName}.svelte`;
 	let dict = {};
 	const getCompAttr : any = component.attributes;
 	for(let i = getCompAttr.length; i >= 0; i--) {

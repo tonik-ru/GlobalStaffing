@@ -422,7 +422,7 @@
     <Content Include="ContentTheme\5\terms.htm" />
     <Content Include="ContentTheme\5\webapp-theme.css" />
     <Content Include="ContentTheme\5\webapp_low-theme.css" />
-	<Content Include="ui\src\components\**" />
+    <Content Include="ui\src\components\**" />
     <Content Include="ui\src\services\**" />
     <Content Include="ui\src\css\**" />
     <Content Include="ui\src\content\icons\**" />
@@ -946,6 +946,7 @@
     <Content Include="ui\README.md" />
     <Content Include="ui\tsconfig.json" />
     <Content Include="ui\.vscode\extensions.json" />
+    <Content Include="tsconfig.json" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
@@ -1085,8 +1086,10 @@
     <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.0\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.0\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
   </Target>
   <PropertyGroup>
-    <PostBuildEvent>
-    </PostBuildEvent>
+    <PostBuildEvent>if $(ProjectName) === "GlobalStaffing" {
+cd $(ProjectDir)ui
+npm run build
+}</PostBuildEvent>
   </PropertyGroup>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

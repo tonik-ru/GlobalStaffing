@@ -37,9 +37,13 @@
     const documentClick = event => {
         if (
             (event.target && ref) &&
-            (ref != event.target && !event.target.closest(".gsContextMenu")) ||
-            (event.target.classList.contains("gs_cm_item") && !keepOpen || event.target.closest(".gs_cm_item") && !keepOpen)
+            (ref != event.target && !event.target.closest(".gsContextMenu") && ref.classList.contains("active")) ||
+            ((event.target.classList.contains("gs_cm_item") && !keepOpen) ||
+            (event.target.closest(".gs_cm_item") && !keepOpen))
         ){
+            open = false;
+        }
+        if (ref.classList.contains("active") && event.target.classList.contains("gsContextMenu") && !event.target.classList.contains("active")) {
             open = false;
         }
     }

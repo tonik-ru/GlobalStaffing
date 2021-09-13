@@ -33,6 +33,7 @@
     };
 
     $: if (ref != null && format != "") {
+        
         if (format.toLowerCase() == "currency") {
             new Format().Currency(ref)
         }
