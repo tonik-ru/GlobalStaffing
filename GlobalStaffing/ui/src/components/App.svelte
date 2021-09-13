@@ -13,7 +13,7 @@
 
     onMount(async () => {
         if (firstLoad) {
-            if ((dictDate != "" && storedDictDate != "") && (dictDate == storedDictDate)) {
+            if ((dictDate != "" && storedDictDate != "") && (dictDate == storedDictDate) && localStorage.getItem("dictLabel") != null) {
                     console.log("dates match")
                     await _.LoadLanguage(false);
             } else {
