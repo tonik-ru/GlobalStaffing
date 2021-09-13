@@ -1045,6 +1045,7 @@ Public Class siteUsers
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim errors As New List(Of DataItem)
 
+
         If ReqParams("id") = "" Then
             errors.Add(New DataItem With {.ID = "id", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "idRequired")})
         End If
