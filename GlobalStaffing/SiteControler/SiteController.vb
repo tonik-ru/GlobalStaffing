@@ -456,6 +456,15 @@ Public Class SiteController
     Public Function TransactionsSaveQBStatus() As HttpResponseMessage
         Return SafeFunction(Function() siteTransactions.SaveQBStatus(Request))
     End Function
+
+    <HttpPost> <ActionName("transactionsGetInvoices")>
+    Public Function TransactionsGetInvoices() As HttpResponseMessage
+        Return SafeFunction(Function() siteTransactions.GetInvoices(Request))
+    End Function
+    <HttpPost> <ActionName("transactionsSaveInvoiceV2")>
+    Public Function TransactionsSaveInvoiceV2(<FromBody> Invoice As InvoiceV2) As HttpResponseMessage
+        Return SafeFunction(Function() siteTransactions.SaveInvoice(Request, Invoice))
+    End Function
 #End Region
 
 #Region "Transfer"

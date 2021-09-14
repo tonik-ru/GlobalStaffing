@@ -535,5 +535,10 @@ Public Class Form1
 
         Next
     End Sub
+
+    Private Sub Button9_Click(sender As Object, e As EventArgs) Handles Button9.Click
+        Dim F As New JsonConverter
+        F.Show()
+    End Sub
 End Class
 

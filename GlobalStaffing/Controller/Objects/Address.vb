@@ -55,4 +55,42 @@ Public Class Address
         CategoryID = Val(R("CategoryID").ToString)
 
     End Sub
+
+    <Serializable>
+    Public Class AddressView1
+        Public Property ID As Integer
+        Public Property Company As String
+        Public Property Address1 As String
+        Public Property Address2 As String
+        Public Property City As String
+        Public Property State As String
+        Public Property Zip As String
+        Public Property Country As String
+        Public Property Name As String
+
+        Public Sub New()
+        End Sub
+        Public Sub New(Source As Address)
+            Me.ID = Source.ID
+            Me.Company = Source.Company
+            Me.Address1 = Source.Address1
+            Me.Address2 = Source.Address2
+            Me.City = Source.City
+            Me.State = Source.State
+            Me.Zip = Source.Zip
+            Me.Country = Source.Country
+            Me.Name = Source.Name
+        End Sub
+        Public Sub New(Source As DataRow)
+            ID = Source("ID")
+            Company = Source("Company").ToString
+            Address1 = Source("Address1").ToString
+            Address2 = Source("Address2").ToString
+            City = Source("City").ToString
+            State = Source("State").ToString
+            Zip = Source("Zip").ToString
+            Country = Source("Country").ToString
+            Name = Source("Name").ToString
+        End Sub
+    End Class
 End Class

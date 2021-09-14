@@ -1455,7 +1455,7 @@ Public Class siteTransactions
 
         Dim id As Integer = Val(ReqParams("id"))
         Dim details As Boolean = Val(ReqParams("details"))
-        Dim recipients
+
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim output As New Dictionary(Of String, Object)
         Dim invoices As New List(Of InvoiceV2)
@@ -1485,16 +1485,25 @@ Public Class siteTransactions
 
         If details Then
             output.Add("coins", ActiveCustomer.AllCoins.Select(Function(x) New InvoicePaymentMethod With {.CoinCode = x.Value.CoinCode, .Network = x.Value.Network}).ToList)
-            output.Add("accounts", ActiveCustomer.Accounts.Where(Function(x) x.IsDepositAllowed).ToList)
-            output.Add("recipient", SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address(X)).ToList)
+            output.Add("accounts", ActiveCustomer.Accounts.Where(Function(x) x.IsDepositAllowed).Select(Function(x) New Account.AccountView1(x, ActiveCustomer)).ToList)
+            output.Add("recipient", SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address.AddressView1(X)).ToList)
         Else
             output.Add("coins", Nothing)
             output.Add("accounts", Nothing)
             output.Add("recipient", Nothing)
         End If
         output.Add("invoices", invoices)
-        SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address(X)).ToList
 
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+        Return res
     End Function
 
+    Public Shared Function SaveInvoice(Request As HttpRequestMessage, Invoice As InvoiceV2) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+    End Function
 End Class

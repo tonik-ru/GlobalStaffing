@@ -6,5 +6,5 @@ Public Class InvoicePaymentMethod
     Public Property CoinCode As String
     Public Property Network As String
     Public Property WalletAddress As String
-    Public Property SecretKeyID As String
+    <System.Xml.Serialization.XmlIgnore()> Public Property SecretKeyID As String
 End Class

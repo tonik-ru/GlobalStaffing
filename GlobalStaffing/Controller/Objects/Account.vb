@@ -70,19 +70,7 @@ Public Class Account
             Return WalletName
         End Get
     End Property
-    Public Function CoinText(ActiveCustomer As Customer) As String
-        Dim coin As CryptoCoin
-        If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, Me.CoinCode & "-" & Me.Network, True) = 0) Then
-            coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(Me.CoinCode, Me.Network)
-        Else
-            coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
-        End If
 
-        Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, Me.Address, coin.CoinCode)
-        Dim balance As Decimal = item.availableFiat
-        Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
-        Return FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
-    End Function
     Public ReadOnly Property BlockchainURL(Type As eBlockChain) As String
         Get
             If Me.Type <> eAccountType.InterestWalet AndAlso Me.InvestType <> eInvestAccountType.SendWyre Then
@@ -195,5 +183,45 @@ Public Class Account
         External = 1
         Internal = 2
     End Enum
+
+    <Serializable>
+    Public Class AccountView1
+        Public Property ID As Integer
+        Public Property Name As String
+        Public Property Address As String
+        Public Property CoinCode As String
+        Public Property Network As String
+        Public Property Type As eAccountType
+        Public Property BalanceText As String
+        Public Property IsDefault As Boolean
+        Public Property DisplayOrder As Integer
+
+        Public Sub New()
+        End Sub
+        Public Sub New(Source As Account, ActiveCustomer As Customer)
+            ID = Source.ID
+            Name = Source.DisplayNameShort
+            Address = Source.Address
+            CoinCode = Source.CoinCode
+            Network = Source.Network
+            IsDefault = (Source.Type = eAccountType.IncomeWallet)
+            DisplayOrder = Source.DisplayOrder
+            BalanceText = CoinText(ActiveCustomer)
+        End Sub
+
+        Public Function CoinText(ActiveCustomer As Customer) As String
+            Dim coin As CryptoCoin
+            If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, Me.CoinCode & "-" & Me.Network, True) = 0) Then
+                coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(Me.CoinCode, Me.Network)
+            Else
+                coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
+            End If
+
+            Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, Me.Address, coin.CoinCode)
+            Dim balance As Decimal = item.availableFiat
+            Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
+            Return FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
+        End Function
+    End Class
 End Class
 
