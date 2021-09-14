@@ -1449,4 +1449,52 @@ Public Class siteTransactions
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
+
+    Public Shared Function GetInvoices(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim id As Integer = Val(ReqParams("id"))
+        Dim details As Boolean = Val(ReqParams("details"))
+        Dim recipients
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim output As New Dictionary(Of String, Object)
+        Dim invoices As New List(Of InvoiceV2)
+
+        If id = -1 Then
+            invoices.Add(New InvoiceV2(True))
+        Else
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+            params.Add(New SqlParameter("@id", ReqParams("id")))
+
+            Dim DS As DataSet = DB.ExecuteDS(CN, "spGetInvoiceForPayment", params.ToArray)
+            DS.Tables(0).TableName = "Invoice"
+            DS.Tables(1).TableName = "Item"
+            DS.Tables(2).TableName = "Method"
+            DS.Tables(3).TableName = "Payment"
+            DS.Relations.Add(New DataRelation("Items", DS.Tables("Invoice").Columns("id"), DS.Tables("Item").Columns("invoiceID")))
+            DS.Relations.Add(New DataRelation("Methods", DS.Tables("Invoice").Columns("id"), DS.Tables("Method").Columns("invoiceID")))
+            DS.Relations.Add(New DataRelation("Payments", DS.Tables("Invoice").Columns("id"), DS.Tables("Payment").Columns("externalPrivateInvoiceID")))
+
+            For Each R As DataRow In DS.Tables("Invoice").Rows
+                Dim x As New InvoiceV2(R, ActiveCustomer)
+                invoices.Add(x)
+            Next
+        End If
+
+        If details Then
+            output.Add("coins", ActiveCustomer.AllCoins.Select(Function(x) New InvoicePaymentMethod With {.CoinCode = x.Value.CoinCode, .Network = x.Value.Network}).ToList)
+            output.Add("accounts", ActiveCustomer.Accounts.Where(Function(x) x.IsDepositAllowed).ToList)
+            output.Add("recipient", SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address(X)).ToList)
+        Else
+            output.Add("coins", Nothing)
+            output.Add("accounts", Nothing)
+            output.Add("recipient", Nothing)
+        End If
+        output.Add("invoices", invoices)
+        SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address(X)).ToList
+
+    End Function
+
 End Class

@@ -630,33 +630,37 @@
       <DependentUpon>Contact.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
-    <Compile Include="Controller\ApprovalRule.vb" />
+    <Compile Include="Controller\Objects\ApprovalRule.vb" />
     <Compile Include="Controller\GiftCards\GiftCardProvider.vb" />
-    <Compile Include="Controller\GiftCard.vb" />
+    <Compile Include="Controller\Objects\GiftCard.vb" />
     <Compile Include="Controller\GiftCards\BitPayGiftCardProvider.vb" />
     <Compile Include="Controller\GiftCards\BitrefillGiftCardProvider.vb" />
     <Compile Include="Controller\GiftCards\GiftCardProviderFactory.vb" />
     <Compile Include="Controller\GiftCards\IGiftCardProvider.vb" />
     <Compile Include="Controller\CoinRates.vb" />
-    <Compile Include="Controller\DangerScore.vb" />
-    <Compile Include="Controller\DangerScoreMgr.vb" />
+    <Compile Include="Controller\Objects\DangerScore.vb" />
+    <Compile Include="Controller\Objects\DangerScoreMgr.vb" />
     <Compile Include="Controller\DataItem.vb" />
     <Compile Include="Controller\GasMgr.vb" />
-    <Compile Include="Controller\Invoice.vb" />
-    <Compile Include="Controller\KYC.vb" />
-    <Compile Include="Controller\KYCdoc.vb" />
+    <Compile Include="Controller\Objects\Invoice.vb" />
+    <Compile Include="Controller\Objects\InvoicePaymentMethod.vb" />
+    <Compile Include="Controller\Objects\InvoiceTransaction.vb" />
+    <Compile Include="Controller\Objects\InvoiceV2.vb" />
+    <Compile Include="Controller\Objects\KYC.vb" />
+    <Compile Include="Controller\Objects\KYCdoc.vb" />
     <Compile Include="Controller\LabelMgr.vb" />
     <Compile Include="Controller\MerchantSettings.vb" />
     <Compile Include="Controller\NewTransfer.vb" />
     <Compile Include="Controller\Notifications.vb" />
+    <Compile Include="Controller\Objects\Address.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />
     <Compile Include="Controller\ReservePoolMgr.vb" />
     <Compile Include="Controller\RightSignatureController.vb" />
     <Compile Include="Controller\SmsController.vb" />
     <Compile Include="Controller\SumSubController.vb" />
-    <Compile Include="Controller\Theme.vb" />
-    <Compile Include="Controller\TransactionsApprovalRule.vb" />
-    <Compile Include="Controller\WalletBalance.vb" />
+    <Compile Include="Controller\Objects\Theme.vb" />
+    <Compile Include="Controller\Objects\TransactionsApprovalRule.vb" />
+    <Compile Include="Controller\Objects\WalletBalance.vb" />
     <Compile Include="Controller\WalletPoolMgr.vb" />
     <Compile Include="Controls\SettingsSideMenu.ascx.designer.vb">
       <DependentUpon>SettingsSideMenu.ascx</DependentUpon>
@@ -696,8 +700,8 @@
     <Compile Include="SiteControler\siteCashflow.vb" />
     <Compile Include="SiteControler\siteCommon.vb" />
     <Compile Include="SiteControler\SiteController.vb" />
-    <Compile Include="Controller\UserPermission.vb" />
-    <Compile Include="Controller\Account.vb" />
+    <Compile Include="Controller\Objects\UserPermission.vb" />
+    <Compile Include="Controller\Objects\Account.vb" />
     <Compile Include="Deposits.aspx.designer.vb">
       <DependentUpon>Deposits.aspx</DependentUpon>
     </Compile>
@@ -849,10 +853,10 @@
       <DependentUpon>Transfer.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="Controller\Customer.vb" />
+    <Compile Include="Controller\Objects\Customer.vb" />
     <Compile Include="Controller\SessionBasket.vb" />
-    <Compile Include="Controller\User.vb" />
-    <Compile Include="Controller\Visitor.vb" />
+    <Compile Include="Controller\Objects\User.vb" />
+    <Compile Include="Controller\Objects\Visitor.vb" />
     <Compile Include="Default.aspx.vb">
       <SubType>ASPXCodeBehind</SubType>
       <DependentUpon>Default.aspx</DependentUpon>

@@ -16,6 +16,10 @@ Public Class InvoiceBase
     Public Property NetworkFee As Decimal
     Public Property CreateDate As DateTime
 
+    Public Property InvoiceDate As DateTime
+    Public Property DueDate As DateTime
+    Public Property ExpirationDate As DateTime
+
     Public Function SubTotal() As Decimal
         Return Items.Sum(Function(x) x.Price * x.Qty)
     End Function

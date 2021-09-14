@@ -214,7 +214,7 @@ Public Class siteWallets
                 End If
 
                 fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & fromCurrencyFull & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
-                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
+                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & X.DisplayNameShort & "</span><span class='tf_ba'>" & coinText & "</span></span>")
             End If
         Next
         If fromCurrency = "" Then
@@ -819,16 +819,7 @@ Public Class siteWallets
         End Try
     End Function
 
-    Private Shared Function ItemWalletName(DisplayName As String)
-        Dim WalletName As String = DisplayName
 
-        If WalletName.Length > 35 Then
-            Dim WalletNum = Regex.Match(DisplayName, "(\([^)]*\))[^(]*$")
-            WalletName = DisplayName.Substring(0, 31 - WalletNum.Length) & "... " & WalletNum.Value
-        End If
-
-        Return WalletName
-    End Function
 
 
     Public Shared Function PrepareTransfer(Request As HttpRequestMessage) As HttpResponseMessage
@@ -869,7 +860,7 @@ Public Class siteWallets
                 Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
 
                 fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & coin.CoinCode & "-" & coin.Network & "' data-type='" & X.Type & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
-                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "' data-type='" & X.Type & "' ><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba'>" & coinText & "</span></span>")
+                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "active", "") & "' value='" & X.ID & "' data-type='" & X.Type & "' ><span class='tf_bn'>" & X.DisplayNameShort & "</span><span class='tf_ba'>" & coinText & "</span></span>")
                 If X.ID = ID Then
                     fromCurrency = coin.CoinCode
                     fromCurrencyFull = coin.CoinCode & "-" & coin.Network
@@ -908,7 +899,7 @@ Public Class siteWallets
 
 
                 toOpt &= ("<option value='" & X.ID & "' data-asset='" & coin.CoinCode & "' data-type='" & X.Type & "' data-view='" & If(X.IsTransferAllowed, "", "view") & "'>" & X.DisplayName & "</Option>")
-                html.Append("<span class='gs_cm_item' value='" & X.ID & "' data-type='" & X.Type & "'><span class='tf_bn'>" & ItemWalletName(X.DisplayName) & "</span><span class='tf_ba trans_fund_available'>" & coinText & "</span></span>")
+                html.Append("<span class='gs_cm_item' value='" & X.ID & "' data-type='" & X.Type & "'><span class='tf_bn'>" & X.DisplayNameShort & "</span><span class='tf_ba trans_fund_available'>" & coinText & "</span></span>")
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu

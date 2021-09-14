@@ -58,6 +58,31 @@ Public Class Account
             End If
         End Get
     End Property
+    Public ReadOnly Property DisplayNameShort As String
+        Get
+            Dim WalletName As String = DisplayName
+
+            If WalletName.Length > 35 Then
+                Dim WalletNum = Regex.Match(DisplayName, "(\([^)]*\))[^(]*$")
+                WalletName = DisplayName.Substring(0, 31 - WalletNum.Length) & "... " & WalletNum.Value
+            End If
+
+            Return WalletName
+        End Get
+    End Property
+    Public Function CoinText(ActiveCustomer As Customer) As String
+        Dim coin As CryptoCoin
+        If ActiveCustomer.AllCoins.Exists(Function(z) String.Compare(z.Key, Me.CoinCode & "-" & Me.Network, True) = 0) Then
+            coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin(Me.CoinCode, Me.Network)
+        Else
+            coin = ActiveCustomer.AllCoins.Select(Function(c) c.Value).ToList.FindCoin("USDC", "ETH") 'might contain bank name for exchanges
+        End If
+
+        Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, Me.Address, coin.CoinCode)
+        Dim balance As Decimal = item.availableFiat
+        Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), coin.RoundingDigits)
+        Return FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & coin.CoinCode & ")")
+    End Function
     Public ReadOnly Property BlockchainURL(Type As eBlockChain) As String
         Get
             If Me.Type <> eAccountType.InterestWalet AndAlso Me.InvestType <> eInvestAccountType.SendWyre Then
@@ -140,8 +165,10 @@ Public Class Account
     Public ReadOnly Property IsDepositAllowed As Boolean
         Get
             Select Case Type
-                Case eAccountType.IncomeWallet, eAccountType.StorageWallet
+                Case eAccountType.IncomeWallet
                     Return True
+                Case eAccountType.StorageWallet
+                    Return (PrivateKeyID <> "")
                 Case Else
                     Return False
             End Select
