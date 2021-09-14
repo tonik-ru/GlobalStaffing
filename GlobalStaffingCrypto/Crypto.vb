@@ -11,7 +11,14 @@ Public Class Crypto
     Protected Shared blockchainAccessors As Dictionary(Of String, IBlockchainAccess) = New Dictionary(Of String, IBlockchainAccess)()
 
     Shared Sub New()
-        blockchainAccessors.Add("TRX", New TronAccessor())
+        Try
+            blockchainAccessors.Add("TRX", BlockchainAccessorFactory.GetTronAccessor())
+        Catch
+        End Try
+        Try
+            blockchainAccessors.Add("XLM", BlockchainAccessorFactory.GetStellarAccessor())
+        Catch
+        End Try
     End Sub
 
     Protected Shared Function ResolveChainAccessor(coin As CryptoCoin) As IBlockchainAccess
@@ -81,6 +88,7 @@ Public Class Crypto
             End If
         End If
     End Function
+
     Public Shared Async Function GetNewTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
         Dim teList As New List(Of TransferEvent)
         Dim cList As List(Of CryptoCoin)
@@ -105,6 +113,15 @@ Public Class Crypto
                 teList.AddRange(lst)
             End If
         End If
+
+        For Each ba In blockchainAccessors.Values
+            Dim baCoins = coins.Where(Function(x) ba.IsValidCoin(x)).ToList()
+            If Not baCoins.Any() Then
+                Continue For
+            End If
+            Dim lst = Await ba.GetNewTransactionsAsync(incomingAddress, baCoins, startDate, startBlock).ConfigureAwait(False)
+            teList.AddRange(lst)
+        Next
 
         Return teList
     End Function

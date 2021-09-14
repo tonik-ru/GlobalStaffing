@@ -17,16 +17,7 @@ Namespace BlockchainAccess
         Private blockLock As SemaphoreSlim = New SemaphoreSlim(1, 1)
         Private apiClient As ApiClient
 
-        Public Sub New()
-            Dim reader = New System.Configuration.AppSettingsReader()
-            Dim apiSecret = CStr(reader.GetValue("tronExplorerApiSecret", GetType(String)))
-            Dim apiUrl = CStr(reader.GetValue("tronExplorerUrl", GetType(String)))
-            Init(apiUrl, apiSecret)
-        End Sub
-
         Public Sub New(apiUrl As String, apiSecret As String)
-            'Me.apiUrl = apiUrl
-            'Me.apiSecret = apiSecret
             Init(apiUrl, apiSecret)
         End Sub
 
@@ -75,45 +66,47 @@ Namespace BlockchainAccess
             Return latestBlockNum
         End Function
 
-        Private Function IsValidCoin(coin As CryptoCoin) As Boolean
+        Public Function IsValidCoin(coin As CryptoCoin) As Boolean Implements IBlockchainAccess.IsValidCoin
             Return coin.isTronBlockchain()
         End Function
 
-        Public Async Function GetNewTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
-            Throw New NotImplementedException()
+        Public Async Function GetNewTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetNewTransactionsAsync
+            Return New List(Of TransferEvent)()
 
-            Dim validCoins = coins.Where(Function(x) IsValidCoin(x)).ToArray()
-            If validCoins.Length = 0 Then Return New List(Of TransferEvent)()
+            'NOT IMPLEMENTED!!!!
 
-            Dim startBlk As New BigInteger(startBlock)
-            If startBlk < 2 Then
-                startBlk = Await blockStateManager.FindStartBlock(startDate).ConfigureAwait(False)
-            End If
+            'Dim validCoins = coins.Where(Function(x) IsValidCoin(x)).ToArray()
+            'If validCoins.Length = 0 Then Return New List(Of TransferEvent)()
 
-            Dim TransferEvents = New List(Of TransferEvent)()
-            Dim txLoader = New TronTxLoader(wallet, blockStateManager)
+            'Dim startBlk As New BigInteger(startBlock)
+            'If startBlk < 2 Then
+            '    startBlk = Await blockStateManager.FindStartBlock(startDate).ConfigureAwait(False)
+            'End If
 
-            'Dim tasks = coins.Select(Function(x) GetNewTransactionsForCoinAsync(incomingAddress, x, startDate, startBlk))
-            'Dim results = Await Task.WhenAll(tasks).ConfigureAwait(False)
-            Dim contractAddresses = validCoins.Select(Function(x) x.ContractAddress) _
-                .Where(Function(x) Not String.IsNullOrEmpty(x)) _
-                .Distinct() _
-                .ToArray()
+            'Dim TransferEvents = New List(Of TransferEvent)()
+            'Dim txLoader = New TronTxLoader(wallet, blockStateManager)
 
-            Dim maxBlock = Await wallet.GetNowBlock().ConfigureAwait(False)
-            Dim txs = Await txLoader.GetTransactions(New String() {incomingAddress}, contractAddresses, CInt(startBlk), maxBlock - 30).ConfigureAwait(False)
-            Dim res = New List(Of TransferEvent)()
-            For Each tx In txs
-                Dim coin = validCoins.Where(Function(x) x.ContractAddress = tx.ContractAddress).First()
-                Dim te = New TransferEvent(coin, tx.TxId)
-                te.Amount = tx.Amount
-                te.BlockNumber = tx.BlockNum
-                te.BlockDate = tx.Timestamp
-                te.From = tx.FromAddress
-                te.To = tx.ToAddress
-                res.Add(te)
-            Next
-            Return res
+            ''Dim tasks = coins.Select(Function(x) GetNewTransactionsForCoinAsync(incomingAddress, x, startDate, startBlk))
+            ''Dim results = Await Task.WhenAll(tasks).ConfigureAwait(False)
+            'Dim contractAddresses = validCoins.Select(Function(x) x.ContractAddress) _
+            '    .Where(Function(x) Not String.IsNullOrEmpty(x)) _
+            '    .Distinct() _
+            '    .ToArray()
+
+            'Dim maxBlock = Await wallet.GetNowBlock().ConfigureAwait(False)
+            'Dim txs = Await txLoader.GetTransactions(New String() {incomingAddress}, contractAddresses, CInt(startBlk), maxBlock - 30).ConfigureAwait(False)
+            'Dim res = New List(Of TransferEvent)()
+            'For Each tx In txs
+            '    Dim coin = validCoins.Where(Function(x) x.ContractAddress = tx.ContractAddress).First()
+            '    Dim te = New TransferEvent(coin, tx.TxId)
+            '    te.Amount = tx.Amount
+            '    te.BlockNumber = tx.BlockNum
+            '    te.BlockDate = tx.Timestamp
+            '    te.From = tx.FromAddress
+            '    te.To = tx.ToAddress
+            '    res.Add(te)
+            'Next
+            'Return res
         End Function
 
         Public Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As BigInteger = Nothing, Optional gasLimit As BigInteger = Nothing) As Task(Of TransferEvent) Implements IBlockchainAccess.PrepareSendAsync
@@ -223,6 +216,10 @@ Namespace BlockchainAccess
         Public Function GetWalletAddress(pk As String) As String Implements IBlockchainAccess.GetWalletAddress
             Dim w = GetWallet(pk)
             Return w.Address
+        End Function
+
+        Public Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetAllTransactionsAsync
+            Return Task.FromResult(New List(Of TransferEvent)())
         End Function
     End Class
 End Namespace
