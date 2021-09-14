@@ -1099,9 +1099,9 @@ Public Class siteUsers
         Dim output As New List(Of Dictionary(Of String, String))
 
         For Each R In DT.Rows
-            If Val(R("createBy").ToString) = userID Then
-                Continue For
-            End If
+            'If Val(R("createBy").ToString) = userID Then
+            '    Continue For
+            'End If
 
             Dim u As New Dictionary(Of String, String)
             u.Add("id", R("id"))

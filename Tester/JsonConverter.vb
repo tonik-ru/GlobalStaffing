@@ -3,7 +3,7 @@ Imports GlobalStaffing
 
 Public Class JsonConverter
     Private Sub butSaveInvoice_Click(sender As Object, e As EventArgs) Handles butSaveInvoice.Click
-        Dim item As InvoiceItem
+        Dim item As InvoiceV2Item
 
         Dim invoice As New InvoiceV2
         invoice.ID = -1
@@ -13,9 +13,9 @@ Public Class JsonConverter
         invoice.Shipping = 0
         invoice.Tax = 0
         invoice.Memo = "invoice notes"
-        invoice.Items = New List(Of InvoiceItem)
+        invoice.Items = New List(Of InvoiceV2Item)
 
-        item = New InvoiceItem
+        item = New InvoiceV2Item
         item.ID = -1
         item.Item = "item 1"
         item.Qty = 2
@@ -23,7 +23,7 @@ Public Class JsonConverter
         item.Price = 100
         invoice.Items.Add(item)
 
-        item = New InvoiceItem
+        item = New InvoiceV2Item
         item.ID = -1
         item.Item = "item 2"
         item.Qty = 4
@@ -37,6 +37,7 @@ Public Class JsonConverter
         invoice.ToAccountID = 1
         invoice.ToCustomerID = 1
         invoice.FromCustomerID = 1
+
 
         invoice.PaymentMethods = New List(Of InvoicePaymentMethod)
         invoice.PaymentMethods.Add(New InvoicePaymentMethod() With {.CoinCode = "USDC",

@@ -1,14 +1,14 @@
 ﻿Imports System.Data.SqlClient
 
-<Serializable>
 Public Class InvoiceV2
     Inherits InvoiceBase
 
-    Public FromCustomerID As Integer
-    Public ToCustomerID As Integer
-    Public ToAccountID As Integer
-    Public PaymentMethods As List(Of InvoicePaymentMethod)
-    Public Payments As List(Of InvoiceTransaction)
+    Public Property FromCustomerID As Integer
+    Public Property ToCustomerID As Integer
+    Public Property ToAccountID As Integer
+    Public Property PaymentMethods As List(Of InvoicePaymentMethod)
+    Public Property Payments As List(Of InvoiceTransaction)
+    Public Overloads Property Items As List(Of InvoiceV2Item)
 
     Public Sub New()
     End Sub
@@ -34,10 +34,10 @@ Public Class InvoiceV2
         Me.Shipping = R("shipping")
         Me.Tax = R("tax")
         Me.Memo = R("memo").ToString
-        Me.Items = New List(Of InvoiceItem)
+        Me.Items = New List(Of InvoiceV2Item)
 
         For Each RI As DataRow In R.GetChildRows("Items")
-            Dim item As New InvoiceItem
+            Dim item As New InvoiceV2Item
             item.ID = RI("id")
             item.Item = RI("description")
             item.Qty = RI("qty")

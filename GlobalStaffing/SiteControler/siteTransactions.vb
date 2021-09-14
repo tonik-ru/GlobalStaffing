@@ -1504,6 +1504,8 @@ Public Class siteTransactions
 
     Public Shared Function SaveInvoice(Request As HttpRequestMessage, Invoice As InvoiceV2) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent("ok", Encoding.UTF8, "application/json")
+        Return res
     End Function
 End Class

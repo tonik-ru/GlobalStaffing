@@ -1,6 +1,5 @@
 ﻿Imports System.Data.SqlClient
 
-<Serializable>
 Public Class InvoicePaymentMethod
     Public Property ID As Integer
     Public Property CoinCode As String

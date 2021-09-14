@@ -7,7 +7,7 @@ Public Class InvoiceBase
     Public Property Memo As String
     Public Property AddressID As Integer
 
-    Public Property Items As List(Of InvoiceItem)
+    Public Overridable Property Items As List(Of InvoiceItem)
     Public Property Discount As Decimal
     Public Property Shipping As Decimal
     Public Property Tax As Decimal
