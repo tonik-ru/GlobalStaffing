@@ -61,7 +61,7 @@
 
     <h3>API Tester</h3>
     
-    <div class="row">
+    <div class="row tight">
         <div class="col-2"></div>
         <div class="col-3">
             {#if sAPIURL.length > 0}
@@ -84,7 +84,7 @@
         <div class="col-3"></div>
     </div>
 
-    <div class="row">
+    <div class="row tight">
         <div class="col-2">
             <Dropdown className="w100" componentClass="tiny" bind:selectedValue={APIType} items={[
                     {text: "POST", value: "POST", selected: true},

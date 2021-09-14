@@ -527,7 +527,7 @@ input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px
 .input_frontSymb input { padding-left: 35px !important; padding-right: 35px !important; }
 
 .row.tight { margin-left: -5px; margin-right: -5px; }
-.row.tight > .col { padding-left: 5px; padding-right: 5px; }
+.row.tight > .col, .row.tight > div[class*='col-']{ padding-left: 5px; padding-right: 5px; }
 .row.tight > .row { margin-left: -10px; margin-right: -10px; }
 
 .row.med { margin-left: -6px; margin-right: -6px; }
