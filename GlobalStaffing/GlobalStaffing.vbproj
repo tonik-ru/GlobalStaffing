@@ -421,10 +421,10 @@
     <Content Include="ContentTheme\5\webapp_low-theme.css" />
     <Content Include="UITest.aspx" />
     <Content Include="ui\public\index.css" />
-    <Content Include="ui\src\components\**" />
-    <Content Include="ui\src\services\**" />
-    <Content Include="ui\src\css\**" />
-    <Content Include="ui\src\content\icons\**" />
+    <Content Include="ui\src\components\**\*" />
+	<Content Include="ui\src\services\**\*" />
+    <Content Include="ui\src\css\**\*" />
+    <Content Include="ui\src\content\icons\**\*" />
     <Content Include="ui\rollup.config.js" />
     <Content Include="ui\src\content\images\altStyle-1.jpg" />
     <Content Include="ui\src\content\images\gs-logo-white.png" />

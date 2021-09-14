@@ -22,7 +22,7 @@
     export let value :any = null;
     export let label = "";
     export let className : string = "";
-    export let inputClass : string = "";
+    export let componentClass : string = "";
     export let placeholder : string = "";
     export let format : string = ""; // supported: "currency"
     export let selectAll = undefined;
@@ -64,7 +64,7 @@
     name="{id != "" && !id.startsWith("bbInput") && name.startsWith("bbInput") ? id : name}"
     use:setType
     on:focus={highlightOnFocus || undefined}
-    class="form-control{inputClass != "" ? " " + inputClass : ""}"
+    class="form-control{componentClass != "" ? " " + componentClass : ""}"
     bind:this={ref}
     bind:value="{value}"
     placeholder="{placeholder}"

@@ -40,6 +40,7 @@
     export let required = undefined;
     export let label = "";
     export let className : string = "";
+    export let componentClass : string = "";
     export let placeholder : string = "";
     export let disabled = undefined;
     export let hideSelectedFromList = undefined;
@@ -268,7 +269,7 @@
         id="{id}"
         data-dropdown
         bind:this="{ref}"
-        class="gsContextMenu"
+        class="gsContextMenu{componentClass != "" ? " " + componentClass : ""}"
         class:disabled="{disabled != undefined && disabled != false }"
         class:active="{open}"
         class:error="{error}"
