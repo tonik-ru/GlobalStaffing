@@ -67,7 +67,7 @@
             {#if sAPIURL.length > 0}
             <select id="pastAPIURL" class="form-control mb-1" bind:value={pastAPIURL} >
                 {#each sAPIURL as item}
-                    <option value={item["name"]}>{item["name"]}</option>
+                    <option value={item["name"]}>{ item["name"].substring(0, 80)}</option>
                 {/each}
             </select>
             {/if}
@@ -76,7 +76,7 @@
             {#if sAPIPar.length > 0}
             <select id="pastAPIPar" class="form-control mb-1" bind:value={pastAPIPar}>
                 {#each sAPIPar as item}
-                    <option value={item["name"]}>{item["name"]}</option>
+                    <option value={item["name"]}>{ item["name"].substring(0, 80)}</option>
                 {/each}
             </select>
             {/if}
