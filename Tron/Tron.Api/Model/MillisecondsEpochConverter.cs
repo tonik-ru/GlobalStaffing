@@ -19,8 +19,15 @@ namespace Tron.Api.Model
 
         public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
         {
+            //WTF?!?!?
+            //sometimes we get 1630965835967829500 as a timestamp
+            //instead of 1630968834000
             if (reader.Value == null) { return null; }
-            return _epoch.AddMilliseconds((long)reader.Value);
+            long ticks = (long)reader.Value;
+            if (ticks > 1 * Math.Pow(10, 18))
+                return _epoch.AddMilliseconds(ticks / Math.Pow(10, 60));
+            else
+                return _epoch.AddMilliseconds(ticks);
         }
     }
 }
