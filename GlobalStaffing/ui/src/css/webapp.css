@@ -668,8 +668,7 @@ html.no-touch .accver_verify .btn-icon:hover { background: var(--bg-default-hove
 .gsContextMenu[multi] .gs_cm_item.active { position:relative; padding-left:35px; }
 .gsContextMenu[multi] .gs_cm_item.active:before { width: 20px; height: 20px; display: block; content: "\2713"; position:absolute; top:calc(50% - 8px); left:15px; font-size:16px; line-height:16px; }
 .gs_cm_item.disabled { opacity: 0.3; pointer-events: none; touch-action: none; }
-html.no-touch .gs_cm_item:hover, html.no-touch .gsSubMenuItem:hover { font-weight: 600; letter-spacing: -0.1px; }
-html.no-touch .gs_cm_item.active:hover { letter-spacing: 0px; }
+
 .gs_cm_item.focus { outline-offset: -2px; }
 .gs_cm_item > svg { width: 17px; height: 17px; position: relative; top: -1px; }
 .gs_cm_ni {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; cursor:default;}
@@ -1589,6 +1588,31 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 .trans_fin tbody tr[onclick] th { padding-left: 25px; }
 .trans_fin_colgname { display: block; font-size: 12px; line-height: 17px; white-space: nowrap; }
 .trans_fin_colgsubname { display: block; font-size: 11px; line-height: 17px; white-space: nowrap; font-style: italic; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 /*stickyhead stickycolumn*/
@@ -2664,17 +2688,19 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 
 
     /* CONTEXT MENU */
-    html.no-touch .gsContextMenu:hover { background-color: #d3d6e0; }
-    html.no-touch .dashSort:hover, html.no-touch .dashPin:hover { background: #d3d6e0; }
+    .gsContextMenu:hover { background-color: #d3d6e0; }
+    .dashSort:hover, .dashPin:hover { background: #d3d6e0; }
+    .gs_cm_item:hover, .gsSubMenuItem:hover { font-weight: 600; letter-spacing: -0.1px; }
+    .gs_cm_item.active:hover { letter-spacing: 0px; }
 
     /* accounts */
     .newAccountType span.h2 { margin: 20px auto 10px !important; font-size: 23px; }
 
     /* data grids*/
-    html.no-touch .grid_regular table:not(.no-h) tbody tr:hover, html.no-touch table.styled:not(.no-h) tbody tr:hover { box-shadow: 0px 0px 26px -8px rgb(16 61 138 / 13%); }
+    .grid_regular table:not(.no-h) tbody tr:hover, html.no-touch table.styled:not(.no-h) tbody tr:hover { box-shadow: 0px 0px 26px -8px rgb(16 61 138 / 13%); }
 
     /* pay bill */
-    html.no-touch .divCards .gcBox:hover .gcBoxOptions { opacity: 1; }
+    .divCards .gcBox:hover .gcBoxOptions { opacity: 1; }
     .row.switch_tab_box.active { display: flex; }
 
 }
