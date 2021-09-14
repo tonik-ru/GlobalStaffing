@@ -3,7 +3,7 @@
 	import { scale } from 'svelte/transition';
 	import {writable} from 'svelte/store';
 	import fetch from '../services/utilities/fetch'
-	import WalletLoader from '../components/loaders/WalletLoader.svelte';
+	import ApprovalsLoader from '../components/loaders/ApprovalsLoader.svelte';
 	import Dropdown from '../components/elements/Dropdown.svelte';
     import DropdownGroup from '../components/elements/DropdownGroup.svelte';
 	import Input from '../components/elements/Input.svelte';
@@ -62,6 +62,7 @@
 		app1a = null,app2a = 0,app3 = 0,app4 = 0,app5 = 0;
 		NewRule = true;
 		isEdit = false;
+		cVisRules += 1;
 	}
 
 	/* Load App Data */
@@ -96,8 +97,10 @@
 
 	/* Remove App */
 	let OBAppROpen=false;
+	let cVisRules;
 	const hideApp = (id) => {
 		document.querySelector(".appRule[data-id='"+id+"']").classList.add("dn-i");
+		cVisRules = document.querySelectorAll(".appRule:not(.dn-i)").length;
 	}
 
 </script>
@@ -106,16 +109,16 @@
 {_.GetLabel("settings")} -->
 
 
-<h5>Custom Outgoin Rules</h5>
-<p>All outgoing payments will require Admin to confirm via SMS</p>
-<Button kind="primary" size="lg" text="Add a Rule" onClick="{() => addRule()}"/>
 
 <!-- <button on:click|preventDefault="{()=>appRules = appDataLoad()}">reload</button>
-<button on:click|preventDefault="{()=>$getData=null}">clear api cache</button> -->
-
+	<button on:click|preventDefault="{()=>$getData=null}">clear api cache</button> -->
 {#await appRules}
-	<WalletLoader width={"400"} />
+	<ApprovalsLoader width="900" height="120" />
+	<ApprovalsLoader width="900" height="120" />
 {:then data}
+	<h5>Custom Outgoin Rules</h5>
+	<p>All outgoing payments will require Admin to confirm via SMS</p>
+	<Button kind="primary" size="lg" text="Add a Rule" onClick="{() => addRule()}"/>
 	{#if NewRule}
 	<div class="appRuleCont bg-lightgrey p15 b-r mt-3">
 			<div class="appRuleCont_i df flex-wrap w100 mb-3">
@@ -157,7 +160,7 @@
 
 	<!-- Check for exisint approvals rules and show them on screen -->
 	{#if Object.values(data["rules"]).length > 0 && !NewRule}
-		<h6 class="t-6 mt-4">Approval Rules</h6>
+		<h6 class="t-6 mt-4" class:dn-i={cVisRules == 0}>Approval Rules</h6>
 		{#each Object.values(data["rules"]) as rule,index }
 			<div in:scale="{{duration:150 + (index > 10 ? 400 : index*100) , start: 0.95}}" class="appRule df flex-wrap w100 bg-white p15 b-r b-1 mt-2" data-id="{rule['id']}">
 				<div class="flex-1 w100">

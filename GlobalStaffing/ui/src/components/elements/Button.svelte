@@ -8,6 +8,8 @@
     export let postData : any = undefined; 
     export let kind:any = "primary";
     export let size:string = "";
+    export let className : string = "";
+    export let style : string = "";
     export let successMessage : string = ""
 
     let postFormFunc : any = undefined;
@@ -85,7 +87,7 @@
             fetch.POST(a, b).then(res => {
                 resp = res;
                 if (resp.ok) {
-                    dispatch("submit")
+                    dispatch("submit");
                 } else {
                     alert("Problem submitting");
                 }
@@ -95,7 +97,14 @@
 
 </script>
 
-<button class="btn btn-{kind}{size!="" ? " btn-"+size : ""}" on:click|preventDefault={onClick} on:click|preventDefault={postFormFunc}>{text}</button>
+<button
+    class="btn btn-{kind}{size!="" ? " btn-"+size : ""}{className != "" ? " " + className : ""}"
+    style={style != "" ? style : undefined}
+    on:click|preventDefault={onClick}
+    on:click|preventDefault={postFormFunc}
+    >
+    {text}
+    </button>
 
 <!-- OverlayBox for post response message popups-->
 {#if OBOpen}

@@ -19,11 +19,13 @@
     export let id = "bbInput-" + randomN;
     export let name = "bbInput-" + randomN;
     export let type : string = "text";
-    export let value;
+    export let value :any = null;
     export let label = "";
     export let className : string = "";
+    export let inputClass : string = "";
     export let placeholder : string = "";
     export let format : string = ""; // supported: "currency"
+    export let selectAll = undefined;
     /* End element options */
 
     export let ref = null;
@@ -43,9 +45,16 @@
         value = "";
     });
 
+    let highlightOnFocus = undefined;
+    if (selectAll != undefined && value != "") {
+        highlightOnFocus = () => {
+            ref.select();
+        };
+    }
+
 </script>
 
-<div class="bbInput w100">
+<div class="bbInput w100{className != "" ? " " + className : ""}">
     {#if label != ""}
     <span class="muted w100 fs80 db mb-2">{label}</span>
     {/if}
@@ -54,10 +63,10 @@
     id="{id}"
     name="{id != "" && !id.startsWith("bbInput") && name.startsWith("bbInput") ? id : name}"
     use:setType
-    class="form-control{className != "" ? " " + className : ""}"
+    on:focus={highlightOnFocus || undefined}
+    class="form-control{inputClass != "" ? " " + inputClass : ""}"
     bind:this={ref}
     bind:value="{value}"
     placeholder="{placeholder}"
-    
     />
 </div>

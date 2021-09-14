@@ -1552,6 +1552,9 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .cont_footer { display:none !important; /* REMOVE LATER */ }
 .foot-termLinks a { color: #828992; margin-left: 10px; display: inline-block; }
 
+/* Content Loader */
+.cLoad * {max-width: 100%;}
+
 /* MISC */
 .select2-container { width:100% !important; }
 .progress.thin { height: 6px; }

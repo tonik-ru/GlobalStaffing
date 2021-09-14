@@ -419,6 +419,8 @@
     <Content Include="ContentTheme\5\terms.htm" />
     <Content Include="ContentTheme\5\webapp-theme.css" />
     <Content Include="ContentTheme\5\webapp_low-theme.css" />
+    <Content Include="UITest.aspx" />
+    <Content Include="ui\public\index.css" />
     <Content Include="ui\src\components\**" />
     <Content Include="ui\src\services\**" />
     <Content Include="ui\src\css\**" />
@@ -797,6 +799,13 @@
     </Compile>
     <Compile Include="Terms.aspx.vb">
       <DependentUpon>Terms.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="UITest.aspx.designer.vb">
+      <DependentUpon>UITest.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="UITest.aspx.vb">
+      <DependentUpon>UITest.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="test.aspx.designer.vb">
