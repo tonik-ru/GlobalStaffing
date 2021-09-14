@@ -26,7 +26,7 @@
 
     async function APIPost() {
         if (APIType == "POST") {
-            fetch.POST(APIUrl,APIParameters).then(res=> {
+            fetch.POSTJSON(APIUrl,APIParameters).then(res=> {
                 APIres = res.json();
             });
         } else {
@@ -98,7 +98,7 @@
             <Input placeholder="API Parameters..." bind:value={APIParameters} selectAll />
         </div>
         <div class="col-3">
-            <Button className="Test" text="POST API" kind="primary" style="min-width:120px" onClick={()=> APIPost()} />
+            <Button className="Test" text="{APIType} API" kind="primary" style="min-width:120px" onClick={()=> APIPost()} />
             <Button kind="default" text="Clear" className="ml-2" onClick={()=>APIres=Promise.resolve(null)}/>
         </div>
     </div>
