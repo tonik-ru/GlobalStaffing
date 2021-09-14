@@ -1338,6 +1338,7 @@
 
     //}
 
+
     //function loadAppRules(id) {
     //    postAjax("/api/Site/usersTransactionApprovalRules", {}, function (data) {
     //        let d = JSON.parse(data);

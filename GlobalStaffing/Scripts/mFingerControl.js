@@ -222,6 +222,7 @@
             var cssText = el_bodyContent.style.cssText.replace(/transform.*?;/, '');
             el_bodyContent.style.cssText = cssText + 'transform: translateX(' + percentage + '%); -webkit-transform: translateX(' + percentage + '%);';
             mPageSwitch(activeSlide, extraTitle, activeSlide !== currentSlide);
+            
             body.classList.remove("dragging");
 
             requestAnimationFrame(function (timestamp) {

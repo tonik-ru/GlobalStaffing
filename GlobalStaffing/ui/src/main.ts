@@ -38,6 +38,6 @@ findIncluded.forEach(function(component){
 	});
 	firstLoad = false;
 	exportApps.push(app);
-	
 });
+
 export default exportApps;

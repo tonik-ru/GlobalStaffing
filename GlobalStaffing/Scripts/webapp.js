@@ -2931,8 +2931,9 @@ function mPageSwitch(slide, optional, isSlideChanged) {
             || window.location.pathname.toLowerCase().startsWith("/billing")) {
                 controlName = "Settings";
                 extraTab.innerHTML = "";
-                extraTab.insertAdjacentHTML('beforeend', settingsContent.outerHTML);
-                settingsContent.remove();
+                //extraTab.insertAdjacentHTML('beforeend', settingsContent.outerHTML);
+                extraTab.appendChild(settingsContent);
+                //settingsContent.remove();
             } else if (window.location.pathname.toLowerCase().startsWith("/wallets")) {
                 controlName = "Dashboard";
                 exPost = isSlideChanged ? "walletGetRecent" : "";
