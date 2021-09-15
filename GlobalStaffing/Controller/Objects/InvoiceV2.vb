@@ -3,6 +3,7 @@
 Public Class InvoiceV2
     Inherits InvoiceBase
 
+    Public Property Status As eStatus
     Public Property FromCustomerID As Integer
     Public Property ToCustomerID As Integer
     Public Property ToAccountID As Integer
@@ -23,10 +24,14 @@ Public Class InvoiceV2
 
             PaymentMethods = New List(Of InvoicePaymentMethod)
             Payments = New List(Of InvoiceTransaction)
+
+            ID = -1
+            Status = eStatus.NewAdded
         End If
     End Sub
     Public Sub New(R As DataRow, ActiveCustomer As Customer)
         Me.ID = R("id")
+        Status = eStatus.Existing
         Me.CreateDate = R("createDate")
         Me.ExchangeFee = R("exchangeFee")
         Me.NetworkFee = R("networkFee")
@@ -43,6 +48,7 @@ Public Class InvoiceV2
             item.Qty = RI("qty")
             item.Description = RI("note")
             item.Price = RI("amountFiat") / RI("qty")
+            item.Status = eStatus.Existing
 
             Me.Items.Add(item)
         Next
@@ -51,8 +57,8 @@ Public Class InvoiceV2
         Me.InvoiceDate = R("invoiceDate")
         Me.ExpirationDate = R("expirationDate")
         Me.ToAccountID = R("toAccountID")
-        Me.ToCustomerID = R("toCustomerID")
-        Me.FromCustomerID = R("customerID")
+        Me.ToCustomerID = R("customerID")
+        Me.FromCustomerID = R("fromCustomerID")
 
         PaymentMethods = New List(Of InvoicePaymentMethod)
         For Each rP As DataRow In R.GetChildRows("Methods")
@@ -60,7 +66,8 @@ Public Class InvoiceV2
                                                         .CoinCode = rP("coinCode").ToString,
                                                         .Network = rP("network").ToString,
                                                         .WalletAddress = rP("walletAddress").ToString,
-                                                        .SecretKeyID = rP("secretKeyID").ToString})
+                                                        .SecretKeyID = rP("secretKeyID").ToString,
+                                                        .Status = eStatus.Existing})
         Next
 
         Payments = New List(Of InvoiceTransaction)

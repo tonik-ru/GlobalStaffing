@@ -112,6 +112,7 @@
     <Compile Include="eMerchantFeeRule.vb" />
     <Compile Include="Encryptor.vb" />
     <Compile Include="eNotificationType.vb" />
+    <Compile Include="eStatus.vb" />
     <Compile Include="eTransactionStatus.vb" />
     <Compile Include="eTransactionType.vb" />
     <Compile Include="eTransactrionFeeType.vb" />
