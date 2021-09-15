@@ -24,6 +24,7 @@ Public Class InvoiceV2
 
             PaymentMethods = New List(Of InvoicePaymentMethod)
             Payments = New List(Of InvoiceTransaction)
+            Items = New List(Of InvoiceV2Item)
 
             ID = -1
             Status = eStatus.NewAdded
