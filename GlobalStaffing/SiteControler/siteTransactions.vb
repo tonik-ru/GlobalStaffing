@@ -1479,6 +1479,10 @@ Public Class siteTransactions
 
             For Each R As DataRow In DS.Tables("Invoice").Rows
                 Dim x As New InvoiceV2(R, ActiveCustomer)
+                x.PaymentMethods.ForEach(Sub(z)
+                                             z.SecretKeyID = "" 'don't send it to the client
+                                         End Sub)
+
                 invoices.Add(x)
             Next
         End If
@@ -1573,6 +1577,12 @@ Public Class siteTransactions
 
                         item.WalletAddress = newWallet.Address
                         item.SecretKeyID = newWallet.EncodedKey
+
+                        params.Add(New SqlParameter("@walletAddress", item.WalletAddress))
+                        params.Add(New SqlParameter("@secretKeyID", item.SecretKeyID))
+
+
+                        item.SecretKeyID = "" 'dont send it back to the client
                     End If
 
                     params = New List(Of SqlParameter)
@@ -1580,8 +1590,6 @@ Public Class siteTransactions
                     params.Add(New SqlParameter("@invoiceID", Invoice.ID))
                     params.Add(New SqlParameter("@coinCode", item.CoinCode))
                     params.Add(New SqlParameter("@network", item.Network))
-                    params.Add(New SqlParameter("@walletAddress", item.WalletAddress))
-                    params.Add(New SqlParameter("@secretKeyID", item.SecretKeyID))
 
                     Dim DT = DB.ExecuteDT(CN, "spSaveInvoicePaymentMethod", params.ToArray)
                     item.ID = DT.Rows(0).Item("id")
