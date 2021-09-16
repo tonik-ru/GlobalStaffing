@@ -38,6 +38,21 @@
     </asp:PlaceHolder>
 
     <script>
+
+        <%--function inIframe() {
+           try {
+             return window.self !== window.top;
+           } catch (e) {
+             return true;
+           }
+        }
+
+        if (inIframe()) {
+            console.log('iframe')
+            // change the * to be the ionic app domain (something like ionic://{bundle id})
+            window.parent.postMessage('<% = Session.SessionID %>', '*')
+        }--%>
+
         function tabletClass(x) {
 
             var htmlTag = document.getElementsByTagName("HTML")[0];            

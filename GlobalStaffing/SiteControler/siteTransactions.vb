@@ -1498,11 +1498,11 @@ Public Class siteTransactions
         End If
         output.Add("invoices", invoices)
 
-        Dim js As New Script.Serialization.JavaScriptSerializer()
-        js.RecursionLimit = 500
+        'Dim js As New Script.Serialization.JavaScriptSerializer()
+        'js.RecursionLimit = 500
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 
@@ -1604,7 +1604,7 @@ Public Class siteTransactions
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         If Invoice.Status <> eStatus.Deleted Then
-            res.Content = New StringContent(js.Serialize(Invoice), Encoding.UTF8, "application/json")
+            res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(Invoice), Encoding.UTF8, "application/json")
         End If
         Return res
     End Function
