@@ -65,7 +65,7 @@ Public Class Settings
                     If setting.ccID <> "" Then
                         CChtml = "
                             <label class='db t-6 fs90 form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Credit Card") & "</label>
-                            <span class='db'><svg class='icon-card svg-18 mr-1'><use xlink:href='/ui/src/content/icons/icons.svg#icon-card'></use></svg> ***** " & setting.ccLast4 & "</span>
+                            <span class='db'><svg class='icon-card svg-18 me-1'><use xlink:href='/ui/src/content/icons/icons.svg#icon-card'></use></svg> ***** " & setting.ccLast4 & "</span>
                             <br>
                             <label class='db t-6 fs90 form-label'>Address</label>
                             <span class='db'>" & setting.FirstName & " " & setting.LastName & "</span>
@@ -723,7 +723,7 @@ Public Class Settings
                 If R("dangerScore") IsNot DBNull.Value Then
                     score = R("dangerScore")
                     If SessionBasket.CurrentVisitor.User.SuperUser Then
-                        score &= "<span data-tooltip='" & Join(SessionBasket.CurrentVisitor.DangerMgr.DangerScoreCodes(R("dangerScoreReason").ToString), "</br>") & "'><svg class='icon-help-circled svg-16 muted  p-r ml-1 db'><use xlink:href='/ui/src/content/icons/icons.svg#icon-help-circled'></use></svg></span>"
+                        score &= "<span data-tooltip='" & Join(SessionBasket.CurrentVisitor.DangerMgr.DangerScoreCodes(R("dangerScoreReason").ToString), "</br>") & "'><svg class='icon-help-circled svg-16 muted  p-r ms-1 db'><use xlink:href='/ui/src/content/icons/icons.svg#icon-help-circled'></use></svg></span>"
                     End If
                 End If
                 html.Append("<tr onclick=""gridToggleRow(this)"">

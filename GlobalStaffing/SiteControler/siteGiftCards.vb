@@ -123,13 +123,13 @@ Public Class siteGiftCards
                             </span>
 
                             <div class='gsContextMenu transAssetsMenu' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboSpeed' data-selectclose>
-                                <span><img src='/ui/src/content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Fast") & "</span>
+                                <span><img src='/ui/src/content/icons/speed-fast.svg' class='img-18 mt--1 me-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Fast") & "</span>
                                 <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
-                                    <a href ='javascript:void(0)' class='gs_cm_item' value='1'><img src='/ui/src/content/icons/speed-slow.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Slow") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/ui/src/content/icons/speed-average.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Average") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='3'><img src='/ui/src/content/icons/speed-fast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Fast") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/ui/src/content/icons/speed-veryfast.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Very Fast") & "</a>
-                                    <a href='javascript:void(0)' class='gs_cm_item' value='10'><img src='/ui/src/content/icons/fire.svg' class='img-18 mt--1 mr-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Immediate") & "</a>
+                                    <a href ='javascript:void(0)' class='gs_cm_item' value='1'><img src='/ui/src/content/icons/speed-slow.svg' class='img-18 mt--1 me-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Slow") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='2'><img src='/ui/src/content/icons/speed-average.svg' class='img-18 mt--1 me-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Average") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='3'><img src='/ui/src/content/icons/speed-fast.svg' class='img-18 mt--1 me-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Fast") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='4'><img src='/ui/src/content/icons/speed-veryfast.svg' class='img-18 mt--1 me-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Very Fast") & "</a>
+                                    <a href='javascript:void(0)' class='gs_cm_item' value='10'><img src='/ui/src/content/icons/fire.svg' class='img-18 mt--1 me-1'/> " & LabelMgr.GetText(LabelMgr.eType.Label, "Immediate") & "</a>
                                 </div>
                             </div>
                             <select id='cboSpeed' name='cboSpeed' class='d-none' onchange='tc(""giftcard"", ""switch"")'>
@@ -778,9 +778,9 @@ Public Class siteGiftCards
         Dim anonymous As String = ""
         Select Case Common.ConvertInteger(R("AnonymousType"))
             Case eAnonymousType.Exchange
-                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' style='-webkit-text-stroke-width: 30px;-webkit-text-stroke-color: black;stroke: black;stroke-width: 30px; fill:white;-webkit-text-fill-color: white;' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous Transfer (Semi)") & "'><use xlink:href='/ui/src/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
+                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 me-2' style='-webkit-text-stroke-width: 30px;-webkit-text-stroke-color: black;stroke: black;stroke-width: 30px; fill:white;-webkit-text-fill-color: white;' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous Transfer (Semi)") & "'><use xlink:href='/ui/src/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
             Case eAnonymousType.Monero
-                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous Transfer (Full)") & "'><use xlink:href='/ui/src/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
+                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 me-2' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous Transfer (Full)") & "'><use xlink:href='/ui/src/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
         End Select
 
         Return _
@@ -890,7 +890,7 @@ Public Class siteGiftCards
                             status &= "<a style='display:inline-block; margin-right:5px' href='" & redeemURL & "' class='btn btn-success btn-sm round wire svg t-6 mbtn-xs' target='_blank'>Redeem <svg class='icon-angle-double-down r270'><use xlink:href='/ui/src/content/icons/icons.svg#icon-angle-double-down'></use></svg></a>"
 
                             status &= "<div style='display:inline-block' class='usrGC_code'><div class='d-flex'>"
-                            status &= "<input class='form-control mr-0' value='" & num & "' readonly />"
+                            status &= "<input class='form-control me-0' value='" & num & "' readonly />"
                             status &= "<a href='javascript:void(0)' class='btn btn-default' onclick='copyTextToClipboard(this,""" & num & """)'><svg class='icon-files'><use xlink:href='/ui/src/content/icons/icons.svg#icon-files'></use></svg></a>"
                             status &= "<span class='usrGC_pin'>Pin: " & pin & "</span>"
                             status &= "</div>    </div>"
@@ -899,12 +899,12 @@ Public Class siteGiftCards
                         Else
                             If R("exchangeData").ToString.IndexOf("Pin:") > -1 Then
                                 status &= "<div class='usrGC_code'><div class='d-flex'>"
-                                status &= "<input class='form-control mr-0' value='" & R("exchangeData").ToString.Split(" Pin:")(0) & "' readonly />"
+                                status &= "<input class='form-control me-0' value='" & R("exchangeData").ToString.Split(" Pin:")(0) & "' readonly />"
                                 status &= "<a href='javascript:void(0)' class='btn btn-default' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString.Split(" Pin:")(0) & """)'><svg class='icon-files'><use xlink:href='/ui/src/content/icons/icons.svg#icon-files'></use></svg></a>"
                                 status &= "<span class='usrGC_pin'>Pin: " & R("exchangeData").ToString.Split(" Pin:")(2) & "</span>"
                             Else
                                 status &= "<div class='usrGC_code'><div class='d-flex'>"
-                                status &= "<input class='form-control mr-0' value='" & R("exchangeData").ToString & "' readonly />"
+                                status &= "<input class='form-control me-0' value='" & R("exchangeData").ToString & "' readonly />"
                                 status &= "<a href='javascript:void(0)' class='btn btn-default' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/ui/src/content/icons/icons.svg#icon-files'></use></svg></a>"
                             End If
                             status &= "</div><a href='javascript:void(0)' onclick='popIt(""message"",""success"",500,"",""" & If(card.redeemUrl <> "", "Redeem at: " & card.redeemUrl, card.redeemInstructions.Replace(vbCr, "").Replace(vbLf, "<br>")) & """)' class='usrGC_code_inst'>Redeem Instructions</a></div>"

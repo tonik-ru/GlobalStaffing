@@ -5535,7 +5535,7 @@ function tcPopulate(data) {
             netHTML += "<tr><td>" + net.ID + "</td><td><span class='text-success t-6'>" + net.Value + "% off</span></td><td>" + formatter(net.Value2) + "</td><td>" + formatter(net.Value3) + "</td></tr>";
         });
         netHTML += "</tbody></table>";
-        ncPnl.insertAdjacentHTML('afterbegin', "<a href='javascript:void(0)' onclick='overlayBoxInnerPopup(\"" + escape(netHTML) + "\", \"" + langdict.gh_feesTipTitle + "\", false, 300, false, \"bottom\")' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network svg-13 mr-1'><use xlink:href='/ui/src/content/icons/icons.svg#icon-network'></use></svg>" + langdict.gl_lowerFeeAv +"</a>");
+        ncPnl.insertAdjacentHTML('afterbegin', "<a href='javascript:void(0)' onclick='overlayBoxInnerPopup(\"" + escape(netHTML) + "\", \"" + langdict.gh_feesTipTitle + "\", false, 300, false, \"bottom\")' class='btn round btn-xxxs btn-success animate fadeIn feesTipBtn p-a'><svg class='icon-network svg-13 me-1'><use xlink:href='/ui/src/content/icons/icons.svg#icon-network'></use></svg>" + langdict.gl_lowerFeeAv +"</a>");
     }
 
     /* populate from estimate */

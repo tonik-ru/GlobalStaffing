@@ -36,8 +36,8 @@
 
                         <div class="dt w100">
 
-                            <select id="gcCountry" class="gcCountry form-select fl cn mr-3 w20" onchange="getCountry(this)"></select>
-                            <select id="gcCategory" class="gcCategory form-select fl cn mr-3 w20" onchange="getCategory(this)"></select>
+                            <select id="gcCountry" class="gcCountry form-select fl cn me-3 w20" onchange="getCountry(this)"></select>
+                            <select id="gcCategory" class="gcCategory form-select fl cn me-3 w20" onchange="getCategory(this)"></select>
 
                             <div class="recSearchWrp gCards fr cr w30">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/src/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/src/content/icons/icons.svg#icon-search-find"></use></svg></span>

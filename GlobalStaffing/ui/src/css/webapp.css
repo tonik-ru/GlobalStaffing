@@ -225,21 +225,21 @@ a {text-decoration: none;}
 .mt--4 { margin-top: -1.5rem !important; }
 .mt--5 { margin-top: -3rem !important; }
 
-.ml--1 { margin-left: -0.25rem !important; }
-.ml--1px { margin-left: -1px !important; }
-.ml--2px { margin-left: -2px !important; }
-.ml--2 { margin-left: -0.5rem !important; }
-.ml--2-5 { margin-left: -0.75rem !important; }
-.ml--3 { margin-left: -1rem !important; }
-.ml--4 { margin-left: -1.5rem !important; }
-.ml--5 { margin-left: -3rem !important; }
+.ms--1 { margin-left: -0.25rem !important; }
+.ms--1px { margin-left: -1px !important; }
+.ms--2px { margin-left: -2px !important; }
+.ms--2 { margin-left: -0.5rem !important; }
+.ms--2-5 { margin-left: -0.75rem !important; }
+.ms--3 { margin-left: -1rem !important; }
+.ms--4 { margin-left: -1.5rem !important; }
+.ms--5 { margin-left: -3rem !important; }
 
-.mr--1 { margin-right: -0.25rem !important; }
-.mr--2 { margin-right: -0.5rem !important; }
-.mr--2-5 { margin-right: -0.75rem !important; }
-.mr--3 { margin-right: -1rem !important; }
-.mr--4 { margin-right: -1.5rem !important; }
-.mr--5 { margin-right: -3rem !important; }
+.me--1 { margin-right: -0.25rem !important; }
+.me--2 { margin-right: -0.5rem !important; }
+.me--2-5 { margin-right: -0.75rem !important; }
+.me--3 { margin-right: -1rem !important; }
+.me--4 { margin-right: -1.5rem !important; }
+.me--5 { margin-right: -3rem !important; }
 
 .mx-1 { margin-left: 0.25rem !important; margin-right: 0.25rem !important; }
 .mx-2 { margin-left: 0.5rem !important; margin-right: 0.5rem !important; }
@@ -517,6 +517,7 @@ html.no-touch .btn.white.wire:hover { background: white; border-color: white; co
 
 .btn-menubg { background: var(--menu-button-bg); color: var(--text-color); }
 
+.form-select {cursor: pointer;}
 .form-control, .form-select { border-color: var(--border-color); }
 
 input.s__2, input.form-control.s__2 { padding: 10px 20px 10px 20px; height: 50px; font-size: 14px; font-weight: 600; width: auto; line-height: 16px; box-shadow: 0 8px 12px -8px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: black; }
@@ -1725,19 +1726,19 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .mmt-5 { margin-top: 3rem !important; }
 
 
-    .mmr-0 { margin-right: 0 !important; }
-    .mmr-1 { margin-right: 0.25rem !important; }
-    .mmr-2 { margin-right: 0.5rem !important; }
-    .mmr-3 { margin-right: 1rem !important; }
-    .mmr-4 { margin-right: 1.5rem !important; }
-    .mmr-5 { margin-right: 3rem !important; }
+    .mme-0 { margin-right: 0 !important; }
+    .mme-1 { margin-right: 0.25rem !important; }
+    .mme-2 { margin-right: 0.5rem !important; }
+    .mme-3 { margin-right: 1rem !important; }
+    .mme-4 { margin-right: 1.5rem !important; }
+    .mme-5 { margin-right: 3rem !important; }
 
-    .mml-0 { margin-left: 0 !important; }
-    .mml-1 { margin-left: 0.25rem !important; }
-    .mml-2 { margin-left: 0.5rem !important; }
-    .mml-3 { margin-left: 1rem !important; }
-    .mml-4 { margin-left: 1.5rem !important; }
-    .mml-5 { margin-left: 3rem !important; }
+    .mms-0 { margin-left: 0 !important; }
+    .mms-1 { margin-left: 0.25rem !important; }
+    .mms-2 { margin-left: 0.5rem !important; }
+    .mms-3 { margin-left: 1rem !important; }
+    .mms-4 { margin-left: 1.5rem !important; }
+    .mms-5 { margin-left: 3rem !important; }
 
     .mmt--1 { margin-top: -0.25rem !important; }
     .mmt--2 { margin-top: -0.5rem !important; }
@@ -2415,19 +2416,19 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .tmt-5 { margin-top: 3rem !important; }
 
 
-    .tmr-0 { margin-right: 0 !important; }
-    .tmr-1 { margin-right: 0.25rem !important; }
-    .tmr-2 { margin-right: 0.5rem !important; }
-    .tmr-3 { margin-right: 1rem !important; }
-    .tmr-4 { margin-right: 1.5rem !important; }
-    .tmr-5 { margin-right: 3rem !important; }
+    .tme-0 { margin-right: 0 !important; }
+    .tme-1 { margin-right: 0.25rem !important; }
+    .tme-2 { margin-right: 0.5rem !important; }
+    .tme-3 { margin-right: 1rem !important; }
+    .tme-4 { margin-right: 1.5rem !important; }
+    .tme-5 { margin-right: 3rem !important; }
 
-    .tml-0 { margin-left: 0 !important; }
-    .tml-1 { margin-left: 0.25rem !important; }
-    .tml-2 { margin-left: 0.5rem !important; }
-    .tml-3 { margin-left: 1rem !important; }
-    .tml-4 { margin-left: 1.5rem !important; }
-    .tml-5 { margin-left: 3rem !important; }
+    .tms-0 { margin-left: 0 !important; }
+    .tms-1 { margin-left: 0.25rem !important; }
+    .tms-2 { margin-left: 0.5rem !important; }
+    .tms-3 { margin-left: 1rem !important; }
+    .tms-4 { margin-left: 1.5rem !important; }
+    .tms-5 { margin-left: 3rem !important; }
 
     .tmt--1 { margin-top: -0.25rem !important; }
     .tmt--2 { margin-top: -0.5rem !important; }
@@ -2601,19 +2602,19 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .dmt-5 { margin-top: 3rem !important; }
 
 
-    .dmr-0 { margin-right: 0 !important; }
-    .dmr-1 { margin-right: 0.25rem !important; }
-    .dmr-2 { margin-right: 0.5rem !important; }
-    .dmr-3 { margin-right: 1rem !important; }
-    .dmr-4 { margin-right: 1.5rem !important; }
-    .dmr-5 { margin-right: 3rem !important; }
+    .dme-0 { margin-right: 0 !important; }
+    .dme-1 { margin-right: 0.25rem !important; }
+    .dme-2 { margin-right: 0.5rem !important; }
+    .dme-3 { margin-right: 1rem !important; }
+    .dme-4 { margin-right: 1.5rem !important; }
+    .dme-5 { margin-right: 3rem !important; }
 
-    .dml-0 { margin-left: 0 !important; }
-    .dml-1 { margin-left: 0.25rem !important; }
-    .dml-2 { margin-left: 0.5rem !important; }
-    .dml-3 { margin-left: 1rem !important; }
-    .dml-4 { margin-left: 1.5rem !important; }
-    .dml-5 { margin-left: 3rem !important; }
+    .dms-0 { margin-left: 0 !important; }
+    .dms-1 { margin-left: 0.25rem !important; }
+    .dms-2 { margin-left: 0.5rem !important; }
+    .dms-3 { margin-left: 1rem !important; }
+    .dms-4 { margin-left: 1.5rem !important; }
+    .dms-5 { margin-left: 3rem !important; }
 
     .dmt--1 { margin-top: -0.25rem !important; }
     .dmt--2 { margin-top: -0.5rem !important; }

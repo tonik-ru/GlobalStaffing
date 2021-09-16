@@ -185,7 +185,7 @@ Public Class siteDepositSchedule
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
         html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>From:</label><div class='col-sm-9'>")
-        html.Append("<select id='cboFrom' name='cboFrom' class='form-select mr-1' onchange='scheduleDepSet()'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
+        html.Append("<select id='cboFrom' name='cboFrom' class='form-select me-1' onchange='scheduleDepSet()'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
         For Each X As DataRow In SessionBasket.Apps.Select("isnull(locked,0)=0 and secretKeyId is not null")
             Dim exchange As String = "0"
             Select Case Val(X("exchangeID").ToString)
@@ -198,13 +198,13 @@ Public Class siteDepositSchedule
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Bank") & ":</label><div class='col-sm-9'>")
-        html.Append("<select id='cboPlaid' name='cboPlaid' class='form-select mr-1'><option value=''>< " & LabelMgr.GetText(LabelMgr.eType.Label, "Auto Select") & " ></option>")
+        html.Append("<select id='cboPlaid' name='cboPlaid' class='form-select me-1'><option value=''>< " & LabelMgr.GetText(LabelMgr.eType.Label, "Auto Select") & " ></option>")
         For Each aR In SessionBasket.Plaids.Tables("Plaid").Rows
             html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = R("fromPlaidTokenID").ToString, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "To") & ":</label><div class='col-sm-9'>")
-        html.Append("<select id='cboTo' name='cboTo' class='form-select mr-1'><option value=''>" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.DisplayName & "</option>")
+        html.Append("<select id='cboTo' name='cboTo' class='form-select me-1'><option value=''>" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.DisplayName & "</option>")
         html.Append("</select></div></div>")
 
         html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Min Balance") & ":</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' inputmode='decimal' id='txtMinBalance' name='txtMinBalance' class='form-control' value='" & R("minBalance").ToString & "' placeholder='<" & LabelMgr.GetText(LabelMgr.eType.Label, "pOptional") & ">' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "depositMinBalance") & "'/></div> </div></div>")

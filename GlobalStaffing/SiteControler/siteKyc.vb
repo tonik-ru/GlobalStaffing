@@ -688,9 +688,9 @@ Public Class siteKyc
             html.Append("           <h5 onclick='toggleActive(this, ""-1"")' data-ta-arrow class='fs100 t-6 db w100 p25 borderRadius " & If(applicant.ApplicantRiskLevel.RiskScoreInfo.Answer.ToLower = "red", "bg-danger bg-danger-text", If(applicant.ApplicantRiskLevel.RiskScoreInfo.Answer.ToLower = "yellow", "bg-warning bg-warning-text", "bg-success bg-success-text")) & "'>Behavioral Risk (" & applicant.ApplicantRiskLevel.RiskLevel & ") <span class='fr cr fs90 t-4'>Last Check: " & applicant.ApplicantRiskLevel.RiskScoreInfo.ModifiedAt.ToShortDateString & "</span></h5>")
             html.Append("<div class='kyc_usr_riskb p25'>")
             For Each item In applicant.ApplicantRiskLevel.RiskScoreInfo.RiskScoreItems
-                Dim statusLight As String = "<svg class='icon-exclamation-triangle svg-14 text-danger mr-1'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>"
+                Dim statusLight As String = "<svg class='icon-exclamation-triangle svg-14 text-danger me-1'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>"
                 If item.Answer.ToLower = "green" Then
-                    statusLight = "<svg class='icon-check svg-14 text-success mr-1'><use xlink:href='/ui/src/content/icons/icons.svg#icon-check'></use></svg>"
+                    statusLight = "<svg class='icon-check svg-14 text-success me-1'><use xlink:href='/ui/src/content/icons/icons.svg#icon-check'></use></svg>"
                 End If
                 html.Append("<span class='db bg-lightgrey borderRadius mb-2 p5 px-3 tt-c'>" & statusLight & " " & item.Category & "</span>")
             Next

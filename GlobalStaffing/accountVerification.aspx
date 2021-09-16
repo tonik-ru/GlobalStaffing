@@ -202,7 +202,7 @@
                             <div class="fg mb-3 connectAcc">
                                 <h5 class="db mt-0 mb-1">Connect your bank account (US only)</h5>
                                 <small class="db mt-1 mb-4">You can use Plaid to easily connect your bank account (US only), otherwise please enter them manually below.</small>
-                                <a href="javascript:void(0)" onclick="newPlaidAccount()" class="btn btn-default round"><svg class="icon-add-plus p-r mr-2 svg-14"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect Account</span></a>
+                                <a href="javascript:void(0)" onclick="newPlaidAccount()" class="btn btn-default round"><svg class="icon-add-plus p-r me-2 svg-14"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect Account</span></a>
                             </div>
                             <div class="fg mb-3 connectedAcc d-none">
                                 <label class="db" class="form-label">Connected bank account</label>

@@ -177,7 +177,7 @@
                         <div class="loginCompanySelect">
                             <asp:PlaceHolder ID="phCompany" runat="server">
                                 <div class="d-flex">
-                                    <asp:DropDownList ID="cboGroup" runat="server"  CssClass="form-select small-text mr-3 w35 mw45" onchange="filterGroup(this)" ClientIDMode="Static"></asp:DropDownList>
+                                    <asp:DropDownList ID="cboGroup" runat="server"  CssClass="form-select small-text me-3 w35 mw45" onchange="filterGroup(this)" ClientIDMode="Static"></asp:DropDownList>
 
                                     <div id="recSearchWrp" runat="server" class="recSearchWrp p0 w65 mw55 small-text">
                                         <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/src/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/src/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -756,7 +756,7 @@
                                     <div class="fg mb-3 connectAcc">
                                         <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js" async></script>
                                         <h6 class="mb-3 mt-3"><small class="db fl cb" style="line-height:13px;">Option 2:</small><span class="db fl cb">Connect your bank account using Plaid (US only)</span></h6>
-                                        <a id="connectPlaid" href="javascript:void(0)" onclick="initPlaid()" class="btn btn-default round"><svg class="icon-add-plus p-r mr-2 svg-14"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect With Plaid</span></a>
+                                        <a id="connectPlaid" href="javascript:void(0)" onclick="initPlaid()" class="btn btn-default round"><svg class="icon-add-plus p-r me-2 svg-14"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect With Plaid</span></a>
                                         <div id="cPlaidOK" class="dn-i"><span class="svg-success-circle l m">Plaid Connected Successfully.</span></div>
                                     </div>
                                 </div>

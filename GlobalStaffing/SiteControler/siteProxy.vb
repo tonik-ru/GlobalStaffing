@@ -65,17 +65,17 @@ Public Class siteProxy
                         html.Append("
                             <tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">
                                 <td>
-                                    <span class='fl cn db mr-4 minw5'><span class='muted db fl cb fs80'>Zone</span><span class='db fl cb'>" & R("zone") & "</span></span>")
+                                    <span class='fl cn db me-4 minw5'><span class='muted db fl cb fs80'>Zone</span><span class='db fl cb'>" & R("zone") & "</span></span>")
                         If R("customers").ToString <> "" Then
-                            html.Append("<span class='fl cn db mr-4'><span class='muted db fl cb fs80'>Customer</span><span class='db fl cb'>" & R("customers") & "</span></span>")
+                            html.Append("<span class='fl cn db me-4'><span class='muted db fl cb fs80'>Customer</span><span class='db fl cb'>" & R("customers") & "</span></span>")
                         End If
                         html.Append("<span class='fr cn db'><span class='muted db fl cb fs80'>Status</span><span class='db fl cb'>" & status & "</span></span>
-                                    <span class='fr cn db mr-4'><span class='muted db fl cb fs80'>Checked</span><span class='db fl cb'>" & Common.ConvertDate(R("lastCheckDate")).ToShortDateString & "</span></span>")
+                                    <span class='fr cn db me-4'><span class='muted db fl cb fs80'>Checked</span><span class='db fl cb'>" & Common.ConvertDate(R("lastCheckDate")).ToShortDateString & "</span></span>")
                         If R("apps").ToString <> "" Then
                             Dim appsDisplay As String = ""
                             Dim cApps As Integer = R("apps").Split("<br/>").length
                             appsDisplay = "<span class='dgrid_usage_rel' data-tooltip=""" & R("apps") & """ data-tfixed='false'>" & cApps & "</span>"
-                            html.Append("<span class='fr cn db mr-4'><span class='db fl cb'>" & appsDisplay & "</span></span>")
+                            html.Append("<span class='fr cn db me-4'><span class='db fl cb'>" & appsDisplay & "</span></span>")
                         End If
                         html.Append("
                                     <div class='input-group mb-3 proxies_actions fl cb mt-2'>
