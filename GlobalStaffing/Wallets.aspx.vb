@@ -24,7 +24,7 @@ Public Class Wallets
             Dim html As New StringBuilder
             If Page.IsPostBack = False Then
                 html.Append("<div class='row wallets_wrp'>")
-                html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-7'>")
+                html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7 col-xxl-6'>")
                 Dim total As Decimal
                 html.Append("<div class='w100 dt mpr'>")
                 html.Append("   <div class='dt w100 wallets_topbar scaleInSlight'>")
@@ -90,7 +90,7 @@ Public Class Wallets
                 html.Append("   </div>") 'end col-7
 
 
-                html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-5'>")
+                html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5 col-xxl-6'>")
                 If isMobile = False Then ' mobile recent view loads with ajax request walletGetRecent
                     html.Append(siteWallets.GetRecentTransactions("html"))
                 End If
