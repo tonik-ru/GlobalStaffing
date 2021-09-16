@@ -33,35 +33,35 @@
                         <div class="form_verify_i">
                             <div class="row">
                                 <div class="col-lg-6">
-                                    <div class="form-group">
-                                        <label for="txtFirst">First name:</label>
+                                    <div class="fg mb-3">
+                                        <label for="txtFirst" class="form-label">First name:</label>
                                         <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     </div>
                                 </div>
                                 <div class="col-lg-6">
-                                    <div class="form-group">
-                                        <label for="txtLast">Last name:</label>
+                                    <div class="fg mb-3">
+                                        <label for="txtLast" class="form-label">Last name:</label>
                                         <asp:TextBox ID="txtLast" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     </div>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-lg-6">
-                                    <div class="form-group">
-                                        <label for="txtDOB">Date of Birth:</label>
+                                    <div class="fg mb-3">
+                                        <label for="txtDOB" class="form-label">Date of Birth:</label>
                                         <asp:TextBox ID="txtDOB" runat="server" CssClass="tinydatepicker-init form-control" placeholder="MM/DD/YYYY" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                     </div>
                                 </div>
                                 <div class="col-lg-6">
-                                    <div class="form-group">
-                                        <label for="txtSSN">Social Security Number:</label>
+                                    <div class="fg mb-3">
+                                        <label for="txtSSN" class="form-label">Social Security Number:</label>
                                         <asp:TextBox ID="txtSSN" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="form-group">
-                                <label for="txtPhone">Phone Number:</label>
+                            <div class="fg mb-3">
+                                <label for="txtPhone" class="form-label">Phone Number:</label>
                                 <div class="input-group mb-3 accver_verify phoneVerify <%=phoneVerifiedCls %>">
                                     <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
                                     <asp:TextBox ID="txtPhone" type="tel" runat="server" CssClass="form-control e-kp" ClientIDMode="Static" ></asp:TextBox>
@@ -71,8 +71,8 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label for="txtEmail">Email Address:</label>
+                            <div class="fg mb-3">
+                                <label for="txtEmail" class="form-label">Email Address:</label>
                                 <div class="input-group mb-3 accver_verify emailVerify <%=emailVerifiedCls %>">
                                     <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     <div class="input-group-append valbox_email">
@@ -85,12 +85,12 @@
                             <h5 id="lblTitle2" runat="server">Business Details</h5>
 
                             <div id="divBusiness" runat="server">
-                                <div class="form-group" >
-                                    <label for="txtLegalName">Legal Name:</label>
+                                <div class="fg mb-3" >
+                                    <label for="txtLegalName" class="form-label">Legal Name:</label>
                                     <asp:TextBox ID="txtLegalName" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                 </div>
-                                <div class="form-group">
-                                    <label for="cboCompanyType">Company Type:</label>
+                                <div class="fg mb-3">
+                                    <label for="cboCompanyType" class="form-label">Company Type:</label>
                                     <asp:DropDownList ID="cboCompanyType" runat="server" CssClass="form-control" ClientIDMode="Static">
                                         <asp:ListItem Value="0" Text="Choose One" />
                                         <asp:ListItem Value="1" Text="General Partnership" />
@@ -104,20 +104,20 @@
                                         <asp:ListItem Value="9" Text="Other" />
                                     </asp:DropDownList>
                                 </div>
-                                <div class="form-group">
-                                    <label for="txtTaxID">Tax Identification Number:</label>
+                                <div class="fg mb-3">
+                                    <label for="txtTaxID" class="form-label">Tax Identification Number:</label>
                                     <asp:TextBox ID="txtTaxID" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                 </div>
-                                <div class="form-group">
-                                    <label for="txtWebsite">Website:</label>
+                                <div class="fg mb-3">
+                                    <label for="txtWebsite" class="form-label">Website:</label>
                                     <asp:TextBox ID="txtWebsite" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                 </div>
-                                <div class="form-group">
-                                    <label for="txtBusinessDate">Date Business Established:</label>
+                                <div class="fg mb-3">
+                                    <label for="txtBusinessDate" class="form-label">Date Business Established:</label>
                                     <asp:TextBox ID="txtBusinessDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="MM/DD/YYYY" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
-                                <div class="form-group">
-                                    <label for="cboPublicBusiness">Is your institution publicly owned?</label>
+                                <div class="fg mb-3">
+                                    <label for="cboPublicBusiness" class="form-label">Is your institution publicly owned?</label>
                                     <asp:DropDownList ID="cboPublicBusiness" runat="server" CssClass="form-control" ClientIDMode="Static">
                                         <asp:ListItem Value="0" Text="Choose One" />
                                         <asp:ListItem Value="1" Text="No" />
@@ -127,43 +127,43 @@
 
                                 <h5 id="lblTitle3" runat="server">Beneficial Owners</h5>
 
-                                <div class="form-group">
+                                <div class="fg mb-3">
                                     <p>Directly or indirectly owns more than 25% of the Applicant or has effective control over the Applicant.</p>
-                                    <label for="txtOwner">First and Last Name:</label>
+                                    <label for="txtOwner" class="form-label">First and Last Name:</label>
                                     <asp:TextBox ID="txtOwner" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
 
                             <h5 id="lblTitle4" runat="server">Address</h5>
 
-                            <div class="form-group">
-                                <label for="txtCountry">Country:</label>
+                            <div class="fg mb-3">
+                                <label for="txtCountry" class="form-label">Country:</label>
                                 <asp:DropDownList ID="cboCountry" runat="server" CssClass="form-control select2-country cboCountry" onchange="getStates()" ClientIDMode="Static"></asp:DropDownList>
                             </div>
-                            <div class="form-group">
-                                <label for="txtAddress1">Address 1:</label>
+                            <div class="fg mb-3">
+                                <label for="txtAddress1" class="form-label">Address 1:</label>
                                 <asp:TextBox ID="txtAddress1" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                             </div>
-                            <div class="form-group">
-                                <label for="txtAddress2">Address 2:</label>
+                            <div class="fg mb-3">
+                                <label for="txtAddress2" class="form-label">Address 2:</label>
                                 <asp:TextBox ID="txtAddress2" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                             </div>
                             <div class="row">
                                 <div class="col-3">
-                                    <div class="form-group">
-                                        <label for="txtPostalCode">Postal Code:</label>
+                                    <div class="fg mb-3">
+                                        <label for="txtPostalCode" class="form-label">Postal Code:</label>
                                         <asp:TextBox ID="txtPostalCode" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     </div>
                                 </div>
                                 <div class="col-9">
-                                    <div class="form-group">
-                                        <label for="txtCity">City:</label>
+                                    <div class="fg mb-3">
+                                        <label for="txtCity" class="form-label">City:</label>
                                         <asp:TextBox ID="txtCity" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label for="cboState">State:</label>
+                            <div class="fg mb-3">
+                                <label for="cboState" class="form-label">State:</label>
                                 <asp:DropDownList ID="cboState" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
                             </div>
                             
@@ -175,12 +175,12 @@
                 <div class="form_verify w70 mw100 borderRadius shadow-normal">
                     <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Verify your identity</h4>
                     <div class="form_verify_i">
-                        <div class="form-group">
-                            <label>Select the type of document you would like to upload</label>
+                        <div class="fg mb-3">
+                            <label class="form-label">Select the type of document you would like to upload</label>
                             <asp:DropDownList ID="cboDoc" runat="server" CssClass="form-control" ClientIDMode="Static" onchange="setControls();dropzones()">
                             </asp:DropDownList>
                         </div>
-                        <div class="form-group">
+                        <div class="fg mb-3">
                             <div id="docUpload" class="file-dz d-none">
                                 <div class="dz-message needsclick">
                                     <button type="button" class="dz-button">Drop files here or click to upload.</button><br>
@@ -199,13 +199,13 @@
                     <div class="form_verify_i">
                         <asp:DropDownList ID="cboCountryBank" runat="server" CssClass="form-control select2-country" ClientIDMode="Static" Visible="false" onchange="setControls()"></asp:DropDownList>
                         <div id="bankUSA" runat="server">
-                            <div class="form-group connectAcc">
+                            <div class="fg mb-3 connectAcc">
                                 <h5 class="db mt-0 mb-1">Connect your bank account (US only)</h5>
                                 <small class="db mt-1 mb-4">You can use Plaid to easily connect your bank account (US only), otherwise please enter them manually below.</small>
                                 <a href="javascript:void(0)" onclick="newPlaidAccount()" class="btn btn-default round"><svg class="icon-add-plus p-r mr-2 svg-14"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect Account</span></a>
                             </div>
-                            <div class="form-group connectedAcc d-none">
-                                <label class="db">Connected bank account</label>
+                            <div class="fg mb-3 connectedAcc d-none">
+                                <label class="db" class="form-label">Connected bank account</label>
                                 <p class="text-success t-6"><svg class="icon-checkmark-round svg-20"><use xlink:href="/ui/src/content/icons/icons.svg#icon-checkmark-round"></use></svg> Successfully connected bank account.</p>
                             </div>
                             <hr class="mt-4 mb-4">
@@ -213,24 +213,24 @@
 
                         <div id="bankAll" >
                             <h5 class="db mt-0 mb-4">Enter your bank account information</h5>
-                            <div class="form-group">
-                                <label for="txtRouting">Routing Number:</label>
+                            <div class="fg mb-3">
+                                <label for="txtRouting" class="form-label">Routing Number:</label>
                                 <asp:TextBox ID="txtRouting" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                             </div>
-                            <div class="form-group">
-                                <label for="txtAccount">Account Number:</label>
+                            <div class="fg mb-3">
+                                <label for="txtAccount" class="form-label">Account Number:</label>
                                 <asp:TextBox ID="txtAccount" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                             </div>
-                            <div class="form-group">
-                                <label for="cboAccountType">Account Type:</label>
+                            <div class="fg mb-3">
+                                <label for="cboAccountType" class="form-label">Account Type:</label>
                                 <asp:DropDownList ID="cboAccountType" runat="server" CssClass="form-control" ClientIDMode="Static">
                                     <asp:ListItem Value="0" Text="Choose One" />
                                     <asp:ListItem Value="1" Text="Checking" />
                                     <asp:ListItem Value="2" Text="Saving" />
                                 </asp:DropDownList>
                             </div>
-                            <div class="form-group">
-                                <label for="txtNotes">Additional Information:</label>
+                            <div class="fg mb-3">
+                                <label for="txtNotes" class="form-label">Additional Information:</label>
                                 <asp:TextBox ID="txtNotes" runat="server" CssClass="form-control" placeholder='Notes for our compliance team' ClientIDMode="Static"></asp:TextBox>
                             </div>
                         </div>
@@ -242,18 +242,18 @@
                 <div class="form_verify w70 mw100 borderRadius shadow-normal">
                     <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Electronic Signature</h4>
                     <div class="form_verify_i">
-                        <div class="form-group">
-                            <label for="txtFullName">Full Name:</label>
+                        <div class="fg mb-3">
+                            <label for="txtFullName" class="form-label">Full Name:</label>
                             <asp:TextBox ID="txtFullName" runat="server" CssClass="form-control" placeholder='First and Last Name' ClientIDMode="Static"></asp:TextBox>
                         </div>
-                        <div class="form-group">
-                            <label for="txtJobTitle">Job Title:</label>
+                        <div class="fg mb-3">
+                            <label for="txtJobTitle" class="form-label">Job Title:</label>
                             <asp:TextBox ID="txtJobTitle" runat="server" CssClass="form-control" placeholder='' ClientIDMode="Static"></asp:TextBox>
                         </div>
-                        <div class="form-group">
+                        <div class="fg mb-3">
                             <div class="custom-checkbox">
                                 <input type="checkbox" name="term" id="term" value="1" />
-                                <label for="term" class="t-6">I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</label>
+                                <label for="term" class="t-6 form-label">I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</label>
                             </div>
                         </div>
                     </div>
@@ -329,10 +329,10 @@
             postAjax('/api/Site/kycValidate', {id: <%=kyc.id%>, flag: flag, code: document.getElementById("txtCode").value}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 if (validate == "phone") {
-                    x0(".valbox_phone .verify_check").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
+                    x0(".valbox_phone .verify_check").innerHTML = "<span class='verify_check db'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
                     highlightArea(true, x0(".phoneVerify"));
                 } else if (validate == "email") {
-                    x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
+                    x0(".valbox_email").innerHTML = "<span class='verify_check db'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
                     highlightArea(true, x0(".emailVerify"));
                 }
                 close2fa(false);

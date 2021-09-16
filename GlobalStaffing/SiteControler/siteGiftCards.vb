@@ -49,7 +49,7 @@ Public Class siteGiftCards
         If card.minAmount = 0 AndAlso card.maxAmount = 0 Then
             'amounts = "<span class='gcAvAmounts'><span>Available amounts:</span>" & Join(card.amount.Select(Function(x) FormatCurrency(x)).ToArray, ", ") & "</span>"
             amounts = ""
-            amountBoxInput = "<select id='gcAmountDropdown' class='form-control req' onchange='gcAmountDD()'>
+            amountBoxInput = "<select id='gcAmountDropdown' class='form-select req' onchange='gcAmountDD()'>
                     <option value='0' disabled selected>Select Amount...</option>
                     " & Join(card.amount.Select(Function(x) "<option value='" & x & "'>" & FormatCurrency(x) & "</option>").ToArray, ", ") & "
                 </select>
@@ -110,7 +110,7 @@ Public Class siteGiftCards
                                         <a href='javascript:void(0)' value='2' class='gs_cm_item'>Monero</a>
                                     </div>
                                 </div>")
-            gExtraHTML.Append(" <select class='form-control dn' id='cboAnonymous' name='cboAnonymous' onchange='tc(""giftcard"", ""switch"")'>
+            gExtraHTML.Append(" <select class='form-select dn' id='cboAnonymous' name='cboAnonymous' onchange='tc(""giftcard"", ""switch"")'>
                                     <option value='0' selected>Off</option>
                                     <option value='1'>Exchange</option>
                                     <option value='2'>Monero</option>
@@ -243,7 +243,7 @@ Public Class siteGiftCards
         html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         html.Append(fromOpt2)
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='tc(""fromaccount"", ""switch"")'>" & fromOpt & "</select>")
+        html.Append("<select id='cboFrom' name='cboFrom' class='form-select d-none' onchange='tc(""fromaccount"", ""switch"")'>" & fromOpt & "</select>")
 
 
         html.Append(amountBox.ToString)
@@ -268,16 +268,16 @@ Public Class siteGiftCards
         html.Append("   <div class='transfers_summary p-r dt borderRadius w100'>")
         html.Append("       <span class='p-a transfers_info'>" & LabelMgr.GetText(LabelMgr.eType.Help, "estimateFeeInfo") & "</span>")
         html.Append("       <div class='transfers_send_est w50 fl cl text-center'>")
-        html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
-        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount") & "</label>")
+        html.Append("           <label class='db form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
+        html.Append("           <label class='db small form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount") & "</label>")
         html.Append("           <span class='transfers_send_est_fiat db'>0.00</span>")
         html.Append("           <span class='transfers_send_est_coin db' style='display:none;'>0.00</span>")
         html.Append("           <span class='transfers_send_fee' style='display:none;'>--</span>")
         html.Append("       </div>") 'end transfers_send_est
         html.Append("       <span class='transfers_divide p-a'></span>")
         html.Append("       <div class='transfers_receive_est w50 fr cr text-center'>")
-        html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</label>")
-        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Receiving Amount") & "</label>")
+        html.Append("           <label class='db form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</label>")
+        html.Append("           <label class='db small form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Receiving Amount") & "</label>")
         html.Append("           <span class='transfers_receive_est_fiat db'>0.00</span>")
         html.Append("           <span class='transfers_receive_est_coin db' style='display:none;'>0.00</span>")
         html.Append("           <span class='transfers_receive_fee' style='display:none;'>--</span>")
@@ -1046,34 +1046,34 @@ Public Class siteGiftCards
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + errors + "<button type='button' class='btn-close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' class='form-control' onchange='profilesEditXtra()'><option value=''>Select One</option>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>To Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' class='form-select' onchange='profilesEditXtra()'><option value=''>Select One</option>")
         For Each coin As GlobalStaffingCrypto.CryptoCoin In SessionBasket.CurrentVisitor.ActiveCustomer.PublicCoins
             html.Append("<option value='" & coin.CoinCode & "' " & If(R("toCoinCode").ToString = coin.CoinCode, " selected='selected' ", "") & ">" & coin.CoinCode & "</Option>")
         Next
         html.Append("</select></div></div>")
 
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Privacy</span></div>")
+        html.Append("<div class='fg mb-3 row rowSeparatorTitle'><span>Transfer Privacy</span></div>")
 
         Dim anon As eAccountType = Common.ConvertInteger(R("anonymousType"))
 
-        html.Append("<div class='form-group row privacyTransfer'><Label Class='col-sm-3 col-form-label'>Anonymous: 
+        html.Append("<div class='fg mb-3 row privacyTransfer'><Label Class='col-sm-3 col-form-label'>Anonymous: 
             <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('" & LabelMgr.GetText(LabelMgr.eType.Help, "profilePrivacyInfo") & "', '" & LabelMgr.GetText(LabelMgr.eType.Label, "Anonymous") & "', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/ui/src/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
             <div class='col-sm-9'> 
-                <select class='form-control' id='cboAnonymous' name='cboAnonymous'>
+                <select class='form-select' id='cboAnonymous' name='cboAnonymous'>
                     <option value='0' " & If(anon = eAnonymousType.None, " selected ", "") & ">Off</option>
                     <option value='1' " & If(anon = eAnonymousType.Exchange, " selected ", "") & ">Exchange</option>
                     <option value='2' " & If(anon = eAnonymousType.Monero, " selected ", "") & ">Monero</option></select> 
             </div></div>")
 
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Limits</span></div>")
-        html.Append("<div class='form-group row'>")
+        html.Append("<div class='fg mb-3 row rowSeparatorTitle'><span>Transfer Limits</span></div>")
+        html.Append("<div class='fg mb-3 row'>")
         html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>7-day Limit:</label><div class='col-sm-6'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div></div>")
         html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>30-day Limit:</label><div class='col-sm-6'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Val(R("fiatLimit30day").ToString) * 100) / 100 & "'/></div></div></div>")
         html.Append("</div>")

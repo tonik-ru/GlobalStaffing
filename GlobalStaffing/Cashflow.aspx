@@ -28,20 +28,20 @@
 
                 <div class="row tight scheduleBoxWrp">
                     <div class="col col-sm-4">
-                        <div class="form-group">
-                            <label for="exampleInputEmail1">From:</label>
+                        <div class="fg mb-3">
+                            <label class="form-label" for="exampleInputEmail1">From:</label>
                             <asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                         </div>
                     </div>
                     <div class="col col-sm-4">
-                        <div class="form-group">
-                            <label for="exampleInputEmail1">To:</label>
+                        <div class="fg mb-3">
+                            <label class="form-label" for="exampleInputEmail1">To:</label>
                             <asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                         </div>
                     </div>
                     <div class="col col-sm-4">
-                        <div class="form-group">
-                            <label for="exampleInputEmail1">Customer:</label>
+                        <div class="fg mb-3">
+                            <label class="form-label" for="exampleInputEmail1">Customer:</label>
                             <asp:TextBox ID="txtCustomer" runat="server" CssClass="form-control" placeholder="Search customers" onkeyup="gsContextMenu(this, event)" onpaste="gsContextMenu(this, event)" data-search="true" data-url="/api/Site/cashflowSearchSuggest" data-update="hCustomerID" data-selectclose="true" autocomplete="off" TextMode="SingleLine" ClientIDMode="Static"></asp:TextBox>
                         </div>
                     </div>

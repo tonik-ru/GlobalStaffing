@@ -113,7 +113,7 @@
                                 if (errorBox.querySelector(".alert")) {
                                 errorBox.querySelector(".alert").remove();
                                 }       
-                                var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                                var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><br>" + text + "<button type='button' class='btn-close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                                 $(errorBox).prepend(contentEr)
                             }
                             btn.removeAttribute("disabled");

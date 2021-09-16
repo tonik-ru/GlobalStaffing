@@ -34,12 +34,12 @@
     </div>
 
     <div class="container page_main clearfix">
-        <div class="content_title m2 ns">
+        <%--<div class="content_title m2 ns">
             <div class="paySteps fr cr d-none">
                 <a href="javascript:void(0)" onclick="switchStep()" class="payStepLnk step1"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Choose a Payee") %></a>
                 <a href="javascript:void(0)" class="payStepLnk step2 disabled"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Create an Invoice") %></a>
             </div>
-        </div>
+        </div>--%>
 
         <div id="divTransaction" runat="server" class="w100 dt divTransWrp">
 
@@ -146,7 +146,7 @@
 
                             </div>
 
-                            <div class="form-group row d-none">
+                            <div class="fg mb-3 row d-none">
 	                            <label for="colFormLabel" class="col-sm-2 col-form-label"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payee") %>:</label>
 	                            <div class="col-sm-10">
                                     <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control cboProfile" onchange="profileChange(this)" AutoPostBack="false"></asp:DropDownList>
@@ -154,7 +154,7 @@
                             </div>
 
 
-                            <div class="form-group row d-none">
+                            <div class="fg mb-3 row d-none">
 	                            <label for="colFormLabel" class="col-sm-2 col-form-label"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "From") %>:</label>
 	                            <div class="col-sm-10">
                                     <asp:DropDownList ID="cboFromCoin" runat="server" CssClass="form-control" ClientIDMode="static"></asp:DropDownList>
@@ -162,7 +162,7 @@
                             </div>
 
 
-                            <div class="form-group row d-none">
+                            <div class="fg mb-3 row d-none">
 	                            <label for="colFormLabel" class="col-sm-2 col-form-label"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Type") %>:</label>
 	                            <div class="col-sm-10">
                                     <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" Enabled="False"></asp:DropDownList>
@@ -174,7 +174,7 @@
                     </asp:UpdatePanel>
 
                     <div class="tra_b1 mfn mw100 tfn tw100 mmt-3">
-                        <div class="form-group row">
+                        <div class="fg mb-3 row">
 	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Frequency") %>:</label>
 	                        <div class="col-sm-7">
                                 <asp:UpdatePanel runat="server">
@@ -186,7 +186,7 @@
 	                        </div>
                         </div>
 
-                        <div class="form-group row">
+                        <div class="fg mb-3 row">
 	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Payment date") %>:</label>
 	                        <div class="col-sm-7 tra_payDateWrp">
                                 <asp:TextBox ID="cboPayDate" CssClass="tinydatepicker-init form-control" disabled runat="server" ></asp:TextBox>
@@ -245,21 +245,21 @@
 	                        </div>
                         </div>
                         <%If (isBusiness) %>
-                            <div class="form-group row">
+                            <div class="fg mb-3 row">
 	                            <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Invoice Number") %>:</label>
 	                            <div class="col-sm-7">
                                     <asp:TextBox ID="txtInvoice" CssClass="form-control" runat="server" disabled ></asp:TextBox>
 	                            </div>
                             </div>
 
-                            <div class="form-group row">
+                            <div class="fg mb-3 row">
 	                            <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Invoice Date") %>:</label>
 	                            <div class="col-sm-7">
                                     <asp:TextBox ID="txtDate" CssClass="tinydatepicker-init form-control" runat="server" disabled ></asp:TextBox>
 	                            </div>
                             </div>
 
-                            <div class="form-group row">
+                            <div class="fg mb-3 row">
 	                            <label for="colFormLabel" class="col-sm-5 col-form-label mtl"><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Reference") %>:</label>
 	                            <div class="col-sm-7">
                                     <asp:TextBox ID="txtReference" CssClass="form-control" runat="server" disabled></asp:TextBox>
@@ -296,7 +296,7 @@
                         </asp:UpdatePanel>
 
                         <div class='dt pSpeedSlider_v2 pg_invoice'>
-                            <Label Class='dt w100 text-left muted'><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer Speed") %>:
+                            <Label Class='dt w100 text-left muted form-label'><%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Transfer Speed") %>:
                                 <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='<%= GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "Transfer Speed") %>' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/ui/src/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                             </label>
                             <div id='sliderSpeedInvoice' class='dt cb w100'></div>
@@ -759,7 +759,7 @@
             content = "<div class='editModuleBody'>" +
                     "<h2 class='mSleek_title'>Wallet Address</h2>" +
                     "<form name='frmWallet' id='frmWallet' autocomplete='off'>" +
-                    "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Destination Address:</label><div class='col-sm-8'><input type='text' id='txtWallet' name='txtWallet' class='form-control' placeholder='Wallet Address' value=''/></div></div>" +
+                    "<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Destination Address:</label><div class='col-sm-8'><input type='text' id='txtWallet' name='txtWallet' class='form-control' placeholder='Wallet Address' value=''/></div></div>" +
                     "</form>" +
                     "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='captureWallet()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
 

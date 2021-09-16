@@ -108,7 +108,9 @@
                     <small id="emailHelp" class="login_pass_note"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "loginInfo") %></small>
                     <asp:HiddenField ID="hFinger" runat="server" ClientIDMode="Static" />
                     <asp:PlaceHolder ID="phCaptcha" runat="server"></asp:PlaceHolder>
-                    <asp:Button ID="butLogin" runat="server" Text="Login" CssClass="btn btn-primary btn-lg btn-block login_btn" OnClientClick="showLoad()" />
+                    <div class="d-grid gap-2">
+                        <asp:Button ID="butLogin" runat="server" Text="Login" CssClass="btn btn-primary btn-lg login_btn" OnClientClick="showLoad()" />
+                    </div>
                     <span class="AlignCenter dt mt-2">
                         <asp:LinkButton ID="lnkForgot" runat="server" Text="Forgot Password?" CssClass="login_pass_note"></asp:LinkButton>
                     </span>
@@ -118,14 +120,16 @@
             <asp:View ID="viewResetPass" runat="server">
                 <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp" style="max-width:400px;">
                     <h5 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Password Change") %></h5>
-                    <div class="form-group">
+                    <div class="fg mb-3">
                         <asp:TextBox ID="txtPasswordN" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="Password"></asp:TextBox>
                         <small id="emailHelp" class="form-text text-muted text-left smaller"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "loginInfo2") %></small>
                     </div>
-                    <div class="form-group">
+                    <div class="fg mb-3">
                         <asp:TextBox ID="txtPasswordC" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="Password"></asp:TextBox>
                     </div>
-                    <asp:Button ID="butPass" runat="server" Text="Proceed" CssClass="btn btn-primary btn-block btn-lg mt-4 mb-3" OnClientClick="showLoad()" />
+                    <div class="d-grid gap-2">
+                        <asp:Button ID="butPass" runat="server" Text="Proceed" CssClass="btn btn-primary btn-lg mt-4 mb-3" OnClientClick="showLoad()" />
+                    </div>
                     <a href="/login" class="btn-default btn btn-xs"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cancel") %></a>
                 </div>
             </asp:View>
@@ -173,7 +177,7 @@
                         <div class="loginCompanySelect">
                             <asp:PlaceHolder ID="phCompany" runat="server">
                                 <div class="d-flex">
-                                    <asp:DropDownList ID="cboGroup" runat="server"  CssClass="form-control small-text mr-3 w35 mw45" onchange="filterGroup(this)" ClientIDMode="Static"></asp:DropDownList>
+                                    <asp:DropDownList ID="cboGroup" runat="server"  CssClass="form-select small-text mr-3 w35 mw45" onchange="filterGroup(this)" ClientIDMode="Static"></asp:DropDownList>
 
                                     <div id="recSearchWrp" runat="server" class="recSearchWrp p0 w65 mw55 small-text">
                                         <span data-icon="<svg class='icon-search-find'><use xlink:href='/ui/src/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/ui/src/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -204,25 +208,25 @@
 
                     <div class="db w100 p30 pb10 text-left">
                         <h5 class="mb-4 t-6 text-left"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "New User Information") %></h5>
-                        <div class='form-group row'>
+                        <div class='fg mb-3 row'>
                             <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Email Address") %>:</label>
                             <div class='col-sm-8'>
                                 <asp:TextBox runat="server" ID="txtNewEmail" CssClass="form-control"  placeholder="Email"></asp:TextBox>
                             </div>
                         </div>
-                        <div class='form-group row'>
+                        <div class='fg mb-3 row'>
                             <Label Class='col-sm-4 col-form-label'>First Name:</label>
                             <div class='col-sm-8'>
                                 <asp:TextBox runat="server" ID="txtNewFirst" CssClass="form-control"  placeholder="First Name"></asp:TextBox>
                             </div>
                         </div>
-                        <div class='form-group row'>
+                        <div class='fg mb-3 row'>
                             <Label Class='col-sm-4 col-form-label'>Last Name:</label>
                             <div class='col-sm-8'>
                                 <asp:TextBox runat="server" ID="txtNewLast" CssClass="form-control"  placeholder="Last Name"></asp:TextBox>
                             </div>
                         </div>
-                        <div class='form-group row'>
+                        <div class='fg mb-3 row'>
                             <label Class='col-sm-4 col-form-label' for="txtNewMobile"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Mobile Phone") %>:</label>
                             <div class='col-sm-8'>
                                 <div class="input-group mb-3 accver_verify phoneVerify">
@@ -231,19 +235,19 @@
                                 </div>
                             </div>
                         </div>
-                        <div class='form-group row'>
+                        <div class='fg mb-3 row'>
                             <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Username") %>:</label>
                             <div class='col-sm-8'>
                                 <asp:TextBox runat="server" ID="txtNewUser" CssClass="form-control"  placeholder="Username"></asp:TextBox>
                             </div>
                         </div>
-                        <div class='form-group row'>
+                        <div class='fg mb-3 row'>
                             <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Password") %>:</label>
                             <div class='col-sm-8'>
                                 <asp:TextBox ID="txtNewPassword" runat="server" CssClass="form-control" placeholder="Password" TextMode="Password"></asp:TextBox>
                             </div>
                         </div>
-                        <div class='form-group row'>
+                        <div class='fg mb-3 row'>
                             <Label Class='col-sm-4 col-form-label'>Confirm Password:</label>
                             <div class='col-sm-8'>
                                 <asp:TextBox ID="txtNewCofirm" runat="server" CssClass="form-control" placeholder="Password" TextMode="Password"></asp:TextBox>
@@ -251,7 +255,9 @@
                         </div>
 
                         <div class="loginBoxWrp nb mt-4">
-                            <asp:Button ID="butPreRegister" runat="server" Text="Continue" CssClass="btn btn-primary btn-lg btn-block register_proc" OnClientClick="showLoad()" />
+                            <div class="d-grid gap-2">
+                                <asp:Button ID="butPreRegister" runat="server" Text="Continue" CssClass="btn btn-primary btn-lg register_proc" OnClientClick="showLoad()" />
+                            </div>
                         </div>
                     </div>
                     <hr>
@@ -264,12 +270,14 @@
                 <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp" style="max-width:400px;">
                     <h5 class="mb-3"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Recover Your Password") %></h5>
                     <p class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Help, "recoverPass") %></p>
-                    <div class="form-group">
+                    <div class="fg mb-3">
                         <asp:TextBox ID="txtForgonEmail" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="SingleLine" placeholder="Email Address..."></asp:TextBox>
                     </div>
                     <asp:PlaceHolder ID="phCaptcha2" runat="server"></asp:PlaceHolder>
 
-                    <asp:Button ID="butForgot" runat="server" Text="Proceed" CssClass="btn btn-primary btn-block btn-lg mb-3" OnClientClick="showLoad()"/>
+                    <div class="d-grid gap-2">
+                        <asp:Button ID="butForgot" runat="server" Text="Proceed" CssClass="btn btn-primary btn-lg mb-3" OnClientClick="showLoad()"/>
+                    </div>
                     <a href="/login" class="btn-default btn btn-xs"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cancel") %></a>
                 </div>
             </asp:View>
@@ -298,8 +306,8 @@
                         <asp:TextBox ID="txtEmailCode" runat="server" CssClass="form-control mb-3 s__2 text-center AlignCenter" TextMode="SingleLine" placeholder="Email code" autocomplete="off"></asp:TextBox>
                         <asp:TextBox ID="txtMobileCode" runat="server" CssClass="form-control mb-5 s__2 text-center AlignCenter" TextMode="SingleLine" placeholder="SMS code" autocomplete="off"></asp:TextBox>
 
-                        <div class="loginBoxWrp nb mt-4">
-                            <asp:Button ID="butRegister" runat="server" Text="Register" CssClass="btn btn-primary btn-lg btn-block register_proc" OnClientClick="showLoad()" />
+                        <div class="loginBoxWrp nb mt-4 d-grid gap-2">
+                            <asp:Button ID="butRegister" runat="server" Text="Register" CssClass="btn btn-primary btn-lg register_proc" OnClientClick="showLoad()" />
                         </div>
                     </div>
                 </div>
@@ -321,8 +329,8 @@
 
                     <asp:PlaceHolder ID="phCaptcha3" runat="server"></asp:PlaceHolder>
 
-                    <div class="loginBoxWrp nb mt-4">
-                        <asp:Button ID="butStartRegister" runat="server" Text="" CssClass="btn btn-primary btn-lg btn-block register_proc" OnClientClick="showLoad()" />
+                    <div class="loginBoxWrp nb mt-4 d-grid gap-2">
+                        <asp:Button ID="butStartRegister" runat="server" Text="" CssClass="btn btn-primary btn-lg register_proc" OnClientClick="showLoad()" />
                     </div>
                 </div>
             </asp:View>
@@ -338,29 +346,29 @@
                 <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox btl0 btr0">
                     <div class="db w100 p30 pb10 text-left">
                         <h5 class="mb-4 t-6 text-left"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Your Account Recovery Secure Questions") %></h5>
-                        <div class='form-group row'>
+                        <div class='fg mb-3 row'>
                             <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 1:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion1" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
                                 <asp:TextBox ID="txtQuestion1" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
                             </div>
                         </div>
-                        <div class='form-group row'>
+                        <div class='fg mb-3 row'>
                             <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 2:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion2" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
                                 <asp:TextBox ID="txtQuestion2" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
                             </div>
                         </div>
-                        <div class='form-group row'>
+                        <div class='fg mb-3 row'>
                             <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 3:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion3" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
                                 <asp:TextBox ID="txtQuestion3" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder="Answer"></asp:TextBox>
                             </div>
                         </div>
-                        <div class="loginBoxWrp nb mt-4">
-                            <asp:Button ID="butPreRegister2" runat="server" Text="" CssClass="btn btn-primary btn-lg btn-block register_proc" OnClientClick="showLoad()" />
+                        <div class="loginBoxWrp nb mt-4 d-grid gap-2">
+                            <asp:Button ID="butPreRegister2" runat="server" Text="" CssClass="btn btn-primary btn-lg register_proc" OnClientClick="showLoad()" />
                         </div>
                     </div>
 
@@ -371,29 +379,29 @@
                 <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox">
                     <div class="db w100 p30 pb10 text-left">
                         <h5 class="mb-4 t-6 text-left"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Your Account Recovery Secure Questions") %></h5>
-                        <div class='form-group row'>
+                        <div class='fg mb-3 row'>
                             <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 1:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion1m" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
                                 <asp:TextBox ID="txtQuestion1m" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder=""></asp:TextBox>
                             </div>
                         </div>
-                        <div class='form-group row'>
+                        <div class='fg mb-3 row'>
                             <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 2:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion2m" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
                                 <asp:TextBox ID="txtQuestion2m" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder=""></asp:TextBox>
                             </div>
                         </div>
-                        <div class='form-group row'>
+                        <div class='fg mb-3 row'>
                             <Label Class='col-sm-4 col-form-label'><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Secret Question") %> 3:</label>
                             <div class='col-sm-8'>
                                 <asp:DropDownList ID="cboQuestion3m" runat="server" CssClass="form-control mb-2"></asp:DropDownList>
                                 <asp:TextBox ID="txtQuestion3m" runat="server" CssClass="form-control" TextMode="SingleLine" placeholder=""></asp:TextBox>
                             </div>
                         </div>
-                        <div class="loginBoxWrp nb mt-4">
-                            <asp:Button ID="butSecurity" runat="server" Text="" CssClass="btn btn-primary btn-lg btn-block register_proc" OnClientClick="showLoad()" />
+                        <div class="loginBoxWrp nb mt-4 d-grid gap-2">
+                            <asp:Button ID="butSecurity" runat="server" Text="" CssClass="btn btn-primary btn-lg register_proc" OnClientClick="showLoad()" />
                         </div>
                     </div>
 
@@ -413,27 +421,27 @@
                                     <h5 class="mt0">User Information</h5>
                                     <div class="row med">
                                         <div class="col-lg-6">
-                                            <div class="form-group">
-                                                <label for="txtFirst">First name:</label>
+                                            <div class="fg mb-3">
+                                                <label class="form-label" for="txtFirst">First name:</label>
                                                 <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control req" ClientIDMode="Static" ReadOnly="True"></asp:TextBox>
                                             </div>
                                         </div>
                                         <div class="col-lg-6">
-                                            <div class="form-group">
-                                                <label for="txtLast">Last name:</label>
+                                            <div class="fg mb-3">
+                                                <label class="form-label" for="txtLast">Last name:</label>
                                                 <asp:TextBox ID="txtLast" runat="server" CssClass="form-control req" ClientIDMode="Static" ReadOnly="True"></asp:TextBox>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="form-group">
-                                        <label for="txtPhone">Phone Number:</label>
+                                    <div class="fg mb-3">
+                                        <label class="form-label" for="txtPhone">Phone Number:</label>
                                         <div class="input-group mb-3 accver_verify phoneVerify">
                                             <asp:DropDownList ID="DropDownList1" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)" Enabled="False"></asp:DropDownList>
                                             <asp:TextBox ID="txtPhone" type="tel" runat="server" CssClass="form-control e-kp req" ClientIDMode="Static" ReadOnly="True"></asp:TextBox>
                                         </div>
                                     </div>
-                                    <div class="form-group">
-                                        <label for="txtEmail">Email Address:</label>
+                                    <div class="fg mb-3">
+                                        <label class="form-label" for="txtEmail">Email Address:</label>
                                         <div class="input-group mb-3 accver_verify emailVerify">
                                             <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control req" ClientIDMode="Static" ReadOnly="True"></asp:TextBox>
                                         </div>
@@ -441,34 +449,34 @@
 
                                     <div class="row med">
                                         <div class="col-lg-6">
-                                            <div class="form-group">
-                                                <label for="txtDOB">Date of Birth:</label>
+                                            <div class="fg mb-3">
+                                                <label class="form-label" for="txtDOB">Date of Birth:</label>
                                                 <asp:TextBox ID="txtDOB" runat="server" CssClass="tinydatepicker-init form-control req tinydatepicker-init" placeholder="MM/DD/YYYY" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                             </div>
                                         </div>
                                         <div class="col-lg-6">
-                                            <div class="form-group">
-                                                <label for="txtSSN">Social Security Number:</label>
+                                            <div class="fg mb-3">
+                                                <label class="form-label" for="txtSSN">Social Security Number:</label>
                                                 <asp:TextBox ID="txtSSN" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="row med">
                                         <div class="col-lg-4">
-                                            <div class="form-group">
-                                                <label for="txtOccupation">Occupation:</label>
+                                            <div class="fg mb-3">
+                                                <label class="form-label" for="txtOccupation">Occupation:</label>
                                                 <asp:TextBox ID="txtOccupation" runat="server" CssClass="form-control req" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                             </div>
                                         </div>
                                         <div class="col-lg-4">
-                                            <div class="form-group">
-                                                <label for="txtGross">Gross Income:</label>
+                                            <div class="fg mb-3">
+                                                <label class="form-label" for="txtGross">Gross Income:</label>
                                                 <asp:TextBox ID="txtGross" runat="server" CssClass="form-control req" ClientIDMode="Static" TextMode="Number"></asp:TextBox>
                                             </div>
                                         </div>
                                         <div class="col-lg-4">
-                                            <div class="form-group">
-                                                <label for="cboIncomeSource">Source of Income:</label>
+                                            <div class="fg mb-3">
+                                                <label class="form-label" for="cboIncomeSource">Source of Income:</label>
                                                 <asp:DropDownList ID="cboIncomeSource" runat="server" CssClass="form-control req" ClientIDMode="Static">
                                                     <asp:ListItem Value="" Text="Choose" />
                                                     <asp:ListItem Value="1" Text="Salary/Earnings" />
@@ -484,33 +492,33 @@
 
                                     <div id="divUserAddress" runat="server">
                                         <h5>Address</h5>
-                                        <div class="form-group">
-                                            <label for="cboCountryUser">Country:</label>
+                                        <div class="fg mb-3">
+                                            <label class="form-label" for="cboCountryUser">Country:</label>
                                             <asp:DropDownList ID="cboCountryUser" runat="server" CssClass="form-control select2-country cboCountry req" onchange="getStates()" ClientIDMode="Static"></asp:DropDownList>
                                         </div>
-                                        <div class="form-group">
-                                            <label for="txtAddress1User">Address 1:</label>
+                                        <div class="fg mb-3">
+                                            <label class="form-label" for="txtAddress1User">Address 1:</label>
                                             <asp:TextBox ID="txtAddress1User" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                         </div>
-                                        <div class="form-group">
-                                            <label for="txtAddress2User">Address 2:</label>
+                                        <div class="fg mb-3">
+                                            <label class="form-label" for="txtAddress2User">Address 2:</label>
                                             <asp:TextBox ID="txtAddress2User" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                         </div>
-                                        <div class="form-group" data-switch="city">
-                                            <label for="txtCityUser">City:</label>
+                                        <div class="fg mb-3" data-switch="city">
+                                            <label class="form-label" for="txtCityUser">City:</label>
                                             <asp:TextBox ID="txtCityUser" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                         </div>
                                         <div class="row med">
                                             <div class=" col-8 col-md-6" id="divStateUser" runat="server">
-                                                <div class="form-group" data-switch="state">
-                                                    <label for="cboStateUser">State:</label>
-                                                    <select ID="cboStateUser" runat="server" Class="form-control req cboState" onchange="selStateUSC(this, 'hStateUser')"></select>
+                                                <div class="fg mb-3" data-switch="state">
+                                                    <label class="form-label" for="cboStateUser">State:</label>
+                                                    <select ID="cboStateUser" runat="server" Class="form-select req cboState" onchange="selStateUSC(this, 'hStateUser')"></select>
                                                     <asp:HiddenField ID="hStateUser" runat="server" ClientIDMode="Static" />
                                                 </div>
                                             </div>
                                             <div class=" col-4 col-md-6">
-                                                <div class="form-group" data-switch="postal">
-                                                    <label for="txtPostalCodeUser">Postal Code:</label>
+                                                <div class="fg mb-3" data-switch="postal">
+                                                    <label class="form-label" for="txtPostalCodeUser">Postal Code:</label>
                                                     <asp:TextBox ID="txtPostalCodeUser" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                                 </div>
                                             </div>
@@ -520,8 +528,8 @@
 
                                 <div id="divCustomer" runat="server" class="form_verify_i mt0 pt0">
                                     <h5 id="lblTitle1" runat="server" class="mt0">Account Information</h5>
-                                    <div class="form-group" >
-                                        <label for="chkAccountPurpose">Purpose of This Account:</label>
+                                    <div class="fg mb-3" >
+                                        <label class="form-label" for="chkAccountPurpose">Purpose of This Account:</label>
                                         <asp:CheckBoxList ID="chkAccountPurpose" runat="server" CssClass="custom-checkbox dt req" ClientIDMode="Static" RepeatDirection=Horizontal RepeatLayout=Flow>
                                             <asp:ListItem Value="1" Text="Long-term savings" />
                                             <asp:ListItem Value="2" Text="Short-term savings" />
@@ -534,8 +542,8 @@
                                     </div>
                                     <div class="row">
                                         <div class="col-lg-6">
-                                            <div class="form-group">
-                                                <label for="cboDepositNumber">Monthly Deposits:</label>
+                                            <div class="fg mb-3">
+                                                <label class="form-label" for="cboDepositNumber">Monthly Deposits:</label>
                                                 <asp:DropDownList ID="cboDepositNumber" runat="server" CssClass="form-control req" ClientIDMode="Static">
                                                     <asp:ListItem Value="" Text="Choose" />
                                                     <asp:ListItem Value="1" Text="0-2" />
@@ -548,8 +556,8 @@
                                             </div>
                                         </div>
                                         <div class="col-lg-6">
-                                            <div class="form-group">
-                                                <label for="cboDepositVolume">Total Monthly Deposit Volumne:</label>
+                                            <div class="fg mb-3">
+                                                <label class="form-label" for="cboDepositVolume">Total Monthly Deposit Volumne:</label>
                                                 <asp:DropDownList ID="cboDepositVolume" runat="server" CssClass="form-control req" ClientIDMode="Static">
                                                     <asp:ListItem Value="" Text="Choose" />
                                                     <asp:ListItem Value="1" Text="$0 - $100" />
@@ -566,8 +574,8 @@
                                     </div>
                                     <div class="row">
                                         <div class="col-lg-6">
-                                            <div class="form-group">
-                                                <label for="cboWithdrawNumber">Monthly Withdrawals:</label>
+                                            <div class="fg mb-3">
+                                                <label class="form-label" for="cboWithdrawNumber">Monthly Withdrawals:</label>
                                                 <asp:DropDownList ID="cboWithdrawNumber" runat="server" CssClass="form-control req" ClientIDMode="Static">
                                                     <asp:ListItem Value="" Text="Choose" />
                                                     <asp:ListItem Value="1" Text="0-2" />
@@ -580,8 +588,8 @@
                                             </div>
                                         </div>
                                         <div class="col-lg-6">
-                                            <div class="form-group">
-                                                <label for="cboWithdrawVolume">Total Monthly Withdrawal Volumne:</label>
+                                            <div class="fg mb-3">
+                                                <label class="form-label" for="cboWithdrawVolume">Total Monthly Withdrawal Volumne:</label>
                                                 <asp:DropDownList ID="cboWithdrawVolume" runat="server" CssClass="form-control req" ClientIDMode="Static">
                                                     <asp:ListItem Value="" Text="Choose" />
                                                     <asp:ListItem Value="1" Text="$0 - $100" />
@@ -600,14 +608,14 @@
                                     <div id="divBusiness" runat="server">
                                         <div class="row">
                                             <div class="col-lg-6">
-                                                <div class="form-group" >
-                                                    <label for="txtLegalName">Legal Name:</label>
+                                                <div class="fg mb-3" >
+                                                    <label class="form-label" for="txtLegalName">Legal Name:</label>
                                                     <asp:TextBox ID="txtLegalName" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                                 </div>
                                             </div>
                                             <div class="col-lg-6">
-                                                <div class="form-group">
-                                                    <label for="cboCompanyType">Company Type:</label>
+                                                <div class="fg mb-3">
+                                                    <label class="form-label" for="cboCompanyType">Company Type:</label>
                                                     <asp:DropDownList ID="cboCompanyType" runat="server" CssClass="form-control req" ClientIDMode="Static">
                                                         <asp:ListItem Value="" Text="Choose" />
                                                         <asp:ListItem Value="1" Text="General Partnership" />
@@ -626,14 +634,14 @@
 
                                         <div class="row">
                                             <div class="col-lg-6">
-                                                <div class="form-group">
-                                                    <label for="txtTaxID">Tax Identification Number:</label>
+                                                <div class="fg mb-3">
+                                                    <label class="form-label" for="txtTaxID">Tax Identification Number:</label>
                                                     <asp:TextBox ID="txtTaxID" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                                 </div>
                                             </div>
                                             <div class="col-lg-6">
-                                                <div class="form-group">
-                                                    <label for="txtBusinessDate">Date of Business Established:</label>
+                                                <div class="fg mb-3">
+                                                    <label class="form-label" for="txtBusinessDate">Date of Business Established:</label>
                                                     <asp:TextBox ID="txtBusinessDate" runat="server" CssClass="tinydatepicker-init form-control req tinydatepicker-init" placeholder="MM/DD/YYYY" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                                 </div>
                                             </div>
@@ -641,8 +649,8 @@
 
                                         <div class="row">
                                             <div class="col-lg-6">
-                                                <div class="form-group">
-                                                    <label for="cboPublicBusiness">Is Your Institution Publicly Owned?</label>
+                                                <div class="fg mb-3">
+                                                    <label class="form-label" for="cboPublicBusiness">Is Your Institution Publicly Owned?</label>
                                                     <asp:DropDownList ID="cboPublicBusiness" runat="server" CssClass="form-control req" ClientIDMode="Static">
                                                         <asp:ListItem Value="" Text="Choose" />
                                                         <asp:ListItem Value="1" Text="No" />
@@ -651,8 +659,8 @@
                                                 </div>
                                             </div>
                                             <div class="col-lg-6">
-                                                <div class="form-group">
-                                                    <label for="txtWebsite">Website:</label>
+                                                <div class="fg mb-3">
+                                                    <label class="form-label" for="txtWebsite">Website:</label>
                                                     <asp:TextBox ID="txtWebsite" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                                 </div>
                                             </div>
@@ -661,45 +669,45 @@
                                         <h5 class="mb-1">Beneficial Owners</h5>
                                         <p class="mb-4">Directly or indirectly owns more than 10% of the Applicant or has effective control over the Applicant.</p>
 
-                                        <div class="form-group">
-                                            <label for="txtOwner">First And Last Name With Address Through Comma:</label>
+                                        <div class="fg mb-3">
+                                            <label class="form-label" for="txtOwner">First And Last Name With Address Through Comma:</label>
                                             <asp:TextBox ID="txtOwner" runat="server" CssClass="form-control" ClientIDMode="Static" placeholder="First Name Last Name Address, First Name Last Name Address,..."></asp:TextBox>
                                         </div>
 
                                         <h5>Business Registered Address</h5>
-                                        <div class="form-group">
-                                            <label for="cboCountryBus">Country:</label>
+                                        <div class="fg mb-3">
+                                            <label class="form-label" for="cboCountryBus">Country:</label>
                                             <asp:DropDownList ID="cboCountryBus" runat="server" CssClass="form-control select2-country cboCountry req" onchange="getStates()" ClientIDMode="Static"></asp:DropDownList>
                                         </div>
-                                        <div class="form-group">
-                                            <label for="txtAddress1Bus">Address 1:</label>
+                                        <div class="fg mb-3">
+                                            <label class="form-label" for="txtAddress1Bus">Address 1:</label>
                                             <asp:TextBox ID="txtAddress1Bus" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                         </div>
-                                        <div class="form-group">
-                                            <label for="txtAddress2Bus">Address 2:</label>
+                                        <div class="fg mb-3">
+                                            <label class="form-label" for="txtAddress2Bus">Address 2:</label>
                                             <asp:TextBox ID="txtAddress2Bus" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                         </div>
-                                        <div class="form-group">
-                                            <label for="txtCityBus">City:</label>
+                                        <div class="fg mb-3">
+                                            <label class="form-label" for="txtCityBus">City:</label>
                                             <asp:TextBox ID="txtCityBus" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                         </div>
                                         <div class="row">
                                             <div class="col-6" id="divStateBus" runat="server">
-                                                <div class="form-group">
-                                                    <label for="cboStateBus">State:</label>
-                                                    <select id="cboStateBus" runat="server" Class="form-control req cboState"></select>
+                                                <div class="fg mb-3">
+                                                    <label class="form-label" for="cboStateBus">State:</label>
+                                                    <select id="cboStateBus" runat="server" Class="form-select req cboState"></select>
                                                     <asp:HiddenField ID="hStateBus" runat="server" />
                                                 </div>
                                             </div>
                                             <div class="col-6">
-                                                <div class="form-group">
-                                                    <label for="txtPostalCodeBus">Postal Code:</label>
+                                                <div class="fg mb-3">
+                                                    <label class="form-label" for="txtPostalCodeBus">Postal Code:</label>
                                                     <asp:TextBox ID="txtPostalCodeBus" runat="server" CssClass="form-control req" ClientIDMode="Static"></asp:TextBox>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="form-group">
-                                            <label for="txtOperatingAddress">Operating Address (if different):</label>
+                                        <div class="fg mb-3">
+                                            <label class="form-label" for="txtOperatingAddress">Operating Address (if different):</label>
                                             <asp:TextBox ID="txtOperatingAddress" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                         </div>
                                     </div>
@@ -713,22 +721,22 @@
                                     <div id="bankAll" >
                                         <div class="row med">
                                             <div class="col-12 col-md-6">
-                                                <div class="form-group">
-                                                    <label for="txtRouting">Routing Number:</label>
+                                                <div class="fg mb-3">
+                                                    <label class="form-label" for="txtRouting">Routing Number:</label>
                                                     <asp:TextBox ID="txtRouting" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                                 </div>
                                             </div>
                                             <div class="col-12 col-md-6">
-                                                <div class="form-group">
-                                                    <label for="txtAccount">Account Number:</label>
+                                                <div class="fg mb-3">
+                                                    <label class="form-label" for="txtAccount">Account Number:</label>
                                                     <asp:TextBox ID="txtAccount" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="row med">
                                             <div class="col-12 col-md-6">
-                                                <div class="form-group">
-                                                    <label for="cboAccountType">Account Type:</label>
+                                                <div class="fg mb-3">
+                                                    <label class="form-label" for="cboAccountType">Account Type:</labe>
                                                     <asp:DropDownList ID="cboAccountType" runat="server" CssClass="form-control" ClientIDMode="Static">
                                                         <asp:ListItem Value="0" Text="Choose One" />
                                                         <asp:ListItem Value="1" Text="Checking" />
@@ -737,15 +745,15 @@
                                                 </div>
                                             </div>
                                             <div class="col-12 col-md-6">
-                                                <div class="form-group">
-                                                    <label for="txtNotes">Additional Information:</label>
+                                                <div class="fg mb-3">
+                                                    <label class="form-label" for="txtNotes">Additional Information:</label>
                                                     <asp:TextBox ID="txtNotes" runat="server" CssClass="form-control" placeholder='Notes for our compliance team' ClientIDMode="Static"></asp:TextBox>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                     <hr>
-                                    <div class="form-group connectAcc">
+                                    <div class="fg mb-3 connectAcc">
                                         <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js" async></script>
                                         <h6 class="mb-3 mt-3"><small class="db fl cb" style="line-height:13px;">Option 2:</small><span class="db fl cb">Connect your bank account using Plaid (US only)</span></h6>
                                         <a id="connectPlaid" href="javascript:void(0)" onclick="initPlaid()" class="btn btn-default round"><svg class="icon-add-plus p-r mr-2 svg-14"><use xlink:href="/ui/src/content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect With Plaid</span></a>
@@ -756,8 +764,8 @@
 
                                 <div id="divDocBus" runat="server" class="form_verify_i mt0 pt0">
                                     <h5 class="mt0 mb-1">Business Verify</h5>
-                                    <label class="mb-3">All documents are required. Please provide the reason for not submitting any of the documents.</label>
-                                    <div class="form-group mb0">
+                                    <label class="form-label mb-3">All documents are required. Please provide the reason for not submitting any of the documents.</label>
+                                    <div class="fg mb-3 mb0">
     <%--                                    <asp:DropDownList ID="cboDoc" runat="server" CssClass="form-control" ClientIDMode="Static">
                                             <asp:ListItem Value="1" Text="Company Identification" />
                                             <asp:ListItem Value="2" Text="Identification of Beneficial Owners" />
@@ -813,19 +821,19 @@
 
                                 <div id="eSign" class="form_verify_i mt0 pt0 clearfix">
                                     <h5 class="mt0">Electronic Signature</h5>
-                                    <div class="form-group">
-                                        <label for="txtFullName">Full Name:</label>
+                                    <div class="fg mb-3">
+                                        <label class="form-label" for="txtFullName">Full Name:</label>
                                         <asp:TextBox ID="txtFullName" runat="server" CssClass="form-control req" placeholder='First and Last Name' ClientIDMode="Static"></asp:TextBox>
                                     </div>
-                                    <div class="form-group" id="divSignTitle" runat="server">
-                                        <label for="txtJobTitle">Job Title:</label>
+                                    <div class="fg mb-3" id="divSignTitle" runat="server">
+                                        <label class="form-label" for="txtJobTitle">Job Title:</label>
                                         <asp:TextBox ID="txtJobTitle" runat="server" CssClass="form-control req" placeholder='' ClientIDMode="Static"></asp:TextBox>
                                     </div>
-                                    <div class="form-group fl cb w100 mb0">
+                                    <div class="fg mb-3 fl cb w100 mb0">
                                         <div class="area_highlight mb-4">
                                             <div class="custom-checkbox b-r">
                                                 <input type="checkbox" name="term" id="term" value="1" class="req" />
-                                                <label for="term" class="t-6">I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</label>
+                                                <label for="term" class="t-6 form-label">I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</label>
                                             </div>
                                         </div>
                                     </div>
@@ -1259,13 +1267,13 @@
         postAjax('/api/Site/kycValidate', { id: 1, flag: flag, code: document.getElementById("txtCode").value }, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
             if (validate == "phone") {
-                x0(".valbox_phone").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
+                x0(".valbox_phone").innerHTML = "<span class='verify_check db'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
                 x0("#txtNewMobile").value = data;
                 let pwrp = x0(".phoneVerify");
                 pwrp.classList.add("ni");
                 highlightArea(true, pwrp);
             } else if (validate == "email") {
-                x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
+                x0(".valbox_email").innerHTML = "<span class='verify_check db'><svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>"+ langdict.gl_VERIFIED +"</span></span>";
                 let pwrp = x0(".emailVerify");
                 pwrp.classList.add("ni");
                 highlightArea(true, pwrp);

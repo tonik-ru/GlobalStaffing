@@ -225,7 +225,7 @@ Public Class siteWallets
         html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         html.Append(fromOpt2)
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='tc(""fromaccount"", ""switch"")'><option value='0'>" & selAccoutTitle & "</option>" & fromOpt & "</select>")
+        html.Append("<select id='cboFrom' name='cboFrom' class='form-select d-none' onchange='tc(""fromaccount"", ""switch"")'><option value='0'>" & selAccoutTitle & "</option>" & fromOpt & "</select>")
 
 
         html.Append("<span class='transferFunds_lbl'>To Account</span>")
@@ -247,7 +247,7 @@ Public Class siteWallets
         html.Append("<div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         html.Append(toOpt2)
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none' onchange='tc(""toaccount"", ""switch"")'><option value='0'>To Account</option>" & toOpt & "</select>")
+        html.Append("<select id='cboTo' name='cboTo' class='form-select d-none' onchange='tc(""toaccount"", ""switch"")'><option value='0'>To Account</option>" & toOpt & "</select>")
 
 
         html.Append("<span class='transferFunds_lbl fl cl disabled'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Send Amount") & "
@@ -346,16 +346,16 @@ Public Class siteWallets
         html.Append("   <div class='transfers_summary p-r dt borderRadius w100'>")
         html.Append("       <span class='p-a transfers_info'>" & LabelMgr.GetText(LabelMgr.eType.Help, "estimateFeeInfo") & "</span>")
         html.Append("       <div class='transfers_send_est w50 fl cl text-center'>")
-        html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
-        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount") & "</label>")
+        html.Append("           <label class='db form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
+        html.Append("           <label class='db small form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount") & "</label>")
         html.Append("           <span class='transfers_send_est_fiat db'>0.00</span>")
         html.Append("           <span class='transfers_send_est_coin db' style='display:none;'>0.00</span>")
         html.Append("           <span class='transfers_send_fee' style='display:none;'>--</span>")
         html.Append("       </div>") 'end transfers_send_est
         html.Append("       <span class='transfers_divide p-a'></span>")
         html.Append("       <div class='transfers_receive_est w50 fr cr text-center'>")
-        html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</label>")
-        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Receiving Amount") & "</label>")
+        html.Append("           <label class='db form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</label>")
+        html.Append("           <label class='db small form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Receiving Amount") & "</label>")
         html.Append("           <span class='transfers_receive_est_fiat db'>0.00</span>")
         html.Append("           <span class='transfers_receive_est_coin db' style='display:none;'>0.00</span>")
         html.Append("           <span class='transfers_receive_fee' style='display:none;'>--</span>")
@@ -876,7 +876,7 @@ Public Class siteWallets
         html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         html.Append(fromOpt2)
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='tc(""fromaccount"", ""switch"")'><option value='0'>" & selAccoutTitle & "</option>" & fromOpt & "</select>")
+        html.Append("<select id='cboFrom' name='cboFrom' class='form-select d-none' onchange='tc(""fromaccount"", ""switch"")'><option value='0'>" & selAccoutTitle & "</option>" & fromOpt & "</select>")
 
 
         html.Append("<span class='transferFunds_lbl'>To Account</span>")
@@ -903,7 +903,7 @@ Public Class siteWallets
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none req' onchange='tc(""toaccount"", ""switch"")'><option value='0'>" & selAccoutTitle & "</option>" & toOpt & "</select>")
+        html.Append("<select id='cboTo' name='cboTo' class='form-select d-none req' onchange='tc(""toaccount"", ""switch"")'><option value='0'>" & selAccoutTitle & "</option>" & toOpt & "</select>")
         html.Append("<span class='viewOnlyWarning dn'><span class=''><svg class='icon-exclamation-triangle'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span> <span>" & LabelMgr.GetText(LabelMgr.eType.Help, "ViewOnlyWarning") & "</span></span>")
 
 
@@ -1003,16 +1003,16 @@ Public Class siteWallets
         html.Append("   <div class='transfers_summary p-r dt borderRadius w100'>")
         html.Append("       <span class='p-a transfers_info'>" & LabelMgr.GetText(LabelMgr.eType.Help, "estimateFeeInfo") & "</span>")
         html.Append("       <div class='transfers_send_est w50 fl cl text-center'>")
-        html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
-        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount") & "</label>")
+        html.Append("           <label class='db form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
+        html.Append("           <label class='db small form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount") & "</label>")
         html.Append("           <span class='transfers_send_est_fiat db'>0.00</span>")
         html.Append("           <span class='transfers_send_est_coin db' style='display:none;'>0.00</span>")
         html.Append("           <span class='transfers_send_fee' style='display:none;'>--</span>")
         html.Append("       </div>") 'end transfers_send_est
         html.Append("       <span class='transfers_divide p-a'></span>")
         html.Append("       <div class='transfers_receive_est w50 fr cr text-center'>")
-        html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</label>")
-        html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Receiving Amount") & "</label>")
+        html.Append("           <label class='db form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</label>")
+        html.Append("           <label class='db small form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Receiving Amount") & "</label>")
         html.Append("           <span class='transfers_receive_est_fiat db'>0.00</span>")
         html.Append("           <span class='transfers_receive_est_coin db' style='display:none;'>0.00</span>")
         html.Append("           <span class='transfers_receive_fee' style='display:none;'>--</span>")

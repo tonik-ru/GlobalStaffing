@@ -27,8 +27,8 @@
                     <div id="sw_Status" class="switch_tab_box <%=If(hTabActive.Value = "Status", "active", "")%>">
                         <div class="row tight scheduleBoxWrp">
                             <div class="col col-sm-4">
-                                <div class="form-group">
-                                    <label for="exampleInputEmail1">Status:</label>
+                                <div class="fg mb-3">
+                                    <label class="form-label" for="exampleInputEmail1">Status:</label>
                                     <asp:DropDownList ID="cboStatus" runat="server"  CssClass="form-control">
                                         <asp:ListItem Value="0" Text="Any"></asp:ListItem>
                                         <asp:ListItem Value="2" Text="Bad"></asp:ListItem>
@@ -45,8 +45,8 @@
                     <div id="sw_Assignment" class="switch_tab_box <%=If(hTabActive.Value = "Assignment", "active", "")%>">
                         <div class="row tight scheduleBoxWrp">
                             <div class="col col-sm-4">
-                                <div class="form-group">
-                                    <label for="exampleInputEmail1">Customer:</label>
+                                <div class="fg mb-3">
+                                    <label class="form-label" for="exampleInputEmail1">Customer:</label>
                                     <asp:TextBox ID="txtCustomer" runat="server" CssClass="form-control" placeholder="Search customers" onkeyup="gsContextMenu(this, event)" onpaste="gsContextMenu(this, event)" data-search="true" data-url="/api/Site/cashflowSearchSuggest" data-update="hCustomerID" data-selectclose="true" autocomplete="off" TextMode="SingleLine" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
@@ -241,7 +241,7 @@
                             if (errorBox.querySelector(".alert")) {
                             errorBox.querySelector(".alert").remove();
                             }       
-                            var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                            var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><br>" + text + "<button type='button' class='btn-close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                             $(errorBox).prepend(contentEr)
                         }
                         parentBox.classList.remove("disabled");

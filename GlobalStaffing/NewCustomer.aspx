@@ -19,41 +19,41 @@
         <asp:UpdatePanel ID="updData" runat="server">
         <ContentTemplate>
                 <div class="form_regular fl cb borderRadius shadow-normal">        
-                    <div class="form-group">
-                        <label for="txtTempWallet">Name:</label>
+                    <div class="fg mb-3">
+                        <label class="form-label" for="txtTempWallet">Name:</label>
                         <asp:TextBox ID="txtName" runat="server" CssClass="form-control"></asp:TextBox>
                     </div>
-                    <div class="form-group">
-                        <label for="txtServiceFee">Service Fee %:</label>
+                    <div class="fg mb-3">
+                        <label class="form-label" for="txtServiceFee">Service Fee %:</label>
                         <asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control" TextMode="Number"></asp:TextBox>
                     </div>
-                    <div class="form-group">
-                        <label for="txtTaxFee">Tax Fee %:</label>
+                    <div class="fg mb-3">
+                        <label class="form-label" for="txtTaxFee">Tax Fee %:</label>
                         <asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control" TextMode="Number"></asp:TextBox>
                     </div>
-                    <div class="form-group">
-                        <label for="txtExchangeFee">Exchange Fee %:</label>
+                    <div class="fg mb-3">
+                        <label class="form-label" for="txtExchangeFee">Exchange Fee %:</label>
                         <asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control" TextMode="Number"></asp:TextBox>
                     </div>
-                    <div class="form-group">
-                        <label for="txtServiceWallet">Service Wallet:</label>
+                    <div class="fg mb-3">
+                        <label class="form-label" for="txtServiceWallet">Service Wallet:</label>
                         <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control" placeholder="<default>"></asp:TextBox>
                     </div>
-                    <div class="form-group">
-                        <label for="txtGroup">Group:</label>
+                    <div class="fg mb-3">
+                        <label class="form-label" for="txtGroup">Group:</label>
                         <asp:TextBox ID="txtGroup" runat="server" CssClass="form-control" placeholder="<none>"></asp:TextBox>
                     </div>
 <div style="display:none">
-                    <div class="form-group">
-                        <label for="txtExhangeAPIKey">Binance API key:</label>
+                    <div class="fg mb-3">
+                        <label class="form-label"for="txtExhangeAPIKey">Binance API key:</label>
                         <asp:TextBox ID="txtExchangeAPIKey" runat="server" CssClass="form-control"></asp:TextBox>
                     </div>
-                    <div class="form-group">
-                        <label for="txtExchangeSecret">Binance Secret key:</label>
+                    <div class="fg mb-3">
+                        <label class="form-label" for="txtExchangeSecret">Binance Secret key:</label>
                         <asp:TextBox ID="txtExchangeSecret" runat="server" CssClass="form-control"></asp:TextBox>
                     </div>
-                    <div class="form-group">
-                        <label for="txtExchangeProxy">Binance Proxy:</label>
+                    <div class="fg mb-3">
+                        <label class="form-label" for="txtExchangeProxy">Binance Proxy:</label>
                         <asp:TextBox ID="txtExchangeProxy" runat="server" CssClass="form-control" readonly="true" Text="-1"></asp:TextBox>
                     </div>
 </div>

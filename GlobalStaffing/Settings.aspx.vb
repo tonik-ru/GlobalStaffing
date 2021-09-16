@@ -14,11 +14,11 @@ Public Class Settings
     Protected emailVerified As String
     Protected CChtml As String
 
-    Private VerifySuccess As String = "<span class='verify_check'>
+    Private VerifySuccess As String = "<span class='verify_check db'>
                                                 <svg class='icon-checkmark-round text-success'><use xlink:href='/ui/src/content/icons/icons.svg#icon-checkmark-round'></use></svg>
                                                 <span>" & LabelMgr.GetText(LabelMgr.eType.Label, "VERIFIED") & "</span>
                                             </span>"
-    Private VerifyFail As String = "<span class='verify_check'>
+    Private VerifyFail As String = "<span class='verify_check db'>
                                                 <svg class='icon-exclamation-triangle text-danger'><use xlink:href='/ui/src/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>
                                                 <span class='mdn'>" & LabelMgr.GetText(LabelMgr.eType.Label, "NOT VERIFIED") & "</span>
                                             </span>"
@@ -64,10 +64,10 @@ Public Class Settings
                     Dim setting = SessionBasket.MerchantSettings(CustomerID)
                     If setting.ccID <> "" Then
                         CChtml = "
-                            <label class='db t-6 fs90'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Credit Card") & "</label>
+                            <label class='db t-6 fs90 form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Credit Card") & "</label>
                             <span class='db'><svg class='icon-card svg-18 mr-1'><use xlink:href='/ui/src/content/icons/icons.svg#icon-card'></use></svg> ***** " & setting.ccLast4 & "</span>
                             <br>
-                            <label class='db t-6 fs90'>Address</label>
+                            <label class='db t-6 fs90 form-label'>Address</label>
                             <span class='db'>" & setting.FirstName & " " & setting.LastName & "</span>
                             <span class='db'>" & setting.Address1 & "</span>
                             " & If(setting.Address2 <> "", "<span class='db'>" & setting.Address1 & "</span>", "") & "
@@ -75,8 +75,8 @@ Public Class Settings
                             <span class='db'>" & setting.State & "</span>"
                     Else
                         CChtml = "
-                            <label class='db t-6 fs90'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Credit Card") & "</label>
-                            <label class='db t-6 fs90'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Not Setup") & "</label>"
+                            <label class='db t-6 fs90 form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Credit Card") & "</label>
+                            <label class='db t-6 fs90 form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Not Setup") & "</label>"
                     End If
                 End If
             Else
@@ -813,23 +813,23 @@ Public Class Settings
                 html.Append("       <div class='devices_info'>")
                 html.Append("           <div class='row'>")
                 html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
-                html.Append("               <label class='small muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recent Sign in") & "</label>")
+                html.Append("               <label class='small muted form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recent Sign in") & "</label>")
                 html.Append("               <span class='db'>" & Common.DateText(CDate(R("lastLogin")), 2) & "</span>")
                 html.Append("           </div>")
                 html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
-                html.Append("               <label class='small muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "First Sign in") & "</label>")
+                html.Append("               <label class='small muted form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "First Sign in") & "</label>")
                 html.Append("               <span class='db'>" & CDate(R("createDate")).ToShortDateString & "</span>")
                 html.Append("           </div>")
                 html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
-                html.Append("               <label class='small muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Browser") & "</label>")
+                html.Append("               <label class='small muted form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Browser") & "</label>")
                 html.Append("               <span class='db'>" & R("fpBrowser") & " " & R("fpBrowserVersions") & "</span>")
                 html.Append("           </div>")
                 html.Append("           <div class='col-sm-12 col-6 col-md-6'>")
-                html.Append("               <label class='small muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "IP Address") & "</label>")
+                html.Append("               <label class='small muted form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "IP Address") & "</label>")
                 html.Append("               <span class='db'>" & ipAddress & "</span>")
                 html.Append("           </div>")
                 html.Append("           <div class='col-12'>")
-                html.Append("               <label class='small muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Location") & "</label>")
+                html.Append("               <label class='small muted form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Location") & "</label>")
                 html.Append("               <span class='db'>" & location & "</span>")
                 html.Append("           </div>")
                 html.Append("           </div>") 'end row

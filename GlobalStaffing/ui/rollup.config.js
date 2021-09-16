@@ -9,6 +9,8 @@ import typescript from '@rollup/plugin-typescript';
 //import cleaner from 'rollup-plugin-cleaner';
 import del from 'rollup-plugin-delete';
 import postcss from 'rollup-plugin-postcss'
+import autoprefixer from 'autoprefixer'
+import cssnano from 'cssnano';
 // import replace from '@rollup/plugin-replace';
 
 const production = !process.env.ROLLUP_WATCH;
@@ -53,10 +55,24 @@ export default [{
 			}
 		}),
 		postcss({
+			//autoModules: true,
 			extract: 'bba-bundle.css',
 			sourceMap: !production,
-			minimize: !production,
-			inject: false
+			minimize: production,
+			inject: false,
+			plugins: [autoprefixer(),cssnano({
+				preset: ['default', {
+					normalizeWhitespace: production,
+					minifyParams: production,
+					minifySelectors: production,
+					mergeLonghand: production,
+					uniqueSelectors: production,
+					discardComments: {
+						removeAll: production,
+					},
+				}]
+        	})]
+
 		}),
 		del({
 			targets: ['public/build/*.js', 'public/build/*.map'],
@@ -124,8 +140,20 @@ export default [{
     plugins: [
       postcss({
         extract: true,
-		minimize:true,
-		sourceMap:!production
+		minimize:production,
+		sourceMap:!production,
+		plugins: [autoprefixer(),cssnano({
+            preset: ['default', {
+				normalizeWhitespace: production,
+				minifyParams: production,
+				minifySelectors: production,
+				mergeLonghand: production,
+				uniqueSelectors: production,
+                discardComments: {
+                    removeAll: production,
+                },
+            }]
+        })]
       })
     ]
   },
@@ -138,8 +166,20 @@ export default [{
     plugins: [
       postcss({
         extract: true,
-		minimize:true,
-		sourceMap:!production
+		minimize:production,
+		sourceMap:!production,
+		plugins: [autoprefixer(),cssnano({
+            preset: ['default', {
+				normalizeWhitespace: production,
+				minifyParams: production,
+				minifySelectors: production,
+				mergeLonghand: production,
+				uniqueSelectors: production,
+                discardComments: {
+                    removeAll: production,
+                },
+            }]
+        })]
       })
     ]
   }

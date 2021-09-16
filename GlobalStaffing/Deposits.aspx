@@ -60,9 +60,9 @@
 
                             <div class="d-none">
                                 <input type='radio' name='optCoinbase' id='optCoinbaseD' class="optCoinbaseD" value='usd' runat="server" />
-                                <label for='<%= optCoinbaseD.ClientID %>'>Dollar - (<%=availDollar %>)</label>
+                                <label class="form-label" for='<%= optCoinbaseD.ClientID %>'>Dollar - (<%=availDollar %>)</label>
                                 <input type='radio' name='optCoinbase' id='optCoinbaseC' class="optCoinbaseC" value='usdc' runat="server" />
-                                <label for='<%= optCoinbaseC.ClientID %>'>Coin - (<%=availCoin %>)</label>
+                                <label class="form-label" for='<%= optCoinbaseC.ClientID %>'>Coin - (<%=availCoin %>)</label>
                             </div>
 
                             <%--<hr style="margin-left:-30px; margin-right:-30px;">--%>
@@ -81,7 +81,9 @@
                                 </div>
                                 <asp:TextBox ID="txtAmount" runat="server" CssClass="form-control depositAmount" Enabled="False" placeholder="Amount" TextMode="Number"></asp:TextBox> 
                             </div>
-                            <button type="button" Class="btn btn-block btn-primary btn-glow depositSubmit" onclick="saveDeposit()">Initiate Deposit</button>
+                            <div class="d-grid gap-2">
+                                <button type="button" Class="btn btn-primary btn-glow depositSubmit" onclick="saveDeposit()">Initiate Deposit</button>
+                            </div>
                             <br>
                         </div>
 
@@ -112,20 +114,20 @@
                 <div id="sw_history" class="switch_tab_box <%=If(hTabActive.Value = "History", "active", "")%>">
                     <div class="row tight scheduleBoxWrp">
                         <div class="col col-sm-4">
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">From:</label>
+                            <div class="fg mb-3">
+                                <label class="form-label" for="exampleInputEmail1">From:</label>
                                 <asp:TextBox ID="txtHistoryFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." AutoCompleteType="Disabled"></asp:TextBox>
                             </div>
                         </div>
                         <div class="col col-sm-4">
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">To:</label>
+                            <div class="fg mb-3">
+                                <label class="form-label" for="exampleInputEmail1">To:</label>
                                 <asp:TextBox ID="txtHistoryToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." AutoCompleteType="Disabled"></asp:TextBox>
                             </div>
                         </div>
                         <div class="col col-sm-4">
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">Status:</label>
+                            <div class="fg mb-3">
+                                <label class="form-label" for="exampleInputEmail1">Status:</label>
                                 <asp:DropDownList ID="cboHistoryStatus" runat="server" cssclass="form-control"></asp:DropDownList>
                             </div>
                         </div>

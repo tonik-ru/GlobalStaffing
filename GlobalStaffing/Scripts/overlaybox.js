@@ -607,7 +607,7 @@ function aRelOverlayBox() {
                 '<div class="sGalleryPagWrapper">' +
                 '   <div class="sGalleryTitle">' + productN + '</div>' +
                 '   <div class="swiper-pagination sgalleryPag"></div>' +
-                '   <a href="javascript:void(0)" class="CloseOverlayBoxLink btn btn-primary btn-block btn-sm">Close the Gallery</a>' +
+                '   <div class="d-grid gap-2"><a href="javascript:void(0)" class="CloseOverlayBoxLink btn btn-primary btn-sm">Close the Gallery</a></div>' +
                 '</div>';
 
             overlayBox.setup({

@@ -180,12 +180,12 @@ Public Class siteDepositSchedule
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + errors + "<button type='button' class='btn-close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>")
         End If
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From:</label><div class='col-sm-9'>")
-        html.Append("<select id='cboFrom' name='cboFrom' class='form-control mr-1' onchange='scheduleDepSet()'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>From:</label><div class='col-sm-9'>")
+        html.Append("<select id='cboFrom' name='cboFrom' class='form-select mr-1' onchange='scheduleDepSet()'><option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</option>")
         For Each X As DataRow In SessionBasket.Apps.Select("isnull(locked,0)=0 and secretKeyId is not null")
             Dim exchange As String = "0"
             Select Case Val(X("exchangeID").ToString)
@@ -197,19 +197,19 @@ Public Class siteDepositSchedule
             html.Append("<option value='" & X("id") & "'" & If(X("id").ToString = R("fromAppID").ToString, " selected ", "") & " data-id='" & exchange & "'>" & X("name") & "</Option>")
         Next
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Bank") & ":</label><div class='col-sm-9'>")
-        html.Append("<select id='cboPlaid' name='cboPlaid' class='form-control mr-1'><option value=''>< " & LabelMgr.GetText(LabelMgr.eType.Label, "Auto Select") & " ></option>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Bank") & ":</label><div class='col-sm-9'>")
+        html.Append("<select id='cboPlaid' name='cboPlaid' class='form-select mr-1'><option value=''>< " & LabelMgr.GetText(LabelMgr.eType.Label, "Auto Select") & " ></option>")
         For Each aR In SessionBasket.Plaids.Tables("Plaid").Rows
             html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = R("fromPlaidTokenID").ToString, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
         Next
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "To") & ":</label><div class='col-sm-9'>")
-        html.Append("<select id='cboTo' name='cboTo' class='form-control mr-1'><option value=''>" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.DisplayName & "</option>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "To") & ":</label><div class='col-sm-9'>")
+        html.Append("<select id='cboTo' name='cboTo' class='form-select mr-1'><option value=''>" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.DisplayName & "</option>")
         html.Append("</select></div></div>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Min Balance") & ":</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' inputmode='decimal' id='txtMinBalance' name='txtMinBalance' class='form-control' value='" & R("minBalance").ToString & "' placeholder='<" & LabelMgr.GetText(LabelMgr.eType.Label, "pOptional") & ">' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "depositMinBalance") & "'/></div> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Amount") & ":</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input inputmode='decimal' type='number' min='1' step='1' id='txtTransferAmount' name='txtTransferAmount' class='form-control' value='" & R("transferAmount").ToString & "' placeholder='<" & LabelMgr.GetText(LabelMgr.eType.Label, "pOptional") & ">' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "depositFixedAmount") & "'/></div> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Every") & ":</label><div class='col-sm-9'> <div class='input_extrabtn short'><input inputmode='decimal' type='number' id='txtFrequency' name='txtFrequency' class='form-control' value='" & R("frequency").ToString & "'/> <a>" & LabelMgr.GetText(LabelMgr.eType.Label, "days") & "</a></div> </div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Min Balance") & ":</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' inputmode='decimal' id='txtMinBalance' name='txtMinBalance' class='form-control' value='" & R("minBalance").ToString & "' placeholder='<" & LabelMgr.GetText(LabelMgr.eType.Label, "pOptional") & ">' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "depositMinBalance") & "'/></div> </div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Amount") & ":</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input inputmode='decimal' type='number' min='1' step='1' id='txtTransferAmount' name='txtTransferAmount' class='form-control' value='" & R("transferAmount").ToString & "' placeholder='<" & LabelMgr.GetText(LabelMgr.eType.Label, "pOptional") & ">' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "depositFixedAmount") & "'/></div> </div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Every") & ":</label><div class='col-sm-9'> <div class='input_extrabtn short'><input inputmode='decimal' type='number' id='txtFrequency' name='txtFrequency' class='form-control' value='" & R("frequency").ToString & "'/> <a>" & LabelMgr.GetText(LabelMgr.eType.Label, "days") & "</a></div> </div></div>")
 
 
         html.Append("</div>") 'end col-lg-6 col-sm-12

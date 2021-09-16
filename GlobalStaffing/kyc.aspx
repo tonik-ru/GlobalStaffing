@@ -12,7 +12,7 @@
         <div class="bg-white borderRadius shadow-normal mb-3 fl cb w100">
             <div class="row med p25">
                 <div class="col col-12 col-md-3 mb-3 dmb0">
-                        <label for="exampleInputEmail1" class="muted t-6">Status:</label>
+                        <label for="exampleInputEmail1" class="muted t-6 form-label">Status:</label>
                         <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" ClientIDMode="Static">
                             <asp:ListItem Value="0" Text ="Any" Selected="True" />
                             <asp:ListItem Value="1" Text ="Pending" />
@@ -21,7 +21,7 @@
                         </asp:DropDownList>
                 </div>
                 <div class="col col-12 col-md-3 mb-3 dmb0">
-                        <label for="exampleInputEmail1" class="muted t-6">Flagged:</label>
+                        <label for="exampleInputEmail1" class="muted t-6 form-label">Flagged:</label>
                         <asp:DropDownList ID="cboFlagged" runat="server" CssClass="form-control" ClientIDMode="Static">
                             <asp:ListItem Value="0" Text ="Any" Selected="True" />
                             <asp:ListItem Value="1" Text ="Transaction" />
@@ -29,16 +29,16 @@
                         </asp:DropDownList>
                 </div>
                 <div class="col col-6 col-md-3 col-lg-2 mb-3 dmb0">
-                        <label for="exampleInputEmail1" class="muted t-6">From:</label>
+                        <label for="exampleInputEmail1" class="muted t-6 form-label">From:</label>
                         <asp:TextBox ID="txtFrom" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off"></asp:TextBox>
                 </div>
                 <div class="col col-6 col-md-3 col-lg-2 mb-3 dmb0">
-                        <label for="exampleInputEmail1" class="muted t-6">To:</label>
+                        <label for="exampleInputEmail1" class="muted t-6form-label ">To:</label>
                         <asp:TextBox ID="txtTo" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off"></asp:TextBox>
                 </div>
                 <div class="col col-12 col-md-12 col-lg-2">
                     <div class="w100">
-                        <label for="" class="dn ddb">&nbsp;</label>
+                        <label for="" class="dn ddbform-label ">&nbsp;</label>
                         <span class="df flex-vm mdt tdt w100">
                             <button type="button" value="Search" onclick="searchAdvanced(this);" data-advtrig="kycsearch" class="src_Adv_Trig nowrap svg btn btn-default s__3 mdt tdt dmr-2 mmb-3 tmb-3 AlignCenter" data-tooltip="Additional Filters" data-ttdevice="desktop"><svg class="icon-angle-down svg-24 a_all_f_e ml--2px p-r"><use xlink:href="/ui/src/content/icons/icons.svg#icon-angle-down"></use></svg><span class="dn mdib tdib"> Advanced</span></button>
                             <button type="button" value="Search" onclick="search(1);" class="btn btn-primary btn-block mdt tdt mround tround mbtn-lg tbtn-lg">Search</button>
@@ -53,11 +53,11 @@
                         <span class="fs110 t-6 mb-3 db">Additional Filters</span>
                     </div>--%>
                     <div class="col col-6 col-md-3 col-lg-3 mb-3 dmb0">
-                        <label for="exampleInputEmail1" class="muted t-6">First Name:</label>
+                        <label for="exampleInputEmail1" class="muted t-6 form-label">First Name:</label>
                         <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control" autocomplete="off" TextMode="SingleLine"></asp:TextBox>
                     </div>
                     <div class="col col-6 col-md-3 col-lg-3 mb-3 dmb0">
-                        <label for="exampleInputEmail1" class="muted t-6">Last Name:</label>
+                        <label for="exampleInputEmail1" class="muted t-6 form-label">Last Name:</label>
                         <asp:TextBox ID="txtLast" runat="server" CssClass="form-control" autocomplete="off" TextMode="SingleLine"></asp:TextBox>
                     </div>                            
                 </div>
@@ -137,26 +137,26 @@
                     let el_kycDetailBottom = x0(".kycDetailBottom");
                     el_kycDetailBottom.innerHTML = "<div class='p25'><div class='dt fs90'>" +
                         "<div class='dtc pr-5'>" +
-                        "   <div class='form-group mb-1'>" +
+                        "   <div class='fg mb-3 mb-1'>" +
                         "       <span class='nowrap'>"+ c_kyci_user +"</span>" +
                         "   </div>" +
-                        "   <div class='form-group mb-1'>" +
+                        "   <div class='fg mb-3 mb-1'>" +
                         "       <span class='nowrap'>"+ c_kyci_company +"</span>" +
                         "   </div>" +
-                        "   <div class='form-group mb-1'>" +
+                        "   <div class='fg mb-3 mb-1'>" +
                         "       <span class='nowrap'>"+ c_kyci_country +"</span>" +
                         "   </div>" +
                         "</div>" +
                         "<div class='dtc pr-5'>" +
-                        "   <div class='form-group>" +
+                        "   <div class='fg mb-3>" +
                         "       <span class='nowrap'>"+ c_kyci_act +"</span>" +
                         "   </div>" +
                         "</div>" +
                         "<div class='dtc'>" +
-                        "   <div class='form-group mb-1'>" +
+                        "   <div class='fg mb-3 mb-1'>" +
                         "       <span class='nowrap'>Date: "+ c_kyci_date +"</span>" +
                         "   </div>" +
-                        "   <div class='form-group mb-1'>" +
+                        "   <div class='fg mb-3 mb-1'>" +
                         "       <span class=' nowrap'>Created: "+ c_kyci_created +"</span>" +
                         "   </div>" +
                         "</div>" +

@@ -10,19 +10,19 @@ Public Class siteRecipients
             html.Append("<div id='" & Id & "' class='row switch_tab_box active'>")
             html.Append("<div class='col-lg-6 col-sm-12'>")
             If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
-                html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & ":</label><div class='col-sm-9'><select id='cboType' onChange='getQBLookup(this)' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Private") & "</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Public") & "</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Internal") & "</option></select></div></div>")
+                html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Type") & ":</label><div class='col-sm-9'><select id='cboType' onChange='getQBLookup(this)' name='cboType' class='form-select'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Private") & "</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Public") & "</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Internal") & "</option></select></div></div>")
             Else
                 html.Append("<input type='hidden' id='cboType' name='cboType' value='1'/>")
             End If
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & ":</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Email") & ":</label><div class='col-sm-9'><input type='text' id='txtEmail' name='txtEmail' class='form-control' value='" & R("emailAddress").ToString & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label twoline'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Company") & " /<br>Full Name:</label><div class='col-sm-9'><input type='text' id='txtCompany' name='txtCompany' class='form-control' value='" & R("company").ToString & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Phone") & ":</label><div class='col-sm-9'><input type='text' id='txtPhone' name='txtPhone' class='form-control' value='" & R("phone").ToString & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "EIN") & ":</label><div class='col-sm-9'><input type='text' id='txtEIN' name='txtEIN' class='form-control' value='" & R("ein").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Name") & ":</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Email") & ":</label><div class='col-sm-9'><input type='text' id='txtEmail' name='txtEmail' class='form-control' value='" & R("emailAddress").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label twoline'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Company") & " /<br>Full Name:</label><div class='col-sm-9'><input type='text' id='txtCompany' name='txtCompany' class='form-control' value='" & R("company").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Phone") & ":</label><div class='col-sm-9'><input type='text' id='txtPhone' name='txtPhone' class='form-control' value='" & R("phone").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "EIN") & ":</label><div class='col-sm-9'><input type='text' id='txtEIN' name='txtEIN' class='form-control' value='" & R("ein").ToString & "'/></div></div>")
 
             html.Append("</div>") 'end first col
             html.Append("<div class='col-lg-6 col-sm-12'>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Country") & ":</label><div class='col-sm-9'><select id='cboCountry' name='cboCountry' class='form-control select2-country cboCountry' onchange='getStates()'>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Country") & ":</label><div class='col-sm-9'><select id='cboCountry' name='cboCountry' class='form-select select2-country cboCountry' onchange='getStates()'>")
             html.Append("<option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose one") & "</Option>")
             Dim DS As DataSet = SessionBasket.Countries
             Dim selectedCountry As DataRow = Nothing
@@ -33,10 +33,10 @@ Public Class siteRecipients
                 html.Append("<option value='" & cR("countryCode") & "'" & If(cR("countryCode").ToString = R("country").ToString, " selected", "") & ">" & cR("CountryName") & "</Option>")
             Next
             html.Append("</select></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Address 1") & ":</label><div class='col-sm-9'><input type='text' id='txtAddress1' name='txtAddress1' class='form-control' AutoCompleteType='HomeStreetAddress' value='" & R("address1").ToString & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Address 2") & ":</label><div class='col-sm-9'><input type='text' id='txtAddress2' name='txtAddress2' class='form-control' value='" & R("address2").ToString & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "City") & ":</label><div class='col-sm-9'><input type='text' id='txtCity' name='txtCity' class='form-control' AutoCompleteType='HomeCity' value='" & R("city").ToString & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "State") & ":</label><div class='col-sm-9'><select id='cboState' name='cboState' class='form-control'>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Address 1") & ":</label><div class='col-sm-9'><input type='text' id='txtAddress1' name='txtAddress1' class='form-control' AutoCompleteType='HomeStreetAddress' value='" & R("address1").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Address 2") & ":</label><div class='col-sm-9'><input type='text' id='txtAddress2' name='txtAddress2' class='form-control' value='" & R("address2").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "City") & ":</label><div class='col-sm-9'><input type='text' id='txtCity' name='txtCity' class='form-control' AutoCompleteType='HomeCity' value='" & R("city").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "State") & ":</label><div class='col-sm-9'><select id='cboState' name='cboState' class='form-select'>")
             If selectedCountry IsNot Nothing Then
                 For Each cR As DataRow In selectedCountry.GetChildRows("States")
                     html.Append("<option value='" & cR("abbr").ToString.Replace("XX", "") & "'" & If(cR("abbr") = R("state").ToString, " selected", "") & ">" & If(cR("state").ToString = "", cR("abbr").ToString, cR("state").ToString.Replace("XX", "None")) & "</Option>")
@@ -45,7 +45,7 @@ Public Class siteRecipients
                 html.Append("<option value='' selected>" & LabelMgr.GetText(LabelMgr.eType.Label, "None") & "</Option>")
             End If
             html.Append("</select></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Zip") & ":</label><div class='col-sm-9'><input type='text' id='txtZip' name='txtZip' class='form-control' AutoCompleteType='HomeZipCode' value='" & R("zip").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Zip") & ":</label><div class='col-sm-9'><input type='text' id='txtZip' name='txtZip' class='form-control' AutoCompleteType='HomeZipCode' value='" & R("zip").ToString & "'/></div></div>")
             html.Append("</div>") 'end second col
             html.Append("</div>") 'end row switch_tab_box
         ElseIf Id = "sw_quickbooks" Then
@@ -63,42 +63,42 @@ Public Class siteRecipients
 
             html.Append("<div id='" & Id & "' class='row switch_tab_box'>")
             html.Append("<div class='col-lg-6 col-sm-12'>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Category") & ":</label><div class='col-sm-8'><select id='cboCategory' name='cboCategory' class='form-control' onChange='checkNewCat(this)'>" & catHTML.ToString & "</select></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Agreement") & ":</label><div class='col-sm-8'><select id='cboTrigger' name='cboTrigger' class='form-control'" & If(SessionBasket.CurrentVisitor?.ActiveCustomer?.OutgoingAgreements = False, "disabled='disabled'", "") & " >" & triggerHTML.ToString & "</select></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Category") & ":</label><div class='col-sm-8'><select id='cboCategory' name='cboCategory' class='form-select' onChange='checkNewCat(this)'>" & catHTML.ToString & "</select></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Agreement") & ":</label><div class='col-sm-8'><select id='cboTrigger' name='cboTrigger' class='form-select'" & If(SessionBasket.CurrentVisitor?.ActiveCustomer?.OutgoingAgreements = False, "disabled='disabled'", "") & " >" & triggerHTML.ToString & "</select></div></div>")
             html.Append("</div>") 'end col
             html.Append("<div class='col-lg-6 col-sm-12'>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "QBO Vendor") & ":</label><div class='col-sm-8'><select id='cboVendorQBO' name='cboVendorQBO' class='form-control' onChange='checkNewVendor(this,""" & Left(R("name").ToString, 16) & """)'>" & venderHTML.ToString & "</select></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "QBO Category") & ":</label><div class='col-sm-8'><select id='cboCategoryQBO' name='cboCategoryQBO' class='form-control' onChange='checkNewCat(this)'>" & categoryHTML.ToString & "</select></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "QBO Vendor") & ":</label><div class='col-sm-8'><select id='cboVendorQBO' name='cboVendorQBO' class='form-select' onChange='checkNewVendor(this,""" & Left(R("name").ToString, 16) & """)'>" & venderHTML.ToString & "</select></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "QBO Category") & ":</label><div class='col-sm-8'><select id='cboCategoryQBO' name='cboCategoryQBO' class='form-select' onChange='checkNewCat(this)'>" & categoryHTML.ToString & "</select></div></div>")
             html.Append("</div>") 'end col
             html.Append("</div>") 'end switch_tab_box
         ElseIf Id = "sw_bank" Then
             html.Append("<div id='" & Id & "' class='row switch_tab_box'>")
             html.Append("<div class='col-lg-6 col-sm-12'>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Wire Type") & ":</label><div class='col-sm-8'><select id='cboBankCompanyType' name='cboBankCompanyType' class='form-control'>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Wire Type") & ":</label><div class='col-sm-8'><select id='cboBankCompanyType' name='cboBankCompanyType' class='form-select'>")
             html.Append("<option value='0'" & If(Val(R("bankCompanyType").ToString) = 0, " selected", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Individual") & "</Option>")
             html.Append("<option value='1'" & If(Val(R("bankCompanyType").ToString) = 1, " selected", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Corporate") & "</Option>")
             html.Append("</select></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Account Type") & ":</label><div class='col-sm-8'><select id='cboBankAccountType' name='cboBankAccountType' class='form-control'>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Account Type") & ":</label><div class='col-sm-8'><select id='cboBankAccountType' name='cboBankAccountType' class='form-select'>")
             html.Append("<option value='0'" & If(Val(R("bankAccountType").ToString) = 0, " selected", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Checking") & "</Option>")
             html.Append("<option value='1'" & If(Val(R("bankAccountType").ToString) = 1, " selected", "") & ">" & LabelMgr.GetText(LabelMgr.eType.Label, "Saving") & "</Option>")
             html.Append("</select></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Currency") & ":</label><div class='col-sm-8'><select id='cboBankCurrency' name='cboBankCurrency' class='form-control'>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Currency") & ":</label><div class='col-sm-8'><select id='cboBankCurrency' name='cboBankCurrency' class='form-select'>")
             html.Append("<option value=''>" & LabelMgr.GetText(LabelMgr.eType.Label, "Choose One") & "</Option>")
             html.Append("<option value='EUR'" & If(R("bankCurrency").ToString = "EUR", " selected", "") & ">EUR</Option>")
             html.Append("<option value='USD'" & If(R("bankCurrency").ToString = "USD", " selected", "") & ">USD</Option>")
             html.Append("<option value='UAH'" & If(R("bankCurrency").ToString = "UAH", " selected", "") & ">UAH</Option>")
             html.Append("<option value='GBP'" & If(R("bankCurrency").ToString = "GBP", " selected", "") & ">GBP</Option>")
             html.Append("</select></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Country") & ":</label><div class='col-sm-8'><select id='cboBankCountry' name='cboBankCountry' class='form-control'>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Country") & ":</label><div class='col-sm-8'><select id='cboBankCountry' name='cboBankCountry' class='form-select'>")
             html.Append(Join(SessionBasket.SendWyreCountries.Select(Function(x) "<option value='" & x.ID & "'" & If(R("bankCountry").ToString = x.ID, " selected", "") & ">" & x.Value & "</Option>").ToArray, " "))
             html.Append("</select></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "First Name") & ":</label><div class='col-sm-8'><input type='text' id='txtBankFirstName' name='txtBankFirstName' class='form-control' value='" & R("bankFirstName").ToString & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Name") & ":</label><div class='col-sm-8'><input type='text' id='txtBankLastName' name='txtBankLastName' class='form-control' value='" & R("bankLastName").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "First Name") & ":</label><div class='col-sm-8'><input type='text' id='txtBankFirstName' name='txtBankFirstName' class='form-control' value='" & R("bankFirstName").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Name") & ":</label><div class='col-sm-8'><input type='text' id='txtBankLastName' name='txtBankLastName' class='form-control' value='" & R("bankLastName").ToString & "'/></div></div>")
             html.Append("</div>") 'end first col
             html.Append("<div class='col-lg-6 col-sm-12'>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Account #") & ":</label><div class='col-sm-8'><input type='text' id='txtBankAccountNum' name='txtBankAccountNum' class='form-control' value='" & R("bankAccountNum").ToString & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Routing #") & ":</label><div class='col-sm-8'><input type='text' id='txtBankRoutingNum' name='txtBankRoutingNum' class='form-control' value='" & R("bankRoutingNum").ToString & "'/></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Swift #") & ":</label><div class='col-sm-8'><input type='text' id='txtBankSwiftBic' name='txtBankSwiftBic' class='form-control' value='" & R("bankSwiftBic").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Account #") & ":</label><div class='col-sm-8'><input type='text' id='txtBankAccountNum' name='txtBankAccountNum' class='form-control' value='" & R("bankAccountNum").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Routing #") & ":</label><div class='col-sm-8'><input type='text' id='txtBankRoutingNum' name='txtBankRoutingNum' class='form-control' value='" & R("bankRoutingNum").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Swift #") & ":</label><div class='col-sm-8'><input type='text' id='txtBankSwiftBic' name='txtBankSwiftBic' class='form-control' value='" & R("bankSwiftBic").ToString & "'/></div></div>")
             html.Append("</div>") 'end second col
             html.Append("</div>") 'end switch_tab_box
         End If

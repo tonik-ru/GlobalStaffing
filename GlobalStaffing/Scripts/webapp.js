@@ -1295,7 +1295,7 @@ function ajaxErrorMulti(data, scroll) {
                 text = errorData.toString();
             } 
         }
-        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + text + "<button type='button' class='btn-close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
         if (isPopup) {
             errorBox.style.display = 'block';
             if (isOverlaybox) {
@@ -5996,7 +5996,7 @@ function popIt(type, style, size, title, content, extra, inner) {
                     col2 = "col-sm-12";
                     lbl = "<label class='col-sm-12 col-form-label " + fncy + "'>" + labeltop + "</label>";
                 }
-                pMes += "<div class='form-group row flex-vm'>" + lbl + "<div class='" + col2 + "'><select id='" + id + "' class='" + cls + " " + fncy +"' style='" + style + "'>" + options + "</select> </div></div>";
+                pMes += "<div class='fg mb-3 row flex-vm'>" + lbl + "<div class='" + col2 + "'><select id='" + id + "' class='" + cls + " " + fncy +"' style='" + style + "'>" + options + "</select> </div></div>";
             });
             pMes += "</div>";
         }
@@ -6024,7 +6024,7 @@ function popIt(type, style, size, title, content, extra, inner) {
                     col2 = "col-sm-12";
                     lbl = "<label class='col-sm-12 col-form-label " + fncy + "'>" + labeltop + "</label>";
                 } 
-                pMes += "<div class='form-group row flex-vm'>" + lbl + "<div class='" + col2 + "'><input type='text' id='" + id + "' value='" + val + "' placeholder='" + ph + "' class='" + cls + " " + fncy +"' style='"+ style +"' /></div></div>"
+                pMes += "<div class='fg mb-3 row flex-vm'>" + lbl + "<div class='" + col2 + "'><input type='text' id='" + id + "' value='" + val + "' placeholder='" + ph + "' class='" + cls + " " + fncy +"' style='"+ style +"' /></div></div>"
             });
             pMes += "</div>";
         }
@@ -6037,7 +6037,7 @@ function popIt(type, style, size, title, content, extra, inner) {
                 let checked = el.checked || "";
                 if (checked != "") { checked = "checked" }
                 let runafter = "data-runafter='" + el.runAfter + "'" || "";
-                pMes += "<div class='modCheckBox " + cls + "'><input type='checkbox' id='" + id + "' name='" + id + "' value='0' " + checked + " " + runafter +"/><label for='" + id + "'>" + label +"</label></div>";
+                pMes += "<div class='modCheckBox " + cls + "'><input type='checkbox' id='" + id + "' name='" + id + "' value='0' " + checked + " " + runafter + "/><label class='form-label' for='" + id + "'>" + label +"</label></div>";
             });
             pMes += "</div>";
         }

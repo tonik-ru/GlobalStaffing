@@ -12,31 +12,31 @@
         </div>
         <div class="tra_invoiceSummary mw100 mfn tw100 tfn">
             <div class="tra_invSum_line">
-                <label>Subtotal:</label>
+                <label class="form-label">Subtotal:</label>
                 <input id="txtSubTotal~id~" name="txtSubTotal~id~" value="~subTotal~" type="text" class="tra_invoice_subtotal form-control" disabled />
             </div>
             <div class="tra_invSum_line exFee d-none">
-                <label>Exchange Fee: %<small>In USD: <span class="exFeeInUSD"></span></small></label>
+                <label class='form-label'>Exchange Fee: %<small>In USD: <span class="exFeeInUSD"></span></small></label>
                 <input id="txtExchange~id~" name="txtExchange~id~" type="number" class="tra_invoice_exfee form-control" step="any" value="~exchange~" ~exchangeControl~ />
             </div>
             <div class="tra_invSum_line netFee d-none">
-                <label>Transfer Fee: $<small id="additionalFee" class="d-none"></small></label>
+                <label class='form-label'>Transfer Fee: $<small id="additionalFee" class="d-none"></small></label>
                 <input id="txtNetword~id~" name="txtNetword~id~" type="number" class="tra_invoice_netfee form-control" step="any" value="~network~" ~networkControl~ />
             </div>
             <div class="tra_invSum_line">
-                <label>Discount: $</label>
+                <label class="form-label">Discount: $</label>
                 <input id="txtDiscount~id~" name="txtDiscount~id~" type="number" class="tra_invoice_discount form-control" step="any" value="~discount~" onkeyup="traInvoiceAmountCalc(this)" onchange="traInvoiceAmountCalc(this)" />
             </div>
             <div class="tra_invSum_line">
-                <label>Shipping: $</label>
+                <label class="form-label">Shipping: $</label>
                 <input id="txtShipping~id~" name="txtShipping~id~" type="number" class="tra_invoice_shipping form-control" step="any" value="~shipping~" onkeyup="traInvoiceAmountCalc(this)" onchange="traInvoiceAmountCalc(this)" />
             </div>
             <div class="tra_invSum_line">
-                <label>Tax: $</label>
+                <label class="form-label">Tax: $</label>
                 <input id="txtTax~id~" name="txtTax~id~" type="number" class="tra_invoice_tax form-control" value="~tax~" onkeyup="traInvoiceAmountCalc(this)" onchange="traInvoiceAmountCalc(this)" />
             </div>
             <div class="tra_invSum_line">
-                <label class="tra_invoice_totalLabel">Total:</label>
+                <label class="tra_invoice_totalLabel form-label">Total:</label>
                 <span class="tra_invoice_total">~total~</span>
             </div>
         </div>

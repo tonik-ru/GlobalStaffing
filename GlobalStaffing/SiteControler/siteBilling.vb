@@ -11,9 +11,9 @@ Public Class siteBilling
         html.Append("<h2 Class='mSleek_title'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Manual Fee Replenishment") & "</h2>
             <span class='db mb-3'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Available Replenish Packages") & ":</span>
             <div class='manReplOptions modRadioCards'>
-                <input type='radio' id='chkFund1' name='chkFund' value='100'/> <label for='chkFund1'><span class='db'>$100</span><span class='db manReplDscnt'>&nbsp;</span></label>
-                <input type='radio' id='chkFund2' name='chkFund' value='500'/> <label for='chkFund2'><span class='db'>$500</span><span class='db manReplDscnt'>+ $10 " & LabelMgr.GetText(LabelMgr.eType.Label, "free") & "</span></label>
-                <input type='radio' id='chkFund3' name='chkFund' value='1000'/> <label for='chkFund3'><span class='db'>$1000</span><span class='db manReplDscnt'> + $30 " & LabelMgr.GetText(LabelMgr.eType.Label, "free") & "</span></label>
+                <input type='radio' id='chkFund1' name='chkFund' value='100'/> <label class='form-label' for='chkFund1'><span class='db'>$100</span><span class='db manReplDscnt'>&nbsp;</span></label>
+                <input type='radio' id='chkFund2' name='chkFund' value='500'/> <label class='form-label' for='chkFund2'><span class='db'>$500</span><span class='db manReplDscnt'>+ $10 " & LabelMgr.GetText(LabelMgr.eType.Label, "free") & "</span></label>
+                <input type='radio' id='chkFund3' name='chkFund' value='1000'/> <label class='form-label' for='chkFund3'><span class='db'>$1000</span><span class='db manReplDscnt'> + $30 " & LabelMgr.GetText(LabelMgr.eType.Label, "free") & "</span></label>
             </div>
             <br/>" & LabelMgr.GetText(LabelMgr.eType.Help, "billingFeeInfo"))
 

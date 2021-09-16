@@ -38,14 +38,14 @@
                     <div id="sw_Transfers" class="switch_tab_box <%=If(hTabActive.Value = "Transfers", "active", "")%>">
                          <div class="row tight scheduleBoxWrp">
                             <div class="col col-sm-4">
-                                <div class="form-group">
-                                    <label for="exampleInputEmail1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "From") %>:</label>
+                                <div class="fg mb-3">
+                                    <label class="form-label" for="exampleInputEmail1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "From") %>:</label>
                                     <asp:TextBox ID="txtTransferFromDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="col col-sm-4">
-                                <div class="form-group">
-                                    <label for="exampleInputEmail1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "To") %>:</label>
+                                <div class="fg mb-3">
+                                    <label class="form-label" for="exampleInputEmail1"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "To") %>:</label>
                                     <asp:TextBox ID="txtTransferToDate" runat="server" CssClass="tinydatepicker-init form-control" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
@@ -109,7 +109,7 @@
                             if (errorBox.querySelector(".alert")) {
                                 errorBox.querySelector(".alert").remove();
                             }
-                            var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                            var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><br>" + text + "<button type='button' class='btn-close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                             $(errorBox).prepend(contentEr)
                         }
                     }

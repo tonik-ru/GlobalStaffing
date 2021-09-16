@@ -386,11 +386,11 @@ Public Class siteCommon
                 Dim output As New List(Of String)
 
                 form.Append("<hr><div class='qFields mt-4 dt w100 mb-4'>
-                    <label class='fs90 t-6'>" + SessionBasket.SecretQuestions(1).FirstOrDefault(Function(x) x.Key = Qs(0).ID).Value + "</label>
+                    <label class='fs90 t-6 form-label'>" + SessionBasket.SecretQuestions(1).FirstOrDefault(Function(x) x.Key = Qs(0).ID).Value + "</label>
                     <input type='text' id='txtQ1' name='txtQ1' class='form-control AlignCenter border-round s__2 tiny req mb-3' autocomplete='off' placeholder='Answer 1' value='' style='margin-bottom:10px;' autocomplete='off'/>
-                    <label class='fs90 t-6'>" + SessionBasket.SecretQuestions(2).FirstOrDefault(Function(x) x.Key = Qs(1).ID).Value + "</label>
+                    <label class='fs90 t-6 form-label'>" + SessionBasket.SecretQuestions(2).FirstOrDefault(Function(x) x.Key = Qs(1).ID).Value + "</label>
                     <input type='text' id='txtQ2' name='txtQ2' class='form-control AlignCenter border-round s__2 tiny req mb-3' autocomplete='off' placeholder='Answer 2' value='' style='margin-bottom:10px;' autocomplete='off'/>
-                    <label class='fs90 t-6'>" + SessionBasket.SecretQuestions(3).FirstOrDefault(Function(x) x.Key = Qs(2).ID).Value + "</label>
+                    <label class='fs90 t-6 form-label'>" + SessionBasket.SecretQuestions(3).FirstOrDefault(Function(x) x.Key = Qs(2).ID).Value + "</label>
                     <input type='text' id='txtQ3' name='txtQ3' class='form-control AlignCenter border-round s__2 tiny req mb-3' autocomplete='off' placeholder='Answer 3' value='' style='margin-bottom:10px;' autocomplete='off'/>
                 </div><hr class='mb-4 mt--1 p-r'>")
             End If

@@ -59,7 +59,7 @@ Public Class Users
                             <h5 class='mb-3'>Master User Settings</h5>
                                 <p style='margin-bottom: 10px;'>Change Master User to:</p>
                             <div class='input-group' style='max-width:400px;'>
-                                <select id='cboMaster' name='cboMaster' class='form-control'>
+                                <select id='cboMaster' name='cboMaster' class='form-select'>
                                     <option>Select Master User</option>" _
                                     & optionList.ToString &
                                  "</select> 

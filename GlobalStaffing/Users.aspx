@@ -27,9 +27,9 @@
             content = "<div class='editModuleBody'>" +
                 "<h2 class='mSleek_title'>" + langdict.gl_NewPassowrd +  "</h2>" +
                   "<form name='frmPass' id='frmPass' autocomplete='off'>" +
-                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>"+ langdict.gl_NewPassowrd +":</label><div class='col-sm-8'><input type='password' id='txtPassword' name='txtPassword' class='form-control' value=''/></div></div>" +
-                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>"+ langdict.gl_pConfirmPass +":</label><div class='col-sm-8'><input type='password' id='txtPasswordC' name='txtPasswordC' class='form-control' value=''/></div></div>" +
-                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>"+ langdict.gl_ForceReset +":</label><div class='col-sm-8'><input type='checkbox' id='chkReset' checked name='chkReset' value='1'/></div></div>" +
+                  "<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>"+ langdict.gl_NewPassowrd +":</label><div class='col-sm-8'><input type='password' id='txtPassword' name='txtPassword' class='form-control' value=''/></div></div>" +
+                  "<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>"+ langdict.gl_pConfirmPass +":</label><div class='col-sm-8'><input type='password' id='txtPasswordC' name='txtPasswordC' class='form-control' value=''/></div></div>" +
+                  "<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>"+ langdict.gl_ForceReset +":</label><div class='col-sm-8'><input type='checkbox' id='chkReset' checked name='chkReset' value='1'/></div></div>" +
                     "<span id='errorMessage'></span>" +
                     "</form>" +
                   "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ",\"frmPass\",\"usersPassword\")' class='btn btn-primary'>"+ langdict.gl_Save +"</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>"+ langdict.gl_Cancel +"</a> </div>";

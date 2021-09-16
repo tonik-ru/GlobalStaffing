@@ -11,8 +11,8 @@
 
         <div class="row tight scheduleBoxWrp exchange srchBtnInline exchangeSearchWrp">
             <div class="col col-sm-4">
-                <div class="form-group">
-                    <label for="exampleInputEmail1">Asset:</label>
+                <div class="fg mb-3">
+                    <label class="form-label" for="exampleInputEmail1">Asset:</label>
                     <asp:DropDownList ID="cboAsset" runat="server" class="form-control">
                         <asp:ListItem Value="" Text="Any"></asp:ListItem>
                         <asp:ListItem Value="ETH" Text="ETH"></asp:ListItem>
@@ -24,8 +24,8 @@
                 </div>
             </div>
             <div class="col col-sm-4">
-                <div class="form-group">
-                    <label for="exampleInputEmail1">Min Balance:</label>
+                <div class="fg mb-3">
+                    <label class="form-label" for="exampleInputEmail1">Min Balance:</label>
                     <asp:TextBox ID="txtBalance" runat="server" CssClass="tinydatepicker-init form-control" placeholder="$ Amount" autocomplete="off" TextMode="Number"></asp:TextBox>
                 </div>
             </div>
@@ -67,7 +67,9 @@
                 <div class="exchangeSideInr floatBox form_regular shadow-normal borderRadius">
                     <h4>Withdraw Summary</h4>
                     <div class="exchWthdrwTbl"></div>
-                    <a href="javascript:void(0)" onclick="exchangeWithdrawRun()" id="withdrawExBtn" class="btn btn-primary round btn-glow btn-block disabled">Withdraw</a>
+                    <div class="d-grid gap-2">
+                        <a href="javascript:void(0)" onclick="exchangeWithdrawRun()" id="withdrawExBtn" class="btn btn-primary round btn-glow disabled">Withdraw</a>
+                    </div>
                 </div>
             </div>
         </div>

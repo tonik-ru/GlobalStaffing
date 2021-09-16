@@ -126,16 +126,16 @@ Public Class siteKyc
     '    html.Append("<div class='row gEditPopMainRow'>")
     '    html.Append("<div class='col-lg-12 col-sm-12'>")
 
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & kyc.FirstName & "'/></div></div>")
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.LastName & "'/></div></div>")
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>DOB:</label><div class='col-sm-8'><input type='text' id='txtDOB' name='txtDOB' class='form-control' " & readonlyMode & " value='" & kyc.Dob.ToShortDateString & "'/></div></div>")
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>SSN:</label><div class='col-sm-8'><input type='text' id='txtSSN' name='txtSSN' class='form-control' " & readonlyMode & " value='" & kyc.SSN & "'/></div></div>")
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Mobile:</label><div class='col-sm-8'><input type='text' id='txtMobile' name='txtMobile' class='form-control' " & readonlyMode & " value='" & kyc.Mobile & "'/></div></div>")
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Email:</label><div class='col-sm-8'><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & kyc.EmailAddress & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & kyc.FirstName & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.LastName & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>DOB:</label><div class='col-sm-8'><input type='text' id='txtDOB' name='txtDOB' class='form-control' " & readonlyMode & " value='" & kyc.Dob.ToShortDateString & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>SSN:</label><div class='col-sm-8'><input type='text' id='txtSSN' name='txtSSN' class='form-control' " & readonlyMode & " value='" & kyc.SSN & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Mobile:</label><div class='col-sm-8'><input type='text' id='txtMobile' name='txtMobile' class='form-control' " & readonlyMode & " value='" & kyc.Mobile & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Email:</label><div class='col-sm-8'><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & kyc.EmailAddress & "'/></div></div>")
 
     '    If kyc.CustomerID > 0 Then
-    '        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Business Legal Name:</label><div class='col-sm-8'><input type='text' id='txtLegalName' name='txtLegalName' class='form-control' " & readonlyMode & " value='" & kyc.LegalName & "'/></div></div>")
-    '        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company Type:</label><div class='col-sm-9'><select id='cboCompanyType' name='cboCompanyType' class='form-control' " & readonlyMode & ">
+    '        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Business Legal Name:</label><div class='col-sm-8'><input type='text' id='txtLegalName' name='txtLegalName' class='form-control' " & readonlyMode & " value='" & kyc.LegalName & "'/></div></div>")
+    '        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>Company Type:</label><div class='col-sm-9'><select id='cboCompanyType' name='cboCompanyType' class='form-control' " & readonlyMode & ">
     '            <option value='1' " & If(kyc.CompanyType = 1, "selected", "") & ">General Partnership</option>
     '            <option value='2' " & If(kyc.CompanyType = 2, "selected", "") & ">For-profit Corporation (Inc)</option>
     '            <option value='3' " & If(kyc.CompanyType = 3, "selected", "") & ">Limited Company</option>
@@ -146,32 +146,32 @@ Public Class siteKyc
     '            <option value='8' " & If(kyc.CompanyType = 8, "selected", "") & ">Sole Proprietorship</option>
     '            <option value='9' " & If(kyc.CompanyType = 9, "selected", "") & ">Other</option>
     '        </select></div></div>")
-    '        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Tax ID:</label><div class='col-sm-8'><input type='text' id='txtTaxID' name='txtTaxID' class='form-control' " & readonlyMode & " value='" & kyc.TaxID & "'/></div></div>")
-    '        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Website:</label><div class='col-sm-8'><input type='text' id='txtWebsite' name='txtWebsite' class='form-control' " & readonlyMode & " value='" & kyc.Website & "'/></div></div>")
-    '        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Business Established:</label><div class='col-sm-8'><input type='text' id='txtBusinessDate' name='txtBusinessDate' class='form-control' " & readonlyMode & " value='" & kyc.BusinessDate.ToShortDateString & "'/></div></div>")
-    '        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Company:</label><div class='col-sm-9'><select id='cboPublicBusiness' name='cboPublicBusiness' class='form-control' " & readonlyMode & ">
+    '        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Tax ID:</label><div class='col-sm-8'><input type='text' id='txtTaxID' name='txtTaxID' class='form-control' " & readonlyMode & " value='" & kyc.TaxID & "'/></div></div>")
+    '        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Website:</label><div class='col-sm-8'><input type='text' id='txtWebsite' name='txtWebsite' class='form-control' " & readonlyMode & " value='" & kyc.Website & "'/></div></div>")
+    '        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Business Established:</label><div class='col-sm-8'><input type='text' id='txtBusinessDate' name='txtBusinessDate' class='form-control' " & readonlyMode & " value='" & kyc.BusinessDate.ToShortDateString & "'/></div></div>")
+    '        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>Public Company:</label><div class='col-sm-9'><select id='cboPublicBusiness' name='cboPublicBusiness' class='form-control' " & readonlyMode & ">
     '            <option value='1' " & If(kyc.PublicBusiness = 1, "selected", "") & ">No</option>
     '            <option value='2' " & If(kyc.PublicBusiness = 2, "selected", "") & ">Yes</option>
     '        </select></div></div>")
-    '        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Beneficial Owners:</label><div class='col-sm-8'><input type='text' id='txtOwner' name='txtOwner' class='form-control' " & readonlyMode & " value='" & Join(kyc.BeneficialOwners.ToArray, ", ") & "'/></div></div>")
+    '        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Beneficial Owners:</label><div class='col-sm-8'><input type='text' id='txtOwner' name='txtOwner' class='form-control' " & readonlyMode & " value='" & Join(kyc.BeneficialOwners.ToArray, ", ") & "'/></div></div>")
     '    End If
 
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Country:</label><div class='col-sm-8'><input type='text' id='cboCountry' name='cboCountry' class='form-control' " & readonlyMode & " value='" & kyc.CountryCode & "'/></div></div>")
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Address 1:</label><div class='col-sm-8'><input type='text' id='txtAddress1' name='txtAddress1' class='form-control' " & readonlyMode & " value='" & kyc.Address1 & "'/></div></div>")
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Address 2:</label><div class='col-sm-8'><input type='text' id='txtAddress2' name='txtAddress2' class='form-control' " & readonlyMode & " value='" & kyc.Address2 & "'/></div></div>")
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>City:</label><div class='col-sm-8'><input type='text' id='txtCity' name='txtCity' class='form-control' " & readonlyMode & " value='" & kyc.City & "'/></div></div>")
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>State:</label><div class='col-sm-8'><input type='text' id='cboState' name='cboState' class='form-control' " & readonlyMode & " value='" & kyc.State & "'/></div></div>")
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Postal Code:</label><div class='col-sm-8'><input type='text' id='txtPostalCode' name='txtPostalCode' class='form-control' " & readonlyMode & " value='" & kyc.PostalCode & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Country:</label><div class='col-sm-8'><input type='text' id='cboCountry' name='cboCountry' class='form-control' " & readonlyMode & " value='" & kyc.CountryCode & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Address 1:</label><div class='col-sm-8'><input type='text' id='txtAddress1' name='txtAddress1' class='form-control' " & readonlyMode & " value='" & kyc.Address1 & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Address 2:</label><div class='col-sm-8'><input type='text' id='txtAddress2' name='txtAddress2' class='form-control' " & readonlyMode & " value='" & kyc.Address2 & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>City:</label><div class='col-sm-8'><input type='text' id='txtCity' name='txtCity' class='form-control' " & readonlyMode & " value='" & kyc.City & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>State:</label><div class='col-sm-8'><input type='text' id='cboState' name='cboState' class='form-control' " & readonlyMode & " value='" & kyc.State & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Postal Code:</label><div class='col-sm-8'><input type='text' id='txtPostalCode' name='txtPostalCode' class='form-control' " & readonlyMode & " value='" & kyc.PostalCode & "'/></div></div>")
 
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Routing Number:</label><div class='col-sm-8'><input type='text' id='txtRouting' name='txtRouting' class='form-control' " & readonlyMode & " value='" & kyc.BankRoutingNum & "'/></div></div>")
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Number:</label><div class='col-sm-8'><input type='text' id='txtAccount' name='txtAccount' class='form-control' " & readonlyMode & " value='" & kyc.BankAccountNum & "'/></div></div>")
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Type:</label><div class='col-sm-9'><select id='cboAccountType' name='cboAccountType' class='form-control' " & readonlyMode & ">
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Routing Number:</label><div class='col-sm-8'><input type='text' id='txtRouting' name='txtRouting' class='form-control' " & readonlyMode & " value='" & kyc.BankRoutingNum & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Account Number:</label><div class='col-sm-8'><input type='text' id='txtAccount' name='txtAccount' class='form-control' " & readonlyMode & " value='" & kyc.BankAccountNum & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Account Type:</label><div class='col-sm-9'><select id='cboAccountType' name='cboAccountType' class='form-control' " & readonlyMode & ">
     '            <option value='1' " & If(kyc.BankAccounType = 1, "selected", "") & ">Checking</option>
     '            <option value='2' " & If(kyc.BankAccounType = 2, "selected", "") & ">Saving</option>
     '        </select></div></div>")
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Bank Notes:</label><div class='col-sm-8'><input type='text' id='txtNotes' name='txtNotes' class='form-control' " & readonlyMode & " value='" & kyc.BankNotes & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Bank Notes:</label><div class='col-sm-8'><input type='text' id='txtNotes' name='txtNotes' class='form-control' " & readonlyMode & " value='" & kyc.BankNotes & "'/></div></div>")
 
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Documents:</label><div class='col-sm-8'>
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Documents:</label><div class='col-sm-8'>
     '        <ul>" & Join(kyc.Documents.Select(Function(x) "<li><a href='javascript:void(showDocImage(" & kyc.ID & "," & x.ID & "))'>" & x.typeID.ToString & "</a></li>").ToArray, " ") & "</ul>
     '    </div></div>")
 
@@ -556,10 +556,10 @@ Public Class siteKyc
     '    html.Append("<div class='row gEditPopMainRow'>")
     '    html.Append("<div class='col-lg-12 col-sm-12'>")
 
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>User:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.LastName & "'/></div></div>")
-    '    html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.FirstName & "'/></div></div>")
-    '    html.Append("<div class='form-group row rowSeparatorTitle'><span>Reject Reasons</span></div>")
-    '    html.Append("<div class='form-group row'><div class='col-12 columns-count2'>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>User:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.LastName & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtUser' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.FirstName & "'/></div></div>")
+    '    html.Append("<div class='fg mb-3 row rowSeparatorTitle'><span>Reject Reasons</span></div>")
+    '    html.Append("<div class='fg mb-3 row'><div class='col-12 columns-count2'>")
     '    For Each item In SessionBasket.KYCRejectReasons
     '        i += 1
     '        html.Append("<div class='custom-checkbox mb-2'><input type='checkbox' id='chk" & i & "' name='chkReject' value='" & item.Key & "'/><label for='chk" & item.Key & "'></label>" & item.Value & "</div>")
@@ -646,19 +646,19 @@ Public Class siteKyc
         html.Append("           <div class='kyc_catbox borderRadius shadow_s p25 bg-white'>")
         html.Append("               <h5 class='fs100 t-6 db w100 mb-4''>User Information</h5>")
         html.Append("               <div class='dcolumns-count2 mb-3'>")
-        html.Append("                   <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>First Name:</label><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & kyc.FirstName & "'/> </div>")
-        html.Append("                   <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Last Name:</label><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.LastName & "'/> </div>")
-        html.Append("                   <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>DOB:</label><input type='text' id='txtDOB' name='txtDOB' class='form-control' " & readonlyMode & " value=''" & kyc.Dob.ToShortDateString & "'/> </div>")
-        html.Append("                   <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>SSN:</label><input type='text' id='txtSSN' name='txtSSN' class='form-control' " & readonlyMode & " value='" & kyc.SSN & "'/> </div>")
-        html.Append("                   <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Mobile:</label><input type='text' id='txtMobile' name='txtMobile' class='form-control' " & readonlyMode & " value='" & kyc.Mobile & "'/> </div>")
-        html.Append("                   <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Email:</label><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & kyc.EmailAddress & "'/> </div>")
-        html.Append("                   <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Occupation:</label><input type='text' id='txtOccupation' name='txtOccupation' class='form-control' " & readonlyMode & " value='" & kyc.Occupation & "'/> </div>")
-        html.Append("                   <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Gross Income:</label><input type='text' id='txtGross' name='txtGross' class='form-control' " & readonlyMode & " value='" & kyc.GrossIncome & "'/> </div>")
-        html.Append("                   <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Source of Income:</label><input type='text' id='txtIncomeSource' name='txtIncomeSource' class='form-control' " & readonlyMode & " value='" & kyc.IncomeSourceText & "'/> </div>")
+        html.Append("                   <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>First Name:</label><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & kyc.FirstName & "'/> </div>")
+        html.Append("                   <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Last Name:</label><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.LastName & "'/> </div>")
+        html.Append("                   <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>DOB:</label><input type='text' id='txtDOB' name='txtDOB' class='form-control' " & readonlyMode & " value=''" & kyc.Dob.ToShortDateString & "'/> </div>")
+        html.Append("                   <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>SSN:</label><input type='text' id='txtSSN' name='txtSSN' class='form-control' " & readonlyMode & " value='" & kyc.SSN & "'/> </div>")
+        html.Append("                   <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Mobile:</label><input type='text' id='txtMobile' name='txtMobile' class='form-control' " & readonlyMode & " value='" & kyc.Mobile & "'/> </div>")
+        html.Append("                   <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Email:</label><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & kyc.EmailAddress & "'/> </div>")
+        html.Append("                   <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Occupation:</label><input type='text' id='txtOccupation' name='txtOccupation' class='form-control' " & readonlyMode & " value='" & kyc.Occupation & "'/> </div>")
+        html.Append("                   <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Gross Income:</label><input type='text' id='txtGross' name='txtGross' class='form-control' " & readonlyMode & " value='" & kyc.GrossIncome & "'/> </div>")
+        html.Append("                   <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Source of Income:</label><input type='text' id='txtIncomeSource' name='txtIncomeSource' class='form-control' " & readonlyMode & " value='" & kyc.IncomeSourceText & "'/> </div>")
         If MasterUserKyc IsNot Nothing Then
-            html.Append("               <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Address</label><textarea name='txtAddress' cols='40' rows='4' class='form-control' " & readonlyMode & ">" & MasterUserKyc.Address1 & LTrim(" " & MasterUserKyc.Address2) & vbCrLf & MasterUserKyc.City & ", " & MasterUserKyc.State & " " & MasterUserKyc.PostalCode & vbCrLf & MasterUserKyc.CountryCode & "</textarea> </div>")
+            html.Append("               <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Address</label><textarea name='txtAddress' cols='40' rows='4' class='form-control' " & readonlyMode & ">" & MasterUserKyc.Address1 & LTrim(" " & MasterUserKyc.Address2) & vbCrLf & MasterUserKyc.City & ", " & MasterUserKyc.State & " " & MasterUserKyc.PostalCode & vbCrLf & MasterUserKyc.CountryCode & "</textarea> </div>")
         Else
-            html.Append("               <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Address</label><textarea name='txtAddress' cols='40' rows='4' class='form-control' " & readonlyMode & ">" & kyc.Address1 & LTrim(" " & kyc.Address2) & vbCrLf & kyc.City & ", " & kyc.State & " " & kyc.PostalCode & vbCrLf & kyc.CountryCode & "</textarea> </div>")
+            html.Append("               <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Address</label><textarea name='txtAddress' cols='40' rows='4' class='form-control' " & readonlyMode & ">" & kyc.Address1 & LTrim(" " & kyc.Address2) & vbCrLf & kyc.City & ", " & kyc.State & " " & kyc.PostalCode & vbCrLf & kyc.CountryCode & "</textarea> </div>")
         End If
         html.Append("               </div>") 'end dcolumns-count2
         html.Append("               <a href='" & sumSubURL & "/checkus/#/applicant/" & kyc.ApplicantID & "/basicInfo?clientId=chimpion.io' target='_blank' class='btn btn-primary btn-sm btn-wide AlignRight'>Open Sumsub</a>")
@@ -738,15 +738,15 @@ Public Class siteKyc
         html.Append("           <div class='kyc_catbox borderRadius shadow_s p25 bg-white'>")
         html.Append("           <h5 class='fs100 t-6 db w100 mb-4''>Account Information</h5>")
         html.Append("           <div class='dcolumns-count2'>")
-        html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Status:</label>
-                                        <select class='form-control' onchange='kycStatus(" & customerID & ",this)'>
+        html.Append("           <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Status:</label>
+                                        <select class='form-select' onchange='kycStatus(" & customerID & ",this)'>
                                             <option value='1' " & If(kyc.CustomerLookup(customerID).Value2 = "1", " selected ", "") & ">Active</option>
                                             <option value='2' " & If(kyc.CustomerLookup(customerID).Value2 = "2", " selected ", "") & ">Locked</option>
                                             <option value='3' " & If(kyc.CustomerLookup(customerID).Value2 = "3", " selected ", "") & ">View Only</option>
                                         </select>
                                 </div>")
-        html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Tier:</label>
-                                        <select class='form-control' onchange='kycTier(" & customerID & ",this)'>
+        html.Append("           <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Tier:</label>
+                                        <select class='form-select' onchange='kycTier(" & customerID & ",this)'>
                                             <option value='1' " & If(kyc.CustomerLookup(customerID).Value3 = "1", " selected ", "") & ">Tier 1 - Single:100 / Daily:100 / Annual:500</option>
                                             <option value='2' " & If(kyc.CustomerLookup(customerID).Value3 = "2", " selected ", "") & ">Tier 2 - Single:1000 / Daily:1000 / Annual:10000</option>
                                             <option value='3' " & If(kyc.CustomerLookup(customerID).Value3 = "3", " selected ", "") & ">Tier 3 - Single:1000 / Daily:10000 / Annual:500000</option>
@@ -754,21 +754,21 @@ Public Class siteKyc
                                             <option value='5' " & If(kyc.CustomerLookup(customerID).Value3 = "5", " selected ", "") & ">Tier 5 - Annual:10000000</option>
                                         </select>
                                 </div>")
-        html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Purpose of This Account:</label><input type='text' id='txtAccountPurpose' name='txtAccountPurpose' class='form-control' " & readonlyMode & " value='" & kyc.AccountPurposeText & "'/> </div>")
-        html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Monthly Deposits:</label><input type='text' id='txtDepositNumber' name='txtDepositNumber' class='form-control' " & readonlyMode & " value='" & kyc.DepositNumberText & "'/> </div>")
-        html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Deposit Volumne:</label><input type='text' id='txtDepositVolume' name='txtDepositVolume' class='form-control' " & readonlyMode & " value='" & kyc.DepositVolumeText & "'/> </div>")
-        html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Monthly Withdrawals:</label><input type='text' id='txtWithdrawNumber' name='txtWithdrawNumber' class='form-control' " & readonlyMode & " value='" & kyc.WithdrawNumberText & "'/> </div>")
-        html.Append("           <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Withdraw Volumne:</label><input type='text' id='txtWithdrawVolume' name='txtWithdrawVolume' class='form-control' " & readonlyMode & " value='" & kyc.WithdrawVolumeText & "'/> </div>")
+        html.Append("           <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Purpose of This Account:</label><input type='text' id='txtAccountPurpose' name='txtAccountPurpose' class='form-control' " & readonlyMode & " value='" & kyc.AccountPurposeText & "'/> </div>")
+        html.Append("           <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Monthly Deposits:</label><input type='text' id='txtDepositNumber' name='txtDepositNumber' class='form-control' " & readonlyMode & " value='" & kyc.DepositNumberText & "'/> </div>")
+        html.Append("           <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Deposit Volumne:</label><input type='text' id='txtDepositVolume' name='txtDepositVolume' class='form-control' " & readonlyMode & " value='" & kyc.DepositVolumeText & "'/> </div>")
+        html.Append("           <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Monthly Withdrawals:</label><input type='text' id='txtWithdrawNumber' name='txtWithdrawNumber' class='form-control' " & readonlyMode & " value='" & kyc.WithdrawNumberText & "'/> </div>")
+        html.Append("           <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Withdraw Volumne:</label><input type='text' id='txtWithdrawVolume' name='txtWithdrawVolume' class='form-control' " & readonlyMode & " value='" & kyc.WithdrawVolumeText & "'/> </div>")
         If kyc.BusinessAccountType > 0 Then
-            html.Append("       <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Legal Name:</label><input type='text' id='txtLegalName' name='txtLegalName' class='form-control' " & readonlyMode & " value='" & kyc.LegalName & "'/> </div>")
-            html.Append("       <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Company Type:</label><input type='text' id='txtCompanyType' name='txtCompanyType' class='form-control' " & readonlyMode & " value='" & kyc.CompanyTypeText & "'/> </div>")
-            html.Append("       <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Tax ID:</label><input type='text' id='txtTaxID' name='txtTaxID' class='form-control' " & readonlyMode & " value='" & kyc.TaxID & "'/> </div>")
-            html.Append("       <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Business Date:</label><input type='text' id='txtBusinessDate' name='txtBusinessDate' class='form-control' " & readonlyMode & " value='" & kyc.BusinessDate.ToShortDateString & "'/> </div>")
-            html.Append("       <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Public Company:</label><input type='text' id='txtPublicBusiness' name='txtPublicBusiness' class='form-control' " & readonlyMode & " value='" & kyc.PublicBusiness & "'/> </div>")
-            html.Append("       <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Website:</label><input type='text' id='txtWebsite' name='txtWebsite' class='form-control' " & readonlyMode & " value='" & kyc.Website & "'/> </div>")
-            html.Append("       <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Benefitiaries:</label><input type='text' id='txtOwner' name='txtOwner' class='form-control' " & readonlyMode & " value='" & Join(kyc.BeneficialOwners.ToArray, ",") & "'/> </div>")
-            html.Append("       <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Address</label><textarea name='txtAddressBus' cols='40' rows='4' class='form-control' " & readonlyMode & ">" & kyc.Address1 & LTrim(" " & kyc.Address2) & vbCrLf & kyc.City & ", " & kyc.State & " " & kyc.PostalCode & vbCrLf & kyc.CountryCode & "</textarea> </div>")
-            html.Append("       <div class='form-group tiny'> <Label Class='col-form-label muted t-6'>Operating Address:</label><input type='text' id='txtAddressOper' name='txtAddressOper' class='form-control' " & readonlyMode & " value='" & kyc.OperatingAddress & "'/> </div>")
+            html.Append("       <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Legal Name:</label><input type='text' id='txtLegalName' name='txtLegalName' class='form-control' " & readonlyMode & " value='" & kyc.LegalName & "'/> </div>")
+            html.Append("       <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Company Type:</label><input type='text' id='txtCompanyType' name='txtCompanyType' class='form-control' " & readonlyMode & " value='" & kyc.CompanyTypeText & "'/> </div>")
+            html.Append("       <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Tax ID:</label><input type='text' id='txtTaxID' name='txtTaxID' class='form-control' " & readonlyMode & " value='" & kyc.TaxID & "'/> </div>")
+            html.Append("       <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Business Date:</label><input type='text' id='txtBusinessDate' name='txtBusinessDate' class='form-control' " & readonlyMode & " value='" & kyc.BusinessDate.ToShortDateString & "'/> </div>")
+            html.Append("       <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Public Company:</label><input type='text' id='txtPublicBusiness' name='txtPublicBusiness' class='form-control' " & readonlyMode & " value='" & kyc.PublicBusiness & "'/> </div>")
+            html.Append("       <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Website:</label><input type='text' id='txtWebsite' name='txtWebsite' class='form-control' " & readonlyMode & " value='" & kyc.Website & "'/> </div>")
+            html.Append("       <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Benefitiaries:</label><input type='text' id='txtOwner' name='txtOwner' class='form-control' " & readonlyMode & " value='" & Join(kyc.BeneficialOwners.ToArray, ",") & "'/> </div>")
+            html.Append("       <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Address</label><textarea name='txtAddressBus' cols='40' rows='4' class='form-control' " & readonlyMode & ">" & kyc.Address1 & LTrim(" " & kyc.Address2) & vbCrLf & kyc.City & ", " & kyc.State & " " & kyc.PostalCode & vbCrLf & kyc.CountryCode & "</textarea> </div>")
+            html.Append("       <div class='fg mb-3 tiny'> <Label Class='col-form-label muted t-6'>Operating Address:</label><input type='text' id='txtAddressOper' name='txtAddressOper' class='form-control' " & readonlyMode & " value='" & kyc.OperatingAddress & "'/> </div>")
         End If
         html.Append("           </div>") 'end dcolumns-count2
         html.Append("       </div>") 'end kyc_catbox
@@ -795,7 +795,7 @@ Public Class siteKyc
         html.Append("       <div class='dcolumns-count3 tcolumns-count2'>")
         For Each R As DataRow In SessionBasket.MonitorRules.Rows
             html.Append("       <div>")
-            html.Append("           <div class='modCheckBox small s l'><input type='checkbox' id='rulesChk" & R("id") & "' name='rulesChk" & R("id") & "' data-id='" & customerID & "' data-rid='" & R("id") & "' onchange='kycRules(" & customerID & ",this, """ & R("id") & """)' value='1'" & If(kyc.WhiteListRules.Exists(Function(x) x.ID = R("id")), "", " checked") & "/><label for='rulesChk" & R("id") & "'>" & R("name") & "</label></div>")
+            html.Append("           <div class='modCheckBox small s l'><input type='checkbox' id='rulesChk" & R("id") & "' name='rulesChk" & R("id") & "' data-id='" & customerID & "' data-rid='" & R("id") & "' onchange='kycRules(" & customerID & ",this, """ & R("id") & """)' value='1'" & If(kyc.WhiteListRules.Exists(Function(x) x.ID = R("id")), "", " checked") & "/><label class='form-label' for='rulesChk" & R("id") & "'>" & R("name") & "</label></div>")
             html.Append("       </div>")
         Next
         html.Append("       </div>") 'end dcolumns-count2
@@ -831,25 +831,25 @@ Public Class siteKyc
         html.Append("<div class='kyc_d_t_s mb-3 fl cb w100'>
 	                    <div class='row med'>
 		                    <div class='col col-12 col-md-3 mb-3 dmb0'>
-				                    <label for='exampleInputEmail1' class='muted t-6'>Flagged:</label>
-				                    <select id='cboFlagged' name='cboFlagged' class='form-control'>
+				                    <label for='exampleInputEmail1' class='muted t-6 form-label'>Flagged:</label>
+				                    <select id='cboFlagged' name='cboFlagged' class='form-select'>
 					                    <option value='1' selected>Any</option>
 					                    <option value='2'>Flagged</option>
 					                    <option value='3'>Not Flagged</option>
 				                    </select>
 		                    </div>
 		                    <div class='col col-6 col-md-3 col-lg-2 mb-3 dmb0'>
-				                    <label for='exampleInputEmail1' class='muted t-6'>From:</label>
+				                    <label for='exampleInputEmail1' class='muted t-6 form-label'>From:</label>
 				                    <input id='txtFrom' name='txtFrom' class='tinydatepicker-init form-control' autocomplete='off'/>
 		                    </div>
 		                    <div class='col col-6 col-md-3 col-lg-2 mb-3 dmb0'>
-				                    <label for='exampleInputEmail1' class='muted t-6'>To:</label>
+				                    <label for='exampleInputEmail1' class='muted t-6 form-label'>To:</label>
 				                    <input id='txtTo' name='txtTo' class='tinydatepicker-init form-control' autocomplete='off'/>
 		                    </div>
 		                    <div class='col col-12 col-md-12 col-lg-2'>
 			                    <div class='w100'>
-				                    <label for='' class='dn ddb'>&nbsp;</label>
-				                    <button type='button' value='Search' onclick='kycDetailsTransSearch(""" & customerID & """)' class='btn btn-primary btn-block mdt tdt mround tround mbtn-lg tbtn-lg'>Search</button>
+				                    <label for='' class='dn ddb form-label'>&nbsp;</label>
+				                    <div class='d-grid gap-2'><button type='button' value='Search' onclick='kycDetailsTransSearch(""" & customerID & """)' class='btn btn-primary mdt tdt mround tround mbtn-lg tbtn-lg'>Search</button></div>
 			                    </div>
 		                    </div>
 	                    </div>
@@ -869,12 +869,12 @@ Public Class siteKyc
         html.Append("       <div class='kycDelReject_r_w columns-count2'>")
         For Each R In SessionBasket.KYCRejectReasons.Rows
             i += 1
-            html.Append("       <div class='custom-checkbox mb-2'><input type='checkbox' onchange='kycTrackRR()' id='rejectChk" & i & "' name='chkReject' " & If(Common.ConvertBoolean(R("lockAccount")), "data-block", "") & " value='" & R("id") & "'/><label for='rejectChk" & R("id") & "'>" & R("name") & "</label></div>")
+            html.Append("       <div class='custom-checkbox mb-2'><input type='checkbox' onchange='kycTrackRR()' id='rejectChk" & i & "' name='chkReject' " & If(Common.ConvertBoolean(R("lockAccount")), "data-block", "") & " value='" & R("id") & "'/><label class='form-label' for='rejectChk" & R("id") & "'>" & R("name") & "</label></div>")
         Next
         html.Append("       </div>") 'end kycDelReject_r_w
         html.Append("       <div class='kycDetailReject_actb AlignCenter mt-4 mb-3'>")
         html.Append("           <a href='javascript:void(0)' onclick='kycReject(" & customerID & "," & kyc.ID & ")' class='btn btn-danger btn-wide btn-lg round'>Reject</a>")
-        html.Append("           <div class='custom-checkbox mt-3'><input type='checkbox' id='blockAccount' name='blockAccount'/><label for='blockAccount'>Block Account</label></div>")
+        html.Append("           <div class='custom-checkbox mt-3'><input type='checkbox' id='blockAccount' name='blockAccount'/><label class='form-label' for='blockAccount'>Block Account</label></div>")
         html.Append("       </div>")
         html.Append("   </div>") 'end kycDetailReject_inr
         html.Append("</div>") 'end kycDetailReject_w
@@ -975,8 +975,8 @@ Public Class siteKyc
         Dim html As New StringBuilder
 
         html.Append("<h2 Class='mSleek_title'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Tier Limit Increase Request") & "</h2>
-            <div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Desired Limit") & ":</label><div class='col-sm-9'><input type='text' id='txtLimit' name='txtLimit' class='form-control' value=''/></div></div>
-            <div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Reason for increase") & ":</label><div class='col-sm-9'><input type='text' id='txtReason' name='txtReason' class='form-control' value=''/></div></div>
+            <div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Desired Limit") & ":</label><div class='col-sm-9'><input type='text' id='txtLimit' name='txtLimit' class='form-control' value=''/></div></div>
+            <div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Reason for increase") & ":</label><div class='col-sm-9'><input type='text' id='txtReason' name='txtReason' class='form-control' value=''/></div></div>
         ")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

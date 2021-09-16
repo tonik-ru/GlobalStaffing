@@ -1315,7 +1315,7 @@ Public Class siteTransfer
                 Next
                 html.Append("</div>")
                 html.Append("</div>")
-                html.Append("<select id='availNetworks' name='availNetworks' class='form-control d-none' onchange='tc(""paybill"", ""update"");'>" & options & "</select>")
+                html.Append("<select id='availNetworks' name='availNetworks' class='form-select d-none' onchange='tc(""paybill"", ""update"");'>" & options & "</select>")
                 html.Append("</div>")
                 output.Add("networkHTML", html.ToString)
             End If
@@ -1481,7 +1481,7 @@ Public Class siteTransfer
                 </div>
                 
                 <div class='d-flex flex-vm gc_anonymdd mt-4_5 mb-5'>
-                    <Label Class='dt w100 text-left muted'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Speed") & ":
+                    <Label Class='dt w100 text-left muted form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Speed") & ":
                         <a href ='javascript:void(0)' class='gridEdit-infoBtn' data-tooltip='" & LabelMgr.GetText(LabelMgr.eType.Help, "Transfer Speed") & "' data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/ui/src/content/icons/icons.svg#icon-help-circled'></use></svg></a>
                     </label>
                     <div id ='sliderSpeed' class='dt cb'></div>
@@ -1595,7 +1595,7 @@ Public Class siteTransfer
             html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
             html.Append(fromOpt2)
             html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-            html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='tc(""fromaccount"", ""switch"")'>" & fromOpt & "</select>")
+            html.Append("<select id='cboFrom' name='cboFrom' class='form-select d-none' onchange='tc(""fromaccount"", ""switch"")'>" & fromOpt & "</select>")
 
 
             html.Append(If(Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw, "",
@@ -1712,16 +1712,16 @@ Public Class siteTransfer
             html.Append("   <div class='transfers_summary p-r dt borderRadius w100'>")
             html.Append("       <span class='p-a transfers_info'>" & LabelMgr.GetText(LabelMgr.eType.Help, "estimateFeeInfo") & "</span>")
             html.Append("       <div class='transfers_send_est w50 fl cl text-center'>")
-            html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
-            html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount") & "</label>")
+            html.Append("           <label class='db form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Your Account") & "</label>")
+            html.Append("           <label class='db small form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Estimated Amount") & "</label>")
             html.Append("           <span class='transfers_send_est_fiat db'>0.00</span>")
             html.Append("           <span class='transfers_send_est_coin db' style='display:none;'>0.00</span>")
             html.Append("           <span class='transfers_send_fee' style='display:none;'>--</span>")
             html.Append("       </div>") 'end transfers_send_est
             html.Append("       <span class='transfers_divide p-a'></span>")
             html.Append("       <div class='transfers_receive_est w50 fr cr text-center'>")
-            html.Append("           <label class='db'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</label>")
-            html.Append("           <label class='db small'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Receiving Amount") & "</label>")
+            html.Append("           <label class='db form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Recipient") & "</label>")
+            html.Append("           <label class='db small form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Receiving Amount") & "</label>")
             html.Append("           <span class='transfers_receive_est_fiat db'>0.00</span>")
             html.Append("           <span class='transfers_receive_est_coin db' style='display:none;'>0.00</span>")
             html.Append("           <span class='transfers_receive_fee' style='display:none;'>--</span>")

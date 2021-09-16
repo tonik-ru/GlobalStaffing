@@ -20,8 +20,8 @@ Public Class siteSchedule
         Dim stopDate As String = If(R("endDate").ToString <> "", CDate(R("endDate").ToString).ToShortDateString, "")
 
 
-        'html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Start Date") & ":</label><div class='col-sm-9'><input type='text' id='txtStartDate' name='txtStartDate' class='dlhistfld form-control' value='" & CDate(R("startDate")).ToShortDateString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Stop Date") & ":</label><div class='col-sm-9'><input type='text' id='txtStopDate' name='txtStopDate' class='dlhistfld form-control' placeholder='none' value='" & stopDate & "'/></div></div>")
+        'html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Start Date") & ":</label><div class='col-sm-9'><input type='text' id='txtStartDate' name='txtStartDate' class='dlhistfld form-control' value='" & CDate(R("startDate")).ToShortDateString & "'/></div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Stop Date") & ":</label><div class='col-sm-9'><input type='text' id='txtStopDate' name='txtStopDate' class='dlhistfld form-control' placeholder='none' value='" & stopDate & "'/></div></div>")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")

@@ -4,6 +4,9 @@ body { overflow-x: hidden; overflow-y: auto; font-family: 'Open Sans', sans-seri
 body > form {height:100%; overflow:visible !important; min-height:100vh;}
 body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 
+/* basic elements */
+a {text-decoration: none;}
+
 /* visibility */
 
 .db { display: block; }
@@ -514,7 +517,7 @@ html.no-touch .btn.white.wire:hover { background: white; border-color: white; co
 
 .btn-menubg { background: var(--menu-button-bg); color: var(--text-color); }
 
-.form-control { border-color: var(--border-color); }
+.form-control, .form-select { border-color: var(--border-color); }
 
 input.s__2, input.form-control.s__2 { padding: 10px 20px 10px 20px; height: 50px; font-size: 14px; font-weight: 600; width: auto; line-height: 16px; box-shadow: 0 8px 12px -8px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: black; }
 input.s__2.tiny, input.form-control.s__2.tiny { padding: 6px 10px; height: 38px; font-size: 14px; font-weight: 600; width: auto; line-height: 16px; box-shadow: 0 8px 10px -9px rgba(11,41,75,0.12); border: 1px solid #e8e8e8; color: black; }
@@ -534,13 +537,13 @@ input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px
 .row.med > .col, .row.med > div[class*='col'] { padding-left: 6px; padding-right: 6px; }
 .row.med > .row { margin-left: -12px; margin-right: -12px; }
 
-.form-control.error, input.error, select.error, textarea.error, .gsContextMenu[data-dropdown].error > span, .custom-checkbox.error { border: 2px solid var(--color-danger) !important; }
-.form-control.small-text { font-size:13px;}
+.form-control.error, .form-select.error, input.error, select.error, textarea.error, .gsContextMenu[data-dropdown].error > span, .custom-checkbox.error { border: 2px solid var(--color-danger) !important; }
+.form-control.small-text, .form-select.small-text { font-size:13px;}
 
-/*.form-group:last-of-type { margin-bottom:0;}*/
-.form-group:last-of-type + .btn { margin-top: 1rem; }
-.form-group.tiny > label { font-size: 80%; line-height: 1.2; }
-.form-group.tiny > .form-control { height: 30px; font-size: .9em; line-height: 21px; }
+/*.fg:last-of-type { margin-bottom:0;}*/
+.fg:last-of-type + .btn { margin-top: 1rem; }
+.fg.tiny > label { font-size: 80%; line-height: 1.2; }
+.fg.tiny > .form-control, .fg.tiny > .form-select { height: 30px; font-size: .9em; line-height: 21px; }
 
 option.dataUnusable { color: #a7a7a7; font-style: italic; }
 
@@ -800,8 +803,8 @@ table.modv3 tbody th a, table.modv3 tbody td a { color: #6a7286; }
 
 /* ADD BANK ON APP SCREEN */
 .profileAddBankFormInr h4 { font-size: 15px; line-height: 15px; font-weight: 600; margin: 10px 0 15px; }
-.profileAddBankFormInr .form-group { margin-bottom:5px !important;}
-.profileAddBankFormInr .form-control { height: 33px; padding: 2px 5px; font-size: 13px; line-height: 13px; }
+.profileAddBankFormInr .fg { margin-bottom:5px !important;}
+.profileAddBankFormInr .form-control, .profileAddBankFormInr .form-select { height: 33px; padding: 2px 5px; font-size: 13px; line-height: 13px; }
 .profileAddBankFormInr .col-form-label { font-size: 12px; line-height: 19px; }
 
 .gCrdsViewLnk {padding:5px; margin-left:5px; color:#667c9c;}
@@ -908,9 +911,9 @@ a.hamTgl { width: 49px; height: 49px; padding: 0; position: relative; z-index: 2
 .customTable .ct_row:nth-child(2n) { background: whitesmoke; }
 .customTable .ct_col { display: table-cell; padding: 8px 5px; vertical-align: middle; }
 .customTable .ct_col input, .customTable .ct_col select { display: block; width: 100%; max-width: 100%; min-width: 100px; }
-.customTable .ct_col .form-control:not([type="checkbox"]):disabled, .customTable .ct_col .form-control:not([type="checkbox"])[readonly] { background: none; border: none; padding: 0; -moz-appearance: none; -webkit-appearance: none; appearance: none; }
+.customTable .ct_col .form-control:not([type="checkbox"]):disabled, .customTable .ct_col .form-control:not([type="checkbox"])[readonly], .customTable .ct_col .form-select:not([type="checkbox"]):disabled, .customTable .ct_col .form-select:not([type="checkbox"])[readonly] { background: none; border: none; padding: 0; -moz-appearance: none; -webkit-appearance: none; appearance: none; }
 .customTable .ct_col svg { width: 20px; height: 20px; fill: #247cd0; }
-.customTable .ct_col .form-control[readonly]:focus { box-shadow: none !important; }
+.customTable .ct_col .form-control[readonly]:focus,.customTable .ct_col .form-select[readonly]:focus { box-shadow: none !important; }
 .customTable .ct_col .form-control[type="checkbox"], .customTable .ct_col input[type="checkbox"] { width: auto; height: auto; margin: 12px auto; min-width: 10px; display: table; }
 
 table.cell-valignMiddle tr td { vertical-align: middle; }
@@ -1103,7 +1106,7 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 /* recipients */
 .recSearchWrp { padding: 0 20px 20px 20px; position: relative; }
 .recSearchWrp.partofTblStyl { background: #fbfbfb; padding: 20px 20px; border-bottom: 1px solid #e6e6e6; border-top: 1px solid #e6e6e6; }
-.recSearchWrp > span { position: absolute; top: 12px; left: 20px; width: 16px; height: 16px; display: block; }
+.recSearchWrp > span { margin-left:11px; position: absolute; top: 12px; width: 16px; height: 16px; display: block; }
 .recSearchWrp.p0 > span { left:12px;}
 .recSearchWrp.small-text > span { top:10px; }
 .recSearchWrp.partofTblStyl > span { top: 31px; }
@@ -1222,7 +1225,7 @@ table.exchTbl tr > td:first-child { font-weight: 600; padding-right: 10px; width
 /* s__2 style*/
 .mod_input_w_dd.s__2, .gsContextMenu[data-dropdown].s__2 > span { box-shadow: 0 8px 14px -7px rgba(11,41,75,0.16); width: 13px; border: 1px solid #e8e8e8; width: 100%; border-radius: 5px;}
 .mod_input_w_dd.s__2 .gsContextMenu { height: 53px; width: auto; min-width: auto; border-radius: 0; }
-.mod_input_w_dd.s__2 .form-control { padding: 13px; height: 50px; font-size: 17px; line-height: 16px; border: none; color: black; border-radius: 3px; }
+.mod_input_w_dd.s__2 .form-control, .mod_input_w_dd.s__2 .form-select { padding: 13px; height: 50px; font-size: 17px; line-height: 16px; border: none; color: black; border-radius: 3px; }
 .mod_input_w_dd.s__2 .gsContextMenu[data-dropdown] > span { height: 53px; font-size: 14px; line-height: 23px; padding: 13px 30px 13px 15px; font-weight: 600; border: none; border-top-left-radius: 3px; border-bottom-left-radius: 3px; display: flex; flex: 1; -webkit-flex: 1; flex-direction: column; -webkit-flex-direction: column; justify-content: center; -webkit-justify-content: center; align-content: flex-start; -webkit-align-content: flex-start; align-items: flex-start; -webkit-align-items: flex-start; }
 .mod_input_w_dd.s__2.nodd input.form-control { padding-left: 20px; padding-right: 20px; }
 
@@ -1318,7 +1321,6 @@ html.no-touch table.Institution tr:hover { background: #f9f9f9; }
 
 .recSearchWrp.gCards {margin:0; padding:0 0 30px 0;}
 .mod_toolbar .recSearchWrp.gCards {padding:0;}
-.recSearchWrp.gCards > span { left: 12px; }
 
 .divCards .gcBox { background: white; margin-bottom:30px; border-color: white; box-shadow: 0 10px 18px -9px rgba(16, 27, 53, 0.15); min-height:130px; cursor:pointer; transition:all 0.2s ease;}
 html.no-touch .divCards .gcBox:hover, .divCards .gcBox.active { box-shadow: 0 12px 18px -6px rgba(16, 27, 53, 0.20); }
@@ -1368,7 +1370,7 @@ html.no-touch .usrGC_code .btn:hover { background: white; }
 
 .gc_anonymdd { max-width:300px; margin:25px auto 0; text-align:left;}
 .gc_anonymdd label { margin: 8px 0; font-size: 12px; line-height: 12px; width:100%; }
-.gc_anonymdd select.form-control { width: 180px; min-width:180px; padding: 3px 5px; height: 31px; font-size: 14px;  margin-left:10px;}
+.gc_anonymdd select.form-select { width: 180px; min-width:180px; padding: 3px 5px; height: 31px; font-size: 14px;  margin-left:10px;}
 
 
 /* DASHBOARD */
@@ -1797,8 +1799,8 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .mpr { position: relative; }
     .mpf { position: fixed; }
 
-    .form-control { height: 42px; padding: 0.5rem 0.75rem; font-size: 0.9rem; }
-    .form-control.small-text { height: 36px; }
+    .form-control, .form-select { height: 42px; padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+    .form-control.small-text, .form-select.small-text { height: 36px; }
 
     .btn { height: 42px; line-height: 1.88; }
     .btn-xxxs, .btn.btn-xxs, .btn-xs, .btn-sm, .btn-lg, .mbtn-xxxs, .mbtn-xxs, .mbtn-xxs, .mbtn-xs, .mbtn-lg, .tbtn-lg { height: auto; }
@@ -1968,7 +1970,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
 
     /* GIFT CARDS */
     .gcCardInfo, .gc-popenter { padding-left: 20px; padding-right: 20px; }
-    .gc_anonymdd select.form-control { margin:0 auto;}
+    .gc_anonymdd select.form-select { margin:0 auto;}
 
     .gc_anonymdd { flex-direction: column; }
     .gc_anonymdd label { text-align: center !important; margin-bottom: 5px; }
@@ -2036,8 +2038,8 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     /* .main_hdr { color: White; background: var(--header-bg-primary); } */
     .main_nav_wrp { background: var(--header-bg-secondary); }
 
-    .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary, .OverlayBoxWrapper .form-group.row .btn-default { font-size: 13px; height: 36px; line-height: 21px; }
-    .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #DCE1E8; }
+    .OverlayBoxWrapper.gridEdit .fg.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary, .OverlayBoxWrapper .fg.row .btn-default { font-size: 13px; height: 36px; line-height: 21px; }
+    .OverlayBoxWrapper.gridEdit .fg.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #DCE1E8; }
 
     .gsContextMenu:after {background: url("/ui/src/content/icons/close.svg") center center no-repeat; background-size:12px 12px;}
 
@@ -2136,7 +2138,6 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .divError.floating > .alert { top: 57px;  word-break: normal;}
 
    /* header */
-   body.rd-m.mobile header.main_hdr.light {  }
    body.rd-m.mobile header.main_hdr.light .hamTgl > span { background:var(--text-color);}
    body.rd-m.mobile .hdr_title { float: left; clear: both; display: block; padding: 20px; text-align: center; width: 100%; }
    body.rd-m.mobile .hdr_title span { color: var(--text-color); font-weight:600; font-size:15px; line-height:15px; }

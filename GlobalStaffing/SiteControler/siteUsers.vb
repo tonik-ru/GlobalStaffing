@@ -25,17 +25,17 @@ Public Class siteUsers
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + errors + "<button type='button' class='btn-close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Email Address") & ":</label><div class='col-sm-8'><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & R("emailAddress").ToString & "' autocomplete='new' onkeyup='gsContextMenu(this, event)' onpaste='gsContextMenu(this, event)' data-search='true' data-fetch='usersLookup()' data-update-sec='usersLookupApply()' data-selectclose='true'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "First Name") & ":</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & R("fname").ToString & "' autocomplete='new'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Name") & ":</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & R("lname").ToString & "' autocomplete='new'/></div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Email Address") & ":</label><div class='col-sm-8'><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & R("emailAddress").ToString & "' autocomplete='new' onkeyup='gsContextMenu(this, event)' onpaste='gsContextMenu(this, event)' data-search='true' data-fetch='usersLookup()' data-update-sec='usersLookupApply()' data-selectclose='true'/></div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "First Name") & ":</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & R("fname").ToString & "' autocomplete='new'/></div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Last Name") & ":</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & R("lname").ToString & "' autocomplete='new'/></div></div>")
         If newRow = False Then
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Username") & ":</label><div class='col-sm-8'><input type='text' id='txtUsername' name='txtUsername' class='form-control' " & readonlyMode & " value='" & R("username").ToString & "'/></div></div>")
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Username") & ":</label><div class='col-sm-8'><input type='text' id='txtUsername' name='txtUsername' class='form-control' " & readonlyMode & " value='" & R("username").ToString & "'/></div></div>")
         Else
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Invite Expires After") & ":</label><div class='col-sm-8'>
-                                <select id='cboExpire' name='cboExpire' class='form-control'>
+            html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Invite Expires After") & ":</label><div class='col-sm-8'>
+                                <select id='cboExpire' name='cboExpire' class='form-select'>
                                     <option value='15'>15 " & LabelMgr.GetText(LabelMgr.eType.Label, "min") & "</option>
                                     <option value='30'>30 " & LabelMgr.GetText(LabelMgr.eType.Label, "min") & "</option>
                                     <option value='60'>1 " & LabelMgr.GetText(LabelMgr.eType.Label, "hr") & "</option>
@@ -46,13 +46,13 @@ Public Class siteUsers
                                 </select></div></div>")
         End If
         html.Append("<hr/>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Transfers") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowTransfer' name='chkAllowTransfer' value='1' " & If(Common.ConvertBoolean(R("allowTransfer")), " checked='checked' ", "") & " /><label for='chkAllowTransfer'></label></div></div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Profiles") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowProfiles' name='chkAllowProfiles' value='1' " & If(Common.ConvertBoolean(R("allowProfiles")), " checked='checked' ", "") & " /><label for='chkAllowProfiles'></label></div></div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Recipients") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowRecipient' name='chkAllowRecipient' value='1' " & If(Common.ConvertBoolean(R("allowRecipient")), " checked='checked' ", "") & " /><label for='chkAllowRecipient'></label></div></div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Transactions") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowInvoices' name='chkAllowInvoices' value='1' " & If(Common.ConvertBoolean(R("allowInvoices")), " checked='checked' ", "") & " /><label for='chkAllowInvoices'></label></div></div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Users") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowUsers' name='chkAllowUsers' value='1' " & If(Common.ConvertBoolean(R("allowUsers")), " checked='checked' ", "") & " /><label for='chkAllowUsers'></label></div></div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Deposits") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowDepositSchedule' name='chkAllowDepositSchedule' value='1' " & If(Common.ConvertBoolean(R("allowDepositSchedule")), " checked='checked' ", "") & " /><label for='chkAllowDepositSchedule'></label></div></div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Internal") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowInternal' name='chkAllowInternal' value='1' " & If(Common.ConvertBoolean(R("allowInternalInvoices")), " checked='checked' ", "") & " /><label for='chkAllowInternal'></label></div></div></div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Transfers") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowTransfer' name='chkAllowTransfer' value='1' " & If(Common.ConvertBoolean(R("allowTransfer")), " checked='checked' ", "") & " /><label class='form-label' for='chkAllowTransfer'></label></div></div></div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Profiles") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowProfiles' name='chkAllowProfiles' value='1' " & If(Common.ConvertBoolean(R("allowProfiles")), " checked='checked' ", "") & " /><label class='form-label' for='chkAllowProfiles'></label></div></div></div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Recipients") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowRecipient' name='chkAllowRecipient' value='1' " & If(Common.ConvertBoolean(R("allowRecipient")), " checked='checked' ", "") & " /><label class='form-label' for='chkAllowRecipient'></label></div></div></div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Transactions") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowInvoices' name='chkAllowInvoices' value='1' " & If(Common.ConvertBoolean(R("allowInvoices")), " checked='checked' ", "") & " /><label class='form-label' for='chkAllowInvoices'></label></div></div></div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Users") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowUsers' name='chkAllowUsers' value='1' " & If(Common.ConvertBoolean(R("allowUsers")), " checked='checked' ", "") & " /><label class='form-label' for='chkAllowUsers'></label></div></div></div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Deposits") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowDepositSchedule' name='chkAllowDepositSchedule' value='1' " & If(Common.ConvertBoolean(R("allowDepositSchedule")), " checked='checked' ", "") & " /><label class='form-label' for='chkAllowDepositSchedule'></label></div></div></div></div>")
+        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Allow Internal") & ":</label><div class='col-sm-8'><div class='form-check'><div class='modCheckBox'><input type='checkbox' id='chkAllowInternal' name='chkAllowInternal' value='1' " & If(Common.ConvertBoolean(R("allowInternalInvoices")), " checked='checked' ", "") & " /><label class='form-label' for='chkAllowInternal'></label></div></div></div></div>")
 
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -531,7 +531,7 @@ Public Class siteUsers
 
         Return If(IncludeLI, "<li data-id='" & C.ID & "' " & If(CInt(PopupView) <> 0, "class='gs_cm_item '", "") & ">", "") &
                 "<input id='optCompnay" & C.ID & "' name='optCompany' type='radio' value='" & C.ID & "'>
-                <label for='optCompnay" & C.ID & "'>
+                <label class='form-label' for='optCompnay" & C.ID & "'>
                 " & text & "
                 </label>
                 " & If(IncludeLI, "</li>", "")
@@ -1202,81 +1202,81 @@ Public Class siteUsers
 
 
         html.Append("
-            <div Class='form-group row'>
+            <div Class='fg mb-3 row'>
                 <Label Class='col-sm-12 col-md-3 col-form-label' for='txtCC'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Credit Card") & ":</label>
                 <div Class='col-sm-12 col-md-9'>
                     <input Type='text' ID='txtCC' name='txtCC' placeholder='" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Card Number") & "' Class='form-control req' />
                 </div>
             </div>
-            <div Class='form-group row'>
+            <div Class='fg mb-3 row'>
                 <Label Class='col-sm-3 col-form-label' for='cboCCMonth'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Expiration Date") & ":</label>
                 <div Class='col-sm-12 col-md-9'>
-                    <select ID='cboCCMonth' name='cboCCMonth' Class='form-control fl cn w49 req'><option value=''>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Month") & "</option>" & monthHTML.ToString & "</select>
-                    <select ID='cboCCYear' name='cboCCYear' Class='form-control fl cn w49 req'><option value=''>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Year") & "</option>" & yearHTML.ToString & "</select>
+                    <select ID='cboCCMonth' name='cboCCMonth' Class='form-select fl cn w49 req'><option value=''>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Month") & "</option>" & monthHTML.ToString & "</select>
+                    <select ID='cboCCYear' name='cboCCYear' Class='form-select fl cn w49 req'><option value=''>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Year") & "</option>" & yearHTML.ToString & "</select>
                 </div>
             </div>
-            <div Class='form-group row'>
+            <div Class='fg mb-3 row'>
                 <Label Class='col-sm-3 col-form-label' for='txtCVV'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "CVV") & ":</label>
                 <div Class='col-sm-12 col-md-9'>
                     <input type='text' ID='txtCVV' name='txtCVV' placeholder='" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "CVV") & "' Class='form-control req' />
                 </div>
             </div>
 
-            <div Class='form-group row rowSeparatorTitle'><span>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cardholder Information") & "</span></div>
+            <div Class='fg mb-3 row rowSeparatorTitle'><span>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Cardholder Information") & "</span></div>
 
-            <div Class='form-group row'>
+            <div Class='fg mb-3 row'>
                 <Label Class='col-sm-3 col-form-label' for='cboCountry'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Country") & ":</label>
                 <div Class='col-sm-9'>
-                    <select ID='cboCountry' name='cboCountry' Class='form-control select2-country cboCountry req' onchange='getStates()'>" & countryHTML.ToString & "</select>
+                    <select ID='cboCountry' name='cboCountry' Class='form-select select2-country cboCountry req' onchange='getStates()'>" & countryHTML.ToString & "</select>
                 </div>
             </div>
-            <div Class='form-group row'>
+            <div Class='fg mb-3 row'>
                 <Label Class='col-sm-3 col-form-label' for='txtFirst'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "First Name") & ":</label>
                 <div Class='col-sm-9'>
                     <input type='text' ID='txtFirst' name='txtFirst' Class='form-control req' />
                 </div>
             </div>
-            <div Class='form-group row'>
+            <div Class='fg mb-3 row'>
                 <Label Class='col-sm-3 col-form-label' for='txtLast'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Last Name") & ":</label>
                 <div Class='col-sm-9'>
                     <input type='text' ID='txtLast' name='txtLast' Class='form-control req' />
                 </div>
             </div>
-            <div Class='form-group row'>
+            <div Class='fg mb-3 row'>
                 <Label Class='col-sm-3 col-form-label' for='txtAddress1'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 1") & ":</label>
                 <div Class='col-sm-9'>
                     <input type='text' id='txtAddress1' name='txtAddress1' Class='form-control req' />
                 </div>
             </div>
-            <div Class='form-group row'>
+            <div Class='fg mb-3 row'>
                 <Label Class='col-sm-3 col-form-label' for='txtAddress2'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 2") & ":</label>
                 <div Class='col-sm-9'>
                     <input type='text' id='txtAddress2' name='txtAddress2' Class='form-control' />
                 </div>
             </div>
-            <div Class='form-group row'>
+            <div Class='fg mb-3 row'>
                 <Label Class='col-sm-3 col-form-label' for='txtCity'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "City") & ":</label>
                 <div Class='col-sm-9'>
                     <input type='text' id='txtCity' name='txtCity' Class='form-control req' />
                 </div>
             </div>
-            <div Class='form-group row' id='divGatewayState' runat='server'>
+            <div Class='fg mb-3 row' id='divGatewayState' runat='server'>
                 <Label Class='col-sm-3 col-form-label' for='cboState'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "State") & ":</label>
                 <div Class='col-sm-9'>
-                    <Select ID='cboState' name='cboState' Class='form-control req cboState' onchange='selStateUSC(this, 'hGatewayState')'></Select>
+                    <Select ID='cboState' name='cboState' Class='form-select req cboState' onchange='selStateUSC(this, 'hGatewayState')'></Select>
                 </div>
             </div>
-            <div Class='form-group row'>
+            <div Class='fg mb-3 row'>
                 <Label Class='col-sm-3 col-form-label' for='txtPostalCode'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Postal Code") & ":</label>
                 <div Class='col-sm-9'>
                     <input type='text' id='txtPostalCode' name='txtPostalCode' Class='form-control req' ClientIDMode='Static'/>
                 </div>
             </div>
-            <div Class='form-group row'>
+            <div Class='fg mb-3 row'>
                 <Label Class='col-sm-3 col-form-label' for='txtNewMobile'>" & LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Phone") & ":</label>
                 <div Class='col-sm-9'>
                     <div Class='input-group mb-3 phoneVerify'>
-                        <select id='cboPhone' name='cboPhone' Class='form-control select2-phonecode' onchange='phoneCodeInsert(this)' >" & phoneCountryHTML.ToString & "</select>
+                        <select id='cboPhone' name='cboPhone' Class='form-select select2-phonecode' onchange='phoneCodeInsert(this)' >" & phoneCountryHTML.ToString & "</select>
                         <input type='text' ID='txtPhone' name='txtPhone' Class='form-control req' onkeydown='phInput(this)'></asp:TextBox>
                     </div>
                 </div>

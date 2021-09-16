@@ -1296,7 +1296,7 @@ Public Class siteTransactions
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & amount & " " & ev.Coin.CoinCode & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell nowrap""><a target='_blank' href='https://etherscan.io/address/" & ev.To & "'>" & Left(ev.To, 4) & "..." & Right(ev.To, 4) & "</a></td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell nowrap""><a target='_blank' href='https://etherscan.io/tx/" & ev.TxID & "'>" & Left(ev.TxID, 4) & "..." & Right(ev.TxID, 4) & "</a></td>" &
-                        "                <td Class=""text-center d-none d-lg-table-cell nowrap""><input type='hidden' name='hMapping" & counter & "' id='hMapping" & counter & "' value='" & ev.TxID & "~" & amount & "~" & ev.From & "~" & ev.BlockDate & "'/><select name='cboMapping" & counter & "' id='cboMapping" & counter & "' class='form-control'>" & profiles & "</select></td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell nowrap""><input type='hidden' name='hMapping" & counter & "' id='hMapping" & counter & "' value='" & ev.TxID & "~" & amount & "~" & ev.From & "~" & ev.BlockDate & "'/><select name='cboMapping" & counter & "' id='cboMapping" & counter & "' class='form-select'>" & profiles & "</select></td>" &
                         "           </tr>")
                     End If
                 End If

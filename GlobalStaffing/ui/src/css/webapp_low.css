@@ -122,9 +122,9 @@ html.no-touch .s2fa_foot a.btn-danger:hover, .s2fa_foot a.btn-danger:not(:disabl
 /* ALL TYPES OF TRANSFERS POPUPS */
 .transfers_ob .mod_input_w_dd.s__2, .transfers_ob .gsContextMenu.s__2 { max-width: 100%; margin: 0 auto; flex: 1 1 auto; }
 .transfers_ob .gsContextMenu.s__2[data-dropdown] > span { height: 55px; display: flex; flex: 1; -webkit-flex: 1; flex-direction: column; -webkit-flex-direction: column; justify-content: center; -webkit-justify-content: center; align-content: flex-start; -webkit-align-content: flex-start; align-items: flex-start; -webkit-align-items: flex-start; }
-.transfers_ob .mod_input_w_dd.s__2 .form-control { text-align: left; font-weight: 600; height: 53px; padding-left:20px; padding-right:20px; }
-.transfers_ob .mod_input_w_dd.s__2 .form-control::placeholder { font-weight:400; }
-.transfers_ob .mod_input_w_dd.s__2.nodd input.form-control { padding-left: 20px; }
+.transfers_ob .mod_input_w_dd.s__2 .form-control, .transfers_ob .mod_input_w_dd.s__2 .form-select { text-align: left; font-weight: 600; height: 53px; padding-left:20px; padding-right:20px; }
+.transfers_ob .mod_input_w_dd.s__2 .form-control::placeholder, .transfers_ob .mod_input_w_dd.s__2 .form-select::placeholder { font-weight:400; }
+.transfers_ob .mod_input_w_dd.s__2.nodd input.form-control, .transfers_ob .mod_input_w_dd.s__2.nodd input.form-select { padding-left: 20px; }
 .transfers_ob .mod_input_w_dd.s__2.wide { max-width: 100%; }
 .mod_input_w_dd.s__2.transfers_amount_box .gsContextMenu:first-of-type { width:120px; min-width:120px;}
 body.mobileSleek .editModuleBody .trans_speed { height: 40px; margin-top: 0; }
@@ -279,7 +279,7 @@ html.no-touch .newAccTypeBox a:hover { border-color: var(--dropdown-option-selec
 .gc-popenter > input, .editModuleBody .gc-popenter > span > input.form-control { width: 100%; }
 .gc-popenter > input::placeholder, .editModuleBody .gc-popenter > input.form-control::placeholder { font-weight: 400; }
 .OverlayBox .noUi-target, .pSpeedSlider { width: 160px; margin: 10px auto; }
-.gc-popenter > select, .editModuleBody .gc-popenter > select.form-control { height: 50px; max-width: 300px; margin: 0 auto; box-shadow: 0 8px 14px -7px rgba(11,41,75,0.16); }
+.gc-popenter > select, .editModuleBody .gc-popenter > select.form-select { height: 50px; max-width: 300px; margin: 0 auto; box-shadow: 0 8px 14px -7px rgba(11,41,75,0.16); }
 #txtTotal { display: none; }
 .gcTotalTitle { display: block; font-size: 14px; text-align: center; line-height: 28px; width: 100%; margin-top: 13px; }
 .gcTotalNum { display: block; font-size: 20px; font-weight: 600; text-align: center; width: 100%; margin-bottom: 12px; line-height: 20px; }
@@ -299,8 +299,8 @@ html.no-touch .newAccTypeBox a:hover { border-color: var(--dropdown-option-selec
 .tra_b2 { float: left; clear: none; width: 60%; }
 .tra_top .col-form-label { font-size: 14px; }
 .tra_b1 .col-form-label { text-align: right; user-select: none; }
-.tra_top .form-group { margin-bottom: 5px; }
-.tra_top .form-control { font-size: 14px; }
+.tra_top .fg { margin-bottom: 5px; }
+.tra_top .form-control, .tra_top .form-select { font-size: 14px; }
 .tra_mid { margin: 20px 0; display: table; width: 100%; min-height: 250px; }
 .tra_invoice { background: white; margin: 20px 0; padding: 0; }
 .tra_invoice span.h4 { padding: 20px; margin: 0; display: block; cursor: pointer; font-size: 22px; line-height: 22px; position: relative; }
@@ -390,7 +390,7 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 /* overlaybox general */
 .OverlayBoxWrapper.gridEdit .col-form-label, .s2fa_box.widget-form .col-form-label { white-space: nowrap; }
 .OverlayBoxWrapper.gridEdit .col-form-label.twoline, .s2fa_box.widget-form .col-form-label.twoline { padding-top: 3px; padding-bottom: 0px; line-height: 15px; }
-.OverlayBoxWrapper.gridEdit .form-group.row .btn, .s2fa_box.widget-form .form-group.row .btn { white-space: nowrap; }
+.OverlayBoxWrapper.gridEdit .fg.row .btn, .s2fa_box.widget-form .fg.row .btn { white-space: nowrap; }
 .OverlayBox textarea.form-control { max-height: 200px; min-height: 120px; }
 
 .OverlayBoxWrapper .popupError { display: block; max-width: 100%; width: 100%; }
@@ -400,13 +400,13 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 
 .editModuleFooter.widget a.btn-danger { height: auto; padding: 4px 11px; min-width: 1px; font-size: 13px; line-height: 13px; }
 
-.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary { white-space: nowrap; background: #57688e; border-color: #57688e; }
-html.no-touch .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary:hover, html.no-touch .s2fa_box.widget-form btn.btn-secondary:hover { background: #1d3263; border-color: #1d3263; }
-.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #DCE1E8; margin-left: 2px; }
-.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default svg, .s2fa_box.widget-form .btn.btn-default svg { width: 14px; height: 14px; color: black; top: -1px; }
-html.no-touch .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default:hover, html.no-touch .s2fa_box.widget-form .btn.btn-default:hover { background: #f1f1f1; }
-.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default.wire, .s2fa_box.widget-form .btn.btn-default.wire { border: 1px solid black; line-height: 21px; }
-html.no-touch .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default.wire:hover, .s2fa_box.widget-form .btn.btn-default.wire:hove { border: 1px solid black; background: black; color: white; }
+.OverlayBoxWrapper.gridEdit .fg.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary { white-space: nowrap; background: #57688e; border-color: #57688e; }
+html.no-touch .OverlayBoxWrapper.gridEdit .fg.row .btn.btn-secondary:hover, html.no-touch .s2fa_box.widget-form btn.btn-secondary:hover { background: #1d3263; border-color: #1d3263; }
+.OverlayBoxWrapper.gridEdit .fg.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; background: white; border-color: #DCE1E8; margin-left: 2px; }
+.OverlayBoxWrapper.gridEdit .fg.row .btn.btn-default svg, .s2fa_box.widget-form .btn.btn-default svg { width: 14px; height: 14px; color: black; top: -1px; }
+html.no-touch .OverlayBoxWrapper.gridEdit .fg.row .btn.btn-default:hover, html.no-touch .s2fa_box.widget-form .btn.btn-default:hover { background: #f1f1f1; }
+.OverlayBoxWrapper.gridEdit .fg.row .btn.btn-default.wire, .s2fa_box.widget-form .btn.btn-default.wire { border: 1px solid black; line-height: 21px; }
+html.no-touch .OverlayBoxWrapper.gridEdit .fg.row .btn.btn-default.wire:hover, .s2fa_box.widget-form .btn.btn-default.wire:hove { border: 1px solid black; background: black; color: white; }
 
 
 html.oBoxMobile, html.oBoxMobile > body { overflow: hidden; position: fixed; overscroll-behavior-y: auto; }
@@ -477,7 +477,7 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .OverlayBoxWrapper.popIt .editModuleBody p.popIt_text { font-size: 16px; }
 .OverlayBoxWrapper.popIt.type-form .editModuleBody > h3 { margin-bottom: 20px; }
 .OverlayBoxWrapper.popIt.type-form .popIt_form { display: table; width: 100%; margin: 20px 0 10px; }
-.OverlayBoxWrapper.popIt.type-form .popIt_form .form-group.row:last-of-type { margin-bottom: 0; }
+.OverlayBoxWrapper.popIt.type-form .popIt_form .fg.row:last-of-type { margin-bottom: 0; }
 .popItSVGIcon svg { width: 45px; height: 45px; }
 
 .OverlayBoxWrapper.popIt.style-info .ptopadd > h4 { margin-bottom: 20px; }
@@ -498,7 +498,7 @@ html.no-touch .OverlayBox .SearchBox a.searchTrig:hover svg { opacity: 0.7; }
 .OverlayBox .ModalBoxContent { display: table; width: 100%; }
 
 .OverlayBox form, .s2fa_box.widget-form form { display: table; width: 100%; }
-.OverlayBox form .form-group, .s2fa_box.widget-form .form-group { margin-bottom: 7px; }
+.OverlayBox form .fg, .s2fa_box.widget-form .fg { margin-bottom: 7px; }
 .OverlayBox form .dynamicContentLoader, .s2fa_box.widget-form .dynamicContentLoader { margin-bottom: 7px; }
 
 .editModuleFooter { text-align: center; }
@@ -514,7 +514,7 @@ html.no-touch .OverlayBox .SearchBox a.searchTrig:hover svg { opacity: 0.7; }
 .OverlayBox table.dTable th:first-of-type { padding-left: 20px; }
 .OverlayBox table.dTable tr td:first-of-type { padding-left: 20px; }
 .OverlayBox table.dTable tr td { padding: 10px 8px; vertical-align: middle; border-bottom: 1px solid #E5E5E5; font-size: 13px; line-height: 15px; }
-.OverlayBox table.dTable tr td select.form-control { padding: 5px; height: 32px; font-size: 13px; line-height: 13px }
+.OverlayBox table.dTable tr td select.form-select { padding: 5px; height: 32px; font-size: 13px; line-height: 13px }
 
 /* inner popup */
 .OverlayBoxWrapper.inrPop, .s2fa_box.inrPop { position: relative; overflow: hidden; }
@@ -546,11 +546,11 @@ body.tablet .OverlayBoxWrapper.addingBank, body.mobile .OverlayBoxWrapper.adding
 .OverlayBoxWrapper.addingBank .OverlayBox { background: none; }
 .OverlayBoxWrapper.addingBank .editModuleFooter { display: none; }
 .OverlayBoxWrapper.addingBank .gEditPopMainRow { display: none; }
-.profileBankAccWrp .form-group { margin-bottom: 7px; }
-.profileBankAccWrp .form-control { height: 36px; font-size: 13px; width: 99%; position: relative; left: 1%; }
+.profileBankAccWrp .fg { margin-bottom: 7px; }
+.profileBankAccWrp .form-control, .profileBankAccWrp .form-select { height: 36px; font-size: 13px; width: 99%; position: relative; left: 1%; }
 .profileNewBankAction { text-align: center; margin-top: 10px; }
 
-.form-group.row.privacyTransfer .modCheckBox { margin-top: 5px; }
+.fg.row.privacyTransfer .modCheckBox { margin-top: 5px; }
 .privacyTransfer .dtc input.form-control { width: 50px; padding-left: 2px; padding-right: 2px; text-align: center; }
 .privacyTransfer label { white-space: nowrap; font-size: 13px; line-height: 22px; letter-spacing: -0.2px; margin: 0; }
 
@@ -967,7 +967,7 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     .gc-popenter { padding:20px;}
     .gcCardInfo { padding:20px;}
     .mod_input_w_dd.s__2.transfers_amount_box .gsContextMenu:first-of-type { width: 106px; min-width: 106px; }
-    .transfers_ob .mod_input_w_dd.s__2 .form-control { padding-left:15px; padding-right:15px;}
+    .transfers_ob .mod_input_w_dd.s__2 .form-control, .transfers_ob .mod_input_w_dd.s__2 .form-select { padding-left:15px; padding-right:15px;}
 
     /* gift cards*/
     .gc_cardimg { display:block;}
@@ -1084,8 +1084,8 @@ label.icon-checkanim .check-icon:after { position: absolute; content: ""; top: 5
     .OverlayBoxWrapper.gridEdit .col-form-label, .s2fa_box.widget-form .col-form-label { white-space: nowrap; font-size: 13px; line-height: 22px; letter-spacing: -0.2px; }
     .OverlayBoxWrapper.gridEdit .form-check, .s2fa_box.widget-form .form-check { padding: 9px 0 0 2px; }
 
-    .editModuleBody .form-control { height: 36px; font-size: 13px; /*width: 99%; left: 1%;*/ position: relative; }
-    .editModuleBody .input-group .form-control { width: auto; }
+    .editModuleBody .form-control, .editModuleBody .form-select { height: 36px; font-size: 13px; /*width: 99%; left: 1%;*/ position: relative; }
+    .editModuleBody .input-group .form-control, .editModuleBody .input-group .form-select { width: auto; }
     .editModuleBody .input-group-prepend { height: 36px; position: relative; left: 4px; }
     .editModuleBody .input-group-text { background: white; }
 

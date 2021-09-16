@@ -303,7 +303,7 @@ Public Class SiteMaster
                         headerHTML.Append("         <div Class='nav_itemMega borderRadius animated animated-fast fadeIn col-2'>")
                         headerHTML.Append("             <div Class='dt w100'>")
                         headerHTML.Append("                 <div Class='fl cl w50'>")
-                        headerHTML.Append("                     <Label>System</label>")
+                        headerHTML.Append("                     <Label class='form-label'>System</label>")
                         If AllowUsers Then
                             headerHTML.Append("                 <a class= 'dropdown-item' href='/NewCustomer'>New Customer</a>")
                         End If
@@ -316,7 +316,7 @@ Public Class SiteMaster
                         headerHTML.Append("                     <a Class='dropdown-item' href='/blockedips'>Blocked IPs</a>")
                         headerHTML.Append("                     <a Class='dropdown-item' href='/ReportAdhoc'>Reports</a>")
                         headerHTML.Append("                 </div>") 'end fl cl w50
-                        headerHTML.Append("                 <div Class='fl cr w50'><label>Operation</label><a Class='dropdown-item' href='/Cashflow'>Cashflow</a></div>")
+                        headerHTML.Append("                 <div Class='fl cr w50 form-label'><label>Operation</label><a Class='dropdown-item' href='/Cashflow'>Cashflow</a></div>")
                         headerHTML.Append("             </div>") 'end dt w100
                         headerHTML.Append("         </div>") 'end nav_itemMega
                         headerHTML.Append("     </div>") 'end nav_item
@@ -359,10 +359,14 @@ Public Class SiteMaster
             End If
 
             'top
+            'phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/css/bootstrap.css'/>")) ' only used for ASP.NET, not Svelte
+
             phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle-top.css" & cacheVersion & "'/>"))
             phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle.css" & cacheVersion & "'/>"))
             phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp-theme.css" & cacheVersion & "'/>"))
             'bottom
+            'phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/css/bootstrap_low.css'/>")) ' only used for ASP.NET, not Svelte
+            phCSSTop.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/src/css/animate.css'/>")) ' only used for ASP.NET, not Svelte
             phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ui/public/build/bba-bundle-bottom.css" & cacheVersion & "'/>"))
             phCSSBottom.Controls.Add(New LiteralControl("<link rel='stylesheet' type='text/css' href='/ContentTheme/" & Theme.ID & "/webapp_low-theme.css" & cacheVersion & "'/>"))
 
@@ -463,11 +467,11 @@ Public Class SiteMaster
             Context.Response.StatusCode = 300
             Context.Response.End()
         Else
-            divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert' style='word-break: break-all'>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>"))
+            divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert' style='word-break: break-all'>" & text & "<button type='button' class='btn-close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>"))
         End If
     End Sub
     Public Sub ShowError(text As String)
-        divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert' style='word-break: break-all'>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>"))
+        divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert' style='word-break: break-all'>" & text & "<button type='button' class='btn-close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>"))
     End Sub
     Public Sub ShowInfo(text As String)
         divError.Controls.Add(New LiteralControl("<div class='alert alert-success alert-dismissible fade show' role='alert'>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='" & LabelMgr.GetText(LabelMgr.eType.Label, "Close") & "'><span aria-hidden='true'>&times;</span></button></div>"))
