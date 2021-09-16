@@ -1466,7 +1466,7 @@ Public Class siteTransactions
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
-            params.Add(New SqlParameter("@id", ReqParams("id")))
+            If id > 0 Then params.Add(New SqlParameter("@id", id))
 
             Dim DS As DataSet = DB.ExecuteDS(CN, "spGetInvoiceForPayment", params.ToArray)
             DS.Tables(0).TableName = "Invoice"
