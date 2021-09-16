@@ -29,6 +29,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "dependancy", "dependancy", 
 		dependancy\ephtmltopdf.xml = dependancy\ephtmltopdf.xml
 		dependancy\MaxMindParser.dll = dependancy\MaxMindParser.dll
 		dependancy\node_modules.zip = dependancy\node_modules.zip
+		dependancy\NPM.bat = dependancy\NPM.bat
 		dependancy\VaultClient.dll = dependancy\VaultClient.dll
 	EndProjectSection
 EndProject
