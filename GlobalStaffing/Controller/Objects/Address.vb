@@ -58,15 +58,15 @@ Public Class Address
 
     <Serializable>
     Public Class AddressView1
-        Public Property ID As Integer
-        Public Property Company As String
-        Public Property Address1 As String
-        Public Property Address2 As String
-        Public Property City As String
-        Public Property State As String
-        Public Property Zip As String
-        Public Property Country As String
-        Public Property Name As String
+        Public Property id As Integer
+        Public Property company As String
+        Public Property address1 As String
+        Public Property address2 As String
+        Public Property city As String
+        Public Property state As String
+        Public Property zip As String
+        Public Property country As String
+        Public Property name As String
 
         Public Sub New()
         End Sub
@@ -78,8 +78,8 @@ Public Class Address
             Me.City = Source.City
             Me.State = Source.State
             Me.Zip = Source.Zip
-            Me.Country = Source.Country
-            Me.Name = Source.Name
+            Me.Country = Source.country
+            Me.name = Source.name
         End Sub
         Public Sub New(Source As DataRow)
             ID = Source("ID")
