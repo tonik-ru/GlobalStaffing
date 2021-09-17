@@ -26,7 +26,10 @@ Public Class InvoiceV2
             Payments = New List(Of InvoiceTransaction)
             Items = New List(Of InvoiceV2Item)
 
-            ID = -1
+            items.Add(New InvoiceV2Item() With {.id = -1,
+                                                .status = eStatus.NewAdded,
+                                                .qty = 1})
+            id = -1
             Status = eStatus.NewAdded
         End If
     End Sub
