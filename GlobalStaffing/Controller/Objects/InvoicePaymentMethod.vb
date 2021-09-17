@@ -1,10 +1,10 @@
 ﻿Imports System.Data.SqlClient
 
 Public Class InvoicePaymentMethod
-    Public Property ID As Integer
-    Public Property Status As eStatus
-    Public Property CoinCode As String
-    Public Property Network As String
-    Public Property WalletAddress As String
-    <System.Xml.Serialization.XmlIgnore()> Public Property SecretKeyID As String
+    Public Property id As Integer
+    Public Property status As eStatus
+    Public Property coinCode As String
+    Public Property network As String
+    Public Property walletAddress As String
+    <System.Xml.Serialization.XmlIgnore()> Public Property secretKeyID As String
 End Class

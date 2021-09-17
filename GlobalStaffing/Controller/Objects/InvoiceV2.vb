@@ -3,13 +3,13 @@
 Public Class InvoiceV2
     Inherits InvoiceBase
 
-    Public Property Status As eStatus
-    Public Property FromCustomerID As Integer
-    Public Property ToCustomerID As Integer
-    Public Property ToAccountID As Integer
-    Public Property PaymentMethods As List(Of InvoicePaymentMethod)
-    Public Property Payments As List(Of InvoiceTransaction)
-    Public Overloads Property Items As List(Of InvoiceV2Item)
+    Public Property status As eStatus
+    Public Property fromCustomerID As Integer
+    Public Property toCustomerID As Integer
+    Public Property toAccountID As Integer
+    Public Property paymentMethods As List(Of InvoicePaymentMethod)
+    Public Property payments As List(Of InvoiceTransaction)
+    Public Overloads Property items As List(Of InvoiceV2Item)
 
     Public Sub New()
     End Sub

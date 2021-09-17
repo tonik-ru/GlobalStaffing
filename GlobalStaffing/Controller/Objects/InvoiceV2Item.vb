@@ -1,8 +1,8 @@
 ﻿Public Class InvoiceV2Item
-    Public Property ID As Integer
-    Public Property Item As String
-    Public Property Price As Decimal
-    Public Property Qty As Integer
-    Public Property Description As String
-    Public Property Status As eStatus
+    Public Property id As Integer
+    Public Property item As String
+    Public Property price As Decimal
+    Public Property qty As Integer
+    Public Property description As String
+    Public Property status As eStatus
 End Class

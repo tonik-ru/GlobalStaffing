@@ -2,23 +2,23 @@
 
 <Serializable>
 Public Class InvoiceBase
-    Public Property ID As Integer
+    Public Property id As Integer
 
-    Public Property Memo As String
-    Public Property AddressID As Integer
+    Public Property memo As String
+    Public Property addressID As Integer
 
     Public Overridable Property Items As List(Of InvoiceItem)
-    Public Property Discount As Decimal
-    Public Property Shipping As Decimal
-    Public Property Tax As Decimal
+    Public Property discount As Decimal
+    Public Property shipping As Decimal
+    Public Property tax As Decimal
 
-    Public Property ExchangeFee As Decimal
-    Public Property NetworkFee As Decimal
-    Public Property CreateDate As DateTime
+    Public Property exchangeFee As Decimal
+    Public Property networkFee As Decimal
+    Public Property createDate As DateTime
 
-    Public Property InvoiceDate As DateTime
-    Public Property DueDate As DateTime
-    Public Property ExpirationDate As DateTime
+    Public Property invoiceDate As DateTime
+    Public Property dueDate As DateTime
+    Public Property expirationDate As DateTime
 
     Public Function SubTotal() As Decimal
         Return Items.Sum(Function(x) x.Price * x.Qty)

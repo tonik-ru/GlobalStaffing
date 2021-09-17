@@ -1,5 +1,5 @@
 ﻿Public Class InvoiceTransaction
-    Public Property ID As Integer
-    Public Property AmountCoin As Decimal
-    Public Property AmountFiat As Decimal
+    Public Property id As Integer
+    Public Property amountCoin As Decimal
+    Public Property amountFiat As Decimal
 End Class
