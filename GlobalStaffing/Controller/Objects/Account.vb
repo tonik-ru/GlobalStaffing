@@ -186,15 +186,15 @@ Public Class Account
 
     <Serializable>
     Public Class AccountView1
-        Public Property ID As Integer
-        Public Property Name As String
-        Public Property Address As String
-        Public Property CoinCode As String
-        Public Property Network As String
-        Public Property Type As eAccountType
-        Public Property BalanceText As String
-        Public Property IsDefault As Boolean
-        Public Property DisplayOrder As Integer
+        Public Property id As Integer
+        Public Property name As String
+        Public Property address As String
+        Public Property coinCode As String
+        Public Property network As String
+        Public Property type As eAccountType
+        Public Property balanceText As String
+        Public Property isDefault As Boolean
+        Public Property displayOrder As Integer
 
         Public Sub New()
         End Sub

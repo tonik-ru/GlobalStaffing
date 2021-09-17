@@ -1,29 +1,29 @@
 ﻿<Serializable>
 Public Class Address
-    Public Property ID As Integer
-    Public Property Company As String
-    Public Property Address1 As String
-    Public Property Address2 As String
-    Public Property City As String
-    Public Property State As String
-    Public Property Zip As String
-    Public Property Country As String
-    Public Property Name As String
-    Public Property Phone As String
-    Public Property AccountingVendor As String
-    Public Property AccountingCategory As String
-    Public Property EmailAddress As String
-    Public Property EIN As String
-    Public Property BankCompanyType As Integer
-    Public Property BankAccountType As Integer
-    Public Property BankCurrency As String
-    Public Property BankFirstName As String
-    Public Property BankLastName As String
-    Public Property BankAccountNum As String
-    Public Property BankRoutingNum As String
-    Public Property BankSwiftBic As String
-    Public Property BankCountry As String
-    Public Property CategoryID As Integer
+    Public Property id As Integer
+    Public Property company As String
+    Public Property address1 As String
+    Public Property address2 As String
+    Public Property city As String
+    Public Property state As String
+    Public Property zip As String
+    Public Property country As String
+    Public Property name As String
+    Public Property phone As String
+    Public Property accountingVendor As String
+    Public Property accountingCategory As String
+    Public Property emailAddress As String
+    Public Property ein As String
+    Public Property bankCompanyType As Integer
+    Public Property bankAccountType As Integer
+    Public Property bankCurrency As String
+    Public Property bankFirstName As String
+    Public Property bankLastName As String
+    Public Property bankAccountNum As String
+    Public Property bankRoutingNum As String
+    Public Property bankSwiftBic As String
+    Public Property bankCountry As String
+    Public Property categoryID As Integer
 
     Public Sub New()
     End Sub
@@ -52,7 +52,7 @@ Public Class Address
         BankRoutingNum = R("BankRoutingNum").ToString
         BankSwiftBic = R("BankSwiftBic").ToString
         BankCountry = R("BankCountry").ToString
-        CategoryID = Val(R("CategoryID").ToString)
+        categoryID = Val(R("CategoryID").ToString)
 
     End Sub
 
