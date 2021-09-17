@@ -67,6 +67,7 @@ Public Class Address
         Public Property zip As String
         Public Property country As String
         Public Property name As String
+        Public Property email As String
 
         Public Sub New()
         End Sub
@@ -80,6 +81,7 @@ Public Class Address
             Me.Zip = Source.Zip
             Me.Country = Source.country
             Me.name = Source.name
+            Me.email = Source.emailAddress
         End Sub
         Public Sub New(Source As DataRow)
             ID = Source("ID")
@@ -90,7 +92,8 @@ Public Class Address
             State = Source("State").ToString
             Zip = Source("Zip").ToString
             Country = Source("Country").ToString
-            Name = Source("Name").ToString
+            name = Source("Name").ToString
+            email = Source("EmailAddress").ToString
         End Sub
     End Class
 End Class
