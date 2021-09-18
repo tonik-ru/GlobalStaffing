@@ -535,7 +535,6 @@
     <Content Include="test.aspx" />
     <Content Include="Transactions.aspx" />
     <Content Include="Scripts\head.min.js" />
-    <Content Include="Scripts\tiny-date-picker.min.css" />
     <Content Include="Scripts\tiny-date-picker.min.js" />
     <Content Include="Scripts\webapp.js" />
     <Content Include="Recipient.aspx" />
@@ -960,6 +959,7 @@
     <Content Include="ui\tsconfig.json" />
     <Content Include="ui\.vscode\extensions.json" />
     <Content Include="tsconfig.json" />
+    <Content Include="ui\src\components\elements\TextArea.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

@@ -69,6 +69,8 @@
 
 	<div id="bbaSvelte-DevDocs"></div>
 
+  <!-- <iframe src="https://www.globaltest.com/"></iframe> -->
+
 	<!-- <bba-giftcards></bba-giftcards> -->
 	<!-- <div id="bbaSvelte-GiftCards" name="Nejc"></div> -->
 

@@ -57,7 +57,7 @@
 
 </script>
 
-<div class="APITester p20">
+<div class="APITester">
 
     <h3>API Tester</h3>
     

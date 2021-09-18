@@ -1,11 +1,11 @@
 {
-  "name": "svelte-app",
-  "version": "1.0.0",
+  "name": "bba",
+  "version": "1.0.1",
   "private": true,
   "scripts": {
     "build": "rollup -c",
     "dev": "rollup -c -w",
-    "start": "sirv public --no-clear",
+    "start": "sirv public --single --no-clear --port 5555",
     "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
@@ -36,6 +36,7 @@
     "bootstrap": "^5.1.1",
     "imask": "^6.1.0",
     "sirv-cli": "^1.0.0",
-    "svelte-content-loader": "^1.1.3"
+    "svelte-content-loader": "^1.1.3",
+    "tiny-date-picker": "^3.2.8"
   }
 }

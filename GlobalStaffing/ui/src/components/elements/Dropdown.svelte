@@ -25,6 +25,9 @@
     import {cubicInOut} from 'svelte/easing';
     import {getContext} from 'svelte'
     import { onDestroy } from 'svelte';
+    import { createEventDispatcher } from 'svelte';
+
+    const dispatch = createEventDispatcher();
 
     /* Element options */
     //export let items = [];
@@ -32,7 +35,7 @@
     export let forceDefault = []; // insert item on first position by adding forceDefault={[{name: "User", id: "0"}, {name: "User2", id: "1"}]} 
     export let itemsConstructor : string = ""; // adjust keys of response array keys if not matching the element construct
     export let keepOpen = false; // if true it will keep context menu open when item is clicked
-    let randomN = Math.random().toString(36);
+    let randomN = Math.floor(Math.random() * 10000);
     export let id = "bbDD-" + randomN;
     //export let name = "bbDD-" + randomN;
     export const selected = false;
@@ -87,134 +90,147 @@
     }
 
     let deselectedItem = undefined;
+    let currentValue = ""
 
     $: {
         
-        if (selectedItem != undefined) {
-            deselectedItem = selectedItem;
+        let process = true;
+        if (currentValue != "" && currentValue == selectedValue) {
+            process = false;
         }
-        if (sharedItems != undefined && sharedItems != undefined) {
-            items = sharedItems;         
-        }
-        
-        items = items && Object.values(items).length > 0 ? Object.values(items) : []; 
-        isArray = Array.isArray(items);
-        
-        /* Read custom items contructor string and change variable/keys to match the items object */
-        if (itemsConstructor != "") {
-            let icArr = itemsConstructor.split(",");
-            for (let c of icArr) {
-                let cRepl = c.split(":")[1];
-                c = c.split(":")[0];
-                switch (c) {
-                    case "text":
-                        itemTextKey = cRepl;
-                        if (items.length > 0 && items[0][itemTextKey] == undefined) {
-                            itemTextKey = "text";
-                        }
-                        break;
-                    case "value":
-                        itemValueKey = cRepl;
-                        if (items.length > 0 && items[0][itemValueKey] == undefined) {
-                            itemValueKey = "value";
-                        }
-                        break;
-                }
+
+        if (process) {
+            if (selectedValue != "") {
+                currentValue = selectedValue;
             }
-        }
-        
-        if (forceDefault.length == 1) {
-            if (!Object.values(items).find(r=> r[itemValueKey] == forceDefault[0][itemValueKey])) {
-                items.unshift(forceDefault[0]);
-                if ((selectedValue == "" || selectedValue == null) && placeholder == "") selectedValue = forceDefault[0][itemValueKey];               
+    
+            if (selectedItem != undefined) {
+                deselectedItem = selectedItem;
+            }
+            if (sharedItems != undefined && sharedItems != undefined) {
+                items = sharedItems;         
             }
             
-        } else if (forceDefault.length > 1) {
-            for (let f of forceDefault) {
-                if (!Object.values(items).find(r=> r[itemValueKey] == f[itemValueKey])) {
-                    items.unshift(f);
-                    if ((selectedValue == "" || selectedValue == null) && placeholder == "") selectedValue = f[itemValueKey];
-                }
-            }
-        }
-
-        // IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
-        if (selectedValue == "" && placeholder == "" && items.length > 0) {
-            selectedValue = items[0][itemValueKey];
-        }
-
-        // IF SELECTED IN ARRAY OF ITEMS
-        if (isArray) {
-            let sItem = items.findIndex(i => i["selected"]);
-            if (sItem > -1) {
-                if (selectedItem == undefined) {
-                    if (hideSelectedFromList == undefined) {
-                        delete items[sItem]["selected"];
+            items = items && Object.values(items).length > 0 ? Object.values(items) : []; 
+            isArray = Array.isArray(items);
+            
+            /* Read custom items contructor string and change variable/keys to match the items object */
+            if (itemsConstructor != "") {
+                let icArr = itemsConstructor.split(",");
+                for (let c of icArr) {
+                    let cRepl = c.split(":")[1];
+                    c = c.split(":")[0];
+                    switch (c) {
+                        case "text":
+                            itemTextKey = cRepl;
+                            if (items.length > 0 && items[0][itemTextKey] == undefined) {
+                                itemTextKey = "text";
+                            }
+                            break;
+                        case "value":
+                            itemValueKey = cRepl;
+                            if (items.length > 0 && items[0][itemValueKey] == undefined) {
+                                itemValueKey = "value";
+                            }
+                            break;
                     }
-                    let itmVal = items[sItem][itemValueKey];
-                    selectedValue = itmVal;
                 }
             }
-        }
-        
-        // RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
-        if (selectedValue != "" && selectedItem != null && prevItems != [] && prevItems.length != items.length) {
-            //selectedIndex = 0;
-            selectedValue = items[0][itemValueKey];    
-        }
-
-        let findItemInList = items.findIndex(i => i[itemValueKey] == selectedValue);
-        selectedItem = items[findItemInList] || undefined;
-        
-        if (placeholder != "" && forceDefault.length > 0) {
-            for (let i in items) {
-                if (items[i][itemTextKey] == placeholder && items[i][itemValueKey] != selectedValue) {
-                        if (selectedItem == null) {
-                            items[i]["hidden"] = true;
-                        } else {
-                            delete items[i]["hidden"];
+            
+            if (forceDefault.length == 1) {
+                if (!Object.values(items).find(r=> r[itemValueKey] == forceDefault[0][itemValueKey])) {
+                    items.unshift(forceDefault[0]);
+                    if ((selectedValue == "" || selectedValue == null) && placeholder == "") selectedValue = forceDefault[0][itemValueKey];               
+                }
+                
+            } else if (forceDefault.length > 1) {
+                for (let f of forceDefault) {
+                    if (!Object.values(items).find(r=> r[itemValueKey] == f[itemValueKey])) {
+                        items.unshift(f);
+                        if ((selectedValue == "" || selectedValue == null) && placeholder == "") selectedValue = f[itemValueKey];
+                    }
+                }
+            }
+    
+            // IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
+            if ((selectedValue == "" || selectedValue == null) && placeholder == "" && items.length > 0) {
+                selectedValue = items[0][itemValueKey];
+            }
+    
+            // IF SELECTED IN ARRAY OF ITEMS
+            if (isArray) {
+                let sItem = items.findIndex(i => i["selected"]);
+                if (sItem > -1) {
+                    if (selectedItem == undefined) {
+                        if (hideSelectedFromList == undefined) {
+                            delete items[sItem]["selected"];
                         }
-                        break;
+                        let itmVal = items[sItem][itemValueKey];
+                        selectedValue = itmVal;
                     }
+                }
             }
-            // Prevent selection of item with same name as placeholder (used for sequential cases)
-            if (selectedItem != undefined && selectedItem[itemTextKey] == placeholder) {
-                selectedValue = "";
+            
+            // RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
+            if (selectedValue != "" && selectedItem != null && prevItems != [] && prevItems.length != items.length) {
+                //selectedIndex = 0;
+                selectedValue = items[0][itemValueKey];    
             }
-        }
-
-        if ( required != undefined && (selectedValue == "" ||selectedValue == null || selectedValue == "-1" || selectedValue == "0")) {
-            if (forceDefault.length > 0) {
-                let hasValueof0 = forceDefault[0][itemValueKey] == "0" && selectedValue == "0" ? true : false;
-                pass = hasValueof0;
+    
+            let findItemInList = items.findIndex(i => i[itemValueKey] == selectedValue);
+            selectedItem = items[findItemInList] || undefined;
+            
+            if (placeholder != "" && forceDefault.length > 0) {
+                for (let i in items) {
+                    if (items[i][itemTextKey] == placeholder && items[i][itemValueKey] != selectedValue) {
+                            if (selectedItem == null) {
+                                items[i]["hidden"] = true;
+                            } else {
+                                delete items[i]["hidden"];
+                            }
+                            break;
+                        }
+                }
+                // Prevent selection of item with same name as placeholder (used for sequential cases)
+                if (selectedItem != undefined && selectedItem[itemTextKey] == placeholder) {
+                    selectedValue = "";
+                }
+            }
+    
+            if ( required != undefined && (selectedValue == "" ||selectedValue == null || selectedValue == "-1" || selectedValue == "0")) {
+                if (forceDefault.length > 0) {
+                    let hasValueof0 = forceDefault[0][itemValueKey] == "0" && selectedValue == "0" ? true : false;
+                    pass = hasValueof0;
+                } else {
+                    pass = false;
+                } 
             } else {
-                pass = false;
-            } 
-        } else {
-            pass = true;
-            error = false;
-            
-            if (ref != null && ref.classList.contains("error")) {
-                ref.classList.remove("error")
+                pass = true;
+                error = false;
+                
+                if (ref != null && ref.classList.contains("error")) {
+                    ref.classList.remove("error")
+                }
+                
             }
+    
+            if (deselectedItem != undefined && sharedItemsObj[deselectedItem[itemValueKey]] != undefined) {
+                delete sharedItemsObj[deselectedItem[itemValueKey]];
+            }
+    
+            if (pass && sequential == sharedItemsGroup && sharedItemsObj[selectedValue] == undefined) {
+                if (sharedItems != undefined && selectedValue != null && selectedValue != "" && selectedValue != "-1" && selectedValue != "0") {
+                    sharedItemsObj[selectedValue] = selectedValue;
+                } 
+            }
+
+            dispatch('select');
             
+            //if (pass == true ) error = false;
+    
+            /* Save previous items to compare if different to reset selected value */ 
+            prevItems = items; 
         }
-
-        if (deselectedItem != undefined && sharedItemsObj[deselectedItem[itemValueKey]] != undefined) {
-            delete sharedItemsObj[deselectedItem[itemValueKey]];
-        }
-
-        if (pass && sequential == sharedItemsGroup && sharedItemsObj[selectedValue] == undefined) {
-            if (sharedItems != undefined && selectedValue != null && selectedValue != "" && selectedValue != "-1" && selectedValue != "0") {
-                sharedItemsObj[selectedValue] = selectedValue;
-            } 
-        }
-        
-        
-        //if (pass == true ) error = false;
-
-        /* Save previous items to compare if different to reset selected value */ 
-        prevItems = items; 
 
     }
 
@@ -225,28 +241,31 @@
     }
     /* document event to detect clicks outside element, will close context menu */
     const documentClick = event => {
-        if (
-            (event.target && ref) &&
-            (
-                (ref != event.target && !event.target.closest("#"+id)) ||
-                (event.target.classList.contains("gs_cm_item") && !keepOpen || event.target.closest(".gs_cm_item") && !keepOpen)
-            )
-        ){
-            open = false;
-
-            setTimeout(() => {
-
-                if ( required != undefined && (selectedValue == "" ||selectedValue == null || selectedValue == "-1" || selectedValue == "0")) {
-                    if (forceDefault.length > 0) {
-                        let hasValueof0 = forceDefault[0][itemValueKey] == "0" && selectedValue == "0" ? false : true;
-                        error = hasValueof0;
+        try{
+            if (
+                (event.target && ref) &&
+                (
+                    (ref != event.target && !event.target.closest("#"+id)) ||
+                    (event.target.classList.contains("gs_cm_item") && !keepOpen || event.target.closest(".gs_cm_item") && !keepOpen)
+                )
+            ){
+                open = false;
+    
+                setTimeout(() => {
+    
+                    if ( required != undefined && (selectedValue == "" ||selectedValue == null || selectedValue == "-1" || selectedValue == "0")) {
+                        if (forceDefault.length > 0) {
+                            let hasValueof0 = forceDefault[0][itemValueKey] == "0" && selectedValue == "0" ? false : true;
+                            error = hasValueof0;
+                        } else {
+                            error = true;
+                        } 
                     } else {
-                        error = true;
-                    } 
-                } else {
-                    error = false;
-                }
-            },50);
+                        error = false;
+                    }
+                },50);
+            }
+        } catch(ex){console.log(ex);
         }
     }
     function ddClickOpen(target) {
@@ -263,7 +282,7 @@
 <div class="bbDD{className != "" ? " " + className : ""}">
 
     {#if label != ""}
-    <span class="muted w100 fs80 db mb-2">{label}</span>
+    <span class="form-label">{label}</span>
     {/if}
     <div
         id="{id}"
@@ -278,6 +297,7 @@
         data-selected="{selectedValue}"
         data-sequential={sequential != "" ? sequential : undefined}
         on:click|self="{({ target }) => {ddClickOpen(target)}}"
+        {...$$restProps}
         >
             {#if selectedItem}
                 <span on:click|self="{({ target }) => {ddClickOpen(target)}}">{selectedItem[itemTextKey]}</span>

@@ -54,6 +54,13 @@
 	</style>
 <script type='module' src='/ui/public/build/main.js<%=cacheVersion%>'></script>
 
-<div id="bbaSvelte-UITester"></div>
+<div class="p20">
 
+    <div id="bbaSvelte-UITester"></div>
+
+    <hr style="margin:50px 0;">
+    <h3>Components Tester</h3>
+    <div id="bbaSvelte-Invoices"></div>
+
+</div>
 <link href="/ui/public/build/bba-bundle-bottom.css" rel="stylesheet" />

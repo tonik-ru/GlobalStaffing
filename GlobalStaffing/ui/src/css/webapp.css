@@ -282,6 +282,7 @@ a {text-decoration: none;}
 .px30 { padding-left:30px !important; padding-right:30px !important;}
 .px40 { padding-left:40px !important; padding-right:40px !important;}
 .px50 { padding-left:50px !important; padding-right:50px !important;}
+
 /* typography */
 p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 
@@ -303,6 +304,8 @@ p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 
 .tt-c { text-transform:capitalize !important;}
 .td-u { text-decoration: underline !important; }
+
+.form-label {font-size: 85%; color: var(--text-muted); font-weight: 600; display: block;}
 
 .qTipSmallText { font-size: 12px; }
 span.smaller, p.smaller, label.smaller { font-size: 12px; }

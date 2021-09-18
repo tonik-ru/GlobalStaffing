@@ -3,7 +3,7 @@ class Fetch {
     handleURL(url='') {
         url = url.startsWith("/api/Site/") ? url : "/api/Site/" + url;
 
-        if (window.location.origin.toLocaleLowerCase().indexOf("localhost:5000") > -1 && url.indexOf("globaltest") == -1) {
+        if (window.location.origin.toLocaleLowerCase().indexOf("localhost:5555") > -1 && url.indexOf("globaltest") == -1) {
             url = "https://www.globaltest.com" + url;
         }
         return url;
@@ -29,11 +29,12 @@ class Fetch {
         });
     }
 
-    public POSTJSON (url='', data = {}, Stringify = false) {
+    public POSTJSON (url='', data = null, Stringify = true) {
         // example of url: /api/Site/usersTransactionApprovalRules
         url = this.handleURL(url);
         if (Stringify)
             data = JSON.stringify(data);
+
         return fetch(url, {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -43,7 +44,7 @@ class Fetch {
             },
             redirect: 'follow', // manual, *follow, error
             referrerPolicy: 'no-referrer', // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
-            body: mapData(data) // body data type must match "Content-Type" header
+            body: data // body data type must match "Content-Type" header
         });
     }
 
@@ -105,10 +106,11 @@ class Fetch {
 
 function mapData(data) {
     let params = typeof data == 'string' ? data : Object.keys(data).map(
-        function (k) {debugger; return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
+        function (k) {return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
     ).join('&');
     return params;
 }
+
 
 
   export default new Fetch();

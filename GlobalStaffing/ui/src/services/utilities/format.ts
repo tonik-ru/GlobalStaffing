@@ -36,3 +36,30 @@ export default class Format {
         }
     }
 }
+
+export class FormatString {
+    static Currency(string) {
+        let o = new StoreSettings;
+        let format = o["hCurrencyFormat"];
+        let decimal = o["hDecimal"];
+        string = format.replace("x", string);
+        return string;
+    }
+}
+
+export class Unformat {
+    static Currency(string) {
+        if (string != 0 && string != null && string != "") {
+            let o = new StoreSettings;
+            let decimal = o["hDecimal"];
+            string = string.replace(o["hCurrencyFormat"].split("x")[0],'');
+            if (decimal == ",") {
+                string = string.replace('.','');
+            } else {
+                string = string.replace(',','');
+            }
+            if (string.endsWith(".") || string.endsWith(",")) string = string.slice(0, -1);
+        }
+        return string;
+    }
+}

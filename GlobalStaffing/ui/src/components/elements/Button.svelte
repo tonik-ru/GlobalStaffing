@@ -102,6 +102,7 @@
     style={style != "" ? style : undefined}
     on:click|preventDefault={onClick}
     on:click|preventDefault={postFormFunc}
+    {...$$restProps}
     >
     {text}
     </button>

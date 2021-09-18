@@ -55,6 +55,7 @@
     class="gsContextMenu{className != "" ? " " + className : ""}"
     class:active="{open}"
     on:click|self="{({ target }) => {open = ref.contains(target) ? !open : false;}}"
+    {...$$restProps}
     >
     {#if open}
     <div class="gs_cmw" transition:fade="{{duration:250, easing:cubicInOut}}">

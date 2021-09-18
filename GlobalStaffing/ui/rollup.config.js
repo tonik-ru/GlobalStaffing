@@ -40,7 +40,7 @@ export default [{
 	input: 'src/main.ts',
 	output: {
 		sourcemap: !production,
-		format: 'esm', //iife
+		format: 'esm', //iife // esm
 		name: 'bba',
 		//file: 'public/build/bundle.js'
 		dir: 'public/build'
