@@ -41,8 +41,15 @@ export class FormatString {
     static Currency(string) {
         let o = new StoreSettings;
         let format = o["hCurrencyFormat"];
+        let locale = o["hLocale"];
         let decimal = o["hDecimal"];
+        string = string.toLocaleString(locale,  {minimumFractionDigits: 2});
         string = format.replace("x", string);
+        // if (decimal == ".") {
+        //     string.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        // } else {
+        //      string.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        // }
         return string;
     }
 }
@@ -54,9 +61,9 @@ export class Unformat {
             let decimal = o["hDecimal"];
             string = string.replace(o["hCurrencyFormat"].split("x")[0],'');
             if (decimal == ",") {
-                string = string.replace('.','');
+                string = string.replace(/./g, '');
             } else {
-                string = string.replace(',','');
+                string = string.replace(/,/g, '');
             }
             if (string.endsWith(".") || string.endsWith(",")) string = string.slice(0, -1);
         }

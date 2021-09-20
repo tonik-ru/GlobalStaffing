@@ -59,7 +59,8 @@
 		itemsTotal = FormatString.Currency(itemsTotal);
 	}
 	const calcItemTotal = (qty,price) => {
-		return Number(Unformat.Currency(price)) * Number(qty);
+		let calc = Number(Unformat.Currency(price)) * Number(qty);
+		return FormatString.Currency(calc)
 	}
 
 </script>
@@ -91,7 +92,7 @@
 					<span class="form-label db">Accepting Currencies</span>
 					{#each getDataRes["coins"] as coin, i}
 						<div class="modCheckBox">
-							<input id="coin{i}" bind:group={getDataRes["invoices"][0]["payments"]} type="checkbox" value="{coin["coinCode"]+"-"+coin["network"]}" />
+							<input id="coin{i}" bind:group={getDataRes["invoices"][0]["paymentMethods"]} type="checkbox" value="{coin["coinCode"]+"-"+coin["network"]}" />
 							<label for="coin{i}">{coin["coinCode"]}</label>
 						</div>
 					{/each}

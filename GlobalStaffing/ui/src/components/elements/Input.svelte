@@ -11,8 +11,8 @@
 
 <script lang="ts">
 
-    import Format from "../../services/utilities/format";
-    import { onDestroy } from 'svelte';
+    //import Format from "../../services/utilities/format";
+    import { onDestroy, onMount } from 'svelte';
     import { StoreSettings } from "../../services/utilities/general";
 
 
@@ -36,14 +36,6 @@
     const setType = (node) => {
         node.type = type;
     };
-
-    /* FORMAT */
-    $: if (ref != null && format != "") {
-        if (format.toLowerCase() == "currency") {
-            new Format().Currency(ref)
-        } 
-    }
-
     /* DATE TYPE - IMPORT CALENDAR */
     let isDate = false;
     if (type == "date" || (ref != null && ref["aria-current"] == "date")) {
@@ -55,11 +47,21 @@
         import('tiny-date-picker/dist/tiny-date-picker').then(res => {
             let tiny = res.default;
             tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString(StoreSettings["hLocale"]));
-        })
+        });
         // import('tiny-date-picker').then(res => {
         //     res.default({ input: ref, mode:"dp-below"  })
         // })
     }
+
+    onMount(()=> {
+        if (format != "") {
+            import('../../services/utilities/format').then(res => {
+                if (format.toLowerCase() == "currency") {
+                    new res.default().Currency(ref)
+                } 
+            });
+        }
+    });
 
     onDestroy(() => {
         value = "";
@@ -73,6 +75,13 @@
         };
     }
 
+    let fixTmr;
+    function formatFix() {
+        clearTimeout(fixTmr);
+        fixTmr = setTimeout(()=>  {
+            value = ref.value;
+        },300);
+    }
 </script>
 
 <div class="bbInput w100{className != "" ? " " + className : ""}">
@@ -89,6 +98,7 @@
     bind:this={ref}
     bind:value="{value}"
     on:input={onInput || undefined}
+    on:input={format != "" && ref != null ? formatFix : undefined }
     placeholder="{placeholder}"
     aria-current={isDate?"date": undefined}
     {...$$restProps}
