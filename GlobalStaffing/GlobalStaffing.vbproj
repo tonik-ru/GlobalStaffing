@@ -960,6 +960,7 @@
     <Content Include="ui\.vscode\extensions.json" />
     <Content Include="tsconfig.json" />
     <Content Include="ui\src\components\elements\TextArea.svelte" />
+    <Content Include="ui\src\components\elements\Toggle.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
