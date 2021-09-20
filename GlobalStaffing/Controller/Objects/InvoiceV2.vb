@@ -23,7 +23,7 @@ Public Class InvoiceV2
             toCustomerID = ActiveCustomer.ID
             toAccountID = ActiveCustomer.EntryWallet.ID
 
-            paymentMethods = ActiveCustomer.AllCoins.Select(Function(x) New InvoicePaymentMethod With {.coinCode = x.Value.CoinCode, .network = x.Value.Network, .id = -1, .status = eStatus.NewAdded}).ToList
+            paymentMethods = ActiveCustomer.AllCoins.Select(Function(x) New InvoicePaymentMethod With {.coinCode = x.Value.CoinCode, .network = x.Value.Network, .id = 0, .status = eStatus.Invalid}).ToList
 
             payments = New List(Of InvoiceTransaction)
             items = New List(Of InvoiceV2Item)

@@ -1486,7 +1486,7 @@ Public Class siteTransactions
                 x.paymentMethods.AddRange(ActiveCustomer.AllCoins.Where(Function(z)
                                                                             Return x.paymentMethods.Exists(Function(y) y.coinCode = z.Value.CoinCode AndAlso y.network = z.Value.Network) = False
                                                                         End Function).Select(Function(z)
-                                                                                                 Return New InvoicePaymentMethod With {.coinCode = z.Value.CoinCode, .network = z.Value.Network, .id = -1, .status = eStatus.NewAdded}
+                                                                                                 Return New InvoicePaymentMethod With {.coinCode = z.Value.CoinCode, .network = z.Value.Network, .id = 0, .status = eStatus.Invalid}
                                                                                              End Function).ToList)
                 invoices.Add(x)
             Next
