@@ -15,22 +15,24 @@ Public Class InvoiceV2
     End Sub
     Public Sub New(FillDefault As Boolean)
         If FillDefault Then
-            Me.CreateDate = Now
-            Me.DueDate = Now
-            Me.ExpirationDate = Now.AddDays(7)
+            Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+            Me.createDate = Now
+            Me.dueDate = Now
+            Me.expirationDate = Now.AddDays(7)
 
-            ToCustomerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID
-            ToAccountID = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.ID
+            toCustomerID = ActiveCustomer.ID
+            toAccountID = ActiveCustomer.EntryWallet.ID
 
-            PaymentMethods = New List(Of InvoicePaymentMethod)
-            Payments = New List(Of InvoiceTransaction)
-            Items = New List(Of InvoiceV2Item)
+            paymentMethods = ActiveCustomer.AllCoins.Select(Function(x) New InvoicePaymentMethod With {.coinCode = x.Value.CoinCode, .network = x.Value.Network, .id = -1, .status = eStatus.NewAdded}).ToList
+
+            payments = New List(Of InvoiceTransaction)
+            items = New List(Of InvoiceV2Item)
 
             items.Add(New InvoiceV2Item() With {.id = -1,
                                                 .status = eStatus.NewAdded,
                                                 .qty = 1})
             id = -1
-            Status = eStatus.NewAdded
+            status = eStatus.NewAdded
         End If
     End Sub
     Public Sub New(R As DataRow, ActiveCustomer As Customer)

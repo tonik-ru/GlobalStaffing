@@ -1483,16 +1483,19 @@ Public Class siteTransactions
                                              z.SecretKeyID = "" 'don't send it to the client
                                          End Sub)
 
+                x.paymentMethods.AddRange(ActiveCustomer.AllCoins.Where(Function(z)
+                                                                            Return x.paymentMethods.Exists(Function(y) y.coinCode = z.Value.CoinCode AndAlso y.network = z.Value.Network) = False
+                                                                        End Function).Select(Function(z)
+                                                                                                 Return New InvoicePaymentMethod With {.coinCode = z.Value.CoinCode, .network = z.Value.Network, .id = -1, .status = eStatus.NewAdded}
+                                                                                             End Function).ToList)
                 invoices.Add(x)
             Next
         End If
 
         If details Then
-            output.Add("coins", ActiveCustomer.AllCoins.Select(Function(x) New InvoicePaymentMethod With {.coinCode = x.Value.CoinCode, .network = x.Value.Network}).ToList)
             output.Add("accounts", ActiveCustomer.Accounts.Where(Function(x) x.IsDepositAllowed).Select(Function(x) New Account.AccountView1(x, ActiveCustomer)).ToList)
             output.Add("recipient", SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address.AddressView1(X)).ToList)
         Else
-            output.Add("coins", Nothing)
             output.Add("accounts", Nothing)
             output.Add("recipient", Nothing)
         End If
