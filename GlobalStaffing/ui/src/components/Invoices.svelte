@@ -11,6 +11,7 @@
 	import Input from '../components/elements/Input.svelte';
 	import TextArea from '../components/elements/TextArea.svelte'
 	import Button from '../components/elements/Button.svelte'
+	import Toggle from '../components/elements/Toggle.svelte'
 	import Context from '../components/elements/Context.svelte';
 	import OverlayBox from '../components/elements/Overlaybox.svelte'
 
@@ -62,7 +63,6 @@
 		let calc = Number(Unformat.Currency(price)) * Number(qty);
 		return FormatString.Currency(calc)
 	}
-
 </script>
 
 <!-- ##################### -->
@@ -90,12 +90,21 @@
 				{/each}
 				<div class="accCoins mb-4">
 					<span class="form-label db">Accepting Currencies</span>
-					{#each getDataRes["coins"] as coin, i}
-						<div class="modCheckBox">
-							<input id="coin{i}" bind:group={getDataRes["invoices"][0]["paymentMethods"]} type="checkbox" value="{coin["coinCode"]+"-"+coin["network"]}" />
-							<label for="coin{i}">{coin["coinCode"]}</label>
-						</div>
-					{/each}
+					<div class="d-flex gap-2">
+						{#each getDataRes["invoices"][0]["paymentMethods"] as coin, i}
+
+						<Toggle
+						checked={coin["status"] == 1 || coin["status"] == 2}
+						onClick={()=> {
+							coin["id"] == 0 ?
+							(coin["status"] == 0 ? coin["status"] = 2 : coin["status"] = 0)
+							:
+							(coin["status"] == 1 ? coin["status"] = 4 : coin["status"] = 1)
+						}}
+								text="{coin["coinCode"]}"
+								/>
+						{/each}
+					</div>
 				</div>
 				<Dropdown items={getDataRes["accounts"]} className="mb-4" label="Receiving Account" itemsConstructor="text:name,value:id" bind:selectedValue={receivingAccount} />
 			</div>

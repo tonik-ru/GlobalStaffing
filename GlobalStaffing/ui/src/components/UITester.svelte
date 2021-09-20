@@ -59,7 +59,7 @@
 
 <div class="APITester">
 
-    <h3>API Tester</h3>
+    <h3 style="font-size:22px; margin:10px 0 40px;">API Tester</h3>
     
     <div class="row tight">
         <div class="col-2"></div>
