@@ -1455,6 +1455,7 @@ Public Class siteTransactions
 
         Dim id As Integer = Val(ReqParams("id"))
         Dim details As Boolean = Val(ReqParams("details"))
+        Dim publicInvoiceID As Boolean = ReqParams("publicInvoiceID")
 
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim output As New Dictionary(Of String, Object)
@@ -1467,6 +1468,7 @@ Public Class siteTransactions
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
             If id > 0 Then params.Add(New SqlParameter("@id", id))
+            If publicInvoiceID <> "" Then params.Add(New SqlParameter("@publicID", publicInvoiceID))
 
             Dim DS As DataSet = DB.ExecuteDS(CN, "spGetInvoiceForPayment", params.ToArray)
             DS.Tables(0).TableName = "Invoice"
@@ -1494,16 +1496,7 @@ Public Class siteTransactions
 
         If details Then
             output.Add("accounts", ActiveCustomer.Accounts.Where(Function(x) x.IsDepositAllowed).Select(Function(x) New Account.AccountView1(x, ActiveCustomer)).ToList)
-            Dim Profiles = SessionBasket.Profiles.Select("(isnull(incomingTransfer,0) <> 0 or isnull(incomingWallet,'') <> '') and isnull(withdrawExchangeID,0) = 0", "active desc,  name").Select(Function(x) New DestinationProfile(x)).ToList
-            Dim list As New List(Of Address.AddressView1)
-            If Profiles.Count > 0 Then
-                Dim rows = SessionBasket.Addresses.Select
-                For Each P In Profiles
-                    Dim row = rows.Where(Function(x) x("id") = P.addressID)(0)
-                    list.Add(New Address.AddressView1(P, row))
-                Next
-            End If
-            output.Add("recipient", list)
+            output.Add("recipient", SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address.AddressView1(X)).ToList)
         Else
             output.Add("accounts", Nothing)
             output.Add("recipient", Nothing)
@@ -1546,8 +1539,10 @@ Public Class siteTransactions
             params.Add(New SqlParameter("@expirationDate", Invoice.expirationDate))
             params.Add(New SqlParameter("@toAccountID", Invoice.toAccountID))
             params.Add(New SqlParameter("@customerID", Invoice.toCustomerID))
+            params.Add(New SqlParameter("@publicInvoiceID", Invoice.publicInvoiceID))
+            params.Add(New SqlParameter("@addressID", Invoice.addressID))
+
             If Invoice.fromCustomerID > 0 Then params.Add(New SqlParameter("@fromCustomerID", Invoice.fromCustomerID))
-            If Invoice.fromProfileID > 0 Then params.Add(New SqlParameter("@fromProfileID", Invoice.fromProfileID))
 
             Dim DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
             Invoice.id = DT.Rows(0).Item("id")

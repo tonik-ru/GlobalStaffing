@@ -15,7 +15,7 @@ Public Class siteCommon
         If Currency = False Then
             Return Text.Replace(thousandSeparate, "")
         Else
-            Dim currencySymbol As String
+            Dim currencySymbol As String = ""
             Select Case SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode
                 Case "USD"
                     currencySymbol = "$"

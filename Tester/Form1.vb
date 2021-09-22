@@ -15,6 +15,12 @@ Public Class Form1
 
     Private Async Sub btnTest_Click(sender As Object, e As EventArgs) Handles btnTest.Click
         Try
+            Dim key As Byte()
+            ReDim key(15)
+            Dim generator = System.Security.Cryptography.RandomNumberGenerator.Create()
+            generator.GetBytes(key)
+            Debug.Print(Convert.ToBase64String(key))
+
             'txtRate.Text = Await Global.GlobalStaffing.CoinRates.GetRateCoinMarketCapAsync(txtFrom.Text, txtTo.Text)
         Catch ex As Net.WebException
             MsgBox("WebException: " & ex.Message)

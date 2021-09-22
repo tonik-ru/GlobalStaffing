@@ -5,12 +5,12 @@ Public Class InvoiceV2
 
     Public Property status As eStatus
     Public Property fromCustomerID As Integer
-    Public Property fromProfileID As Integer
     Public Property toCustomerID As Integer
     Public Property toAccountID As Integer
     Public Property paymentMethods As List(Of InvoicePaymentMethod)
     Public Property payments As List(Of InvoiceTransaction)
     Public Overloads Property items As List(Of InvoiceV2Item)
+    Public Property publicInvoiceID As String
 
     Public Sub New()
     End Sub
@@ -19,10 +19,19 @@ Public Class InvoiceV2
             Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
             Me.createDate = Now
             Me.dueDate = Now
+            Me.invoiceDate = Now
             Me.expirationDate = Now.AddDays(7)
 
             toCustomerID = ActiveCustomer.ID
             toAccountID = ActiveCustomer.EntryWallet.ID
+
+            Dim key As Byte()
+            ReDim key(25)
+            Dim generator = System.Security.Cryptography.RandomNumberGenerator.Create()
+            generator.GetBytes(key)
+
+            publicInvoiceID = Convert.ToBase64String(key)
+
 
             paymentMethods = ActiveCustomer.AllCoins.Select(Function(x) New InvoicePaymentMethod With {.coinCode = x.Value.CoinCode, .network = x.Value.Network, .id = 0, .status = eStatus.Invalid}).ToList
 

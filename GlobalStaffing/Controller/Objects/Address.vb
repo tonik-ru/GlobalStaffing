@@ -59,7 +59,6 @@ Public Class Address
     <Serializable>
     Public Class AddressView1
         Public Property id As Integer
-        Public Property profileID As Integer
         Public Property company As String
         Public Property address1 As String
         Public Property address2 As String
@@ -94,19 +93,6 @@ Public Class Address
             zip = Source("Zip").ToString
             country = Source("Country").ToString
             name = Source("Name").ToString
-            email = Source("EmailAddress").ToString
-        End Sub
-        Public Sub New(Profile As DestinationProfile, Source As DataRow)
-            id = Source("ID")
-            profileID = Profile.ID
-            company = Source("Company").ToString
-            address1 = Source("Address1").ToString
-            address2 = Source("Address2").ToString
-            city = Source("City").ToString
-            state = Source("State").ToString
-            zip = Source("Zip").ToString
-            country = Source("Country").ToString
-            name = Profile.Name
             email = Source("EmailAddress").ToString
         End Sub
 
