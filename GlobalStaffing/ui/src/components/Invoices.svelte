@@ -36,7 +36,7 @@
 
 	async function saveData() {
 		compareArrays(getDataResInitial, getDataRes);
-		const response = await fetch.POSTJSON("/api/Site/transactionsSaveInvoiceV2",getDataRes);
+		const response = await fetch.POSTJSON("/api/Site/transactionsSaveInvoiceV2",getDataRes["invoice"][0]);
 	}
 
 	async function findObjectByType(obj, newObj) {
