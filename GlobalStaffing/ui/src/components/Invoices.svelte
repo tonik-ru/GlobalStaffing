@@ -18,6 +18,7 @@
     Deleted = 4
 	*/
 
+
 	let getData = writable(null);
 	let workingData = null;
 	let initialData = null;
@@ -111,7 +112,7 @@
 
 		<div class="row mb-3">
 			<div class="col-lg-6">
-				<Dropdown items={workingData["recipient"]} className="mb-3" required placeholder="Client" label="Client" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> {workingData["invoices"][0]["fromProfileId"] = selectedClient; client = workingData["recipient"].find(a => a.id == selectedClient)}} />
+				<Dropdown items={workingData["recipient"]} className="mb-3" required placeholder="Client" label="Client" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> {workingData["invoices"][0]["addressID"] = selectedClient; client = workingData["recipient"].find(a => a.id == selectedClient)}} />
 				{#if client != null}
 					<span class="form-label">Client Information</span>
 					<div>{client.company}</div>
