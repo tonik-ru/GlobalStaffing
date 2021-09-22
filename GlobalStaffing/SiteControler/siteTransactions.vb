@@ -1455,7 +1455,7 @@ Public Class siteTransactions
 
         Dim id As Integer = Val(ReqParams("id"))
         Dim details As Boolean = Val(ReqParams("details"))
-        Dim publicInvoiceID As Boolean = ReqParams("publicInvoiceID")
+        Dim publicInvoiceID As String = ReqParams("publicInvoiceID")
 
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim output As New Dictionary(Of String, Object)
