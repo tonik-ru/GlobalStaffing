@@ -45,11 +45,6 @@ export class FormatString {
         let decimal = o["hDecimal"];
         string = string.toLocaleString(locale,  {minimumFractionDigits: 2});
         string = format.replace("x", string);
-        // if (decimal == ".") {
-        //     string.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-        // } else {
-        //      string.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-        // }
         return string;
     }
 }

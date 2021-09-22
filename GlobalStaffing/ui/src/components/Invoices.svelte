@@ -18,18 +18,15 @@
     Deleted = 4
 	*/
 
-
 	let getData = writable(null);
 	let workingData = null;
-	let initialData = null;
+	let initialData = null; // deep copy of data object to compare at save
 	async function dataLoad() {
 		if ($getData == null) {
 			const response = await fetch.POST("/api/Site/transactionsGetInvoices", {id:-1,details:1})
 			$getData = await response.json();  
-			initialData = JSON.parse(JSON.stringify($getData)); // deep copy of data object to compare at save
-			
+			initialData = JSON.parse(JSON.stringify($getData)); 
 			workingData = $getData;
-			//workingData["invoices"][0]["items"][0]["price"] = 10;
 		}
 		console.log(workingData);
 		return $getData;
@@ -42,12 +39,10 @@
 		const save = await fetch.SAVEJSON("/api/Site/transactionsSaveInvoiceV2",workingData["invoices"][0],initialData["invoices"][0])
 	}
 
-	
-
 	let selectedClient = null;
 	let client = null;
 	let receivingAccount = null;
-	let itemsTotal : any = 0;
+	let itemsTotal : any = FormatString.Currency(0);
 	const calcTotalAll = () => {
 		itemsTotal = 0;
 		for (let item of workingData.invoices[0].items) {
@@ -67,9 +62,16 @@
 	
 	{#if workingData != null}
 
-		<div class="row mb-3">
+		<div class="row mb-3 g-5">
 			<div class="col-lg-6">
-				<Dropdown items={workingData["recipient"]} className="mb-3" required placeholder="Client" label="Client" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> {workingData["invoices"][0]["addressID"] = selectedClient; client = workingData["recipient"].find(a => a.id == selectedClient)}} />
+				
+				<div class="d-flex align-items-end mb-3 gap-1">
+					<Dropdown items={workingData["recipient"]} required placeholder="Client" label="Client" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> {workingData["invoices"][0]["addressID"] = selectedClient; client = workingData["recipient"].find(a => a.id == selectedClient)}} />
+					<div class="df gap-1">
+						<Button kind="default" size="lg" text="Edit"/>
+						<Button kind="default" size="lg" text="Add"/>
+					</div>
+				</div>
 				{#if client != null}
 					<span class="form-label">Client Information</span>
 					<div>{client.company}</div>
@@ -90,6 +92,7 @@
 						{#each workingData["invoices"][0]["paymentMethods"] as coin, i}
 
 						<Toggle
+						size="lg"
 						checked={coin["status"] == 1 || coin["status"] == 2}
 						onClick={()=> {
 							coin["id"] == 0 ?
@@ -105,52 +108,67 @@
 				<Dropdown items={workingData["accounts"]} className="mb-4" label="Receiving Account" itemsConstructor="text:name,value:id" bind:selectedValue={receivingAccount} />
 			</div>
 		</div>
-		<div class="row mb-4">
-			<div class="col-12">
-				{#each workingData["invoices"] as invoice}
-					{#each invoice["items"] as item,i}
-						{#if item && item["status"] != 4} <!--4 means deleted-->
-							<div class="d-flex flex-row gap-0 bg-white b-1 mb-2">
-								<div class="w80">
-									<div class="d-flex flex-row gap-3">
-											<Input label="Item Name" bind:value={item["item"]} />
-											<Input label="Quantity" type="number" bind:value={item["qty"]} onInput={calcTotalAll} />
-											<Input label="Amount" format="currency" bind:value={item["price"]} onInput={calcTotalAll} />
-									</div>
-									<div class="d-flex flex-row gap-3">
-										<Input label="Description" bind:value={item["description"]} />
+		<div class="bg-white p-3 mb-5">
+			<div class="row mb-4">
+				<div class="col-12">
+					{#each workingData["invoices"] as invoice}
+						{#each invoice["items"] as item,i}
+							{#if item && item["status"] != 4} <!--4 means deleted-->
+								<div class="d-flex flex-row gap-0 bg-white mb-3 b-r">
+									<div class="d-flex w100">
+										<div class="flex-1">
+											<div class="row g-0">
+												<div class="col-md-8">
+													<Input label="Item Name" className="w100" componentClass="bbl0 btr0 bbr0 p-r focus-z3" bind:value={item["item"]} />
+												</div>
+												<div class="col-md-2">
+													<Input label="Quantity" className="w100" componentClass="btr0 bbr0 btl0 bbl0 p-r focus-z3" type="number" bind:value={item["qty"]} onInput={calcTotalAll} />
+												</div>
+												<div class="col-md-2">
+													<Input label="Amount" className="w100" format="currency" componentClass="btl0 bbl0 bbr0 p-r focus-z3" bind:value={item["price"]} onInput={calcTotalAll} />
+												</div>
+											</div>
+											<div class="d-flex flex-row">
+												<TextArea placeholder="Description..." className="w100" componentClass="btl0 btr0 bt-0 p-r focus-z3" bind:value={item["description"]} />
+											</div>
+										</div>
+	
+										<div class="w20 d-flex flex-column">
+											<span class="form-label db text-end">Item Total</span>
+											<div class="bg-grey h-100 p-3 b-r-t-r b-r-b-r">
+												<span class="t-6 float-end text-end">{calcItemTotal(item["qty"], item["price"])}</span>
+												{#if i > 0}
+												<Button className="cb float-end" text="Delete Item" kind="link" size="xs" onClick={()=> invoice["items"][i]["status"] = 4} />
+												{/if}
+											</div>
+										</div>
+	
 									</div>
 								</div>
-								<div class="w20">
-									<div class="me-2">
-										<span class="form-label db text-end">Item Total</span>
-										<span class="t-6 float-end text-end">{calcItemTotal(item["qty"], item["price"])}</span>
-										{#if i > 0}
-										<Button className="cb float-end" text="Delete Item" kind="link" size="xs" onClick={()=> invoice["items"][i]["status"] = 4} />
-										{/if}
-									</div>
-								</div>
-							</div>
-						{/if}
+							{/if}
+						{/each}
+						<Button text="+" kind="primary" onClick={()=> {invoice["items"].push({id:-1, status:2, price:0, qty:1}); workingData = $getData } } />
 					{/each}
-					<Button text="+" kind="primary" onClick={()=> {invoice["items"].push({id:-1, status:2, price:0, qty:1}); workingData = $getData } } />
-				{/each}
+				</div>
 			</div>
-		</div>
-		<div class="row">
-			<div class="col-2">
-				<TextArea label="Additional Notes" multiline bind:value={workingData["invoices"][0]["memo"]}/>
-			</div>
-			<div class="col-10">
-				<span class="fr cr t-6">Total: {itemsTotal}</span>
+			<div class="row">
+				<div class="col-3">
+					<TextArea label="Additional Notes" multiline bind:value={workingData["invoices"][0]["memo"]}/>
+				</div>
+				<div class="col-9">
+					<span class="fr cr t-6">Total: {itemsTotal}</span>
+				</div>
 			</div>
 		</div>
 
-		<Button onClick={saveData} text="Save Invoice" />
+		<div class="d-flex gap-2">
+			<Button onClick={saveData} size="lg" text="Save Invoice" />
+			<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" />
+		</div>
 
-		<pre>
+		<!-- <pre>
 			{JSON.stringify(workingData["invoices"][0], null, 2)}
-		</pre>
+		</pre> -->
 
 	{/if}
 

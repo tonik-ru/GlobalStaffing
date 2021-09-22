@@ -5,7 +5,6 @@
     export let kind:any = "button";
     export let size:string = "";
     export let className : string = "";
-    export let style : string = "";
     export let checked = false;
 
     import { createEventDispatcher } from 'svelte';
@@ -15,7 +14,7 @@
 </script>
 
 <div
-    class="BBToggle {kind} {kind == "button" ? checked ? "btn btn-primary" : "btn btn-default" : ""}"
+    class="BBToggle {kind} {kind == "button" ? checked ? "btn btn-primary" : "btn btn-default" : ""} {className} {size != "" ? "btn-"+size :""}"
     class:active={checked}
     on:click|preventDefault={onClick}
     {...$$restProps}

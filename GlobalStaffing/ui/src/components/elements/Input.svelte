@@ -84,7 +84,7 @@
     }
 </script>
 
-<div class="bbInput w100{className != "" ? " " + className : ""}">
+<div class="bbInput {className != "" ? " " + className : ""}">
     {#if label != ""}
     <span class="form-label">{label}</span>
     {/if}

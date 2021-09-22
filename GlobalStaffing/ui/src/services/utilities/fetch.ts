@@ -31,9 +31,9 @@ class Fetch {
         return fetch(url,Fetch._config({headers:{'X-Requested-With': 'XMLHttpRequest','Content-Type': 'application/x-www-form-urlencoded'},body:mapData(data)}));
     }
 
-    public SAVEJSON(url='', data = null, initialObject={}) {
+    public SAVEJSON(url='', data = null, initialObject=null) {
         url = this.handleURL(url);
-        if (initialObject != {}) { // initialObject is the object that was first loaded before editing and will be used to compare and find changes to assign update statuses
+        if (initialObject != null) { // initialObject is the object that was first loaded before editing and will be used to compare and find changes to assign update statuses
             data = compareObjects(initialObject,data);
             data = JSON.stringify(data);
         }
@@ -78,7 +78,7 @@ function findObjectByType(obj, newObj) {
             }
         }
     }
-};
+}
 
 function compareObjects(initialArray,newArray) {
     let a = initialArray;
