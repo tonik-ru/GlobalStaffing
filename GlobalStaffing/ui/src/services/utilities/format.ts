@@ -56,7 +56,7 @@ export class FormatString {
 
 export class Unformat {
     static Currency(string) {
-        if (string != 0 && string != null && string != "") {
+        if (string != 0 && string != null && string != "" && typeof string != "number") {
             let o = new StoreSettings;
             let decimal = o["hDecimal"];
             string = string.replace(o["hCurrencyFormat"].split("x")[0],'');
