@@ -5,6 +5,7 @@ Public Class InvoiceV2
 
     Public Property status As eStatus
     Public Property fromCustomerID As Integer
+    Public Property fromProfileID As Integer
     Public Property toCustomerID As Integer
     Public Property toAccountID As Integer
     Public Property paymentMethods As List(Of InvoicePaymentMethod)
@@ -53,7 +54,7 @@ Public Class InvoiceV2
             item.Item = RI("description")
             item.Qty = RI("qty")
             item.Description = RI("note")
-            item.Price = RI("amountFiat") / RI("qty")
+            item.price = (RI("amountFiat") / RI("qty")).ToString
             item.Status = eStatus.Existing
 
             Me.Items.Add(item)

@@ -735,9 +735,9 @@ Public Class siteWallets
             output.Add("feeType", feeType)
             output.Add("fromID", WalletFrom.ID)
             output.Add("toID", WalletTo.ID)
-            output.Add("CoinFrom", CoinFrom.CoinCode)
+            output.Add("CoinFrom", CoinFrom.CoinCode & "-" & CoinFrom.Network)
             output.Add("CoinTo", CoinTo.CoinCode & "-" & CoinTo.Network)
-            output.Add("CoinCurrency", CoinCurrency.CoinCode)
+            output.Add("CoinCurrency", CoinCurrency.CoinCode & "-" & CoinCurrency.Network)
 
             Dim item = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
             Dim balance As Decimal = item.availableCoin

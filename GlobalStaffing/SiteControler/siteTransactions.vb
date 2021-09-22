@@ -1494,7 +1494,16 @@ Public Class siteTransactions
 
         If details Then
             output.Add("accounts", ActiveCustomer.Accounts.Where(Function(x) x.IsDepositAllowed).Select(Function(x) New Account.AccountView1(x, ActiveCustomer)).ToList)
-            output.Add("recipient", SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address.AddressView1(X)).ToList)
+            Dim Profiles = SessionBasket.Profiles.Select("(isnull(incomingTransfer,0) <> 0 or isnull(incomingWallet,'') <> '') and isnull(withdrawExchangeID,0) = 0", "active desc,  name").Select(Function(x) New DestinationProfile(x)).ToList
+            Dim list As New List(Of Address.AddressView1)
+            If Profiles.Count > 0 Then
+                Dim rows = SessionBasket.Addresses.Select
+                For Each P In Profiles
+                    Dim row = rows.Where(Function(x) x("id") = P.addressID)(0)
+                    list.Add(New Address.AddressView1(P, row))
+                Next
+            End If
+            output.Add("recipient", list)
         Else
             output.Add("accounts", Nothing)
             output.Add("recipient", Nothing)
@@ -1537,7 +1546,8 @@ Public Class siteTransactions
             params.Add(New SqlParameter("@expirationDate", Invoice.expirationDate))
             params.Add(New SqlParameter("@toAccountID", Invoice.toAccountID))
             params.Add(New SqlParameter("@customerID", Invoice.toCustomerID))
-            params.Add(New SqlParameter("@fromCustomerID", Invoice.fromCustomerID))
+            If Invoice.fromCustomerID > 0 Then params.Add(New SqlParameter("@fromCustomerID", Invoice.fromCustomerID))
+            If Invoice.fromProfileID > 0 Then params.Add(New SqlParameter("@fromProfileID", Invoice.fromProfileID))
 
             Dim DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
             Invoice.id = DT.Rows(0).Item("id")
@@ -1558,13 +1568,14 @@ Public Class siteTransactions
 
                     Invoice.items.Remove(item)
                 ElseIf item.status <> eStatus.Invalid AndAlso item.status <> eStatus.Existing Then
+                    item.price = siteCommon.ConvertStringToNumber(Web.HttpContext.Current.Request, item.price, True)
                     params = New List(Of SqlParameter)
                     params.Add(New SqlParameter("@id", item.id))
                     params.Add(New SqlParameter("@invoiceID", Invoice.id))
                     params.Add(New SqlParameter("@description", item.item))
                     params.Add(New SqlParameter("@qty", item.qty))
                     params.Add(New SqlParameter("@note", item.description))
-                    params.Add(New SqlParameter("@amountFiat", item.price * item.qty))
+                    params.Add(New SqlParameter("@amountFiat", Val(item.price) * item.qty))
 
                     Dim DT = DB.ExecuteDT(CN, "spSaveInvoiceLine", params.ToArray)
                     item.id = DT.Rows(0).Item("id")

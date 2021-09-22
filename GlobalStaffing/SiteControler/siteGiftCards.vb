@@ -486,9 +486,9 @@ Public Class siteGiftCards
 
         output.Add("fromID", WalletFrom.ID)
         output.Add("toID", "0")
-        output.Add("CoinFrom", CoinFrom.CoinCode)
+        output.Add("CoinFrom", CoinFrom.CoinCode & "-" & CoinFrom.Network)
         output.Add("CoinTo", CoinTo.CoinCode & "-" & CoinTo.Network)
-        output.Add("CoinCurrency", CoinCurrency.CoinCode)
+        output.Add("CoinCurrency", CoinCurrency.CoinCode & "-" & CoinCurrency.Network)
         output.Add("maxCoinCurrency", 0)
         output.Add("totalCoinCurrency", 0)
         output.Add("feeType", CInt(fees.Type))

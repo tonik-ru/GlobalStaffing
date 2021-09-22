@@ -8,6 +8,27 @@ Imports QRCoder
 
 
 Public Class siteCommon
+    Public Shared Function ConvertStringToNumber(Request As HttpRequest, Text As String, Currency As Boolean) As Decimal
+        Dim decimalSeparator As String = New Globalization.CultureInfo(Request.UserLanguages.First).NumberFormat.CurrencyDecimalSeparator
+        Dim thousandSeparate As String = If(decimalSeparator = ".", ",", ".")
+
+        If Currency = False Then
+            Return Text.Replace(thousandSeparate, "")
+        Else
+            Dim currencySymbol As String
+            Select Case SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode
+                Case "USD"
+                    currencySymbol = "$"
+                Case "EUR"
+                    currencySymbol = "€"
+                Case "GBP"
+                    currencySymbol = "£"
+            End Select
+
+            Return Text.Replace(thousandSeparate, "").Replace(currencySymbol, "")
+        End If
+    End Function
+
     Public Shared Function AvailableBalance(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim output As New Dictionary(Of String, Object)

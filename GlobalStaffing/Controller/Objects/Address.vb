@@ -59,6 +59,7 @@ Public Class Address
     <Serializable>
     Public Class AddressView1
         Public Property id As Integer
+        Public Property profileID As Integer
         Public Property company As String
         Public Property address1 As String
         Public Property address2 As String
@@ -72,28 +73,42 @@ Public Class Address
         Public Sub New()
         End Sub
         Public Sub New(Source As Address)
-            Me.ID = Source.ID
-            Me.Company = Source.Company
-            Me.Address1 = Source.Address1
-            Me.Address2 = Source.Address2
-            Me.City = Source.City
-            Me.State = Source.State
-            Me.Zip = Source.Zip
-            Me.Country = Source.country
+            Me.id = Source.id
+            Me.company = Source.company
+            Me.address1 = Source.address1
+            Me.address2 = Source.address2
+            Me.city = Source.city
+            Me.state = Source.state
+            Me.zip = Source.zip
+            Me.country = Source.country
             Me.name = Source.name
             Me.email = Source.emailAddress
         End Sub
         Public Sub New(Source As DataRow)
-            ID = Source("ID")
-            Company = Source("Company").ToString
-            Address1 = Source("Address1").ToString
-            Address2 = Source("Address2").ToString
-            City = Source("City").ToString
-            State = Source("State").ToString
-            Zip = Source("Zip").ToString
-            Country = Source("Country").ToString
+            id = Source("ID")
+            company = Source("Company").ToString
+            address1 = Source("Address1").ToString
+            address2 = Source("Address2").ToString
+            city = Source("City").ToString
+            state = Source("State").ToString
+            zip = Source("Zip").ToString
+            country = Source("Country").ToString
             name = Source("Name").ToString
             email = Source("EmailAddress").ToString
         End Sub
+        Public Sub New(Profile As DestinationProfile, Source As DataRow)
+            id = Source("ID")
+            profileID = Profile.ID
+            company = Source("Company").ToString
+            address1 = Source("Address1").ToString
+            address2 = Source("Address2").ToString
+            city = Source("City").ToString
+            state = Source("State").ToString
+            zip = Source("Zip").ToString
+            country = Source("Country").ToString
+            name = Profile.Name
+            email = Source("EmailAddress").ToString
+        End Sub
+
     End Class
 End Class
