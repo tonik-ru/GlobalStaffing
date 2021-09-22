@@ -37,55 +37,12 @@
 	const loadData = dataLoad(); 
 
 	async function saveData() {
-		compareArrays(initialData, workingData);
-		const response = await fetch.POSTJSON("/api/Site/transactionsSaveInvoiceV2",workingData["invoices"][0]);
+		//compareObjects(initialData, workingData);
+		//const response = await fetch.POSTJSON("/api/Site/transactionsSaveInvoiceV2",workingData["invoices"][0]);
+		const save = await fetch.SAVEJSON("/api/Site/transactionsSaveInvoiceV2",workingData["invoices"][0],initialData["invoices"][0])
 	}
 
-	async function findObjectByType(obj, newObj) {
-		if (obj == null) return;
-		let a = Object.entries(obj);
-		let b = newObj != undefined ? Object.entries(newObj) : [];
-		for(let i in a){
-			if(a[i][1] != null && typeof a[i][1] == 'object'){
-				findObjectByType(a[i][1], b[i][1]);			
-			} else if(a[i][1] != null && typeof a[i][1] != 'object'){
-				if (obj["status"] == undefined) break;
-				if (b[i] != undefined && b[i][1] != undefined) {
-					if (a[i][1] !== b[i][1]  || a.length != b.length) {
-						if (newObj["status"] != 4 && newObj["status"] != 2) { // not deleted and not new
-							newObj["status"] = 3;
-							break;
-						}
-					} 
-				}
-			}
-		}
-	};
-
-	async function compareArrays(initialArray,newArray) {
-		let a = initialArray;
-		let b = newArray;
-		let isDictionary = initialArray.constructor == Object ? true : false;
-		if (isDictionary) {
-			a = Object.entries(initialArray);
-			b = Object.entries(newArray);
-		}
-		for (let i in a) {
-			if (a[i][1] != null && typeof a[i][1] == "object") {
-				findObjectByType(a[i][1], b[i][1]);
-			} else if(a[i][1] != null && typeof a[i][1] != 'object'){
-				if (newArray["status"] == undefined) break;
-				if (b[i] != undefined && b[i][1] != undefined) {
-					if (a[i][1] !== b[i][1]  || a.length != b.length) {
-						if (newArray["status"] != 4 && newArray["status"] != 2) {  // not deleted and not new
-							newArray["status"] = 3;
-							break;
-						}
-					} 
-				}
-			}
-		}
-	}
+	
 
 	let selectedClient = null;
 	let client = null;

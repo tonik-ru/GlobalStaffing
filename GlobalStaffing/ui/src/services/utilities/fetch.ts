@@ -1,5 +1,4 @@
 class Fetch {
-
     handleURL(url='') {
         url = url.startsWith("/api/Site/") ? url : "/api/Site/" + url;
 
@@ -9,100 +8,49 @@ class Fetch {
         return url;
     }
 
-    public POST (url='', data = {}, Stringify = false) {
-        // example of url: /api/Site/usersTransactionApprovalRules
-        url = this.handleURL(url);
-        if (Stringify)
-            data = JSON.stringify(data);
-        return fetch(url, {
-            method: 'POST', // *GET, POST, PUT, DELETE, etc.
-            mode: 'no-cors', // no-cors, *cors, same-origin
-            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
-            credentials: 'same-origin', // include, *same-origin, omit
-            headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            redirect: 'follow', // manual, *follow, error
-            referrerPolicy: 'no-referrer', // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
-            body: mapData(data) // body data type must match "Content-Type" header
-        });
-    }
-
-    public POSTJSON (url='', data = null, Stringify = true) {
-        // example of url: /api/Site/usersTransactionApprovalRules
-        url = this.handleURL(url);
-        if (Stringify)
-            data = JSON.stringify(data);
-
-        return fetch(url, {
+    static _config(config : RequestInit ={}){
+        let _config : RequestInit = { // setting default values here
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
             credentials: 'same-origin', // include, *same-origin, omit
             headers: {
-            'Content-Type': 'application/json'
+                'Content-Type': 'application/json'
             },
             redirect: 'follow', // manual, *follow, error
             referrerPolicy: 'no-referrer', // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
-            body: data // body data type must match "Content-Type" header
-        });
+            //body: "" // body data type must match "Content-Type" header
+        };
+        let final = {..._config, ...config}
+        return  final;
     }
 
-    public GET (url='', data = {}, Stringify = false) {
+    public POST (url='', data = null, stringify = false) {
         // example of url: /api/Site/usersTransactionApprovalRules
         url = this.handleURL(url);
-        if (Stringify)
-            data = JSON.stringify(data);
-        return fetch(url, {
-            method: 'GET', // *GET, POST, PUT, DELETE, etc.
-            mode: 'no-cors', // no-cors, *cors, same-origin
-            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
-            credentials: 'same-origin', // include, *same-origin, omit
-            headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            redirect: 'follow', // manual, *follow, error
-            referrerPolicy: 'no-referrer', // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
-            // body: mapData(data) // body data type must match "Content-Type" header
-        });
+        if (stringify) data = JSON.stringify(data);
+        return fetch(url,Fetch._config({headers:{'X-Requested-With': 'XMLHttpRequest','Content-Type': 'application/x-www-form-urlencoded'},body:mapData(data)}));
     }
 
+    public SAVEJSON(url='', data = null, initialObject={}) {
+        url = this.handleURL(url);
+        if (initialObject != {}) { // initialObject is the object that was first loaded before editing and will be used to compare and find changes to assign update statuses
+            data = compareObjects(initialObject,data);
+            data = JSON.stringify(data);
+        }
+        return fetch(url,Fetch._config({body:data}));
+    }
 
-    // POST = (url = '', data = {}) => {    
+    public POSTJSON (url='', data = null, stringify = true) {
+        url = this.handleURL(url);
+        if (stringify) data = JSON.stringify(data);
+        return fetch(url,Fetch._config({body:data}));
+    }
 
-    //     /*function mapData(data){
-    //         let params = typeof data == 'string' ? data : Object.keys(data).map(
-    //             function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
-    //         ).join('&');
-    //         return params;
-    //     }*/
-    //     async function postData(url, data) {
-    //         // Default options are marked with *
-    //         return fetch(url, {
-    //           method: 'POST', // *GET, POST, PUT, DELETE, etc.
-    //           mode: 'no-cors', // no-cors, *cors, same-origin
-    //           cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
-    //           credentials: 'same-origin', // include, *same-origin, omit
-    //           headers: {
-    //             'X-Requested-With': 'XMLHttpRequest',
-    //             'Content-Type': 'application/x-www-form-urlencoded'
-    //           },
-    //           redirect: 'follow', // manual, *follow, error
-    //           referrerPolicy: 'no-referrer', // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
-    //           body: mapData(data) // body data type must match "Content-Type" header
-    //         });
-    //         //return response.json(); // parses JSON response into native JavaScript objects
-    //       }
-    //       /*postData(url, data)
-    //         .then(data => {
-    //             return data;
-    //         });*/
-    // }
-
-
+    public GET (url='') {
+        url = this.handleURL(url);
+        return fetch(url,Fetch._config({method:"GET"}));
+    }
 }
-
 
 function mapData(data) {
     let params = typeof data == 'string' ? data : Object.keys(data).map(
@@ -111,6 +59,51 @@ function mapData(data) {
     return params;
 }
 
+function findObjectByType(obj, newObj) {
+    if (obj == null) return;
+    let a = Object.entries(obj);
+    let b = newObj != undefined ? Object.entries(newObj) : [];
+    for(let i in a){
+        if(a[i][1] != null && typeof a[i][1] == 'object'){
+            findObjectByType(a[i][1], b[i][1]);			
+        } else if(a[i][1] != null && typeof a[i][1] != 'object'){
+            if (obj["status"] == undefined) break;
+            if (b[i] != undefined && b[i][1] != undefined) {
+                if (a[i][1] !== b[i][1]  || a.length != b.length) {
+                    if (newObj["status"] != 4 && newObj["status"] != 2) { // not deleted and not new
+                        newObj["status"] = 3;
+                        break;
+                    }
+                } 
+            }
+        }
+    }
+};
 
+function compareObjects(initialArray,newArray) {
+    let a = initialArray;
+    let b = newArray;
+    let isDictionary = initialArray.constructor == Object ? true : false;
+    if (isDictionary) {
+        a = Object.entries(initialArray);
+        b = Object.entries(newArray);
+    }
+    for (let i in a) {
+        if (a[i][1] != null && typeof a[i][1] == "object") {
+            findObjectByType(a[i][1], b[i][1]);
+        } else if(a[i][1] != null && typeof a[i][1] != 'object'){
+            if (newArray["status"] == undefined) break;
+            if (b[i] != undefined && b[i][1] != undefined) {
+                if (a[i][1] !== b[i][1]  || a.length != b.length) {
+                    if (newArray["status"] != 4 && newArray["status"] != 2) {  // not deleted and not new
+                        newArray["status"] = 3;
+                        break;
+                    }
+                } 
+            }
+        }
+    }
+    return newArray;
+}
 
-  export default new Fetch();
+export default new Fetch();

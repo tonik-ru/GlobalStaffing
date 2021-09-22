@@ -1,4 +1,5 @@
 export const x0 = ex => (document.querySelector(ex) || 0);
+export const x = ex => (document.querySelectorAll(ex) || 0);
 
 export class StoreSettings {
     constructor() {
@@ -21,3 +22,4 @@ export const Selectors = {
     BBAInputs: ".bbInput > input",
     BBADropdowns: ".bbDD > .gsContextMenu"
 };
+
