@@ -154,12 +154,11 @@
 							<div class="d-flex flex-row gap-0 bg-white b-1 mb-2">
 								<div class="w80">
 									<div class="d-flex flex-row gap-3">
-											<Input label="Item Name" bind:value={item["name"]} />
+											<Input label="Item Name" bind:value={item["item"]} />
 											<Input label="Quantity" type="number" bind:value={item["qty"]} onInput={calcTotalAll} />
 											<Input label="Amount" format="currency" bind:value={item["price"]} onInput={calcTotalAll} />
 									</div>
 									<div class="d-flex flex-row gap-3">
-			
 										<Input label="Description" bind:value={item["description"]} />
 									</div>
 								</div>
