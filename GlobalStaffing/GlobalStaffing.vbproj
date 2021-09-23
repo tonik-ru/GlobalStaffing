@@ -803,6 +803,7 @@
     <Content Include="tsconfig.json" />
     <Content Include="ui\src\components\elements\TextArea.svelte" />
     <Content Include="ui\src\components\elements\Toggle.svelte" />
+    <Content Include="ui\src\components\elements\SvgIcon.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
