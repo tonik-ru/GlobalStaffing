@@ -14,7 +14,7 @@
     import {expoOut} from 'svelte/easing';
     import _ from '../../services/utilities/languages';
     import { onDestroy, onMount } from 'svelte';
-    import Button from './Button.svelte';
+    import { Button } from './../../services/elements';
 
     /* Element options */
     export let title : string = "";
