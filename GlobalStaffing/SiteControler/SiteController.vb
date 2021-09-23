@@ -377,6 +377,15 @@ Public Class SiteController
     Public Function recipientsGetQBlookup() As HttpResponseMessage
         Return SafeFunction(Function() siteRecipients.GetQBLookup(Request))
     End Function
+
+    <HttpPost> <ActionName("recipientsGet")>
+    Public Function recipientsGet() As HttpResponseMessage
+        Return SafeFunction(Function() restRecipients.GetRecipients(Request))
+    End Function
+    <HttpPost> <ActionName("recipientSave")>
+    Public Function recipientSave(<FromBody> Recipient As Address) As HttpResponseMessage
+        Return SafeFunction(Function() restRecipients.SaveRecipient(Request, Recipient))
+    End Function
 #End Region
 
 #Region "Schedule"
