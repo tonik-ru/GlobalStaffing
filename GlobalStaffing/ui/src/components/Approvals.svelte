@@ -4,14 +4,7 @@
 	import {writable} from 'svelte/store';
 	import fetch from '../services/utilities/fetch'
 	import ApprovalsLoader from '../components/loaders/ApprovalsLoader.svelte';
-	import Dropdown from '../components/elements/Dropdown.svelte';
-    import DropdownGroup from '../components/elements/DropdownGroup.svelte';
-	// import Input from '../components/elements/Input.svelte';
-	// import Button from '../components/elements/Button.svelte'
-	import {Button, Input} from '../services/elements';
-
-	import Context from '../components/elements/Context.svelte';
-	import OverlayBox from '../components/elements/Overlaybox.svelte'
+	import {Button, Input, Dropdown, DropdownGroup, Context, Overlaybox} from '../services/elements';
 
 	let NewRule = false;
 	let isEdit = false;
@@ -217,7 +210,7 @@
 	{/if}
 
 	{#if OBAppROpen}
-	<OverlayBox
+	<Overlaybox
 		bind:open={OBAppROpen}
 		on:submit={()=> hideApp(appID)}
 		on:open={()=>console.log("open from outside")}
