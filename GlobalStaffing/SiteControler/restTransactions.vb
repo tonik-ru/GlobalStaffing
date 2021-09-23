@@ -1,0 +1,183 @@
+﻿Imports System.Data.SqlClient
+Imports System.Net.Http
+Imports System.Web.Script.Serialization
+
+Public Class restTransactions
+    Public Shared Function GetInvoices(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim id As Integer = Val(ReqParams("id"))
+        Dim details As Boolean = Val(ReqParams("details"))
+        Dim publicInvoiceID As String = ReqParams("publicInvoiceID")
+
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim output As New Dictionary(Of String, Object)
+        Dim invoices As New List(Of InvoiceV2)
+
+        If id = -1 Then
+            invoices.Add(New InvoiceV2(True))
+        Else
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+            If id > 0 Then params.Add(New SqlParameter("@id", id))
+            If publicInvoiceID <> "" Then params.Add(New SqlParameter("@publicID", publicInvoiceID))
+
+            Dim DS As DataSet = DB.ExecuteDS(CN, "spGetInvoiceForPayment", params.ToArray)
+            DS.Tables(0).TableName = "Invoice"
+            DS.Tables(1).TableName = "Item"
+            DS.Tables(2).TableName = "Method"
+            DS.Tables(3).TableName = "Payment"
+            DS.Relations.Add(New DataRelation("Items", DS.Tables("Invoice").Columns("id"), DS.Tables("Item").Columns("invoiceID")))
+            DS.Relations.Add(New DataRelation("Methods", DS.Tables("Invoice").Columns("id"), DS.Tables("Method").Columns("invoiceID")))
+            DS.Relations.Add(New DataRelation("Payments", DS.Tables("Invoice").Columns("id"), DS.Tables("Payment").Columns("externalPrivateInvoiceID")))
+
+            For Each R As DataRow In DS.Tables("Invoice").Rows
+                Dim x As New InvoiceV2(R, ActiveCustomer)
+                x.paymentMethods.ForEach(Sub(z)
+                                             z.secretKeyID = "" 'don't send it to the client
+                                         End Sub)
+
+                x.paymentMethods.AddRange(ActiveCustomer.AllCoins.Where(Function(z)
+                                                                            Return x.paymentMethods.Exists(Function(y) y.coinCode = z.Value.CoinCode AndAlso y.network = z.Value.Network) = False
+                                                                        End Function).Select(Function(z)
+                                                                                                 Return New InvoicePaymentMethod With {.coinCode = z.Value.CoinCode, .network = z.Value.Network, .id = 0, .status = eStatus.Invalid}
+                                                                                             End Function).ToList)
+                invoices.Add(x)
+            Next
+        End If
+
+        If details Then
+            output.Add("accounts", ActiveCustomer.Accounts.Where(Function(x) x.IsDepositAllowed).Select(Function(x) New Account.AccountView1(x, ActiveCustomer)).ToList)
+            output.Add("recipient", SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address.AddressView1(X)).ToList)
+        Else
+            output.Add("accounts", Nothing)
+            output.Add("recipient", Nothing)
+        End If
+        output.Add("invoices", invoices)
+
+        'Dim js As New Script.Serialization.JavaScriptSerializer()
+        'js.RecursionLimit = 500
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SaveInvoice(Request As HttpRequestMessage, Invoice As InvoiceV2) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim params As New List(Of SqlParameter)
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        If Invoice.status = eStatus.NewAdded Then
+            Invoice.id = -1
+        End If
+
+        If Invoice.status = eStatus.Deleted Then
+            params.Add(New SqlParameter("@id", Invoice.id))
+            params.Add(New SqlParameter("@customerID", -1))
+            Dim DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
+        ElseIf Invoice.status <> eStatus.Invalid AndAlso Invoice.status <> eStatus.Existing Then
+            params.Add(New SqlParameter("@id", Invoice.id))
+            params.Add(New SqlParameter("@exchangeFee", Invoice.exchangeFee))
+            params.Add(New SqlParameter("@networkFee", Invoice.networkFee))
+            params.Add(New SqlParameter("@discount", Invoice.discount))
+            params.Add(New SqlParameter("@shipping", Invoice.shipping))
+            params.Add(New SqlParameter("@tax", Invoice.tax))
+            params.Add(New SqlParameter("@memo", Invoice.memo))
+            params.Add(New SqlParameter("@InvoiceType", 1))
+            params.Add(New SqlParameter("@dueDate", Invoice.dueDate))
+            params.Add(New SqlParameter("@invoiceDate", Invoice.invoiceDate))
+            params.Add(New SqlParameter("@expirationDate", Invoice.expirationDate))
+            params.Add(New SqlParameter("@toAccountID", Invoice.toAccountID))
+            params.Add(New SqlParameter("@customerID", Invoice.toCustomerID))
+            params.Add(New SqlParameter("@publicInvoiceID", Invoice.publicInvoiceID))
+            params.Add(New SqlParameter("@addressID", Invoice.addressID))
+
+            If Invoice.fromCustomerID > 0 Then params.Add(New SqlParameter("@fromCustomerID", Invoice.fromCustomerID))
+
+            Dim DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
+            Invoice.id = DT.Rows(0).Item("id")
+            Invoice.status = eStatus.Existing
+        End If
+
+        If Invoice.status <> eStatus.Deleted AndAlso Invoice.items IsNot Nothing AndAlso Invoice.items.Count > 0 Then
+            For Each item As InvoiceV2Item In Invoice.items.ToArray
+                If item.status = eStatus.NewAdded Then
+                    item.id = -1
+                End If
+
+                If item.status = eStatus.Deleted Then
+                    params = New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@id", item.id))
+                    params.Add(New SqlParameter("@invoiceID", -1))
+                    DB.ExecuteDT(CN, "spSaveInvoiceLine", params.ToArray)
+
+                    Invoice.items.Remove(item)
+                ElseIf item.status <> eStatus.Invalid AndAlso item.status <> eStatus.Existing Then
+                    item.price = siteCommon.ConvertStringToNumber(Web.HttpContext.Current.Request, item.price, True)
+                    params = New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@id", item.id))
+                    params.Add(New SqlParameter("@invoiceID", Invoice.id))
+                    params.Add(New SqlParameter("@description", item.item))
+                    params.Add(New SqlParameter("@qty", item.qty))
+                    params.Add(New SqlParameter("@note", item.description))
+                    params.Add(New SqlParameter("@amountFiat", Val(item.price) * item.qty))
+
+                    Dim DT = DB.ExecuteDT(CN, "spSaveInvoiceLine", params.ToArray)
+                    item.id = DT.Rows(0).Item("id")
+                    item.status = eStatus.Existing
+                End If
+            Next
+        End If
+
+        If Invoice.status <> eStatus.Deleted AndAlso Invoice.paymentMethods IsNot Nothing AndAlso Invoice.paymentMethods.Count > 0 Then
+            For Each item As InvoicePaymentMethod In Invoice.paymentMethods.ToArray
+                If item.status = eStatus.NewAdded Then
+                    item.id = -1
+                End If
+
+                If item.status = eStatus.Deleted Then
+                    params = New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@id", item.id))
+                    params.Add(New SqlParameter("@invoiceID", -1))
+                    DB.ExecuteDT(CN, "spSaveInvoicePaymentMethod", params.ToArray)
+                    Invoice.paymentMethods.Remove(item)
+                ElseIf item.status <> eStatus.Invalid AndAlso item.status <> eStatus.Existing Then
+                    If item.status = eStatus.NewAdded AndAlso item.secretKeyID = "" Then
+                        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = item.coinCode.ToLower AndAlso ((String.IsNullOrEmpty(item.network) AndAlso x.Value.Network = "ETH") OrElse x.Value.Network = item.network)).Value
+                        Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+
+                        item.walletAddress = newWallet.Address
+                        item.secretKeyID = newWallet.EncodedKey
+
+                        params.Add(New SqlParameter("@walletAddress", item.walletAddress))
+                        params.Add(New SqlParameter("@secretKeyID", item.secretKeyID))
+
+
+                        item.secretKeyID = "" 'dont send it back to the client
+                    End If
+
+                    params = New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@id", item.id))
+                    params.Add(New SqlParameter("@invoiceID", Invoice.id))
+                    params.Add(New SqlParameter("@coinCode", item.coinCode))
+                    params.Add(New SqlParameter("@network", item.network))
+
+                    Dim DT = DB.ExecuteDT(CN, "spSaveInvoicePaymentMethod", params.ToArray)
+                    item.id = DT.Rows(0).Item("id")
+                    item.status = eStatus.Existing
+                End If
+            Next
+        End If
+
+        Dim output As New Dictionary(Of String, Object)
+        output.Add("status", "ok")
+        output.Add("message", Nothing)
+        output.Add("data", If(Invoice.status <> eStatus.Deleted, Invoice, Nothing))
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+End Class

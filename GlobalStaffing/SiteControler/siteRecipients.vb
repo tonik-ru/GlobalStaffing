@@ -205,7 +205,6 @@ Public Class siteRecipients
 
 
         Dim errors As New List(Of DataItem)
-        Dim newRow As Boolean = Id = -1
         Dim resetQB As Boolean = False
 
         If TypeID <> -1 AndAlso Not Delete Then

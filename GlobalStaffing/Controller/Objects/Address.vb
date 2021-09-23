@@ -24,8 +24,22 @@ Public Class Address
     Public Property bankSwiftBic As String
     Public Property bankCountry As String
     Public Property categoryID As Integer
+    Public Property typeID As Integer
+    Public Property triggerID As Integer
+    Public Property status As eStatus
+
+    Public Property accountingVendorNewName As String
+    Public Property accountingCategoryNewName As String
 
     Public Sub New()
+    End Sub
+
+    Public Sub New(FillDefault As Boolean)
+        If FillDefault Then
+            id = -1
+            status = eStatus.NewAdded
+            typeID = 1
+        End If
     End Sub
 
     Public Sub New(R As DataRow)
@@ -53,7 +67,10 @@ Public Class Address
         BankSwiftBic = R("BankSwiftBic").ToString
         BankCountry = R("BankCountry").ToString
         categoryID = Val(R("CategoryID").ToString)
+        typeID = Val(R("typeID").ToString)
+        triggerID = Val(R("TriggerID").ToString)
 
+        status = eStatus.Existing
     End Sub
 
     <Serializable>

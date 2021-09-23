@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -542,6 +539,8 @@
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="SiteControler\gsException.vb" />
+    <Compile Include="SiteControler\restRecipients.vb" />
+    <Compile Include="SiteControler\restTransactions.vb" />
     <Compile Include="SiteControler\siteAccounts.vb" />
     <Compile Include="SiteControler\siteBilling.vb" />
     <Compile Include="SiteControler\siteCashflow.vb" />

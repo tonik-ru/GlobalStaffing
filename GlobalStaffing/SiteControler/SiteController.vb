@@ -459,11 +459,11 @@ Public Class SiteController
 
     <HttpPost> <ActionName("transactionsGetInvoices")>
     Public Function TransactionsGetInvoices() As HttpResponseMessage
-        Return SafeFunction(Function() siteTransactions.GetInvoices(Request))
+        Return SafeFunction(Function() restTransactions.GetInvoices(Request))
     End Function
     <HttpPost> <ActionName("transactionsSaveInvoiceV2")>
     Public Function TransactionsSaveInvoiceV2(<FromBody> Invoice As InvoiceV2) As HttpResponseMessage
-        Return SafeFunction(Function() siteTransactions.SaveInvoice(Request, Invoice))
+        Return SafeFunction(Function() restTransactions.SaveInvoice(Request, Invoice))
     End Function
 #End Region
 
