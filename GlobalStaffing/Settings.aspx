@@ -357,10 +357,40 @@
                                                     <h5 class="mb-4"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Billing Information") %></h5>
                                                     <div class="fg mb-3">
                                                         <label class="form-label" for="txtBillToHTML"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Invoice bill to block") %> (<small><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Name / Address") %></small>):</label>
-                                                        <asp:TextBox ID="txtBillToHTML" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="3" Columns="40"></asp:TextBox>
+
+                                                        <label class="form-label" for="txtPassNew"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Company") %></label>
+                                                        <asp:TextBox ID="txtCompany" runat="server" CssClass="form-control req" TextMode="SingleLine" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
+                                                    </div>
+                                                    <div class="fg mb-3">
+                                                        <label class="form-label" for="txtPassNew"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Phone") %></label>
+                                                        <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control req" TextMode="SingleLine" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
+                                                    </div>
+                                                    <div class="fg mb-3">
+                                                        <label class="form-label" for="txtPassNew"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Country") %></label>
+                                                        <asp:TextBox ID="cboCountry" runat="server" CssClass="form-control req" TextMode="SingleLine" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
+                                                    </div>
+                                                    <div class="fg mb-3">
+                                                        <label class="form-label" for="txtPassNew"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 1") %></label>
+                                                        <asp:TextBox ID="txtAddress1" runat="server" CssClass="form-control req" TextMode="SingleLine" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
+                                                    </div>
+                                                    <div class="fg mb-3">
+                                                        <label class="form-label" for="txtPassNew"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Address 2") %></label>
+                                                        <asp:TextBox ID="txtAddress2" runat="server" CssClass="form-control req" TextMode="SingleLine" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
+                                                    </div>
+                                                    <div class="fg mb-3">
+                                                        <label class="form-label" for="txtPassNew"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "City") %></label>
+                                                        <asp:TextBox ID="txtCity" runat="server" CssClass="form-control req" TextMode="SingleLine" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
+                                                    </div>
+                                                    <div class="fg mb-3">
+                                                        <label class="form-label" for="txtPassNew"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "State") %></label>
+                                                        <asp:TextBox ID="cboState" runat="server" CssClass="form-control req" TextMode="SingleLine" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
+                                                    </div>
+                                                    <div class="fg mb-3">
+                                                        <label class="form-label" for="txtPassNew"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Zip") %></label>
+                                                        <asp:TextBox ID="txtZip" runat="server" CssClass="form-control req" TextMode="SingleLine" ClientIDMode="Static" AutoCompleteType="Disabled"></asp:TextBox>
                                                         <br>
                                                         <input id="butSaveCustomerBilling" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide fl cl" />
-                                                    </div>                        
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>

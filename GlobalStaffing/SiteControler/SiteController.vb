@@ -386,6 +386,10 @@ Public Class SiteController
     Public Function recipientSave(<FromBody> Recipient As Address) As HttpResponseMessage
         Return SafeFunction(Function() restRecipients.SaveRecipient(Request, Recipient))
     End Function
+    <HttpPost> <ActionName("recipientCustomerSearch")>
+    Public Function recipientCustomerSearch(<FromBody> SearchRequest As Customer.SearchRequest) As HttpResponseMessage
+        Return SafeFunction(Function() restRecipients.recipientCustomerSearch(Request, SearchRequest))
+    End Function
 #End Region
 
 #Region "Schedule"

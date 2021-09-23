@@ -26,6 +26,7 @@ Public Class Address
     Public Property categoryID As Integer
     Public Property typeID As Integer
     Public Property triggerID As Integer
+    Public Property linkedCustomerID As Integer
     Public Property status As eStatus
 
     Public Property accountingVendorNewName As String
@@ -69,6 +70,7 @@ Public Class Address
         categoryID = Val(R("CategoryID").ToString)
         typeID = Val(R("typeID").ToString)
         triggerID = Val(R("TriggerID").ToString)
+        linkedCustomerID = Val(R("linkedCustomerID").ToString)
 
         status = eStatus.Existing
     End Sub
@@ -85,6 +87,7 @@ Public Class Address
         Public Property country As String
         Public Property name As String
         Public Property email As String
+        Public Property linkedCustomerID As Integer
 
         Public Sub New()
         End Sub
@@ -99,6 +102,7 @@ Public Class Address
             Me.country = Source.country
             Me.name = Source.name
             Me.email = Source.emailAddress
+            Me.linkedCustomerID = Source.linkedCustomerID
         End Sub
         Public Sub New(Source As DataRow)
             id = Source("ID")
@@ -111,6 +115,7 @@ Public Class Address
             country = Source("Country").ToString
             name = Source("Name").ToString
             email = Source("EmailAddress").ToString
+            linkedCustomerID = Val(Source("linkedCustomerID").ToString)
         End Sub
 
     End Class

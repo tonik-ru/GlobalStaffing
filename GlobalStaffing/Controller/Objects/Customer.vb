@@ -22,7 +22,14 @@ Public Class Customer
     Public Property Proxy As String
     Public Property SignerName As String
     Public Property SignerEmail As String
-    Public Property BillToHTML As String
+    Public Property company As String
+    Public Property address1 As String
+    Public Property address2 As String
+    Public Property city As String
+    Public Property state As String
+    Public Property zip As String
+    Public Property country As String
+    Public Property phone As String
     Public Property TempWallet As String
     Public Property TempWalletPrivateKeyID As String
     Public Property TempWalletAgreementHook As String
@@ -162,7 +169,14 @@ Public Class Customer
             .Proxy = R.Item("proxy").ToString
             .SignerEmail = R.Item("SignerEmail").ToString
             .SignerName = R.Item("SignerName").ToString
-            .BillToHTML = R.Item("billToHTML").ToString
+            .company = R("Company").ToString
+            .address1 = R("Address1").ToString
+            .address2 = R("Address2").ToString
+            .city = R("City").ToString
+            .state = R("State").ToString
+            .zip = R("Zip").ToString
+            .country = R("Country").ToString
+            .phone = R("Phone").ToString
             .ExchangeApiKey = R.Item("exchangeApiKey").ToString
             .ExchangeSecretKeyID = R.Item("exchangeSecretKeyID").ToString
             .ExchangeProxy = R.Item("exchangeProxy").ToString
@@ -449,4 +463,74 @@ Public Class Customer
         output.Amount = Math.Floor(output.Amount * 100) / 100
         Return output
     End Function
+
+    Public Function View1() As CustomerView1
+        Return New CustomerView1 With {
+                        .id = Me.ID,
+                        .name = Me.Name,
+                        .tag = Me.Tag,
+                        .activeStatus = Me.ActiveStatus,
+                        .fiatCode = Me.fiatCode,
+                        .coinCode = Me.coinCode,
+                        .company = Me.company,
+                        .address1 = Me.address1,
+                        .address2 = Me.address2,
+                        .city = Me.city,
+                        .state = Me.state,
+                        .zip = Me.zip,
+                        .country = Me.country,
+                        .phone = Me.phone,
+                        .kycBlockReason = Me.kycBlockReason,
+                        .kycBlockLevel = Me.kycBlockLevel
+        }
+    End Function
+
+    Public Class CustomerView1
+        Public Property id As Integer
+        Public Property name As String
+        Public Property tag As String
+        Public Property activeStatus As eActiveStatus
+        Public Property fiatCode As String
+        Public Property coinCode As String
+        Public Property company As String
+        Public Property address1 As String
+        Public Property address2 As String
+        Public Property city As String
+        Public Property state As String
+        Public Property zip As String
+        Public Property country As String
+        Public Property phone As String
+
+        Public Property kycBlockReason As String
+        Public Property kycBlockLevel As Integer
+
+        Public Sub New()
+        End Sub
+
+        Public Sub New(R As DataRow)
+            With Me
+                .ID = R.Item("id")
+                .Name = R.Item("name").ToString
+                .Tag = R.Item("tag").ToString
+                .ActiveStatus = Val(R.Item("ActiveStatus"))
+                .fiatCode = R.Item("fiatCode").ToString
+                .coinCode = R.Item("coinCode").ToString
+                .company = R("Company").ToString
+                .address1 = R("Address1").ToString
+                .address2 = R("Address2").ToString
+                .city = R("City").ToString
+                .state = R("State").ToString
+                .zip = R("Zip").ToString
+                .country = R("Country").ToString
+                .phone = R("Phone").ToString
+                .kycBlockLevel = Common.ConvertInteger(R("kycBlockLevel"))
+                .kycBlockReason = R("kycBlockReason").ToString
+            End With
+        End Sub
+    End Class
+
+    Public Class SearchRequest
+        Public Property Phrase As String
+        Public Property PostalCode As String
+    End Class
 End Class

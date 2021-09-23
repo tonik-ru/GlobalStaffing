@@ -202,8 +202,7 @@ Public Class restRecipients
             params.Add(New SqlParameter("@accountingCategory", Recipient.accountingCategory))
             If Recipient.categoryID <> "" Then params.Add(New SqlParameter("@categoryID", Recipient.categoryID))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-
-
+            params.Add(New SqlParameter("@linkedCustomerID", Recipient.linkedCustomerID))
 
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
             Recipient.id = DT.Rows(0).Item("id") 'refresh if new record
@@ -218,6 +217,28 @@ Public Class restRecipients
         End If
 
         output.Add("data", If(Recipient.status <> eStatus.Deleted, Recipient, Nothing))
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function CustomerSearch(Request As HttpRequestMessage, SearchRequest As Customer.SearchRequest) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@phrase", SearchRequest.Phrase))
+        If SearchRequest.PostalCode <> "" Then params.Add(New SqlParameter("@postalCode", SearchRequest.PostalCode))
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetCustomerByCompanySearch", params.ToArray)
+
+        Dim list = DT.Select.Select(Function(x) New Customer.CustomerView1(x)).ToList
+
+        Dim output As New Dictionary(Of String, Object)
+        output.Add("status", "ok")
+        output.Add("message", Nothing)
+        output.Add("data", list)
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res

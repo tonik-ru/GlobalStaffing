@@ -521,8 +521,14 @@ Public Class Settings
         If C.AccountingTokenPrivate <> "" Then
             txtCompanyPrivate.ReadOnly = True
         End If
-        txtBillToHTML.Text = C.BillToHTML.Replace("<br/>", vbCrLf)
-
+        txtCompany.Text = C.company
+        txtPhone.Text = C.phone
+        cboCountry.Text = C.country
+        txtAddress1.Text = C.address1
+        txtAddress2.Text = C.address2
+        txtCity.Text = C.city
+        cboState.Text = C.state
+        txtZip.Text = C.zip
     End Sub
     Private Sub BuildCustomer()
         Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
@@ -952,7 +958,14 @@ Public Class Settings
         params.Add(New SqlParameter("@serviceFee", Val(txtServiceFee.Text)))
         params.Add(New SqlParameter("@taxFee", Val(txtTaxFee.Text)))
         params.Add(New SqlParameter("@exchangeFee", Val(txtExchangeFee.Text)))
-        params.Add(New SqlParameter("@billToHTML", txtBillToHTML.Text.Trim.Replace(vbCr, "").Replace(vbLf, "<br/>")))
+        params.Add(New SqlParameter("@company", txtCompany.Text))
+        params.Add(New SqlParameter("@address1", txtAddress1.Text))
+        params.Add(New SqlParameter("@address2", txtAddress2.Text))
+        params.Add(New SqlParameter("@city", txtCity.Text))
+        params.Add(New SqlParameter("@state", cboState.Text))
+        params.Add(New SqlParameter("@zip", txtZip.Text))
+        params.Add(New SqlParameter("@country", cboCountry.Text))
+        params.Add(New SqlParameter("@phone", txtPhone.Text))
         params.Add(New SqlParameter("@signerName", txtSignerName.Text.Trim))
         params.Add(New SqlParameter("@signerEmail", txtSignerEmail.Text.Trim))
         params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
@@ -1010,7 +1023,14 @@ Public Class Settings
         C.ServiceFee = Val(txtServiceFee.Text)
         C.TaxFee = Val(txtTaxFee.Text)
         C.ExchangeFee = Val(txtExchangeFee.Text)
-        C.BillToHTML = txtBillToHTML.Text.Replace(vbCr, "").Replace(vbLf, "<br/>")
+        C.company = txtCompany.Text
+        C.phone = txtPhone.Text
+        C.country = cboCountry.Text
+        C.address1 = txtAddress1.Text
+        C.address2 = txtAddress2.Text
+        C.city = txtCity.Text
+        C.state = cboState.Text
+        C.zip = txtZip.Text
         C.SignerName = txtSignerName.Text
         C.SignerEmail = txtSignerEmail.Text
         C.OutgoingAgreements = chkOutgoinAgreement.Checked
