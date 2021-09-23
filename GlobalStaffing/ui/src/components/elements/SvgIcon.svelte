@@ -1,6 +1,6 @@
 ﻿<!--
-    BBA Input
-    Developer: Nejc Fleimisch Bezlaj
+    BBA SvgIcon
+    Developer: Kawsar Ahmed
     Example of use:
         <Icon icon="close-white" size="small" />
 -->
@@ -10,7 +10,7 @@
 export let icon : string = '';
 export let size : string = 'medium';
 
-//made compatible even if icon name passed with/wihtout .svg
+//made compatible even if icon name passed with/wihtout .svg extension
 $: icon = icon.replace(/\.svg+$/g, "")
 
 const _source = '/ui/src/content/icons/';
@@ -19,15 +19,15 @@ const _source = '/ui/src/content/icons/';
 
 <style>
   .small {
-    width: 15px;
+    width: 1vw;
   }
 
   .medium {
-    width: 30px;
+    width: 2vw;
   }
 
   .large {
-    width: 45px;
+    width: 3vw;
   }
 </style>
 
