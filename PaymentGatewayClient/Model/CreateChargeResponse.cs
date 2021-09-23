@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace PaymentGatewayClient.Model
+﻿namespace PaymentGatewayClient.Model
 {
     public class CreateChargeResponse : BaseResponse
     {
-        public string ChargeId { get; set; }
+        public int ChargeId { get; set; }
+        public string ClientId { get; set; }
     }
 }
