@@ -26,6 +26,7 @@
     import {getContext} from 'svelte'
     import { onDestroy } from 'svelte';
     import { createEventDispatcher } from 'svelte';
+    import {device} from '../../services/utilities/general'
 
     const dispatch = createEventDispatcher();
 
@@ -234,9 +235,11 @@
 
     }
 
+    let firstOpen = false;
     $: if (open) {
         document.addEventListener('click', documentClick, true);
-    } else {
+        firstOpen = true;
+    } else if (!open && firstOpen) {
         document.removeEventListener('click', documentClick, true);
     }
     /* document event to detect clicks outside element, will close context menu */
@@ -250,6 +253,7 @@
                 )
             ){
                 open = false;
+                destroyScrollBar();
     
                 setTimeout(() => {
     
@@ -268,6 +272,28 @@
         } catch(ex){console.log(ex);
         }
     }
+
+    var scrollBar = undefined;
+    const createScrollBar = (node) => {
+        if (items.length > 5 || (sharedItems != undefined && sharedItems.length > 5)) {
+            console.log("create");
+            let deviceType = device();
+            if (deviceType == "desktop") {
+                import ('smooth-scrollbar').then(module=> {
+                    module.default.attachStyle();
+                    scrollBar = new module.default(node, {alwaysShowTracks:true});
+                });
+            }
+        }
+    }
+    const destroyScrollBar = () => {
+        if (scrollBar != undefined) {
+            scrollBar.constructor.detachStyle()
+            scrollBar.destroy();
+            scrollBar = undefined;
+        }
+    }
+
     function ddClickOpen(target) {
         open = ref.contains(target) ? !open : false
     }
@@ -305,7 +331,7 @@
                 <span class:t-i={placeholder != "" && !selectedItem} on:click|self="{({ target }) => {ddClickOpen(target)}}">{items.length > 0 ? placeholder != "" ? placeholder : items[0][itemTextKey] : placeholder != "" ? placeholder : ""}</span>
             {/if}
             {#if open}
-            <div class="gs_cmw" transition:fade="{{duration:250, easing:cubicInOut}}">
+            <div class="gs_cmw" transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
                 {#each items as item, i}
                     <span
                         class="gs_cm_item"

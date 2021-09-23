@@ -23,3 +23,27 @@ export const Selectors = {
     BBADropdowns: ".bbDD > .gsContextMenu"
 };
 
+export function device() {
+    if (window != undefined && window.outerWidth != undefined) {
+            let width = window.outerWidth;
+            let device = "desktop";
+            if (width < 768) {
+                device = "mobile";
+            } else if (width >= 768 && width < 991) {
+                device = "tablet";
+            } else if (width >= 992) {
+                device = "desktop";
+            }
+
+            return device;
+        }
+}
+
+export function debounce(func, time){
+    var time = time || 100; // 100 by default if no param
+    var timer;
+    return function(event){
+        if(timer) clearTimeout(timer);
+        timer = setTimeout(func, time, event);
+    };
+}

@@ -166,9 +166,9 @@
 			<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" />
 		</div>
 
-		<!-- <pre>
-			{JSON.stringify(workingData["invoices"][0], null, 2)}
-		</pre> -->
+		<pre>
+			{JSON.stringify(workingData, null, 2)}
+		</pre>
 
 	{/if}
 
