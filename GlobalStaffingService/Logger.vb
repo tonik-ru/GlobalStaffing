@@ -54,7 +54,10 @@
                 msg = "(503) Server Unavailable"
             ElseIf e.ToString.Contains(" incoming transaction skipped - ") Then
                 msg = "incoming transaction skipped"
+            ElseIf e.ToString.Contains("(500) Internal Server Error") Then
+                msg = "(500) Internal Server Error"
             End If
+
             SyncLock lock
                 'Dim rows = errorCache.Select($"loc='{where.Replace("'", "''")}' and msg='{msg.Replace("'", "''")}'")
                 Dim rows = errorCache.Select($"msg='{msg.Replace("'", "''")}'")

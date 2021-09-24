@@ -896,6 +896,7 @@ namespace QbOnline
                     CreditSpecified = true,
                     PrintStatus = PrintStatusEnum.NotSet,
                     PrintStatusSpecified = true,
+                    TxnDateSpecified =true,
                     TxnDate = syncOrder.OrderDate ?? DateTime.Today,
                     sparseSpecified = true,
                 };

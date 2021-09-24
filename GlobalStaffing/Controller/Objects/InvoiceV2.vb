@@ -48,35 +48,35 @@ Public Class InvoiceV2
     Public Sub New(R As DataRow, ActiveCustomer As Customer)
         Me.ID = R("id")
         Status = eStatus.Existing
-        Me.CreateDate = R("createDate")
-        Me.ExchangeFee = R("exchangeFee")
-        Me.NetworkFee = R("networkFee")
-        Me.Discount = R("discount")
-        Me.Shipping = R("shipping")
-        Me.Tax = R("tax")
+        Me.createDate = Common.ConvertDate(R("createDate").ToString)
+        Me.exchangeFee = Val(R("exchangeFee").ToString)
+        Me.networkFee = Val(R("networkFee").ToString)
+        Me.discount = Val(R("discount").ToString)
+        Me.shipping = Val(R("shipping").ToString)
+        Me.tax = Val(R("tax").ToString)
         Me.Memo = R("memo").ToString
         Me.Items = New List(Of InvoiceV2Item)
 
         For Each RI As DataRow In R.GetChildRows("Items")
             Dim item As New InvoiceV2Item
             item.ID = RI("id")
-            item.Item = RI("description")
-            item.Qty = RI("qty")
-            item.Description = RI("note")
-            item.price = (RI("amountFiat") / RI("qty")).ToString
+            item.item = RI("description").ToString
+            item.qty = Common.ConvertInteger(RI("qty").ToString)
+            item.description = RI("note").ToString
+            item.price = (Val(RI("amountFiat")) / item.qty).ToString
             item.Status = eStatus.Existing
 
             Me.Items.Add(item)
         Next
 
-        Me.DueDate = R("dueDate")
-        Me.InvoiceDate = R("invoiceDate")
-        Me.ExpirationDate = R("expirationDate")
-        Me.ToAccountID = R("toAccountID")
-        Me.ToCustomerID = R("customerID")
-        Me.FromCustomerID = R("fromCustomerID")
+        Me.dueDate = Common.ConvertDate(R("dueDate").ToString)
+        Me.invoiceDate = Common.ConvertDate(R("invoiceDate").ToString)
+        Me.expirationDate = Common.ConvertDate(R("expirationDate").ToString)
+        Me.toAccountID = Common.ConvertInteger(R("toAccountID").ToString)
+        Me.toCustomerID = Common.ConvertInteger(R("customerID").ToString)
+        Me.fromCustomerID = Common.ConvertInteger(R("fromCustomerID").ToString)
 
-        PaymentMethods = New List(Of InvoicePaymentMethod)
+        paymentMethods = New List(Of InvoicePaymentMethod)
         For Each rP As DataRow In R.GetChildRows("Methods")
             PaymentMethods.Add(New InvoicePaymentMethod() With {.ID = rP("id"),
                                                         .CoinCode = rP("coinCode").ToString,
