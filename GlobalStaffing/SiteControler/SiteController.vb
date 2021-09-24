@@ -388,7 +388,7 @@ Public Class SiteController
     End Function
     <HttpPost> <ActionName("recipientCustomerSearch")>
     Public Function recipientCustomerSearch(<FromBody> SearchRequest As Customer.SearchRequest) As HttpResponseMessage
-        Return SafeFunction(Function() restRecipients.recipientCustomerSearch(Request, SearchRequest))
+        Return SafeFunction(Function() restRecipients.CustomerSearch(Request, SearchRequest))
     End Function
 #End Region
 
