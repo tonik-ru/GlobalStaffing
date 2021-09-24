@@ -1,6 +1,8 @@
 <script lang="ts">
     import fetch from '../../services/utilities/fetch';
-
+    import {SvgIcon} from '../../services/elements';
+    import { createEventDispatcher } from 'svelte';
+	
 	export let text: any = "";
     export let onClick: any = [];
     export let postURL : string = ""; // API URL where to submit serialized string after validating included form elements // checks automatically
@@ -11,14 +13,20 @@
     export let className : string = "";
     export let style : string = "";
     export let successMessage : string = ""
+    export let icon : string = ""
+    export let icon_align : string = ""
+    export let icon_only : boolean = false
+
 
     let postFormFunc : any = undefined;
     let OverlayBoxComponent;
     let OBProps = {};
     let OBOpen = false;
 
-    import { createEventDispatcher } from 'svelte';
-	const dispatch = createEventDispatcher();
+    const dispatch = createEventDispatcher();
+
+    // if icon_only is true then no margin issue. also default icon_align is left
+    $: icon_align = icon_only ? '' : icon_align == '' ? 'left' : icon_align;
 
     if (postURL != "" && postForm != "") {
         postFormFunc = event => {
@@ -104,7 +112,13 @@
     on:click|preventDefault={postFormFunc}
     {...$$restProps}
     >
-    {text}
+    {#if icon_align == 'left' || icon_only}
+        <SvgIcon {icon} {icon_align} {size}/>
+    {/if}
+    {#if !icon_only} {text} {/if}
+    {#if icon_align == 'right'}
+        <SvgIcon {icon} {icon_align} {size}/>
+    {/if}
     </button>
 
 <!-- OverlayBox for post response message popups-->
