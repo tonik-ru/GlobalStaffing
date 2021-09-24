@@ -23,7 +23,7 @@
     <SvgIcon icon={icon} size={icon_size}/>
   {/if}
 
-  <a class="p-1 link-{link_color}" href="{url}" >{text}</a>
+  <a class="p-1 link-{link_color}" href="{url}" {...$$restProps}>{text}</a>
 
   {#if icon && icon_align == 'right'}
     <SvgIcon icon={icon} size={icon_size}/>

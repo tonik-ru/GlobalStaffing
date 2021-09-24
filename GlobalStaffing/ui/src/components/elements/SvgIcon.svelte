@@ -31,4 +31,4 @@ const _source = '/ui/src/content/icons/';
   }
 </style>
 
-<object type="image/svg+xml" data="{_source}{icon}.svg" title="icon" class="{size}"></object>
+<object type="image/svg+xml" data="{_source}{icon}.svg" title="icon" class="{size}" {...$$restProps}></object>
