@@ -9,5 +9,6 @@ import Overlaybox from './../components/elements/Overlaybox.svelte';
 import TextArea from './../components/elements/TextArea.svelte';
 import Toggle from './../components/elements/Toggle.svelte';
 import SvgIcon from '../components/elements/SvgIcon.svelte';
+import Link from '../components/elements/Link.svelte';
 
-export {Button, Input, Context, Dropdown, DropdownGroup, Overlaybox, TextArea, Toggle, SvgIcon};
+export {Button, Input, Context, Dropdown, DropdownGroup, Overlaybox, TextArea, Toggle, SvgIcon, Link};

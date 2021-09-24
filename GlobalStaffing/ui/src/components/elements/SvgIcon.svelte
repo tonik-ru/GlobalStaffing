@@ -7,8 +7,8 @@
 
 <script lang="ts">
 
-export let icon : string = '';
-export let size : string = 'medium';
+export let icon : string = ''; // icon name from icons folder only. 
+export let size : string = 'small'; // sizes are small, medium, large
 
 //made compatible even if icon name passed with/wihtout .svg extension
 $: icon = icon.replace(/\.svg+$/g, "")
@@ -31,6 +31,4 @@ const _source = '/ui/src/content/icons/';
   }
 </style>
 
-<object type="image/svg+xml" data="{_source}{icon}.svg" title="icon" class="{size}">
-  
-</object>
+<object type="image/svg+xml" data="{_source}{icon}.svg" title="icon" class="{size}"></object>
