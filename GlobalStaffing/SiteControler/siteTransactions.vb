@@ -866,7 +866,7 @@ Public Class siteTransactions
                         "                <td Class=""d-none d-lg-table-cell"">" & category & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & If(R("accountingSyncDate").ToString <> "", CDate(R("accountingSyncDate")).ToShortDateString, "") & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(total) & "</td>" &
-                        If(status = InvoiceBase.eApproveStatus.Pending, "<td Class=""action""><a href='javascript:void(approveSync(" & R("id") & ")' class='btn btn-xs btn-primary'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Approve") & "</a></td>", "") &
+                        If(status = InvoiceBase.eApproveStatus.Pending, "<td Class=""action""><a href='javascript:void(0)' onclick='approveSync(" & R("id") & ")' class='btn btn-xs btn-primary'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Approve") & "</a></td>", "") &
                         "           </tr>")
                     Next
                     html.Append(

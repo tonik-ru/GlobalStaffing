@@ -520,6 +520,21 @@
             }
         }
 
+        function approveSync(id) {
+            $.ajax({
+                type: "POST",
+                url: "/api/Site/transactionsSaveQBStatus",
+                data: "status=1&ids=" + id,
+                success: function (data) {
+                    search(3);
+                },
+                error: function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    ajaxErrorMulti(data, true);
+                }
+            });
+        }
+
         function dbListApprove(type, status) {
             if (type == "list") {
                 let rowIDs = [];
