@@ -12,6 +12,9 @@ Public Class InvoiceV2
     Public Overloads Property items As List(Of InvoiceV2Item)
     Public Property publicInvoiceID As String
 
+    Public Property totalValue As Decimal
+    Public Property recipient As Address.AddressView1
+
     Public Sub New()
     End Sub
     Public Sub New(FillDefault As Boolean)
@@ -45,29 +48,17 @@ Public Class InvoiceV2
             status = eStatus.NewAdded
         End If
     End Sub
-    Public Sub New(R As DataRow, ActiveCustomer As Customer)
-        Me.ID = R("id")
-        Status = eStatus.Existing
+    Public Sub New(R As DataRow, ActiveCustomer As Customer, LoadFull As Boolean)
+        Me.id = R("id")
+        status = eStatus.Existing
         Me.createDate = Common.ConvertDate(R("createDate").ToString)
         Me.exchangeFee = Val(R("exchangeFee").ToString)
         Me.networkFee = Val(R("networkFee").ToString)
         Me.discount = Val(R("discount").ToString)
         Me.shipping = Val(R("shipping").ToString)
         Me.tax = Val(R("tax").ToString)
-        Me.Memo = R("memo").ToString
-        Me.Items = New List(Of InvoiceV2Item)
-
-        For Each RI As DataRow In R.GetChildRows("Items")
-            Dim item As New InvoiceV2Item
-            item.ID = RI("id")
-            item.item = RI("description").ToString
-            item.qty = Common.ConvertInteger(RI("qty").ToString)
-            item.description = RI("note").ToString
-            item.price = (Val(RI("amountFiat")) / item.qty).ToString
-            item.Status = eStatus.Existing
-
-            Me.Items.Add(item)
-        Next
+        Me.memo = R("memo").ToString
+        Me.publicInvoiceID = R("publicInvoiceID").ToString
 
         Me.dueDate = Common.ConvertDate(R("dueDate").ToString)
         Me.invoiceDate = Common.ConvertDate(R("invoiceDate").ToString)
@@ -76,22 +67,48 @@ Public Class InvoiceV2
         Me.toCustomerID = Common.ConvertInteger(R("customerID").ToString)
         Me.fromCustomerID = Common.ConvertInteger(R("fromCustomerID").ToString)
 
-        paymentMethods = New List(Of InvoicePaymentMethod)
-        For Each rP As DataRow In R.GetChildRows("Methods")
-            PaymentMethods.Add(New InvoicePaymentMethod() With {.ID = rP("id"),
-                                                        .CoinCode = rP("coinCode").ToString,
-                                                        .Network = rP("network").ToString,
-                                                        .WalletAddress = rP("walletAddress").ToString,
-                                                        .SecretKeyID = rP("secretKeyID").ToString,
-                                                        .Status = eStatus.Existing})
-        Next
+        totalValue = R.GetChildRows("Items").Sum(Function(x) Val(x("amountFiat"))) + tax + shipping - discount
+        If exchangeFee > 0 Then
+            totalValue += Math.Floor((exchangeFee / 100D * Total()) * 100D) / 100D + networkFee
+        Else
+            totalValue += networkFee
+        End If
 
-        Payments = New List(Of InvoiceTransaction)
-        For Each rP As DataRow In R.GetChildRows("Payments")
-            Payments.Add(New InvoiceTransaction() With {.ID = rP("id"),
-                                                    .AmountCoin = rP("amount"),
-                                                    .AmountFiat = rP("amountFiat")})
-        Next
+        If Val(R("addressID")) > 0 Then
+            recipient = New Address.AddressView1(SessionBasket.Addresses.Select("id=" & R("addressID"))(0))
+        End If
+
+        If LoadFull Then
+            Me.items = New List(Of InvoiceV2Item)
+            For Each RI As DataRow In R.GetChildRows("Items")
+                Dim item As New InvoiceV2Item
+                item.id = RI("id")
+                item.item = RI("description").ToString
+                item.qty = Common.ConvertInteger(RI("qty").ToString)
+                item.description = RI("note").ToString
+                item.price = (Val(RI("amountFiat")) / item.qty).ToString
+                item.status = eStatus.Existing
+
+                Me.items.Add(item)
+            Next
+
+            paymentMethods = New List(Of InvoicePaymentMethod)
+            For Each rP As DataRow In R.GetChildRows("Methods")
+                paymentMethods.Add(New InvoicePaymentMethod() With {.id = rP("id"),
+                                                        .coinCode = rP("coinCode").ToString,
+                                                        .network = rP("network").ToString,
+                                                        .walletAddress = rP("walletAddress").ToString,
+                                                        .secretKeyID = rP("secretKeyID").ToString,
+                                                        .status = eStatus.Existing})
+            Next
+
+            payments = New List(Of InvoiceTransaction)
+            For Each rP As DataRow In R.GetChildRows("Payments")
+                payments.Add(New InvoiceTransaction() With {.id = rP("id"),
+                                                    .amountCoin = rP("amount"),
+                                                    .amountFiat = rP("amountFiat")})
+            Next
+        End If
 
     End Sub
 End Class

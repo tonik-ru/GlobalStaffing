@@ -33,7 +33,7 @@ Public Class restTransactions
             DS.Relations.Add(New DataRelation("Payments", DS.Tables("Invoice").Columns("id"), DS.Tables("Payment").Columns("externalPrivateInvoiceID")))
 
             For Each R As DataRow In DS.Tables("Invoice").Rows
-                Dim x As New InvoiceV2(R, ActiveCustomer)
+                Dim x As New InvoiceV2(R, ActiveCustomer, (id > 0 OrElse publicInvoiceID <> ""))
                 x.paymentMethods.ForEach(Sub(z)
                                              z.secretKeyID = "" 'don't send it to the client
                                          End Sub)
