@@ -3,7 +3,7 @@
     Developer: Nejc Fleimisch Bezlaj
     Example of use:
         <Context items={[
-            {name: "Edit", value: "1", click: () => functionName(optionalArg) },
+            {name: "Edit", value: "1", onclick: () => functionName(optionalArg) },
             {name: "Remove", value: "0" }
             ]}>
         </Context>
@@ -21,7 +21,7 @@
 
     export const text : string = "";
 	export const value : string|number = "";
-    export const onclick = undefined;
+    export const onClick = undefined;
 
     export let ref = null; /** Obtain a reference to the button HTML element */
     export let open = false;
@@ -60,7 +60,7 @@
     {#if open}
     <div class="gs_cmw" transition:fade="{{duration:250, easing:cubicInOut}}">
         {#each items as item}
-            <span class="gs_cm_item" value="{item.value}" on:click="{item.onclick || undefined}">{item.text}</span>
+            <span class="gs_cm_item" value="{item.value}" on:click="{item.onClick || undefined}">{item.text}</span>
         {/each}
     </div>
     {/if}

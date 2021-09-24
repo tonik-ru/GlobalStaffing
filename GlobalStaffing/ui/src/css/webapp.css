@@ -765,7 +765,7 @@ html.no-touch .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15p
 
 /* context in data table */
 .grid_regular .gsContextMenu, td.action .gsContextMenu { width: 40px; height: 30px; background: none; border-radius: 5px; margin-left: 5px; }
-html.no-touch .grid_regular .gsContextMenu:hover, html.no-touch td.action .gsContextMenu:hover, .grid_regular .gsContextMenu.active, td.action .gsContextMenu.active { background: var(--menu-button-bg); }
+.grid_regular .gsContextMenu:hover, td.action .gsContextMenu:hover, .grid_regular .gsContextMenu.active, td.action .gsContextMenu.active { background: var(--menu-button-bg); }
 .grid_regular .gsContextMenu:before, td.action .gsContextMenu:before { width: 40px; height: 30px; }
 .grid_regular .gsContextMenu:after, td.action .gsContextMenu:after { width: 40px; height: 30px; }
 .grid_regular .gs_cmw { text-align:left; width:180px;}
@@ -783,7 +783,7 @@ html.no-touch .grid_regular .gsContextMenu:hover, html.no-touch td.action .gsCon
 .grid_regular table.noAction th:last-of-type, table.styled.noAction th:last-of-type { width: auto; }
 .grid_regular table thead th a, table.styled thead th a { display: block; position: relative; text-decoration: none !important; padding-right:20px; }
 .grid_regular table thead th a:after, table.styled thead th a:after { width: 16px; height: 16px; background: url(/ui/src/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }
-html.no-touch .grid_regular table th a:hover:after, html.no-touch table.styled th a:hover:after { opacity: 1; }
+.grid_regular table th a:hover:after, table.styled th a:hover:after { opacity: 1; }
 .grid_regular table tr td, table.styled tr td { vertical-align: top; padding: 17px 9px; border-bottom: 1px solid #eaecef; font-size: 13px; line-height: 16px; }
 .grid_regular table:not(.nostrip) tr:not(.tempTR):nth-child(2n) td, table.styled:not(.nostrip) tr:not(.tempTR):nth-child(2n) td { background: #fcfcfc; }
 .grid_regular table tr:not(.tempTR):nth-child(2n) td table tr td, table.styled tr:not(.tempTR):nth-child(2n) td table tr td { background: none; }
@@ -815,8 +815,8 @@ table.modv2.collapsible > tbody > tr[onclick] > td:last-of-type { position: rela
 table.modv2.collapsible > tbody > tr[onclick] > td:last-of-type:after { content: ""; display: block; width: 16px; height: 16px; background: url("/ui/src/content/icons/arrow-down.svg"); opacity: 0.4; background-size: 16px; position: absolute; top: calc(50% - 8px); right: 20px; z-index: 100; transition: all 0.2s ease; }
 table.modv2 > tbody > tr[onclick].active > td {font-weight:600;}
 table.modv2.collapsible > tbody > tr[onclick].active > td:last-of-type:after { transform: rotate(180deg); -webkit-transform: rotate(180deg); opacity: 1; }
-html.no-touch table.modv2.collapsible > tbody > tr[onclick]:hover > td:last-of-type:after { opacity: 1; }
-html.no-touch table.modv2 > tbody > tr[onclick]:hover { box-shadow: 0px 0px 10px rgba(5, 38, 95, 0.05); cursor: pointer; }
+table.modv2.collapsible > tbody > tr[onclick]:hover > td:last-of-type:after { opacity: 1; }
+table.modv2 > tbody > tr[onclick]:hover { box-shadow: 0px 0px 10px rgba(5, 38, 95, 0.05); cursor: pointer; }
 table.collapsible > tbody > tr[onclick] { cursor:pointer;}
 table.collapsible > tbody > tr:not([onclick]).animated { display: none; }
 table.collapsible > tbody > tr:not([onclick]).active { display: table-row; }
@@ -876,7 +876,7 @@ table.modv3 tbody th a, table.modv3 tbody td a { color: #6a7286; }
 a.gclink {display:inline-block; padding-left:70px; position:relative; text-decoration:none !important;}
 a.gclink > img {position:absolute; top:0; left:0; width:43px;}
 a.gclink .gcname {display:block; color:var(--text-color); font-size:16px; font-weight:600;}
-html.no-touch a.gclink:hover .gcname { text-decoration: underline !important; }
+a.gclink:hover .gcname { text-decoration: underline !important; }
 a.gclink .gcamount {display:block; color:var(--text-color); font-size:12px; margin-bottom:4px;}
 .cardsAvlb span { background: #dae4f3; width: 100%; display: block; padding: 10px; text-align: center; font-size: 17px; border-radius: 5px; margin-bottom: 10px; font-weight: 600; color: #556680; }
 
@@ -928,7 +928,7 @@ span.companySwitchArrow { margin-right: 8px; color: #fff; }
 .menu-header-icon.logoff { background-color: #D83C3C; }
 
 .topNotice { display: table; width: 100%; clear: both; background: #5130ca; cursor:pointer; }
-html.no-touch .topNotice:hover { opacity: 0.96; }
+.topNotice:hover { opacity: 0.96; }
 .topNotice:nth-child(2n) { background: #4728b7; }
 .tn_msg { display: block; padding: 7px; color: white; font-size: 12px; line-height: 23px; }
 .tn_msg > div {padding: 0; margin: 0 auto; }
@@ -1056,13 +1056,13 @@ body .alert-dismissible { padding-right:15px;}
 .divCards.tabular .gcBox .payee-desc { width: 40%; display: table-cell; font-size: 13px; line-height: 21px; vertical-align: middle; white-space: nowrap; }
 .divCards.tabular .gcBox .gcamount { width: 22%; display: table-cell; color: #797c88; text-align: right; white-space: nowrap; font-weight: 400; font-size: 11px; line-height: 21px; vertical-align: middle; transition: all 0.2s ease; }
 
-html.no-touch .divCards.tabular .gcBox:hover .gcamount { transform: translate(-98px,0); -webkit-transform: translate(-98px,0); }
+.divCards.tabular .gcBox:hover .gcamount { transform: translate(-98px,0); -webkit-transform: translate(-98px,0); }
 
 .gcBoxOptions { display: block; position: absolute; top: 5px; right: 5px; text-align: right; opacity:0; transition:opacity 0.2s ease;  z-index:10;}
 .divCards.tabular .gcBoxOptions { top:calc(50% - 16px);}
 .gcBoxOptions a { display: inline-block; padding: 4px 5px; width:32px; height:32px; border: 1px solid transparent; border-radius: 5px; transition: all 0.2s ease; }
-html.no-touch .gcBoxOptions a:hover { border-color: var(--tabs-color-active); }
-html.no-touch .gcBoxOptions a:hover svg { fill: var(--tabs-color-active); }
+.gcBoxOptions a:hover { border-color: var(--tabs-color-active); }
+.gcBoxOptions a:hover svg { fill: var(--tabs-color-active); }
 .gcBoxOptions a svg { display: block; width: 20px; height: 20px; fill: #75818c; position:relative; top:2px;}
 .gcBoxOptions a:nth-child(2) svg {left:2px; }
 .gcBoxOptions a:nth-child(3) svg { height: 18px; position: relative;}
@@ -1088,7 +1088,7 @@ html.no-touch .gcBoxOptions a:hover svg { fill: var(--tabs-color-active); }
 
 .input_extrabtn { position: relative; width: 100%; }
 .input_extrabtn > a { display: block; height: 15px; position: absolute; top: calc(50% - 7px); right: 10px; z-index: 10; font-size: 13px; line-height: 13px; font-weight: 600; color: #5e616d; text-decoration: none !important; }
-html.no-touch .input_extrabtn > a:hover { color: black; }
+.input_extrabtn > a:hover { color: black; }
 .input_extrabtn > a svg { width: 18px; height: 18px; margin: -1px 2px 0 0; position: relative; }
 .input_extrabtn > input { padding-right: 65px; }
 .input_extrabtn > select ~ a { right: 20px; }
@@ -1100,7 +1100,7 @@ html.no-touch .input_extrabtn > a:hover { color: black; }
 
 .gsContextMenu.profileRecent { margin-bottom:0;}
 .gsContextMenu.profileRecent .recentVendors_wrp { border-top: 1px solid #eaeaea; display:table; width:100%; padding:15px;}
-html.no-touch .gsContextMenu.profileRecent .recentVendors_wrp:hover { background: #f9f9f9; }
+.gsContextMenu.profileRecent .recentVendors_wrp:hover { background: #f9f9f9; }
 .gsContextMenu.profileRecent .recentVendors_wrp:first-of-type { border-top: none; }
 .gsContextMenu.profileRecent .recentVendors_wrp > span { display: block; line-height: 16px; text-align: left; color:black; }
 .gsContextMenu.profileRecent .recentVendors_wrp.recent > span { display:table-cell; width:100%;}

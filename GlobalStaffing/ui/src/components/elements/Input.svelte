@@ -38,7 +38,8 @@
     };
     /* DATE TYPE - IMPORT CALENDAR */
     let isDate = false;
-    if (type == "date" || (ref != null && ref["aria-current"] == "date")) {
+    let tinyDatePicker = null;
+    if (type == "date" || (ref != null && ref["aria-current"] == "date") || isDate) {
         isDate = true;
         type = "text"; // resets to text because if date type, browser will force its own calendar component
         if (value != null && !value.startsWith("000")) {
@@ -46,11 +47,8 @@
         } else if (value.startsWith("000")) {value = "";}
         import('tiny-date-picker/dist/tiny-date-picker').then(res => {
             let tiny = res.default;
-            tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString(StoreSettings["hLocale"]));
+            tinyDatePicker = tiny(document.querySelector("#"+id), {mode:"dp-below"}).on('select', (_, dp) => value = new Date(dp.state.selectedDate).toLocaleDateString(StoreSettings["hLocale"]));
         });
-        // import('tiny-date-picker').then(res => {
-        //     res.default({ input: ref, mode:"dp-below"  })
-        // })
     }
 
     onMount(()=> {
@@ -65,6 +63,7 @@
 
     onDestroy(() => {
         value = "";
+        if (tinyDatePicker!=null) tinyDatePicker.destroy();
     });
 
     /* HIGHLIGHT ON INPUT FOCUS OPTION */

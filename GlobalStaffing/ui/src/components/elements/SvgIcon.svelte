@@ -9,7 +9,8 @@
 
 export let icon : string = ''; // icon name from icons folder only. 
 export let size : string = ''; // sizes are sm, md, lg
-export let icon_align : string = '' // fro parent component of SvgIcon, like Button
+export let iconAlign : string = '' // fro parent component of SvgIcon, like Button
+export let className = "";
 
 //made compatible even if icon name passed with/wihtout .svg extension
 $: icon = icon.replace(/\.svg+$/g, "")
@@ -20,6 +21,7 @@ const _source = '/ui/src/content/icons/';
 </script>
 
 <style>
+  object {touch-action: none !important; pointer-events: none;}
   .sm {
     width: 1vw;
   }
@@ -41,4 +43,10 @@ const _source = '/ui/src/content/icons/';
   }
 </style>
 
-<object type="image/svg+xml" data="{_source}{icon}.svg" title="" class="{icon_align} {size}" {...$$restProps}></object>
+<object
+  type="image/svg+xml"
+  data="{_source}{icon}.svg"
+  title=""
+  class="{iconAlign} {size} {className}"
+  {...$$restProps}>
+</object>

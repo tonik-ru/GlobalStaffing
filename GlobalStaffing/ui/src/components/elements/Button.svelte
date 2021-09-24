@@ -14,8 +14,8 @@
     export let style : string = "";
     export let successMessage : string = ""
     export let icon : string = ""
-    export let icon_align : string = ""
-    export let icon_only : boolean = false
+    export let iconAlign : string = "left"
+    export let iconOnly = undefined
 
 
     let postFormFunc : any = undefined;
@@ -26,7 +26,7 @@
     const dispatch = createEventDispatcher();
 
     // if icon_only is true then no margin issue. also default icon_align is left
-    $: icon_align = icon_only ? '' : icon_align == '' ? 'left' : icon_align;
+    //$: icon_align = icon_only ? '' : icon_align == '' ? 'left' : icon_align;
 
     if (postURL != "" && postForm != "") {
         postFormFunc = event => {
@@ -112,12 +112,12 @@
     on:click|preventDefault={postFormFunc}
     {...$$restProps}
     >
-    {#if icon_align == 'left' || icon_only}
-        <SvgIcon {icon} {icon_align} {size}/>
+    {#if icon != "" && (iconAlign == 'left' || iconOnly != undefined)}
+    <SvgIcon {icon} {iconAlign} {size} />
     {/if}
-    {#if !icon_only} {text} {/if}
-    {#if icon_align == 'right'}
-        <SvgIcon {icon} {icon_align} {size}/>
+    {#if icon == "" || (icon != "" && iconOnly == undefined)}{text}{/if}
+    {#if icon != "" && iconAlign == 'right'}
+        <SvgIcon {icon} {iconAlign} {size}/>
     {/if}
     </button>
 

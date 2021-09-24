@@ -181,8 +181,8 @@
 
 				<div class="wa">
 					<Context items={[
-						{text: "Edit", value: rule["id"], onclick:()=>{editApp(rule["id"])} },
-						{text: "Remove", value: rule["id"], onclick: ()=>{OBAppROpen=true; appID=rule["id"]} }
+						{text: "Edit", value: rule["id"], onClick:()=>{editApp(rule["id"])} },
+						{text: "Remove", value: rule["id"], onClick: ()=>{OBAppROpen=true; appID=rule["id"]} }
 					]}/>
 				</div>
 
