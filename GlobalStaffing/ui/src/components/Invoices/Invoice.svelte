@@ -1,13 +1,10 @@
 <script lang="ts">
-	import _ from '../services/utilities/languages';
+	import _ from '../../services/utilities/languages';
 	import {writable} from 'svelte/store';
-	import fetch from '../services/utilities/fetch'
-	import {Unformat, FormatString} from '../services/utilities/format';
-	import Dropdown from '../components/elements/Dropdown.svelte';
-	import Input from '../components/elements/Input.svelte';
-	import TextArea from '../components/elements/TextArea.svelte'
-	import Button from '../components/elements/Button.svelte'
-	import Toggle from '../components/elements/Toggle.svelte'
+	import fetch from '../../services/utilities/fetch'
+	import {Unformat, FormatString} from '../../services/utilities/format';
+	import {Dropdown, Input, TextArea, Button, Toggle, SvgIcon, Context} from './../../services/elements'
+	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 
 	/* Load App Data */
 	/*
@@ -18,30 +15,27 @@
     Deleted = 4
 	*/
 
-	let getData = writable(null);
+	//let getData = writable(null);
 	let workingData = null;
 	let initialData = null; // deep copy of data object to compare at save
-	async function dataLoad() {
-		if ($getData == null) {
-			const response = await fetch.POST("/api/Site/transactionsGetInvoices", {id:-1,details:1})
-			$getData = await response.json();  
-			initialData = JSON.parse(JSON.stringify($getData)); 
-			workingData = $getData;
-		}
-		console.log(workingData);
-		return $getData;
+	let selectedClient = null;
+	let client = null;
+	let receivingAccount = null;
+	async function loadNewInvoice() {
+		console.log("edit invoice");
+		const response = await fetch.POST("/api/Site/transactionsGetInvoices", {id:-1,details:1})
+		workingData = await response.json();  
+		initialData = JSON.parse(JSON.stringify(workingData)); 
 	}
-	const loadData = dataLoad(); 
+
+	loadNewInvoice();
 
 	async function saveData() {
 		//compareObjects(initialData, workingData);
 		//const response = await fetch.POSTJSON("/api/Site/transactionsSaveInvoiceV2",workingData["invoices"][0]);
 		const save = await fetch.SAVEJSON("/api/Site/transactionsSaveInvoiceV2",workingData["invoices"][0],initialData["invoices"][0])
 	}
-
-	let selectedClient = null;
-	let client = null;
-	let receivingAccount = null;
+	
 	let itemsTotal : any = FormatString.Currency(0);
 	const calcTotalAll = () => {
 		itemsTotal = 0;
@@ -59,9 +53,8 @@
 <!-- ##################### -->
 
 <div class="container">
-	
-	{#if workingData != null}
 
+	{#if workingData != null}
 		<div class="row mb-3 g-5">
 			<div class="col-lg-6">
 				
@@ -147,7 +140,7 @@
 								</div>
 							{/if}
 						{/each}
-						<Button text="+" kind="primary" onClick={()=> {invoice["items"].push({id:-1, status:2, price:0, qty:1}); workingData = $getData } } />
+						<Button text="+" kind="primary" onClick={()=> {invoice["items"].push({id:-1, status:2, price:0, qty:1}); workingData = workingData } } />
 					{/each}
 				</div>
 			</div>
@@ -166,12 +159,9 @@
 			<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" />
 		</div>
 
-		<pre>
-			{JSON.stringify(workingData, null, 2)}
-		</pre>
-
+	{:else}
+		<InvoiceLoader/>
 	{/if}
-
 
 </div>
 

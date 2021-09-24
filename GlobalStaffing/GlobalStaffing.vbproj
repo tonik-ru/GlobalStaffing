@@ -21,9 +21,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -251,7 +254,28 @@
     <Content Include="ContentTheme\**\*" />
     <Content Include="UITest.aspx" />
     <Content Include="ui\public\index.css" />
-    <Content Include="ui\src\components\**" />
+    <Content Include="ui\src\components\App.svelte" />
+    <Content Include="ui\src\components\Approvals.svelte" />
+    <Content Include="ui\src\components\DevDocs.svelte" />
+    <Content Include="ui\src\components\elements\Button.svelte" />
+    <Content Include="ui\src\components\elements\Context.svelte" />
+    <Content Include="ui\src\components\elements\Dropdown.svelte" />
+    <Content Include="ui\src\components\elements\DropdownGroup.svelte" />
+    <Content Include="ui\src\components\elements\Input.svelte" />
+    <Content Include="ui\src\components\elements\Link.svelte" />
+    <Content Include="ui\src\components\elements\Overlaybox.svelte" />
+    <Content Include="ui\src\components\elements\SvgIcon.svelte" />
+    <Content Include="ui\src\components\elements\TextArea.svelte" />
+    <Content Include="ui\src\components\elements\Toggle.svelte" />
+    <Content Include="ui\src\components\GiftCards.svelte" />
+    <Content Include="ui\src\components\Invoices.svelte" />
+    <Content Include="ui\src\components\Invoices\Invoice.svelte" />
+    <Content Include="ui\src\components\Invoices\Invoices.svelte" />
+    <Content Include="ui\src\components\loaders\ApprovalsLoader.svelte" />
+    <Content Include="ui\src\components\loaders\InvoiceLoader.svelte" />
+    <Content Include="ui\src\components\loaders\WalletLoader.svelte" />
+    <Content Include="ui\src\components\UITester.svelte" />
+    <Content Include="ui\src\components\utility\LocalStorage.svelte" />
     <Content Include="ui\src\services\approvals.js" />
     <Content Include="ui\src\services\elements.js" />
     <Content Include="ui\src\services\listComponents.js" />
@@ -803,6 +827,10 @@
     <Content Include="ui\src\components\elements\TextArea.svelte" />
     <Content Include="ui\src\components\elements\Toggle.svelte" />
     <Content Include="ui\src\components\elements\SvgIcon.svelte" />
+    <Content Include="ui\src\components\Invoices\Invoice.svelte" />
+    <Content Include="ui\src\components\Invoices\Invoices.svelte" />
+    <Content Include="ui\src\components\elements\Link.svelte" />
+    <Content Include="ui\src\components\loaders\InvoiceLoader.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
