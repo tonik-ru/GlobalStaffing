@@ -111,7 +111,9 @@
             if (resp.ok) {
                 import('./../elements/modals/Success.svelte').then(res => {
                     modalOpen = true;
-                    modalProps["text"] = "YEEEEEY";
+                    if (successMessage != "") {
+                        modalProps["text"] = successMessage;
+                    }
                     modalComponent = res.default;
                 });
             } else {

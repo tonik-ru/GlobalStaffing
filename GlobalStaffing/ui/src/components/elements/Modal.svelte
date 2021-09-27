@@ -66,6 +66,7 @@
     if (kind =="success") {
         widget = true; // Widget option changes a style of modal with centered text and bigger action buttons // Default is a dialog style
         message = true; // message type carries no further action, the only action is to close the modal box // close function will be called as submit
+        icon = "animated-success";
         kind = "primary round"; // resets kind into primary so action button is primary color
         actionText = "Close";
     } else if (kind =="danger") {
