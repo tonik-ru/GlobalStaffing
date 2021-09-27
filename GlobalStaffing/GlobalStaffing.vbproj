@@ -245,7 +245,7 @@
     <Import Include="System.Web.UI.HtmlControls" />
   </ItemGroup>
   <ItemGroup>
-	<Content Include="ui\src\main.ts" />
+    <Content Include="ui\src\main.ts" />
     <Content Include="Accounts.aspx" />
     <Content Include="accountVerification.aspx" />
     <Content Include="Billing.aspx" />
@@ -911,9 +911,9 @@
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>
-    <Content Include="ui\src\components\elements\modals\Error.svelte" />
-    <Content Include="ui\src\components\elements\modals\Success.svelte" />
     <Content Include="ui\src\components\elements\Modal.svelte" />
+    <Content Include="ui\src\components\modals\Error.svelte" />
+    <Content Include="ui\src\components\modals\Success.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
@@ -958,6 +958,9 @@
     <Folder Include="ui\public\build\" />
     <Folder Include="ui\src\content\images\giftcards\" />
     <Folder Include="Views\Message\" />
+  </ItemGroup>
+  <ItemGroup>
+    <TypeScriptCompile Include="ui\src\components\loaders\FullpageLoader.ts" />
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>

@@ -1,5 +1,4 @@
 // all small elements from components/elements folder
-
 import Button from './../components/elements/Button.svelte';
 import Input from './../components/elements/Input.svelte';
 import Context from './../components/elements/Context.svelte';

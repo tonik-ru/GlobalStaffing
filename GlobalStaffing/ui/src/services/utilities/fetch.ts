@@ -1,3 +1,5 @@
+import fullPageLoader from '../../components/loaders/FullpageLoader'
+
 class Fetch {
     handleURL(url='') {
         url = url.startsWith("/api/Site/") ? url : "/api/Site/" + url;
@@ -41,7 +43,9 @@ class Fetch {
             data = compareObjects(initialObject,data);
         }
         data = JSON.stringify(data);
-        return fetch(url,Fetch._config({body:data}));
+        
+  
+        return runFetch(fetch(url,Fetch._config({body:data})));
     }
 
     public POSTJSON (url='', data = null, stringify = true) {
@@ -82,6 +86,13 @@ function findObjectByType(obj, newObj) {
             }
         }
     }
+}
+
+const runFetch = async (f) => {
+    fullPageLoader();
+    let run = await f;
+    fullPageLoader(false);
+    return run
 }
 
 function compareObjects(initialArray,newArray) {

@@ -24,6 +24,8 @@
     let modalOpen = false;
     let modalProps = {};
 
+    let responseOK = false;
+
     const dispatch = createEventDispatcher();
 
     // if icon_only is true then no margin issue. also default icon_align is left
@@ -67,12 +69,9 @@
                                         modalProps["text"] = successMessage;
                                         modalProps["kind"] = "success";
                                         modalComponent = res.default;
-                                        
-                                    } else {
-                                        dispatch("submit");
+                                        responseOK = true;
                                     }
                                 });
-                                
                             });
                         }
                     }
@@ -109,15 +108,16 @@
             let respBody = await save.json();
             
             if (resp.ok) {
-                import('./../elements/modals/Success.svelte').then(res => {
+                import('../modals/Success.svelte').then(res => {
                     modalOpen = true;
                     if (successMessage != "") {
                         modalProps["text"] = successMessage;
                     }
                     modalComponent = res.default;
                 });
+                responseOK = true;
             } else {
-                import('./../elements/modals/Error.svelte').then(res => {
+                import('../modals/Error.svelte').then(res => {
                     modalOpen = true;
                     if (respBody.ExceptionType != undefined && respBody.ExceptionType != "") {
                         modalProps["text"] = "<span class='dt wa AlignCenter fs70'>"+respBody.ExceptionType+"</span>" + "<div class='dt w100 text-center mb-2'>" + respBody.Message +"</div>" + "<div class='db w100 text-center' style='font-size:11px; max-height:200px; overflow-y:auto;'>" + respBody.StackTrace + "</div>" ;
@@ -128,6 +128,7 @@
                     }
                     modalComponent = res.default;
                 });
+                responseOK = false;
             }
         }
     }
@@ -152,5 +153,10 @@
 
 <!-- OverlayBox for post response message popups-->
 {#if modalOpen}
-<svelte:component bind:open={modalOpen} this={modalComponent} {...modalProps} on:close={()=> dispatch("submit")}/>
+<svelte:component
+    bind:open={modalOpen}
+    this={modalComponent}
+    {...modalProps}
+    on:close={()=> responseOK ? dispatch("submit") : undefined}
+/>
 {/if}

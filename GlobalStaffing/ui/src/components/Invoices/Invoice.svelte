@@ -6,6 +6,7 @@
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 
 	export let active = false;
+	export let passAction = null;
 	export let invoiceId = -1;
 	/* Load App Data */
 	/*
@@ -159,13 +160,13 @@
 
 		<div class="d-flex gap-2">
 			<Button
-			icon="close"
 				onClick={saveData}
 				size="lg"
 				text="Save Invoice"
 				postURL={"/api/Site/transactionsSaveInvoiceV2"}
 				postJSON={[workingData["invoices"][0],initialData["invoices"][0]]}
 				successMessage="Invoice saved successfully."
+				on:submit={()=> {active=false; passAction="reload"}}
 				/>
 			<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" onClick={()=>active=false} />
 		</div>
