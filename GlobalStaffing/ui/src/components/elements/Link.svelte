@@ -11,7 +11,7 @@
   export let icon : string = '';
   export let iconSize : string = 'sm';
   export let iconAlign : string = 'left'; // default is left
-  export let url : string = '#';
+  export let url : string = '#'; // TODO make 'url' required field
   export let text : string = 'Visit';
   export let style : string = '';
   export let linkColor : string = 'primary';
