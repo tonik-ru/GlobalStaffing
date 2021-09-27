@@ -35,11 +35,11 @@ const _source = '/ui/src/content/icons/';
   }
 
   .left {
-    margin-right: 5px;
+    margin-right: 4px;
   }
 
   .right {
-    margin-left: 5px;
+    margin-left: 4px;
   }
 </style>
 
