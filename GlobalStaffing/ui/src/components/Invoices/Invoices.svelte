@@ -1,9 +1,8 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import {writable} from 'svelte/store';
 	import fetch from '../../services/utilities/fetch'
-	import {Unformat, FormatString} from '../../services/utilities/format';
-	import {Dropdown, Input, TextArea, Button, Toggle, SvgIcon, Context} from './../../services/elements'
+	import {FormatString} from '../../services/utilities/format';
+	import {Button,Context} from './../../services/elements'
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 	import Invoice from './Invoice.svelte';
 
@@ -13,8 +12,10 @@
 	async function loadAllInvoices() {
 		console.log("list of invoices");
 		const response = await fetch.POST("/api/Site/transactionsGetInvoices", {id:0});
-		invoicesListData = await response.json();
-		console.log(invoicesListData);	
+		if (response.ok) {
+			invoicesListData = await response.json();
+			console.log(invoicesListData);	
+		}
 	}
 
 	loadAllInvoices();
@@ -23,6 +24,10 @@
 		editInvoice = true;
 	}
 
+	const deleteInvoice = (id) => {
+		const save = fetch.SAVEJSON("/api/Site/transactionsSaveInvoiceV2", {id:id, status:4});
+		loadAllInvoices();
+	}
 
 </script>
 
@@ -48,13 +53,13 @@
 				<tbody>
 					{#each invoicesListData["invoices"] as invoice}
 					<tr>
-						<td>{invoice["invoiceDate"]}</td>
+						<td>{FormatString.Date(invoice["invoiceDate"])}</td>
 						<td>{invoice["id"]}</td>
-						<td>{invoice["memo"]}</td>
-						<td>{FormatString.Currency(10000)}</td>
+						<td>{invoice["recipient"]["name"]}</td>
+						<td>{FormatString.Currency(invoice["totalValue"])}</td>
 						<td>Status...</td>
 						<td class="action">
-							<Context items={[{text:"Edit", onClick: ()=>loadInvoice}, {text:"Delete"}]} />
+							<Context items={[{text:"Edit", onClick: ()=>loadInvoice}, {text:"Delete", onClick:()=>deleteInvoice(invoice["id"])}]} />
 						</td>
 					</tr>
 					{/each}
@@ -63,7 +68,7 @@
 		</div>
 		{/if}
 	{:else}
-		<svelte:component this={Invoice}/>
+		<svelte:component this={Invoice} bind:active={editInvoice}/>
 	{/if}
 
 

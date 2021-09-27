@@ -263,7 +263,6 @@
     <Content Include="ui\src\components\elements\DropdownGroup.svelte" />
     <Content Include="ui\src\components\elements\Input.svelte" />
     <Content Include="ui\src\components\elements\Link.svelte" />
-    <Content Include="ui\src\components\elements\Overlaybox.svelte" />
     <Content Include="ui\src\components\elements\SvgIcon.svelte" />
     <Content Include="ui\src\components\elements\TextArea.svelte" />
     <Content Include="ui\src\components\elements\Toggle.svelte" />
@@ -831,6 +830,9 @@
     <Content Include="ui\src\components\Invoices\Invoices.svelte" />
     <Content Include="ui\src\components\elements\Link.svelte" />
     <Content Include="ui\src\components\loaders\InvoiceLoader.svelte" />
+    <Content Include="ui\src\components\elements\Modal.svelte" />
+    <Content Include="ui\src\components\elements\modals\Error.svelte" />
+    <Content Include="ui\src\components\elements\modals\Success.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

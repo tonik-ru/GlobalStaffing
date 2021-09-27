@@ -33,10 +33,13 @@ class Fetch {
 
     public SAVEJSON(url='', data = null, initialObject=null) {
         url = this.handleURL(url);
+        if (Array.isArray(data) && data.length == 2) {
+            initialObject = data[1]; // sometimes data is sent as one array (example on Button postJson prop), take first object in array as data and second as initialdata
+        }
         if (initialObject != null) { // initialObject is the object that was first loaded before editing and will be used to compare and find changes to assign update statuses
             data = compareObjects(initialObject,data);
-            data = JSON.stringify(data);
         }
+        data = JSON.stringify(data);
         return fetch(url,Fetch._config({body:data}));
     }
 

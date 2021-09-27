@@ -47,6 +47,12 @@ export class FormatString {
         string = format.replace("x", string);
         return string;
     }
+    static Date(string) {
+        let o = new StoreSettings;
+        let locale = o["hLocale"];
+        string = new Date(string).toLocaleDateString(locale);
+        return string;
+    }
 }
 
 export class Unformat {

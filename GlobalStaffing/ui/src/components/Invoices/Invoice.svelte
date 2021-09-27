@@ -1,10 +1,11 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
-	import {writable} from 'svelte/store';
 	import fetch from '../../services/utilities/fetch'
 	import {Unformat, FormatString} from '../../services/utilities/format';
 	import {Dropdown, Input, TextArea, Button, Toggle, SvgIcon, Context} from './../../services/elements'
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
+
+	export let active = false;
 
 	/* Load App Data */
 	/*
@@ -22,7 +23,6 @@
 	let client = null;
 	let receivingAccount = null;
 	async function loadNewInvoice() {
-		console.log("edit invoice");
 		const response = await fetch.POST("/api/Site/transactionsGetInvoices", {id:-1,details:1})
 		workingData = await response.json();  
 		initialData = JSON.parse(JSON.stringify(workingData)); 
@@ -33,7 +33,9 @@
 	async function saveData() {
 		//compareObjects(initialData, workingData);
 		//const response = await fetch.POSTJSON("/api/Site/transactionsSaveInvoiceV2",workingData["invoices"][0]);
-		const save = await fetch.SAVEJSON("/api/Site/transactionsSaveInvoiceV2",workingData["invoices"][0],initialData["invoices"][0])
+		// const save = await fetch.SAVEJSON("/api/Site/transactionsSaveInvoiceV2",workingData["invoices"][0],initialData["invoices"][0]);
+		// let resp = await save;
+		// let respBody = resp.json();
 	}
 	
 	let itemsTotal : any = FormatString.Currency(0);
@@ -54,7 +56,7 @@
 
 <div class="container">
 
-	{#if workingData != null}
+	{#if workingData != null && active}
 		<div class="row mb-3 g-5">
 			<div class="col-lg-6">
 				
@@ -155,8 +157,16 @@
 		</div>
 
 		<div class="d-flex gap-2">
-			<Button onClick={saveData} size="lg" text="Save Invoice" />
-			<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" />
+			<Button
+			icon="close"
+				onClick={saveData}
+				size="lg"
+				text="Save Invoice"
+				postURL={"/api/Site/transactionsSaveInvoiceV2"}
+				postJSON={[workingData["invoices"][0],initialData["invoices"][0]]}
+				successMessage="Invoice saved successfully."
+				/>
+			<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" onClick={()=>active=false} />
 		</div>
 
 	{:else}

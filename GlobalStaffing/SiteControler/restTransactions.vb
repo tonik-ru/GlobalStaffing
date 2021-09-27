@@ -34,15 +34,18 @@ Public Class restTransactions
 
             For Each R As DataRow In DS.Tables("Invoice").Rows
                 Dim x As New InvoiceV2(R, ActiveCustomer, (id > 0 OrElse publicInvoiceID <> ""))
-                x.paymentMethods.ForEach(Sub(z)
-                                             z.secretKeyID = "" 'don't send it to the client
-                                         End Sub)
+                If x.paymentMethods IsNot Nothing Then
 
-                x.paymentMethods.AddRange(ActiveCustomer.AllCoins.Where(Function(z)
-                                                                            Return x.paymentMethods.Exists(Function(y) y.coinCode = z.Value.CoinCode AndAlso y.network = z.Value.Network) = False
-                                                                        End Function).Select(Function(z)
-                                                                                                 Return New InvoicePaymentMethod With {.coinCode = z.Value.CoinCode, .network = z.Value.Network, .id = 0, .status = eStatus.Invalid}
-                                                                                             End Function).ToList)
+                    x.paymentMethods.ForEach(Sub(z)
+                                                 z.secretKeyID = "" 'don't send it to the client
+                                             End Sub)
+
+                    x.paymentMethods.AddRange(ActiveCustomer.AllCoins.Where(Function(z)
+                                                                                Return x.paymentMethods.Exists(Function(y) y.coinCode = z.Value.CoinCode AndAlso y.network = z.Value.Network) = False
+                                                                            End Function).Select(Function(z)
+                                                                                                     Return New InvoicePaymentMethod With {.coinCode = z.Value.CoinCode, .network = z.Value.Network, .id = 0, .status = eStatus.Invalid}
+                                                                                                 End Function).ToList)
+                End If
                 invoices.Add(x)
             Next
         End If

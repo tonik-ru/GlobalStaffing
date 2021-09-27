@@ -14,7 +14,7 @@
     import {expoOut} from 'svelte/easing';
     import _ from '../../services/utilities/languages';
     import { onDestroy, onMount } from 'svelte';
-    import { Button } from './../../services/elements';
+    import { Button, SvgIcon } from './../../services/elements';
 
     /* Element options */
     export let title : string = "";
@@ -26,10 +26,12 @@
 
     export let keepOpen = false; // if true it will keep context menu open when item is clicked
     export let className : string = "";
+    export let icon = "";
     /* End element options */
 
     export let ref = null; /** Obtain a reference to the button HTML element */
     export let open = false;
+
     
     import { createEventDispatcher } from 'svelte';
 	const dispatch = createEventDispatcher();
@@ -66,7 +68,13 @@
         message = true; // message type carries no further action, the only action is to close the modal box // close function will be called as submit
         kind = "primary round"; // resets kind into primary so action button is primary color
         actionText = "Close";
-    }
+    } else if (kind =="danger") {
+        widget = true; // Widget option changes a style of modal with centered text and bigger action buttons // Default is a dialog style
+        message = true; // message type carries no further action, the only action is to close the modal box // close function will be called as submit
+        icon = "animated-error";
+        kind = "danger round"; // resets kind into primary so action button is primary color
+        actionText = "Close";
+    } 
 
     /* document event to detect clicks outside element, will close context menu */
     const documentClick = event => {
@@ -89,6 +97,9 @@
         class="OBox df flex-wrap flex-dc b-r shadow_l"
         style="width:600px;"
         >
+            {#if icon != ""}
+                <SvgIcon icon="{icon}" size="lg" />
+            {/if}
             {#if title != ""}
             <div class="OBTitle df w100" class:flex-jc={widget}>
                 {#if widget}

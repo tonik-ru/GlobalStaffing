@@ -21,27 +21,34 @@ const _source = '/ui/src/content/icons/';
 </script>
 
 <style>
-  object {touch-action: none !important; pointer-events: none;}
+  object {touch-action: none !important; pointer-events: none; color: inherit; fill:inherit;}
   .sm {
-    width: 1vw;
+    width: 32px;
   }
 
   .md {
-    width: 1.6vw;
+    width: 64px;
   }
 
   .lg {
-    width: 2.5vw;
+    width: 128px;
   }
 
+  .button-xs {}
+  .button-sm {}
+  .button-md {}
+  .button-lg {width:auto; height: 19px;}
+
   .left {
-    margin-right: 4px;
+    margin-right: 10px;
   }
 
   .right {
-    margin-left: 4px;
+    margin-left: 10px;
   }
+
 </style>
+
 
 <object
   type="image/svg+xml"

@@ -8,6 +8,7 @@
     export let postURL : string = ""; // API URL where to submit serialized string after validating included form elements // checks automatically
     export let postForm : string = ""; // Either class name or ID to identify parent element of form elements // parses and validates automatically // if empty, logic will try to get it automatically for general cases
     export let postData : any = undefined; 
+    export let postJSON : object = undefined; 
     export let kind:any = "primary";
     export let size:string = "";
     export let className : string = "";
@@ -18,10 +19,10 @@
     export let iconOnly = undefined
 
 
-    let postFormFunc : any = undefined;
-    let OverlayBoxComponent;
-    let OBProps = {};
-    let OBOpen = false;
+    let postFunction : any = undefined;
+    let modalComponent;
+    let modalOpen = false;
+    let modalProps = {};
 
     const dispatch = createEventDispatcher();
 
@@ -29,7 +30,7 @@
     //$: icon_align = icon_only ? '' : icon_align == '' ? 'left' : icon_align;
 
     if (postURL != "" && postForm != "") {
-        postFormFunc = event => {
+        postFunction = event => {
             let target = event.target;
             let parentForm = undefined;
             if (postForm == "") {
@@ -59,13 +60,13 @@
                         } else {
                             fetch.POST(postURL, ser).then(res => {
                                 resp = res;
-                                import('../elements/Overlaybox.svelte').then(res => {
+                                import('./Modal.svelte').then(res => {
                                     if (resp.ok) {
-                                        OBOpen = true;
-                                        OBProps["title"] = "Success";
-                                        OBProps["text"] = successMessage;
-                                        OBProps["kind"] = "success";
-                                        OverlayBoxComponent = res.default;
+                                        modalOpen = true;
+                                        modalProps["title"] = "Success";
+                                        modalProps["text"] = successMessage;
+                                        modalProps["kind"] = "success";
+                                        modalComponent = res.default;
                                         
                                     } else {
                                         dispatch("submit");
@@ -79,8 +80,8 @@
             }
             
         }
-    } else if(postURL != "" && postData != undefined) {
-        postFormFunc = event => {
+    } else if(postURL != "" && (postData != undefined)) {
+        postFunction = event => {
             let processData;
             if (typeof postData == "string") {
                 // Expected serialized string, example: ?id=1&value=100 // ? at the beginning is optional and will be added automatically if missing
@@ -101,6 +102,25 @@
                 }
             });
         }
+    } else if (postURL != "" && postJSON != undefined) {
+        postFunction = async () =>  {
+            const save = await fetch.SAVEJSON("/api/Site/transactionsSaveInvoiceV2",postJSON);
+            let resp = await save;
+            let respBody = resp.json();
+            if (resp.ok) {
+                import('./../elements/modals/Success.svelte').then(res => {
+                    modalOpen = true;
+                    modalProps["text"] = "YEEEEEY";
+                    modalComponent = res.default;
+                });
+            } else {
+                import('./../elements/modals/Error.svelte').then(res => {
+                    modalOpen = true;
+                    modalProps["text"] = "OOps";
+                    modalComponent = res.default;
+                });
+            }
+        }
     }
 
 </script>
@@ -109,19 +129,19 @@
     class="btn btn-{kind}{size!="" ? " btn-"+size : ""}{className != "" ? " " + className : ""}"
     style={style != "" ? style : undefined}
     on:click|preventDefault={onClick}
-    on:click|preventDefault={postFormFunc}
+    on:click|preventDefault={postFunction}
     {...$$restProps}
     >
     {#if icon != "" && (iconAlign == 'left' || iconOnly != undefined)}
-    <SvgIcon {icon} {iconAlign} {size} />
+    <SvgIcon {icon} {iconAlign} className="button-{size}" />
     {/if}
     {#if icon == "" || (icon != "" && iconOnly == undefined)}{text}{/if}
     {#if icon != "" && iconAlign == 'right'}
-        <SvgIcon {icon} {iconAlign} {size}/>
+        <SvgIcon {icon} {iconAlign} className="button-{size}"/>
     {/if}
     </button>
 
 <!-- OverlayBox for post response message popups-->
-{#if OBOpen}
-<svelte:component bind:open={OBOpen} this={OverlayBoxComponent} {...OBProps} on:close={()=> dispatch("submit")}/>
+{#if modalOpen}
+<svelte:component bind:open={modalOpen} this={modalComponent} {...modalProps} on:close={()=> dispatch("submit")}/>
 {/if}
