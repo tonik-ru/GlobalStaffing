@@ -1767,27 +1767,29 @@
     }
 
     function phoneCodeInsert(x, clear) {
-        let code = x.options[x.selectedIndex].getAttribute("data-code");
-        let country = x.options[x.selectedIndex].value;
-        let txtPhone = document.getElementById("txtUserMobile");
-        let c = clear;
-        if (clear == null) { c = true;}
-        if (code != "" && code != null) {
-            document.querySelector(".phoneVerify").classList.add("csel");
-            if (c) {
+        if (x.options.length > 0) {
+            let code = x.options[x.selectedIndex].getAttribute("data-code");
+            let country = x.options[x.selectedIndex].value;
+            let txtPhone = document.getElementById("txtUserMobile");
+            let c = clear;
+            if (clear == null) { c = true;}
+            if (code != "" && code != null) {
+                document.querySelector(".phoneVerify").classList.add("csel");
+                if (c) {
+                    txtPhone.value = "";
+                }
+                $("#phoneCode").remove();
+                $(txtPhone).before("<span id='phoneCode'>"+ code +"</span>")
+                if (typeof $(".select2-phonecode").data("select2") != "undefined") {
+                    $(".select2-phonecode").select2("close");
+                }           
+                txtPhone.focus();
+
+                maskPhone("txtUserMobile", country);
+            } else {
+                document.querySelector(".phoneVerify").classList.remove("csel");
                 txtPhone.value = "";
             }
-            $("#phoneCode").remove();
-            $(txtPhone).before("<span id='phoneCode'>"+ code +"</span>")
-            if (typeof $(".select2-phonecode").data("select2") != "undefined") {
-                $(".select2-phonecode").select2("close");
-            }           
-            txtPhone.focus();
-
-            maskPhone("txtUserMobile", country);
-        } else {
-            document.querySelector(".phoneVerify").classList.remove("csel");
-            txtPhone.value = "";
         }
     }
 
