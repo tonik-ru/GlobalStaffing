@@ -267,7 +267,6 @@
     <Content Include="ui\src\components\elements\TextArea.svelte" />
     <Content Include="ui\src\components\elements\Toggle.svelte" />
     <Content Include="ui\src\components\GiftCards.svelte" />
-    <Content Include="ui\src\components\Invoices.svelte" />
     <Content Include="ui\src\components\Invoices\Invoice.svelte" />
     <Content Include="ui\src\components\Invoices\Invoices.svelte" />
     <Content Include="ui\src\components\loaders\ApprovalsLoader.svelte" />

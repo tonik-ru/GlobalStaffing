@@ -24,14 +24,17 @@ const _source = '/ui/src/content/icons/';
   object {touch-action: none !important; pointer-events: none; color: inherit; fill:inherit;}
   .sm {
     width: 32px;
+    height: 32px;
   }
 
   .md {
-    width: 64px;
+    width: 45px;
+    height: 45px;
   }
 
   .lg {
-    width: 128px;
+    width: 90px;
+    height: 90px;
   }
 
   .button-xs {}

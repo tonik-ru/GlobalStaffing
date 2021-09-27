@@ -98,10 +98,12 @@
         style="width:600px;"
         >
             {#if icon != ""}
-                <SvgIcon icon="{icon}" size="lg" />
+            <div class="OBIcons">
+                <SvgIcon icon="{icon}" className="AlignCenter" size="lg" />
+            </div>
             {/if}
             {#if title != ""}
-            <div class="OBTitle df w100" class:flex-jc={widget}>
+            <div class="OBTitle df w100" class:p0={icon != ""} class:flex-jc={widget}>
                 {#if widget}
                     <h3 class="mSleek_title text-center">{title}</h3>
                 {:else}
@@ -110,11 +112,11 @@
             </div>
             {/if}
             {#if text != "" || hasSlots}
-            <div class="OBContent df w100" class:pt0="{title != ""}" class:flex-jc={widget}>
+            <div class="OBContent df w100" class:pt0="{title != "" || (title == "" && icon != "")}" class:flex-jc={widget}>
                 <form class="w100 df flex-wrap" class:flex-jc={widget}>
                     {#if text != ""}
                     <div class="fs110" class:mb25="{hasSlots}">
-                        {text}
+                        {@html text}
                     </div>
                     {/if}
                     <slot/>
@@ -141,6 +143,7 @@
 <style>
     .OBoxWrapper {position:fixed; top:0; left:0; right:0; bottom:0px; background:#050a1396; z-index: 1001;}
     .OBox {background-color: white;}
+    .OBIcons {padding: 25px;}
     .OBTitle {padding: 25px;}
     .OBTitle h2, .OBTitle h3 {margin:0 !important;}
     .OBContent {padding:25px;}

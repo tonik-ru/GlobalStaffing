@@ -7,6 +7,7 @@
 	import Invoice from './Invoice.svelte';
 
 	let editInvoice = false;
+	let invoiceId= -1;
 
 	let invoicesListData = null;
 	async function loadAllInvoices() {
@@ -20,7 +21,8 @@
 
 	loadAllInvoices();
 
-	const loadInvoice = () => {
+	const loadInvoice = (id?) => {
+		invoiceId=id;
 		editInvoice = true;
 	}
 
@@ -59,7 +61,7 @@
 						<td>{FormatString.Currency(invoice["totalValue"])}</td>
 						<td>Status...</td>
 						<td class="action">
-							<Context items={[{text:"Edit", onClick: ()=>loadInvoice}, {text:"Delete", onClick:()=>deleteInvoice(invoice["id"])}]} />
+							<Context items={[{text:"Edit", onClick: ()=>loadInvoice(invoice["id"])}, {text:"Delete", onClick:()=>deleteInvoice(invoice["id"])}]} />
 						</td>
 					</tr>
 					{/each}
@@ -68,7 +70,7 @@
 		</div>
 		{/if}
 	{:else}
-		<svelte:component this={Invoice} bind:active={editInvoice}/>
+		<svelte:component this={Invoice} bind:active={editInvoice} invoiceId={invoiceId}/>
 	{/if}
 
 

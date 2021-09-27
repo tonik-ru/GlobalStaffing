@@ -2,7 +2,7 @@
     import {Modal} from './../../../services/elements';
 
     export let open = false;
-    export let title = "Error";
+    export let title = "";
     export let text = "";
 </script>
 

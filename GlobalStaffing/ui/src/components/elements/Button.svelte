@@ -106,7 +106,8 @@
         postFunction = async () =>  {
             const save = await fetch.SAVEJSON("/api/Site/transactionsSaveInvoiceV2",postJSON);
             let resp = await save;
-            let respBody = resp.json();
+            let respBody = await save.json();
+            
             if (resp.ok) {
                 import('./../elements/modals/Success.svelte').then(res => {
                     modalOpen = true;
@@ -116,7 +117,13 @@
             } else {
                 import('./../elements/modals/Error.svelte').then(res => {
                     modalOpen = true;
-                    modalProps["text"] = "OOps";
+                    if (respBody.ExceptionType != undefined && respBody.ExceptionType != "") {
+                        modalProps["text"] = "<span class='dt wa AlignCenter fs70'>"+respBody.ExceptionType+"</span>" + "<div class='dt w100 text-center mb-2'>" + respBody.Message +"</div>" + "<div class='db w100 text-center' style='font-size:11px; max-height:200px; overflow-y:auto;'>" + respBody.StackTrace + "</div>" ;
+                    } else {
+                        if (respBody.Message != undefined && respBody.Message != "") {
+                            modalProps["text"] = respBody.Message;
+                        }
+                    }
                     modalComponent = res.default;
                 });
             }

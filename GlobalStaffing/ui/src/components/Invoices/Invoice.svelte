@@ -6,7 +6,7 @@
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 
 	export let active = false;
-
+	export let invoiceId = -1;
 	/* Load App Data */
 	/*
     Invalid = 0
@@ -22,8 +22,9 @@
 	let selectedClient = null;
 	let client = null;
 	let receivingAccount = null;
+	
 	async function loadNewInvoice() {
-		const response = await fetch.POST("/api/Site/transactionsGetInvoices", {id:-1,details:1})
+		const response = await fetch.POST("/api/Site/transactionsGetInvoices", {id:invoiceId,details:1})
 		workingData = await response.json();  
 		initialData = JSON.parse(JSON.stringify(workingData)); 
 	}
