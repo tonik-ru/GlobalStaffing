@@ -21,31 +21,55 @@ Public Class SiteController
         Catch ex As gsException
             Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
         Catch ex As Exception
+            Dim errID As Integer = LogError(ex.ToString)
+
             If HttpContext.Current.Request.IsLocal Then
-                Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message, ex)
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Unexpected error occured. Error reference Code - " & errID, ex)
             Else
-                LogError(ex.ToString)
-                Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Unexpected error occured. Error reference Code - " & errID)
             End If
         End Try
     End Function
 
-    Private Sub LogError(Text As String)
+    Private Function LogError(Text As String) As Integer
         Dim Customer As String
+        Dim customerID As Integer
         Dim User As String
+        Dim userID As Integer
         Try
+            customerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID
             Customer = SessionBasket.CurrentVisitor.ActiveCustomer.Name & " (" & SessionBasket.CurrentVisitor.ActiveCustomer.ID & ")"
         Catch ex As Exception
             Customer = "n/a"
         End Try
         Try
+            userID = SessionBasket.CurrentVisitor.User.ID
             User = SessionBasket.CurrentVisitor.User.Username & " (" & SessionBasket.CurrentVisitor.User.ID & ")"
         Catch ex As Exception
             User = "n/a"
         End Try
 
-        IO.File.AppendAllText("c:\log\controllerError.txt", Now & " user: " & User & " customer: " & Customer & " url: " & Web.HttpContext.Current.Request.Url.ToString & vbCrLf & Text & vbCrLf & "============" & vbCrLf)
-    End Sub
+        Dim errID As Integer = 0
+        Try
+            Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim params As New List(Of SqlClient.SqlParameter)
+            If customerID > 0 Then params.Add(New SqlClient.SqlParameter("@customerID", customerID))
+            If userID > 0 Then params.Add(New SqlClient.SqlParameter("@userID", userID))
+            params.Add(New SqlClient.SqlParameter("@url", Web.HttpContext.Current.Request.Url.ToString))
+            params.Add(New SqlClient.SqlParameter("@txt", Text))
+            Dim DT = DB.ExecuteDT(CN, "spSaveErrorLog", params.ToArray)
+            errID = DT.rows(0)("id")
+        Catch ex As Exception
+            IO.File.AppendAllText("c:\log\controllerError.txt", Now & " user: " & User & " customer: " & Customer & " url: " & Web.HttpContext.Current.Request.Url.ToString & vbCrLf & ex.ToString & vbCrLf & "============" & vbCrLf)
+            errID = 0
+        End Try
+
+        If errID = 0 Then
+            IO.File.AppendAllText("c:\log\controllerError.txt", Now & " user: " & User & " customer: " & Customer & " url: " & Web.HttpContext.Current.Request.Url.ToString & vbCrLf & Text & vbCrLf & "============" & vbCrLf)
+        End If
+
+        Return errID
+    End Function
 
 #Region "Common"
 
