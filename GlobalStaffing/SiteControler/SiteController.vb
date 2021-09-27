@@ -21,8 +21,12 @@ Public Class SiteController
         Catch ex As gsException
             Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
         Catch ex As Exception
-            LogError(ex.ToString)
-            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message, If(HttpContext.Current.Request.IsLocal, ex, Nothing))
+            If HttpContext.Current.Request.IsLocal Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message, ex)
+            Else
+                LogError(ex.ToString)
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+            End If
         End Try
     End Function
 
