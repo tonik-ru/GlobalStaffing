@@ -61,8 +61,8 @@ Public Class Form1
         Dim bbBtcCoin = New CryptoCoin With {.CoinCode = "BBBTC", .ContractAddress = "0x53ffddb1b319A90e14b791d18f4CFfFB3AAdCd39", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
 
         'Await EthBase.TestNew().ConfigureAwait(False)
-        'Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync("0x6b519f5bb39df71185367ef082450a3ad934fce8c2547ebeb84ffa566f9e9081", usdcCoin).ConfigureAwait(False)
-
+        'Dim x = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync("0xa441ca8b32b8fd0aee741640231e6656fdbdd01b1db096d886d6caa589e0dd12", usdcCoin).ConfigureAwait(False)
+        'x.ToString()
         'Dim txList = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({"0x4764edc03e8067f864e216cfa22c9abe4219b130"}, {usdcCoin}.ToList, #1/1/2021#, 12499540).ConfigureAwait(False)
 
         'Dim keyID = "RuvO3hEt0az/LDFhQsE9/aq0lario+sp6JCWYWQqk8IL6734hZCYeYZHRBHWt+fheM3o0FuQ094qAJFnrxxxFVUejyhCfInyKa4mEv6T4P9M1D8z9N/miKeaYe9GfQxY4PJc2qS0T/Hw13chUXxGJQZEzvWu99uXwR0rZSroBhI="
@@ -165,9 +165,9 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 2)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 33)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 3)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 18)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 163)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 163)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))

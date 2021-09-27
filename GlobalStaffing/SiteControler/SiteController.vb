@@ -19,10 +19,10 @@ Public Class SiteController
 
             Return func()
         Catch ex As gsException
-            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "<span style='word-break: break-all'>" & ex.Message & "</span>")
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
         Catch ex As Exception
             LogError(ex.ToString)
-            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "<span style='word-break: break-all'>" & ex.Message & "</span>")
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message, If(HttpContext.Current.Request.IsLocal, ex, Nothing))
         End Try
     End Function
 
