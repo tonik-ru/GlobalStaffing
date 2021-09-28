@@ -893,17 +893,18 @@ Public Class Login
             mvLogin.ActiveViewIndex = eTab.KYC
 
             If KYC.CustomerID = 0 Then
-                If KYC.ApproveDate > DateTime.MinValue Then
-                    sumSubFlow = "Selfie"
-                ElseIf KYC.RejectDate > DateTime.MinValue Then
-                    If KYC.RejectRequest <> "" Then
-                        sumSubFlow = "Selfie"
-                    Else
-                        sumSubFlow = "Selfie"
-                    End If
-                ElseIf KYC.RejectDate = DateTime.MinValue Then
-                    sumSubFlow = "basic-kyc"
-                End If
+                sumSubFlow = "basic-kyc" 'HARCODE FOR NOW, LATER IMPLEMENT SELFIE?
+                'If KYC.ApproveDate > DateTime.MinValue Then
+                '    sumSubFlow = "Selfie"
+                'ElseIf KYC.RejectDate > DateTime.MinValue Then
+                '    If KYC.RejectRequest <> "" Then
+                '        sumSubFlow = "Selfie"
+                '    Else
+                '        sumSubFlow = "Selfie"
+                '    End If
+                'ElseIf KYC.RejectDate = DateTime.MinValue Then
+                '    sumSubFlow = "basic-kyc"
+                'End If
             End If
 
             If cboCountryUser.Items.Count = 0 Then
