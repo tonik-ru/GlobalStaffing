@@ -58,10 +58,49 @@ Public Class restRecipients
                     output.Add("accountingCompanyPublic", ex.Message)
                 End Try
             End If
-        Else
-            output.Add("accountingCompanyPrivate", "")
-            output.Add("accountingCompanyPublic", "")
+
+            If list.Count = 0 Then
+                Dim DS As DataSet = SessionBasket.Countries
+                Dim selectedCountry As DataRow = Nothing
+                Try
+                    selectedCountry = DS.Tables(0).Select("countryCode='" & list(0).country)(0)
+                Catch
+                End Try
+                output.Add("countryList", DS.Tables(0).Select().Select(Function(x) New LookupItem() With {.ID = x("countryCode"), .Value = x("country"), .Selected = If(x("countryCode").ToString = list(0).country, 1, 0)}).ToList)
+
+                If selectedCountry IsNot Nothing Then
+                    output.Add("stateList", selectedCountry.GetChildRows("States").Select(Function(x) New LookupItem With {.ID = x("abbr").ToString.Replace("XX", ""), .Value = x("state").ToString, .Selected = If(x("abbr") = list(0).state, "1", "0")}))
+                End If
+
+                output.Add("aggreementTrigger", SessionBasket.AgreementTriggers.Select.Select(Function(x) New LookupItem With {.ID = x("id").ToString, .Value = x("name").ToString}))
+
+                output.Add("aggreementCategories", SessionBasket.AddressCategories.Select("typeID=1", "name").Select(Function(x) New LookupItem() With {.ID = x("id"), .Value = x("name").ToString, .Selected = If(x("id").ToString = list(0).categoryID, 1, 0)}))
+
+                Dim lookup As List(Of LookupItem)
+
+                lookup = New List(Of LookupItem)
+                lookup.Add(New LookupItem With {.ID = 0, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Individual"), .Selected = If(list(0).bankCompanyType = 0, True, False)})
+                lookup.Add(New LookupItem With {.ID = 1, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Corporate"), .Selected = If(list(0).bankCompanyType = 1, True, False)})
+                output.Add("bankCompanyType", lookup)
+
+                lookup = New List(Of LookupItem)
+                lookup.Add(New LookupItem With {.ID = 0, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Checking"), .Selected = If(list(0).bankAccountType = 0, True, False)})
+                lookup.Add(New LookupItem With {.ID = 1, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Saving"), .Selected = If(list(0).bankAccountType = 1, True, False)})
+                output.Add("bankAccountType", lookup)
+
+                lookup = New List(Of LookupItem)
+                lookup.Add(New LookupItem With {.ID = "EUR", .Value = "EUR", .Selected = If(list(0).bankCurrency = "EUR", True, False)})
+                lookup.Add(New LookupItem With {.ID = "USD", .Value = "USD", .Selected = If(list(0).bankCurrency = "USD", True, False)})
+                lookup.Add(New LookupItem With {.ID = "UAH", .Value = "UAH", .Selected = If(list(0).bankCurrency = "UAH", True, False)})
+                lookup.Add(New LookupItem With {.ID = "GBP", .Value = "GBP", .Selected = If(list(0).bankCurrency = "GBP", True, False)})
+                output.Add("bankCurrency", lookup)
+
+                lookup = New List(Of LookupItem)
+                output.Add("SendWyreCountries", SessionBasket.SendWyreCountries.Select(Function(x) New LookupItem With {.ID = x.ID, .Value = x.Value, .Selected = If(list(0).bankCountry = x.ID, True, False)}))
+
+            End If
         End If
+
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

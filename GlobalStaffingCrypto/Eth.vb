@@ -43,7 +43,7 @@ Public Class EthBase
     Protected Shared FileAccessLoc As New Object
     Protected Shared LogTransactionsFromNode As Boolean
 
-    Private web3 As Web3
+    Protected web3 As Web3
 
     Public Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get

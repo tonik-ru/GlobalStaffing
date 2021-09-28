@@ -20,6 +20,8 @@ Public Class bbEth
         blockDates = New Dictionary(Of BigInteger, Date)
         _RecommendedGasPrice("bbSafeLow") = 1000000000
         defaultGasSpeed = "bbSafeLow"
+
+        Web3 = New Web3(Url, Nothing, AuthenticationHeader)
     End Sub
 
     Friend Overrides Async Function GetLastBlock() As Task(Of ULong)
