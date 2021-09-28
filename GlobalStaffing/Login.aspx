@@ -1408,6 +1408,12 @@
 
                 window.history.pushState({}, document.title, removeParams("newp"));
             }
+
+            let sumbSubBox = x0(".divSumSub");
+            if (sumbSubBox) {
+                runSumSub();
+            }
+
         });          
     };
 </script>
