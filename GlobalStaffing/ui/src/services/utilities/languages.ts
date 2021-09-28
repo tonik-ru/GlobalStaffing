@@ -43,13 +43,20 @@ class TranslationService {
             return dictLabel[k];
         } else {
             return ".";
-            // await this.downloadDict(1);
-            // dictLabel = window["dictLabel"];
-            // if (typeof dictLabel[key] != "undefined") {
-            //     return dictLabel[key];
-            // }
         }
     }
+
+    GetHelp(key) {
+        let dictHelp = window["dictHelp"] ? window["dictHelp"] : "";
+        let k = key.toLocaleLowerCase();
+        if(typeof dictHelp == "object" && typeof dictHelp[k] != "undefined"){
+            //console.log("from window variable: " + window["dictLabel"][key])
+            return dictHelp[k];
+        } else {
+            return ".";
+        }
+    }
+
     async downloadDict(type) {
         let getDict = await this.resolveTranslation(type);
         let resp = getDict;

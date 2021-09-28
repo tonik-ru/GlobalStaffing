@@ -43,15 +43,13 @@ class Fetch {
             data = compareObjects(initialObject,data);
         }
         data = JSON.stringify(data);
-        
-  
         return runFetch(fetch(url,Fetch._config({body:data})));
     }
 
     public POSTJSON (url='', data = null, stringify = true) {
         url = this.handleURL(url);
         if (stringify) data = JSON.stringify(data);
-        return fetch(url,Fetch._config({body:data}));
+        return runFetch(fetch(url,Fetch._config({body:data})));
     }
 
     public GET (url='') {
