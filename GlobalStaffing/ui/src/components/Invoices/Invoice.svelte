@@ -23,11 +23,15 @@
 	let selectedClient = null;
 	let client = null;
 	let receivingAccount = null;
+	let modalComponent;
+	let modalOpen = false;
 	
 	async function loadNewInvoice() {
 		const response = await fetch.POST("/api/Site/transactionsGetInvoices", {id:invoiceId,details:1})
 		workingData = await response.json();  
-		initialData = JSON.parse(JSON.stringify(workingData)); 
+		initialData = JSON.parse(JSON.stringify(workingData));
+		console.log(workingData);
+		
 	}
 
 	loadNewInvoice();
@@ -52,6 +56,37 @@
 		let calc = Number(Unformat.Currency(price)) * Number(qty);
 		return FormatString.Currency(calc)
 	}
+
+	const recipientSelect = () => {
+		workingData["invoices"][0]["addressID"] = selectedClient;
+		client = workingData["recipient"].find(a => a.id == selectedClient);
+		let linkedCusID = client["linkedCustomerID"];
+		if (linkedCusID != 0) {
+			workingData["invoices"][0]["fromCustomerID"] = linkedCusID;
+		} else {
+			searchPublichCompanies(client.company, client.zip);
+		}
+	}
+
+	const searchPublichCompanies = async (companyName, zip) => {
+		console.log(companyName + " " + zip);
+		let customer = await fetch.POSTJSON('/api/Site/recipientCustomerSearch', {Phrase:companyName, PostalCode:zip});
+		let cJson = await customer.json();
+		if (customer.ok) {
+			if (cJson.data.length > 0) {
+				import('./SelectCustomerModal.svelte').then(component => {
+					modalComponent = component.default;
+					modalOpen = true;
+				})
+			} else {
+				import('./NewCustomerModal.svelte').then(component => {
+					modalComponent = component.default;
+					modalOpen = true;
+				})
+			}
+		}
+	}
+
 </script>
 
 <!-- ##################### -->
@@ -63,7 +98,7 @@
 			<div class="col-lg-6">
 				
 				<div class="d-flex align-items-end mb-3 gap-1">
-					<Dropdown items={workingData["recipient"]} required placeholder="Client" label="Client" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> {workingData["invoices"][0]["addressID"] = selectedClient; client = workingData["recipient"].find(a => a.id == selectedClient)}} />
+					<Dropdown items={workingData["recipient"]} required placeholder="Client" label="Client" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> recipientSelect()} />
 					<div class="df gap-1">
 						<Button kind="default" size="lg" text="Edit"/>
 						<Button kind="default" size="lg" text="Add"/>
@@ -160,6 +195,7 @@
 
 		<div class="d-flex gap-2">
 			<Button
+				icon="filter"
 				onClick={saveData}
 				size="lg"
 				text="Save Invoice"
@@ -171,6 +207,7 @@
 			<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" onClick={()=>active=false} />
 		</div>
 
+		<svelte:component this={modalComponent} bind:open={modalOpen}/>
 	{:else}
 		<InvoiceLoader/>
 	{/if}
