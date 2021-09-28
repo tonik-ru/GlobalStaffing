@@ -59,7 +59,7 @@ Public Class restRecipients
                 End Try
             End If
 
-            If list.Count = 0 Then
+            If list.Count = 1 Then
                 Dim DS As DataSet = SessionBasket.Countries
                 Dim selectedCountry As DataRow = Nothing
                 Try
