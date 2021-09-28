@@ -66,7 +66,7 @@ Public Class restRecipients
                     selectedCountry = DS.Tables(0).Select("countryCode='" & list(0).country)(0)
                 Catch
                 End Try
-                output.Add("countryList", DS.Tables(0).Select().Select(Function(x) New LookupItem() With {.ID = x("countryCode"), .Value = x("country"), .Selected = If(x("countryCode").ToString = list(0).country, 1, 0)}).ToList)
+                output.Add("countryList", DS.Tables(0).Select().Select(Function(x) New LookupItem() With {.ID = x("countryCode"), .Value = x("CountryName"), .Selected = If(x("countryCode").ToString = list(0).country, 1, 0)}).ToList)
 
                 If selectedCountry IsNot Nothing Then
                     output.Add("stateList", selectedCountry.GetChildRows("States").Select(Function(x) New LookupItem With {.ID = x("abbr").ToString.Replace("XX", ""), .Value = x("state").ToString, .Selected = If(x("abbr") = list(0).state, "1", "0")}))
