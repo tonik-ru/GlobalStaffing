@@ -17,7 +17,6 @@
 
 	let invoicesListData = null;
 	async function loadAllInvoices() {
-		console.log("list of invoices");
 		const response = await fetch.POST("/api/Site/transactionsGetInvoices", {id:0});
 		if (response.ok) {
 			invoicesListData = await response.json();
@@ -70,7 +69,7 @@
 						<tr>
 							<td>{FormatString.Date(invoice["invoiceDate"])}</td>
 							<td>{invoice["id"]}</td>
-							<td>{invoice["recipient"]["name"]}</td>
+							<td>{invoice["recipient"]["company"]}</td>
 							<td>{FormatString.Currency(invoice["totalValue"])}</td>
 							<td>Status...</td>
 							<td class="action">
