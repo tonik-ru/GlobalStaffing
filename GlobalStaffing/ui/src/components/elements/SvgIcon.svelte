@@ -2,10 +2,12 @@
     BBA SvgIcon
     Developer: Kawsar Ahmed
     Example of use:
-        <Icon icon="close-white" size="md" />
+        <Icon icon="close-white" size="md" fill="blue" />
 -->
 
 <script lang="ts">
+
+import 'external-svg-loader';
 
 export let icon : string = ''; // icon name from icons folder only. 
 export let size : string = ''; // sizes are sm, md, lg
@@ -16,12 +18,13 @@ export let className = "";
 $: icon = icon.replace(/\.svg+$/g, "")
 $: size = size ? size : 'sm'
 
+//subfolder icons can be used by mentioning folder name like icon="crypto/btc"
 const _source = '/ui/src/content/icons/';
 
 </script>
 
 <style>
-  object {touch-action: none !important; pointer-events: none; color: inherit; fill:inherit;}
+
   .sm {
     width: 32px;
     height: 32px;
@@ -52,11 +55,9 @@ const _source = '/ui/src/content/icons/';
 
 </style>
 
-
-<object
-  type="image/svg+xml"
-  data="{_source}{icon}.svg"
-  title=""
+<svg
+  data-src="{_source}{icon}.svg"
+  fill="currentColor"
   class="{iconAlign} {size} {className}"
-  {...$$restProps}>
-</object>
+  {...$$restProps}
+/>
