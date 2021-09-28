@@ -914,6 +914,7 @@
     <Content Include="ui\src\components\elements\Modal.svelte" />
     <Content Include="ui\src\components\modals\Error.svelte" />
     <Content Include="ui\src\components\modals\Success.svelte" />
+    <Content Include="ui\src\components\MissingData.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
