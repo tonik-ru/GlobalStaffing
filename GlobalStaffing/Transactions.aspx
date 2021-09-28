@@ -394,7 +394,7 @@
                         if (errorBox.querySelector(".alert")) {
                             errorBox.querySelector(".alert").remove();
                         }
-                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + text + "<button type='button' class='btn-close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + text + "<button type='button' class='btn-close' data-dismiss='alert' aria-label='Close'></button></div>";
                         $(errorBox).prepend(contentEr)
                         //overlayBox.setsize();
                         }
@@ -655,7 +655,7 @@
                         if (errorBox.querySelector(".alert")) {
                             errorBox.querySelector(".alert").remove();
                         }
-                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + text + "<button type='button' class='btn-close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + text + "<button type='button' class='btn-close' data-dismiss='alert' aria-label='Close'></button></div>";
                         $(errorBox).prepend(contentEr)
                         overlayBox.setsize();
                     }

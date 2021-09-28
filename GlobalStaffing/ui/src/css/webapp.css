@@ -592,7 +592,7 @@ input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px
 .row.tight > .col, .row.tight > div[class*='col-']{ padding-left: 5px; padding-right: 5px; }
 .row.tight > .row { margin-left: -10px; margin-right: -10px; }
 
-.row.med { margin-left: -6px; margin-right: -6px; }
+.row.med { margin-left: -6px; margin-right: -6px; align-items: end;}
 .row.med > .col, .row.med > div[class*='col'] { padding-left: 6px; padding-right: 6px; }
 .row.med > .row { margin-left: -12px; margin-right: -12px; }
 
@@ -1598,6 +1598,7 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .appRuleCont_i { margin-left:-5px; margin-right:-5px;}
 .appRuleCont_i > * { margin: 0 5px; flex: 1; -webkit-flex: 1; }
 .appRuleCont_i > .appUsersList { flex: 0 0 100%; -webkit-flex: 0 0 100%; }
+.transactionApprovalOption span { display: block; word-break: break-all;}
 
 .apprule-prei { background: var(--bg-default); padding: 5px 5px 5px 7px; border-radius: var(--border-radius); color: var(--text-color); position:relative; height:20px; margin-right:15px;}
 .apprule-prei svg{ width:17px; height:14px; position:relative; top:-2px;}

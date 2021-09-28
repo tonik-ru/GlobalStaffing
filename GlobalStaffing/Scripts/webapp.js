@@ -1295,7 +1295,7 @@ function ajaxErrorMulti(data, scroll) {
                 text = errorData.toString();
             } 
         }
-        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + text + "<button type='button' class='btn-close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + text + "<button type='button' class='btn-close' data-dismiss='alert' aria-label='Close'></button></div>";
         if (isPopup) {
             errorBox.style.display = 'block';
             if (isOverlaybox) {
@@ -2788,16 +2788,48 @@ function approveRules() {
         if (JSON.parse(data).length <= 0)
             return
         JSON.parse(data).forEach(function (appRule) {
-            approvals += `<div data-aid="` + appRule.transactionID + `" class="appReqID p20 shadow_m mb-2 b-r">
-                            <span>Transaction ID: `+ appRule.transactionID + `</span>
-                            <span>Amount: `+ formatter(appRule.amountFiat) +`</span>
-                            <span>Customer: `+ appRule.customer +`</span>
-                            <span>Detail: `+ appRule.detail +`</span>
-                            <span>Detail: `+ appRule.triggerBy +`</span>
-                            <span>Detail: `+ appRule.type +`</span>
-                            <a href="javascript:void(0)" onclick="approveRule('`+ appRule.transactionID +`', 1)" class="btn btn-success btn-xxs">Approve</a>
-                            <a href="javascript:void(0)" onclick="approveRule('`+ appRule.transactionID +`', 0)" class="btn btn-danger btn-xxs">Reject</a>
-                    </div>`;
+            approvals += `<div data-aid="` + appRule.transactionID + `" class="appReqID p20 shadow_m mb-2 b-r row g-1 flex-column flex-md-row">
+                                <div class="transactionApprovalOption col">
+                                    <div class="row g-0">
+                                    <span class="mAlignLeft col-5 col-md-12"><b>Transaction ID:</b></span>
+                                    <span class="mAlignLeft col-7 col-md-12"> `+ appRule.transactionID + `</span>
+                                </div>
+                                </div>
+                                <div class="transactionApprovalOption col">
+                                    <div class="row g-0">
+                                        <span class="mAlignLeft col-5 col-md-12"><b>Amount:</b></span>
+                                        <span class="mAlignLeft col-7 col-md-12"> `+ formatter(appRule.amountFiat) + `</span>
+                                    </div>
+                                </div>
+                                <div class="transactionApprovalOption col">
+                                    <div class="row g-0">
+                                        <span class="mAlignLeft col-5 col-md-12"><b>Customer:</b></span>
+                                        <span class="mAlignLeft col-7 col-md-12"> `+ appRule.customer + `</span>
+                                    </div>
+                                </div>
+                                <div class="transactionApprovalOption col">
+                                    <div class="row g-0">
+                                        <span class="mAlignLeft col-5 col-md-12"><b>Detail:</b></span>
+                                        <span class="mAlignLeft col-7 col-md-12"> `+ appRule.detail + `</span>
+                                    </div>
+                                </div>
+                                <div class="transactionApprovalOption col">
+                                    <div class="row g-0">
+                                        <span class="mAlignLeft col-5 col-md-12"><b>Trigger by:</b></span>
+                                        <span class="mAlignLeft col-7 col-md-12"> `+ appRule.triggerBy + `</span>
+                                    </div>
+                                </div>
+                                <div class="transactionApprovalOption col mmb-2">
+                                    <div class="row g-0">
+                                        <span class="mAlignLeft col-5 col-md-12"><b>Type:</b></span>
+                                        <span class="mAlignLeft col-7 col-md-12"> `+ appRule.type + `</span>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <a href="javascript:void(0)" onclick="approveRule('`+ appRule.transactionID +`', 1)" class="btn btn-success btn-xxs">Approve</a>
+                                    <a href="javascript:void(0)" onclick="approveRule('`+ appRule.transactionID +`', 0)" class="btn btn-danger btn-xxs">Reject</a>
+                                </div>
+                            </div>`;
         });
         content = "<div class='editModuleBody'><h2 class='mSleek_title'>Transactions Approval</h2>" + approvals + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>" + langdict.gl_Cancel + "</a> </div>";
         overlayBox.setup({
