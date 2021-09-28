@@ -19,13 +19,13 @@
 </script>
 
 <span class="btn" style={style != "" ? style : undefined}>
-  {#if icon != '' && iconAlign == 'left' }
+  {#if icon != '' && (iconAlign == 'left' || iconAlign == "both-side") }
     <SvgIcon {icon} size={iconSize} {iconAlign}/>
   {/if}
 
   <a class="p-1 link-{linkColor}" href="{url}" {...$$restProps}>{text}</a>
 
-  {#if icon != '' && iconAlign == 'right'}
+  {#if icon != '' && (iconAlign == 'right' || iconAlign == "both-side")}
     <SvgIcon {icon} size={iconSize} {iconAlign}/>
   {/if}
 </span>
