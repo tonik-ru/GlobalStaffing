@@ -22,7 +22,11 @@
     export let kind:any = "primary";
     export let actionText : string = "Save";
     export let postURL : string = "";
-    export let postData : any = undefined
+    export let postData : any = undefined;
+    export let width : number = 600;
+
+    export let widget = false; // Widget option changes a style of modal with centered text and bigger action buttons // Default is a dialog style
+    export let message = false; // message type carries no further action, the only action is to close the modal box // close function will be called as submit
 
     export let keepOpen = false; // if true it will keep context menu open when item is clicked
     export let className : string = "";
@@ -61,20 +65,21 @@
     })
     
     
-    let widget = false;
-    let message = false;
-    if (kind =="success") {
-        widget = true; // Widget option changes a style of modal with centered text and bigger action buttons // Default is a dialog style
-        message = true; // message type carries no further action, the only action is to close the modal box // close function will be called as submit
+    
+    if (kind == "success") {
+        widget = true;
+        message = true;
         icon = "animated-success";
         kind = "primary round"; // resets kind into primary so action button is primary color
         actionText = "Close";
-    } else if (kind =="danger") {
-        widget = true; // Widget option changes a style of modal with centered text and bigger action buttons // Default is a dialog style
-        message = true; // message type carries no further action, the only action is to close the modal box // close function will be called as submit
+    } else if (kind == "danger" || kind =="error") {
+        widget = true;
+        message = true;
         icon = "animated-error";
         kind = "danger round"; // resets kind into primary so action button is primary color
         actionText = "Close";
+    }  else if (kind == "form") {
+        kind = "primary"; // resets kind into primary so action button is primary color
     } 
 
     /* document event to detect clicks outside element, will close context menu */
@@ -96,7 +101,7 @@
         <div
         in:scale="{{start: 0.7, duration: 300, easing:expoOut}}"
         class="OBox df flex-wrap flex-dc b-r shadow_l"
-        style="width:600px;"
+        style="width:100%; max-width:{width}px"
         >
             {#if icon != ""}
             <div class="OBIcons">

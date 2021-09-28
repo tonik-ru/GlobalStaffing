@@ -14,6 +14,7 @@
     //import Format from "../../services/utilities/format";
     import { onDestroy, onMount } from 'svelte';
     import { StoreSettings } from "../../services/utilities/general";
+    import { Regex } from "../../services/utilities/regex";
 
 
     /* Element options */
@@ -30,7 +31,10 @@
     export let selectAll = undefined;
     export let onInput = undefined;
     export let ref = null;
+    export let required = undefined;
     /* End element options */
+
+    let error= false;
 
     /* SET TYPE */
     const setType = (node) => {
@@ -74,6 +78,19 @@
         };
     }
 
+    let errorOnBlur = undefined;
+    if (required) {
+        errorOnBlur = () => {
+            if (value == "" || value == null) {
+                error = true;
+            } else if (type == "email") {
+                error = !Regex.Email().test(value);;
+            }else {
+                error = false;
+            }
+        }
+    }
+
     let fixTmr;
     function formatFix() {
         clearTimeout(fixTmr);
@@ -93,13 +110,16 @@
     name="{id != "" && !id.startsWith("bbInput") && name.startsWith("bbInput") ? id : name}"
     use:setType
     on:focus={highlightOnFocus || undefined}
+    on:blur={errorOnBlur || undefined}
     class="form-control{componentClass != "" ? " " + componentClass : ""}"
+    class:error={error}
     bind:this={ref}
     bind:value="{value}"
     on:input={onInput || undefined}
     on:input={format != "" && ref != null ? formatFix : undefined }
     placeholder="{placeholder}"
     aria-current={isDate?"date": undefined}
+    aria-required={required}
     {...$$restProps}
     />
 </div>
