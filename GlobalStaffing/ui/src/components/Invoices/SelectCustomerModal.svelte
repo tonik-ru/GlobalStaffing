@@ -1,7 +1,7 @@
 <script lang="ts">
     import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
-    import {Modal, Ticket} from '../../services/elements';
+    import {Modal, Ticket, Button} from '../../services/elements';
     import { createEventDispatcher } from 'svelte';
 
     export let open = false;
@@ -12,7 +12,10 @@
 
     const dispatch = createEventDispatcher();
 
-    // data = data + data;
+    const newRecipient = () => {
+        dispatch("newRecipient");
+    }
+
     console.log(data);
     
     
@@ -21,9 +24,13 @@
 
 {#if open}
 <svelte:component bind:open={open} this={Modal} title={title} width="750" kind="form" singleAction="true" actionText="{_.GetLabel("close")}" text={text} on:close={()=> dispatch("close")}>
-    <div class="row w100">
+    <div class="d-flex w100 i-vc mb-3">
+        <label for="" class="form-label mb0 flex-1">List of Public Companies</label>
+        <Button kind="primary" icon="plus" text="Add New" size="md" onClick={()=> newRecipient()} />
+    </div>
+    <div class="row">
         {#each data as recipient}
-            <div class="{data.length > 1? "col-6" : "col-12"}">
+            <div class="{data.length > 1? "col-12 col-md-6" : "col-12"}">
                 <Ticket title={recipient["company"]} className="mb-3">
                     <span class="db">{recipient["address1"]}</span>
                     <span class="db">{recipient["city"]}</span>

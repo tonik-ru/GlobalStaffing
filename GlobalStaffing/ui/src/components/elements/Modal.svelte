@@ -15,6 +15,7 @@
     import _ from '../../services/utilities/languages';
     import { onDestroy, onMount } from 'svelte';
     import { Button, SvgIcon } from './../../services/elements';
+    import { createEventDispatcher } from 'svelte';
 
     /* Element options */
     export let title : string = "";
@@ -36,12 +37,10 @@
 
     export let ref = null; /** Obtain a reference to the button HTML element */
     export let open = false;
+    export let data = [];
 
     let modalBox = null;
-
-    export let data;
     
-    import { createEventDispatcher } from 'svelte';
 	const dispatch = createEventDispatcher();
     
     let hasSlots = $$slots.default != undefined ? true : false;
@@ -66,9 +65,7 @@
     
     onDestroy(()=> {
         document.removeEventListener('click', documentClick, true);
-    })
-    
-    
+    });    
     
     if (kind == "success") {
         widget = true;
@@ -107,8 +104,11 @@
         
         if (modalHeight > windowHeight) {
             modalH_gt_windowH = true;
+        } else {
+            modalH_gt_windowH = false;
         }
     }
+    
 
     /* End Modal Size Logic */
 
@@ -122,6 +122,7 @@
         bind:this="{modalBox}"
         class="OBoxWrapper df jc-c i-vc p15{className != "" ? " " + className : ""}"
         class:widget={widget}
+        class:fixed={!modalH_gt_windowH}
         style="width:100%; max-width:{width}px;
             {modalWidth < windowWidth && windowWidth > 767 ? "left:calc(50% - " + modalWidth / 2 +"px)" : "left:0;" };
             {modalHeight < windowHeight ? "top:calc(50% - " + modalHeight / 2 +"px)" : "top:0;" };"
@@ -146,7 +147,7 @@
                 {/if}
                 {#if text != "" || hasSlots}
                 <div class="OBContent df w100" class:pt0="{title != "" || (title == "" && icon != "")}" class:flex-jc={widget}>
-                    <form class="w100 df flex-wrap" class:flex-jc={widget}>
+                    <form class="w100">
                         {#if text != ""}
                         <div class="fs110" class:mb25="{hasSlots}">
                             {@html text}
@@ -177,6 +178,7 @@
 <style>
     .OBBG {position:fixed; top:0; left:0; right:0; bottom:0px; background:#050a1396; z-index: 1001;}
     .OBoxWrapper {z-index: 1002; position:absolute; top: 0;}
+    .OBoxWrapper.fixed {position:fixed;}
     .OBox {background-color: white;}
     .OBIcons {padding: 25px;}
     .OBTitle {padding: 25px;}

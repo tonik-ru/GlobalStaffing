@@ -16,16 +16,15 @@
 		const response = await fetch.POST("/api/Site/recipientsGet", {id:-1, details:1})
 		data = await response.json();
         recipient = data.recipients ? data.recipients[0] : undefined;
-		console.log(data);
+        console.log(data);
 	}
 
     newRecipient();
 </script>
 
 
-{#if open}
+{#if open && recipient != undefined}
 <svelte:component bind:open={open} this={Modal} kind="form" width="900" title={title} text={text} on:close={()=> dispatch("close")}>
-    {#if recipient != undefined}
         <div class="row w100">
             <div class="col-6">
                 <div class="mb-3">
@@ -65,6 +64,5 @@
                 </div>
             </div>
         </div>
-    {/if}
 </svelte:component>
 {/if}

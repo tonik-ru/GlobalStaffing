@@ -69,6 +69,14 @@
 		}
 	}
 
+	const addNewRecipient = () => {
+		import('./NewCustomerModal.svelte').then(component => {
+			modalComponent = component.default;
+			modalOpen = true;
+		});
+	}
+
+	
 	const searchPublichCompanies = async (companyName, zip) => {
 		console.log(companyName + " " + zip);
 		let customer = await fetch.POSTJSON('/api/Site/recipientCustomerSearch', {Phrase:companyName, PostalCode:zip});
@@ -81,10 +89,7 @@
 					passData =  cJson.data;
 				})
 			} else {
-				import('./NewCustomerModal.svelte').then(component => {
-					modalComponent = component.default;
-					modalOpen = true;
-				})
+				addNewRecipient();
 			}
 		}
 	}
@@ -103,7 +108,7 @@
 					<Dropdown items={workingData["recipient"]} required placeholder="Client" label="Client" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> recipientSelect()} />
 					<div class="df gap-1">
 						<Button kind="default" size="lg" text="Edit"/>
-						<Button kind="default" size="lg" text="Add"/>
+						<Button kind="default" size="lg" text="Add" onClick={()=>addNewRecipient()} />
 					</div>
 				</div>
 				{#if client != null}
@@ -209,7 +214,7 @@
 			<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" onClick={()=>active=false} />
 		</div>
 
-		<svelte:component this={modalComponent} bind:open={modalOpen} data={passData}/>
+		<svelte:component this={modalComponent} bind:open={modalOpen} data={passData} bind:passAction={passAction} on:newRecipient={()=>addNewRecipient()}/>
 	{:else}
 		<InvoiceLoader/>
 	{/if}
