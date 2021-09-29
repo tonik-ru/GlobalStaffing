@@ -60,44 +60,108 @@ Public Class restRecipients
             End If
 
             If list.Count = 1 Then
+                Dim lookup As List(Of LookupItem)
+
+                lookup = New List(Of LookupItem)
+                Try
+                    If list(0).accountingVendor = "" Then
+                        lookup.Add(New LookupItem With {.ID = "", .Value = "-none-"})
+                    Else
+                        lookup = SessionBasket.QBvendors(list(0).typeID).Select(Function(x) New LookupItem With {.ID = x.ID, .Value = x.Value, .Selected = x.ID = list(0).accountingVendor}).ToList
+                        If lookup.Count = 0 Then
+                            Throw New Exception("error retrieving")
+                        End If
+                        lookup.Insert(0, New LookupItem With {.ID = "", .Value = "-none-"})
+                        lookup.Insert(1, New LookupItem With {.ID = "-1", .Value = "-- " & LabelMgr.GetText(LabelMgr.eType.Label, "new record") & " --"})
+                    End If
+                Catch ex As Exception
+                    lookup.Add(New LookupItem With {.ID = list(0).accountingVendor, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "ERROR RETRIEVING")})
+                End Try
+                output.Add("accountingVendor", lookup)
+
+                lookup = New List(Of LookupItem)
+                Try
+                    If list(0).accountingCategory = "" Then
+                        lookup.Add(New LookupItem With {.ID = "", .Value = "-none-"})
+                    Else
+                        lookup = SessionBasket.QBcategories(list(0).typeID).Select(Function(x) New LookupItem With {.ID = x.ID, .Value = x.Value, .Selected = x.ID = list(0).accountingCategory}).ToList
+                        If lookup.Count = 0 Then
+                            Throw New Exception("error retrieving")
+                        End If
+                        lookup.Insert(0, New LookupItem With {.ID = "", .Value = "-none-"})
+                        lookup.Insert(1, New LookupItem With {.ID = "-1", .Value = "-- " & LabelMgr.GetText(LabelMgr.eType.Label, "new record") & " --"})
+                    End If
+                Catch ex As Exception
+                    lookup.Add(New LookupItem With {.ID = list(0).accountingVendor, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "ERROR RETRIEVING")})
+                End Try
+                output.Add("accountingVendor", lookup)
+
+
+                lookup = New List(Of LookupItem)
+                lookup.Add(New LookupItem With {.ID = "1", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Private"), .Selected = If(list(0).typeID = 1, True, False)})
+                lookup.Add(New LookupItem With {.ID = "2", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Public"), .Selected = If(list(0).typeID = 2, True, False)})
+                lookup.Add(New LookupItem With {.ID = "3", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Internal"), .Selected = If(list(0).typeID = 3, True, False)})
+
                 Dim DS As DataSet = SessionBasket.Countries
                 Dim selectedCountry As DataRow = Nothing
                 Try
                     selectedCountry = DS.Tables(0).Select("countryCode='" & list(0).country)(0)
                 Catch
                 End Try
+                If selectedCountry Is Nothing Then
+                    lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
+                End If
                 output.Add("countryList", DS.Tables(0).Select().Select(Function(x) New LookupItem() With {.ID = x("countryCode"), .Value = x("CountryName"), .Selected = If(x("countryCode").ToString = list(0).country, 1, 0)}).ToList)
 
                 If selectedCountry IsNot Nothing Then
-                    output.Add("stateList", selectedCountry.GetChildRows("States").Select(Function(x) New LookupItem With {.ID = x("abbr").ToString.Replace("XX", ""), .Value = x("state").ToString, .Selected = If(x("abbr") = list(0).state, "1", "0")}))
+                    lookup = selectedCountry.GetChildRows("States").Select(Function(x) New LookupItem With {.ID = x("abbr").ToString.Replace("XX", ""), .Value = x("state").ToString, .Selected = If(x("abbr") = list(0).state, "1", "0")})
+                    If lookup.Count = 0 Then
+                        lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "None")})
+                    ElseIf list(0).state = "" Then
+                        lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
+                    End If
+                    output.Add("stateList", lookup)
                 End If
 
-                output.Add("aggreementTrigger", SessionBasket.AgreementTriggers.Select.Select(Function(x) New LookupItem With {.ID = x("id").ToString, .Value = x("name").ToString}))
 
-                output.Add("aggreementCategories", SessionBasket.AddressCategories.Select("typeID=1", "name").Select(Function(x) New LookupItem() With {.ID = x("id"), .Value = x("name").ToString, .Selected = If(x("id").ToString = list(0).categoryID, 1, 0)}))
+                lookup = SessionBasket.AgreementTriggers.Select.Select(Function(x) New LookupItem With {.ID = x("id").ToString, .Value = x("name").ToString})
+                lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "None")})
+                output.Add("aggreementTrigger", lookup)
 
-                Dim lookup As List(Of LookupItem)
+                lookup = SessionBasket.AddressCategories.Select("typeID=1", "name").Select(Function(x) New LookupItem() With {.ID = x("id"), .Value = x("name").ToString, .Selected = If(x("id").ToString = list(0).categoryID, 1, 0)})
+                lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "None")})
+                output.Add("addressCategories", lookup)
+
+
 
                 lookup = New List(Of LookupItem)
                 lookup.Add(New LookupItem With {.ID = 0, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Individual"), .Selected = If(list(0).bankCompanyType = 0, True, False)})
                 lookup.Add(New LookupItem With {.ID = 1, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Corporate"), .Selected = If(list(0).bankCompanyType = 1, True, False)})
                 output.Add("bankCompanyType", lookup)
 
+
                 lookup = New List(Of LookupItem)
                 lookup.Add(New LookupItem With {.ID = 0, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Checking"), .Selected = If(list(0).bankAccountType = 0, True, False)})
                 lookup.Add(New LookupItem With {.ID = 1, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Saving"), .Selected = If(list(0).bankAccountType = 1, True, False)})
                 output.Add("bankAccountType", lookup)
 
+
                 lookup = New List(Of LookupItem)
+                If list(0).bankCurrency = "" Then
+                    lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
+                End If
                 lookup.Add(New LookupItem With {.ID = "EUR", .Value = "EUR", .Selected = If(list(0).bankCurrency = "EUR", True, False)})
                 lookup.Add(New LookupItem With {.ID = "USD", .Value = "USD", .Selected = If(list(0).bankCurrency = "USD", True, False)})
                 lookup.Add(New LookupItem With {.ID = "UAH", .Value = "UAH", .Selected = If(list(0).bankCurrency = "UAH", True, False)})
                 lookup.Add(New LookupItem With {.ID = "GBP", .Value = "GBP", .Selected = If(list(0).bankCurrency = "GBP", True, False)})
                 output.Add("bankCurrency", lookup)
 
-                lookup = New List(Of LookupItem)
-                output.Add("SendWyreCountries", SessionBasket.SendWyreCountries.Select(Function(x) New LookupItem With {.ID = x.ID, .Value = x.Value, .Selected = If(list(0).bankCountry = x.ID, True, False)}))
 
+                lookup = SessionBasket.SendWyreCountries.Select(Function(x) New LookupItem With {.ID = x.ID, .Value = x.Value, .Selected = If(list(0).bankCountry = x.ID, True, False)})
+                If list(0).bankCountry = "" Then
+                    lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
+                End If
+                output.Add("SendWyreCountries", lookup))
             End If
         End If
 
