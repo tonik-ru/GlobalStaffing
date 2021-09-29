@@ -1292,6 +1292,7 @@
     <Content Include="ui\src\components\Invoices\SelectCustomerModal.svelte" />
     <Content Include="ui\src\components\elements\Table.svelte" />
     <Content Include="ui\src\components\elements\Tabs.svelte" />
+    <Content Include="ui\src\components\elements\Ticket.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

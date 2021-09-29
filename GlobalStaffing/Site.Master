@@ -4,7 +4,7 @@
 <html lang="en">
 <head runat="server">
     <meta charset="utf-8" />
-    <meta name="viewport"content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no,minimal-ui"/>
+    <meta id="viewport" name="viewport"content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no,minimal-ui"/>
 
     <title><%: Page.Title %> - Global Staffing</title>
     
@@ -53,16 +53,15 @@
             window.parent.postMessage('<% = Session.SessionID %>', '*')
         }--%>
 
+        let rd = "<%=isMobile%>" == "False" ? "desktop" : "mobile";
+        let vp = document.getElementById("viewport");
+        let vpContent = vp.getAttribute("content");
+
         function tabletClass(x) {
 
             var htmlTag = document.getElementsByTagName("HTML")[0];            
             var bodyTag = document.getElementsByTagName("BODY")[0];
 
-            if (bodyTag.classList.contains("rd-d")) {
-                realDevice = "desktop";
-            } else {
-                realDevice = "mobile";
-            }
             if (typeof x != "undefined" && x != "") {
                 var method = "resize";
             } else {
@@ -73,7 +72,7 @@
             }
             var devSet = 1;
             
-            if (device != "mobile" && realDevice == "mobile") {
+            if (device != "mobile" && rd == "mobile") {
                 htmlTag.classList.remove("desktop");
                 htmlTag.classList.remove("tablet");
                 htmlTag.classList.remove("no-mobile");
@@ -91,7 +90,7 @@
 
                 device = "mobile";
                 devSet = 0;
-            } else if (window.innerWidth < 769 && device != "mobile" && realDevice == "desktop") {
+            } else if (window.innerWidth < 769 && device != "mobile" && rd == "desktop") {
                 htmlTag.classList.remove("mobile");
                 htmlTag.classList.remove("no-desktop");
 
@@ -109,7 +108,7 @@
 
                 device = "tablet";
                 devSet = 0;
-            } else if ((window.innerWidth >= 769 && window.innerWidth < 992) && device != "tablet" && realDevice == "desktop") {
+            } else if ((window.innerWidth >= 769 && window.innerWidth < 992) && device != "tablet" && rd == "desktop") {
                 htmlTag.classList.remove("mobile");
                 htmlTag.classList.remove("no-desktop");
 
@@ -127,7 +126,7 @@
 
                 device = "tablet";
                 devSet = 0;
-            }  else if (window.innerWidth > 992 && device != "desktop" && realDevice == "desktop") {
+            } else if (window.innerWidth > 992 && device != "desktop" && rd == "desktop") {
                 htmlTag.classList.remove("mobile");
                 htmlTag.classList.remove("no-desktop");
                 htmlTag.classList.remove("tablet");
@@ -155,6 +154,14 @@
                     bLazy.revalidate();
                 }
 
+            }
+
+            if (rd == "desktop" && vp) {
+                if (window.innerWidth < 768) {
+                    vp.setAttribute("content", "width=768");
+                } else {
+                    vp.setAttribute("content", vpContent);
+                }
             }
         }
 

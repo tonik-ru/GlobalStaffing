@@ -25,6 +25,7 @@
 	let receivingAccount = null;
 	let modalComponent;
 	let modalOpen = false;
+	let passData;
 	
 	async function loadNewInvoice() {
 		const response = await fetch.POST("/api/Site/transactionsGetInvoices", {id:invoiceId,details:1})
@@ -77,6 +78,7 @@
 				import('./SelectCustomerModal.svelte').then(component => {
 					modalComponent = component.default;
 					modalOpen = true;
+					passData =  cJson.data;
 				})
 			} else {
 				import('./NewCustomerModal.svelte').then(component => {
@@ -207,7 +209,7 @@
 			<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" onClick={()=>active=false} />
 		</div>
 
-		<svelte:component this={modalComponent} bind:open={modalOpen}/>
+		<svelte:component this={modalComponent} bind:open={modalOpen} data={passData}/>
 	{:else}
 		<InvoiceLoader/>
 	{/if}

@@ -36,6 +36,9 @@
     export let ref = null; /** Obtain a reference to the button HTML element */
     export let open = false;
 
+    let modalBox = null;
+
+    export let data;
     
     import { createEventDispatcher } from 'svelte';
 	const dispatch = createEventDispatcher();
@@ -84,70 +87,87 @@
 
     /* document event to detect clicks outside element, will close context menu */
     const documentClick = event => {
-        if ( (event.target && ref) && event.target.classList.contains("OBoxWrapper") && !event.target.classList.contains("OBox") && !event.target.closest(".OBox")){
+        if ( (event.target && ref) && event.target.classList.contains("bbModal") && !event.target.classList.contains("OBox") && !event.target.closest(".OBox")){
             close();
         }
     }
 
+    /* Modal Size Logic */
+    let windowHeight;
+    let modalHeight;
+    let modalH_gt_windowH = false;
+    $: if(modalBox != null) {
+        modalHeight = modalBox.offsetHeight
+        if (modalHeight > windowHeight) {
+            modalH_gt_windowH = true;
+        }
+    }
+
+    /* End Modal Size Logic */
+
 </script>
 
 {#if open}
-    <div
-    bind:this="{ref}"
-    in:fade="{{duration:100}}"
-    class="OBoxWrapper df jc-c i-vc p15{className != "" ? " " + className : ""}"
-    class:widget={widget}
-    >
+    <div class="bbModal" bind:this="{ref}">
+        <div class="OBBG"></div>
         <div
-        in:scale="{{start: 0.7, duration: 300, easing:expoOut}}"
-        class="OBox df flex-wrap flex-dc b-r shadow_l"
+        in:fade="{{duration:100}}"
+        class="OBoxWrapper df jc-c i-vc p15{className != "" ? " " + className : ""}"
+        class:widget={widget}
         style="width:100%; max-width:{width}px"
         >
-            {#if icon != ""}
-            <div class="OBIcons">
-                <SvgIcon icon="{icon}" className="AlignCenter" size="lg" />
-            </div>
-            {/if}
-            {#if title != ""}
-            <div class="OBTitle df w100" class:p0={icon != ""} class:flex-jc={widget}>
-                {#if widget}
-                    <h3 class="mSleek_title text-center">{title}</h3>
-                {:else}
-                    <h2 class="mSleek_title">{title}</h2>
+            <div
+            in:scale="{{start: 0.7, duration: 300, easing:expoOut}}"
+            class="OBox df flex-wrap flex-dc b-r shadow_l w100"
+            bind:this="{modalBox}"
+            >
+                {#if icon != ""}
+                <div class="OBIcons">
+                    <SvgIcon icon="{icon}" className="AlignCenter" size="lg" />
+                </div>
                 {/if}
-            </div>
-            {/if}
-            {#if text != "" || hasSlots}
-            <div class="OBContent df w100" class:pt0="{title != "" || (title == "" && icon != "")}" class:flex-jc={widget}>
-                <form class="w100 df flex-wrap" class:flex-jc={widget}>
-                    {#if text != ""}
-                    <div class="fs110" class:mb25="{hasSlots}">
-                        {@html text}
-                    </div>
+                {#if title != ""}
+                <div class="OBTitle df w100" class:p0={icon != ""} class:flex-jc={widget}>
+                    {#if widget}
+                        <h3 class="mSleek_title text-center">{title}</h3>
+                    {:else}
+                        <h2 class="mSleek_title">{title}</h2>
                     {/if}
-                    <slot/>
-                </form>
-            </div>
-            {/if}
-            <div class="OBFoot df w100 jc-c i-vc b-r-b-l b-r-b-r" class:flex-dc={widget}>
-                <Button
-                    kind={kind}
-                    text={actionText}
-                    onClick={postURL == "" ? message ? close : submit : undefined}
-                    postURL={postURL || undefined}
-                    postData={postData || undefined}
-                    on:submit={submit}
-                />
-                {#if !widget}
-                <Button kind="default wire black" text="Cancel" onClick="{close}"/>
+                </div>
                 {/if}
+                {#if text != "" || hasSlots}
+                <div class="OBContent df w100" class:pt0="{title != "" || (title == "" && icon != "")}" class:flex-jc={widget}>
+                    <form class="w100 df flex-wrap" class:flex-jc={widget}>
+                        {#if text != ""}
+                        <div class="fs110" class:mb25="{hasSlots}">
+                            {@html text}
+                        </div>
+                        {/if}
+                        <slot/>
+                    </form>
+                </div>
+                {/if}
+                <div class="OBFoot df w100 jc-c i-vc b-r-b-l b-r-b-r" class:flex-dc={widget}>
+                    <Button
+                        kind={kind}
+                        text={actionText}
+                        onClick={postURL == "" ? message ? close : submit : undefined}
+                        postURL={postURL || undefined}
+                        postData={postData || undefined}
+                        on:submit={submit}
+                    />
+                    {#if !widget}
+                    <Button kind="default wire black" text="Cancel" onClick="{close}"/>
+                    {/if}
+                </div>
             </div>
         </div>
     </div>
 {/if}
 
 <style>
-    .OBoxWrapper {position:fixed; top:0; left:0; right:0; bottom:0px; background:#050a1396; z-index: 1001;}
+    .OBBG {position:fixed; top:0; left:0; right:0; bottom:0px; background:#050a1396; z-index: 1001;}
+    .OBoxWrapper {z-index: 1002;}
     .OBox {background-color: white;}
     .OBIcons {padding: 25px;}
     .OBTitle {padding: 25px;}
@@ -159,5 +179,7 @@
     :global(.widget .OBFoot button) {margin-bottom: 5px;}
     :global(.widget .OBFoot button:last-child) {margin-bottom: 0;}
 </style>
+
+<svelte:window bind:innerHeight={windowHeight}/>
 
 <svelte:options accessors={true}/>
