@@ -161,7 +161,7 @@ Public Class restRecipients
                 If list(0).bankCountry = "" Then
                     lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
                 End If
-                output.Add("SendWyreCountries", lookup))
+                output.Add("SendWyreCountries", lookup)
             End If
         End If
 
