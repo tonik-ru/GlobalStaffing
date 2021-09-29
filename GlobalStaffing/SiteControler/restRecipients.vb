@@ -94,7 +94,7 @@ Public Class restRecipients
                 Catch ex As Exception
                     lookup.Add(New LookupItem With {.ID = list(0).accountingVendor, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "ERROR RETRIEVING")})
                 End Try
-                output.Add("accountingVendor", lookup)
+                output.Add("accountingCategory", lookup)
 
 
                 lookup = New List(Of LookupItem)
