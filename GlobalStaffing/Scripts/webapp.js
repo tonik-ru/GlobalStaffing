@@ -6508,10 +6508,13 @@ function pinCustomer(id, pin, element, popupView) {
         if (typeof d.pinned != "undefined") {
             const pinnedCustomers = filteredCustomers(d.pinned, searchField)
             if (view == 0) {
-                if (x0(".loginCompanyListPinned") === 0) {
+                let companySelectPinned = x0(".loginCompanyListPinned");
+                if (companySelectPinned === 0) {
                     document.getElementById('MainContent_divCompany').insertAdjacentHTML('afterbegin', '<ol class="loginCompanyListPinned"></ol>')
                 }
-                x0(".loginCompanyListPinned").innerHTML = pinnedCustomers;
+                companySelectPinned = x0(".loginCompanyListPinned");
+                companySelectPinned.innerHTML = pinnedCustomers;
+                addClickEventForPinnedCustomers(companySelectPinned);
             } else {
                 x0(".hdr_c_l_pin").innerHTML = pinnedCustomers;
             }

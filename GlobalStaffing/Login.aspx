@@ -1053,6 +1053,20 @@
         });
     }
 
+    function addClickEventForPinnedCustomers(companySelectPinned) {
+        companySelectPinned.addEventListener("click", function (e) {
+            if (e.target && e.target.matches("label") || (e.target && e.target.closest("label"))) {
+                if (e.target.classList.contains("log_cmpt_edit") || e.target.closest(".log_cmpt_edit") || e.target.closest(".log_cmpt_pin")) { return false;}
+                setTimeout(function () {
+                    var clickButton = document.getElementById("<%= lnkCompany.ClientID %>");
+                    let id = e.target.closest("li").querySelector("input").value;
+                    document.getElementById("<%=hCompany.ClientID %>").value = id
+                    clickButton.click();
+                }, 250);
+            }
+        });
+    }
+
     var recSearchTmr;
     function searchUsers() {
         clearTimeout(recSearchTmr);
@@ -1130,17 +1144,7 @@
         });
     }
     if (companySelectPinned) {
-        companySelectPinned.addEventListener("click", function (e) {
-            if (e.target && e.target.matches("label") || (e.target && e.target.closest("label"))) {
-                if (e.target.classList.contains("log_cmpt_edit") || e.target.closest(".log_cmpt_edit") || e.target.closest(".log_cmpt_pin")) { return false;}
-                setTimeout(function () {
-                    var clickButton = document.getElementById("<%= lnkCompany.ClientID %>");
-                    let id = e.target.closest("li").querySelector("input").value;
-                    document.getElementById("<%=hCompany.ClientID %>").value = id
-                    clickButton.click();
-			    }, 250);
-            }
-        });
+        addClickEventForPinnedCustomers(companySelectPinned);
     }
 
     function twofaManualSet(f) {
