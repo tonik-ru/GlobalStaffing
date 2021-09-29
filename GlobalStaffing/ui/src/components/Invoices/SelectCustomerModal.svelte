@@ -12,7 +12,7 @@
 
     const dispatch = createEventDispatcher();
 
-    data = data + data + data +data + data
+    // data = data + data;
     console.log(data);
     
     
@@ -20,7 +20,7 @@
 
 
 {#if open}
-<svelte:component bind:open={open} this={Modal} title={title} width="750" kind="form" text={text} on:close={()=> dispatch("close")}>
+<svelte:component bind:open={open} this={Modal} title={title} width="750" kind="form" singleAction="true" actionText="{_.GetLabel("close")}" text={text} on:close={()=> dispatch("close")}>
     <div class="row w100">
         {#each data as recipient}
             <div class="{data.length > 1? "col-6" : "col-12"}">
