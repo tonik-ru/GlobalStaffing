@@ -13,6 +13,7 @@
 
 <script lang="ts">
   import {SvgIcon} from '../../services/elements'
+  import MediaQuery from "../helpers/MediaQuery.svelte";
 
   export let tabs = []
   export let sub : boolean = false
@@ -24,26 +25,55 @@
   function handleActiveTab(tab){
     activeTab = tab.name
     history.push(tab)
+
     // TODO fix what to do
     console.log("Activating tab:", tab)
   }
 
 </script>
 
-<div class="switch_tabs w100" class:side class:sub >
-  {#if tabs.length}
-    {#each tabs as tab }
-      <a 
-        class="switch_tab {activeTab == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}" 
-        on:click|preventDefault={() => handleActiveTab(tab)} 
-        href="{side && tab.url ? tab.url : '#'}" 
-      >
-        {#if side && tab.icon}
-          <SvgIcon icon={tab.icon} className="svg-20" />
-        {/if}
-        {tab.name}
-      
-      </a>
-    {/each}
+<!-- For Desktop Only -->
+<MediaQuery query="(min-width: 992px)" let:matches>
+  {#if matches}
+    <div class="switch_tabs w100" class:side class:sub >
+      {#if tabs.length}
+        {#each tabs as tab }
+          <a 
+            class="switch_tab {activeTab == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}" 
+            on:click|preventDefault={() => handleActiveTab(tab)} 
+            href="{side && tab.url ? tab.url : '#'}" 
+          >
+            {#if side && tab.icon}
+              <SvgIcon icon={tab.icon} className="svg-20" />
+            {/if}
+            {tab.name}
+          </a>
+        {/each}
+      {/if}
+    </div>
   {/if}
-</div>
+</MediaQuery>
+
+ <!-- For Tablet and Mobile -->
+<MediaQuery query="(max-width: 991px)" let:matches>
+  {#if matches}
+    <div class="switch_tabs_component w100" class:sub >
+      {#if tabs.length}
+        {#each tabs as tab }
+          <div class="switch_tab_box">
+            <a 
+              class="switch_tab_sub_mobTitle {activeTab == tab.name ? 'active' : ''} " 
+              on:click|preventDefault={() => handleActiveTab(tab)} 
+              href="{side && tab.url ? tab.url : '#'}" 
+            >
+              {#if side && tab.icon}
+                <SvgIcon icon={tab.icon} className="svg-20" />
+              {/if}
+              {tab.name}
+            </a>
+          </div>
+        {/each}
+      {/if}
+    </div>
+  {/if}
+</MediaQuery>
