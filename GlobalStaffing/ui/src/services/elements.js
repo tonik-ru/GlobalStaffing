@@ -9,5 +9,6 @@ import Toggle from './../components/elements/Toggle.svelte';
 import SvgIcon from '../components/elements/SvgIcon.svelte';
 import Link from '../components/elements/Link.svelte';
 import Modal from './../components/elements/Modal.svelte';
+import Table from './../components/elements/Table.svelte';
 
-export {Button, Input, Context, Dropdown, DropdownGroup, Modal, TextArea, Toggle, SvgIcon, Link};
+export { Button, Input, Context, Dropdown, DropdownGroup, Modal, TextArea, Toggle, SvgIcon, Link, Table };
