@@ -642,7 +642,7 @@
     <Content Include="ui\src\components\loaders\InvoiceLoader.svelte" />
     <Content Include="ui\src\components\loaders\WalletLoader.svelte" />
     <Content Include="ui\src\components\UITester.svelte" />
-    <Content Include="ui\src\components\utility\LocalStorage.svelte" />
+    <Content Include="ui\src\components\helpers\LocalStorage.svelte" />
     <Content Include="ui\src\content\icons\animated-error.svg" />
     <Content Include="ui\src\content\icons\animated-fixed-loader.svg" />
     <Content Include="ui\src\content\icons\animated-loader.svg" />

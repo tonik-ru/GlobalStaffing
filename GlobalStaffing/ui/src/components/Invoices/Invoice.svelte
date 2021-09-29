@@ -202,7 +202,6 @@
 
 		<div class="d-flex gap-2">
 			<Button
-				icon="filter"
 				onClick={saveData}
 				size="lg"
 				text="Save Invoice"
