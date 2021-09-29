@@ -124,11 +124,11 @@ Public Class restRecipients
                 End If
 
 
-                lookup = SessionBasket.AgreementTriggers.Select.Select(Function(x) New LookupItem With {.ID = x("id").ToString, .Value = x("name").ToString})
+                lookup = SessionBasket.AgreementTriggers.Select.Select(Function(x) New LookupItem With {.ID = x("id").ToString, .Value = x("name").ToString}).ToList
                 lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "None")})
                 output.Add("aggreementTrigger", lookup)
 
-                lookup = SessionBasket.AddressCategories.Select("typeID=1", "name").Select(Function(x) New LookupItem() With {.ID = x("id"), .Value = x("name").ToString, .Selected = If(x("id").ToString = list(0).categoryID, 1, 0)})
+                lookup = SessionBasket.AddressCategories.Select("typeID=1", "name").Select(Function(x) New LookupItem() With {.ID = x("id"), .Value = x("name").ToString, .Selected = If(x("id").ToString = list(0).categoryID, 1, 0)}).ToList
                 lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "None")})
                 output.Add("addressCategories", lookup)
 
@@ -157,7 +157,7 @@ Public Class restRecipients
                 output.Add("bankCurrency", lookup)
 
 
-                lookup = SessionBasket.SendWyreCountries.Select(Function(x) New LookupItem With {.ID = x.ID, .Value = x.Value, .Selected = If(list(0).bankCountry = x.ID, True, False)})
+                lookup = SessionBasket.SendWyreCountries.Select(Function(x) New LookupItem With {.ID = x.ID, .Value = x.Value, .Selected = If(list(0).bankCountry = x.ID, True, False)}).ToList
                 If list(0).bankCountry = "" Then
                     lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
                 End If
