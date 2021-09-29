@@ -20,13 +20,19 @@
   export let side : boolean = false
 
   let activeTab = '';
+  let activeComponent = null;
   let history = [];
 
   function handleActiveTab(tab){
-    activeTab = tab.name
+    activeTab = tab.name;
+    if(tab.component){ // that active component can be loaded outside
+      activeComponent = tab.component
+    }
+    if(tab.url){ // redirecting to the url
+      window.location.href = tab.url;
+    }
     history.push(tab)
 
-    // TODO fix what to do
     console.log("Activating tab:", tab)
   }
 
@@ -64,9 +70,9 @@
             <a 
               class="switch_tab_sub_mobTitle {activeTab == tab.name ? 'active' : ''} " 
               on:click|preventDefault={() => handleActiveTab(tab)} 
-              href="{side && tab.url ? tab.url : '#'}" 
+              href="{ tab.url ? tab.url : '#'}" 
             >
-              {#if side && tab.icon}
+              {#if tab.icon}
                 <SvgIcon icon={tab.icon} className="svg-20" />
               {/if}
               {tab.name}
