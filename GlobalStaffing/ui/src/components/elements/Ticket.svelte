@@ -2,17 +2,78 @@
     BBA Link
     Developer: Nejc Fleimisch Bezlaj
     Example of use:
-        <Link url="https://google.com" icon="close-white" iconAlign="right" text="Click here to visit" />
+         <Ticket title={company["company"]} className="mb-3" value={company["id"]} selectable group="a1" on:select={handleTicket} onClick=...>
+            <slot/>...
+        </Ticket>
 -->
-
+<script context="module">
+	const elements = new Set();
+    let sharedSelectedValue="";
+</script>
 <script lang="ts">
 
-  export let title="";
-  export let className = "";
-  export let onClick: any = [];
+    import { onMount } from 'svelte';
+    import { createEventDispatcher } from 'svelte';
+
+    export let title="";
+    export let className = "";
+    export let onClick: any = [];
+    export let selectable = undefined; // will allow select by click / adds active class
+    export let group = ""; // will allow only one selected item // removes active class from instances with same group attribute
+    export let value="";
+
+    const dispatch = createEventDispatcher();
+
+    let ref;
+    let active = false;
+
+    const handleSelect = async () => {
+        if (group != "") {
+            if (sharedSelectedValue==value) {
+                active = false;
+                sharedSelectedValue = "";
+                 elements.forEach(el => {
+                    if (el["ariaLabel"] == group) {
+                       el["dataset"].group = "";
+                    }
+                });
+                dispatch("select", {selectedValue:""});
+                return;
+            }
+            sharedSelectedValue = value;
+            active = false;
+            elements.forEach(el => {
+                if (el["ariaLabel"] == group) {
+                    el["ariaSelected"] = ""
+                    el["dataset"].group = sharedSelectedValue;
+                    el["classList"].remove("active");
+                    if (el["ariaValueText"] == sharedSelectedValue) {
+                        active = true;
+                        dispatch("select", {selectedValue:sharedSelectedValue});
+                    }
+                }
+            });
+        }
+    }
+
+    onMount(() => {
+        if (group != "") {
+            elements.add(ref);
+            return () => elements.delete(ref);
+        }
+	});
+
 </script>
 
-<div class="bbTicket bg-white b-r p-3 ss w100 {className}" {...$$restProps} on:click|preventDefault={onClick}>
+<div
+    bind:this={ref}
+    class="bbTicket bg-white b-r p-3 ss w100 {className}" {...$$restProps}
+    class:active={active}
+    on:click={selectable != undefined ? handleSelect() : undefined}
+    on:click|preventDefault={onClick}
+    aria-valuetext="{value}"
+    aria-label={group != "" ? group : undefined}
+>
     <div class="bbTC">
         {#if title != ""}
         <span class="fs120 t-6 db">{title}</span>
@@ -21,7 +82,9 @@
     </div>
 </div>
 
+
 <style>
     .bbTicket {box-shadow: var(--shadow-ticket); border:2px solid transparent; cursor: pointer;}
-    .bbTicket:hover {border-color: var(--ticket-border-hover);}
+    .bbTicket:hover, .bbTicket.active {border-color: var(--ticket-border-hover);}
+    .bbTicket.active {background-color: #f9fffb !important;}
 </style>

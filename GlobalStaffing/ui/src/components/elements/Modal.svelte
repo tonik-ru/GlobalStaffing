@@ -40,6 +40,7 @@
     export let data = [];
 
     let modalBox = null;
+    let sizeSet = false;
     
 	const dispatch = createEventDispatcher();
     
@@ -107,21 +108,21 @@
         } else {
             modalH_gt_windowH = false;
         }
+        sizeSet = true;
     }
-    
-
     /* End Modal Size Logic */
 
 </script>
 
 {#if open}
     <div class="bbModal" bind:this="{ref}">
-        <div class="OBBG"></div>
+        <div class="OBBG" in:fade="{{duration:500, easing:expoOut}}"></div>
         <div
         in:fade="{{duration:100}}"
         bind:this="{modalBox}"
         class="OBoxWrapper df jc-c i-vc p15{className != "" ? " " + className : ""}"
         class:widget={widget}
+        class:opacity0={!sizeSet}
         class:fixed={!modalH_gt_windowH}
         style="width:100%; max-width:{width}px;
             {modalWidth < windowWidth && windowWidth > 767 ? "left:calc(50% - " + modalWidth / 2 +"px)" : "left:0;" };

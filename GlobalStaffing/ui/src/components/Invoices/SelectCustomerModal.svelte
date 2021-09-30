@@ -10,7 +10,9 @@
 
     export let data;
     
-    let selectedCompany;
+    let selectedCompany="";
+    
+$:console.log(selectedCompany);
 
     const dispatch = createEventDispatcher();
 
@@ -18,25 +20,39 @@
         dispatch("newRecipient");
     }
 
+    const saveRecipient = () => {
+        let recipient = data.recipient;
+        console.log(recipient);
+        return false
+    }
+
+    let ticketValue=""
+    const handleTicket = (event) => {
+        ticketValue = event.detail.selectedValue;
+    }
+
+    $:console.log(ticketValue);
+    
+
     console.log(data);
     
-    
+    //selectedCompany = company["id"]
 </script>
 
 
 {#if open}
-<svelte:component bind:open={open} this={Modal} title={title} width="750" kind="form" text={text} on:close={()=> dispatch("close")}>
+<svelte:component bind:open={open} this={Modal} title={title} width="850" kind="form" text={text} on:close={()=> dispatch("close")} on:submit={()=>saveRecipient()}>
     <div class="d-flex w100 i-vc mb-3">
         <label for="" class="form-label mb0 flex-1">List of Public Companies</label>
         <Button kind="primary" icon="plus" text="Add New" size="md" onClick={()=> newRecipient()} />
     </div>
     <div class="row">
-        {#each data as recipient}
-            <div class="{data.length > 1? "col-12 col-md-6" : "col-12"}">
-                <Ticket title={recipient["company"]} className="mb-3" onClick={selectedCompany = recipient["id"]}>
-                    <span class="db">{recipient["address1"]}</span>
-                    <span class="db">{recipient["city"]}</span>
-                    <span class="db">{recipient["zip"]} {recipient["state"]} {recipient["country"]}</span>
+        {#each data.companies as company}
+            <div class="{data.companies.length > 1? "col-12 col-md-6" : "col-12"}">
+                <Ticket title={company["company"]} className="mb-3" value={company["id"]} selectable group="a1" on:select={handleTicket}>
+                    <span class="db">{company["address1"]}</span>
+                    <span class="db">{company["city"]}</span>
+                    <span class="db">{company["zip"]}, {company["state"]}, {company["country"]}</span>
                 </Ticket>
             </div>
         {/each}

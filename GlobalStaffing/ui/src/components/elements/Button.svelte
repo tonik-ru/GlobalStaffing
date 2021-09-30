@@ -12,7 +12,6 @@
     export let kind:any = "primary";
     export let size:string = "";
     export let className : string = "";
-    export let style : string = "";
     export let successMessage : string = ""
     export let icon : string = ""
     export let iconAlign : string = "left"
@@ -138,7 +137,6 @@
 
 <button
     class="btn btn-{kind}{size!="" ? " btn-"+size : ""}{className != "" ? " " + className : ""}"
-    style={style != "" ? style : undefined}
     on:click|preventDefault={onClick}
     on:click|preventDefault={postFunction}
     {...$$restProps}

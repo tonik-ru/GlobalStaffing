@@ -21,7 +21,7 @@
 	let workingData = null;
 	let initialData = null; // deep copy of data object to compare at save
 	let selectedClient = null;
-	let client = null;
+	let recipient = null;
 	let receivingAccount = null;
 	let modalComponent;
 	let modalOpen = false;
@@ -60,12 +60,12 @@
 
 	const recipientSelect = () => {
 		workingData["invoices"][0]["addressID"] = selectedClient;
-		client = workingData["recipient"].find(a => a.id == selectedClient);
-		let linkedCusID = client["linkedCustomerID"];
+		recipient = workingData["recipient"].find(a => a.id == selectedClient);
+		let linkedCusID = recipient["linkedCustomerID"];
 		if (linkedCusID != 0) {
 			workingData["invoices"][0]["fromCustomerID"] = linkedCusID;
 		} else {
-			searchPublichCompanies(client.company, client.zip);
+			searchPublichCompanies(recipient.company, recipient.zip);
 		}
 	}
 
@@ -78,7 +78,6 @@
 
 	
 	const searchPublichCompanies = async (companyName, zip) => {
-		console.log(companyName + " " + zip);
 		let customer = await fetch.POSTJSON('/api/Site/recipientCustomerSearch', {Phrase:companyName, PostalCode:zip});
 		let cJson = await customer.json();
 		if (customer.ok) {
@@ -86,7 +85,7 @@
 				import('./SelectCustomerModal.svelte').then(component => {
 					modalComponent = component.default;
 					modalOpen = true;
-					passData =  cJson.data;
+					passData = {recipient:recipient, companies:cJson.data};
 				})
 			} else {
 				addNewRecipient();
@@ -111,10 +110,10 @@
 						<Button kind="default" size="lg" text="Add" onClick={()=>addNewRecipient()} />
 					</div>
 				</div>
-				{#if client != null}
+				{#if recipient != null}
 					<span class="form-label">Client Information</span>
-					<div>{client.company}</div>
-					<div>{client.email}</div>
+					<div>{recipient.company}</div>
+					<div>{recipient.email}</div>
 				{/if}
 			</div>
 			<div class="col-lg-6">
@@ -213,7 +212,13 @@
 			<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" onClick={()=>active=false} />
 		</div>
 
-		<svelte:component this={modalComponent} bind:open={modalOpen} data={passData} bind:passAction={passAction} on:newRecipient={()=>addNewRecipient()}/>
+		<svelte:component
+			this={modalComponent}
+			bind:open={modalOpen}
+			data={passData}
+			bind:passAction={passAction}
+			on:newRecipient={()=>addNewRecipient()}
+		/>
 	{:else}
 		<InvoiceLoader/>
 	{/if}
