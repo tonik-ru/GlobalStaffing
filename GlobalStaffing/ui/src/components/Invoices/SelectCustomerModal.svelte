@@ -28,7 +28,7 @@
         recipient["status"] = 3;
         recipient["linkedCustomerID"] = ticketValue;
         console.log(recipient);
-        await fetch.SAVEJSON('/api/Site/recipientSave', recipient).then(res=>{
+        await fetch.POSTJSON('/api/Site/recipientSave', recipient).then(res=>{
             if (res.ok) {
                 open = false;
             } else {

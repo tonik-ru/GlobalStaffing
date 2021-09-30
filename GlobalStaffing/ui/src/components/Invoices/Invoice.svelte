@@ -75,7 +75,6 @@
 			modalOpen = true;
 		});
 	}
-
 	
 	const searchPublichCompanies = async (companyName, zip) => {
 		let customer = await fetch.POSTJSON('/api/Site/recipientCustomerSearch', {Phrase:companyName, PostalCode:zip});
@@ -84,12 +83,10 @@
 			if (cJson.data.length > 0) {
 				let getRec = await fetch.POST("/api/Site/recipientsGet", {id:recipient.id, details:1});
 				let detailedRecipient = await getRec.json();
-				console.log(detailedRecipient);
-				
 				import('./SelectCustomerModal.svelte').then(component => {
 					modalComponent = component.default;
 					modalOpen = true;
-					passData = {recipient:recipient, companies:cJson.data};
+					passData = {recipient:detailedRecipient.recipients[0], companies:cJson.data};
 				})
 			} else {
 				addNewRecipient();
@@ -117,6 +114,8 @@
 				{#if recipient != null}
 					<span class="form-label">Client Information</span>
 					<div>{recipient.company}</div>
+					<div>{recipient.address1}</div>
+					<div>{recipient.state}, {recipient.zip}, {recipient.country}</div>
 					<div>{recipient.email}</div>
 				{/if}
 			</div>
