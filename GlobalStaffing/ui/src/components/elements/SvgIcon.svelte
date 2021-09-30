@@ -41,12 +41,12 @@ const _source = '/ui/src/content/icons/';
     height: 90px;
   }
 
-  .button-xs {width:auto; height: 19px;}
-  .button-sm {width:auto; height: 15px;}
+  .button-xs {width:auto; max-width: 19px; height: 19px;}
+  .button-sm {width:auto; max-width: 15px; height: 15px;}
   .button-sm.left, .button-xs.left {margin-right: 6px;}
   .button-sm.right, .button-xs.right {margin-left: 6px;}
-  .button-md {width:auto; height: 19px;}
-  .button-lg {width:auto; height: 19px;}
+  .button-md {width:auto; max-width: 19px; height: 19px;}
+  .button-lg {width:auto; max-width: 19px; height: 19px;}
 
   .left {
     margin-right: 10px;
