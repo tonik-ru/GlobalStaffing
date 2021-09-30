@@ -18,6 +18,7 @@
   export let tabs = []
   export let sub : boolean = false
   export let side : boolean = false
+  export let isSlideTab : boolean = false
 
   let activeTab = '';
   let activeComponent = null;
@@ -36,50 +37,109 @@
     console.log("Activating tab:", tab)
   }
 
+
 </script>
 
-<!-- For Desktop Only -->
-<MediaQuery query="(min-width: 992px)" let:matches>
-  {#if matches}
-    <div class="switch_tabs w100" class:side class:sub >
-      {#if tabs.length}
-        {#each tabs as tab }
-          <a 
-            class="switch_tab {activeTab == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}" 
-            on:click|preventDefault={() => handleActiveTab(tab)} 
-            href="{side && tab.url ? tab.url : '#'}" 
-          >
-            {#if side && tab.icon}
-              <SvgIcon icon={tab.icon} className="svg-20" />
-            {/if}
-            {tab.name}
-          </a>
-        {/each}
-      {/if}
-    </div>
-  {/if}
-</MediaQuery>
+<style>
+  .slider {
+    display: flex;
+    white-space: nowrap;
+    overflow-y: auto;
+  }
+  .slider::-webkit-scrollbar{
+    display: none;
+  }
 
- <!-- For Tablet and Mobile -->
-<MediaQuery query="(max-width: 991px)" let:matches>
-  {#if matches}
-    <div class="switch_tabs_component w100" class:sub >
-      {#if tabs.length}
-        {#each tabs as tab }
-          <div class="switch_tab_box">
+  .slider > a{
+    border-bottom: 3px solid transparent;
+    color: #515b6c !important;
+    clear: none;
+    display: block;
+    float: left;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 16px;
+    padding: 15px 15px;
+    text-decoration: none !important;
+  }
+
+  .slider > a.active {
+    border-color: #1c60d6;
+  }
+
+  .wd100{
+    max-width: 82vw; 
+  }
+  /* have issue with width */
+
+</style>
+
+<!-- Slider Tab only visible for mobile and tablet -->
+{#if isSlideTab} 
+  <MediaQuery query="(max-width: 991px)" let:matches>
+    {#if matches}
+      <div class="slider wd100" class:sub >
+        {#if tabs.length}
+          {#each tabs as tab }
             <a 
-              class="switch_tab_sub_mobTitle {activeTab == tab.name ? 'active' : ''} " 
+              class=" {activeTab == tab.name ? 'active' : ''}" 
               on:click|preventDefault={() => handleActiveTab(tab)} 
-              href="{ tab.url ? tab.url : '#'}" 
+              href="{tab.url ? tab.url : '#'}" 
             >
               {#if tab.icon}
+                <SvgIcon icon={tab.icon} className="svg-20" iconAlign={tab.iconAlign ? tab.iconAlign : ''}/>
+              {/if}
+              {tab.name}
+            </a>
+          {/each}
+        {/if}
+      </div>
+    {/if}
+  </MediaQuery>
+{:else}
+<!-- For Desktop Only -->
+  <MediaQuery query="(min-width: 992px)" let:matches>
+    {#if matches}
+      <div class="switch_tabs w100" class:side class:sub >
+        {#if tabs.length}
+          {#each tabs as tab }
+            <a 
+              class="switch_tab {activeTab == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}" 
+              on:click|preventDefault={() => handleActiveTab(tab)} 
+              href="{side && tab.url ? tab.url : '#'}" 
+            >
+              {#if side && tab.icon}
                 <SvgIcon icon={tab.icon} className="svg-20" />
               {/if}
               {tab.name}
             </a>
-          </div>
-        {/each}
-      {/if}
-    </div>
-  {/if}
-</MediaQuery>
+          {/each}
+        {/if}
+      </div>
+    {/if}
+  </MediaQuery>
+
+  <!-- For Tablet and Mobile -->
+  <MediaQuery query="(max-width: 991px)" let:matches>
+    {#if matches}
+      <div class="switch_tabs_component w100" class:sub >
+        {#if tabs.length}
+          {#each tabs as tab }
+            <div class="switch_tab_box">
+              <a 
+                class="switch_tab_sub_mobTitle {activeTab == tab.name ? 'active' : ''} " 
+                on:click|preventDefault={() => handleActiveTab(tab)} 
+                href="{ tab.url ? tab.url : '#'}" 
+              >
+                {#if tab.icon}
+                  <SvgIcon icon={tab.icon} className="svg-20" />
+                {/if}
+                {tab.name}
+              </a>
+            </div>
+          {/each}
+        {/if}
+      </div>
+    {/if}
+  </MediaQuery>
+{/if}
