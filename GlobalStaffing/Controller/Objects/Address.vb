@@ -68,7 +68,7 @@ Public Class Address
         BankSwiftBic = R("BankSwiftBic").ToString
         BankCountry = R("BankCountry").ToString
         categoryID = Val(R("CategoryID").ToString)
-        typeID = Val(R("typeID").ToString)
+        typeID = Val(R("type").ToString)
         triggerID = Val(R("TriggerID").ToString)
         linkedCustomerID = Val(R("linkedCustomerID").ToString)
 
