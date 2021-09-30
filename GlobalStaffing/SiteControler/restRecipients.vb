@@ -303,7 +303,7 @@ Public Class restRecipients
             params.Add(New SqlParameter("@type", If(Recipient.status = eStatus.Deleted, -1, Recipient.typeID)))
             params.Add(New SqlParameter("@accountingVendor", Recipient.accountingVendor))
             params.Add(New SqlParameter("@accountingCategory", Recipient.accountingCategory))
-            If Recipient.categoryID <> "" Then params.Add(New SqlParameter("@categoryID", Recipient.categoryID))
+            If Recipient.categoryID <> 0 Then params.Add(New SqlParameter("@categoryID", Recipient.categoryID))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@linkedCustomerID", Recipient.linkedCustomerID))
 
