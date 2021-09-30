@@ -148,6 +148,8 @@ Public Class restTransactions
                     DB.ExecuteDT(CN, "spSaveInvoicePaymentMethod", params.ToArray)
                     Invoice.paymentMethods.Remove(item)
                 ElseIf item.status <> eStatus.Invalid AndAlso item.status <> eStatus.Existing Then
+                    params = New List(Of SqlParameter)
+
                     If item.status = eStatus.NewAdded AndAlso item.secretKeyID = "" Then
                         Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = item.coinCode.ToLower AndAlso ((String.IsNullOrEmpty(item.network) AndAlso x.Value.Network = "ETH") OrElse x.Value.Network = item.network)).Value
                         Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
@@ -158,11 +160,9 @@ Public Class restTransactions
                         params.Add(New SqlParameter("@walletAddress", item.walletAddress))
                         params.Add(New SqlParameter("@secretKeyID", item.secretKeyID))
 
-
                         item.secretKeyID = "" 'dont send it back to the client
                     End If
 
-                    params = New List(Of SqlParameter)
                     params.Add(New SqlParameter("@id", item.id))
                     params.Add(New SqlParameter("@invoiceID", Invoice.id))
                     params.Add(New SqlParameter("@coinCode", item.coinCode))
