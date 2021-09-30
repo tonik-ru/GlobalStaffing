@@ -12,7 +12,7 @@
 </script>
 <script lang="ts">
 
-    import { onMount } from 'svelte';
+    import { onDestroy, onMount } from 'svelte';
     import { createEventDispatcher } from 'svelte';
 
     export let title="";
@@ -62,6 +62,10 @@
             return () => elements.delete(ref);
         }
 	});
+
+    onDestroy(()=>{
+        sharedSelectedValue = "";
+    })
 
 </script>
 

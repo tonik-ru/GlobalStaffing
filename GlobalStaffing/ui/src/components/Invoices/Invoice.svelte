@@ -82,6 +82,10 @@
 		let cJson = await customer.json();
 		if (customer.ok) {
 			if (cJson.data.length > 0) {
+				let getRec = await fetch.POST("/api/Site/recipientsGet", {id:recipient.id, details:1});
+				let detailedRecipient = await getRec.json();
+				console.log(detailedRecipient);
+				
 				import('./SelectCustomerModal.svelte').then(component => {
 					modalComponent = component.default;
 					modalOpen = true;

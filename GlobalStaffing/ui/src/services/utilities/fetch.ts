@@ -30,7 +30,7 @@ class Fetch {
         // example of url: /api/Site/usersTransactionApprovalRules
         url = this.handleURL(url);
         if (stringify) data = JSON.stringify(data);
-        return fetch(url,Fetch._config({headers:{'X-Requested-With': 'XMLHttpRequest','Content-Type': 'application/x-www-form-urlencoded'},body:mapData(data)}));
+        return runFetch(fetch(url,Fetch._config({headers:{'X-Requested-With': 'XMLHttpRequest','Content-Type': 'application/x-www-form-urlencoded'},body:mapData(data)})));
     }
 
     public SAVEJSON(url='', data = null, initialObject=null) {

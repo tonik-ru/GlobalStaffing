@@ -52,7 +52,7 @@
     }
     
     const submit = async () => {
-        if (!keepOpen) close();
+        //if (!keepOpen) close();
         dispatch('submit'); 
     }
     
@@ -150,7 +150,7 @@
                 <div class="OBContent df w100" class:pt0="{title != "" || (title == "" && icon != "")}" class:flex-jc={widget}>
                     <form class="w100">
                         {#if text != ""}
-                        <div class="fs110" class:mb25="{hasSlots}">
+                        <div class="fs110" class:mb25="{hasSlots}" class:text-center={widget}>
                             {@html text}
                         </div>
                         {/if}

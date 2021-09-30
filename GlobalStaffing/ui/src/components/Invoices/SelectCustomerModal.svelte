@@ -11,8 +11,6 @@
     export let data;
     
     let selectedCompany="";
-    
-$:console.log(selectedCompany);
 
     const dispatch = createEventDispatcher();
 
@@ -20,18 +18,25 @@ $:console.log(selectedCompany);
         dispatch("newRecipient");
     }
 
-    const saveRecipient = () => {
-        let recipient = data.recipient;
-        console.log(recipient);
-        return false
-    }
-
     let ticketValue=""
     const handleTicket = (event) => {
         ticketValue = event.detail.selectedValue;
     }
 
-    $:console.log(ticketValue);
+    const saveRecipient = async () => {
+        let recipient = data.recipient;
+        recipient["status"] = 3;
+        recipient["linkedCustomerID"] = ticketValue;
+        console.log(recipient);
+        await fetch.SAVEJSON('/api/Site/recipientSave', recipient).then(res=>{
+            if (res.ok) {
+                open = false;
+            } else {
+                alert("Error saving customer");
+            }
+        });
+        
+    }
     
 
     console.log(data);
