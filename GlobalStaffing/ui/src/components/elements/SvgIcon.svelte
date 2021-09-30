@@ -11,12 +11,13 @@ import 'external-svg-loader';
 
 export let icon : string = ''; // icon name from icons folder only. 
 export let size : string = ''; // sizes are sm, md, lg
-export let iconAlign : string = '' // fro parent component of SvgIcon, like Button
+export let iconAlign : string = '' // for parent component of SvgIcon, like Button
 export let className = "";
 
 //made compatible even if icon name passed with/wihtout .svg extension
 $: icon = icon.replace(/\.svg+$/g, "")
 $: size = size ? size : 'sm'
+$: iconAlign = iconAlign ? iconAlign : 'left'
 
 //subfolder icons can be used by mentioning folder name like icon="crypto/btc"
 const _source = '/ui/src/content/icons/';
