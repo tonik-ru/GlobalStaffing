@@ -22,7 +22,7 @@
 <script lang="ts">
   import {SvgIcon} from '../../services/elements';
 
-  export let isTiny : boolean = false;
+  export let tiny : boolean = false;
   export let search : boolean = false;
   export let id : string = '';
   export let className : string = '';
@@ -73,7 +73,7 @@
     }, 250);
   }
 
-  $: tableIsTiny = isTiny ? 'noAction styled tiny' : ''
+  $: tableIsTiny = tiny ? 'noAction styled tiny' : ''
 
 </script>
 
