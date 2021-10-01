@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -967,6 +964,7 @@
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Controller\LookupItem.vb" />
+    <Compile Include="Controller\Exceptions\ReserveNotReadyException.vb" />
     <Compile Include="Controller\Objects\ApprovalRule.vb" />
     <Compile Include="Controller\GiftCards\GiftCardProvider.vb" />
     <Compile Include="Controller\Objects\GiftCard.vb" />
@@ -991,6 +989,7 @@
     <Compile Include="Controller\NewTransfer.vb" />
     <Compile Include="Controller\Notifications.vb" />
     <Compile Include="Controller\Objects\Address.vb" />
+    <Compile Include="Controller\Objects\ReserveConversionAmount.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />
     <Compile Include="Controller\ReservePoolMgr.vb" />
     <Compile Include="Controller\RightSignatureController.vb" />
@@ -1007,6 +1006,8 @@
       <DependentUpon>SettingsSideMenu.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="Core\CacheManager\CacheExtensions.vb" />
+    <Compile Include="Core\CacheManager\CacheLock.vb" />
     <Compile Include="kyc.aspx.designer.vb">
       <DependentUpon>kyc.aspx</DependentUpon>
     </Compile>

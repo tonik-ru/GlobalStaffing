@@ -2,7 +2,7 @@
 Imports GlobalStaffingCrypto
 
 Public Class CustomerApp
-    Private Sub New()
+    Public Sub New()
     End Sub
 
     Public Sub New(R As DataRow, Proxy As String)

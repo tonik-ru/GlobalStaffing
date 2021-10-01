@@ -65,6 +65,7 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Numerics" />
+    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Web" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Core" />
@@ -95,6 +96,7 @@
     <Compile Include="CustomerAccount.vb" />
     <Compile Include="CustomerApp.vb" />
     <Compile Include="DB.vb" />
+    <Compile Include="DbAccess\ParametersList.vb" />
     <Compile Include="DepositSchedule.vb" />
     <Compile Include="DepositTransaction.vb" />
     <Compile Include="DestinationProfile.vb" />
@@ -103,6 +105,7 @@
     <Compile Include="eBBOpCode.vb" />
     <Compile Include="eChoice.vb" />
     <Compile Include="eDestinationProfileType.vb" />
+    <Compile Include="eDocumentType.vb" />
     <Compile Include="eExchangeType.vb" />
     <Compile Include="eFeeTransactionType.vb" />
     <Compile Include="eFeeType.vb" />
@@ -145,8 +148,14 @@
     <Compile Include="NetworkTransaction.vb" />
     <Compile Include="PlaidAccount.vb" />
     <Compile Include="PlaidToken.vb" />
+    <Compile Include="Reserve\BBRest.vb" />
+    <Compile Include="Reserve\eConsolidationConditionType.vb" />
     <Compile Include="Reserve\ReserveAmount.vb" />
+    <Compile Include="Reserve\ReserveConsolidationRule.vb" />
+    <Compile Include="Reserve\ConsolidationTransaction.vb" />
     <Compile Include="Reserve\ReservePool.vb" />
+    <Compile Include="Reserve\ReservePoolSettlementRest.vb" />
+    <Compile Include="Reserve\ReserveRule.vb" />
     <Compile Include="Reserve\ReserveTransaction.vb" />
     <Compile Include="Reserve\ReserveWallet.vb" />
     <Compile Include="Transaction.vb" />

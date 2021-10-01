@@ -66,7 +66,6 @@ Public Class PendingTransactionHandler
     Protected Overrides Async Function RunAsync() As Task
         SubTask.Enter("RunAsync")
         Try
-
             Dim currentTransaction As Transaction = Nothing
             Dim lastException As Exception = Nothing
             If Not GasPriceHandler.GasPriceReady Then Return
@@ -512,6 +511,20 @@ Public Class PendingTransactionHandler
         Return te
     End Function
 
+    Private Async Function FindFromWalletAsync(t As Transaction) As Task(Of CustomerAccount)
+        Dim reservePool = Await ReservePoolMgr.ReservePoolAsync(Customer.ReserveID, t.fromCoinCode, t.Network)
+        Dim w = reservePool.Wallets.Where(Function(x) x.address.ToLower() = t.fromAddress.ToLower()).FirstOrDefault()
+        If w Is Nothing Then Return Nothing
+
+        Dim Wfrom = New CustomerAccount With
+        {
+            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = "ETH"},
+            .CoinCode = t.fromCoinCode,
+            .typeID = eAccountType.StorageWallet
+        }
+        Return Wfrom
+    End Function
+
     Private Async Function ProcessStep1(T As Transaction) As Task(Of Boolean)
         SubTask.Enter("ProcessStep1")
         Try
@@ -524,9 +537,13 @@ Public Class PendingTransactionHandler
             Dim Wto = FindWallet(T.toAddress)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
             Dim fromCoin As CryptoCoin, toCoin As CryptoCoin
+            If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
+                Wfrom = Await FindFromWalletAsync(T)
+            End If
             If Wfrom Is Nothing Then
                 Throw New Exception("Customer: " & CustomerID & ". From Wallet not found - " & T.fromAddress)
             End If
+
             If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then
                 fromCoin = Coins.FindCoin(Wfrom.bbCoinCode, "BB")
             Else
@@ -644,6 +661,8 @@ Public Class PendingTransactionHandler
                                     'let it go negaive if funding primary account
                                 ElseIf T.type = eTransactionType.ServiceReplenish Then
                                     'let it go negative if manually replenishing fee account
+                                ElseIf T.type = eTransactionType.Consolidation Then
+                                    'don't care if we send 100% (for consolidation)
                                 Else
                                     pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount."))
                                     feeFailed = True
@@ -678,7 +697,7 @@ Public Class PendingTransactionHandler
                             If balance > 0 Then
                                 If amount = -100 AndAlso (fromCoin.CoinCode.ToLower = "eth" OrElse fromCoin.isBtcBlockchain) Then
                                     Dim maxGasSpeed As String = "fastest"
-                                    Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, Wto.address, fromCoin, balance * CDec(Math.Pow(10, fromCoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
+                                    Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, T.toAddress, fromCoin, balance * CDec(Math.Pow(10, fromCoin.Decimals)), maxGasSpeed).ConfigureAwait(False))
                                     If fromCoin.isBtcBlockchain Then
                                         balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                         gasAmount = gas
@@ -1276,6 +1295,10 @@ Public Class PendingTransactionHandler
             Dim resetCache As Boolean = False
             Dim Wfrom = FindWallet(T.fromAddress)
             Dim Wto = FindWallet(T.toAddress)
+
+            If Wfrom Is Nothing Then
+                Wfrom = Await FindFromWalletAsync(T)
+            End If
 
             Dim fromCoin As CryptoCoin
             If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then

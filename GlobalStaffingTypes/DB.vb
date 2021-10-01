@@ -1,4 +1,5 @@
-﻿Imports System.Data.SqlClient
+﻿Option Strict On
+Imports System.Data.SqlClient
 Imports System.Text
 Imports System.Threading.Tasks
 
@@ -18,6 +19,17 @@ Public Class DB
                     Return X.ParameterName & "= " & Val(X.Value).ToString
             End Select
         End If
+    End Function
+
+    Public Shared Function ExecuteDTV2(CN As SqlConnection, text As String, ParamArray params As SqlParameter()) As DataTable
+        Dim CM = BuildCommand(CN, text, params)
+        Dim r = ExecuteWithLog(CN, CM, Function(x)
+                                           Dim DA = New SqlDataAdapter(x)
+                                           Dim DT = New DataTable
+                                           DA.Fill(DT)
+                                           Return DT
+                                       End Function, True, True)
+        Return r
     End Function
 
     Public Shared Function ExecuteDT(CN As SqlConnection, text As String, params As SqlParameter()) As DataTable
@@ -56,6 +68,19 @@ Public Class DB
             End If
             Throw New Exception("SqlError: " + text + " " & pText, err)
         End If
+    End Function
+
+    Public Shared Async Function ExecuteDTAsyncV2(CN As SqlConnection, text As String, ParamArray params As SqlParameter()) As Task(Of DataTable)
+        Dim CM = BuildCommand(CN, text, params)
+        Dim r = Await ExecuteWithLogAsync(CN, CM, Async Function(x)
+                                                      Dim DA = New SqlDataAdapter(x)
+                                                      Dim DT = New DataTable
+                                                      Await Task.Run(Sub()
+                                                                         DA.Fill(DT)
+                                                                     End Sub).ConfigureAwait(False)
+                                                      Return DT
+                                                  End Function, True, True).ConfigureAwait(False)
+        Return r
     End Function
 
     Public Shared Async Function ExecuteDTAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of DataTable)
@@ -166,6 +191,19 @@ Public Class DB
         Throw New Exception("SqlError: " + text + " " + pText, err)
     End Function
 
+    Public Shared Async Function ExecuteDSAsyncV2(CN As SqlConnection, text As String, ParamArray params As SqlParameter()) As Task(Of DataSet)
+        Dim CM = BuildCommand(CN, text, params)
+        Dim r = Await ExecuteWithLogAsync(CN, CM, Async Function(x)
+                                                      Dim DA = New SqlDataAdapter(x)
+                                                      Dim DS = New DataSet()
+                                                      Await Task.Run(Sub()
+                                                                         DA.Fill(DS)
+                                                                     End Sub).ConfigureAwait(False)
+                                                      Return DS
+                                                  End Function, True, True).ConfigureAwait(False)
+        Return r
+    End Function
+
     Public Shared Async Function ExecuteTextDTAsync(CN As SqlConnection, text As String, params As SqlParameter(), Optional writeLog As Boolean = True) As Task(Of DataTable)
         Dim err As Exception = Nothing
         Try
@@ -244,9 +282,9 @@ Public Class DB
         For Each P As SqlParameter In CM.Parameters
             If count > 0 Then output.Append(",")
             If P.DbType = DbType.String OrElse P.DbType = DbType.DateTime Then
-                output.Append(" " & P.ParameterName & " = '" & P.Value & "'")
+                output.Append(" " & P.ParameterName & $" = '{P.Value}'")
             Else
-                output.Append(" " & P.ParameterName & " = " & P.Value)
+                output.Append(" " & P.ParameterName & $" = {P.Value}")
             End If
             count += 1
         Next
@@ -261,12 +299,118 @@ Public Class DB
         For Each P As SqlParameter In params
             If count > 0 Then output.Append(",")
             If P.DbType = DbType.String OrElse P.DbType = DbType.DateTime Then
-                output.Append(" " & P.ParameterName & " = '" & P.Value & "'")
+                output.Append(" " & P.ParameterName & $" = '{P.Value}'")
             Else
-                output.Append(" " & P.ParameterName & " = " & P.Value)
+                output.Append(" " & P.ParameterName & $" = {P.Value}")
             End If
             count += 1
         Next
         Return output.ToString
+    End Function
+
+    Private Shared Async Function EnsureConnectionIsOpenAsync(cn As SqlConnection) As Task
+        If cn.State <> ConnectionState.Open Then
+            Await cn.OpenAsync().ConfigureAwait(False)
+        End If
+    End Function
+
+    Private Shared Sub EnsureConnectionIsOpen(cn As SqlConnection)
+        If cn.State <> ConnectionState.Open Then
+            cn.Open()
+        End If
+    End Sub
+
+
+    Shared sqlTextMarkers As String() = New String() {" ", vbTab}
+
+    Private Shared Function BuildCommand(cn As SqlConnection, sql As String, ParamArray sqlParams As SqlParameter()) As SqlCommand
+        Dim cmd = cn.CreateCommand()
+        If sqlParams IsNot Nothing Then cmd.Parameters.AddRange(sqlParams)
+        cmd.CommandText = sql
+        If Not sqlTextMarkers.Any(Function(x) sql.Contains(x)) Then
+            cmd.CommandType = CommandType.StoredProcedure
+        End If
+
+        Return cmd
+    End Function
+
+    Public Shared Function ExecuteNonQueryAsync(cn As SqlConnection, text As String, params As SqlParameter(), Optional writeLog As Boolean = True) As Task(Of Integer)
+        Dim cmd = BuildCommand(cn, text, params)
+        Return ExecuteWithLogAsync(cn, cmd, Function(x) x.ExecuteNonQueryAsync(), True, writeLog)
+    End Function
+
+    Public Shared Function ExecuteNonQuery(cn As SqlConnection, text As String, params As SqlParameter(), Optional writeLog As Boolean = True) As Integer
+        Dim cmd = BuildCommand(cn, text, params)
+        Dim r = ExecuteWithLog(cn, cmd, Function(x) x.ExecuteNonQuery(), True, writeLog)
+        Return r
+    End Function
+
+    Public Shared Async Function ExecuteScalarAsync(Of T)(cn As SqlConnection, text As String, params As SqlParameter(), Optional writeLog As Boolean = True) As Task(Of T)
+        Dim cmd = BuildCommand(cn, text, params)
+        Dim r = Await ExecuteWithLogAsync(cn, cmd, Function(x) x.ExecuteScalarAsync(), True, writeLog).ConfigureAwait(False)
+        Return CType(r, T)
+    End Function
+
+    Public Shared Function ExecuteScalar(Of T)(cn As SqlConnection, text As String, params As SqlParameter(), Optional writeLog As Boolean = True) As T
+        Dim cmd = BuildCommand(cn, text, params)
+        Dim r = ExecuteWithLog(cn, cmd, Function(x) x.ExecuteScalar(), True, writeLog)
+        Return CType(r, T)
+    End Function
+
+    Public Shared Async Function ExecuteReaderAsync(cn As SqlConnection, text As String, params As SqlParameter(), Optional writeLog As Boolean = True) As Task(Of IDataReader)
+        Dim cmd = BuildCommand(cn, text, params)
+        Return Await ExecuteWithLogAsync(cn, cmd, Function(x) x.ExecuteReaderAsync(CommandBehavior.CloseConnection), False, writeLog).ConfigureAwait(False)
+    End Function
+
+    Public Shared Function ExecuteReader(cn As SqlConnection, text As String, params As SqlParameter(), Optional writeLog As Boolean = True) As IDataReader
+        Dim cmd = BuildCommand(cn, text, params)
+        Dim r = ExecuteWithLog(cn, cmd, Function(x) x.ExecuteReader(CommandBehavior.CloseConnection), False, writeLog)
+        Return r
+    End Function
+
+    Private Shared Async Function SaveAuditLogAsync(cn As SqlConnection, cmd As SqlCommand) As Task
+        Await EnsureConnectionIsOpenAsync(cn)
+
+        Using logCM = BuildCommand(cn, "spSaveAuditSQL", New SqlParameter("@sql", cmd.CommandText))
+            If cmd.Parameters.Count > 0 Then logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", cmd.Parameters.OfType(Of SqlParameter).Select(Function(x) ParamText(x)))))
+            Await logCM.ExecuteNonQueryAsync().ConfigureAwait(False)
+        End Using
+    End Function
+
+    Private Shared Sub SaveAuditLog(cn As SqlConnection, cmd As SqlCommand)
+        EnsureConnectionIsOpen(cn)
+
+        Using logCM = BuildCommand(cn, "spSaveAuditSQL", New SqlParameter("@sql", cmd.CommandText))
+            If cmd.Parameters.Count > 0 Then logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", cmd.Parameters.OfType(Of SqlParameter).Select(Function(x) ParamText(x)))))
+            logCM.ExecuteNonQuery()
+        End Using
+    End Sub
+
+    Private Shared Async Function ExecuteWithLogAsync(Of T)(cn As SqlConnection, cmd As SqlCommand, action As Func(Of SqlCommand, Task(Of T)), closeConnection As Boolean, writeLog As Boolean) As Task(Of T)
+        Await EnsureConnectionIsOpenAsync(cn).ConfigureAwait(False)
+        Try
+            If writeLog Then Await SaveAuditLogAsync(cn, cmd).ConfigureAwait(False)
+
+            Return Await action(cmd).ConfigureAwait(False)
+        Catch ex As Exception
+            Dim pText = String.Join(",", cmd.Parameters.OfType(Of SqlParameter).Select(Function(x) ParamText(x)))
+            Throw New Exception("SqlError: " + cmd.ToString + " " + pText, ex)
+        Finally
+            If closeConnection Then cn.Close()
+        End Try
+    End Function
+
+    Private Shared Function ExecuteWithLog(Of T)(cn As SqlConnection, cmd As SqlCommand, action As Func(Of SqlCommand, T), closeConnection As Boolean, writeLog As Boolean) As T
+        EnsureConnectionIsOpen(cn)
+        Try
+            If writeLog Then SaveAuditLog(cn, cmd)
+
+            Return action(cmd)
+        Catch ex As Exception
+            Dim pText = String.Join(",", cmd.Parameters.OfType(Of SqlParameter).Select(Function(x) ParamText(x)))
+            Throw New Exception("SqlError: " + cmd.CommandText.ToString() + " " + pText, ex)
+        Finally
+            If closeConnection Then cn.Close()
+        End Try
     End Function
 End Class

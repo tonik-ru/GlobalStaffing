@@ -1,6 +1,10 @@
 ﻿Imports GlobalStaffing
 
 Public Class CustomerAccount
+    Public Sub New()
+
+    End Sub
+
     Public Sub New(R As DataRow, AppList As List(Of CustomerApp), PlaidList As List(Of PlaidAccount))
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         customerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))

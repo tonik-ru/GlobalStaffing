@@ -1,0 +1,123 @@
+﻿Option Strict On
+Imports System.Runtime.CompilerServices
+Imports System.Threading
+Imports System.Threading.Tasks
+Imports Soss.Client
+
+Namespace Core.CacheManager
+    Public Module CacheExtensions
+
+        Private sharedLock As Object = New Object()
+
+
+        '''<summary>
+        ''' Creates Disposable lock. will throw exception if failed to acquire lock within specified timeout
+        '''</summary>
+        <Extension()>
+        Public Async Function UseLockAsync(cache As NamedCache, lockKey As String, Optional maxRetries As Integer = 1, Optional millisecondsDelay As Integer = 1000) As Task(Of IDisposable)
+
+            For i = 0 To maxRetries
+                Try
+                    cache.Insert(lockKey, sharedLock, New CreatePolicy(1), False, False)
+
+                    Return New CacheLock(cache, lockKey)
+                Catch ex As ObjectExistsException
+
+                Catch ex As Exception
+                    Throw
+                End Try
+
+                Await Task.Delay(millisecondsDelay)
+            Next
+            Throw New ApplicationException("Failed to acquire lock")
+        End Function
+
+        <Extension()>
+        Public Function UseLock(cache As NamedCache, lockKey As String, Optional maxRetries As Integer = 1, Optional millisecondsDelay As Integer = 1000) As IDisposable
+
+            For i = 0 To maxRetries
+                Try
+                    cache.Insert(lockKey, sharedLock, New CreatePolicy(1), False, False)
+
+                    Return New CacheLock(cache, lockKey)
+                Catch ex As ObjectExistsException
+
+                Catch ex As Exception
+                    Throw
+                End Try
+
+                Thread.Sleep(millisecondsDelay)
+            Next
+            Throw New ApplicationException("Failed to acquire lock")
+        End Function
+
+        <Extension()>
+        Public Async Function ExecuteLocked(Of T)(cache As NamedCache, func As Func(Of Task(Of T)), lockKey As String, Optional maxRetries As Integer = 1, Optional millisecondsDelay As Integer = 1000) As Threading.Tasks.Task(Of T)
+            Dim retryPull = False
+            For i = 0 To maxRetries
+                Try
+                    cache.Insert(lockKey, sharedLock, New CreatePolicy(1), False, False)
+
+                    Dim res = Await func()
+                    Return res
+                Catch ex As Soss.Client.ObjectExistsException
+                    retryPull = True
+                Catch ex As Exception
+                    Throw
+                Finally
+                    If Not retryPull Then cache.Remove(lockKey)
+                End Try
+
+                Await Task.Delay(millisecondsDelay)
+            Next
+
+            Throw New ApplicationException("Failed to acquire lock")
+        End Function
+
+        <Extension()>
+        Public Async Function GetOrAddWithPollingAsync(Of T)(cache As NamedCache, key As String, factory As Func(Of Task(Of T)), timeoutMinutes As Integer) As Task(Of T)
+            Dim res As T = Nothing
+            Dim obj = cache.Retrieve(key, False)
+            If obj IsNot Nothing Then
+                Return CType(obj, T)
+            End If
+
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    res = Await factory()
+                    cache.Insert(key, res, New CreatePolicy(timeoutMinutes, True), True, False)
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                res = cache.PollForCachedObj(Of T)(key)
+            Catch ex As Exception
+                Throw New Exception("Error getting from cache", ex)
+            End Try
+
+            Return res
+        End Function
+
+        <Extension()>
+        Public Function PollForCachedObj(Of T)(cache As NamedCache, key As String) As T
+            Const POLLING_ATTEMPTS As Integer = 300
+            Const SLEEP_INTERVAL_MS As Integer = 100
+
+            For i As Integer = 0 To POLLING_ATTEMPTS
+                System.Threading.Thread.Sleep(SLEEP_INTERVAL_MS)
+                Dim obj = cache.Retrieve(key, False)
+                If obj IsNot Nothing Then
+                    Return CType(obj, T)
+                End If
+            Next
+
+            'Log(Store, "Object Poll Failed. Key:   " & key)
+            Throw New ApplicationException("Failed to poll from cache")
+            Return Nothing
+        End Function
+    End Module
+End Namespace

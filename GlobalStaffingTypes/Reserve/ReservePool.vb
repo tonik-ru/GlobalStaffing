@@ -1,4 +1,6 @@
-﻿<Serializable>
+﻿Option Strict On
+
+<Serializable>
 Public Class ReservePool
     Public Sub New()
     End Sub
@@ -10,6 +12,8 @@ Public Class ReservePool
         If rows IsNot Nothing AndAlso rows.Length > 0 Then
             Wallets.AddRange(rows.Select(Function(x) New ReserveWallet(x)))
         End If
+
+        ReserveRules.AddRange(R.GetChildRows("ReserveRules").Select(Function(x) New ReserveRule(x)))
 
         If R.Table.Columns.Contains("reserveUsedUSDC") Then
             ReserveUSDC = Common.ConvertDecimal(R("ReserveUSDC"))
@@ -43,6 +47,8 @@ Public Class ReservePool
     Public Property ReserveReplenishedBTC As Decimal
 
     <NonSerialized()> <Xml.Serialization.XmlIgnore()> Public Wallets As New List(Of ReserveWallet)
+
+    Public Property ReserveRules As New List(Of ReserveRule)
 
     Public Function AvailableReserve(CoinCode As String) As Decimal
         Return Wallets.Where(Function(x) String.Compare(x.coinCode, CoinCode, True) = 0).Sum(Function(x) x.WalletBalance - x.PendingBalance)

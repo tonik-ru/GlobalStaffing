@@ -10,4 +10,5 @@
     Refund = 8
     Transfer = 9
     ServiceReplenish = 10
+    Consolidation = 11
 End Enum

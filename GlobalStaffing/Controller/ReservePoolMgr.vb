@@ -1,4 +1,7 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Threading.Tasks
+Imports GlobalStaffing.Core.CacheManager
+Imports GlobalStaffing.DbAccess
 Imports Soss.Client
 
 Public Class ReservePoolMgr
@@ -6,9 +9,9 @@ Public Class ReservePoolMgr
     Public Const CacheName As String = "globalStaffing"
 
 
-    Const AnonymousReserve As Decimal = 0.005
-    Const OutputReserve As Decimal = 0.04
-    Const MinOutputReserve As Decimal = 0.02
+    Const AnonymousReserve As Decimal = 0.005D
+    Const OutputReserve As Decimal = 0.04D
+    Const MinOutputReserve As Decimal = 0.02D
 
     Public Shared ReadOnly Property CN As SqlConnection
         Get
@@ -16,19 +19,82 @@ Public Class ReservePoolMgr
         End Get
     End Property
 
-    <Obsolete("no more reserves", False)>
-    Public Shared Async Function LoadAsync() As Threading.Tasks.Task(Of List(Of GlobalStaffing.ReservePool))
-        Dim output As List(Of GlobalStaffing.ReservePool) = Nothing
+    '<Obsolete("no more reserves", False)>
+    Public Shared Function LoadAsync() As Threading.Tasks.Task(Of List(Of GlobalStaffing.ReservePool))
+        Return LoadReservePoolAsync(0)
+        'Dim output As List(Of GlobalStaffing.ReservePool) = Nothing
 
-        Dim ds As DataSet = Await DB.ExecuteDSAsync(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("@customerID", -1)}).ConfigureAwait(False)
+        'Dim ds As DataSet = Await DB.ExecuteDSAsync(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("@customerID", -1)}).ConfigureAwait(False)
+        'ds.Relations.Add("Wallets", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("reserveID"))
+        'ds.Relations.Add("ReserveRules", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("reserveId"))
+        'ds.Relations.Add("ConsolidationRules", ds.Tables(2).Columns("id"), ds.Tables(3).Columns("customerReserveRuleId"))
+        'output = ds.Tables(0).Select().Select(Function(x) New GlobalStaffing.ReservePool(x)).ToList
+
+        'Return output
+    End Function
+
+    Public Shared Async Function GetBBMintedAmountRest(coinCode As String) As Task(Of BBRest)
+        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetBBRest", ParametersList.Create("coinCode", $"BB{coinCode}").ToArray())
+        Return dt.Select().Select(Function(x) New BBRest(x)).FirstOrDefault()
+    End Function
+
+    Public Shared Async Function GetBBRestsAsync() As Task(Of List(Of BBRest))
+        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetBBRest")
+        Return dt.Select().Select(Function(x) New BBRest(x)).ToList()
+    End Function
+
+
+    Public Shared Async Function LoadReservePoolAsync(id As Integer) As Task(Of List(Of ReservePool))
+        Dim ds As DataSet = Await DB.ExecuteDSAsync(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("@poolId", id)}).ConfigureAwait(False)
         ds.Relations.Add("Wallets", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("reserveID"))
-        output = ds.Tables(0).Select().Select(Function(x) New GlobalStaffing.ReservePool(x)).ToList
+        ds.Relations.Add("ReserveRules", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("reserveId"))
+        ds.Relations.Add("ConsolidationRules", ds.Tables(2).Columns("id"), ds.Tables(3).Columns("customerReserveRuleId"))
+        Dim output = ds.Tables(0).Select().Select(Function(x) New ReservePool(x)).ToList
 
         Return output
     End Function
 
+    Public Shared Async Function LoadReserveWalletAsync(id As Integer) As Task(Of ReserveWallet)
+        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetReservePool", ParametersList.Create("walletID", id).ToArray()).ConfigureAwait(False)
+        Dim output = dt.Select().Select(Function(x) New ReserveWallet(x)).FirstOrDefault()
+
+        Return output
+    End Function
+
+    Public Shared Async Function GetReserveWalletAsync(id As Integer) As Task(Of ReserveWallet)
+        Dim cache = CacheFactory.GetCache(CacheName)
+        Dim key = $"reserveWallet-{id}"
+        Dim r = Await cache.GetOrAddWithPollingAsync(key, Function() LoadReserveWalletAsync(id), 5)
+        Return r
+    End Function
+
+    Public Shared Async Function LoadReservePoolByIdAsync(id As Integer) As Task(Of ReservePool)
+        Dim r = Await LoadReservePoolAsync(id)
+        Return r.FirstOrDefault()
+    End Function
+
+    Public Shared Async Function GetReservePoolSettlementRests(poolId As Integer) As Task(Of List(Of ReservePoolSettlementRest))
+        Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetReservePoolSettlementRests", ParametersList.Create("reserveId", poolId).ToArray())
+        Return ds.Tables(0).Select().Select(Function(x) New ReservePoolSettlementRest(x)).ToList()
+    End Function
+
+    Public Shared Function SettleReservePoolUsageFeeForTransaction(reserveId As Integer, reserveWalletId As Integer, documentId As Integer, amountCoin As Decimal) As Task(Of Decimal)
+        Return SettleReservePoolUsageFee(reserveId, reserveWalletId, eDocumentType.Transaction, documentId, amountCoin)
+    End Function
+
+    Public Shared Async Function SettleReservePoolUsageFee(reserveId As Integer, reserveWalletId As Integer, documentTypeId As Integer, documentId As Integer, amountCoin As Decimal) As Task(Of Decimal)
+        Dim pl = ParametersList.Create("reserveId", reserveId) _
+            .Add("walletId", reserveWalletId) _
+            .Add("documentTypeId", documentTypeId) _
+            .Add("documentId", documentId) _
+            .Add("amountCoin", amountCoin)
+        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSettleReservePoolUsageFee", pl.ToArray())
+        Return dt.Rows(0).Field(Of Decimal)("FeeAmountFiat")
+    End Function
+
+
     <Obsolete("no more reserves", False)>
-    Public Shared Async Function ReservePoolAsync(ID As Integer, CoinCode As String, network As String) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
+    Public Shared Async Function ReservePoolAsync_old(ID As Integer, CoinCode As String, network As String) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
         Dim output As GlobalStaffing.ReservePool = Nothing
 
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
@@ -49,7 +115,7 @@ Public Class ReservePoolMgr
             Dim result As ICollection = cache.Query(querySpec)
             For Each key As CachedObjectId In result
                 Dim rw = CType(key.Value, ReserveWallet)
-                If rw.network.ToLower = network.ToLower Then output.Wallets.Add(rw)
+                If rw.network?.ToLower() = network.ToLower Then output.Wallets.Add(rw)
             Next
 
             If output.Wallets.Count = 0 Then
@@ -76,25 +142,82 @@ Public Class ReservePoolMgr
 
         If retryPull Then
             Await Threading.Tasks.Task.Delay(5000).ConfigureAwait(False)
-            Return Await ReservePoolAsync(ID, CoinCode, network).ConfigureAwait(False)
+            Return Await ReservePoolAsync_old(ID, CoinCode, network).ConfigureAwait(False)
         Else
             Return output
         End If
 
     End Function
 
-    Public Shared Sub CacheWallet(W As ReserveWallet)
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+    Private Shared Async Function ReservePoolAsyncImp(ID As Integer, CoinCode As String, network As String) As Task(Of GlobalStaffing.ReservePool)
+        Dim cache = CacheFactory.GetCache(CacheName)
 
-        Dim key As String = "reserveWallet-" & W.reserveID & "-" & W.ID
+        Dim querySpec = New FilterCollection()
+        querySpec(0) = New IndexValue(ID)
+        If CoinCode <> "" Then
+            querySpec(1) = New IndexValue(CoinCode.ToLower)
+        End If
+        querySpec.MatchOptions = MatchOptions.MatchAll
+
+        Dim output = New ReservePool With {.ID = ID}
+        Dim result = cache.Query(querySpec)
+        For Each key As CachedObjectId In result
+            Dim rw = CType(key.Value, ReserveWallet)
+            If rw.network.ToLower = network.ToLower Then output.Wallets.Add(rw)
+        Next
+
+        If output.Wallets.Count = 0 Then
+            output = Await LoadReservePoolByIdAsync(ID)
+            'Using CN
+            '    Dim ds As DataSet = Await DB.ExecuteDSAsync(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("@customerID", -1), New SqlParameter("@poolID", ID)}).ConfigureAwait(False)
+            '    ds.Relations.Add("Wallets", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("reserveID"))
+            '    ds.Relations.Add("ReserveRules", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("reserveId"))
+            '    ds.Relations.Add("ConsolidationRules", ds.Tables(2).Columns("id"), ds.Tables(3).Columns("customerReserveRuleId"))
+            '    output = ds.Tables(0).Select().Select(Function(x) New GlobalStaffing.ReservePool(x)).FirstOrDefault
+            'End Using
+
+            For Each W As ReserveWallet In output.Wallets
+                CacheWallet(W)
+            Next
+        End If
+        Return output
+    End Function
+
+    Public Shared Async Function ReservePoolAsync(ID As Integer, CoinCode As String, network As String) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
+        Dim cache = CacheFactory.GetCache(CacheName)
+        Using cache.UseLock($"lockReserve-{ID}", 100, 5000)
+            Dim res = Await ReservePoolAsyncImp(ID, CoinCode, network)
+            Return res
+        End Using
+    End Function
+
+    Public Shared Sub CacheWallet(W As ReserveWallet)
+        Dim cache = CacheFactory.GetCache(CacheName)
+
+        Dim key = $"reserveWallet-{W.ID}"
 
         cache.Insert(key, W, New CreatePolicy(1440, False), True, False)
 
         Dim metadata As New ObjectMetadata()
         metadata.IndexCollection(0) = New IndexValue(W.reserveID)
-        metadata.IndexCollection(1) = New IndexValue(W.coinCode.ToLower)
+        metadata.IndexCollection(1) = New IndexValue(W.coinCode.ToLower())
         cache.SetMetadata(key, metadata, True)
     End Sub
+
+    Public Shared Async Function SetWalletBalanceV2(W As ReserveWallet, NewBalance As Decimal) As Task(Of Boolean)
+        Dim cache = CacheFactory.GetCache(CacheName)
+        Using cache.UseLock($"lockReserve-{W.reserveID}", 50, 5000)
+            Return Await SetWalletBalanceImp(W, NewBalance)
+        End Using
+    End Function
+
+    Private Shared Function SetWalletBalanceImp(W As ReserveWallet, NewBalance As Decimal) As Task(Of Boolean)
+        W.WalletBalance = NewBalance
+
+        CacheWallet(W)
+        Return Task.FromResult(True)
+    End Function
+
     Public Shared Async Function SetWalletBalance(W As ReserveWallet, NewBalance As Decimal) As Threading.Tasks.Task(Of Boolean)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 
@@ -159,6 +282,140 @@ Public Class ReservePoolMgr
 
         Return output
     End Function
+
+    'Public Shared Async Function GetReserveV2(customerID As Integer, poolId As Integer, coinCode As String, network As String, amount As Decimal, minAmount As Decimal, lockAmount As Boolean, parentTransactionID As Integer, destinationProfileID As Integer) As Task(Of List(Of ReserveAmount))
+    '    Dim cache = CacheFactory.GetCache(CacheName)
+    '    Using cache.UseLock($"lockReserve-{poolId}", 10, 1000)
+    '        Dim res = Await GetReserveV2Imp(customerID, poolId, coinCode, network, amount, minAmount, lockAmount, parentTransactionID, destinationProfileID)
+    '        Return res
+    '    End Using
+    'End Function
+
+
+    Public Shared Async Function GetReserveV2(customerID As Integer, poolId As Integer, coinCode As String, network As String, amount As Decimal, minAmount As Decimal, lockAmount As Boolean, parentTransactionID As Integer, destinationProfileID As Integer, Optional transferSpeed As eTransferSpeed = eTransferSpeed.Normal) As Task(Of List(Of ReserveAmount))
+        Dim collectedAmount As Decimal = 0
+
+        Dim pool = Await ReservePoolAsyncImp(poolId, coinCode, network).ConfigureAwait(False)
+
+        Dim consolidationWallet = GetPoolConsolidationWallet(pool, coinCode, network)
+
+        Dim cache = CacheFactory.GetCache(CacheName)
+        Using cache.UseLock($"lockReserve-{poolId}", 10, 1000)
+            Dim w = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()) _
+                .Where(Function(x) x.Balance >= amount) _
+                .OrderByDescending(Function(x) x.ID = consolidationWallet.ID) _
+                .ThenByDescending(Function(x) x.Balance) _
+                .FirstOrDefault()
+
+            If w IsNot Nothing Then
+                Dim a = New ReserveAmount With
+                {
+                    .Amount = amount,
+                    .Wallet = w
+                }
+
+                w.PendingBalance += amount
+                CacheWallet(w)
+                Dim res = Await SaveReserveLock(customerID, parentTransactionID, New List(Of ReserveAmount) From {a})
+                Return res
+            End If
+        End Using
+
+        'we dont have enough reserves. let's check default wallet (USDC@ETH)
+        'Await CreateReserveConversionTask(pool, coinCode, network, amount, minAmount, parentTransactionID, destinationProfileID)
+        If transferSpeed = eTransferSpeed.Immediate Then
+            ForceRunReserveHandler(poolId, coinCode, network, amount)
+        End If
+        Throw New ReserveNotReadyException()
+
+    End Function
+
+    Public Shared Async Function GetDefaultReserveWallet(poolId As Integer) As Task(Of ReserveWallet)
+        'do not pass pool here. it may contain incomplete wallets data
+        Dim pool = Await ReservePoolAsync(poolId, "USDC", "ETH")
+        Dim mainUsdcWallet = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = "eth" AndAlso x.network.ToLower() = "eth") _
+           .OrderByDescending(Function(x) x.ID) _
+           .FirstOrDefault()
+        Return mainUsdcWallet
+    End Function
+
+    Public Shared Function GetPoolConsolidationWallet(pool As ReservePool, coinCode As String, network As String) As ReserveWallet
+        Dim consolidationWallet = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()) _
+            .OrderByDescending(Function(x) x.ID) _
+            .FirstOrDefault()
+        Return consolidationWallet
+    End Function
+
+    Public Shared Function ForceRunReserveHandler(poolId As Integer, coinCode As String, network As String, amountCoin As Decimal) As Boolean
+        Dim cache = CacheFactory.GetCache(CacheName)
+        Dim key = $"Pool_Conversion_Request-{poolId}-{coinCode}-{network}"
+
+        If cache.Contains(key) Then Return False
+
+        Dim rca = New ReserveConversionAmount With
+        {
+            .CoinCode = coinCode,
+            .Network = network,
+            .AmountCoin = 0,
+            .PoolId = poolId
+        }
+        cache.Insert(key, rca, New CreatePolicy(10, True), True, False)
+
+        Dim metadata = New ObjectMetadata()
+        metadata.IndexCollection(0) = New IndexValue("Pool_Conversion_Request")
+        cache.SetMetadata(key, metadata, True)
+        Return True
+    End Function
+
+    Private Shared Async Function CreateReserveConversionTask(pool As ReservePool, coinCode As String, network As String, amount As Decimal, minAmount As Decimal, parentTransactionID As Integer, destinationProfileID As Integer) As Task
+        Dim cache = CacheFactory.GetCache(CacheName)
+
+        Dim mainUsdcWallet = Await GetDefaultReserveWallet(pool.ID)
+
+        If mainUsdcWallet Is Nothing Then
+            Throw New ApplicationException($"Main USDC wallet not found for PoolId {pool.ID}")
+        End If
+
+        Using cache.UseLock($"lockReserve-{pool.ID}", 10, 1000)
+            Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync(coinCode, "USD", amount) * 1.2
+            Dim walletBalanceUsd = Await CoinRates.GetAmountFromCoinAsync(mainUsdcWallet.coinCode, "USD", mainUsdcWallet.Balance)
+            If walletBalanceUsd < amountFiat Then
+                SessionBasket.CurrentTheme("").SendAdminAlert("Reserves depleted", $"Not enough reserves in Main USDC wallet. BalanceUSD: {walletBalanceUsd}, Required: {amountFiat}")
+
+                Throw New ApplicationException($"Not enough funds in main USDC wallet. BalanceUSD: {walletBalanceUsd}, Required: {amountFiat}")
+            End If
+
+            Dim amountSrcCoin = Await CoinRates.GetAmountFromFiatAsync(mainUsdcWallet.coinCode, "USD", amountFiat)
+
+            If Not ForceRunReserveHandler(pool.ID, coinCode, network, amount * 1.2) Then Return
+
+            mainUsdcWallet.PendingBalance += amountSrcCoin
+            CacheWallet(mainUsdcWallet)
+        End Using
+    End Function
+
+    Public Shared Function GetReserveConversionTasks() As List(Of ReserveConversionAmount)
+        Dim res = New List(Of ReserveConversionAmount)()
+
+        Dim cache = CacheFactory.GetCache(CacheName)
+        Dim qs = New FilterCollection()
+        qs(0) = New IndexValue("Pool_Conversion_Request")
+        qs.MatchOptions = MatchOptions.MatchAll
+
+        Dim pendingConvRequest = cache.Query(qs)
+        For Each key As CachedObjectId In pendingConvRequest
+            Dim pca = CType(key.Value, ReserveConversionAmount)
+            res.Add(pca)
+        Next
+        Return res
+    End Function
+
+    Public Shared Sub RemoveReserveConversionTask(rt As ReserveConversionAmount)
+        Dim key = $"Pool_Conversion_Request-{rt.PoolId}-{rt.CoinCode}-{rt.Network}"
+        Dim cache = CacheFactory.GetCache(CacheName)
+        cache.Remove(key)
+    End Sub
+
 
     Private Shared Async Function CollectFunds(CoinCode As String, Amount As Decimal, LockAmount As Boolean, pool As ReservePool, Optional StackLevel As Integer = 1) As Threading.Tasks.Task(Of List(Of ReserveAmount))
         Dim output As New List(Of ReserveAmount)
@@ -348,7 +605,7 @@ Public Class ReservePoolMgr
                                 Amounts).GetAwaiter.GetResult
     End Function
 
-    <Obsolete("no more reserves", False)>
+    '<Obsolete("no more reserves", False)>
     Public Shared Async Function SaveReserveLock(CustomerID As Integer, ParentTransactionID As Integer, Amounts As List(Of ReserveAmount)) As Threading.Tasks.Task(Of List(Of ReserveAmount))
         For Each A As ReserveAmount In Amounts
             Dim rt As New ReserveTransaction
@@ -393,4 +650,23 @@ Public Class ReservePoolMgr
         End Set
     End Property
 
+    Public Shared Async Function RefreshWalletBalance(w As ReserveWallet, coin As CryptoCoin) As Task
+        If coin Is Nothing Then Return
+
+        Dim newBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(w.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+
+        Await SaveWalletBalance(w, newBalance)
+    End Function
+
+    Public Shared Async Function SaveWalletBalance(w As ReserveWallet, newBalance As Decimal) As Task
+        If newBalance <> w.WalletBalance Then
+            Await ReservePoolMgr.SetWalletBalanceV2(w, newBalance).ConfigureAwait(False)
+        End If
+
+        Dim pl = ParametersList.Create("id", w.ID) _
+                .Add("balance", w.WalletBalance) _
+                .Add("balanceLastcheck", DateTime.Now)
+
+        Await DB.ExecuteNonQueryAsync(CN, "spSaveCustomerReserveWallet", pl.ToArray()).ConfigureAwait(False)
+    End Function
 End Class

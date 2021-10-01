@@ -23,7 +23,7 @@ Public Class Crypto
 
     Protected Shared Function ResolveChainAccessor(coin As CryptoCoin) As IBlockchainAccess
         Dim accessor As IBlockchainAccess = Nothing
-        If String.IsNullOrEmpty(coin.Network) Then Return Nothing
+        If String.IsNullOrEmpty(coin?.Network) Then Return Nothing
         blockchainAccessors.TryGetValue(coin.Network.ToUpper(), accessor)
         Return accessor
     End Function
