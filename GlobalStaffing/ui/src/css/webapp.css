@@ -1165,10 +1165,10 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 /* recipients */
 .recSearchWrp { padding: 0 20px 20px 20px; position: relative; }
 .recSearchWrp.partofTblStyl { background: #fbfbfb; padding: 20px 20px; border-bottom: 1px solid #e6e6e6; border-top: 1px solid #e6e6e6; }
-.recSearchWrp > span { margin-left:11px; position: absolute; top: 12px; width: 16px; height: 16px; display: block; }
+.recSearchWrp > span { margin-left:11px; position: absolute; top: 11px; width: 16px; height: 16px; display: block; }
 .recSearchWrp.small-text > span { top:10px; }
 .recSearchWrp.partofTblStyl > span { top: 31px; }
-.recSearchWrp > span svg { width: 16px; height: 16px; fill: #b9b9b9; position: relative; margin-top: -10px; }
+.recSearchWrp > span svg { width: 16px; height: 16px; fill: #b9b9b9; position: relative; display: block; }
 .recSearchWrp > input { padding-left: 35px; }
 
 /* SWITCH TABS */

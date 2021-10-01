@@ -2,7 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
 	import {FormatString} from '../../services/utilities/format';
-	import {Button,Context} from './../../services/elements'
+	import {Button,Context, Table} from './../../services/elements'
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 	import Invoice from './Invoice.svelte';
 
@@ -52,38 +52,36 @@
 	{#if !editInvoice}
 		<Button text="New Invoice" kind="primary" size="lg" className="fr cb mb-3" onClick={()=>loadInvoice()} />
 		{#if invoicesListData != null && invoicesListData.invoices != undefined && invoicesListData.invoices.length > 0}
-			<div class="grid_regular borderRadius shadow-normal">
-				<table id="invoiceList" class="cell-valignMiddle">
-					<thead>
-						<tr>
-							<th>Date</th>
-							<th>ID</th>
-							<th>Client</th>
-							<th>Amount</th>
-							<th>Status</th>
-							<th></th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each invoicesListData["invoices"] as invoice}
-						<tr>
-							<td>{FormatString.Date(invoice["invoiceDate"])}</td>
-							<td>{invoice["id"]}</td>
-							<td>{invoice["recipient"]["company"]}</td>
-							<td>{FormatString.Currency(invoice["totalValue"])}</td>
-							<td>Status...</td>
-							<td class="action">
-								<Context
-									items={[
-										{text:"Edit", onClick: ()=>loadInvoice(invoice["id"])},
-										{text:"Delete", onClick:()=>deleteInvoice(invoice["id"])}
-									]}/>
-							</td>
-						</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
+			<Table id="invoiceList" search>
+				<thead>
+					<tr>
+						<th>Date</th>
+						<th>ID</th>
+						<th>Client</th>
+						<th>Amount</th>
+						<th>Status</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each invoicesListData["invoices"] as invoice}
+					<tr>
+						<td>{FormatString.Date(invoice["invoiceDate"])}</td>
+						<td>{invoice["id"]}</td>
+						<td>{invoice["recipient"]["company"]}</td>
+						<td>{FormatString.Currency(invoice["totalValue"])}</td>
+						<td>Status...</td>
+						<td class="action">
+							<Context
+								items={[
+									{text:"Edit", onClick: ()=>loadInvoice(invoice["id"])},
+									{text:"Delete", onClick:()=>deleteInvoice(invoice["id"])}
+								]}/>
+						</td>
+					</tr>
+					{/each}
+				</tbody>
+			</Table>
 		{:else}
 			<svelte:component this={missingData} title="No Invoices" text="Add your first invoice." buttonText="New Invoice" onClick={()=>loadInvoice()}/>
 		{/if}

@@ -4,13 +4,13 @@
     Developer: Kawsar Ahmed
     Example of use:
         <Table search={true} id="accountsTable" >
-          <thead slot="thead">
+          <thead>
             <tr>
               <th>Name</th>
             </tr>
           </thead>
 			
-          <tbody slot="tbody">
+          <tbody>
             {#each sample_data as item}
               <tr class="gridRow">
                 <td>{item.name}</td>
@@ -85,9 +85,9 @@
       <span>
         {#if isSearching} 
           <!-- this animated icon need to change -->
-          <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-20" />
+          <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
         {:else}
-          <SvgIcon icon="search-find" fill="grey" className="svg-20" />
+          <SvgIcon icon="search-find" fill="grey" className="svg-16" />
         {/if}
       </span>
       <input type="text" id="recSearchA" class="recSearch form-control" bind:value={searchString} on:keyup="{searchTable}" on:paste="{searchTable}" placeholder="Search..." autocomplete="off">
@@ -95,8 +95,6 @@
   {/if}
 
   <table {id} class="cell-valignMiddle {tableIsTiny} {className}">
-    <slot name="thead"></slot>
-
-    <slot name="tbody"> </slot>
+    <slot/>
   </table>
 </div>
