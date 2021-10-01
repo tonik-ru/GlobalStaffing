@@ -3,15 +3,14 @@
     <style>
     .loader-svg{
         position: absolute;
-        left: 0; right: 0; top: 0; bottom: 0;
         fill: none;
-        stroke-width: 5px;
+        stroke-width: 4px;
         stroke-linecap: round;
-        stroke: rgb(64, 0, 148);
+        stroke: rgb(79 77 82);
     }
     .loader-svg.bg{
-        stroke-width: 8px;
-        stroke: rgb(207, 205, 245);
+        stroke-width: 5px;
+        stroke: rgb(179 179 189);
     }
 
     .animate{
