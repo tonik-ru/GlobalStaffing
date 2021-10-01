@@ -512,6 +512,7 @@
     <Content Include="ContentTheme\Archive\wattum\terms.htm" />
     <Content Include="ContentTheme\Archive\wattum\webapp-theme.css" />
     <Content Include="ContentTheme\Archive\wattum\webapp_low-theme.css" />
+    <Content Include="ui\src\config\endpoint.js" />
     <Content Include="ui\src\content\icons\add-plus.svg" />
     <Content Include="ui\src\content\icons\amazon.svg" />
     <Content Include="ui\src\content\icons\android-time.svg" />

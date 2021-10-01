@@ -1,5 +1,5 @@
 import fetch from './utilities/fetch'
-
+import baseUrl from '../config/endpoint'
 // class Init {
 // }
 
@@ -14,11 +14,11 @@ import fetch from './utilities/fetch'
 
 
 export async function Load() {
-    const response = await fetch.POST("/api/Site/usersTransactionApprovalRules", {})
+    const response = await fetch.POST(baseUrl + "/usersTransactionApprovalRules", {})
     return await response.json()
 }
 
 export async function Save(ser) {
-  const response = await fetch.POST("/api/Site/usersSaveCustomerApprovalRule", ser)
-  return await response.json()
+    const response = await fetch.POST(baseUrl + "/usersSaveCustomerApprovalRule", ser)
+    return await response.json()
 }
