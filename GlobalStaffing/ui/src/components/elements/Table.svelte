@@ -25,6 +25,7 @@
   export let isTiny : boolean = false;
   export let search : boolean = false;
   export let id : string = '';
+  export let className : string = '';
 
   let searchString = '';
   let isSearching = false;
@@ -93,7 +94,7 @@
     </div>
   {/if}
 
-  <table {id} class="cell-valignMiddle {tableIsTiny}">
+  <table {id} class="cell-valignMiddle {tableIsTiny} {className}">
     <slot name="thead"></slot>
 
     <slot name="tbody"> </slot>
