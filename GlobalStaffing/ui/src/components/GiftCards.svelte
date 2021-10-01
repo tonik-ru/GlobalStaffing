@@ -13,7 +13,7 @@
 		console.log((estimate.usage / estimate.quota * 100).toFixed(2))
 	});
 
-	fetch.POST("https://www.globaltest.com/api/Site/getDictionary", {type:1, action:"test"})
+	fetch.POST("getDictionary", {type:1, action:"test"})
 
 </script>
 

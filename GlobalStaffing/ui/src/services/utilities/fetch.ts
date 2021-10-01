@@ -1,13 +1,15 @@
 import fullPageLoader from '../../components/loaders/FullpageLoader'
 
 class Fetch {
-    handleURL(url='') {
-        url = url.startsWith("/api/Site/") ? url : "/api/Site/" + url;
+    handleURL(actionName = '') {
+        actionName =
+            actionName.startsWith("/api/Site/") ? actionName :
+                "/api/Site/" + (actionName.startsWith("/") ? actionName.split("/")[1] : actionName);
 
-        if (window.location.origin.toLocaleLowerCase().indexOf("localhost:5555") > -1 && url.indexOf("globaltest") == -1) {
-            url = "https://www.globaltest.com" + url;
+        if (window.location.origin.toLocaleLowerCase().indexOf("localhost:5555") > -1 && actionName.indexOf("globaltest") == -1) {
+            actionName = "https://www.globaltest.com" + actionName;
         }
-        return url;
+        return actionName;
     }
 
     static _config(config : RequestInit ={}){
@@ -26,15 +28,15 @@ class Fetch {
         return  final;
     }
 
-    public POST (url='', data = null, stringify = false) {
+    public POST (actionName='', data = null, stringify = false) {
         // example of url: /api/Site/usersTransactionApprovalRules
-        url = this.handleURL(url);
+        actionName = this.handleURL(actionName);
         if (stringify) data = JSON.stringify(data);
-        return runFetch(fetch(url,Fetch._config({headers:{'X-Requested-With': 'XMLHttpRequest','Content-Type': 'application/x-www-form-urlencoded'},body:mapData(data)})));
+        return runFetch(fetch(actionName,Fetch._config({headers:{'X-Requested-With': 'XMLHttpRequest','Content-Type': 'application/x-www-form-urlencoded'},body:mapData(data)})));
     }
 
-    public SAVEJSON(url='', data = null, initialObject=null) {
-        url = this.handleURL(url);
+    public SAVEJSON(actionName='', data = null, initialObject=null) {
+        actionName = this.handleURL(actionName);
         if (Array.isArray(data) && data.length == 2) {
             initialObject = data[1]; // sometimes data is sent as one array (example on Button postJson prop), take first object in array as data and second as initialdata
             data = data[0]
@@ -43,18 +45,18 @@ class Fetch {
             data = compareObjects(initialObject,data);
         }
         data = JSON.stringify(data);
-        return runFetch(fetch(url,Fetch._config({body:data})));
+        return runFetch(fetch(actionName,Fetch._config({body:data})));
     }
 
-    public POSTJSON (url='', data = null, stringify = true) {
-        url = this.handleURL(url);
+    public POSTJSON (actionName='', data = null, stringify = true) {
+        actionName = this.handleURL(actionName);
         if (stringify) data = JSON.stringify(data);
-        return runFetch(fetch(url,Fetch._config({body:data})));
+        return runFetch(fetch(actionName,Fetch._config({body:data})));
     }
 
-    public GET (url='') {
-        url = this.handleURL(url);
-        return fetch(url,Fetch._config({method:"GET"}));
+    public GET (actionName='') {
+        actionName = this.handleURL(actionName);
+        return fetch(actionName,Fetch._config({method:"GET"}));
     }
 }
 

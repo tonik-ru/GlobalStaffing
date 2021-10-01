@@ -28,7 +28,7 @@
 	let passData;
 	
 	async function loadNewInvoice() {
-		const response = await fetch.POST("/api/Site/transactionsGetInvoices", {id:invoiceId,details:1})
+		const response = await fetch.POST("transactionsGetInvoices", {id:invoiceId,details:1})
 		workingData = await response.json();  
 		initialData = JSON.parse(JSON.stringify(workingData));
 		console.log(workingData);
@@ -36,14 +36,6 @@
 	}
 
 	loadNewInvoice();
-
-	async function saveData() {
-		//compareObjects(initialData, workingData);
-		//const response = await fetch.POSTJSON("/api/Site/transactionsSaveInvoiceV2",workingData["invoices"][0]);
-		// const save = await fetch.SAVEJSON("/api/Site/transactionsSaveInvoiceV2",workingData["invoices"][0],initialData["invoices"][0]);
-		// let resp = await save;
-		// let respBody = resp.json();
-	}
 	
 	let itemsTotal : any = FormatString.Currency(0);
 	const calcTotalAll = () => {
@@ -69,19 +61,20 @@
 		}
 	}
 
-	const addNewRecipient = () => {
+	const addNewRecipient = (id=null) => {
 		import('./NewCustomerModal.svelte').then(component => {
 			modalComponent = component.default;
 			modalOpen = true;
+			if (id) passData=id;
 		});
 	}
 	
 	const searchPublichCompanies = async (companyName, zip) => {
-		let customer = await fetch.POSTJSON('/api/Site/recipientCustomerSearch', {Phrase:companyName, PostalCode:zip});
+		let customer = await fetch.POSTJSON('recipientCustomerSearch', {Phrase:companyName, PostalCode:zip});
 		let cJson = await customer.json();
 		if (customer.ok) {
 			if (cJson.data.length > 0) {
-				let getRec = await fetch.POST("/api/Site/recipientsGet", {id:recipient.id, details:1});
+				let getRec = await fetch.POST("recipientsGet", {id:recipient.id, details:1});
 				let detailedRecipient = await getRec.json();
 				import('./SelectCustomerModal.svelte').then(component => {
 					modalComponent = component.default;
@@ -107,15 +100,19 @@
 				<div class="d-flex align-items-end mb-3 gap-1">
 					<Dropdown items={workingData["recipient"]} required placeholder="Client" label="Client" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> recipientSelect()} />
 					<div class="df gap-1">
-						<Button kind="default" size="lg" text="Edit"/>
+						{#if recipient != null}
+						<Button kind="default" size="lg" text="Edit" onClick={()=>addNewRecipient(recipient.id)}/>
 						<Button kind="default" size="lg" text="Add" onClick={()=>addNewRecipient()} />
+						{/if}
 					</div>
 				</div>
 				{#if recipient != null}
 					<span class="form-label">Client Information</span>
 					<div>{recipient.company}</div>
 					<div>{recipient.address1}</div>
-					<div>{recipient.state}, {recipient.zip}, {recipient.country}</div>
+					{#if recipient.state}
+						<div>{recipient.state}, {recipient.zip}, {recipient.country}</div>
+					{/if}
 					<div>{recipient.email}</div>
 				{/if}
 			</div>
@@ -204,10 +201,9 @@
 
 		<div class="d-flex gap-2">
 			<Button
-				onClick={saveData}
 				size="lg"
 				text="Save Invoice"
-				postURL={"/api/Site/transactionsSaveInvoiceV2"}
+				postURL={"transactionsSaveInvoiceV2"}
 				postJSON={[workingData["invoices"][0],initialData["invoices"][0]]}
 				successMessage="Invoice saved successfully."
 				on:submit={()=> {active=false; passAction="reload"}}

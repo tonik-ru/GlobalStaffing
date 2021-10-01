@@ -17,7 +17,7 @@
 
 	let invoicesListData = null;
 	async function loadAllInvoices() {
-		const response = await fetch.POST("/api/Site/transactionsGetInvoices", {id:0});
+		const response = await fetch.POST("transactionsGetInvoices", {id:0});
 		if (response.ok) {
 			invoicesListData = await response.json();
 			
@@ -39,7 +39,7 @@
 	}
 
 	const deleteInvoice = async (id) => {
-		const save = await fetch.SAVEJSON("/api/Site/transactionsSaveInvoiceV2", {id:id, status:4});
+		const save = await fetch.SAVEJSON("transactionsSaveInvoiceV2", {id:id, status:4});
 		loadAllInvoices();
 	}
 

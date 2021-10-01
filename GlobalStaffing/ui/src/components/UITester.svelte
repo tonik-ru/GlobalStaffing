@@ -6,7 +6,7 @@
     import jsonViewer from '../services/utilities/jsonViewer'
 
     let APIType="POST"
-    let APIUrl = "/api/Site/usersTransactionApprovalRules";
+    let APIUrl = "usersTransactionApprovalRules";
     let APIParameters = "id=1&something=2";
     let APIres = Promise.resolve(null);
     let prettyPrint = true;
@@ -30,7 +30,7 @@
                 APIres = res.json();
             });
         } else {
-            fetch.GET(APIUrl,APIParameters).then(res=> {
+            fetch.GET(APIUrl).then(res=> {
                 APIres = res.json();
                 
             });

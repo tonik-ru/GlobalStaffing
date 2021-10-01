@@ -7,7 +7,7 @@ class TranslationService {
         let dictLabel = typeof window["dictLabel"] != "undefined" && window["dictLabel"] != "" ? window["dictLabel"] : "";
         if (dictLabel == "" || localStorage.getItem("dictLabel") == null) {
             if (pull) {
-                fetch.POST("/api/Site/getDictionary", {})
+                fetch.POST("getDictionary", {})
                 .then(response => response.json())
                 .then(json => {
                     window["dictLabel"] = json["1"];
@@ -30,7 +30,7 @@ class TranslationService {
         }
     }
     async resolveTranslation(type) {
-        let getDict = await fetch.POST("/api/Site/getDictionary", {type:type});
+        let getDict = await fetch.POST("getDictionary", {type:type});
         let getDictResp = await getDict.json();
         return getDictResp;
     }

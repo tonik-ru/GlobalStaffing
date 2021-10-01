@@ -65,7 +65,7 @@
 	let getDataRes = null;
 	async function appDataLoad() {
 		if ($getData == null) {
-			const response = await fetch.POST("/api/Site/usersTransactionApprovalRules", {})
+			const response = await fetch.POST("usersTransactionApprovalRules", {})
 			$getData = await response.json();  
 			getDataRes = $getData;
 		}
@@ -144,7 +144,7 @@
 			</div>
 			<Button
 				text="Save Rule"
-				postURL="/api/Site/usersSaveCustomerApprovalRule"
+				postURL="usersSaveCustomerApprovalRule"
 				postForm='appRuleCont_i'
 				successMessage="Approval rule created successfully."
 				on:submit={()=>{NewRule = false;$getData=null;appRules = appDataLoad();}}

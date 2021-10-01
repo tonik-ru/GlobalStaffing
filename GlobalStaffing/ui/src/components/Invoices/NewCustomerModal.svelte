@@ -13,7 +13,7 @@
     let data;
     let recipient;
     async function newRecipient() {
-		const response = await fetch.POST("/api/Site/recipientsGet", {id:-1, details:1})
+		const response = await fetch.POST("recipientsGet", {id:-1, details:1})
 		data = await response.json();
         recipient = data.recipients ? data.recipients[0] : undefined;
         console.log(data);
