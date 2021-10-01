@@ -84,9 +84,9 @@
       <span>
         {#if isSearching} 
           <!-- this animated icon need to change -->
-          <SvgIcon icon="animated-fixed-loader" fill="grey" style="height: 20px; width: 20px;" />
+          <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-20" />
         {:else}
-          <SvgIcon icon="search-find" fill="grey" style="height: 20px; width: 20px;" />
+          <SvgIcon icon="search-find" fill="grey" className="svg-20" />
         {/if}
       </span>
       <input type="text" id="recSearchA" class="recSearch form-control" bind:value={searchString} on:keyup="{searchTable}" on:paste="{searchTable}" placeholder="Search..." autocomplete="off">
