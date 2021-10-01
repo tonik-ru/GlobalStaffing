@@ -281,6 +281,15 @@
                 import ('smooth-scrollbar').then(module=> {
                     module.default.attachStyle();
                     scrollBar = new module.default(node, {alwaysShowTracks:true});
+                    if (items.length > 8) {
+                        if (selectedValue != "" && selectedValue != null && selectedValue != "0" ) {
+                            let scrollC = ref.querySelector(".scroll-content");
+                            let activeItem = scrollC.querySelector(".active");
+                            if (activeItem) {
+                                scrollBar.scrollTo(0, activeItem.offsetTop, 0)
+                            }
+                        }
+                    }
                 });
             }
         }

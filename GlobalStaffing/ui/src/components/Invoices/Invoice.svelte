@@ -65,7 +65,11 @@
 		import('./NewCustomerModal.svelte').then(component => {
 			modalComponent = component.default;
 			modalOpen = true;
-			if (id) passData=id;
+			if (id) {
+				passData=id;
+			} else {
+				passData = "";
+			}
 		});
 	}
 	
@@ -101,9 +105,9 @@
 					<Dropdown items={workingData["recipient"]} required placeholder="Client" label="Client" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> recipientSelect()} />
 					<div class="df gap-1">
 						{#if recipient != null}
-						<Button kind="default" size="lg" text="Edit" onClick={()=>addNewRecipient(recipient.id)}/>
-						<Button kind="default" size="lg" text="Add" onClick={()=>addNewRecipient()} />
+							<Button kind="default" size="lg" text="Edit" onClick={()=>addNewRecipient(recipient.id)}/>
 						{/if}
+						<Button kind="default" size="lg" text="Add" onClick={()=>addNewRecipient()} />
 					</div>
 				</div>
 				{#if recipient != null}
@@ -211,6 +215,7 @@
 			<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" onClick={()=>active=false} />
 		</div>
 
+		{#if modalOpen}
 		<svelte:component
 			this={modalComponent}
 			bind:open={modalOpen}
@@ -218,6 +223,7 @@
 			bind:passAction={passAction}
 			on:newRecipient={()=>addNewRecipient()}
 		/>
+		{/if}
 	{:else}
 		<InvoiceLoader/>
 	{/if}
