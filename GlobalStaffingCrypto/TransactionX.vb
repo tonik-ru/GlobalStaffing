@@ -24,7 +24,7 @@ Public Class TransactionX
     Public Property gasLimit As BigInteger
     Public Property gasPrice As BigInteger
     Public Property nonce As Long
-    Public Property internal As IEnumerable(Of Object)
+    Public Property internal As List(Of Internal)
     Public Property AbiType As AbiFunc = New AbiFunc()
 End Class
 
@@ -38,4 +38,31 @@ Public Class AbiFuncParam
     Public Property Name As String = ""
     Public Property Value As String = ""
     Public Property Type As String = ""
+End Class
+
+Public Class Internal
+    Public Property action As Action
+    Public Property blockHash As String
+    Public Property blockNumber As Integer
+    Public Property result As Result
+    Public Property subtraces As Integer
+    Public Property traceAddress As List(Of Integer)
+    Public Property transactionHash As String
+    Public Property transactionPosition As Integer
+    Public Property type As String
+    Public Property abiType As AbiFunc
+End Class
+
+Public Class Action
+    Public Property callType As String
+    Public Property from As String
+    Public Property gas As String
+    Public Property input As String
+    Public Property [to] As String
+    Public Property value As String
+End Class
+
+Public Class Result
+    Public Property gasUsed As String
+    Public Property output As String
 End Class
