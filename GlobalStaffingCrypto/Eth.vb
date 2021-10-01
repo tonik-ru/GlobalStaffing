@@ -711,6 +711,19 @@ Public Class EthBase
 
     Protected Shared NodeTransactionLogSync As New SemaphoreSlim(1, 1)
 
+    Private Function GetAbiObjectForContract(t As TransactionX, contractAddress As String) As AbiFunc
+        If Not String.IsNullOrEmpty(t.AbiType?.Name) Then
+            Return t.AbiType
+        End If
+
+        If t.internal Is Nothing Then
+            Return t.AbiType
+        End If
+
+        Dim res = t.internal.Where(Function(x) String.Compare(x.action?.to, contractAddress, True) = 0).FirstOrDefault()?.abiType
+        Return If(res, t.AbiType)
+    End Function
+
     Private Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), startblock As BigInteger, coin As CryptoCoin, web3 As Web3, endBlock As BigInteger, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         Dim addresses = AddressList.Select(Function(x) Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(x).EnsureHexPrefix)
@@ -750,6 +763,8 @@ Public Class EthBase
 
         Dim list As New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         For Each T In trList
+
+            T.AbiType = GetAbiObjectForContract(T, coinContractAddress)
             If T.AbiType?.Name = "approve" Then
                 Continue For
             End If
