@@ -257,7 +257,7 @@
     
                 setTimeout(() => {
     
-                    if ( required != undefined && (selectedValue == "" ||selectedValue == null || selectedValue == "-1" || selectedValue == "0")) {
+                    if ( required != undefined && (selectedValue == "" ||selectedValue == null || selectedValue == "-1")) {
                         if (forceDefault.length > 0) {
                             let hasValueof0 = forceDefault[0][itemValueKey] == "0" && selectedValue == "0" ? false : true;
                             error = hasValueof0;
@@ -282,7 +282,7 @@
                     module.default.attachStyle();
                     scrollBar = new module.default(node, {alwaysShowTracks:true});
                     if (items.length > 8) {
-                        if (selectedValue != "" && selectedValue != null && selectedValue != "0" ) {
+                        if (selectedValue != "" && selectedValue != null ) {
                             let scrollC = ref.querySelector(".scroll-content");
                             let activeItem = scrollC.querySelector(".active");
                             if (activeItem) {

@@ -168,7 +168,7 @@
                         on:submit={submit}
                     />
                     {#if !singleAction}
-                    <Button kind="default wire black" text="Cancel" onClick="{close}"/>
+                    <Button kind="default" text="Cancel" onClick="{close}"/>
                     {/if}
                 </div>
             </div>
