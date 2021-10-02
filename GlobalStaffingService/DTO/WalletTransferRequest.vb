@@ -7,5 +7,6 @@
         Public Property CoinAmount As Decimal
         Public Property Network As String
         Public Property ConsolidationRuleId As Integer
+        Public Property SendFullAmount As Boolean
     End Class
 End Namespace

@@ -154,7 +154,8 @@ Public Class ReserveHandler
                     .ConsolidationRuleId = rcr.Id,
                     .CoinAmount = w.Balance,
                     .FromWallet = w,
-                    .ToWallet = consolidationWallet
+                    .ToWallet = consolidationWallet,
+                    .SendFullAmount = True
                 })
             Next
         Next
@@ -292,7 +293,8 @@ Public Class ReserveHandler
                     .PoolId = p.ID,
                     .ReserveRuleId = r.Id,
                     .ConsolidationRuleId = rcr.Id,
-                    .ToWallet = masterWallet
+                    .ToWallet = masterWallet,
+                    .SendFullAmount = amountCoin = w.Balance
                 })
                 pendingFromWallets.Add(w.address)
             Next
@@ -331,6 +333,7 @@ Public Class ReserveHandler
         Dim reader = New AppSettingsReader()
         Dim customerId = CInt(reader.GetValue("ConsolidationCustomerId", GetType(Integer)))
         Dim dstProfileId = CInt(reader.GetValue("ConsolidationDestinationProfileID", GetType(Integer)))
+        Dim fromAmount = If(tr.SendFullAmount, -100, tr.CoinAmount)
 
         Dim pl1 = ParametersList.Create("id", 0) _
             .Add("customerID", customerId) _
@@ -342,7 +345,7 @@ Public Class ReserveHandler
             .Add("toCoinCode", tr.ToWallet.coinCode) _
             .Add("network", tr.Network) _
             .Add("transactionSpeeed", eTransferSpeed.Fast) _
-            .Add("fromAmount", tr.CoinAmount) _
+            .Add("fromAmount", fromAmount) _
             .Add("fromAmountFixed", True) _
             .Add("createBy", DBNull.Value) _
             .Add("confirmStatus", eTransactionStatus.Pending) _
