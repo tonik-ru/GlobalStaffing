@@ -32,6 +32,17 @@
 		let s = await response.json();
         states = s.data;
     }
+
+    const saveRecipient = async () => {
+        await fetch.SAVEJSON('recipientSave', recipient).then(res=>{
+            if (res.ok) {
+                open = false;
+            } else {
+                alert("Error saving customer");
+            }
+        });
+        
+    }
     
     let activeComponent = "Contact";
     
@@ -39,7 +50,7 @@
 
 
 {#if open && recipient != undefined}
-<svelte:component bind:open={open} this={Modal} kind="form" width="900" title={title} text={text} on:close={()=> dispatch("close")}>
+<svelte:component bind:open={open} this={Modal} kind="form" width="900" title={title} text={text} on:close={()=> dispatch("close")} on:submit={()=>saveRecipient()}>
     <Tabs 
         full
         className="mb-4"
