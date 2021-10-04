@@ -532,6 +532,7 @@
     <Content Include="ui\src\content\icons\checkmark-round.svg" />
     <Content Include="ui\src\content\icons\circle-thin.svg" />
     <Content Include="ui\src\content\icons\circle.svg" />
+    <Content Include="ui\src\content\icons\clipboard.svg" />
     <Content Include="ui\src\content\icons\clone.svg" />
     <Content Include="ui\src\content\icons\commenting-o.svg" />
     <Content Include="ui\src\content\icons\credit-card.svg" />
