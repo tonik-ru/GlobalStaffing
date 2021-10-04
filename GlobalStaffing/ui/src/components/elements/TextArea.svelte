@@ -12,7 +12,7 @@
 <script lang="ts">
 
     import { onDestroy } from 'svelte';
-
+    import { Label } from "../../services/elements";
 
     /* Element options */
     let randomN = Math.floor(Math.random() * 10000);
@@ -45,7 +45,7 @@
 
 <div class="bbTextArea{className != "" ? " " + className : ""}">
     {#if label != ""}
-    <span class="form-label">{label}</span>
+    <Label text={label}/>
     {/if}
     <!-- bind:this="{ref}" -->
     <textarea

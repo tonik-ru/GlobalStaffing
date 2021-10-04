@@ -26,7 +26,7 @@
     import {getContext} from 'svelte'
     import { onDestroy } from 'svelte';
     import { createEventDispatcher } from 'svelte';
-    import {device} from '../../services/utilities/general'
+    import {device,arraysEqual} from '../../services/utilities/general'
 
     const dispatch = createEventDispatcher();
 
@@ -98,6 +98,12 @@
         let process = true;
         if (currentValue != "" && currentValue == selectedValue) {
             process = false;
+        }
+
+        /* RESET Dropdown if prevItems exists and not match new items - means dropdown data was changed */
+        if (prevItems && prevItems.length > 0 && items && items.length > 0 && ((prevItems.length != items.length) || !arraysEqual(prevItems, items))) {
+            process = true;
+            selectedValue = "";
         }
 
         if (process) {

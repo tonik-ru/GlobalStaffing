@@ -15,6 +15,7 @@
     import { onDestroy, onMount } from 'svelte';
     import { StoreSettings } from "../../services/utilities/general";
     import { Regex } from "../../services/utilities/regex";
+    import { Label } from "../../services/elements";
 
 
     /* Element options */
@@ -102,7 +103,7 @@
 
 <div class="bbInput {className != "" ? " " + className : ""}">
     {#if label != ""}
-    <span class="form-label">{label}</span>
+    <Label text={label}/>
     {/if}
     <!-- bind:this="{ref}" -->
     <input

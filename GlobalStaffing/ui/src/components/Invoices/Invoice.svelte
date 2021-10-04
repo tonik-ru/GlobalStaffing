@@ -2,7 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
 	import {Unformat, FormatString} from '../../services/utilities/format';
-	import {Dropdown, Input, TextArea, Button, Toggle, SvgIcon, Context} from './../../services/elements'
+	import {Dropdown, Input, TextArea, Button, Toggle, SvgIcon, Context, Label} from './../../services/elements'
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 
 	export let active = false;
@@ -177,7 +177,7 @@
 	
 										<div class="w20 d-flex flex-column">
 											<span class="form-label db text-end">Item Total</span>
-											<div class="bg-grey h-100 p-3 b-r-t-r b-r-b-r">
+											<div class="bg-lightgrey h-100 p-3 b-r-t-r b-r-b-r">
 												<span class="t-6 float-end text-end">{calcItemTotal(item["qty"], item["price"])}</span>
 												{#if i > 0}
 												<Button className="cb float-end" text="Delete Item" kind="link" size="xs" onClick={()=> invoice["items"][i]["status"] = 4} />
@@ -189,7 +189,7 @@
 								</div>
 							{/if}
 						{/each}
-						<Button text="+" kind="primary" onClick={()=> {invoice["items"].push({id:-1, status:2, price:0, qty:1}); workingData = workingData } } />
+						<Button icon="plus" text="Add another item" size="md" kind="primary light" onClick={()=> {invoice["items"].push({id:-1, status:2, price:0, qty:1}); workingData = workingData } } />
 					{/each}
 				</div>
 			</div>
@@ -203,6 +203,32 @@
 			</div>
 		</div>
 
+		
+		<div class="invoicePM">
+			{#each workingData["invoices"][0]["paymentMethods"] as method,i}
+				{#if method["walletAddress"]}
+					{#if i == 0}
+						<div class="row">
+							<div class="col-12">
+								<Label text="Payment Addresses"/>
+							</div>
+						</div>
+					{/if}
+					<div class="row mb-2">
+						<div class="col-2">
+							<SvgIcon coinCode={method["coinCode"]} size="xs" />
+						</div>
+						<div class="col-9 justify-content-center align-self-center">
+							<span class="walletAddress t-6 fs80 nowrap">{method["walletAddress"]}</span>
+						</div>
+						<div class="col-1">
+							<Button icon="clipboard" size="sm" kind="default" />
+						</div>
+					</div>
+				{/if}
+			{/each}
+		</div>
+					
 		<div class="d-flex gap-2">
 			<Button
 				size="lg"
@@ -230,4 +256,6 @@
 
 </div>
 
-
+<style>
+	.invoicePM {max-width: 400px;}
+</style>

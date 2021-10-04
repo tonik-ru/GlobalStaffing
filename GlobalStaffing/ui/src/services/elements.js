@@ -12,5 +12,6 @@ import Modal from './../components/elements/Modal.svelte';
 import Table from './../components/elements/Table.svelte';
 import Tabs from './../components/elements/Tabs.svelte';
 import Ticket from './../components/elements/Ticket.svelte';
+import Label from './../components/elements/Label.svelte';
 
-export { Button, Input, Context, Dropdown, DropdownGroup, Modal, TextArea, Toggle, SvgIcon, Link, Table, Tabs, Ticket };
+export { Button, Input, Context, Dropdown, DropdownGroup, Modal, TextArea, Toggle, SvgIcon, Link, Table, Tabs, Ticket, Label };

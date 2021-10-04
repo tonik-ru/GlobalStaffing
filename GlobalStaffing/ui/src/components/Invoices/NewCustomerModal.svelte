@@ -25,6 +25,13 @@
 	}
 
     newRecipient();
+
+    let states = [];
+    const getStates = async (country) => {
+        const response = await fetch.POST("recipientStatesByCountry", {code:country})
+		let s = await response.json();
+        states = s.data;
+    }
     
     let activeComponent = "Contact";
     
@@ -65,7 +72,7 @@
             </div>
             <div class="col-6">
                 <div class="mb-3">
-                    <Dropdown required label="Country" bind:selectedValue={recipient.country} items={fullRecipient.countryList} itemsConstructor="text:Value,value:ID" />
+                    <Dropdown required label="Country" bind:selectedValue={recipient.country} placeholder="{_.GetLabel("Choose a country")}" items={fullRecipient.countryList} on:select={()=>getStates(recipient.country)} itemsConstructor="text:Value,value:ID" />
                 </div>
                 <div class="mb-3">
                     <Input bind:value={recipient.address1} required label="Address 1" />
@@ -77,7 +84,7 @@
                     <Input bind:value={recipient.city} required label="City" />
                 </div>
                 <div class="mb-3">
-                    <Dropdown required label="State" items={recipient.state} />
+                    <Dropdown required label="State" items={states} bind:selectedValue={recipient.state} itemsConstructor="text:Value,value:ID" />
                 </div>
                 <div class="mb-3">
                     <Input bind:value={recipient.zip} required label="Zip" />

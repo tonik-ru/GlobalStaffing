@@ -561,19 +561,19 @@
         function switchStep(id) {
             var step1 = document.querySelector(".payStep.step1");
             var step2 = document.querySelector(".payStep.step2");
-            var step1lnk = document.querySelector(".payStepLnk.step1");
-            var step2lnk = document.querySelector(".payStepLnk.step2");
+            //var step1lnk = document.querySelector(".payStepLnk.step1");
+            //var step2lnk = document.querySelector(".payStepLnk.step2");
 
             if (id != undefined && id != null && id != "") {
                 step1.classList.add("d-none");
                 step2.classList.remove("d-none");
-                step1lnk.classList.add("done");
-                step2lnk.classList.remove("disabled");
+                //step1lnk.classList.add("done");
+                //step2lnk.classList.remove("disabled");
             } else {
                 step1.classList.remove("d-none");
                 step2.classList.add("d-none");
-                step1lnk.classList.remove("done");
-                step2lnk.classList.add("disabled");
+                //step1lnk.classList.remove("done");
+                //step2lnk.classList.add("disabled");
             }
         }
 

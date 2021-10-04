@@ -136,17 +136,17 @@
 </script>
 
 <button
-    class="btn btn-{kind}{size!="" ? " btn-"+size : ""}{className != "" ? " " + className : ""}"
+    class="btn btn-{kind}{size!="" ? " btn-"+size : ""}{className != "" ? " " + className : ""}{text==""?" iconOnly":""}"
     on:click|preventDefault={onClick}
     on:click|preventDefault={postFunction}
     {...$$restProps}
     >
     {#if icon != "" && (iconAlign == 'left' || iconOnly != undefined)}
-    <SvgIcon {icon} {iconAlign} className="button-{size}" />
+    <SvgIcon {icon} {iconAlign} className="button-{size}{text==""?" iconOnly":""}" />
     {/if}
     {#if icon == "" || (icon != "" && iconOnly == undefined)}{text}{/if}
     {#if icon != "" && iconAlign == 'right'}
-        <SvgIcon {icon} {iconAlign} className="button-{size}"/>
+        <SvgIcon {icon} {iconAlign} className="button-{size}{text==""?" iconOnly":""}"/>
     {/if}
     </button>
 

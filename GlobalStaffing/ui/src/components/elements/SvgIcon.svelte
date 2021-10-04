@@ -1,6 +1,6 @@
 ﻿<!--
     BBA SvgIcon
-    Developer: Kawsar Ahmed
+    Developers: Kawsar Ahmed, Nejc Fleimisch Bezlaj
     Example of use:
         <Icon icon="close-white" size="md" fill="blue" />
 -->
@@ -13,53 +13,83 @@ export let icon : string = ''; // icon name from icons folder only.
 export let size : string = ''; // sizes are sm, md, lg
 export let iconAlign : string = '' // for parent component of SvgIcon, like Button
 export let className = "";
+export let coinCode : string = ""; // if coinCode exists icon will be replaced with crypto coin logo
+export let showCoinCode = true // will show coin code text next to icon
 
 //made compatible even if icon name passed with/wihtout .svg extension
-$: icon = icon.replace(/\.svg+$/g, "")
+$: icon = coinCode == "" ? icon.replace(/\.svg+$/g, "") : coinCode.replace(/\.svg+$/g, "").toLocaleLowerCase()
 $: size = size ? size : 'sm'
 
 //subfolder icons can be used by mentioning folder name like icon="crypto/btc"
-const _source = '/ui/src/content/icons/';
+let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons/crypto/';
+
 
 </script>
 
 <style>
 
+  .xs {
+    width: 22px;
+    min-width: 22px;
+    height: 22px;
+  }
+
   .sm {
     width: 32px;
+    min-width: 32px;
     height: 32px;
   }
 
   .md {
     width: 45px;
+    min-width: 45px;
     height: 45px;
   }
 
   .lg {
     width: 90px;
+    min-width: 90px;
     height: 90px;
   }
 
-  .button-xs {width:auto; max-width: 19px; height: 19px;}
-  .button-sm {width:auto; max-width: 15px; height: 15px;}
+  .button-xs {width:auto; max-width: 19px; height: 19px; min-width: 19px;}
+  .button-sm {width:auto; max-width: 15px; height: 15px; min-width: 15px;}
   .button-sm.left, .button-xs.left {margin-right: 6px;}
   .button-sm.right, .button-xs.right {margin-left: 6px;}
-  .button-md {width:auto; max-width: 19px; height: 19px;}
-  .button-lg {width:auto; max-width: 19px; height: 19px;}
+  .button-md {width:auto; max-width: 19px; height: 19px; min-width: 19px;}
+  .button-lg {width:auto; max-width: 19px; height: 19px; min-width: 19px;}
 
   .left {
     margin-right: 10px;
   }
-
+  .iconOnly.left {margin-right: 0;}
+  
   .right {
     margin-left: 10px;
   }
+  .iconOnly.right {margin-left: 0;}
+
 
 </style>
 
-<svg
-  data-src="{_source}{icon}.svg"
-  fill="currentColor"
-  class="{iconAlign} {size} {className}"
-  {...$$restProps}
-/>
+{#if showCoinCode}
+  <span class="d-flex i-vc nowrap">
+    <svg
+      data-src="{_source}{icon}.svg"
+      data-cache="disabled"
+      fill="currentColor"
+      class="{iconAlign} {size} {className}"
+      {...$$restProps}
+    />
+    <span class="ms-1 nowrap">{coinCode}</span>
+  </span>
+{:else}
+  <svg
+    data-src="{_source}{icon}.svg"
+    data-cache="disabled"
+    fill="currentColor"
+    class="{iconAlign} {size} {className}"
+    {...$$restProps}
+  />
+{/if}
+

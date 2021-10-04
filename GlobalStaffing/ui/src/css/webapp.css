@@ -467,6 +467,7 @@ select[readonly] { touch-action: none !important; user-select: none !important; 
 
 /* BTN BOOTSTRAP ALTER*/
 .btn { font-size: 14px; line-height: 20px; font-weight: 600; user-select: none !important; -webkit-user-select: none !important; -webkit-user-select: none !important; -moz-user-select: none !important; -ms-user-select: none !important; white-space: nowrap; min-width: 45px; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; -webkit-justify-content: center; }
+.btn.iconOnly {min-width: 20px;}
 .btn-xs, .btn-group-xs > .btn { padding: 0.15rem 0.4rem; font-size: 0.8rem; line-height: 1.4; }
 .btn-xxs, .btn-group-xxs > .btn { padding: 3.5px 5px; font-size: 12px; line-height: 15px; }
 .btn-xxxs, .btn-group-xxxs > .btn { padding: 3px 10px; font-size: 12px; line-height: 15px; }
@@ -528,9 +529,11 @@ html.no-touch .btn.white.wire:hover { background: white; border-color: white; co
 
 .btn-menubg { background: var(--menu-button-bg); color: var(--text-color); }
 
+.btn-primary.light {background: #e7f3fb; border: 1px solid #93cdff; color:var(--link-color);}
+.btn-primary.light:hover {background: #ceeaff;}
+
 .form-select {cursor: pointer;}
 .form-control, .form-select { border-color: var(--border-color); }
-
 
 .input-group > div {
   position: relative;
