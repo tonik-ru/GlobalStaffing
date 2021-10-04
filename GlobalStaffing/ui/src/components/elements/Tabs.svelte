@@ -1,6 +1,6 @@
 ﻿<!--
     BBA Tabs
-    Developer: Kawsar Ahmed
+    Developer: Kawsar Ahmed and Nejc Fleimisch Bezlaj
     Example of use:
         let activeComponent = null; 
         <Tabs 
@@ -48,19 +48,21 @@
 {#if isSlideTab} 
   <MediaQuery query="(max-width: 991px)" let:matches>
     {#if matches}
-      <div class="slider wd100 {className}" class:sub >
+      <div class="bbTabs w100 slider {className}" class:sub >
         {#if tabs.length}
           {#each tabs as tab }
-            <a 
-              class=" {activeTab == tab.name ? 'active' : ''}" 
-              on:click|preventDefault={() => handleActiveTab(tab)} 
-              href="{tab.url ? tab.url : '#'}" 
-            >
-              {#if tab.icon}
-                <SvgIcon icon={tab.icon} className="svg-20" iconAlign={tab.iconAlign ? tab.iconAlign : ''}/>
-              {/if}
-              {tab.name}
-            </a>
+            <div class="bbTab_w">
+              <a 
+                class="bbTab {activeTab == tab.name ? 'active' : ''}" 
+                on:click|preventDefault={() => handleActiveTab(tab)} 
+                href="{tab.url ? tab.url : '#'}" 
+              >
+                {#if tab.icon}
+                  <SvgIcon icon={tab.icon} className="svg-20" iconAlign={tab.iconAlign ? tab.iconAlign : ''}/>
+                {/if}
+                {tab.name}
+              </a>
+            </div>
           {/each}
         {/if}
       </div>
