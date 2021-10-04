@@ -73,6 +73,7 @@
       <div class="bbTabs w100 {className}" class:side class:sub class:full>
         {#if tabs.length}
           {#each tabs as tab }
+          <div class="bbTab_w">
             <a 
               class="bbTab {activeTab == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}" 
               on:click|preventDefault={() => handleActiveTab(tab)} 
@@ -83,6 +84,7 @@
               {/if}
               {tab.name}
             </a>
+          </div>
           {/each}
         {/if}
       </div>
@@ -92,12 +94,12 @@
   <!-- For Tablet and Mobile -->
   <MediaQuery query="(max-width: 991px)" let:matches>
     {#if matches}
-      <div class="switch_tabs_component w100 {className}" class:sub >
+      <div class="bbTabs w100 {className}" class:sub class:full>
         {#if tabs.length}
           {#each tabs as tab }
-            <div class="switch_tab_box">
+            <div class="bbTab_w">
               <a 
-                class="switch_tab_sub_mobTitle {activeTab == tab.name ? 'active' : ''} " 
+                class="bbTab {activeTab == tab.name ? 'active' : ''} " 
                 on:click|preventDefault={() => handleActiveTab(tab)} 
                 href="{ tab.url ? tab.url : '#'}" 
               >
@@ -117,6 +119,7 @@
 <style>
 
   .bbTabs {display:flex;}
+  .bbTab_w {display:flex; width:100%;}
   .bbTab {
     color:var(--text-color) !important;
     padding: 15px 20px;

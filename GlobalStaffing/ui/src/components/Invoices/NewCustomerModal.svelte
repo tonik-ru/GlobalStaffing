@@ -52,7 +52,7 @@
     />
 
     <div class="row w100 {activeComponent == "Contact" ? "" : "dn"}">
-        <div class="col-6">
+        <div class="col-12 col-lg-6">
             <div class="mb-3">
                 <Input bind:value={recipient.name} required label="Name" />
             </div>
@@ -69,7 +69,7 @@
                 <Input bind:value={recipient.ein} label="EIN" />
             </div>
         </div>
-        <div class="col-6">
+        <div class="col-12 col-lg-6">
             <div class="mb-3">
                 <Dropdown required label="Country" bind:selectedValue={recipient.country} placeholder="{_.GetLabel("Choose a country")}" items={fullRecipient.countryList} on:select={()=>getStates(recipient.country)} itemsConstructor="text:Value,value:ID" />
             </div>
@@ -92,7 +92,7 @@
     </div>
 
     <div class="row w100 {activeComponent == "Banking"?"":"dn"}">
-        <div class="col-6">
+        <div class="col-12 col-lg-6">
             <div class="mb-3">
                 <Dropdown label="Wire Type" bind:selectedValue={recipient.bankCompanyType} items={fullRecipient.bankCompanyType} itemsConstructor="text:Value,value:ID" />
             </div>
@@ -113,7 +113,7 @@
                 <Input bind:value={recipient.bankLastName} label="Last Name" />
             </div>
         </div>
-        <div class="col-6">
+        <div class="col-12 col-lg-6">
             <div class="mb-3">
                 <Input bind:value={recipient.bankAccountNum} label="Account Number" />
             </div>
@@ -127,7 +127,7 @@
     </div>
 
     <div class="row w100 {activeComponent == "Accounting"?"":"dn"}">
-        <div class="col-6">
+        <div class="col-12 col-lg-6">
             <div class="mb-3">
                 <Dropdown label="Category" bind:selectedValue={recipient.categoryID} items={fullRecipient.addressCategories} itemsConstructor="text:Value,value:ID" />
             </div>
@@ -135,7 +135,7 @@
                 <Dropdown label="Agreement" bind:selectedValue={recipient.triggerID} items={fullRecipient.aggreementTrigger} itemsConstructor="text:Value,value:ID" />
             </div>
         </div>
-        <div class="col-6">
+        <div class="col-12 col-lg-6">
             <div class="mb-3">
                 <Dropdown label="QBO Vendor" bind:selectedValue={recipient.accountingVendor} items={fullRecipient.accountingVendor} itemsConstructor="text:Value,value:ID" />
             </div>
