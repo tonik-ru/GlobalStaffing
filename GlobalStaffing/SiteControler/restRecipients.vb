@@ -346,4 +346,24 @@ Public Class restRecipients
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+    Public Shared Function StatesByCountry(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim R As DataRow = SessionBasket.Countries.Tables(0).Select("countryCode='" & ReqParams("code") & "'")(0)
+
+        Dim list As List(Of LookupItem) = R.GetChildRows("States").Select(Function(x)
+                                                                              Return New LookupItem() With {.ID = x("abbr").ToString,'.Replace("XX", "") nate doesn't want blanks
+                                                                                                            .Value = If(x("state").ToString = "", x("abbr").ToString, x("state").ToString)}
+                                                                          End Function).ToList
+
+        Dim output As New Dictionary(Of String, Object)
+        output.Add("status", "ok")
+        output.Add("message", Nothing)
+        output.Add("data", list)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 End Class

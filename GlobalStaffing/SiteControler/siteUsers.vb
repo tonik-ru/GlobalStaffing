@@ -1499,8 +1499,8 @@ Public Class siteUsers
         params.Add(New SqlParameter("@BankName", "USDC"))
         params.Add(New SqlParameter("@locked", 1))
         params.Add(New SqlParameter("@investTypeID", 2))
-        params.Add(New SqlParameter("@investAccessKey", "AK-UAGJFRRT-LGTRT4UM-T2DNRJ3U-3AZ6HHZ4"))
-        params.Add(New SqlParameter("@investSecretKeyID", "idW0jgiZltBrGhPiOeaqmr5RZfuOQIfDpZbj6cjFmR8AUxX42/wsXR4edSOZRkmMqAU22JyHJXvjY9Uc+0+Sxq+jKq/KxnkTvb7hjApt50FnR+BypwQA12gpx+BnsWnqmQv75R5WL9cYk4rrmzCiVecSUlu/9JfzGv4iERt2x+vEvdB37sDI66IMXAAQvBKM")) 'SK-D9MTLN93-VP9QLUUX-3RVEF4NG-4BAM6Q8B
+        params.Add(New SqlParameter("@investAccessKey", "SK-WUYQ24ZT-6GHBAGQM-ZPFWCFDN-263F2CF8")) 'cochain
+        params.Add(New SqlParameter("@investSecretKeyID", "rcB6Tvv8HJ3w0wOsKOVeo1llqgFLVpXnf9gCSnRcCSzDLmwZ3e0EX/9ypPgDD4R+NOyEdH/AFd3HG2CMEyxNqgaD03c5o8wrXyDfJiqege4hKPFsE5mRG7WxzeATqbWaOyNS/EIEQWfo3zPj3Z5ExQ==")) 'SK-WUYQ24ZT-6GHBAGQM-ZPFWCFDN-263F2CF8
         params.Add(New SqlParameter("@network", "ETH"))
         DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
         appID = DT.Rows(0).Item("id")
