@@ -41,6 +41,13 @@
 	}
 
 	loadNewInvoice();
+
+	const reloadRecipients = async () => {
+		const response = await fetch.POST("transactionsGetInvoices", {id:invoiceId,details:1});
+		let rr = await response.json();
+		//recipient = rr.invoices[0].recipient;
+		workingData.recipient = rr.recipient;
+	}
 	
 	let itemsTotal : any = FormatString.Currency(0);
 	const calcTotalAll = () => {
@@ -55,7 +62,7 @@
 		return FormatString.Currency(calc)
 	}
 
-	const recipientSelect = () => {
+	const recipientSelect = () => {	
 		workingData["invoices"][0]["addressID"] = selectedClient;
 		recipient = workingData["recipient"].find(a => a.id == selectedClient);
 		if (!recipient) return;
@@ -252,6 +259,7 @@
 			data={passData}
 			bind:passAction={passAction}
 			on:newRecipient={()=>addNewRecipient()}
+			on:save={()=>reloadRecipients()}
 		/>
 		{/if}
 	{:else}

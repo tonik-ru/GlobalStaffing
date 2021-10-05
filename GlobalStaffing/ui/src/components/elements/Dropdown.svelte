@@ -95,15 +95,28 @@
 
     $: {
 
+        console.log("dd run");
+        
         let process = true;
         if (currentValue != "" && currentValue == selectedValue && selectedItem != undefined) {
             process = false;
+        }
+        
+        // prevents infinite loop when data object reloaded and binded selectedValue could go into loop, debug later example function reloadRecipients
+        if (currentValue != "" && selectedValue == "" && selectedItem == undefined) {
+            selectedValue = currentValue;
+            console.log("dd cvupdate");
         }
 
         /* RESET Dropdown if prevItems exists and not match new items - means dropdown data was changed */
         if (prevItems && prevItems.length > 0 && items && items.length > 0 && ((prevItems.length != items.length) || !arraysEqual(prevItems, items))) {
             process = true;
             selectedValue = "";
+        }
+
+        // sometimes API brings object instead of array (dictionary). Convert to array in this case otherwise html render will fail
+        if (!process && typeof items == "object" && !Array.isArray(items)) {
+            process = true;
         }
 
         if (process) {

@@ -36,6 +36,8 @@
 		} else {
 			toAccountsList = AnyType;
 		}
+
+		
 		if (app1a == "" || app1a == "" || app1a == null) {
 			app2a = 0;app3 = 0;app4 = 0;app5 = 0;
 		} else if (app2a == "0") {

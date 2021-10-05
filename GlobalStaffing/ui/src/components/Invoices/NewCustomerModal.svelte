@@ -20,8 +20,6 @@
 		const response = await fetch.POST("recipientsGet", {id:id, details:1, status:id == -1?0:1})
 		fullRecipient = await response.json();
         recipient = fullRecipient.recipients ? fullRecipient.recipients[0] : undefined;
-        console.log(fullRecipient);
-        console.log(recipient);
 	}
 
     newRecipient();
@@ -35,9 +33,9 @@
 
     const saveRecipient = async () => {
         await fetch.SAVEJSON('recipientSave', recipient).then(res=>{
-            debugger
             if (res.ok) {
                 open = false;
+                dispatch("save");
             } else {
                 alert("Error saving customer");
             }
