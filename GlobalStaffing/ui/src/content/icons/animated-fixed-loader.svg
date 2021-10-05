@@ -15,7 +15,7 @@
 
     .animate{
         stroke-dasharray: 242.6;
-        animation: fill-animation 1s cubic-bezier(1,1,1,1) 0s infinite;
+        animation: fill-animation 1s cubic-bezier(1,1,1,1) reverse 0s infinite;
     }
 
 @keyframes fill-animation{
