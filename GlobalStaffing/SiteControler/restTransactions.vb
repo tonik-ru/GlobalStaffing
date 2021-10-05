@@ -8,7 +8,12 @@ Public Class restTransactions
 
         Dim id As Integer = Val(ReqParams("id"))
         Dim details As Boolean = Val(ReqParams("details"))
-        Dim publicInvoiceID As String = ReqParams("publicInvoiceID")
+        Dim publicInvoiceID As String = ""
+
+        If ReqParams("publicID") <> "" Then
+            publicInvoiceID = Common.Decrypt(ReqParams("publicID"))
+        End If
+
 
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim output As New Dictionary(Of String, Object)

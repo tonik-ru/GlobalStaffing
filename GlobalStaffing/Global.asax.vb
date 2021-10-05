@@ -347,6 +347,8 @@ Public Class Global_asax
                             Response.Redirect("~/Login?permission=0", True)
                             Exit Sub
                         End If
+                    Case "/invoice"
+                        'do nothing.  open page
                     Case Else
                         If Request.Url.AbsolutePath.ToLower <> "/login" Then
                             SessionBasket.WaitingURL = ""

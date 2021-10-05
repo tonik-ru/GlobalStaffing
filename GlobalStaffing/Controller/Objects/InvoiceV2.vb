@@ -65,7 +65,7 @@ Public Class InvoiceV2
         Me.tax = Val(R("tax").ToString)
         Me.memo = R("memo").ToString
         Me.publicInvoiceID = R("publicInvoiceID").ToString
-        Me.publicURL = Encryptor.EncryptString128Bit(publicInvoiceID, Common.Key)
+        Me.publicURL = Common.Encrypt(publicInvoiceID)
 
         Me.dueDate = Common.ConvertDate(R("dueDate").ToString)
         Me.invoiceDate = Common.ConvertDate(R("invoiceDate").ToString)

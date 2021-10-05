@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -512,6 +509,7 @@
     <Content Include="ContentTheme\Archive\wattum\terms.htm" />
     <Content Include="ContentTheme\Archive\wattum\webapp-theme.css" />
     <Content Include="ContentTheme\Archive\wattum\webapp_low-theme.css" />
+    <Content Include="invoice.aspx" />
     <Content Include="ui\src\content\icons\add-plus.svg" />
     <Content Include="ui\src\content\icons\amazon.svg" />
     <Content Include="ui\src\content\icons\android-time.svg" />
@@ -1012,6 +1010,13 @@
     </Compile>
     <Compile Include="Core\CacheManager\CacheExtensions.vb" />
     <Compile Include="Core\CacheManager\CacheLock.vb" />
+    <Compile Include="invoice.aspx.designer.vb">
+      <DependentUpon>invoice.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="invoice.aspx.vb">
+      <DependentUpon>invoice.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
     <Compile Include="kyc.aspx.designer.vb">
       <DependentUpon>kyc.aspx</DependentUpon>
     </Compile>

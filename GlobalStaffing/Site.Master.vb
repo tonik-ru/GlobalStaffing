@@ -211,6 +211,10 @@ Public Class SiteMaster
                     End If
                 End If
 
+            ElseIf Request.Url.AbsolutePath.ToLower = "/invoice" Then
+                WelcomeText = ""
+                showMenu = False
+                hkyc.Value = ""
             Else
                 WelcomeText = "<a Class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
                 showMenu = False
