@@ -26,6 +26,14 @@ Public Class TransactionX
     Public Property nonce As Long
     Public Property internal As List(Of Internal)
     Public Property AbiType As AbiFunc = New AbiFunc()
+    Public Property Logs As List(Of Log)
+End Class
+
+Public Class Log
+    Public Property data As String
+    Public Property address As String
+    Public Property logIndex As Integer
+    Public Property topics As List(Of String)
 End Class
 
 Public Class AbiFunc

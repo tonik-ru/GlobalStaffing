@@ -711,7 +711,7 @@ Public Class EthBase
 
     Protected Shared NodeTransactionLogSync As New SemaphoreSlim(1, 1)
 
-    Private Function GetAbiObjectForContract(t As TransactionX, contractAddress As String) As AbiFunc
+    Private Function GetAbiObjectForContractFromInternal(t As TransactionX, contractAddress As String) As AbiFunc
         If Not String.IsNullOrEmpty(t.AbiType?.Name) Then
             Return t.AbiType
         End If
@@ -722,6 +722,27 @@ Public Class EthBase
 
         Dim res = t.internal.Where(Function(x) String.Compare(x.action?.to, contractAddress, True) = 0).FirstOrDefault()?.abiType
         Return If(res, t.AbiType)
+    End Function
+
+    Private Function NormalizeAddress(address As String) As String
+        If String.IsNullOrEmpty(address) Then Return address
+        If address.Length <= 42 Then Return address
+        Return "0x" & address.Substring(26)
+    End Function
+
+    Private Function GetAbiObjectForContractFromLogs(t As TransactionX, contractAddress As String, ByRef fromAddress As String) As AbiFunc
+        If t.Logs Is Nothing Then
+            Return Nothing
+        End If
+
+        Dim res = t.Logs.Where(Function(x) String.Compare(x.address, contractAddress, True) = 0 AndAlso x.topics(0) = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef").FirstOrDefault()
+        If res Is Nothing Then Return Nothing
+
+        Dim p = New List(Of AbiFuncParam)(2)
+        p.Add(New AbiFuncParam With {.Name = "_to", .Type = "address", .Value = NormalizeAddress(res.topics(2))})
+        p.Add(New AbiFuncParam With {.Name = "_value", .Type = "uint256", .Value = New HexBigInteger(res.data).ToUlong().ToString()})
+        fromAddress = NormalizeAddress(res.topics(1))
+        Return New AbiFunc With {.Name = "transfer", .Type = "ERC20", .Params = p}
     End Function
 
     Private Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), startblock As BigInteger, coin As CryptoCoin, web3 As Web3, endBlock As BigInteger, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
@@ -764,14 +785,23 @@ Public Class EthBase
         Dim list As New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         For Each T In trList
 
-            T.AbiType = GetAbiObjectForContract(T, coinContractAddress)
+            T.AbiType = GetAbiObjectForContractFromInternal(T, coinContractAddress)
             If T.AbiType?.Name = "approve" Then
                 Continue For
             End If
 
+            If String.IsNullOrEmpty(T.AbiType?.Type) Then
+                Dim tmpFromAddress As String = Nothing
+                Dim tmpAbi = GetAbiObjectForContractFromLogs(T, coinContractAddress, tmpFromAddress)
+                If tmpAbi IsNot Nothing Then
+                    T.AbiType = tmpAbi
+                    T.FromAddress = tmpFromAddress
+                End If
+            End If
             If T.AbiType?.Type = "ERC20" Then
                 T.ToAddress = T.AbiType.Params.FirstOrDefault(Function(x) x.Name = "_to")?.Value
             End If
+
             If Not getIncoming AndAlso Not addresses.FirstOrDefault(Function(x) x.EnsureHexPrefix.ToLower = T.FromAddress.EnsureHexPrefix.ToLower) Is Nothing Then
                 'we don't need incoming and if FROM address doesn't contains in our address list this means this transaction was incoming and need to be filtered out
                 Continue For
