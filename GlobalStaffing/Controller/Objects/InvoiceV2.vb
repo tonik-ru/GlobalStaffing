@@ -11,7 +11,7 @@ Public Class InvoiceV2
     Public Property payments As List(Of InvoiceTransaction)
     Public Overloads Property items As List(Of InvoiceV2Item)
     Public Property publicInvoiceID As String
-    Public Property invoiceStatus As String
+    Public Property invoiceStatus As eInvoiceStatus
 
     Public Property totalValue As Decimal
     Public Property totalPaid As Decimal
@@ -85,17 +85,17 @@ Public Class InvoiceV2
 
 
         If totalPaid >= totalValue Then
-            Me.invoiceStatus = "paid"
+            Me.invoiceStatus = eInvoiceStatus.Paid
         ElseIf totalPaid > 0 Then
             If Me.expirationDate > Me.createDate AndAlso Me.expirationDate < Today Then
-                Me.invoiceStatus = "expired / partial paid"
+                Me.invoiceStatus = eInvoiceStatus.ExpiredPartialPaid
             Else
-                Me.invoiceStatus = "partial paid"
+                Me.invoiceStatus = eInvoiceStatus.PartialPaid
             End If
         ElseIf Me.expirationDate > Me.createDate AndAlso Me.expirationDate < Today Then
-            Me.invoiceStatus = "expired"
+            Me.invoiceStatus = eInvoiceStatus.Expired
         Else
-            Me.invoiceStatus = "not paid"
+            Me.invoiceStatus = eInvoiceStatus.NotPaid
         End If
 
 
@@ -132,4 +132,13 @@ Public Class InvoiceV2
         End If
 
     End Sub
+
+    Public Enum eInvoiceStatus As Integer
+        None = 0
+        Paid = 1
+        NotPaid = 2
+        Expired = 3
+        PartialPaid = 4
+        ExpiredPartialPaid = 5
+    End Enum
 End Class
