@@ -125,7 +125,7 @@ Public Class restTransactions
                     params.Add(New SqlParameter("@invoiceID", Invoice.id))
                     params.Add(New SqlParameter("@description", item.item))
                     params.Add(New SqlParameter("@qty", item.qty))
-                    params.Add(New SqlParameter("@note", item.description))
+                    params.Add(New SqlParameter("@note", Common.ConvertString(item.description)))
                     params.Add(New SqlParameter("@amountFiat", Val(item.price) * item.qty))
 
                     Dim DT = DB.ExecuteDT(CN, "spSaveInvoiceLine", params.ToArray)

@@ -453,7 +453,7 @@ Public Class Login
                 SessionBasket.IpAddressLoginAttempts(V.IPAddress) = list
 
                 If blocked = False AndAlso softError IsNot Nothing Then
-                    Master.Page.Header.Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
+                    Master.Page.Header.FindControl("phCaptcha").Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
                     If phCaptcha.Controls.Count = 0 Then
                         phCaptcha.Controls.Add(New LiteralControl("<div Class='g-recaptcha' data-sitekey='6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy' data-callback='redirect'></div>"))
                         hCaptchaFlag.Value = "1"
@@ -1279,7 +1279,7 @@ Public Class Login
         hTerms.InnerHtml = SessionBasket.CurrentTheme("").Terms
         hPrivacy.InnerHtml = SessionBasket.CurrentTheme("").Privacy
 
-        Master.Page.Header.Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
+        Master.Page.Header.FindControl("phCaptcha").Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
         If phCaptcha3.Controls.Count = 0 Then
             phCaptcha3.Controls.Add(New LiteralControl("<div Class='g-recaptcha' data-sitekey='6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy' data-callback='redirect'></div>"))
             hCaptchaFlag.Value = "1"
@@ -1557,7 +1557,7 @@ Public Class Login
 
     Private Sub lnkForgot_Click(sender As Object, e As EventArgs) Handles lnkForgot.Click
         Try
-            Master.Page.Header.Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
+            Master.Page.Header.FindControl("phCaptcha").Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
             If phCaptcha2.Controls.Count = 0 Then
                 phCaptcha2.Controls.Add(New LiteralControl("<div Class='g-recaptcha' data-sitekey='6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy' data-callback='redirect'></div>"))
                 hCaptchaFlag.Value = "1"
@@ -1781,7 +1781,7 @@ Public Class Login
 
                 LoginShowError(softError.Value)
 
-                Master.Page.Header.Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
+                Master.Page.Header.FindControl("phCaptcha").Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
                 If phCaptcha3.Controls.Count = 0 Then
                     phCaptcha3.Controls.Add(New LiteralControl("<div Class='g-recaptcha' data-sitekey='6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy' data-callback='redirect'></div>"))
                     hCaptchaFlag.Value = "1"

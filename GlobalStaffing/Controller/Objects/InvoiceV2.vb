@@ -11,8 +11,10 @@ Public Class InvoiceV2
     Public Property payments As List(Of InvoiceTransaction)
     Public Overloads Property items As List(Of InvoiceV2Item)
     Public Property publicInvoiceID As String
+    Public Property invoiceStatus As String
 
     Public Property totalValue As Decimal
+    Public Property totalPaid As Decimal
     Public Property recipient As Address.AddressView1
 
     Public Sub New()
@@ -43,6 +45,8 @@ Public Class InvoiceV2
 
             items.Add(New InvoiceV2Item() With {.id = -1,
                                                 .status = eStatus.NewAdded,
+                                                .item = "",
+                                                .description = "",
                                                 .qty = 1})
             id = -1
             status = eStatus.NewAdded
@@ -67,6 +71,7 @@ Public Class InvoiceV2
         Me.toCustomerID = Common.ConvertInteger(R("customerID").ToString)
         Me.fromCustomerID = Common.ConvertInteger(R("fromCustomerID").ToString)
 
+        totalPaid = R.GetChildRows("Payments").Sum(Function(x) x("amountFiat"))
         totalValue = R.GetChildRows("Items").Sum(Function(x) Val(x("amountFiat"))) + tax + shipping - discount
         If exchangeFee > 0 Then
             totalValue += Math.Floor((exchangeFee / 100D * Total()) * 100D) / 100D + networkFee
@@ -77,6 +82,22 @@ Public Class InvoiceV2
         If Val(R("addressID")) > 0 Then
             recipient = New Address.AddressView1(SessionBasket.Addresses.Select("id=" & R("addressID"))(0))
         End If
+
+
+        If totalPaid >= totalValue Then
+            Me.invoiceStatus = "paid"
+        ElseIf totalPaid > 0 Then
+            If Me.expirationDate > Me.createDate AndAlso Me.expirationDate < Today Then
+                Me.invoiceStatus = "expired / partial paid"
+            Else
+                Me.invoiceStatus = "partial paid"
+            End If
+        ElseIf Me.expirationDate > Me.createDate AndAlso Me.expirationDate < Today Then
+            Me.invoiceStatus = "expired"
+        Else
+            Me.invoiceStatus = "not paid"
+        End If
+
 
         If LoadFull Then
             Me.items = New List(Of InvoiceV2Item)

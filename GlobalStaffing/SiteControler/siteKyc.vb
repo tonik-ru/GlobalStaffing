@@ -1129,8 +1129,8 @@ Public Class siteKyc
                                                         type:=type)
 
             Dim output As New PhoneDetail With {
-                .CarrierName = phoneNumber.Carrier("name").ToLower,
-                .Type = phoneNumber.Carrier("type").ToLower,
+                .CarrierName = phoneNumber.Carrier("name")?.ToLower,
+                .Type = phoneNumber.Carrier("type")?.ToLower,
                 .ErrorCode = phoneNumber.Carrier("error_code")
                 }
 

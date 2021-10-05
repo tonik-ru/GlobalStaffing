@@ -11,7 +11,7 @@
     <link href="favicon.ico" rel="shortcut icon" type="image/x-icon"  id="lnkFavIcon" runat="server"/>
 
     <asp:PlaceHolder runat="server">
-        <link rel="apple-touch-icon" sizes="57x57" href="<%# ThemePath %>favicon/apple-icon-57x57.png">
+        <link rel="apple-touch-icon" sizes="57x57" href="<%:ThemePath %>favicon/apple-icon-57x57.png">
         <link rel="apple-touch-icon" sizes="60x60" href="<%:ThemePath %>favicon/apple-icon-60x60.png">
         <link rel="apple-touch-icon" sizes="72x72" href="<%:ThemePath %>favicon/apple-icon-72x72.png">
         <link rel="apple-touch-icon" sizes="76x76" href="<%:ThemePath %>favicon/apple-icon-76x76.png">
@@ -33,6 +33,8 @@
 
     <!--[if !IE]><!--><script>window.MSInputMethodContext && document.documentMode && document.write('<script src="/Scripts/ie-cssvar-poly.min.js"><\x2fscript>');</script><!--<![endif]-->
     
+    <asp:PlaceHolder runat="server" ID="phCaptcha">
+    </asp:PlaceHolder>
 
     <asp:PlaceHolder runat="server" ID="phCSSTop">
     </asp:PlaceHolder>

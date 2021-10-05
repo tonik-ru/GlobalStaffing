@@ -23,6 +23,15 @@ Partial Public Class SiteMaster
     Protected WithEvents lnkFavIcon As Global.System.Web.UI.HtmlControls.HtmlLink
     
     '''<summary>
+    '''phCaptcha control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents phCaptcha As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
     '''phCSSTop control.
     '''</summary>
     '''<remarks>
