@@ -176,7 +176,6 @@ Public Class restTransactions
         End If
 
         Dim output As New Dictionary(Of String, Object)
-        output.Add("status", "ok")
         output.Add("message", Nothing)
         output.Add("data", If(Invoice.status <> eStatus.Deleted, Invoice, Nothing))
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

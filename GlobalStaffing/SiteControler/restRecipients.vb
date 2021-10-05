@@ -111,7 +111,7 @@ Public Class restRecipients
                 If selectedCountry Is Nothing Then
                     lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
                 End If
-                output.Add("countryList", DS.Tables(0).Select().Select(Function(x) New LookupItem() With {.ID = x("countryCode"), .Value = x("CountryName"), .Selected = If(x("countryCode").ToString = list(0).country, 1, 0)}).ToList)
+                output.Add("countryList", DS.Tables(0).Select("", "ountryName").Select(Function(x) New LookupItem() With {.ID = x("countryCode"), .Value = x("CountryName"), .Selected = If(x("countryCode").ToString = list(0).country, 1, 0)}).ToList)
 
                 If selectedCountry IsNot Nothing Then
                     lookup = selectedCountry.GetChildRows("States").Select(Function(x) New LookupItem With {.ID = x("abbr").ToString.Replace("XX", ""), .Value = x("state").ToString, .Selected = If(x("abbr") = list(0).state, "1", "0")})
@@ -312,15 +312,13 @@ Public Class restRecipients
 
             SessionBasket.Addresses = Nothing
 
-            output.Add("status", "ok")
             output.Add("message", Nothing)
         Else
-            output.Add("status", "fail")
             output.Add("message", errors)
         End If
 
         output.Add("data", If(Recipient.status <> eStatus.Deleted, Recipient, Nothing))
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
@@ -338,7 +336,6 @@ Public Class restRecipients
         Dim list = DT.Select.Select(Function(x) New Customer.CustomerView1(x)).ToList
 
         Dim output As New Dictionary(Of String, Object)
-        output.Add("status", "ok")
         output.Add("message", Nothing)
         output.Add("data", list)
 
@@ -358,7 +355,6 @@ Public Class restRecipients
                                                                           End Function).ToList
 
         Dim output As New Dictionary(Of String, Object)
-        output.Add("status", "ok")
         output.Add("message", Nothing)
         output.Add("data", list)
 
