@@ -4,6 +4,7 @@
 	import {Unformat, FormatString} from '../../services/utilities/format';
 	import {Dropdown, Input, TextArea, Button, Toggle, SvgIcon, Link, Label} from './../../services/elements'
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
+	import InvoiceStatus from './InvoiceStatus.svelte';
 
 	export let active = false;
 	export let passAction = null;
@@ -38,6 +39,8 @@
 			recipientSelect();
 		} 
 
+		calcTotalAll();
+
 	}
 
 	loadNewInvoice();
@@ -51,11 +54,14 @@
 	let itemsTotal : any = FormatString.Currency(0);
 	const calcTotalAll = () => {
 		itemsTotal = 0;
-		for (let item of workingData.invoices[0].items) {
-			itemsTotal = (Number(Unformat.Currency(item["price"])) * item["qty"]) + Number(itemsTotal);
+		if (workingData) {
+			for (let item of workingData.invoices[0].items) {
+				itemsTotal = (Number(Unformat.Currency(item["price"])) * item["qty"]) + Number(itemsTotal);
+			}
 		}
 		itemsTotal = FormatString.Currency(itemsTotal);
 	}
+
 	const calcItemTotal = (qty,price) => {
 		let calc = Number(Unformat.Currency(price)) * Number(qty);
 		return FormatString.Currency(calc)
@@ -108,16 +114,26 @@
 <div class="container">
 
 	{#if workingData != null && active}
+
+		{#if invoiceId > -1}
+		<div class="row justify-content-end align-items-end flex-column mb-5">
+			<span class="db fr cb wa invoiceStatus t-6 mb-2"> <InvoiceStatus status="{workingData.invoices[0].invoiceStatus}" /></span>
+			<span class="db fr cb wa"><span class="muted">Invoice Total:</span> <b>{FormatString.Currency(workingData.invoices[0].totalValue)}</b></span>
+			{#if workingData.invoices[0].totalPaid > 0}
+				<span class="db fr cb wa"><span class="muted">Paid Amount:</span> {FormatString.Currency(workingData.invoices[0].totalPaid)}</span>
+			{/if}
+		</div>
+		{/if}
+
 		<div class="row mb-3 g-5">
 			<div class="col-lg-6">
-				
 				<div class="d-flex align-items-end mb-3 gap-1">
-					<Dropdown items={workingData["recipient"]} required placeholder="Client" label="Client" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> recipientSelect()} />
+					<Dropdown items={workingData["recipient"]} required placeholder="Client" label="{_.GetLabel("Client")}" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> recipientSelect()} />
 					<div class="df gap-1">
 						{#if recipient != null}
-							<Button kind="default" icon="pencil-square-o" size="lg" text="Edit" onClick={()=>addNewRecipient(recipient.id)}/>
+							<Button kind="default" icon="pencil-square-o" size="lg" text="{_.GetLabel("Edit")}" onClick={()=>addNewRecipient(recipient.id)}/>
 						{/if}
-						<Button kind="default" icon="plus" size="lg" text="Add" onClick={()=>addNewRecipient()} />
+						<Button kind="default" icon="plus" size="lg" text="{_.GetLabel("add")}" onClick={()=>addNewRecipient()} />
 					</div>
 				</div>
 				{#if recipient != null}
@@ -133,9 +149,9 @@
 			<div class="col-lg-6">
 				{#each workingData["invoices"] as invoice}
 					<div class="d-flex gap-3 mb-4">
-						<Input label="Invoice Date" type="date" placeholder="Invoice Date..." bind:value={invoice["invoiceDate"]} />
-						<Input label="Due Date" type="date" placeholder="Due Date..." bind:value={invoice["dueDate"]} />
-						<Input label="Expiration Date" type="date" placeholder="Expiration Date..." bind:value={invoice["expirationDate"]} />
+						<Input label="{_.GetLabel("Invoice Date")}" type="date" placeholder="Invoice Date..." bind:value={invoice["invoiceDate"]} />
+						<Input label="{_.GetLabel("Due Date")}" type="date" placeholder="Due Date..." bind:value={invoice["dueDate"]} />
+						<Input label="{_.GetLabel("Expiration Date")}" type="date" placeholder="Expiration Date..." bind:value={invoice["expirationDate"]} />
 					</div>
 				{/each}
 				<div class="accCoins mb-4">
@@ -159,7 +175,7 @@
 						{/each}
 					</div>
 				</div>
-				<Dropdown items={workingData["accounts"]} className="mb-4" label="Receiving Account" itemsConstructor="text:name,value:id" bind:selectedValue={receivingAccount} />
+				<Dropdown items={workingData["accounts"]} className="mb-4" label="{_.GetLabel("RecAcc")}" itemsConstructor="text:name,value:id" bind:selectedValue={receivingAccount} />
 			</div>
 		</div>
 		<div class="bg-white p-3">
@@ -173,22 +189,22 @@
 										<div class="flex-1">
 											<div class="row g-0">
 												<div class="col-md-8">
-													<Input label="Item Name" className="w100" componentClass="bbl0 btr0 bbr0 p-r focus-z3" bind:value={item["item"]} />
+													<Input label="{_.GetLabel("ItmN")}" className="w100" componentClass="bbl0 btr0 bbr0 p-r focus-z3" bind:value={item["item"]} />
 												</div>
 												<div class="col-md-2">
-													<Input label="Quantity" className="w100" componentClass="btr0 bbr0 btl0 bbl0 p-r focus-z3" type="number" bind:value={item["qty"]} onInput={calcTotalAll} />
+													<Input label="{_.GetLabel("Quantity")}" className="w100" componentClass="btr0 bbr0 btl0 bbl0 p-r focus-z3" type="number" bind:value={item["qty"]} onInput={calcTotalAll} />
 												</div>
 												<div class="col-md-2">
-													<Input label="Amount" className="w100" format="currency" componentClass="btl0 bbl0 bbr0 p-r focus-z3" bind:value={item["price"]} onInput={calcTotalAll} />
+													<Input label="{_.GetLabel("Amount")}" className="w100" format="currency" componentClass="btl0 bbl0 bbr0 p-r focus-z3" bind:value={item["price"]} onInput={calcTotalAll} />
 												</div>
 											</div>
 											<div class="d-flex flex-row">
-												<TextArea placeholder="Description..." className="w100" componentClass="btl0 btr0 bt-0 p-r focus-z3" bind:value={item["description"]} />
+												<TextArea placeholder="{_.GetLabel("Description")}" className="w100" componentClass="btl0 btr0 bt-0 p-r focus-z3" bind:value={item["description"]} />
 											</div>
 										</div>
 	
 										<div class="w20 d-flex flex-column">
-											<span class="form-label db text-end">Item Total</span>
+											<span class="form-label db text-end">{_.GetLabel("ItmT")}</span>
 											<div class="bg-lightgrey h-100 p-3 b-r-t-r b-r-b-r">
 												<span class="t-6 float-end text-end">{calcItemTotal(item["qty"], item["price"])}</span>
 												{#if i > 0}
@@ -201,16 +217,17 @@
 								</div>
 							{/if}
 						{/each}
-						<Button icon="plus" text="Add another item" size="md" kind="primary light" onClick={()=> {invoice["items"].push({id:-1, status:2, price:0, qty:1}); workingData = workingData } } />
+						<Button icon="plus" text="{_.GetLabel("add") + " " + _.GetLabel("item")}" size="md" kind="primary light" onClick={()=> {invoice["items"].push({id:-1, status:2, price:0, qty:1}); workingData = workingData } } />
 					{/each}
 				</div>
 			</div>
 			<div class="row">
 				<div class="col-3">
-					<TextArea label="Additional Notes" multiline bind:value={workingData["invoices"][0]["memo"]}/>
+					<TextArea label="{_.GetLabel("AddiNts")}" multiline bind:value={workingData["invoices"][0]["memo"]}/>
 				</div>
 				<div class="col-9">
-					<span class="fr cr t-6">Total: {itemsTotal}</span>
+					<span class="fr cr t-6">{_.GetLabel("Total")}: {itemsTotal}</span>
+					<span class="muted f-i fr cr fs80">Total excluding possible fees.</span>
 				</div>
 			</div>
 		</div>
@@ -222,7 +239,7 @@
 					{#if i == 0}
 						<div class="row mt-5 mb-2">
 							<div class="col-12">
-								<Label text="Payment Addresses"/>
+								<Label text="{_.GetLabel("PayAddr")}"/>
 							</div>
 						</div>
 					{/if}
@@ -271,4 +288,6 @@
 
 <style>
 	.invoicePM {max-width: 430px;}
+	.invoiceStatus {font-size:18px; line-height: 18px;}
+	:global(.invoiceStatus svg) {width:22px !important; height:22px !important;}
 </style>

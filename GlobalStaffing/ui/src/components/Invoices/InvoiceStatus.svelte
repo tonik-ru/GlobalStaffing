@@ -1,0 +1,22 @@
+<script lang="ts">
+
+    import {SvgIcon} from '../../services/elements';
+
+    export let status;
+    export let className : string = "";
+
+</script>
+
+<span class="bbInvStat {className}">
+    {#if status == 1}
+        <SvgIcon icon="check-circle-green" size="xxs" text="Paid" />
+    {:else if status == 2}
+        <SvgIcon icon="warning-black" size="xxs" className="text-danger" text="Not Paid" />
+    {:else if status == 3}
+        <SvgIcon icon="warning-black" size="xxs" className="text-danger" text="Expired" />
+    {:else if status == 4}
+        <SvgIcon icon="warning-black" size="xxs" className="text-warning" text="Partially Paid" />
+    {:else if status ==5}
+        <SvgIcon icon="warning-black" size="xxs" className="text-danger" text="Partially Paid (Expired)" />
+    {/if}
+</span>

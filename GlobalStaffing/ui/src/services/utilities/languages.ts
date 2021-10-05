@@ -5,6 +5,7 @@ class TranslationService {
         // const delay = ms => new Promise(res => setTimeout(res, ms));
         // await delay(1000);
         let dictLabel = typeof window["dictLabel"] != "undefined" && window["dictLabel"] != "" ? window["dictLabel"] : "";
+        if (localStorage.getItem("dictLabel") == "undefined") pull = true;
         if (dictLabel == "" || localStorage.getItem("dictLabel") == null) {
             if (pull) {
                 fetch.POST("getDictionary", {})

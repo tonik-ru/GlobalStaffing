@@ -84,7 +84,12 @@
         actionText = "Close";
     }  else if (kind == "form") {
         kind = "primary"; // resets kind into primary so action button is primary color
-    } 
+    }  else if (kind == "noaction") {
+        singleAction = true;
+        message = true;
+        kind = "primary round"; // resets kind into primary so action button is primary color
+        actionText = "Close";
+    }
 
     /* document event to detect clicks outside element, will close context menu */
     const documentClick = event => {

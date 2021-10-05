@@ -427,6 +427,7 @@ Quick Pay	Quick Pay
 Payment date	Payment date
 Invoice Number	Invoice Number
 Invoice Date	Invoice Date
+Due Date	Due Date
 Reference	Reference
 Bank Invoice ID	Bank Invoice ID
 Total Amount	Total Amount
@@ -459,6 +460,7 @@ RecipientFee	Recipient's Fee
 Lower Fees Available	Lower Fees Available
 Calculating	Calculating
 Buy Gift Cards	Buy Gift Cards
+RecAcc	Receiving Account
 
 #transactions
 Credits	Credits
@@ -522,6 +524,7 @@ NET Profit	NET Profit
 uncategorized	uncategorized
 Fees	Fees
 Service	Service
+PayAddr	Payment Addresses
 
 
 #users
@@ -643,6 +646,7 @@ Not Setup	Not Setup
 
 
 
+
 #grid
 Transactions	Transactions
 Total	Total
@@ -708,6 +712,8 @@ To	To
 Processed	Processed
 Min Balance	Min Balance
 Amount	Amount
+Quantity	Quantity
+ItmT	Item Total
 Frequency	Frequency
 Bank Balance	Bank Balance
 App	App
@@ -739,7 +745,9 @@ Customer	Customer
 User	User
 Detail	Detail
 Score	Score
-
+ItmN	Item Name
+Client	Client
+AddiNts	Additional Notes
 
 #proxy
 New Proxy	New Proxy

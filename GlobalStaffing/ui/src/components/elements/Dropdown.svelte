@@ -95,8 +95,6 @@
 
     $: {
 
-        console.log("dd run");
-        
         let process = true;
         
         if (currentValue && currentValue == selectedValue && selectedItem) {
@@ -125,6 +123,7 @@
         }
 
         if (process) {
+            console.log("dd run");
             if (selectedValue) {
                 currentValue = selectedValue;
             }

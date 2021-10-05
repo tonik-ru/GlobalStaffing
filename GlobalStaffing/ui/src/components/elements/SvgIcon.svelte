@@ -15,6 +15,7 @@ export let iconAlign : string = '' // for parent component of SvgIcon, like Butt
 export let className = "";
 export let coinCode : string = ""; // if coinCode exists icon will be replaced with crypto coin logo
 export let showCoinCode = coinCode != "" ? true : false // will show coin code text next to icon
+export let text : string = "";
 
 //made compatible even if icon name passed with/wihtout .svg extension
 $: icon = coinCode == "" ? icon.replace(/\.svg+$/g, "") : coinCode.replace(/\.svg+$/g, "").toLocaleLowerCase()
@@ -28,6 +29,11 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
 
 <style>
 
+  .xxs {
+    width: 16px;
+    flex-shrink: 0;
+    height: 16px;
+  }
   .xs {
     width: 22px;
     flex-shrink: 0;
@@ -70,7 +76,7 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
   .iconOnly.right {margin-left: 0;}
 
 </style>
-{#if showCoinCode}
+{#if showCoinCode || text != ""}
 <span class="d-flex i-vc nowrap">
   {#key icon}
   <svg
@@ -82,7 +88,7 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
   {...$$restProps}
   />
   {/key}
-  <span class="ms-1 nowrap lh-1">{coinCode}</span>
+  <span class="ms-1 nowrap lh-1">{coinCode}{text}</span>
 </span>
 {:else}
 {#key icon}
