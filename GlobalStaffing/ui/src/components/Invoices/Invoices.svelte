@@ -73,8 +73,8 @@ Public Enum eInvoiceStatus As Integer
 		console.log(pm);
 	}
 
-	const viewInvoice = (url,id) => {
-		window.location.href = "/invoice?url=" + url + "&id=" + id;
+	const viewInvoice = (url) => {
+		window.location.href = "/invoice?url=" + url;
 	}
 
 </script>
@@ -109,7 +109,7 @@ Public Enum eInvoiceStatus As Integer
 							<Context
 								items={[
 									{text:"Edit Invoice", onClick: ()=>loadInvoice(invoice["id"])},
-									{text:"View Invoice", onClick: ()=>viewInvoice(invoice["publicURL"], invoice["publicInvoiceID"])},
+									{text:"View Invoice", onClick: ()=>viewInvoice(invoice["publicURL"])},
 									{text:"Payment Methods", onClick: ()=>showPaymentMehods(invoice["id"])},
 									{text:"Delete", onClick:()=>deleteInvoice(invoice["id"])}
 								]}/>
