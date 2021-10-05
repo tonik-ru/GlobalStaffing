@@ -58,6 +58,7 @@
 	const recipientSelect = () => {
 		workingData["invoices"][0]["addressID"] = selectedClient;
 		recipient = workingData["recipient"].find(a => a.id == selectedClient);
+		if (!recipient) return;
 		let linkedCusID = recipient["linkedCustomerID"];
 		if (linkedCusID != 0) {
 			workingData["invoices"][0]["fromCustomerID"] = linkedCusID;

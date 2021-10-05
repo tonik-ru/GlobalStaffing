@@ -30,25 +30,25 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
 
   .xs {
     width: 22px;
-    min-width: 22px;
+    flex-shrink: 0;
     height: 22px;
   }
 
   .sm {
     width: 32px;
-    min-width: 32px;
+    flex-shrink: 0;
     height: 32px;
   }
 
   .md {
     width: 45px;
-    min-width: 45px;
+    flex-shrink: 0;
     height: 45px;
   }
 
   .lg {
     width: 90px;
-    min-width: 90px;
+    flex-shrink: 0;
     height: 90px;
   }
 
