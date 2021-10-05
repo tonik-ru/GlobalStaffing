@@ -11,7 +11,7 @@
               bind:activeComponent
             />
         {#if activeComponent == 'Notification'}
-        load that component
+          load that component
         {/if}
 -->
 
@@ -23,7 +23,7 @@
   export let sub : boolean = false
   export let side : boolean = false
   export let full : boolean = false
-  export let isSlideTab : boolean = false
+  export let mobileTabStyle : string = 'normal' // styles are normal and accordion
   export let activeComponent = null;
   export let className="";
 
@@ -44,49 +44,24 @@
 
 </script>
 
-<!-- Slider Tab only visible for mobile and tablet -->
-{#if isSlideTab} 
-  <MediaQuery query="(max-width: 991px)" let:matches>
-    {#if matches}
-      <div class="bbTabs w100 slider {className}" class:sub >
-        {#if tabs.length}
-          {#each tabs as tab }
-            <div class="bbTab_w">
-              <a 
-                class="bbTab {activeTab == tab.name ? 'active' : ''}" 
-                on:click|preventDefault={() => handleActiveTab(tab)} 
-                href="{tab.url ? tab.url : '#'}" 
-              >
-                {#if tab.icon}
-                  <SvgIcon icon={tab.icon} className="svg-20" iconAlign={tab.iconAlign ? tab.iconAlign : ''}/>
-                {/if}
-                {tab.name}
-              </a>
-            </div>
-          {/each}
-        {/if}
-      </div>
-    {/if}
-  </MediaQuery>
-{:else}
 <!-- For Desktop Only -->
   <MediaQuery query="(min-width: 992px)" let:matches>
     {#if matches}
       <div class="bbTabs w100 {className}" class:side class:sub class:full>
         {#if tabs.length}
           {#each tabs as tab }
-          <div class="bbTab_w">
+          <!-- <div class="bbTabs"> -->
             <a 
               class="bbTab {activeTab == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}" 
               on:click|preventDefault={() => handleActiveTab(tab)} 
               href="{side && tab.url ? tab.url : '#'}" 
             >
               {#if side && tab.icon}
-                <SvgIcon icon={tab.icon} className="svg-20" />
+                <SvgIcon icon={tab.icon} className="svg-20 me-1" />
               {/if}
               {tab.name}
             </a>
-          </div>
+          <!-- </div> -->
           {/each}
         {/if}
       </div>
@@ -96,27 +71,51 @@
   <!-- For Tablet and Mobile -->
   <MediaQuery query="(max-width: 991px)" let:matches>
     {#if matches}
-      <div class="bbTabs w100 {className}" class:sub class:full>
-        {#if tabs.length}
-          {#each tabs as tab }
-            <div class="bbTab_w">
-              <a 
-                class="bbTab {activeTab == tab.name ? 'active' : ''} " 
-                on:click|preventDefault={() => handleActiveTab(tab)} 
-                href="{ tab.url ? tab.url : '#'}" 
-              >
-                {#if tab.icon}
-                  <SvgIcon icon={tab.icon} className="svg-20" />
-                {/if}
-                {tab.name}
-              </a>
-            </div>
-          {/each}
-        {/if}
-      </div>
+      {#if mobileTabStyle == 'accordion'}
+        <div class="bbTabs w100 {className}" class:sub class:full>
+          {#if tabs.length}
+            {#each tabs as tab }
+              <div class="bbTabs">
+                <a 
+                  class="bbTab {activeTab == tab.name ? 'active' : ''} " 
+                  on:click|preventDefault={() => handleActiveTab(tab)} 
+                  href="{ tab.url ? tab.url : '#'}" 
+                >
+                  {#if tab.icon}
+                    <SvgIcon icon={tab.icon} className="svg-20" />
+                  {/if}
+                  {tab.name}
+                </a>
+              </div>
+            {/each}
+          {/if}
+        </div>
+      {/if}
+
+      {#if mobileTabStyle == 'normal'}
+        <div class="bbTabs wd100 slider {className}" class:sub >
+          {#if tabs.length}
+            {#each tabs as tab }
+              <!-- <div class="bbTab_w"> -->
+                <a 
+                  class="bbTab {activeTab == tab.name ? 'active' : ''}" 
+                  on:click|preventDefault={() => handleActiveTab(tab)} 
+                  href="{tab.url ? tab.url : '#'}" 
+                >
+                  {#if tab.icon}
+                    <SvgIcon icon={tab.icon} className="svg-20" iconAlign={tab.iconAlign ? tab.iconAlign : ''}/>
+                  {/if}
+                  {tab.name}
+                </a>
+              <!-- </div> -->
+            {/each}
+          {/if}
+        </div>
+      {/if}
+
     {/if}
   </MediaQuery>
-{/if}
+
 
 <style>
 
@@ -142,7 +141,7 @@
   .bbTabs.full .bbTab.active:after {height:3px; background: var(--link-color); bottom:-1px;}
 
   .bbTab[disabled] { opacity: 0.5; pointer-events: none; filter:grayscale(1)}
-
+  
   .slider {
     display: flex;
     white-space: nowrap;
@@ -173,5 +172,24 @@
     max-width: 82vw; 
   }
   /* have issue with width */
+
+  /* DESKTOP SIDEBAR and SUB CSS */
+  .bbTabs.side { padding-right:25px; display: table !important;}
+  .bbTabs.side > a { display: block; position: relative; width: 100%; float: none; padding-left:38px; clear: both; border: none; font-size: 14px; border-radius: 5px; background: white; margin-bottom: 10px; box-shadow: 0px 3px 7px -3px rgb(8 21 64 / 12%); }
+  .bbTabs.side > a.active:after { left: 100%; top: 50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color:none; border-width: 8px; margin-top: -8px; }
+  /* .bbTabs.side > a > svg { position: absolute; top: 50%; left: 10px; transform: translate(0,-50%); -webkit-transform: translate(0,-50%); } */
+  .bbTabs.sub { background: #F4F4F7; }
+
+  /* .bbTabs.side > a > svg { position: absolute; top: 50%; left: 15px; transform: translate(0,-50%); -webkit-transform: translate(0,-50%); } */
+  .bbTabs.side > a.active:after { left: 100%; top: 50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color: none; border-width: 8px; margin-top: -8px; }
+
+  .h-primary:hover, .h-primary.active {
+    background: #1c60d6 !important;
+    color: white !important;
+  }
+
+  .bbTabs.side > a.active:after {
+    border-left-color: #1c60d6;
+  }
 
 </style>
