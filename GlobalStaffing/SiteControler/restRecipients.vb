@@ -111,7 +111,7 @@ Public Class restRecipients
                 If selectedCountry Is Nothing Then
                     lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
                 End If
-                output.Add("countryList", DS.Tables(0).Select("", "ountryName").Select(Function(x) New LookupItem() With {.ID = x("countryCode"), .Value = x("CountryName"), .Selected = If(x("countryCode").ToString = list(0).country, 1, 0)}).ToList)
+                output.Add("countryList", DS.Tables(0).Select("", "countryName").Select(Function(x) New LookupItem() With {.ID = x("countryCode"), .Value = x("CountryName"), .Selected = If(x("countryCode").ToString = list(0).country, 1, 0)}).ToList)
 
                 If selectedCountry IsNot Nothing Then
                     lookup = selectedCountry.GetChildRows("States").Select(Function(x) New LookupItem With {.ID = x("abbr").ToString.Replace("XX", ""), .Value = x("state").ToString, .Selected = If(x("abbr") = list(0).state, "1", "0")})

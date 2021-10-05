@@ -13,6 +13,7 @@
     const dispatch = createEventDispatcher();
 
     let id = data? data : -1;
+    
     let recipient;
     let fullRecipient;
     async function newRecipient() {
@@ -21,7 +22,6 @@
         recipient = fullRecipient.recipients ? fullRecipient.recipients[0] : undefined;
         console.log(fullRecipient);
         console.log(recipient);
-        
 	}
 
     newRecipient();
@@ -35,6 +35,7 @@
 
     const saveRecipient = async () => {
         await fetch.SAVEJSON('recipientSave', recipient).then(res=>{
+            debugger
             if (res.ok) {
                 open = false;
             } else {
