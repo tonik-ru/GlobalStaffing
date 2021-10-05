@@ -511,6 +511,12 @@ Public Class SiteController
     Public Function TransactionsSaveInvoiceV2(<FromBody> Invoice As InvoiceV2) As HttpResponseMessage
         Return SafeFunction(Function() restTransactions.SaveInvoice(Request, Invoice))
     End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function TransactionsGetInvoicesV2(<FromBody> req As GetInvoicesInput) As HttpResponseMessage
+        Return restTransactions.GetInvoiceV2(Request, req)
+    End Function
 #End Region
 
 #Region "Transfer"

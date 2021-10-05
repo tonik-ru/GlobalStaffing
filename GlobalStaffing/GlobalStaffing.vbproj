@@ -937,6 +937,7 @@
       <DependentUpon>accountVerification.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="App_Start\WebApiConfig.vb" />
     <Compile Include="Billing.aspx.designer.vb">
       <DependentUpon>Billing.aspx</DependentUpon>
     </Compile>
@@ -965,10 +966,16 @@
       <DependentUpon>Contact.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="Controller\Auth\SessionAuthAttribute.vb" />
+    <Compile Include="Controller\ErrorHandler\CommonExceptionHandler.vb" />
+    <Compile Include="Controller\ErrorHandler\CommonExceptionLogger.vb" />
+    <Compile Include="Controller\ErrorHandler\HttpRequestMessageExtensions.vb" />
     <Compile Include="Controller\LookupItem.vb" />
     <Compile Include="Controller\Exceptions\ReserveNotReadyException.vb" />
     <Compile Include="Controller\Objects\ApprovalRule.vb" />
     <Compile Include="Controller\GiftCards\GiftCardProvider.vb" />
+    <Compile Include="Controller\Objects\Dto\GetInvoicesInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetInvoicesResult.vb" />
     <Compile Include="Controller\Objects\GiftCard.vb" />
     <Compile Include="Controller\GiftCards\BitPayGiftCardProvider.vb" />
     <Compile Include="Controller\GiftCards\BitrefillGiftCardProvider.vb" />

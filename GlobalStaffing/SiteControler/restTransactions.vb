@@ -72,6 +72,20 @@ Public Class restTransactions
         Return res
     End Function
 
+    Public Shared Function GetInvoiceV2(Request As HttpRequestMessage, req As GetInvoicesInput) As HttpResponseMessage
+        If req Is Nothing Then Throw New ApplicationException("Input is null")
+
+        Dim res = New GetInvoicesResult With {.invoices = New List(Of InvoiceV2)()}
+        res.invoices = New List(Of InvoiceV2)()
+        Dim inv = New InvoiceV2()
+        inv.addressID = 2323
+        inv.memo = $"{req.id}-{req.details}-{req.publicInvoiceId}"
+
+        res.invoices.Add(inv)
+        Dim r1 = Request.CreateResponse(Net.HttpStatusCode.OK, res)
+        Return r1
+    End Function
+
     Public Shared Function SaveInvoice(Request As HttpRequestMessage, Invoice As InvoiceV2) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
