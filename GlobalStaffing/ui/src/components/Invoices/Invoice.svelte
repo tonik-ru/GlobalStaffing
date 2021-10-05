@@ -115,9 +115,9 @@
 					<Dropdown items={workingData["recipient"]} required placeholder="Client" label="Client" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> recipientSelect()} />
 					<div class="df gap-1">
 						{#if recipient != null}
-							<Button kind="default" size="lg" text="Edit" onClick={()=>addNewRecipient(recipient.id)}/>
+							<Button kind="default" icon="pencil-square-o" size="lg" text="Edit" onClick={()=>addNewRecipient(recipient.id)}/>
 						{/if}
-						<Button kind="default" size="lg" text="Add" onClick={()=>addNewRecipient()} />
+						<Button kind="default" icon="plus" size="lg" text="Add" onClick={()=>addNewRecipient()} />
 					</div>
 				</div>
 				{#if recipient != null}
@@ -145,6 +145,8 @@
 
 						<Toggle
 						size="lg"
+						coinCode={coin["coinCode"]}
+						showCoinCode
 						checked={coin["status"] == 1 || coin["status"] == 2}
 						onClick={()=> {
 							coin["id"] == 0 ?
@@ -152,7 +154,7 @@
 							:
 							(coin["status"] == 1 ? coin["status"] = 4 : coin["status"] = 1)
 						}}
-						text="{coin["coinCode"]}"
+						
 						/>
 						{/each}
 					</div>

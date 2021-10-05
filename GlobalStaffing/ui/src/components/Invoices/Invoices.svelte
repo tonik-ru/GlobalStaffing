@@ -50,7 +50,7 @@
 <div class="container">
 	
 	{#if !editInvoice}
-		<Button text="New Invoice" kind="primary" size="lg" className="fr cb mb-3" onClick={()=>loadInvoice()} />
+		<Button text="New Invoice" icon="plus" kind="primary" size="lg" className="fr cb mb-3" onClick={()=>loadInvoice()} />
 		{#if invoicesListData != null && invoicesListData.invoices != undefined && invoicesListData.invoices.length > 0}
 			<Table id="invoiceList" search>
 				<thead>

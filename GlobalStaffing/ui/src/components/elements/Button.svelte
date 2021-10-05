@@ -16,6 +16,8 @@
     export let icon : string = ""
     export let iconAlign : string = "left"
     export let iconOnly = undefined;
+    export let coinCode : string = ""; 
+    export let showCoinCode = false;
     export let clipboard : string = "";
 
 
@@ -160,12 +162,12 @@
     on:click|preventDefault={clipboard!=""? ()=>handleClipboard() : undefined}
     {...$$restProps}
     >
-    {#if icon != "" && (iconAlign == 'left' || iconOnly != undefined)}
-    <SvgIcon {icon} {iconAlign} className="button-{size}{text==""?" iconOnly":""}" />
+    {#if (icon != "" || coinCode != "") && (iconAlign == 'left' || iconOnly != undefined)}
+    <SvgIcon {icon} {coinCode} {showCoinCode} {iconAlign} className="button-{size}{text==""?" iconOnly":""}" />
     {/if}
-    {#if icon == "" || (icon != "" && iconOnly == undefined)}{text}{/if}
-    {#if icon != "" && iconAlign == 'right'}
-        <SvgIcon {icon} {iconAlign} className="button-{size}{text==""?" iconOnly":""}"/>
+    {#if icon == "" || ((icon != "" || coinCode != "") && iconOnly == undefined)}{text}{/if}
+    {#if (icon != "" || coinCode != "") && iconAlign == 'right'}
+        <SvgIcon {icon} {coinCode} {showCoinCode} {iconAlign} className="button-{size}{text==""?" iconOnly":""}"/>
     {/if}
     </button>
 
