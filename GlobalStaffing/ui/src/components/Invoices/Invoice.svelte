@@ -45,7 +45,6 @@
 	const reloadRecipients = async () => {
 		const response = await fetch.POST("transactionsGetInvoices", {id:invoiceId,details:1});
 		let rr = await response.json();
-		//recipient = rr.invoices[0].recipient;
 		workingData.recipient = rr.recipient;
 	}
 	
