@@ -98,12 +98,17 @@
         console.log("dd run");
         
         let process = true;
-        if (currentValue != "" && currentValue == selectedValue && selectedItem != undefined) {
+        
+        if (currentValue && currentValue == selectedValue && selectedItem) {
             process = false;
         }
+       
+        // if (!currentValue && !selectedValue && !selectedItem) {
+        //     process = false;
+        // }
         
         // prevents infinite loop when data object reloaded and binded selectedValue could go into loop, debug later example function reloadRecipients
-        if (currentValue != "" && selectedValue == "" && selectedItem == undefined) {
+        if (currentValue && !selectedValue && !selectedItem) {
             selectedValue = currentValue;
             console.log("dd cvupdate");
         }
@@ -113,14 +118,14 @@
             process = true;
             selectedValue = "";
         }
-
+        
         // sometimes API brings object instead of array (dictionary). Convert to array in this case otherwise html render will fail
         if (!process && typeof items == "object" && !Array.isArray(items)) {
             process = true;
         }
 
         if (process) {
-            if (selectedValue != "") {
+            if (selectedValue) {
                 currentValue = selectedValue;
             }
     
@@ -257,9 +262,11 @@
             }
             
             /* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
-            setTimeout(() => {
-                dispatch('select');
-            }, 1);
+            if (selectedValue || currentValue ||selectedItem) {
+                setTimeout(() => {
+                    dispatch('select');
+                }, 1);
+            }
             
             //if (pass == true ) error = false;
     

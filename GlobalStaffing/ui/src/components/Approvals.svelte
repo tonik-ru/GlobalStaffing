@@ -79,6 +79,7 @@
 	async function editApp(id) {
 		if (getDataRes != null && getDataRes.rules[id] != undefined) {
 			let d = getDataRes.rules[id];
+			toType = d.To.typeID;
 			amountFiat = d.amountFiat;
 			appID = d.id;
 			toID = d.To.id;
