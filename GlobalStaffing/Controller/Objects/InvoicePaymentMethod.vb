@@ -1,4 +1,6 @@
 ﻿Imports System.Data.SqlClient
+Imports System.IO
+Imports QRCoder
 
 Public Class InvoicePaymentMethod
     Public Property id As Integer
@@ -6,5 +8,16 @@ Public Class InvoicePaymentMethod
     Public Property coinCode As String
     Public Property network As String
     Public Property walletAddress As String
+    Public Property QR As Byte()
     <System.Xml.Serialization.XmlIgnore()> Public Property secretKeyID As String
+
+    Public Shared Function GetQR(Text As String) As Byte()
+        Dim qrGenerator As New QRCoder.QRCodeGenerator()
+        Dim qrCodeData As QRCodeData = qrGenerator.CreateQrCode(Text, QRCodeGenerator.ECCLevel.Q)
+        Dim QRCode As New QRCode(qrCodeData)
+        Dim qr As System.Drawing.Image = QRCode.GetGraphic(5)
+        Dim ms As New MemoryStream
+        qr.Save(ms, System.Drawing.Imaging.ImageFormat.Png)
+        Return ms.ToArray
+    End Function
 End Class

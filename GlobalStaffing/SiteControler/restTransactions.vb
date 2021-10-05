@@ -39,6 +39,7 @@ Public Class restTransactions
 
             For Each R As DataRow In DS.Tables("Invoice").Rows
                 Dim x As New InvoiceV2(R, ActiveCustomer, (id > 0 OrElse publicInvoiceID <> ""))
+                x.publicInvoiceID = "" 'don't send it to the client
                 If x.paymentMethods IsNot Nothing Then
 
                     x.paymentMethods.ForEach(Sub(z)
@@ -114,7 +115,7 @@ Public Class restTransactions
             params.Add(New SqlParameter("@expirationDate", Invoice.expirationDate))
             params.Add(New SqlParameter("@toAccountID", Invoice.toAccountID))
             params.Add(New SqlParameter("@customerID", Invoice.toCustomerID))
-            params.Add(New SqlParameter("@publicInvoiceID", Invoice.publicInvoiceID))
+            If Invoice.publicInvoiceID <> "" Then params.Add(New SqlParameter("@publicInvoiceID", Invoice.publicInvoiceID))
             params.Add(New SqlParameter("@addressID", Invoice.addressID))
 
             If Invoice.fromCustomerID > 0 Then params.Add(New SqlParameter("@fromCustomerID", Invoice.fromCustomerID))

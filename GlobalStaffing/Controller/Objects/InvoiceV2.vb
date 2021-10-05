@@ -123,6 +123,7 @@ Public Class InvoiceV2
                                                         .network = rP("network").ToString,
                                                         .walletAddress = rP("walletAddress").ToString,
                                                         .secretKeyID = rP("secretKeyID").ToString,
+                                                        .QR = InvoicePaymentMethod.GetQR(.walletAddress),
                                                         .status = eStatus.Existing})
             Next
 
