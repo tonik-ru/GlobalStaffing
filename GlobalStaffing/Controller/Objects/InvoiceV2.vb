@@ -11,6 +11,7 @@ Public Class InvoiceV2
     Public Property payments As List(Of InvoiceTransaction)
     Public Overloads Property items As List(Of InvoiceV2Item)
     Public Property publicInvoiceID As String
+    Public Property publicURL As String
     Public Property invoiceStatus As eInvoiceStatus
 
     Public Property totalValue As Decimal
@@ -35,7 +36,8 @@ Public Class InvoiceV2
             Dim generator = System.Security.Cryptography.RandomNumberGenerator.Create()
             generator.GetBytes(key)
 
-            publicInvoiceID = Convert.ToBase64String(key)
+            publicInvoiceID = Guid.NewGuid.ToString ' Convert.ToBase64String(key)
+            publicURL = Encryptor.EncryptString128Bit(publicInvoiceID, Common.Key)
 
 
             paymentMethods = ActiveCustomer.AllCoins.Select(Function(x) New InvoicePaymentMethod With {.coinCode = x.Value.CoinCode, .network = x.Value.Network, .id = 0, .status = eStatus.Invalid}).ToList
@@ -63,6 +65,7 @@ Public Class InvoiceV2
         Me.tax = Val(R("tax").ToString)
         Me.memo = R("memo").ToString
         Me.publicInvoiceID = R("publicInvoiceID").ToString
+        Me.publicURL = Encryptor.EncryptString128Bit(publicInvoiceID, Common.Key)
 
         Me.dueDate = Common.ConvertDate(R("dueDate").ToString)
         Me.invoiceDate = Common.ConvertDate(R("invoiceDate").ToString)
