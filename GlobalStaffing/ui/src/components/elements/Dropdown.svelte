@@ -45,12 +45,12 @@
     export let label = "";
     export let className : string = "";
     export let componentClass : string = "";
-    export let placeholder : string = "";
     export let disabled = undefined;
     export let hideSelectedFromList = undefined;
     export let sequential = "";
     /* End element options */
     export let selectedValue = "";
+    export let placeholder : string = "";
     //let vID = "v-" + id;
     // export let selectedIndex = -1;
     
@@ -71,7 +71,7 @@
     let parentItemsConstructor : string = "";
     /* items data constructor if server object has different keys that don't match Dropdown element */
     
-    let selectedItem;
+    let selectedItem = undefined;
     let isArray = false;
 
     let error= false;
@@ -94,9 +94,9 @@
     let currentValue = ""
 
     $: {
-        
+
         let process = true;
-        if (currentValue != "" && currentValue == selectedValue) {
+        if (currentValue != "" && currentValue == selectedValue && selectedItem != undefined) {
             process = false;
         }
 
@@ -117,7 +117,7 @@
             if (sharedItems != undefined && sharedItems != undefined) {
                 items = sharedItems;         
             }
-            
+
             items = items && Object.values(items).length > 0 ? Object.values(items) : []; 
             isArray = Array.isArray(items);
             
@@ -165,8 +165,21 @@
             }
     
             // IF SELECTED IN ARRAY OF ITEMS
+            let findItemInList;
             if (isArray) {
-                let sItem = items.findIndex(i => i["selected"]);
+                let sItem = items.findIndex(i => {
+                    if (selectedValue != "") {
+                        if (i[itemValueKey] == selectedValue) {
+                            return true;
+                        }
+                    } else {
+                        if (i["selected"]) return true;
+
+                    }
+                });
+                
+                findItemInList = sItem;
+
                 if (sItem > -1) {
                     if (selectedItem == undefined) {
                         if (hideSelectedFromList == undefined) {
@@ -184,9 +197,8 @@
                 selectedValue = items[0][itemValueKey];    
             }
     
-            let findItemInList = items.findIndex(i => i[itemValueKey] == selectedValue);
             selectedItem = items[findItemInList] || undefined;
-            
+
             if (placeholder != "" && forceDefault.length > 0) {
                 for (let i in items) {
                     if (items[i][itemTextKey] == placeholder && items[i][itemValueKey] != selectedValue) {
@@ -230,8 +242,11 @@
                     sharedItemsObj[selectedValue] = selectedValue;
                 } 
             }
-
-            dispatch('select');
+            
+            /* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
+            setTimeout(() => {
+                dispatch('select');
+            }, 1);
             
             //if (pass == true ) error = false;
     
@@ -339,10 +354,14 @@
         on:click|self="{({ target }) => {ddClickOpen(target)}}"
         {...$$restProps}
         >
-            {#if selectedItem}
+            {#if selectedItem != undefined}
                 <span on:click|self="{({ target }) => {ddClickOpen(target)}}">{selectedItem[itemTextKey]}</span>
             {:else}
-                <span class:t-i={placeholder != "" && !selectedItem} on:click|self="{({ target }) => {ddClickOpen(target)}}">{items.length > 0 ? placeholder != "" ? placeholder : items[0][itemTextKey] : placeholder != "" ? placeholder : ""}</span>
+                <span
+                    class:t-i={placeholder != ""}
+                    on:click|self="{({ target }) => {ddClickOpen(target)}}">
+                {items.length > 0 ? placeholder != "" ? placeholder : items[0][itemTextKey] : placeholder != "" ? placeholder : ""}
+            </span>
             {/if}
             {#if open}
             <div class="gs_cmw" transition:fade="{{duration:250, easing:cubicInOut}}" use:createScrollBar>
@@ -364,7 +383,6 @@
     <!-- {#if addHiddenControl}
     <input hidden id="{id}" name="{name}" bind:value="{selectedValue}" disabled={disabled != null}>
     {/if} -->
-
 </div>
 
 <style>

@@ -14,7 +14,7 @@ export let size : string = ''; // sizes are sm, md, lg
 export let iconAlign : string = '' // for parent component of SvgIcon, like Button
 export let className = "";
 export let coinCode : string = ""; // if coinCode exists icon will be replaced with crypto coin logo
-export let showCoinCode = true // will show coin code text next to icon
+export let showCoinCode = coinCode != "" ? true : false // will show coin code text next to icon
 
 //made compatible even if icon name passed with/wihtout .svg extension
 $: icon = coinCode == "" ? icon.replace(/\.svg+$/g, "") : coinCode.replace(/\.svg+$/g, "").toLocaleLowerCase()
@@ -69,27 +69,31 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
   }
   .iconOnly.right {margin-left: 0;}
 
-
 </style>
-
 {#if showCoinCode}
-  <span class="d-flex i-vc nowrap">
-    <svg
-      data-src="{_source}{icon}.svg"
-      data-cache="disabled"
-      fill="currentColor"
-      class="{iconAlign} {size} {className}"
-      {...$$restProps}
-    />
-    <span class="ms-1 nowrap">{coinCode}</span>
-  </span>
+<span class="d-flex i-vc nowrap">
+  {#key icon}
+  <svg
+  data-src="{_source}{icon}.svg"
+  data-unique-ids="disabled"
+  data-css-scoping="disabled"
+  fill="currentColor"
+  class="{iconAlign} {size} {className}"
+  {...$$restProps}
+  />
+  {/key}
+  <span class="ms-1 nowrap lh-1">{coinCode}</span>
+</span>
 {:else}
+{#key icon}
   <svg
     data-src="{_source}{icon}.svg"
-    data-cache="disabled"
+    data-unique-ids="disabled"
+    data-css-scoping="disabled"
     fill="currentColor"
     class="{iconAlign} {size} {className}"
     {...$$restProps}
   />
+  {/key}
 {/if}
 

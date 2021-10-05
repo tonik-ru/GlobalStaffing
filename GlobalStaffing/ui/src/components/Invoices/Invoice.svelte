@@ -2,7 +2,7 @@
 	import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
 	import {Unformat, FormatString} from '../../services/utilities/format';
-	import {Dropdown, Input, TextArea, Button, Toggle, SvgIcon, Context, Label} from './../../services/elements'
+	import {Dropdown, Input, TextArea, Button, Toggle, SvgIcon, Link, Label} from './../../services/elements'
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 
 	export let active = false;
@@ -26,13 +26,18 @@
 	let modalComponent;
 	let modalOpen = false;
 	let passData;
-	
+
 	async function loadNewInvoice() {
 		const response = await fetch.POST("transactionsGetInvoices", {id:invoiceId,details:1})
 		workingData = await response.json();  
 		initialData = JSON.parse(JSON.stringify(workingData));
 		console.log(workingData);
 		
+		if (workingData.invoices[0].recipient) {
+			selectedClient = workingData.invoices[0].recipient.id;
+			recipientSelect();
+		} 
+
 	}
 
 	loadNewInvoice();
@@ -85,8 +90,6 @@
 					modalOpen = true;
 					passData = {recipient:detailedRecipient.recipients[0], companies:cJson.data};
 				})
-			} else {
-				addNewRecipient();
 			}
 		}
 	}
@@ -150,7 +153,7 @@
 				<Dropdown items={workingData["accounts"]} className="mb-4" label="Receiving Account" itemsConstructor="text:name,value:id" bind:selectedValue={receivingAccount} />
 			</div>
 		</div>
-		<div class="bg-white p-3 mb-5">
+		<div class="bg-white p-3">
 			<div class="row mb-4">
 				<div class="col-12">
 					{#each workingData["invoices"] as invoice}
@@ -204,25 +207,25 @@
 		</div>
 
 		
-		<div class="invoicePM">
+		<div class="invoicePM mb-5">
 			{#each workingData["invoices"][0]["paymentMethods"] as method,i}
 				{#if method["walletAddress"]}
 					{#if i == 0}
-						<div class="row">
+						<div class="row mt-5 mb-2">
 							<div class="col-12">
 								<Label text="Payment Addresses"/>
 							</div>
 						</div>
 					{/if}
-					<div class="row mb-2">
-						<div class="col-2">
+					<div class="row mb-2 pb-1 g-2 bb-lightgrey">
+						<div class="col-2 pe-3">
 							<SvgIcon coinCode={method["coinCode"]} size="xs" />
 						</div>
-						<div class="col-9 justify-content-center align-self-center">
-							<span class="walletAddress t-6 fs80 nowrap">{method["walletAddress"]}</span>
+						<div class="col-9 justify-content-center align-self-center ps-2">
+							<span class="walletAddress t-6 fs80 nowrap lh-1">{method["walletAddress"]}</span>
 						</div>
 						<div class="col-1">
-							<Button icon="clipboard" size="sm" kind="default" />
+							<Button icon="clipboard" size="sm" kind="default" clipboard={method["walletAddress"]} />
 						</div>
 					</div>
 				{/if}
@@ -257,5 +260,5 @@
 </div>
 
 <style>
-	.invoicePM {max-width: 400px;}
+	.invoicePM {max-width: 430px;}
 </style>

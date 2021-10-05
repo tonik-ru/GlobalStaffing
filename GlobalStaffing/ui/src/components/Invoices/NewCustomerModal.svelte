@@ -95,7 +95,7 @@
                 <Input bind:value={recipient.city} required label="City" />
             </div>
             <div class="mb-3">
-                <Dropdown required label="State" items={states} bind:selectedValue={recipient.state} itemsConstructor="text:Value,value:ID" />
+                <Dropdown required label="State" items={states} bind:selectedValue={recipient.state} placeholder="Choose a state" itemsConstructor="text:Value,value:ID" />
             </div>
             <div class="mb-3">
                 <Input bind:value={recipient.zip} required label="Zip" />
@@ -116,7 +116,7 @@
                 
             </div>
             <div class="mb-3">
-                <Dropdown label="Country" bind:selectedValue={recipient.country} items={fullRecipient.countryList} itemsConstructor="text:Value,value:ID" />
+                <Dropdown label="Country" bind:selectedValue={recipient.country} items={fullRecipient.countryList} placeholder="{_.GetLabel("Choose a country")}" itemsConstructor="text:Value,value:ID" />
             </div>
             <div class="mb-3">
                 <Input bind:value={recipient.bankFirstName} label="First Name" />

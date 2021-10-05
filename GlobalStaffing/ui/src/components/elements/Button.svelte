@@ -15,7 +15,8 @@
     export let successMessage : string = ""
     export let icon : string = ""
     export let iconAlign : string = "left"
-    export let iconOnly = undefined
+    export let iconOnly = undefined;
+    export let clipboard : string = "";
 
 
     let postFunction : any = undefined;
@@ -133,12 +134,30 @@
         }
     }
 
-</script>
+    let hcTmr;
+    let hcTmr2;
+    let originalIcon = icon;
+    const handleClipboard = async () => {
+        navigator.clipboard.writeText(clipboard).then(function() {
+            icon = "animated-fixed-loader";
+            clearTimeout(hcTmr);
+            hcTmr = setTimeout(function() {
+                icon = "check-black";
+                clearTimeout(hcTmr2);
+                hcTmr2 = setTimeout(() => {
+                    icon = originalIcon;
+                    clearTimeout(hcTmr);
+                }, 2000);
+            }, 950);
+        }); 
+    }
 
+</script>
 <button
     class="btn btn-{kind}{size!="" ? " btn-"+size : ""}{className != "" ? " " + className : ""}{text==""?" iconOnly":""}"
     on:click|preventDefault={onClick}
     on:click|preventDefault={postFunction}
+    on:click|preventDefault={clipboard!=""? ()=>handleClipboard() : undefined}
     {...$$restProps}
     >
     {#if icon != "" && (iconAlign == 'left' || iconOnly != undefined)}
