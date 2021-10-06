@@ -503,20 +503,17 @@ Public Class SiteController
         Return SafeFunction(Function() siteTransactions.SaveQBStatus(Request))
     End Function
 
-    <HttpPost> <ActionName("transactionsGetInvoices")>
-    Public Function TransactionsGetInvoices() As HttpResponseMessage
-        Return SafeFunction(Function() restTransactions.GetInvoices(Request))
+    <HttpPost>
+    <ActionName("transactionsGetInvoices")>
+    <Controller.Auth.SessionAuth>
+    Public Function TransactionsGetInvoices(<FromBody> req As GetInvoicesInput) As HttpResponseMessage
+        Return restTransactions.GetInvoices(Request, req)
     End Function
     <HttpPost> <ActionName("transactionsSaveInvoiceV2")>
     Public Function TransactionsSaveInvoiceV2(<FromBody> Invoice As InvoiceV2) As HttpResponseMessage
         Return SafeFunction(Function() restTransactions.SaveInvoice(Request, Invoice))
     End Function
 
-    <HttpPost>
-    <Controller.Auth.SessionAuth>
-    Public Function TransactionsGetInvoicesV2(<FromBody> req As GetInvoicesInput) As HttpResponseMessage
-        Return restTransactions.GetInvoiceV2(Request, req)
-    End Function
 #End Region
 
 #Region "Transfer"

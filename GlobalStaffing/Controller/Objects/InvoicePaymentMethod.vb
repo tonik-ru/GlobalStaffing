@@ -8,7 +8,7 @@ Public Class InvoicePaymentMethod
     Public Property coinCode As String
     Public Property network As String
     Public Property walletAddress As String
-    Public Property QR As Byte()
+    'Public Property QR As Byte()
     <System.Xml.Serialization.XmlIgnore()> Public Property secretKeyID As String
 
     Public Shared Function GetQR(Text As String) As Byte()

@@ -1,5 +1,5 @@
 ﻿Public Class GetInvoicesInput
     Public Property id As Integer
     Public Property details As Boolean
-    Public Property publicInvoiceId As String
+    Public Property publicID As String
 End Class

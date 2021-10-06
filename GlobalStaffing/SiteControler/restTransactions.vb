@@ -3,20 +3,23 @@ Imports System.Net.Http
 Imports System.Web.Script.Serialization
 
 Public Class restTransactions
-    Public Shared Function GetInvoices(Request As HttpRequestMessage) As HttpResponseMessage
+    Public Shared Function GetInvoices(Request As HttpRequestMessage, req As GetInvoicesInput) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
-        Dim id As Integer = Val(ReqParams("id"))
-        Dim details As Boolean = Val(ReqParams("details"))
+        Dim id As Integer = req.id '  Val(ReqParams("id"))
+        Dim details As Boolean = req.details ' Val(ReqParams("details"))
         Dim publicInvoiceID As String = ""
 
-        If ReqParams("publicID") <> "" Then
-            publicInvoiceID = Common.Decrypt(ReqParams("publicID"))
+        'If ReqParams("publicID") <> "" Then
+        '    publicInvoiceID = Common.Decrypt(ReqParams("publicID"))
+        'End If
+        If req.publicID <> "" Then
+            publicInvoiceID = Common.Decrypt(req.publicID)
         End If
 
 
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim output As New Dictionary(Of String, Object)
+        Dim output As New GetInvoicesResult
         Dim invoices As New List(Of InvoiceV2)
 
         If id = -1 Then
@@ -57,35 +60,32 @@ Public Class restTransactions
         End If
 
         If details Then
-            output.Add("accounts", ActiveCustomer.Accounts.Where(Function(x) x.IsDepositAllowed).Select(Function(x) New Account.AccountView1(x, ActiveCustomer)).ToList)
-            output.Add("recipient", SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address.AddressView1(X)).ToList)
-        Else
-            output.Add("accounts", Nothing)
-            output.Add("recipient", Nothing)
+            output.accounts = ActiveCustomer.Accounts.Where(Function(x) x.IsDepositAllowed).Select(Function(x) New Account.AccountView1(x, ActiveCustomer)).ToList
+            output.recipient = SessionBasket.Addresses.Select("type=1").Select(Function(X) New Address.AddressView1(X)).ToList
         End If
-        output.Add("invoices", invoices)
+        output.invoices = invoices
 
         'Dim js As New Script.Serialization.JavaScriptSerializer()
         'js.RecursionLimit = 500
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK, output)
         Return res
     End Function
 
-    Public Shared Function GetInvoiceV2(Request As HttpRequestMessage, req As GetInvoicesInput) As HttpResponseMessage
-        If req Is Nothing Then Throw New ApplicationException("Input is null")
+    'Public Shared Function GetInvoiceV2(Request As HttpRequestMessage, req As GetInvoicesInput) As HttpResponseMessage
+    '    If req Is Nothing Then Throw New ApplicationException("Input is null")
 
-        Dim res = New GetInvoicesResult With {.invoices = New List(Of InvoiceV2)()}
-        res.invoices = New List(Of InvoiceV2)()
-        Dim inv = New InvoiceV2()
-        inv.addressID = 2323
-        inv.memo = $"{req.id}-{req.details}-{req.publicInvoiceId}"
+    '    Dim res = New GetInvoicesResult With {.invoices = New List(Of InvoiceV2)()}
+    '    res.invoices = New List(Of InvoiceV2)()
+    '    Dim inv = New InvoiceV2()
+    '    inv.addressID = 2323
+    '    inv.memo = $"{req.id}-{req.details}-{req.publicInvoiceId}"
 
-        res.invoices.Add(inv)
-        Dim r1 = Request.CreateResponse(Net.HttpStatusCode.OK, res)
-        Return r1
-    End Function
+    '    res.invoices.Add(inv)
+
+    '    Dim r1 = Request.CreateResponse(Net.HttpStatusCode.OK, res)
+    '    Return r1
+    'End Function
 
     Public Shared Function SaveInvoice(Request As HttpRequestMessage, Invoice As InvoiceV2) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
