@@ -513,6 +513,7 @@
     <Content Include="ContentTheme\Archive\wattum\webapp-theme.css" />
     <Content Include="ContentTheme\Archive\wattum\webapp_low-theme.css" />
     <Content Include="invoice.aspx" />
+    <Content Include="invoices.aspx" />
     <Content Include="ui\src\content\icons\add-plus.svg" />
     <Content Include="ui\src\content\icons\amazon.svg" />
     <Content Include="ui\src\content\icons\android-time.svg" />
@@ -1034,6 +1035,13 @@
     </Compile>
     <Compile Include="invoice.aspx.vb">
       <DependentUpon>invoice.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="invoices.aspx.designer.vb">
+      <DependentUpon>invoices.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="invoices.aspx.vb">
+      <DependentUpon>invoices.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="kyc.aspx.designer.vb">

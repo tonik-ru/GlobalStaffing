@@ -211,6 +211,7 @@ Last Paid Date	Last Paid Date
 Last Paid Amount	Last Paid Amount
 Transfer Failed	Transfer Failed
 Wire Note	Wire Note
+Invoices	Invoices
 
 #account
 removeAccount	Are you sure you want to remove your account?

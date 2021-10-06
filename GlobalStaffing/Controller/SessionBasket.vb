@@ -2483,7 +2483,11 @@ Public Class SessionBasket
                 Case "gbp"
                     outputAsset = ExchangeService.Asset.GBP
                 Case Else
-                    outputAsset = ExchangeService.Asset.ERC20Token
+                    If OutputCoin.isTronBlockchain Then
+                        outputAsset = ExchangeService.Asset.USDT
+                    Else
+                        outputAsset = ExchangeService.Asset.ERC20Token
+                    End If
             End Select
             Select Case (InputCoin.CoinCode.ToLower)
                 Case "btc"
@@ -2491,7 +2495,11 @@ Public Class SessionBasket
                 Case "eth"
                     inputAsset = ExchangeService.Asset.ETH
                 Case Else
-                    inputAsset = ExchangeService.Asset.ERC20Token
+                    If InputCoin.isTronBlockchain Then
+                        inputAsset = ExchangeService.Asset.USDT
+                    Else
+                        inputAsset = ExchangeService.Asset.ERC20Token
+                    End If
             End Select
             Select Case (OutputAmountCurrency.CoinCode.ToLower)
                 Case "btc"
@@ -2499,7 +2507,11 @@ Public Class SessionBasket
                 Case "eth"
                     outputAmountAsset = ExchangeService.Asset.ETH
                 Case Else
-                    outputAmountAsset = ExchangeService.Asset.ERC20Token
+                    If OutputAmountCurrency.isTronBlockchain Then
+                        outputAmountAsset = ExchangeService.Asset.USDT
+                    Else
+                        outputAmountAsset = ExchangeService.Asset.ERC20Token
+                    End If
             End Select
 
             Dim feetype As eFeeType = GetTransferFeeWithProfit(Customer, Nothing, usdAmount, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Type

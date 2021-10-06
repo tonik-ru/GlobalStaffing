@@ -268,14 +268,19 @@ Public Class SiteMaster
                     If AllowInvoices Then
                         headerHTML.Append("<div Class='nav_item'><a href = '/Wallets'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Dashboard") & "</a></div>")
                     End If
-                    If AllowTransfer Then
+                    If AllowTransfer OrElse AllowInvoices Then
                         headerHTML.Append("<div Class='nav_item'>")
                         headerHTML.Append("<a href='javascript:void(0)'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay & Transfer") & " <svg class='icon-caret-down svg-14'><use xlink:href='/ui/src/content/icons/icons.svg#icon-caret-down'></use></svg></a>")
                         headerHTML.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
-                        headerHTML.Append("    <a Class='dropdown-item' href='/Pay/Bill'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay Bills") & "</a>")
-                        headerHTML.Append("    <a Class='dropdown-item' href='/Wallets?tb=1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Funds") & "</a>")
-                        headerHTML.Append("    <a Class='dropdown-item' href='/Pay/Withdraw'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Withdraw To Bank") & "</a>")
-                        headerHTML.Append("   <a Class='dropdown-item' href='/Pay/Wire'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Send Wire Transfer") & "</a>")
+                        If AllowTransfer Then
+                            headerHTML.Append("    <a Class='dropdown-item' href='/Pay/Bill'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Pay Bills") & "</a>")
+                            headerHTML.Append("    <a Class='dropdown-item' href='/Wallets?tb=1'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Transfer Funds") & "</a>")
+                            headerHTML.Append("    <a Class='dropdown-item' href='/Pay/Withdraw'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Withdraw To Bank") & "</a>")
+                            headerHTML.Append("   <a Class='dropdown-item' href='/Pay/Wire'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Send Wire Transfer") & "</a>")
+                        End If
+                        If AllowInvoices Then
+                            headerHTML.Append("   <a Class='dropdown-item' href='/invoices'>" & LabelMgr.GetText(LabelMgr.eType.Label, "Invoices") & "</a>")
+                        End If
                         headerHTML.Append("</div>")
                         headerHTML.Append("</div>")
                     End If
