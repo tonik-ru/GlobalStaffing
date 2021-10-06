@@ -3,27 +3,29 @@
 	import fetch from '../../services/utilities/fetch';
     import { onMount } from 'svelte';
     import QrCode from "svelte-qrcode";
+    import {Tabs} from '../../services/elements';
 
     let url = window.location.search;
-    let id="";
     if (url) {
         url = url.split("url=")[1].split("id=")[0];
     }
-
-    console.log(url);
     
     let invoice;
     const loadInvoice = async () => {
         const response = await fetch.POST("transactionsGetInvoices", {publicID:url})
         invoice = await response.json();  
-        console.log(invoice["invoices"][0]);
-
     }
 
     loadInvoice();
 
+    let activeComponent;
+
 </script>
 
-{#if invoice}
-    <QrCode value="{invoice.invoices[0].paymentMethods[0].walletAddress}" />
-{/if}
+<div class="container">
+    {#if invoice}
+        <div class="db fl cb bg-white p10 ss b-r">
+            <QrCode value="{invoice.invoices[0].paymentMethods[0].walletAddress}" width="100" />
+        </div>
+    {/if}
+</div>

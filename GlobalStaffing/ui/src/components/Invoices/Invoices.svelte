@@ -57,20 +57,24 @@ Public Enum eInvoiceStatus As Integer
 
 	const deleteInvoice = async (id) => {
 		const save = await fetch.SAVEJSON("transactionsSaveInvoiceV2", {id:id, status:4});
-		loadAllInvoices();
+		if (save.ok) {
+			loadAllInvoices();
+		}
 	}
 
 	
 	let pm;
 	const showPaymentMehods = async (id) => {
 		const response = await fetch.POST("transactionsGetInvoices", {id:id});
-		let r = await response.json();
-		pm = r.invoices[0];
-		import('./../elements/Modal.svelte').then(component => {
-			modalComponent = component.default;
-			modalOpen = true;
-		})
-		console.log(pm);
+		if (response.ok) {
+			let r = await response.json();
+			pm = r.invoices[0];
+			import('./../elements/Modal.svelte').then(component => {
+				modalComponent = component.default;
+				modalOpen = true;
+			})
+			console.log(pm);
+		}
 	}
 
 	const viewInvoice = (url) => {

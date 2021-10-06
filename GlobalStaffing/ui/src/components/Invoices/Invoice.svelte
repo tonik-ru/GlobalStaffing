@@ -30,25 +30,25 @@
 
 	async function loadNewInvoice() {
 		const response = await fetch.POST("transactionsGetInvoices", {id:invoiceId,details:1})
-		workingData = await response.json();  
-		initialData = JSON.parse(JSON.stringify(workingData));
-		console.log(workingData);
-		
-		if (workingData.invoices[0].recipient) {
-			selectedClient = workingData.invoices[0].recipient.id;
-			recipientSelect();
-		} 
-
-		calcTotalAll();
-
+		if (response.ok) {
+			workingData = await response.json();  
+			initialData = JSON.parse(JSON.stringify(workingData));
+			if (workingData.invoices[0].recipient) {
+				selectedClient = workingData.invoices[0].recipient.id;
+				recipientSelect();
+			}
+			calcTotalAll();
+		}
 	}
 
 	loadNewInvoice();
 
 	const reloadRecipients = async () => {
 		const response = await fetch.POST("transactionsGetInvoices", {id:invoiceId,details:1});
-		let rr = await response.json();
-		workingData.recipient = rr.recipient;
+		if (response.ok) {
+			let rr = await response.json();
+			workingData.recipient = rr.recipient;
+		}
 	}
 	
 	let itemsTotal : any = FormatString.Currency(0);
@@ -93,8 +93,8 @@
 	
 	const searchPublichCompanies = async (companyName, zip) => {
 		let customer = await fetch.POSTJSON('recipientCustomerSearch', {Phrase:companyName, PostalCode:zip});
-		let cJson = await customer.json();
 		if (customer.ok) {
+			let cJson = await customer.json();
 			if (cJson.data.length > 0) {
 				let getRec = await fetch.POST("recipientsGet", {id:recipient.id, details:1});
 				let detailedRecipient = await getRec.json();
