@@ -528,9 +528,4 @@ Public Class Customer
             End With
         End Sub
     End Class
-
-    Public Class SearchRequest
-        Public Property Phrase As String
-        Public Property PostalCode As String
-    End Class
 End Class

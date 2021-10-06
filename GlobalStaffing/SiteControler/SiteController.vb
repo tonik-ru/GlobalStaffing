@@ -406,21 +406,28 @@ Public Class SiteController
         Return SafeFunction(Function() siteRecipients.GetQBLookup(Request))
     End Function
 
-    <HttpPost> <ActionName("recipientsGet")>
-    Public Function recipientsGet() As HttpResponseMessage
-        Return SafeFunction(Function() restRecipients.GetRecipients(Request))
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function recipientsGet(<FromBody> req As GetRecipientsInput) As HttpResponseMessage
+        Return restRecipients.GetRecipients(Request, req)
     End Function
+
     <HttpPost> <ActionName("recipientSave")>
+    <Controller.Auth.SessionAuth>
     Public Function recipientSave(<FromBody> Recipient As Address) As HttpResponseMessage
-        Return SafeFunction(Function() restRecipients.SaveRecipient(Request, Recipient))
+        Return restRecipients.SaveRecipient(Request, Recipient)
     End Function
-    <HttpPost> <ActionName("recipientCustomerSearch")>
-    Public Function recipientCustomerSearch(<FromBody> SearchRequest As Customer.SearchRequest) As HttpResponseMessage
-        Return SafeFunction(Function() restRecipients.CustomerSearch(Request, SearchRequest))
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function recipientCustomerSearch(<FromBody> SearchRequest As CustomerSearchInput) As HttpResponseMessage
+        Return restRecipients.CustomerSearch(Request, SearchRequest)
     End Function
-    <HttpPost> <ActionName("recipientStatesByCountry")>
-    Public Function recipientStatesByCountry() As HttpResponseMessage
-        Return SafeFunction(Function() restRecipients.StatesByCountry(Request))
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
+    Public Function recipientStatesByCountry(<FromBody> req As StatesByCountryInput) As HttpResponseMessage
+        Return restRecipients.StatesByCountry(Request, req)
     End Function
 
 #End Region
@@ -504,14 +511,14 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <ActionName("transactionsGetInvoices")>
     <Controller.Auth.SessionAuth>
     Public Function TransactionsGetInvoices(<FromBody> req As GetInvoicesInput) As HttpResponseMessage
         Return restTransactions.GetInvoices(Request, req)
     End Function
-    <HttpPost> <ActionName("transactionsSaveInvoiceV2")>
+    <HttpPost>
+    <Controller.Auth.SessionAuth>
     Public Function TransactionsSaveInvoiceV2(<FromBody> Invoice As InvoiceV2) As HttpResponseMessage
-        Return SafeFunction(Function() restTransactions.SaveInvoice(Request, Invoice))
+        Return restTransactions.SaveInvoice(Request, Invoice)
     End Function
 
 #End Region

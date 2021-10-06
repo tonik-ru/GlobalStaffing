@@ -21,12 +21,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -978,8 +975,16 @@
     <Compile Include="Controller\Exceptions\ReserveNotReadyException.vb" />
     <Compile Include="Controller\Objects\ApprovalRule.vb" />
     <Compile Include="Controller\GiftCards\GiftCardProvider.vb" />
+    <Compile Include="Controller\Objects\Dto\CustomerSearchInput.vb" />
+    <Compile Include="Controller\Objects\Dto\CustomerSearchResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvoicesInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetInvoicesResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetRecipientsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetRecipientsResult.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveInvoiceResult.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveRecipientResult.vb" />
+    <Compile Include="Controller\Objects\Dto\StatesByCountryInput.vb" />
+    <Compile Include="Controller\Objects\Dto\StatesByCountryResult.vb" />
     <Compile Include="Controller\Objects\GiftCard.vb" />
     <Compile Include="Controller\GiftCards\BitPayGiftCardProvider.vb" />
     <Compile Include="Controller\GiftCards\BitrefillGiftCardProvider.vb" />

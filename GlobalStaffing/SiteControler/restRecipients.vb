@@ -3,14 +3,15 @@ Imports System.Net.Http
 Imports System.Web.Script.Serialization
 
 Public Class restRecipients
-    Public Shared Function GetRecipients(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim id As Integer = Val(ReqParams("id"))
-        Dim sortColumn As String = ReqParams("sortCol")
-        Dim SortDirection As String = ReqParams("sortDir")
-        Dim details As Boolean = Val(ReqParams("details"))
-        Dim clonefromid As Integer = Val(ReqParams("clonefromid")) > 0
-        Dim output As New Dictionary(Of String, Object)
+    Public Shared Function GetRecipients(Request As HttpRequestMessage, req As GetRecipientsInput) As HttpResponseMessage
+        'Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim id As Integer = req.id ' Val(ReqParams("id"))
+        Dim sortColumn As String = req.sortColumn ' ReqParams("sortCol")
+        Dim SortDirection As String = req.sortDirection ' ReqParams("sortDir")
+        Dim details As Boolean = req.details ' Val(ReqParams("details"))
+        Dim clonefromid As Integer = req.clonefromid ' Val(ReqParams("clonefromid")) > 0
+
+        Dim output As New GetRecipientsResult
         Dim list As New List(Of Address)
 
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
@@ -35,27 +36,27 @@ Public Class restRecipients
             End If
         End If
 
-        output.Add("recipients", list)
-        output.Add("qboExists", ActiveCustomer.AccountingCompanyPrivate <> "" OrElse ActiveCustomer.AccountingCompanyPublic <> "")
-        output.Add("hasPublicInvoice", ActiveCustomer.HasPublicInvoice)
+        output.recipients = list
+        output.qboExists = ActiveCustomer.AccountingCompanyPrivate <> "" OrElse ActiveCustomer.AccountingCompanyPublic <> ""
+        output.hasPublicInvoice = ActiveCustomer.HasPublicInvoice
 
         If details Then
             If SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate <> "" Then
                 Try
                     Dim x = SessionBasket.QBvendors(1)
                     x = SessionBasket.QBcategories(1)
-                    output.Add("accountingCompanyPrivate", "ok")
+                    output.accountingCompanyPrivate = "ok"
                 Catch ex As Exception
-                    output.Add("accountingCompanyPrivate", ex.Message)
+                    output.accountingCompanyPrivate = ex.Message
                 End Try
             End If
             If SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic <> "" Then
                 Try
                     Dim x = SessionBasket.QBvendors(2)
                     x = SessionBasket.QBcategories(2)
-                    output.Add("accountingCompanyPublic", "ok")
+                    output.accountingCompanyPublic = "ok"
                 Catch ex As Exception
-                    output.Add("accountingCompanyPublic", ex.Message)
+                    output.accountingCompanyPublic = ex.Message
                 End Try
             End If
 
@@ -77,7 +78,7 @@ Public Class restRecipients
                 Catch ex As Exception
                     lookup.Add(New LookupItem With {.ID = list(0).accountingVendor, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "ERROR RETRIEVING")})
                 End Try
-                output.Add("accountingVendor", lookup)
+                output.accountingVendor = lookup
 
                 lookup = New List(Of LookupItem)
                 Try
@@ -94,7 +95,7 @@ Public Class restRecipients
                 Catch ex As Exception
                     lookup.Add(New LookupItem With {.ID = list(0).accountingVendor, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "ERROR RETRIEVING")})
                 End Try
-                output.Add("accountingCategory", lookup)
+                output.accountingCategory = lookup
 
 
                 lookup = New List(Of LookupItem)
@@ -111,7 +112,7 @@ Public Class restRecipients
                 If selectedCountry Is Nothing Then
                     lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
                 End If
-                output.Add("countryList", DS.Tables(0).Select("", "countryName").Select(Function(x) New LookupItem() With {.ID = x("countryCode"), .Value = x("CountryName"), .Selected = If(x("countryCode").ToString = list(0).country, 1, 0)}).ToList)
+                output.countryList = DS.Tables(0).Select("", "countryName").Select(Function(x) New LookupItem() With {.ID = x("countryCode"), .Value = x("CountryName"), .Selected = If(x("countryCode").ToString = list(0).country, 1, 0)}).ToList
 
                 If selectedCountry IsNot Nothing Then
                     lookup = selectedCountry.GetChildRows("States").Select(Function(x) New LookupItem With {.ID = x("abbr").ToString.Replace("XX", ""), .Value = x("state").ToString, .Selected = If(x("abbr") = list(0).state, "1", "0")})
@@ -120,30 +121,29 @@ Public Class restRecipients
                     ElseIf list(0).state = "" Then
                         lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
                     End If
-                    output.Add("stateList", lookup)
+                    output.stateList = lookup
                 End If
 
 
                 lookup = SessionBasket.AgreementTriggers.Select.Select(Function(x) New LookupItem With {.ID = x("id").ToString, .Value = x("name").ToString}).ToList
                 lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "None")})
-                output.Add("aggreementTrigger", lookup)
+                output.aggreementTrigger = lookup
 
                 lookup = SessionBasket.AddressCategories.Select("typeID=1", "name").Select(Function(x) New LookupItem() With {.ID = x("id"), .Value = x("name").ToString, .Selected = If(x("id").ToString = list(0).categoryID, 1, 0)}).ToList
                 lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "None")})
-                output.Add("addressCategories", lookup)
-
+                output.addressCategories = lookup
 
 
                 lookup = New List(Of LookupItem)
                 lookup.Add(New LookupItem With {.ID = 0, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Individual"), .Selected = If(list(0).bankCompanyType = 0, True, False)})
                 lookup.Add(New LookupItem With {.ID = 1, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Corporate"), .Selected = If(list(0).bankCompanyType = 1, True, False)})
-                output.Add("bankCompanyType", lookup)
+                output.bankCompanyType = lookup
 
 
                 lookup = New List(Of LookupItem)
                 lookup.Add(New LookupItem With {.ID = 0, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Checking"), .Selected = If(list(0).bankAccountType = 0, True, False)})
                 lookup.Add(New LookupItem With {.ID = 1, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Saving"), .Selected = If(list(0).bankAccountType = 1, True, False)})
-                output.Add("bankAccountType", lookup)
+                output.bankAccountType = lookup
 
 
                 lookup = New List(Of LookupItem)
@@ -154,14 +154,14 @@ Public Class restRecipients
                 lookup.Add(New LookupItem With {.ID = "USD", .Value = "USD", .Selected = If(list(0).bankCurrency = "USD", True, False)})
                 lookup.Add(New LookupItem With {.ID = "UAH", .Value = "UAH", .Selected = If(list(0).bankCurrency = "UAH", True, False)})
                 lookup.Add(New LookupItem With {.ID = "GBP", .Value = "GBP", .Selected = If(list(0).bankCurrency = "GBP", True, False)})
-                output.Add("bankCurrency", lookup)
+                output.bankCurrency = lookup
 
 
                 lookup = SessionBasket.SendWyreCountries.Select(Function(x) New LookupItem With {.ID = x.ID, .Value = x.Value, .Selected = If(list(0).bankCountry = x.ID, True, False)}).ToList
                 If list(0).bankCountry = "" Then
                     lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
                 End If
-                output.Add("SendWyreCountries", lookup)
+                output.sendWyreCountries = lookup
             End If
         End If
 
@@ -268,7 +268,7 @@ Public Class restRecipients
         End If
 
 
-        Dim output As New Dictionary(Of String, Object)
+        Dim output As New SaveRecipientResult
 
         If errors.Count = 0 Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -312,18 +312,17 @@ Public Class restRecipients
 
             SessionBasket.Addresses = Nothing
 
-            output.Add("message", Nothing)
         Else
-            output.Add("message", errors)
+            output.errors = errors
         End If
 
-        output.Add("data", If(Recipient.status <> eStatus.Deleted, Recipient, Nothing))
+        output.recipient = If(Recipient.status <> eStatus.Deleted, Recipient, Nothing)
         Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 
-    Public Shared Function CustomerSearch(Request As HttpRequestMessage, SearchRequest As Customer.SearchRequest) As HttpResponseMessage
+    Public Shared Function CustomerSearch(Request As HttpRequestMessage, SearchRequest As CustomerSearchInput) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -335,28 +334,26 @@ Public Class restRecipients
 
         Dim list = DT.Select.Select(Function(x) New Customer.CustomerView1(x)).ToList
 
-        Dim output As New Dictionary(Of String, Object)
-        output.Add("message", Nothing)
-        output.Add("data", list)
+        Dim output As New CustomerSearchResult
+        output.customers = list
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 
-    Public Shared Function StatesByCountry(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+    Public Shared Function StatesByCountry(Request As HttpRequestMessage, req As StatesByCountryInput) As HttpResponseMessage
+        'Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
-        Dim R As DataRow = SessionBasket.Countries.Tables(0).Select("countryCode='" & ReqParams("code") & "'")(0)
+        Dim R As DataRow = SessionBasket.Countries.Tables(0).Select("countryCode='" & req.code & "'")(0)
 
         Dim list As List(Of LookupItem) = R.GetChildRows("States").Select(Function(x)
                                                                               Return New LookupItem() With {.ID = x("abbr").ToString,'.Replace("XX", "") nate doesn't want blanks
                                                                                                             .Value = If(x("state").ToString = "", x("abbr").ToString, x("state").ToString)}
                                                                           End Function).ToList
 
-        Dim output As New Dictionary(Of String, Object)
-        output.Add("message", Nothing)
-        output.Add("data", list)
+        Dim output As New StatesByCountryResult
+        output.states = list
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
