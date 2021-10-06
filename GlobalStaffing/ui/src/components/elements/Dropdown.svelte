@@ -211,6 +211,7 @@
             // RESET SELECTEDINDEX IF DROPDOWN ITEMS WHERE CHANGED FROM OTHER FUNCTION
             if (selectedValue != "" && selectedItem != null && prevItems != [] && prevItems.length != items.length) {
                 //selectedIndex = 0;
+                debugger
                 selectedValue = items[0][itemValueKey];    
             }
     

@@ -29,7 +29,7 @@
 	let passData;
 
 	async function loadNewInvoice() {
-		const response = await fetch.POST("transactionsGetInvoices", {id:invoiceId,details:1})
+		const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1})
 		if (response.ok) {
 			workingData = await response.json();  
 			initialData = JSON.parse(JSON.stringify(workingData));
@@ -38,13 +38,15 @@
 				recipientSelect();
 			}
 			calcTotalAll();
+		} else {
+
 		}
 	}
 
 	loadNewInvoice();
 
 	const reloadRecipients = async () => {
-		const response = await fetch.POST("transactionsGetInvoices", {id:invoiceId,details:1});
+		const response = await fetch.POSTJSON("transactionsGetInvoices", {id:invoiceId,details:1});
 		if (response.ok) {
 			let rr = await response.json();
 			workingData.recipient = rr.recipient;
@@ -95,13 +97,13 @@
 		let customer = await fetch.POSTJSON('recipientCustomerSearch', {Phrase:companyName, PostalCode:zip});
 		if (customer.ok) {
 			let cJson = await customer.json();
-			if (cJson.data.length > 0) {
-				let getRec = await fetch.POST("recipientsGet", {id:recipient.id, details:1});
+			if (cJson.customers.length > 0) {
+				let getRec = await fetch.POSTJSON("recipientsGet", {id:recipient.id, details:1});
 				let detailedRecipient = await getRec.json();
 				import('./SelectCustomerModal.svelte').then(component => {
 					modalComponent = component.default;
 					modalOpen = true;
-					passData = {recipient:detailedRecipient.recipients[0], companies:cJson.data};
+					passData = {recipient:detailedRecipient.recipients[0], companies:cJson.customers};
 				})
 			}
 		}
@@ -118,10 +120,11 @@
 		{#if invoiceId > -1}
 		<div class="row justify-content-end align-items-end flex-column mb-5">
 			<span class="db fr cb wa invoiceStatus t-6 mb-2"> <InvoiceStatus status="{workingData.invoices[0].invoiceStatus}" /></span>
-			<span class="db fr cb wa"><span class="muted">Invoice Total:</span> <b>{FormatString.Currency(workingData.invoices[0].totalValue)}</b></span>
-			{#if workingData.invoices[0].totalPaid > 0}
-				<span class="db fr cb wa"><span class="muted">Paid Amount:</span> {FormatString.Currency(workingData.invoices[0].totalPaid)}</span>
+			{#if workingData.invoices[0].invoiceStatus == 4}
+				<span class="db fr cb wa text-success fs110"><span class="muted">Paid Amount:</span> <b>{FormatString.Currency(workingData.invoices[0].totalPaid)}</b></span>
 			{/if}
+			<span class="db fr cb wa fs120"><span class="muted">Due Amount:</span> <b>{FormatString.Currency(Number(workingData.invoices[0].totalValue) - workingData.invoices[0].totalPaid)}</b></span>
+
 		</div>
 		{/if}
 
@@ -137,12 +140,13 @@
 					</div>
 				</div>
 				{#if recipient != null}
-					<span class="form-label">Client Information</span>
+					<Label text="Client Information"/>
 					<div>{recipient.company}</div>
 					<div>{recipient.address1}</div>
 					{#if recipient.state}
-						<div>{recipient.state}, {recipient.zip}, {recipient.country}</div>
+						<div>{recipient.city} {recipient.state} {recipient.zip}</div>
 					{/if}
+					<div>{recipient.country}</div>
 					<div>{recipient.email}</div>
 				{/if}
 			</div>
@@ -288,6 +292,6 @@
 
 <style>
 	.invoicePM {max-width: 430px;}
-	.invoiceStatus {font-size:18px; line-height: 18px;}
+	:global(.invoiceStatus) {font-size:18px; line-height: 18px;}
 	:global(.invoiceStatus svg) {width:22px !important; height:22px !important;}
 </style>

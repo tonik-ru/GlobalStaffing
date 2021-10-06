@@ -1,6 +1,6 @@
 ﻿<!--
     BBA Link
-    Developer: Kawsar Ahmed
+    Developer: Kawsar Ahmed and Nejc Fleimisch Bezlaj
     Example of use:
         <Link href="https://google.com" icon="close-white" iconAlign="right" text="Click here to visit" />
 -->
@@ -13,20 +13,60 @@
   export let iconAlign : string = 'left'; // default is left
   export let href : string = '#'; // TODO make 'href' required field
   export let target : string = ''
-  export let text : string = 'Visit';
-  export let style : string = '';
+  export let text : string = '';
   export let linkColor : string = 'primary';
+  export let onClick: any = [];
+  export let modal : boolean = false;
+  export let modalContent : string = "";
+  export let modalTitle : string = "";
+  export let modalText : string = "";
+  export let modalData : Array<object> = [];
+
+  if (modal) {
+    href = "javascript:void(0)";
+    target = "";
+  }
+  
+  let modalOpen = false;
+  let modalComponent;
+  const handleModal = () => {
+    import('./../modals/Empty.svelte').then(component => {
+			modalComponent = component.default;
+			modalOpen = true;
+		});
+  }
 
 </script>
 
-<span class="btn" style={style != "" ? style : undefined}>
-  {#if icon != '' && (iconAlign == 'left' || iconAlign == "both-side") }
-    <SvgIcon {icon} size={iconSize} {iconAlign}/>
-  {/if}
 
-  <a class="p-1 link-{linkColor}" {href} {target} {...$$restProps}>{text}</a>
+<a
+  class="bbLink link-{linkColor}"
+  {href}
+  {target}
+  on:click|preventDefault={modal ? ()=>handleModal() : undefined}
+  on:click|preventDefault={onClick}
+  {...$$restProps}>
+    {#if icon != '' && (iconAlign == 'left' || iconAlign == "both-side") }
+      <SvgIcon {icon} size={iconSize} {iconAlign}/>
+      {text}
+      <slot/>
+    {:else if icon != '' && (iconAlign == 'right' || iconAlign == "both-side")}
+      {text}
+      <slot/>
+      <SvgIcon {icon} size={iconSize} {iconAlign}/>
+    {:else}
+      {text}<slot/>
+      {/if}
+  </a>
 
-  {#if icon != '' && (iconAlign == 'right' || iconAlign == "both-side")}
-    <SvgIcon {icon} size={iconSize} {iconAlign}/>
-  {/if}
-</span>
+{#if modalOpen}
+  <svelte:component
+    this={modalComponent}
+    bind:open={modalOpen}
+    title={modalTitle}
+    text={modalText}
+    data={modalData}
+  >
+  {@html modalContent}
+</svelte:component>
+{/if}

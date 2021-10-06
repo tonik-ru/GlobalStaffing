@@ -33,7 +33,7 @@ Public Enum eInvoiceStatus As Integer
 
 	let invoicesListData = null;
 	async function loadAllInvoices() {
-		const response = await fetch.POST("transactionsGetInvoices", {id:0});
+		const response = await fetch.POSTJSON("transactionsGetInvoices", {id:0});
 		if (response.ok) {
 			invoicesListData = await response.json();
 			
@@ -65,7 +65,7 @@ Public Enum eInvoiceStatus As Integer
 	
 	let pm;
 	const showPaymentMehods = async (id) => {
-		const response = await fetch.POST("transactionsGetInvoices", {id:id});
+		const response = await fetch.POSTJSON("transactionsGetInvoices", {id:id});
 		if (response.ok) {
 			let r = await response.json();
 			pm = r.invoices[0];

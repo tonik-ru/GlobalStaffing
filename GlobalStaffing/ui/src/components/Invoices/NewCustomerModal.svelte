@@ -17,7 +17,7 @@
     let recipient;
     let fullRecipient;
     async function newRecipient() {
-		const response = await fetch.POST("recipientsGet", {id:id, details:1, status:id == -1?0:1})
+		const response = await fetch.POSTJSON("recipientsGet", {id:id, details:1, status:id == -1?0:1})
 		fullRecipient = await response.json();
         recipient = fullRecipient.recipients ? fullRecipient.recipients[0] : undefined;
 	}
@@ -26,9 +26,9 @@
 
     let states = [];
     const getStates = async (country) => {
-        const response = await fetch.POST("recipientStatesByCountry", {code:country})
+        const response = await fetch.POSTJSON("recipientStatesByCountry", {code:country})
 		let s = await response.json();
-        states = s.data;
+        states = s.states;
     }
 
     const saveRecipient = async () => {
