@@ -4,29 +4,34 @@
     Example of use:
         let activeComponent = null; 
         <Tabs 
-              tabs={[
-                      {name: 'Notification', icon: 'commenting-o', component: 'Notification'}, 
-                      {name: 'Wallet', icon: 'wallet', url: '/wallet'}
-                    ]} 
-              bind:activeComponent
-            />
+          tabs={[
+                  {name: 'Notification', icon: 'commenting-o', component: 'Notification'}, 
+                  {name: 'Wallet', icon: 'wallet', url: '/wallet'}
+                ]} 
+          bind:activeComponent
+        />
         {#if activeComponent == 'Notification'}
           load that component
         {/if}
 
         ACCORDION style example
         
-        import Notification from '../Notification.svelte';
-        import Wallet from '../Wallet.svelte';
-
         <Tabs     
     			mobileTabStyle="accordion"
           tabs={[
-                  {name: 'Notification', icon: 'commenting-o', component: Notification}, 
-                  {name: 'Wallet', icon: 'wallet', component: Wallet}
+                  {name: 'Notification', icon: 'commenting-o', component: 'Notification'}, 
+                  {name: 'Wallet', icon: 'wallet', component: 'Wallet'}
                 ]} 
           bind:activeComponent
-        />
+        >
+          <div name="notification"  class="{activeComponent == 'Notification' ? '' : 'dn'}">
+            Notification component
+          </div>
+
+          <div name="wallet" class="{activeComponent == 'Wallet' ? '' : 'dn'}">
+            Wallet component
+          </div>
+        </Tabs>
 -->
 
 <script lang="ts">
@@ -106,12 +111,11 @@
                   {/if}
                   {tab.name}
                 </a>
-                <!-- need to inject Component here -->
-                <div id="accordionComponent" class="switch_tab_box_inr">
-                  {#if activeComponent && typeof activeComponent != 'string'}
-                    <svelte:component this={activeComponent} />
+                
+                <div class="switch_tab_box_inr">
+                  {#if activeTab == activeComponent}
+                    <slot></slot>
                   {/if}
-                    <!-- we are able to load, but can't bind data -->
                 </div>
 
               </div>
