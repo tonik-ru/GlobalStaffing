@@ -13,6 +13,20 @@
         {#if activeComponent == 'Notification'}
           load that component
         {/if}
+
+        ACCORDION style example
+        
+        import Notification from '../Notification.svelte';
+        import Wallet from '../Wallet.svelte';
+
+        <Tabs     
+    			mobileTabStyle="accordion"
+          tabs={[
+                  {name: 'Notification', icon: 'commenting-o', component: Notification}, 
+                  {name: 'Wallet', icon: 'wallet', component: Wallet}
+                ]} 
+          bind:activeComponent
+        />
 -->
 
 <script lang="ts">
@@ -29,13 +43,19 @@
 
   let activeTab = activeComponent ? activeComponent : "";
   let history = [];
-
+  
   function handleActiveTab(tab){
-    activeTab = tab.name;
+    activeComponent = null;
+    if(mobileTabStyle == 'accordion' && activeTab == tab.name){
+      activeTab = '' // toggling for accordion style
+    }else{
+      activeTab = tab.name;
+    }
+
     if(tab.component){ // that active component can be loaded outside
       activeComponent = tab.component
     }
-    if(tab.url){ // redirecting to the url
+    if(tab.url && mobileTabStyle != 'accordion'){ // redirecting to the url
       window.location.href = tab.url;
     }
     history.push(tab)
@@ -72,12 +92,12 @@
   <MediaQuery query="(max-width: 991px)" let:matches>
     {#if matches}
       {#if mobileTabStyle == 'accordion'}
-        <div class="bbTabs w100 {className}" class:sub class:full>
+        <div class="bbTabComponent w100 sub {className}" class:full>
           {#if tabs.length}
             {#each tabs as tab }
-              <div class="bbTabs">
+              <div class="bbTabBox {activeTab == tab.name ? 'active' : ''}">
                 <a 
-                  class="bbTab {activeTab == tab.name ? 'active' : ''} " 
+                  class="bbTabMobTitle" 
                   on:click|preventDefault={() => handleActiveTab(tab)} 
                   href="{ tab.url ? tab.url : '#'}" 
                 >
@@ -86,6 +106,14 @@
                   {/if}
                   {tab.name}
                 </a>
+                <!-- need to inject Component here -->
+                <div id="accordionComponent" class="switch_tab_box_inr">
+                  {#if activeComponent && typeof activeComponent != 'string'}
+                    <svelte:component this={activeComponent} />
+                  {/if}
+                    <!-- we are able to load, but can't bind data -->
+                </div>
+
               </div>
             {/each}
           {/if}
@@ -103,7 +131,7 @@
                   href="{tab.url ? tab.url : '#'}" 
                 >
                   {#if tab.icon}
-                    <SvgIcon icon={tab.icon} className="svg-20" iconAlign={tab.iconAlign ? tab.iconAlign : ''}/>
+                    <SvgIcon icon={tab.icon} className="svg-20" style="padding-bottom: 1px;" iconAlign={tab.iconAlign ? tab.iconAlign : ''}/>
                   {/if}
                   {tab.name}
                 </a>
@@ -192,4 +220,20 @@
     border-left-color: #1c60d6;
   }
 
+  /* ACCORDION style */
+  .bbTabComponent .switch_tabs { display:none; }
+  .bbTabComponent.sub .bbTabBox { display: table; width: 100%; }
+  .bbTabComponent.side { width: 100%; padding: 0; }
+
+  .bbTabBox { display: none; }
+  .bbTabBox.active { display: block; }
+
+  .bbTabBox.active > .bbTabMobTitle.bbTabMobTitle:after { transform: rotate(180deg); -webkit-transform: rotate(180deg); }
+  .switch_tab_box_inr { display: none; }
+  .bbTabBox.active > .switch_tab_box_inr { display: table; width: 100%; border: 1px solid #ececec; padding: 30px 15px; background: white; margin-bottom: 15px; }
+  .bbTabBox.active > .bbTabMobTitle { color: var(--link-color) !important; margin-bottom: 0; border-bottom: none; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+   
+  .bbTabMobTitle { color:var(--text-color) !important; display: block; clear: both; padding: 15px; font-size: 15px; line-height: 16px; font-weight: 600; background: white; border: 1px solid #ececec; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); margin-bottom: 5px; position: relative; text-decoration: none !important; }
+  .bbTabMobTitle:after { content: ""; display: block; width: 18px; height: 16px; background: url(/ui/src/content/icons/arrow-down.svg) center center no-repeat; background-size: 14px; position: absolute; top: calc(50% - 7px); right: 15px; transform: none; -webkit-transform: none; transition: all 0.3s ease; -webkit-transition: all 0.3s ease; }
+ 
 </style>
