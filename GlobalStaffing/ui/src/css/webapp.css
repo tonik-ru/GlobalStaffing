@@ -1574,6 +1574,8 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .w_recenttbl table th { background: #ececec; }
 .w_recenttbl tbody[data-show-all="0"] tr { display: none; }
 .w_recenttbl tbody[data-show-all="0"] tr:nth-child(-n + 13) { display: table-row; }
+.w_rcnt_ac_n, .w_rcnt_ac_v { word-break: break-all; }
+.w_rcnt_ac_v.muted.smaller {white-space: pre-wrap; }
 
 /* gas station */
 .gasStation { margin-bottom:40px;}
@@ -1955,7 +1957,7 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
     .grid_regular table tr.tempTR td table td:first-child { white-space:nowrap; }
 
     /* dashboard*/
-    .grid_regular.w_recenttbl table tr td { padding: 22px 4px }
+    .grid_regular.w_recenttbl table tr td { padding: 22px 4px; }
     .grid_regular.w_recenttbl table tr td:last-of-type .tStatus.w_progrs { top: 21px; }
 
     /* accounts */
