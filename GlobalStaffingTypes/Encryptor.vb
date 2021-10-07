@@ -136,17 +136,18 @@ Public Class Encryptor
 
         Try
 
-            objCryptoStream = New CryptoStream(objMemoryStream, _
-               objRijndaelManaged.CreateDecryptor(bytDecryptionKey, bytIV), _
+            objCryptoStream = New CryptoStream(objMemoryStream,
+               objRijndaelManaged.CreateDecryptor(bytDecryptionKey, bytIV),
                CryptoStreamMode.Read)
 
             objCryptoStream.Read(bytTemp, 0, bytTemp.Length)
 
-            objCryptoStream.FlushFinalBlock()
+            'objCryptoStream.FlushFinalBlock()
             objMemoryStream.Close()
             objCryptoStream.Close()
 
         Catch ex As Exception
+            Debug.Print(ex.ToString)
             'Dim sw As IO.StreamWriter = New IO.StreamWriter("c:\log\test.log")
             'sw.WriteLine(Now & " - Error decrypting " & vstrStringToBeDecrypted & "; " & vstrDecryptionKey)
             'sw.Close()

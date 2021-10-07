@@ -38,7 +38,7 @@ Public Class InvoiceV2
             generator.GetBytes(key)
 
             publicInvoiceID = Guid.NewGuid.ToString ' Convert.ToBase64String(key)
-            publicURL = Encryptor.EncryptString128Bit(publicInvoiceID, Common.Key)
+            publicURL = Common.Encrypt(publicInvoiceID)
 
 
             paymentMethods = ActiveCustomer.AllCoins.Where(Function(x) x.Value.isBBNetwork = False).Select(Function(x) New InvoicePaymentMethod With {.coinCode = x.Value.CoinCode, .network = x.Value.Network, .id = 0, .status = eStatus.Invalid}).ToList

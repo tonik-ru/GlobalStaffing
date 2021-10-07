@@ -15,6 +15,9 @@ Public Class restTransactions
         'End If
         If req.publicID <> "" Then
             publicInvoiceID = Common.Decrypt(req.publicID)
+            If publicInvoiceID = "" Then
+                Throw New gsException("Data corruption")
+            End If
         End If
 
 
@@ -128,6 +131,9 @@ Public Class restTransactions
             If Invoice.invoiceDate < #1/1/2000# Then
                 errors.Add(New DataItem With {.ID = "invoiceDate", .Value = "Invoice Date is required"})
             End If
+            If Invoice.publicURL = "" Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "data corruption"})
+            End If
         End If
 
         If errors.Count = 0 Then
@@ -149,6 +155,9 @@ Public Class restTransactions
                 params.Add(New SqlParameter("@expirationDate", Invoice.expirationDate))
                 params.Add(New SqlParameter("@toAccountID", Invoice.toAccountID))
                 params.Add(New SqlParameter("@customerID", Invoice.toCustomerID))
+                If Invoice.status = eStatus.NewAdded Then
+                    Invoice.publicInvoiceID = Common.Decrypt(Invoice.publicURL)
+                End If
                 If Invoice.publicInvoiceID <> "" Then params.Add(New SqlParameter("@publicInvoiceID", Invoice.publicInvoiceID))
                 params.Add(New SqlParameter("@addressID", Invoice.addressID))
 
