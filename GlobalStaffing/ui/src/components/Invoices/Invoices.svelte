@@ -82,6 +82,8 @@ Public Enum eInvoiceStatus As Integer
 		window.location.href = "/invoice?url=" + url;
 	}
 
+
+window.addEventListener('popstate', (e) => alert("test"))
 </script>
 
 <!-- ##################### -->
@@ -180,5 +182,4 @@ Public Enum eInvoiceStatus As Integer
 	{/if}
 
 </div>
-
 
