@@ -2,7 +2,8 @@
     import { onMount } from 'svelte';
     import _ from '../services/utilities/languages';
     import Components from '../services/listComponents';
-
+    import '../services/tippy';
+    
     export let component = "";
     
     let LoadComponent : any;

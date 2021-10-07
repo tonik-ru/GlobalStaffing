@@ -1,0 +1,25 @@
+import { delegate } from 'tippy.js'
+import 'tippy.js/animations/scale.css';
+import 'tippy.js/themes/light-border.css';
+import 'tippy.js/dist/tippy.css';
+
+delegate('body', { // this is parent component, will work all over body
+    target: '[tippy-tooltip-content]', // this is child selector
+    content: (reference) => { return reference.getAttribute('tippy-tooltip-content') },
+    animation: 'scale',
+    theme: 'light-border',
+    interactive: true,
+    onMount(instance) {
+        if (instance.props.content == '') {
+            instance.hide(); // hide if no text value has in target
+        }
+    }
+})
+
+/* we can have multiple styled and selector */
+
+// delegate('body', {
+//     target: '[tippy-tooltip-interact]',
+//     content: (reference) => { return reference.getAttribute('tippy-tooltip-interact') },
+//     animation: 'scale'
+// })
