@@ -102,9 +102,31 @@ Public Class restTransactions
         If Invoice.status <> eStatus.Existing Then
             If Invoice.items Is Nothing OrElse Invoice.items.Count = 0 Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Items missing"})
+            Else
+                Dim badItems = Invoice.items.Where(Function(x) x.qty = 0 Or x.item.Trim = "")
+                If badItems.Count > 0 Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = badItems.Count & " item(s) are not valid"})
+                ElseIf Invoice.items.Sum(Function(x) x.price * x.qty) = 0 Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Invoice Total must be greater than 0"})
+                End If
             End If
-            If Invoice.paymentMethods Is Nothing OrElse Invoice.paymentMethods.Count = 0 Then
+            If Invoice.paymentMethods Is Nothing OrElse Invoice.paymentMethods.Where(Function(x) x.status <> eStatus.Invalid).Count = 0 Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Payment Method missing"})
+            End If
+            If Invoice.expirationDate < Today Then
+                errors.Add(New DataItem With {.ID = "expirationDate", .Value = "Invalid Expiration Date"})
+            End If
+            If Invoice.toAccountID <= 0 Then
+                errors.Add(New DataItem With {.ID = "toAccountID", .Value = "Destination Account is required"})
+            End If
+            If Invoice.addressID <= 0 Then
+                errors.Add(New DataItem With {.ID = "addressID", .Value = "Recipient is required"})
+            End If
+            If Invoice.dueDate < #1/1/2000# Then
+                errors.Add(New DataItem With {.ID = "dueDate", .Value = "Due Date is required"})
+            End If
+            If Invoice.invoiceDate < #1/1/2000# Then
+                errors.Add(New DataItem With {.ID = "invoiceDate", .Value = "Invoice Date is required"})
             End If
         End If
 

@@ -41,7 +41,7 @@ Public Class InvoiceV2
             publicURL = Encryptor.EncryptString128Bit(publicInvoiceID, Common.Key)
 
 
-            paymentMethods = ActiveCustomer.AllCoins.Select(Function(x) New InvoicePaymentMethod With {.coinCode = x.Value.CoinCode, .network = x.Value.Network, .id = 0, .status = eStatus.Invalid}).ToList
+            paymentMethods = ActiveCustomer.AllCoins.Where(Function(x) x.Value.isBBNetwork = False).Select(Function(x) New InvoicePaymentMethod With {.coinCode = x.Value.CoinCode, .network = x.Value.Network, .id = 0, .status = eStatus.Invalid}).ToList
             isOwner = True
 
             payments = New List(Of InvoiceTransaction)
