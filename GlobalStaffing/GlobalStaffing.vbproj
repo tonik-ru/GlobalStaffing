@@ -741,6 +741,7 @@
     <Content Include="ui\src\services\approvals.js" />
     <Content Include="ui\src\services\elements.js" />
     <Content Include="ui\src\services\listComponents.js" />
+    <Content Include="ui\src\services\tools.js" />
     <Content Include="ui\src\services\utilities\cookie.ts" />
     <Content Include="ui\src\services\utilities\execute.ts" />
     <Content Include="ui\src\services\utilities\fetch.ts" />
