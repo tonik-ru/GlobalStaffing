@@ -15,6 +15,7 @@
     export let successMessage : string = ""
     export let icon : string = ""
     export let iconAlign : string = "left"
+    export let iconSize : string = "sm"
     export let iconOnly = undefined;
     export let coinCode : string = ""; 
     export let showCoinCode = false;
@@ -163,11 +164,11 @@
     {...$$restProps}
     >
     {#if (icon != "" || coinCode != "") && (iconAlign == 'left' || iconOnly != undefined)}
-    <SvgIcon {icon} {coinCode} {showCoinCode} {iconAlign} className="button-{size}{text==""?" iconOnly":""}" />
+    <SvgIcon {icon} size={iconSize} {coinCode} {showCoinCode} {iconAlign} className="button-{size}{text==""?" iconOnly":""}" />
     {/if}
     {#if icon == "" || ((icon != "" || coinCode != "") && iconOnly == undefined)}{text}{/if}
     {#if (icon != "" || coinCode != "") && iconAlign == 'right'}
-        <SvgIcon {icon} {coinCode} {showCoinCode} {iconAlign} className="button-{size}{text==""?" iconOnly":""}"/>
+        <SvgIcon {icon} size={iconSize} {coinCode} {showCoinCode} {iconAlign} className="button-{size}{text==""?" iconOnly":""}"/>
     {/if}
     </button>
 

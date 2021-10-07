@@ -6,6 +6,7 @@
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
+	import PageTitle from './../PageTitle.svelte';
 
 /* 
 Public Enum eInvoiceStatus As Integer
@@ -85,10 +86,17 @@ Public Enum eInvoiceStatus As Integer
 
 <!-- ##################### -->
 
-<div class="container">
+<PageTitle title="{!editInvoice?"Invoices":"New Invoice"}">
+	<svelte:fragment slot="button">
+		{#if !editInvoice}
+			<Button text="New Invoice" size="lg" className="btn-glow btn-wide" icon="plus" onClick={()=>loadInvoice()}/>
+		{/if}
+	</svelte:fragment>
+</PageTitle>
+
+<div class="container mb-5">
 	
 	{#if !editInvoice}
-		<Button text="New Invoice" icon="plus" kind="primary" size="lg" className="fr cb mb-3" onClick={()=>loadInvoice()} />
 		{#if invoicesListData != null && invoicesListData.invoices != undefined && invoicesListData.invoices.length > 0}
 			<Table id="invoiceList" search>
 				<thead>

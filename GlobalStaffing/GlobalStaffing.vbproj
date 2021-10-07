@@ -1336,6 +1336,7 @@
     <Content Include="ui\src\components\Invoices\ViewInvoice.svelte" />
     <Content Include="ui\src\components\Invoices\QR.svelte" />
     <Content Include="ui\src\components\modals\Empty.svelte" />
+    <Content Include="ui\src\components\PageTitle.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

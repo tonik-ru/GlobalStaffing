@@ -952,7 +952,7 @@ a.hamTgl { width: 49px; height: 49px; padding: 0; position: relative; z-index: 2
 .content_title { display: table; width: 100%; padding: 0; margin-bottom: 15px; }
 .Settings_content .content_title { margin:0; padding:30px;}
 .content_title.m2 { margin-bottom: 40px; }
-.content_title h2 { font-weight: 600; font-size: 29px; margin: 0; }
+.content_title h2 { font-weight: 600; margin: 0; }
 .content_title.wMod { position: relative; min-height:38px;}
 .content_title.wMod span.wModWrp { position: absolute; top: 20px; right: 0; font-size: 13px; line-height: 20px; color: #767c8c; transform: translate(0,-50%); -webkit-transform: translate(0,-50%); }
 .content_title.wMod span.wModWrp b { font-size: 18px; }
@@ -992,7 +992,7 @@ body .alert-dismissible { padding-right:15px;}
 .container.errorboxCont { position:relative; z-index:99;}
 .divError .alert-dismissible .btn-close { padding: 3px 5px; }
 /* page */
-.page_top_wTabs {user-select: none; }
+.page_top_wTabs, .pageTitleBar {user-select: none; }
 /* toolbars */
 .customTable .ct_col.action { text-align: right; width: 65px; }
 .customTable .ct_col div.ct_tools_a { float: left; clear: none; display: block; margin: 0; }

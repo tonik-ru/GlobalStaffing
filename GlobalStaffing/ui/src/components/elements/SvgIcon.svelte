@@ -62,16 +62,16 @@ let _source = coinCode == "" ? '/ui/src/content/icons/' : '/ui/src/content/icons
   .button-sm {width:auto; max-width: 15px; height: 15px; min-width: 15px;}
   .button-sm.left, .button-xs.left {margin-right: 6px;}
   .button-sm.right, .button-xs.right {margin-left: 6px;}
-  .button-md {width:auto; max-width: 19px; height: 19px; min-width: 19px;}
-  .button-lg {width:auto; max-width: 19px; height: 19px; min-width: 19px;}
+  .button-md {width:auto; max-width: 22px; height: 22px; min-width: 22px;}
+  .button-lg {width:auto; max-width: 24px; height: 24px; min-width: 24px;}
 
   .left {
-    margin-right: 10px;
+    margin-right: 5px;
   }
   .iconOnly.left {margin-right: 0;}
   
   .right {
-    margin-left: 10px;
+    margin-left: 5px;
   }
   .iconOnly.right {margin-left: 0;}
 
