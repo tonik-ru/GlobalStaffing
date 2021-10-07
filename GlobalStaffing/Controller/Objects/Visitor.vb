@@ -503,7 +503,7 @@ Public Class Visitor
 
                 Customers = New List(Of Customer)
                 For Each Row As DataRow In DS.Tables("Customer").Rows
-                    Dim C = New Customer(Row, DS.Tables("Coin").Select("customerID=" & Row("ID")), DS.Tables("Wallet").Select("customerID=" & Row("ID"), "id"))
+                    Dim C = New Customer(Row, DS.Tables("Coin").Select("customerID=" & Row("ID")), DS.Tables("Wallet").Select("customerID=" & Row("ID"), "id"), Nothing)
                     Customers.Add(C)
                 Next
 

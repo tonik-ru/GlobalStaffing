@@ -10,9 +10,10 @@ Public Class InvoiceV2
     Public Property paymentMethods As List(Of InvoicePaymentMethod)
     Public Property payments As List(Of InvoiceTransaction)
     Public Overloads Property items As List(Of InvoiceV2Item)
-    Public Property publicInvoiceID As String
+    <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property publicInvoiceID As String
     Public Property publicURL As String
     Public Property invoiceStatus As eInvoiceStatus
+    Public Property isOwner As Boolean
 
     Public Property totalValue As Decimal
     Public Property totalPaid As Decimal
@@ -41,6 +42,7 @@ Public Class InvoiceV2
 
 
             paymentMethods = ActiveCustomer.AllCoins.Select(Function(x) New InvoicePaymentMethod With {.coinCode = x.Value.CoinCode, .network = x.Value.Network, .id = 0, .status = eStatus.Invalid}).ToList
+            isOwner = True
 
             payments = New List(Of InvoiceTransaction)
             items = New List(Of InvoiceV2Item)
@@ -73,6 +75,8 @@ Public Class InvoiceV2
         Me.toAccountID = Common.ConvertInteger(R("toAccountID").ToString)
         Me.toCustomerID = Common.ConvertInteger(R("customerID").ToString)
         Me.fromCustomerID = Common.ConvertInteger(R("fromCustomerID").ToString)
+
+        isOwner = (ActiveCustomer.ID = toCustomerID)
 
         totalPaid = R.GetChildRows("Payments").Sum(Function(x) x("amountFiat"))
         totalValue = R.GetChildRows("Items").Sum(Function(x) Val(x("amountFiat"))) + tax + shipping - discount
