@@ -3,7 +3,9 @@
     BBA Table
     Developer: Kawsar Ahmed
     Example of use:
-        <Table search={true} id="accountsTable" >
+      	let row = []; //for referencing rows
+
+        <Table search={true} id="accountsTable" let:gridToggleRow={gridToggleRow}>
           <thead>
             <tr>
               <th>Name</th>
@@ -11,8 +13,8 @@
           </thead>
 			
           <tbody>
-            {#each sample_data as item}
-              <tr class="gridRow">
+            {#each sample_data as item, index}
+              <tr class="gridRow" bind:this={row[index]} on:click|preventDefault={() => gridToggleRow(row[index])}>
                 <td>{item.name}</td>
               </tr>
             {/each}
@@ -21,6 +23,7 @@
 -->
 <script lang="ts">
   import {SvgIcon} from '../../services/elements';
+  import { isMobile } from '../../services/tools';
 
   export let tiny : boolean = false;
   export let search : boolean = false;
@@ -73,6 +76,55 @@
     }, 250);
   }
 
+  function gridToggleRow(row) {
+    if (isMobile && row) {
+        console.log("is mobile")
+
+        let tbl = row.closest("table");
+
+        if (row.classList.contains("gridRowToggled")) {
+            row.classList.remove("gridRowToggled");
+            tbl.classList.remove("tbl_row_focused");
+
+            if (document.getElementById('tempTR')) {
+                document.getElementById('tempTR').remove();
+            }
+        } else {
+            let hid = tbl.querySelector("thead > tr").getElementsByTagName('th');
+
+            let thCount = 0;
+            for (let item of hid) {
+                if (!item.classList.contains('d-none')) { // checking via class, which should be visible or hidden
+                    thCount++;
+                }
+            }
+            tbl.querySelector("tr").classList.remove("gridRowToggled");
+            if (document.getElementById('tempTR')) {
+                document.getElementById('tempTR').remove();
+            }
+
+            row.classList.add("gridRowToggled");
+            tbl.classList.add("tbl_row_focused");
+            let con = "<table class='grid_extraFieldsWrap'>";
+            let index = 0;
+
+            for (let item of hid) {
+                if (item.classList.contains('d-none')) {
+                    con += "<tr class='grid_extra_line'>";
+                    con += "<td><b>" + item.textContent + ": </b></td>";
+                    con += "<td><span>" + row.cells[index].textContent + "</span></td>";
+                    con += "</tr>";
+                }
+                index++;
+            }
+
+            con += "</table>";
+            let htmlDOM = '<tr class="tempTR" id="tempTR"> <td colspan="' + thCount + '">' + con + '</td> </tr>';
+            row.insertAdjacentHTML('afterend', htmlDOM);
+        }
+    }
+  }
+
   $: tableIsTiny = tiny ? 'noAction styled tiny' : ''
 
 </script>
@@ -83,8 +135,7 @@
     <!-- id is mendatory for search feature -->
     <div class="recSearchWrp mt-4">
       <span>
-        {#if isSearching} 
-          <!-- this animated icon need to change -->
+        {#if isSearching}
           <SvgIcon icon="animated-fixed-loader" fill="grey" className="svg-16" />
         {:else}
           <SvgIcon icon="search-find" fill="grey" className="svg-16" />
@@ -95,6 +146,7 @@
   {/if}
 
   <table {id} class="cell-valignMiddle {tableIsTiny} {className}">
-    <slot/>
+    <slot {gridToggleRow}/>
   </table>
 </div>
+
