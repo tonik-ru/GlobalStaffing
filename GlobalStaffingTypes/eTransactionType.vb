@@ -11,4 +11,5 @@
     Transfer = 9
     ServiceReplenish = 10
     Consolidation = 11
+    ForwardIncoming = 12
 End Enum

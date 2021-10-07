@@ -9,7 +9,14 @@ Public Class InvoicePaymentMethod
     Public Property network As String
     Public Property walletAddress As String
     'Public Property QR As Byte()
-    <System.Xml.Serialization.XmlIgnore()> Public Property secretKeyID As String
+    <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property secretKeyID As String
+
+    <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property invoiceID As Integer 'used in incomingTransactionHander
+    <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property customerID As Integer  'used in incomingTransactionHander
+    <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property toAccountID As Integer 'used in incomingTransactionHander
+    <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property toWallet As String 'used in incomingTransactionHander
+    <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property toCoinCode As String 'used in incomingTransactionHander
+    <System.Xml.Serialization.XmlIgnore()> <Newtonsoft.Json.JsonIgnoreAttribute> Public Property toNetwork As String 'used in incomingTransactionHander
 
     Public Shared Function GetQR(Text As String) As Byte()
         Dim qrGenerator As New QRCoder.QRCodeGenerator()

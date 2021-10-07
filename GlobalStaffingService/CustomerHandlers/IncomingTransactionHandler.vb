@@ -77,6 +77,10 @@ Public Class IncomingTransactionHandler
         Dim groupIDs = New HashSet(Of Integer)(SelectedWallets.Select(Function(y) y.appGroupID))
         Dim AddressList = Apps.Where(Function(x) groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False).Select(Function(z) If(bbCoin IsNot Nothing, z.bbWallet, z.bankID)).ToList
 
+        If Customer.InvoiceForwardWallets IsNot Nothing Then
+            AddressList.AddRange(Customer.InvoiceForwardWallets.Select(Function(x) x.walletAddress).ToList)
+        End If
+
         If AddressList.Count = 0 Then Return 0
         Dim ethReplAddr As String = Nothing
         Dim refAddr As String = Nothing
@@ -158,6 +162,9 @@ Public Class IncomingTransactionHandler
 
                     Dim fromAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)
 
+                    Dim InvoiceForward = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = T.To.ToLower)
+                    Dim SourceInvoiceForward = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = T.From.ToLower)
+
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", -1))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -183,6 +190,9 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
                     pList.Add(New SqlParameter("@createDate", T.BlockDate))
                     pList.Add(New SqlParameter("@confirmDate", Now)) 'TODO get latest block date (ask Nick)
+                    If SourceInvoiceForward IsNot Nothing Then
+                        pList.Add(New SqlParameter("@invoiceID", SourceInvoiceForward.invoiceID))
+                    End If
                     'pList.Add(New SqlParameter("@createBy", 0))
                     'pList.Add(New SqlParameter("@notes", -1))
                     Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spInsertIncomingTransaction", pList.ToArray()).ConfigureAwait(False)
@@ -219,20 +229,51 @@ Public Class IncomingTransactionHandler
                         refreshsubject.Add(toWallet)
                     End If
 
+                    If InvoiceForward IsNot Nothing Then
+                        dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
+                        Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1 and deleteDate is null")
+                        Dim Profile = New DestinationProfile(rows(0))
+
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@id", -1))
+                        params.Add(New SqlParameter("@customerID", Customer.ID))
+                        params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ForwardIncoming))
+                        params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+                        params.Add(New SqlParameter("@fromWallet", T.From.ToLower))
+                        params.Add(New SqlParameter("@toWallet", InvoiceForward.toWallet))
+
+                        params.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
+                        params.Add(New SqlParameter("@toCoinCode", InvoiceForward.toCoinCode))
+                        params.Add(New SqlParameter("@fromAmountFiat", fromAmountFiat))
+                        params.Add(New SqlParameter("@fromAmount", CoinAmount))
+                        params.Add(New SqlParameter("@toAmountFiat", fromAmountFiat))
+                        params.Add(New SqlParameter("@toAmount", CoinAmount))
+                        params.Add(New SqlParameter("@fromAmountFixed", 1))
+                        params.Add(New SqlParameter("@network", InvoiceForward.toNetwork))
+
+                        params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                        params.Add(New SqlParameter("@confirmDate", Now))
+                        params.Add(New SqlParameter("@createBy", DBNull.Value))
+                        params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Auto))
+                        params.Add(New SqlParameter("@externalPrivateInvoiceID", InvoiceForward.invoiceID))
+
+                        dt = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+                        Dim transactionID As Integer = dt.Rows(0).Item("id")
+                    End If
 
                     If T.To.ToLower = IncomingAddress.ToLower AndAlso Not dt.Rows(0).IsNull("id") Then
                         'If Not T.Coin.isbbEthBlockchain Then
-                        If oldID = -1 Then
+                        If oldID = -1 AndAlso SourceInvoiceForward Is Nothing Then
                             Dim newInvoice As New GlobalStaffing.Invoice() With {
-                                    .ID = -1,
-                                    .Items = New List(Of GlobalStaffing.InvoiceItem),
-                                    .Discount = 0,
-                                    .ExchangeFee = 0,
-                                    .NetworkFee = 0,
-                                    .Tax = 0,
-                                    .Shipping = 0,
-                                    .Memo = ""}
-                            newInvoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
+                                    .id = -1,
+                                    .items = New List(Of GlobalStaffing.InvoiceItem),
+                                    .discount = 0,
+                                    .exchangeFee = 0,
+                                    .networkFee = 0,
+                                    .tax = 0,
+                                    .shipping = 0,
+                                    .memo = ""}
+                            newInvoice.items.Add(New GlobalStaffing.InvoiceItem() With {
                                     .ID = -1,
                                     .Item = "Deposit USD to " + T.Coin.CoinCode,
                                     .Description = "",
@@ -240,8 +281,8 @@ Public Class IncomingTransactionHandler
                                     .Qty = 1})
 
                             Await newInvoice.SaveAsync(CN, CustomerID, 1, newID).ConfigureAwait(False)
-                            newInvoice.ID = -1
-                            newInvoice.Items(0).ID = -1
+                            newInvoice.id = -1
+                            newInvoice.items(0).ID = -1
                             Await newInvoice.SaveAsync(CN, CustomerID, 2, newID).ConfigureAwait(False)
 
 

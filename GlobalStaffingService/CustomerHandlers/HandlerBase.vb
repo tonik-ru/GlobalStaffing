@@ -53,15 +53,20 @@ Public MustInherit Class HandlerBase
 
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                 Dim ds As DataSet
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@getAll", 0))
                 If CustomerID > 0 Then
-                    ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@id", CustomerID)}).ConfigureAwait(False)
-                Else
-                    ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)}).ConfigureAwait(False)
+                    params.Add(New SqlParameter("@id", CustomerID))
                 End If
+                If T.Name = "IncomingTransactionHandler" Then
+                    params.Add(New SqlParameter("@invoiceWallets", 1))
+                End If
+                ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", params.ToArray).ConfigureAwait(False)
 
                 ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
                 ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
                 ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
+                ds.Relations.Add(New DataRelation("invoiceWallets", ds.Tables(0).Columns("id"), ds.Tables(5).Columns("customerID")))
 
                 Dim tasks As IEnumerable(Of Task)
                 If T.Name = "PendingTransactionHandler" Then
@@ -198,7 +203,7 @@ Public MustInherit Class HandlerBase
         'RefundWalletBTCLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletBTCLastBlock"))
         reserveID = GlobalStaffing.Common.ConvertLong(R("reserveID"))
         ThemeURL = GlobalStaffing.Common.ConvertString(R("themeURL"))
-        Customer = New Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"))
+        Customer = New Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"), R.GetChildRows("invoiceWallets"))
 
         Dim ds = GlobalStaffing.SessionBasket.Plaids(CustomerID)
         Plaids = ds.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
