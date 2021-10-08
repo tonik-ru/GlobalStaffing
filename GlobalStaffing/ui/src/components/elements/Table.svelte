@@ -22,8 +22,12 @@
         </Table>
 -->
 <script lang="ts">
+import { onDestroy } from 'svelte';
+
   import {SvgIcon} from '../../services/elements';
   import { isMobile } from '../../services/tools';
+
+
 
   export let tiny : boolean = false;
   export let search : boolean = false;
@@ -34,6 +38,9 @@
   let isSearching = false;
   let recSearchTmr;
 
+  onDestroy(()=> {
+   
+  })
 
   function searchTable(){
     // console.log("searching table data", searchString)

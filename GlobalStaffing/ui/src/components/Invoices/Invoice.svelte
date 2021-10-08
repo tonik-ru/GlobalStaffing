@@ -120,6 +120,8 @@
 			passData = event.detail.detail;
 			modalCloseEvent = ()=> {
 				active = false;
+				passAction = "reload";
+
 			}
 		});
 	}
@@ -138,7 +140,7 @@
 			{#if workingData.invoices[0].invoiceStatus == 4}
 				<span class="db fr cb wa text-success fs110"><span class="muted">Paid Amount:</span> <b>{FormatString.Currency(workingData.invoices[0].totalPaid)}</b></span>
 			{/if}
-			<span class="db fr cb wa fs120"><span class="muted">Due Amount:</span> <b>{FormatString.Currency(Number(workingData.invoices[0].totalValue) - workingData.invoices[0].totalPaid)}</b></span>
+			<span class="db fr cb wa fs110"><span class="muted">Due Amount:</span> <b>{FormatString.Currency(Number(workingData.invoices[0].totalValue) - workingData.invoices[0].totalPaid)}</b></span>
 
 		</div>
 		{/if}

@@ -1,13 +1,13 @@
 <script lang="ts">
 	import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
+	import {Dates} from '../../services/utilities/dates'
 	import {FormatString} from '../../services/utilities/format';
 	import {Button,Context, Table, SvgIcon, Label, Link} from './../../services/elements'
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import PageTitle from './../PageTitle.svelte';
-	import { fade } from 'svelte/transition';
 
 /* 
 Public Enum eInvoiceStatus As Integer
@@ -33,17 +33,37 @@ Public Enum eInvoiceStatus As Integer
 		passAction = undefined;
 	}
 
-	let invoicesListData = null;
+	let outgoingInvoices = [];
+	let hasOutgoing = false;
+	let incomingInvoices = [];
+	let hasIncoming = false;
 	async function loadAllInvoices() {
 		const response = await fetch.POSTJSON("transactionsGetInvoices", {id:0});
 		if (response.ok) {
-			invoicesListData = await response.json();
+			let invoicesListData = await response.json();
 			
+			/* temp-remove */
+			//invoicesListData.invoices[0].isOwner = false;
+			/* temp end*/
+
 			if (invoicesListData.invoices != undefined && invoicesListData.invoices.length == 0) {
 				import('../MissingData.svelte').then(res => {
                     missingData = res.default;
                 });
 			}
+			
+			outgoingInvoices = []; //empty so on edit it doesn't add duplicated
+			incomingInvoices = [];
+			for (let invoice of invoicesListData.invoices) {
+				if (invoice.isOwner) {
+					outgoingInvoices.unshift(invoice);
+					hasOutgoing = true;
+				} else {
+					incomingInvoices.unshift(invoice);
+					hasIncoming = true;
+				}
+			}
+			
 			console.log(invoicesListData);
 			
 
@@ -75,7 +95,6 @@ Public Enum eInvoiceStatus As Integer
 				modalComponent = component.default;
 				modalOpen = true;
 			})
-			console.log(pm);
 		}
 	}
 
@@ -87,7 +106,18 @@ Public Enum eInvoiceStatus As Integer
 		return window.location.origin + "/invoice?url=" + id;
 	}
 
-	let showActions = false;
+	const rowActions = (event,show) => {
+
+		let target;
+		if (event) {
+			target = event.target.querySelector(".opacity0");
+		}
+		if (target) {
+			show ? target.classList.add("opacity1") : target.classList.remove("opacity1");
+		}
+
+	}
+
 </script>
 
 <!-- ##################### -->
@@ -95,19 +125,64 @@ Public Enum eInvoiceStatus As Integer
 <PageTitle title="{!editInvoice?"Invoices":"New Invoice"}">
 	<svelte:fragment slot="button">
 		{#if !editInvoice}
-			<Button text="New Invoice" size="lg" className="btn-glow btn-wide" icon="plus" onClick={()=>loadInvoice()}/>
+			<Button data-tip="asdadasdsa" text="New Invoice" size="lg" className="btn-glow btn-wide" icon="plus" onClick={()=>loadInvoice()}/>
 		{/if}
 	</svelte:fragment>
 </PageTitle>
 
 <div class="container mb-5">
 	
+
+	{#if hasIncoming && incomingInvoices.length > 0 && !editInvoice}
+		<h5 class="mb-3">Received Invoices</h5>
+		<div class="mb-4 dt w100">
+		<Table id="invoiceList" search>
+			<thead>
+				<tr>
+					<th>Invoice Date</th>
+					<th>ID</th>
+					<th>From</th>
+					<th>Amount</th>
+					<th>Status</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each incomingInvoices as invoice}
+				<tr on:mouseenter={(event)=>rowActions(event,true)} on:mouseleave={(event)=>rowActions(event,false)}>
+					<td>
+						{FormatString.Date(invoice["invoiceDate"])}
+						<span class="fs90 muted nowrap db">{Dates.DueDays(invoice["invoiceDate"],invoice["dueDate"])}</span>
+					</td>
+					<td><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/> </td>
+					<td>{invoice["recipient"]["company"]}</td>
+					<td>{FormatString.Currency(invoice["totalValue"])}</td>
+					<td><Link linkColor="default" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link></td>
+					<td class="action">
+						<div class="d-flex gap-1">
+							<div class="d-flex gap-1 opacity0">
+								<Button size="sm" text="Pay" kind="primary" data-tip="Pay Invoice" onClick={()=>viewInvoice(invoice["publicURL"])} />
+								<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice["publicURL"]))} />
+								<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={()=>loadInvoice(invoice["id"])} />
+							</div>
+						</div>
+					</td>
+				</tr>
+				{/each}
+			</tbody>
+		</Table>
+		</div>
+	{/if}
+
+
+
 	{#if !editInvoice}
-		{#if invoicesListData != null && invoicesListData.invoices != undefined && invoicesListData.invoices.length > 0}
+	{#if hasOutgoing && outgoingInvoices.length > 0}
+		<h5 class="mb-3">Your Invoices</h5>	
 			<Table id="invoiceList" search>
 				<thead>
 					<tr>
-						<th>Date</th>
+						<th>Invoice Date</th>
 						<th>ID</th>
 						<th>Client</th>
 						<th>Amount</th>
@@ -116,16 +191,16 @@ Public Enum eInvoiceStatus As Integer
 					</tr>
 				</thead>
 				<tbody>
-					{#each invoicesListData["invoices"] as invoice}
-					<tr on:mouseenter={()=>showActions=true} on:mouseleave={()=>showActions=false}>
+					{#each outgoingInvoices as invoice}
+					<tr on:mouseenter={(event)=>rowActions(event,true)} on:mouseleave={(event)=>rowActions(event,false)}>
 						<td>{FormatString.Date(invoice["invoiceDate"])}</td>
 						<td><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/> </td>
 						<td>{invoice["recipient"]["company"]}</td>
 						<td>{FormatString.Currency(invoice["totalValue"])}</td>
-						<td><InvoiceStatus status={invoice["invoiceStatus"]} /></td>
+						<td><Link linkColor="default" onClick={()=>showPaymentMehods(invoice["id"])}><InvoiceStatus status={invoice["invoiceStatus"]} /></Link></td>
 						<td class="action">
 							<div class="d-flex gap-1">
-								<div class="d-flex gap-1 opacity0" class:opacity1={showActions}>
+								<div class="d-flex gap-1 opacity0">
 									<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={()=>viewInvoice(invoice["publicURL"])} />
 									<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice["publicURL"]))} />
 									<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={()=>loadInvoice(invoice["id"])} />
@@ -143,6 +218,7 @@ Public Enum eInvoiceStatus As Integer
 					{/each}
 				</tbody>
 			</Table>
+			<br><br><br>
 		{:else}
 			<svelte:component this={missingData} title="No Invoices" text="Add your first invoice." buttonText="New Invoice" onClick={()=>loadInvoice()}/>
 		{/if}

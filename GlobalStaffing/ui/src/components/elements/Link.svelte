@@ -40,7 +40,7 @@
 
 
 <a
-  class="bbLink link-{linkColor}"
+  class="bbLink text-{linkColor}"
   {href}
   {target}
   on:click|preventDefault={modal ? ()=>handleModal() : undefined}

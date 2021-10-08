@@ -6,7 +6,7 @@ body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 
 /* basic elements */
 a {text-decoration: none;}
-a:hover {text-decoration: underline;}
+a.bbLink:hover {text-decoration: underline;}
 
 /* visibility */
 
@@ -285,6 +285,7 @@ a:hover {text-decoration: underline;}
 .px50 { padding-left:50px !important; padding-right:50px !important;}
 
 /* typography */
+.h1,.h2,.h3,.h4,.h5,.h6,h1,h2,h3,h4,h5,h6{font-weight:600}
 p, span, h1, h2, h3, h4, h5 { word-break: normal; }
 
 .nowrap { white-space: nowrap; }
@@ -1687,23 +1688,26 @@ html.mobile .stickytable_wrp > table { zoom:0.7;}
    MOBILE ONLY
    ========================================================================== */
 @media (max-width: 767px) {
-    html { overflow: auto; overflow-x: hidden !important; height: 100vh; height: -webkit-fill-available; }
-    body.rd-d { min-width:768px !important;}
-    body.rd-d .pageWrap { visibility:hidden;}
-    body { height: 100vh; overflow-y:scroll; height: -webkit-fill-available; }
-    body.iphone { -webkit-overflow-scrolling: touch;}
-    html.mBodyScroll, body.mBodyScroll { overflow-y: scroll !important; -webkit-overflow-scrolling:touch !important;}
-    html.altStyle, body.altStyle { height: 100vh; height: -webkit-fill-available; overflow-y: auto !important; }
+   html { overflow: auto; overflow-x: hidden !important; height: 100vh; height: -webkit-fill-available; }
+   body.rd-d { min-width:768px !important;}
+   body.rd-d .pageWrap { visibility:hidden;}
+   body { height: 100vh; overflow-y:scroll; height: -webkit-fill-available; }
+   body.iphone { -webkit-overflow-scrolling: touch;}
+   html.mBodyScroll, body.mBodyScroll { overflow-y: scroll !important; -webkit-overflow-scrolling:touch !important;}
+   html.altStyle, body.altStyle { height: 100vh; height: -webkit-fill-available; overflow-y: auto !important; }
 
-    body.contextOpen, html.contextOpen { overflow: hidden !important; }
+   body.contextOpen, html.contextOpen { overflow: hidden !important; }
 
-    /*html.altStyle, body.altStyle { height: -webkit-fill-available; overflow-y: auto !important; }*/
-    body.altStyle .pageWrap { height: 100vh; height: -webkit-fill-available; }
+   /*html.altStyle, body.altStyle { height: -webkit-fill-available; overflow-y: auto !important; }*/
+   body.altStyle .pageWrap { height: 100vh; height: -webkit-fill-available; }
 
-    /* typography */
-    h1, .h1 { font-size: 2rem; }
-    h2, .h2 { font-size: 1.5rem; }
-    h3, .h3 { font-size: 1.3rem; }
+   /* typography */
+   h1, .h1 { font-size: 2rem;  font-weight: 600;}
+   h2, .h2 { font-size: 1.5rem;  font-weight: 600; }
+   h3, .h3 { font-size: 1.3rem;  font-weight: 600; }
+   h4, .h4 { font-weight: 600; }
+   h5, .h5 { font-weight: 600;}
+   h6, .h6 { font-weight: 600;}
 
     span.msmaller, p.msmaller, label.msmaller { font-size: 12px; }
     span.msmaller > a { font-size: 12px; }

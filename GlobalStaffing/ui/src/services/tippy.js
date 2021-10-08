@@ -15,7 +15,6 @@ delegate('body', { // this is parent component, will work all over body
         }
     }
 })
-
 /* we can have multiple styled and selector */
 
 // delegate('body', {
