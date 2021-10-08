@@ -66,13 +66,13 @@ Public Class CustomerAccount
 
     Public ReadOnly Property address As String
         Get
-            Return App?.bankID.ToString()
+            Return App?.bankID?.ToString()
         End Get
     End Property
 
     Public ReadOnly Property bbAddress As String
         Get
-            Return App?.bbWallet.ToString()
+            Return App?.bbWallet?.ToString()
         End Get
     End Property
 

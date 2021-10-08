@@ -58,7 +58,7 @@ Public MustInherit Class HandlerBase
                 If CustomerID > 0 Then
                     params.Add(New SqlParameter("@id", CustomerID))
                 End If
-                If T.Name = "IncomingTransactionHandler" Then
+                If T.Name = "IncomingTransactionHandler" OrElse T.Name = "PendingTransactionHandler" Then
                     params.Add(New SqlParameter("@invoiceWallets", 1))
                 End If
                 ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", params.ToArray).ConfigureAwait(False)

@@ -519,7 +519,20 @@ Public Class PendingTransactionHandler
 
         Dim Wfrom = New CustomerAccount With
         {
-            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = "ETH"},
+            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = t.Network, .useIntermediate = eChoice.No},
+            .CoinCode = t.fromCoinCode,
+            .typeID = eAccountType.StorageWallet
+        }
+        Return Wfrom
+    End Function
+
+    Private Function FindInvoiceFromWallet(t As Transaction) As CustomerAccount
+        Dim p = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = t.fromAddress.ToLower)
+        If p Is Nothing Then Return Nothing
+
+        Dim Wfrom = New CustomerAccount With
+        {
+            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = p.secretKeyID, .Network = p.network, .useIntermediate = eChoice.No},
             .CoinCode = t.fromCoinCode,
             .typeID = eAccountType.StorageWallet
         }
@@ -539,7 +552,10 @@ Public Class PendingTransactionHandler
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
             Dim fromCoin As CryptoCoin, toCoin As CryptoCoin
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
-                Wfrom = Await FindFromWalletAsync(T)
+                Wfrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
+            End If
+            If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
+                Wfrom = FindInvoiceFromWallet(T)
             End If
             If Wfrom Is Nothing Then
                 Throw New Exception("Customer: " & CustomerID & ". From Wallet not found - " & T.fromAddress)
@@ -1297,8 +1313,11 @@ Public Class PendingTransactionHandler
             Dim Wfrom = FindWallet(T.fromAddress)
             Dim Wto = FindWallet(T.toAddress)
 
-            If Wfrom Is Nothing Then
-                Wfrom = Await FindFromWalletAsync(T)
+            If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
+                Wfrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
+            End If
+            If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
+                Wfrom = FindInvoiceFromWallet(T)
             End If
 
             Dim fromCoin As CryptoCoin
@@ -1952,6 +1971,10 @@ Public Class PendingTransactionHandler
             Dim wTo = FindWallet(T.toAddress)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
 
+            If wFrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
+                wFrom = FindInvoiceFromWallet(T)
+            End If
+
             Dim txList = dt.Select.Select(Function(x) New ReserveTransaction(x)).ToList
 
             Dim needReserve = False
@@ -2584,6 +2607,9 @@ Public Class PendingTransactionHandler
             Dim pList As New List(Of SqlParameter)
             Dim Wfrom = FindWallet(T.fromAddress)
             Dim Wto = FindWallet(T.toAddress)
+            If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
+                Wfrom = FindInvoiceFromWallet(T)
+            End If
             Dim fromCoin = Coins.FindCoin(T.fromCoinCode, Wfrom.network)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
             Dim coin = fromCoin
@@ -2807,6 +2833,9 @@ Public Class PendingTransactionHandler
                 Dim resetCache = False
                 Dim Wfrom = FindWallet(T.fromAddress)
                 Dim Wto = FindWallet(T.toAddress)
+                If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
+                    Wfrom = FindInvoiceFromWallet(T)
+                End If
                 Dim coin = Coins.FindCoin(T.fromCoinCode, Wfrom.network)
                 Dim toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                 If coin.isbbEthBlockchain Then

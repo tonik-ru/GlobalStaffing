@@ -224,14 +224,9 @@ Public Class IncomingTransactionHandler
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
                     End If
 
-                    If toWallet Is Nothing Then Continue For
-                    If refreshsubject.Contains(toWallet) = False Then
-                        refreshsubject.Add(toWallet)
-                    End If
-
                     If InvoiceForward IsNot Nothing Then
                         dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
-                        Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1 and deleteDate is null")
+                        Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
                         Dim Profile = New DestinationProfile(rows(0))
 
                         Dim params As New List(Of SqlParameter)
@@ -239,7 +234,7 @@ Public Class IncomingTransactionHandler
                         params.Add(New SqlParameter("@customerID", Customer.ID))
                         params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ForwardIncoming))
                         params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
-                        params.Add(New SqlParameter("@fromWallet", T.From.ToLower))
+                        params.Add(New SqlParameter("@fromWallet", T.To.ToLower))
                         params.Add(New SqlParameter("@toWallet", InvoiceForward.toWallet))
 
                         params.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
@@ -259,6 +254,12 @@ Public Class IncomingTransactionHandler
 
                         dt = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
                         Dim transactionID As Integer = dt.Rows(0).Item("id")
+                    End If
+
+
+                    If toWallet Is Nothing Then Continue For
+                    If refreshsubject.Contains(toWallet) = False Then
+                        refreshsubject.Add(toWallet)
                     End If
 
                     If T.To.ToLower = IncomingAddress.ToLower AndAlso Not dt.Rows(0).IsNull("id") Then
