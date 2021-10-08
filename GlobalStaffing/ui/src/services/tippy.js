@@ -4,9 +4,9 @@ import 'tippy.js/themes/light-border.css';
 import 'tippy.js/dist/tippy.css';
 
 delegate('body', { // this is parent component, will work all over body
-    target: '[tippy-tooltip-content]', // this is child selector
-    content: (reference) => { return reference.getAttribute('tippy-tooltip-content') },
-    animation: 'scale',
+    target: '[data-tip]', // this is child selector
+    content: (reference) => { return reference.getAttribute('data-tip') },
+    animation: 'fade',
     theme: 'light-border',
     interactive: true,
     onMount(instance) {

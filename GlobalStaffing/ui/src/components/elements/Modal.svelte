@@ -143,7 +143,7 @@
                 </div>
                 {/if}
                 {#if title != ""}
-                <div class="OBTitle df w100" class:p0={icon != ""} class:flex-jc={widget}>
+                <div class="OBTitle df w100 mb-3" class:p0={icon != ""} class:flex-jc={widget}>
                     {#if widget}
                         <h3 class="mSleek_title text-center">{title}</h3>
                     {:else}
@@ -155,7 +155,7 @@
                 <div class="OBContent df w100" class:pt0="{title != "" || (title == "" && icon != "")}" class:flex-jc={widget}>
                     <form class="w100">
                         {#if text != ""}
-                        <div class="fs110" class:mb25="{hasSlots}" class:text-center={widget}>
+                        <div class="fs110" class:mb-3="{hasSlots}" class:text-center={widget}>
                             {@html text}
                         </div>
                         {/if}

@@ -2,11 +2,12 @@
 	import _ from '../../services/utilities/languages';
 	import fetch from '../../services/utilities/fetch'
 	import {FormatString} from '../../services/utilities/format';
-	import {Button,Context, Table, SvgIcon, Label} from './../../services/elements'
+	import {Button,Context, Table, SvgIcon, Label, Link} from './../../services/elements'
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte'
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import PageTitle from './../PageTitle.svelte';
+	import { fade } from 'svelte/transition';
 
 /* 
 Public Enum eInvoiceStatus As Integer
@@ -79,11 +80,10 @@ Public Enum eInvoiceStatus As Integer
 	}
 
 	const viewInvoice = (url) => {
-		window.location.href = "/invoice?url=" + url;
+		window.open("/invoice?url=" + url, '_blank');
 	}
 
-
-window.addEventListener('popstate', (e) => alert("test"))
+	let showActions = false;
 </script>
 
 <!-- ##################### -->
@@ -113,20 +113,27 @@ window.addEventListener('popstate', (e) => alert("test"))
 				</thead>
 				<tbody>
 					{#each invoicesListData["invoices"] as invoice}
-					<tr>
+					<tr on:mouseenter={()=>showActions=true} on:mouseleave={()=>showActions=false}>
 						<td>{FormatString.Date(invoice["invoiceDate"])}</td>
-						<td>{invoice["id"]}</td>
+						<td><Link text={invoice["id"]} onClick={()=>viewInvoice(invoice["publicURL"])}/> </td>
 						<td>{invoice["recipient"]["company"]}</td>
 						<td>{FormatString.Currency(invoice["totalValue"])}</td>
 						<td><InvoiceStatus status={invoice["invoiceStatus"]} /></td>
 						<td class="action">
-							<Context
-								items={[
-									{text:"Edit Invoice", onClick: ()=>loadInvoice(invoice["id"])},
-									{text:"View Invoice", onClick: ()=>viewInvoice(invoice["publicURL"])},
-									{text:"Payment Methods", onClick: ()=>showPaymentMehods(invoice["id"])},
-									{text:"Delete", onClick:()=>deleteInvoice(invoice["id"])}
-								]}/>
+							<div class="d-flex gap-1">
+								<div class="d-flex gap-1 opacity0" class:opacity1={showActions}>
+									<Button icon="eye" size="sm" kind="default" data-tip="View Invoice"  />
+									<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" />
+									<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" />
+								</div>
+								<Context
+									items={[
+										{text:"Edit Invoice", onClick: ()=>loadInvoice(invoice["id"])},
+										{text:"View Invoice", onClick: ()=>viewInvoice(invoice["publicURL"])},
+										{text:"Payment Methods", onClick: ()=>showPaymentMehods(invoice["id"])},
+										{text:"Delete", onClick:()=>deleteInvoice(invoice["id"])}
+									]}/>
+							</div>
 						</td>
 					</tr>
 					{/each}
@@ -138,6 +145,7 @@ window.addEventListener('popstate', (e) => alert("test"))
 	{:else}
 		<svelte:component this={Invoice} bind:active={editInvoice} invoiceId={invoiceId} bind:passAction={passAction}/>
 	{/if}
+
 
 	{#if modalOpen && pm}
 		<svelte:component this={modalComponent} title="Payment Methods" width="650" bind:open={modalOpen}  kind="noaction">

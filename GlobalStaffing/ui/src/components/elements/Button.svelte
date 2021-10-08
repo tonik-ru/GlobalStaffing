@@ -26,6 +26,7 @@
     let modalComponent;
     let modalOpen = false;
     let modalProps = {};
+    let responseData=[];
 
     let responseOK = false;
 
@@ -106,7 +107,7 @@
         }
     } else if (postURL != "" && postJSON != undefined) {
         postFunction = async () =>  {
-            const save = await fetch.SAVEJSON("transactionsSaveInvoiceV2",postJSON);
+            const save = await fetch.SAVEJSON(postURL,postJSON);
             
             let resp = await save;
             let respBody = await save.json();
@@ -123,13 +124,14 @@
             } else {
                 import('../modals/Error.svelte').then(res => {
                     modalOpen = true;
-                    if (respBody.ExceptionType != undefined && respBody.ExceptionType != "") {
-                        modalProps["text"] = "<span class='dt wa AlignCenter fs70'>"+respBody.ExceptionType+"</span>" + "<div class='dt w100 text-center mb-2'>" + respBody.Message +"</div>" + "<div class='db w100 text-center' style='font-size:11px; max-height:200px; overflow-y:auto;'>" + respBody.StackTrace + "</div>" ;
-                    } else {
-                        if (respBody.Message != undefined && respBody.Message != "") {
-                            modalProps["text"] = respBody.Message;
-                        }
-                    }
+                    responseData = respBody;
+                    // if (respBody.ExceptionType != undefined && respBody.ExceptionType != "") {
+                    //     modalProps["text"] = "<span class='dt wa AlignCenter fs70'>"+respBody.ExceptionType+"</span>" + "<div class='dt w100 text-center mb-2'>" + respBody.Message +"</div>" + "<div class='db w100 text-center' style='font-size:11px; max-height:200px; overflow-y:auto;'>" + respBody.StackTrace + "</div>" ;
+                    // } else {
+                    //     if (respBody.Message != undefined && respBody.Message != "") {
+                    //         modalProps["text"] = respBody.Message;
+                    //     }
+                    // }
                     modalComponent = res.default;
                 });
                 responseOK = false;
@@ -177,6 +179,7 @@
 <svelte:component
     bind:open={modalOpen}
     this={modalComponent}
+    data={responseData}
     {...modalProps}
     on:close={()=> responseOK ? dispatch("submit") : undefined}
 />

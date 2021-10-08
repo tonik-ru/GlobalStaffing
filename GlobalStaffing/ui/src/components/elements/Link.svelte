@@ -11,7 +11,7 @@
   export let icon : string = '';
   export let iconSize : string = 'sm';
   export let iconAlign : string = 'left'; // default is left
-  export let href : string = '#'; // TODO make 'href' required field
+  export let href : string = 'javascript:void(0)'; // TODO make 'href' required field
   export let target : string = ''
   export let text : string = '';
   export let linkColor : string = 'primary';

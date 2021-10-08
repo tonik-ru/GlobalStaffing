@@ -126,7 +126,7 @@
                             <Label text="Payment Address"/>
                             <div class="d-flex i-vc">
                                 <span class="walletAddress t-6 fs80 nowrap lh-1 me-2">{method["walletAddress"]}</span>
-                                <Button icon="clipboard" size="sm" kind="default" clipboard={method["walletAddress"]} />
+                                <Button icon="clipboard" data-tip="Copy to Clipboard" size="sm" kind="default" clipboard={method["walletAddress"]} />
                             </div>
                             
                         </div>

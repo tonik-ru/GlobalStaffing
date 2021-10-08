@@ -41,6 +41,9 @@
 		} else {
 
 		}
+
+		console.log(workingData);
+		
 	}
 
 	loadNewInvoice();
@@ -164,18 +167,17 @@
 						{#each workingData["invoices"][0]["paymentMethods"] as coin, i}
 
 						<Toggle
-						size="lg"
-						coinCode={coin["coinCode"]}
-						showCoinCode
-						checked={coin["status"] == 1 || coin["status"] == 2}
-						onClick={()=> {
-							coin["id"] == 0 ?
-							(coin["status"] == 0 ? coin["status"] = 2 : coin["status"] = 0)
-							:
-							(coin["status"] == 1 ? coin["status"] = 4 : coin["status"] = 1)
-						}}
-						
-						/>
+							size="lg"
+							checked={coin["status"] == 1 || coin["status"] == 2}
+							onClick={()=> {
+								coin["id"] == 0 ?
+								(coin["status"] == 0 ? coin["status"] = 2 : coin["status"] = 0)
+								:
+								(coin["status"] == 1 ? coin["status"] = 4 : coin["status"] = 1)
+							}}
+						>
+							<SvgIcon showCoinCode coinCode={coin["coinCode"]} size="xs" />
+						</Toggle>
 						{/each}
 					</div>
 				</div>

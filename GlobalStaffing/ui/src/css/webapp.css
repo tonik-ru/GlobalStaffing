@@ -6,6 +6,7 @@ body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 
 /* basic elements */
 a {text-decoration: none;}
+a:hover {text-decoration: underline;}
 
 /* visibility */
 
