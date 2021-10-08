@@ -20,7 +20,7 @@
 {#if open}
 <svelte:component bind:open={open} this={Modal} title={title} kind="danger" text={text} on:close={()=> dispatch("close")}>
     {#each data["errors"] as error}
-        <span class="db mb-1 text-wrap text-break {systemError?"fs80 sysError":""}">{error.Value}</span>
+        <span class="db mb-1 text-wrap text-break {systemError?"fs80 sysError":""}">{error["Value"]}</span>
     {/each}
 </svelte:component>
 {/if}
