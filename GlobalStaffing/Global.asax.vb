@@ -107,6 +107,8 @@ Public Class Global_asax
                 If Request.Url.AbsolutePath.StartsWith("/api/Site/") OrElse Request.Url.AbsolutePath.StartsWith("/api/SumSub/") OrElse Request.Params("action") <> "" Then
                     'REST API called
                     Select Case Request.Url.AbsolutePath
+                        Case "/api/Site/transactionsGetInvoices"
+                            'open API, let it go
                         Case "/api/Site/usersChangeGroup", "/api/Site/usersPinCustomer", "/api/Site/kycCountryStates"
                             'this API only need USER.  Customer not set yet
                             If SessionBasket.CurrentVisitor.User Is Nothing Then

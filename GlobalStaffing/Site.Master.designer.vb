@@ -104,6 +104,15 @@ Partial Public Class SiteMaster
     Protected WithEvents hLocale As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hLoggedIn control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hLoggedIn As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''desktopHeader control.
     '''</summary>
     '''<remarks>

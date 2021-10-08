@@ -211,6 +211,7 @@ Public Class SiteMaster
                     End If
                 End If
 
+                hLoggedIn.Value = SessionBasket.CurrentVisitor?.User?.Fname
             ElseIf Request.Url.AbsolutePath.ToLower = "/invoice" Then
                 WelcomeText = ""
                 showMenu = False

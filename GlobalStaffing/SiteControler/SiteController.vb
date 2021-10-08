@@ -511,10 +511,11 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <Controller.Auth.SessionAuth>
+    <Controller.Auth.OpenAuthAttribute>
     Public Function TransactionsGetInvoices(<FromBody> req As GetInvoicesInput) As HttpResponseMessage
         Return restTransactions.GetInvoices(Request, req)
     End Function
+
     <HttpPost>
     <Controller.Auth.SessionAuth>
     Public Function TransactionsSaveInvoiceV2(<FromBody> Invoice As InvoiceV2) As HttpResponseMessage

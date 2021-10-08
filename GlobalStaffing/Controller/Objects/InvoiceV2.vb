@@ -76,7 +76,7 @@ Public Class InvoiceV2
         Me.toCustomerID = Common.ConvertInteger(R("customerID").ToString)
         Me.fromCustomerID = Common.ConvertInteger(R("fromCustomerID").ToString)
 
-        isOwner = (ActiveCustomer.ID = toCustomerID)
+        isOwner = ActiveCustomer IsNot Nothing AndAlso ActiveCustomer?.ID = toCustomerID
 
         totalPaid = R.GetChildRows("Payments").Sum(Function(x) x("amountFiat"))
         totalValue = R.GetChildRows("Items").Sum(Function(x) Val(x("amountFiat"))) + tax + shipping - discount
@@ -87,7 +87,7 @@ Public Class InvoiceV2
         End If
 
         If Val(R("addressID")) > 0 Then
-            recipient = New Address.AddressView1(SessionBasket.Addresses.Select("id=" & R("addressID"))(0))
+            recipient = New Address.AddressView1(SessionBasket.Addresses(Me.toCustomerID).Select("id=" & R("addressID"))(0))
         End If
 
 

@@ -305,13 +305,41 @@ Public Class SessionBasket
 
     Public Shared Property Addresses() As DataTable
         Get
+            Dim DT As DataTable = Nothing
+            If Web.HttpContext.Current IsNot Nothing Then
+                DT = CType(Web.HttpContext.Current.Items("_Addresses"), DataTable)
+                If DT IsNot Nothing Then
+                    Return DT
+                End If
+            End If
+
+            DT = Addresses(CurrentVisitor.ActiveCustomer.ID)
+
+            If Web.HttpContext.Current IsNot Nothing Then
+                Web.HttpContext.Current.Items("_Addresses") = DT
+            End If
+
+            Return DT
+        End Get
+        Set(value As DataTable)
+            If value Is Nothing Then
+                Addresses(CurrentVisitor.ActiveCustomer.ID) = Nothing
+                If Web.HttpContext.Current IsNot Nothing Then
+                    Web.HttpContext.Current.Items("_Addresses") = Nothing
+                End If
+            End If
+        End Set
+    End Property
+
+    Public Shared Property Addresses(CustomerID As Integer) As DataTable
+        Get
             Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_Addresses"), DataTable)
             If DT IsNot Nothing Then
                 Return DT
             End If
 
 
-            Dim key As String = "addresses" & CurrentVisitor.ActiveCustomer.ID
+            Dim key As String = "addresses" & CustomerID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             DT = CType(cache.Retrieve(key, False), DataTable)
 
@@ -321,7 +349,7 @@ Public Class SessionBasket
 
                     Try
                         Dim params As New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@customerID", CurrentVisitor.ActiveCustomer.ID))
+                        params.Add(New SqlParameter("@customerID", CustomerID))
                         Dim CN As SqlConnection = SessionBasket.CN
                         Using CN
                             DT = DB.ExecuteDT(CN, "spGetAddresses", params.ToArray)
@@ -345,7 +373,7 @@ Public Class SessionBasket
             Return DT
         End Get
         Set(value As DataTable)
-            Dim key As String = "addresses" & CurrentVisitor.ActiveCustomer.ID
+            Dim key As String = "addresses" & CustomerID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             If value Is Nothing Then
                 cache.Remove(key)

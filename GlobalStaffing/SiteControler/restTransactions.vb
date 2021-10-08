@@ -20,17 +20,20 @@ Public Class restTransactions
             End If
         End If
 
-
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim output As New GetInvoicesResult
         Dim invoices As New List(Of InvoiceV2)
+
+        If ActiveCustomer Is Nothing AndAlso publicInvoiceID = "" Then
+            Throw New gsException("Data missing")
+        End If
 
         If id = -1 Then
             invoices.Add(New InvoiceV2(True))
         Else
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+            If ActiveCustomer IsNot Nothing Then params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
             If id > 0 Then params.Add(New SqlParameter("@id", id))
             If publicInvoiceID <> "" Then params.Add(New SqlParameter("@publicID", publicInvoiceID))
 
@@ -52,11 +55,13 @@ Public Class restTransactions
                                                  z.secretKeyID = "" 'don't send it to the client
                                              End Sub)
 
-                    x.paymentMethods.AddRange(ActiveCustomer.AllCoins.Where(Function(z)
-                                                                                Return x.paymentMethods.Exists(Function(y) y.coinCode = z.Value.CoinCode AndAlso y.network = z.Value.Network) = False AndAlso z.Value.isBBNetwork = False AndAlso z.Value.isTronBlockchain = False
-                                                                            End Function).Select(Function(z)
-                                                                                                     Return New InvoicePaymentMethod With {.coinCode = z.Value.CoinCode, .network = z.Value.Network, .id = 0, .status = eStatus.Invalid}
-                                                                                                 End Function).ToList)
+                    If ActiveCustomer IsNot Nothing Then
+                        x.paymentMethods.AddRange(ActiveCustomer.AllCoins.Where(Function(z)
+                                                                                    Return x.paymentMethods.Exists(Function(y) y.coinCode = z.Value.CoinCode AndAlso y.network = z.Value.Network) = False AndAlso z.Value.isBBNetwork = False AndAlso z.Value.isTronBlockchain = False
+                                                                                End Function).Select(Function(z)
+                                                                                                         Return New InvoicePaymentMethod With {.coinCode = z.Value.CoinCode, .network = z.Value.Network, .id = 0, .status = eStatus.Invalid}
+                                                                                                     End Function).ToList)
+                    End If
                 End If
                 invoices.Add(x)
             Next

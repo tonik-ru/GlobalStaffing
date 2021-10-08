@@ -204,6 +204,7 @@
         <asp:HiddenField runat="server" ClientIDMode="Static" ID="hCurrency" Value="USD" />
         <asp:HiddenField runat="server" ClientIDMode="Static" ID="hCryptoDefault" Value="USDC" />
         <asp:HiddenField runat="server" ClientIDMode="Static" ID="hLocale" Value="en-US" />
+        <asp:HiddenField runat="server" ClientIDMode="Static" ID="hLoggedIn" Value="" />
 
         <script>
             decimalSymbol = x0("#hDecimal").value;
