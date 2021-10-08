@@ -125,7 +125,7 @@ Public Enum eInvoiceStatus As Integer
 <PageTitle title="{!editInvoice?"Invoices":"New Invoice"}">
 	<svelte:fragment slot="button">
 		{#if !editInvoice}
-			<Button data-tip="asdadasdsa" text="New Invoice" size="lg" className="btn-glow btn-wide" icon="plus" onClick={()=>loadInvoice()}/>
+			<Button text="New Invoice" size="lg" className="btn-glow btn-wide" icon="plus" onClick={()=>loadInvoice()}/>
 		{/if}
 	</svelte:fragment>
 </PageTitle>

@@ -177,7 +177,7 @@
 				{/each}
 				<div class="accCoins mb-4">
 					<span class="form-label db">Accepting Currencies</span>
-					<div class="d-flex gap-2">
+					<div class="d-flex gap-2 {invoiceId > -1 ? "disabled" : ""}">
 						{#each workingData["invoices"][0]["paymentMethods"] as coin, i}
 
 						<Toggle
