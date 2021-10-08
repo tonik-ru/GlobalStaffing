@@ -149,7 +149,7 @@ Public Class KYC
         End If
     End Sub
 
-    Public Sub Save(CN As SqlConnection, Optional lockUser As Integer = 0, Optional lockCustomer As Customer.eActiveStatus = Customer.eActiveStatus.None)
+    Public Sub Save(CN As SqlConnection, Optional lockUser As Integer = -1, Optional lockCustomer As Customer.eActiveStatus = Customer.eActiveStatus.None)
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", ID))
         params.Add(New SqlParameter("@userID", UserID))

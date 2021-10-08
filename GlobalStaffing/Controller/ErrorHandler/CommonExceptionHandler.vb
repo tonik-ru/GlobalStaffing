@@ -14,15 +14,29 @@ Namespace Controller.ErrorHandler
         Public Function HandleAsync(context As ExceptionHandlerContext, cancellationToken As CancellationToken) As Task Implements IExceptionHandler.HandleAsync
             Dim ex = context.Exception
             Dim errId = context.Request.GetLogId()
+
+            Dim errors As New List(Of DataItem)
             If TypeOf ex Is gsException Then
-                context.Result = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message))
+                errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message})
+            ElseIf HttpContext.Current.Request.IsLocal Then
+                errors.Add(New DataItem With {.ID = "abort", .Value = "Unexpected error occured. Error reference Code - " & errId & vbCrLf & ex.ToString})
             Else
-                If HttpContext.Current.Request.IsLocal Then
-                    context.Result = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Unexpected error occured. Error reference Code - " & errId, ex))
-                Else
-                    context.Result = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Unexpected error occured. Error reference Code - " & errId))
-                End If
+                errors.Add(New DataItem With {.ID = "abort", .Value = "Unexpected error occured. Error reference Code - " & errId})
             End If
+
+            Dim res = context.Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(errors), Encoding.UTF8, "application/json")
+            context.Result = New ResponseMessageResult(res)
+
+            'If TypeOf ex Is gsException Then
+            '    context.Result = New ResponseMessageResult(context.Request.CreateResponse(Net.HttpStatusCode.Ambiguous, ex.Message))
+            'Else
+            '    If HttpContext.Current.Request.IsLocal Then
+            '        context.Result = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Unexpected error occured. Error reference Code - " & errId, ex))
+            '    Else
+            '        context.Result = New ResponseMessageResult(context.Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Unexpected error occured. Error reference Code - " & errId))
+            '    End If
+            'End If
             Return Task.FromResult(True)
         End Function
     End Class
