@@ -79,8 +79,12 @@ Public Enum eInvoiceStatus As Integer
 		}
 	}
 
-	const viewInvoice = (url) => {
-		window.open("/invoice?url=" + url, '_blank');
+	const viewInvoice = (id) => {
+		window.open("/invoice?url=" + id, '_blank');
+	}
+
+	const invoiceURL = (id) => {
+		return window.location.origin + "/invoice?url=" + id;
 	}
 
 	let showActions = false;
@@ -122,9 +126,9 @@ Public Enum eInvoiceStatus As Integer
 						<td class="action">
 							<div class="d-flex gap-1">
 								<div class="d-flex gap-1 opacity0" class:opacity1={showActions}>
-									<Button icon="eye" size="sm" kind="default" data-tip="View Invoice"  />
-									<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" />
-									<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" />
+									<Button icon="eye" size="sm" kind="default" data-tip="View Invoice" onClick={()=>viewInvoice(invoice["publicURL"])} />
+									<Button icon="clipboard" size="sm" kind="default" data-tip="Copy Invoice Link" clipboard={String(invoiceURL(invoice["publicURL"]))} />
+									<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit Invoice" onClick={()=>loadInvoice(invoice["id"])} />
 								</div>
 								<Context
 									items={[
