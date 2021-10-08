@@ -9,6 +9,7 @@
     export let postForm : string = ""; // Either class name or ID to identify parent element of form elements // parses and validates automatically // if empty, logic will try to get it automatically for general cases
     export let postData : any = undefined; 
     export let postJSON : object = undefined; 
+    export let response : object = undefined;
     export let kind:any = "primary";
     export let size:string = "";
     export let className : string = "";
@@ -113,26 +114,23 @@
             let respBody = await save.json();
             
             if (resp.ok) {
-                import('../modals/Success.svelte').then(res => {
-                    modalOpen = true;
-                    if (successMessage != "") {
+                if (successMessage) {
+                    import('../modals/Success.svelte').then(res => {
                         modalProps["text"] = successMessage;
-                    }
-                    modalComponent = res.default;
-                });
+                        modalComponent = res.default;
+                        modalOpen = true;
+                    });
+                }
                 responseOK = true;
+                if (!modalOpen) {
+                    response = respBody;
+                    dispatch("submit", {detail : response});
+                }
             } else {
                 import('../modals/Error.svelte').then(res => {
-                    modalOpen = true;
                     responseData = respBody;
-                    // if (respBody.ExceptionType != undefined && respBody.ExceptionType != "") {
-                    //     modalProps["text"] = "<span class='dt wa AlignCenter fs70'>"+respBody.ExceptionType+"</span>" + "<div class='dt w100 text-center mb-2'>" + respBody.Message +"</div>" + "<div class='db w100 text-center' style='font-size:11px; max-height:200px; overflow-y:auto;'>" + respBody.StackTrace + "</div>" ;
-                    // } else {
-                    //     if (respBody.Message != undefined && respBody.Message != "") {
-                    //         modalProps["text"] = respBody.Message;
-                    //     }
-                    // }
                     modalComponent = res.default;
+                    modalOpen = true;
                 });
                 responseOK = false;
             }

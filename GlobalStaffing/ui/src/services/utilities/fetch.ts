@@ -38,11 +38,11 @@ class Fetch {
     public SAVEJSON(actionName='', data = null, initialObject=null) {
         actionName = this.handleURL(actionName);
         if (Array.isArray(data) && data.length == 2) {
-            initialObject = data[1]; // sometimes data is sent as one array (example on Button postJson prop), take first object in array as data and second as initialdata
             data = data[0]
+            initialObject = data[1]; // sometimes data is sent as one array (example on Button postJson prop), take first object in array as data and second as initialdata
         }
         if (initialObject != null) { // initialObject is the object that was first loaded before editing and will be used to compare and find changes to assign update statuses
-            data = compareObjects(initialObject,data);
+            data = compareObjects(data,initialObject);
         }
         data = JSON.stringify(data);
         return runFetch(fetch(actionName,Fetch._config({body:data})));
@@ -95,21 +95,19 @@ const runFetch = async (f) => {
     return run
 }
 
-function compareObjects(initialArray,newArray) {
-    let a = initialArray;
-    let b = newArray;
+function compareObjects(newArray,initialArray) {
     let isDictionary = initialArray.constructor == Object ? true : false;
     if (isDictionary) {
-        a = Object.entries(initialArray);
-        b = Object.entries(newArray);
+        newArray = Object.entries(initialArray);
+        initialArray = Object.entries(newArray);
     }
-    for (let i in a) {
-        if (a[i][1] != null && typeof a[i][1] == "object") {
-            findObjectByType(a[i][1], b[i][1]);
-        } else if(a[i][1] != null && typeof a[i][1] != 'object'){
+    for (let i in newArray) {
+        if (newArray[i][1] != null && typeof newArray[i][1] == "object") {
+            findObjectByType(newArray[i][1], initialArray[i][1]);
+        } else if(newArray[i][1] != null && typeof newArray[i][1] != 'object'){
             if (newArray["status"] == undefined) break;
-            if (b[i] != undefined && b[i][1] != undefined) {
-                if (a[i][1] !== b[i][1]  || a.length != b.length) {
+            if (initialArray[i] != undefined && initialArray[i][1] != undefined) {
+                if (newArray[i][1] !== initialArray[i][1]  || newArray.length != initialArray.length) {
                     if (newArray["status"] != 4 && newArray["status"] != 2) {  // not deleted and not new
                         newArray["status"] = 3;
                         break;

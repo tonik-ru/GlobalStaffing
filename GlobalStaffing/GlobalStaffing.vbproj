@@ -1339,6 +1339,7 @@
     <Content Include="ui\src\components\modals\Empty.svelte" />
     <Content Include="ui\src\components\PageTitle.svelte" />
     <Content Include="ui\src\components\helpers\Device.svelte" />
+    <Content Include="ui\src\components\Invoices\InvoiceSaveConfirm.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

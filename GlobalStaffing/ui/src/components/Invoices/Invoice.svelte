@@ -112,6 +112,18 @@
 		}
 	}
 
+	let modalCloseEvent;
+	const invoiceSaved = (event) => {
+		import('./InvoiceSaveConfirm.svelte').then(component => {
+			modalComponent = component.default;
+			modalOpen = true;
+			passData = event.detail.detail;
+			modalCloseEvent = ()=> {
+				active = false;
+			}
+		});
+	}
+
 </script>
 
 <!-- ##################### -->
@@ -134,7 +146,7 @@
 		<div class="row mb-3 g-5">
 			<div class="col-lg-6">
 				<div class="d-flex align-items-end mb-3 gap-1">
-					<Dropdown items={workingData["recipient"]} required placeholder="Client" label="{_.GetLabel("Client")}" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> recipientSelect()} />
+					<Dropdown items={workingData["recipient"]} required placeholder="Select {_.GetLabel("Recipient")}" label="{_.GetLabel("Recipient")}" itemsConstructor="text:name,value:id" bind:selectedValue={selectedClient} on:select={()=> recipientSelect()} />
 					<div class="df gap-1">
 						{#if recipient != null}
 							<Button kind="default" icon="pencil-square-o" size="lg" text="{_.GetLabel("Edit")}" onClick={()=>addNewRecipient(recipient.id)}/>
@@ -270,8 +282,7 @@
 				text="Save Invoice"
 				postURL={"transactionsSaveInvoiceV2"}
 				postJSON={[workingData["invoices"][0],initialData["invoices"][0]]}
-				successMessage="Invoice saved successfully."
-				on:submit={()=> {active=false; passAction="reload"}}
+				on:submit={invoiceSaved}
 				/>
 			<Button size="lg" kind="default" text="{_.GetLabel("cancel")}" onClick={()=>active=false} />
 		</div>
@@ -284,6 +295,7 @@
 			bind:passAction={passAction}
 			on:newRecipient={()=>addNewRecipient()}
 			on:save={()=>reloadRecipients()}
+			on:close={typeof modalCloseEvent == "function" ? ()=>modalCloseEvent() : undefined}
 		/>
 		{/if}
 	{:else}
