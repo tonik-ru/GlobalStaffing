@@ -111,7 +111,7 @@
             city = Source("City").ToString
             state = Source("State").ToString
             zip = Source("Zip").ToString
-            country = Source("Countrycode").ToString
+            country = Source("Country").ToString
             name = Source("Name").ToString
             email = Source("EmailAddress").ToString
             linkedCustomerID = Val(Source("linkedCustomerID").ToString)
