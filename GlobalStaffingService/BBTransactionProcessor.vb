@@ -68,7 +68,7 @@ Public Class BBTransactionProcessor
             ' Start sequence here (1,2)
             Dim toCoinBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, rCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
             If amount > toCoinBalance Then
-                Dim list = Await ReservePoolMgr.GetReserveV2(T.CustomerID, reserveID, rCoin.CoinCode, rCoin.Network, amount, amount, True, T.id, T.profileID).ConfigureAwait(False)
+                Dim list = Await ReservePoolMgr.GetReserve(T.CustomerID, reserveID, rCoin.CoinCode, rCoin.Network, amount, amount, True, T.id).ConfigureAwait(False)
                 If list.Count <> 1 Then
                     For Each R In list
                         R.Transaction.confirmStatus = eTransactionStatus.Cancelled
