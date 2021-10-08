@@ -266,7 +266,7 @@ Public Class ReservePoolMgr
         End If
 
         output = Await CollectFunds(CoinCode, Amount, LockAmount, pool).ConfigureAwait(False)
-        If output Is Nothing Then
+        If output Is Nothing AndAlso Amount > MinAmount Then
             output = Await CollectFunds(CoinCode, MinAmount, LockAmount, pool).ConfigureAwait(False)
         End If
         If output Is Nothing Then

@@ -69,12 +69,14 @@ Public Class BBTransactionProcessor
             Dim toCoinBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.fromAddress, rCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
             If amount > toCoinBalance Then
                 Dim list = Await ReservePoolMgr.GetReserve(T.CustomerID, reserveID, rCoin.CoinCode, rCoin.Network, amount, amount, True, T.id).ConfigureAwait(False)
-                If list.Count <> 1 Then
-                    For Each R In list
-                        R.Transaction.confirmStatus = eTransactionStatus.Cancelled
-                        R.Transaction.confirmDate = Now
-                        Await R.Transaction.SaveAsync(CN).ConfigureAwait(False)
-                    Next
+                If list Is Nothing OrElse list.Count <> 1 Then
+                    If list IsNot Nothing Then
+                        For Each R In list
+                            R.Transaction.confirmStatus = eTransactionStatus.Cancelled
+                            R.Transaction.confirmDate = Now
+                            Await R.Transaction.SaveAsync(CN).ConfigureAwait(False)
+                        Next
+                    End If
                     Throw New Exception("Not enough reserve to execute reserve transaction tID: " & T.id)
                 Else
                     list(0).Transaction.toWallet = toAddress

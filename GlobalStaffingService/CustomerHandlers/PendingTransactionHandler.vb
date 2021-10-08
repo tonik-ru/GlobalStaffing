@@ -340,6 +340,7 @@ Public Class PendingTransactionHandler
                                                                           x.intermediateID = tiID AndAlso
                                                                           x.reserveID = trID AndAlso
                                                                           x.investID = iID AndAlso
+                                                                          (x.Status OrElse x.Status Is Nothing) AndAlso
                                                                           (x.isGas = isGas OrElse x.fromAmount = amount)
                                                                    End Function)
 

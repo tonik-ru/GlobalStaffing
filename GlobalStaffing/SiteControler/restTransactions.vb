@@ -53,7 +53,7 @@ Public Class restTransactions
                                              End Sub)
 
                     x.paymentMethods.AddRange(ActiveCustomer.AllCoins.Where(Function(z)
-                                                                                Return x.paymentMethods.Exists(Function(y) y.coinCode = z.Value.CoinCode AndAlso y.network = z.Value.Network) = False AndAlso z.Value.isBBNetwork = False
+                                                                                Return x.paymentMethods.Exists(Function(y) y.coinCode = z.Value.CoinCode AndAlso y.network = z.Value.Network) = False AndAlso z.Value.isBBNetwork = False AndAlso z.Value.isTronBlockchain = False
                                                                             End Function).Select(Function(z)
                                                                                                      Return New InvoicePaymentMethod With {.coinCode = z.Value.CoinCode, .network = z.Value.Network, .id = 0, .status = eStatus.Invalid}
                                                                                                  End Function).ToList)
