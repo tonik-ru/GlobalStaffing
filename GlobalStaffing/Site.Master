@@ -212,6 +212,7 @@
             currencyFormat = x0("#hCurrencyFormat").value;
             hLocale = x0("#hLocale").value;
             hCryptoDefault = x0("#hCryptoDefault").value;
+            hLoggedIn = x0("#hLoggedIn").value;
 
             tabletClass();
 

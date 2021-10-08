@@ -2692,7 +2692,7 @@ function redirectStorage(url, key, val) {
 }
 
 function refreshHeadAmount() {
-    if (document.getElementById("WelcomeName")) {
+    if (hLoggedIn != "") {
         $.ajax({
             type: "POST",
             url: "/api/Site/availbalance?escrow=1&gas=1",
@@ -2845,13 +2845,15 @@ function approveRules() {
 }
 
 function checkWaitingApprovals() {
-    let el_topNotice = x0(".topNotice");
-    if (el_topNotice.innerHTML.trim() == "") {
-        postAjax('/api/Site/usersTransactionApproval', {}, function (data) {
-            if (JSON.parse(data).length > 0) {
-                appRulesNotice();
-            }
-        });
+    if (hLoggedIn != "") {
+        let el_topNotice = x0(".topNotice");
+        if (el_topNotice.innerHTML.trim() == "") {
+            postAjax('/api/Site/usersTransactionApproval', {}, function (data) {
+                if (JSON.parse(data).length > 0) {
+                    appRulesNotice();
+                }
+            });
+        }
     }
 }
 
