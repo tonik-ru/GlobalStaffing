@@ -1332,13 +1332,13 @@
     <Content Include="ui\src\components\elements\Table.svelte" />
     <Content Include="ui\src\components\elements\Tabs.svelte" />
     <Content Include="ui\src\components\elements\Ticket.svelte" />
-    <Content Include="ui\src\components\helpers\MediaQuery.svelte" />
     <Content Include="ui\src\components\elements\Label.svelte" />
     <Content Include="ui\src\components\Invoices\InvoiceStatus.svelte" />
     <Content Include="ui\src\components\Invoices\ViewInvoice.svelte" />
     <Content Include="ui\src\components\Invoices\QR.svelte" />
     <Content Include="ui\src\components\modals\Empty.svelte" />
     <Content Include="ui\src\components\PageTitle.svelte" />
+    <Content Include="ui\src\components\helpers\Device.svelte" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

@@ -36,7 +36,7 @@
 
 <script lang="ts">
   import {SvgIcon} from '../../services/elements'
-  import MediaQuery from "../helpers/MediaQuery.svelte";
+  import Device from "../helpers/Device.svelte";
 
   export let tabs = []
   export let sub : boolean = false
@@ -70,83 +70,80 @@
 </script>
 
 <!-- For Desktop Only -->
-  <MediaQuery query="(min-width: 992px)" let:matches>
-    {#if matches}
-      <div class="bbTabs w100 {className}" class:side class:sub class:full>
+  <Device type="desktop" >
+    <div class="bbTabs w100 {className}" class:side class:sub class:full>
+      {#if tabs.length}
+        {#each tabs as tab }
+        <!-- <div class="bbTabs"> -->
+          <a 
+            class="bbTab {activeTab == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}" 
+            on:click|preventDefault={() => handleActiveTab(tab)} 
+            href="{side && tab.url ? tab.url : '#'}" 
+          >
+            {#if side && tab.icon}
+              <SvgIcon icon={tab.icon} className="svg-20 me-1" />
+            {/if}
+            {tab.name}
+          </a>
+        <!-- </div> -->
+        {/each}
+      {/if}
+    </div>
+
+  </Device>
+
+  <!-- For Tablet and Mobile -->
+  <Device type="mobile" >
+    {#if mobileTabStyle == 'accordion'}
+      <div class="bbTabComponent w100 sub {className}" class:full>
         {#if tabs.length}
           {#each tabs as tab }
-          <!-- <div class="bbTabs"> -->
-            <a 
-              class="bbTab {activeTab == tab.name ? 'active' : ''} {side ? 'h-primary' : ''}" 
-              on:click|preventDefault={() => handleActiveTab(tab)} 
-              href="{side && tab.url ? tab.url : '#'}" 
-            >
-              {#if side && tab.icon}
-                <SvgIcon icon={tab.icon} className="svg-20 me-1" />
-              {/if}
-              {tab.name}
-            </a>
-          <!-- </div> -->
+            <div class="bbTabBox {activeTab == tab.name ? 'active' : ''}">
+              <a 
+                class="bbTabMobTitle" 
+                on:click|preventDefault={() => handleActiveTab(tab)} 
+                href="{ tab.url ? tab.url : '#'}" 
+              >
+                {#if tab.icon}
+                  <SvgIcon icon={tab.icon} className="svg-20" />
+                {/if}
+                {tab.name}
+              </a>
+              
+              <div class="switch_tab_box_inr">
+                {#if activeTab == activeComponent}
+                  <slot></slot>
+                {/if}
+              </div>
+
+            </div>
           {/each}
         {/if}
       </div>
     {/if}
-  </MediaQuery>
 
-  <!-- For Tablet and Mobile -->
-  <MediaQuery query="(max-width: 991px)" let:matches>
-    {#if matches}
-      {#if mobileTabStyle == 'accordion'}
-        <div class="bbTabComponent w100 sub {className}" class:full>
-          {#if tabs.length}
-            {#each tabs as tab }
-              <div class="bbTabBox {activeTab == tab.name ? 'active' : ''}">
-                <a 
-                  class="bbTabMobTitle" 
-                  on:click|preventDefault={() => handleActiveTab(tab)} 
-                  href="{ tab.url ? tab.url : '#'}" 
-                >
-                  {#if tab.icon}
-                    <SvgIcon icon={tab.icon} className="svg-20" />
-                  {/if}
-                  {tab.name}
-                </a>
-                
-                <div class="switch_tab_box_inr">
-                  {#if activeTab == activeComponent}
-                    <slot></slot>
-                  {/if}
-                </div>
-
-              </div>
-            {/each}
-          {/if}
-        </div>
-      {/if}
-
-      {#if mobileTabStyle == 'normal'}
-        <div class="bbTabs wd100 slider {className}" class:sub >
-          {#if tabs.length}
-            {#each tabs as tab }
-              <!-- <div class="bbTab_w"> -->
-                <a 
-                  class="bbTab {activeTab == tab.name ? 'active' : ''}" 
-                  on:click|preventDefault={() => handleActiveTab(tab)} 
-                  href="{tab.url ? tab.url : '#'}" 
-                >
-                  {#if tab.icon}
-                    <SvgIcon icon={tab.icon} className="svg-20" style="padding-bottom: 1px;" iconAlign={tab.iconAlign ? tab.iconAlign : ''}/>
-                  {/if}
-                  {tab.name}
-                </a>
-              <!-- </div> -->
-            {/each}
-          {/if}
-        </div>
-      {/if}
-
+    {#if mobileTabStyle == 'normal'}
+      <div class="bbTabs wd100 slider {className}" class:sub >
+        {#if tabs.length}
+          {#each tabs as tab }
+            <!-- <div class="bbTab_w"> -->
+              <a 
+                class="bbTab {activeTab == tab.name ? 'active' : ''}" 
+                on:click|preventDefault={() => handleActiveTab(tab)} 
+                href="{tab.url ? tab.url : '#'}" 
+              >
+                {#if tab.icon}
+                  <SvgIcon icon={tab.icon} className="svg-20" style="padding-bottom: 1px;" iconAlign={tab.iconAlign ? tab.iconAlign : ''}/>
+                {/if}
+                {tab.name}
+              </a>
+            <!-- </div> -->
+          {/each}
+        {/if}
+      </div>
     {/if}
-  </MediaQuery>
+
+  </Device>
 
 
 <style>
